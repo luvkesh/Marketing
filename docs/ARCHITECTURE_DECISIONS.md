@@ -1,0 +1,45 @@
+# Architecture Decision Records
+
+Status: Phase 0 draft v0.1. Status values: Proposed (awaiting Aertrip review) · Accepted · Superseded. All below are **Proposed**.
+
+### ADR-001 Adopt PRD baseline stack
+Next.js/React/TS + Tailwind; Python 3.12 + FastAPI; PostgreSQL 16 + pgvector; Redis; S3-compatible storage; OIDC; OTel; Docker. **Why**: matches PRD §20, strong typing on both sides (Pydantic v2, TS), Python is the strongest ecosystem for AI/data work. **Alternatives**: TypeScript-only backend (one language, weaker data/ML libs); Go (performance not the bottleneck).
+
+### ADR-002 Modular monolith, not microservices
+One deployable API + worker images from one codebase with enforced module boundaries. **Why**: PRD says avoid premature microservices; transactional consistency between governance, budget and audit is much simpler in one DB. **Revisit** when a module needs independent scaling or team ownership.
+
+### ADR-003 Temporal for durable workflows
+**Why**: durable timers (approvals, learning periods), signals, retries, replay, versioning; directly satisfies "persistent and resumable". **Alternatives**: Celery + DB state machine; Inngest; Restate; Hatchet. **Cost**: learning curve, determinism discipline. Hosting OD-09.
+
+### ADR-004 Postgres RLS for tenant isolation (shared schema)
+Shared schema with `organization_id` + RLS + app checks. **Alternatives**: schema-per-tenant (migration pain at scale), DB-per-tenant (cost; keep as enterprise option via cells later).
+
+### ADR-005 Internal model gateway, no agent framework lock-in
+Own thin gateway (provider SDKs underneath, optionally LiteLLM as a provider adapter) + own agent runtime templates. **Why**: provider independence (PRD §20.1), strict structured-output and cost control, and the orchestration engine is the core IP so we should own it. **Alternatives**: LangGraph/CrewAI/AutoGen (faster start, but couple orchestration to a framework and duplicate Temporal's role).
+
+### ADR-006 Deterministic Action Gateway with versioned JSON policy rules
+In-house rules evaluator for v1 (typed rule set, simple to test and explain); evaluate OPA/Cedar in P9 if rule complexity grows. **Why**: governance cannot depend on LLM behaviour (PRD §17, §22).
+
+### ADR-007 Measurement as an independent module with append-only observations
+Agents have no write path to metrics. KPI formulas as versioned code. **Why**: anti-fabrication (PRD §14).
+
+### ADR-008 Postgres for analytics until thresholds
+Monthly partitioning + materialized rollups; add ClickHouse/BigQuery when observations > ~500M rows or p95 dashboard queries > 2 s.
+
+### ADR-009 Managed containers first, Kubernetes later
+Cloud Run / ECS Fargate for P1–P6; move to K8s when GPU media workers and many worker pools make it worthwhile.
+
+### ADR-010 Money as integer minor units with explicit currency and FX snapshots
+Never floats; never implicit currency.
+
+### ADR-011 UUIDv7 identifiers
+Sortable, index-friendly, non-enumerable across tenants.
+
+### ADR-012 Server-Sent Events for real-time UI
+Simpler than WebSockets for one-way activity/progress streams; upgrade if collaborative editing arrives.
+
+### ADR-013 Simulated connectors live in a separate data realm
+`data_realm` column + RLS-like filter; UI badges. Satisfies PRD rules 11–12.
+
+### ADR-014 Organization → Brand two-level tenancy
+Isolation and billing at organization; planning, channels, knowledge at brand. Agency/white-label (multiple client orgs per operator) via cross-org membership later, never by mixing brands of different companies into one org.

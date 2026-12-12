@@ -1,0 +1,65 @@
+# API Specification (contract outline)
+
+Status: Phase 0 draft v0.1. The OpenAPI 3.1 file is generated from FastAPI models in Phase 1; this doc fixes conventions and resource surface so frontend and backend can build in parallel.
+
+## 1. Conventions
+- Base: `/api/v1`. JSON. Auth: OIDC access token (Bearer). Tenant via path: `/orgs/{orgId}/brands/{brandId}/...`; token membership is checked against path.
+- Commands that trigger workflows return `202 Accepted` + `{workflowId, statusUrl}`.
+- Writes accept `Idempotency-Key` header (required for POSTs that create external effects).
+- Pagination: cursor (`?cursor=&limit=`), max 200.
+- Errors: RFC 9457 problem+json with `code` (e.g. `policy_denied`, `budget_exceeded`, `paused`, `approval_required`, `validation_failed`, `insufficient_data`).
+- Concurrency: `ETag`/`If-Match` on versioned resources.
+- Every numeric metric in responses uses the **MetricValue** envelope (below). No bare numbers for KPIs.
+- Real-time: `GET /orgs/{orgId}/events/stream` (SSE) for activity feed, workflow progress, approvals.
+
+### MetricValue
+```json
+{
+  "kpi": "ctr", "kpiVersion": 2,
+  "value": 1.84, "unit": "percent",
+  "status": "ok",                    // ok | unavailable | insufficient_data | stale
+  "classification": "calculated",    // measured | calculated | estimated | forecast | proxy | unavailable
+  "period": {"start": "2026-11-01", "end": "2026-11-30", "tz": "Asia/Kolkata"},
+  "sources": [{"dataSource": "meta_ads", "lastSyncAt": "...", "freshness": "fresh"}],
+  "calculationId": "...", "confidence": "high", "limitations": ["platform-reported attribution"],
+  "realm": "live"
+}
+```
+
+## 2. Resource surface
+| Area | Endpoints (abbrev.) |
+|---|---|
+| Identity | `GET /me`, `GET/POST /orgs`, `GET/POST/PATCH /orgs/{o}/members`, `GET /orgs/{o}/roles` |
+| Brands | `CRUD /orgs/{o}/brands` |
+| Company & brand | `GET/PUT /brands/{b}/profile`, `GET/POST /brands/{b}/guidelines` (versioned), `POST /brands/{b}/guidelines/proposals:generate`, `POST .../proposals/{id}:confirm|reject` |
+| Catalog | `CRUD /brands/{b}/products`, `CRUD /markets`, `CRUD /competitors`, `CRUD /audiences` |
+| Claims | `CRUD /brands/{b}/claims` with evidence |
+| Knowledge | `POST /brands/{b}/knowledge/documents` (upload URL), `GET /knowledge/search?q=`, `CRUD /facts` |
+| Objectives | `CRUD /brands/{b}/objectives`, `PUT /brands/{b}/objectives/weights` (raw values → server returns normalized), `CRUD /kpi-targets` |
+| KPI registry | `GET /kpis`, `GET /kpis/{key}/versions` |
+| Metrics | `GET /brands/{b}/metrics?kpi=&scope=&period=` → MetricValue[], `GET /metrics/calculations/{id}` (provenance tree) |
+| Strategy & campaigns | `GET/POST /strategy`, `CRUD /campaigns`, `POST /campaigns/{id}:plan` |
+| Research | `GET /research/findings`, `GET /opportunities`, `POST /research:run` |
+| Calendar | `GET /calendar?view=month&from=`, `CRUD /calendar/entries`, `GET /calendar/entries/{id}/history` |
+| Content & assets | `CRUD /master-content`, `POST /master-content/{id}/adaptations:generate`, `CRUD /assets`, `POST /assets:upload-url`, `GET /assets/{id}/versions` |
+| QA | `GET /qa/reviews?subject=`, `POST /qa/reviews/{id}:override` (role-gated) |
+| Publishing | `GET /channel-accounts`, `POST /integrations/{platform}/connect` (OAuth start), `GET /publications`, `POST /publications/{id}:retry|cancel` |
+| Website | `GET /sites`, `POST /sites/{id}/changes` (draft), `POST /changes/{id}:preview|stage|publish|rollback` |
+| Ads | `GET /ad-accounts`, `GET /ad-campaigns`, `GET /hero-candidates`, `POST /ad-proposals/{id}:approve` |
+| Budgets | `CRUD /budgets`, `GET /budgets/{id}/ledger` |
+| Community | `GET /inbox`, `POST /inbox/{id}:reply|escalate|dismiss` |
+| Experiments | `CRUD /experiments`, `GET /learning-records` |
+| Workforce | `GET /agents`, `GET /agents/{key}/executions`, `PATCH /agents/{key}/configuration` |
+| Workflows | `GET /workflows`, `GET /workflows/{id}` (DAG + states), `POST /workflows/{id}:pause|resume|cancel` |
+| Governance | `GET/PUT /autonomy`, `CRUD /policies`, `GET /approvals?status=pending`, `POST /approvals/{id}:approve|reject`, `POST /pause` (scope), `DELETE /pause/{id}`, `GET /audit` |
+| Cost | `GET /cost/summary?groupBy=department|campaign|provider` |
+| Admin (platform) | `/admin/providers`, `/admin/tenants`, `/admin/incidents` (separate auth audience) |
+
+## 3. Internal contracts
+- **ActionRequest** (`packages/schemas/action_request.v1.json`): `{orgId, brandId, requester:{type,id}, actionType, target, payload, estimatedCost?, idempotencyKey, workflowId, taskId}` → **ActionDecision** `{decision: allow|needs_approval|deny, reasons[], reservationId?, approvalId?, policyVersion}`.
+- **Domain events** (outbox → Redis stream/SSE): `{eventType, version, orgId, brandId, entity, entityId, occurredAt, actor, data}`. Catalogue in `packages/schemas/events/`.
+- **Connector interface**: see INTEGRATION_MATRIX.md §2.
+- **Agent I/O**: JSON Schemas per agent version in `packages/schemas/agents/`.
+
+## 4. Versioning
+URI major version; additive changes non-breaking; breaking changes need ADR + deprecation window of 2 releases. Contract tests (Schemathesis + generated client compile) in CI.

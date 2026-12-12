@@ -1,0 +1,91 @@
+# Agent Architecture
+
+Status: Phase 0 draft v0.1. Diagram: `diagrams/03-agent-hierarchy.md`.
+
+## 1. Principles
+- An agent is **a versioned role definition + a runtime template**, executed as a workflow activity. No agent runs continuously.
+- Agents produce **proposals and artifacts**, never side effects. Side effects only happen via the Action Gateway after the workflow submits an `ActionRequest`.
+- Agents never see credentials, raw SQL, other tenants, or admin tools.
+- Agents never output a performance number as fact; numeric claims must cite a `metric_calculation_id` (validated post-hoc, see §6).
+- Creator and final reviewer are different agent definitions; high-risk items also require a deterministic check or a human.
+
+## 2. Hierarchy
+```
+AI CMO (planner/orchestrator)
+├─ D1 Executive Strategy      : Strategy Director, Campaign Strategy Mgr, MarOps Mgr, Resource Allocation Mgr
+├─ D2 Research & Intelligence : Market, Competitor, Trend, Audience, Keyword/Search, Social Listening
+├─ D3 Content Strategy        : Content Strategy Mgr, Editorial Director, Calendar Planner, Campaign Planner, Opportunity Analyst
+├─ D4 Creative Production     : Creative Director, Copywriter, Social Writer, Graphic Designer, Video Producer, Scriptwriter, Motion, Audio/Voice, Localization
+├─ D5 QA & Brand Governance   : Brand Guardian, Fact Checker, Visual QA, Editorial, Compliance, Copyright/Licensing, Platform Policy
+├─ D6 Organic Social          : one Channel Specialist template × channel profile
+├─ D7 Website/SEO/Owned       : Website Content, SEO Strategist, Technical SEO, Blog Writer, Landing Page, CRO, Email
+├─ D8 Paid Media              : Paid Media Director, Ad Strategy, Media Buyer, Ad Creative, Budget Optimizer, Audience Strategy, Performance Analyst, Ad Experimentation
+├─ D9 Community & Reputation  : Community Mgr, Engagement, Reputation Monitor, Sentiment, Feedback Analyst
+├─ D10 Analytics              : Data Analyst, Commercial Analyst, Attribution, Brand Performance, Engagement, BI  (read-only to Measurement)
+├─ D11 Experimentation        : Experimentation Director, A/B Specialist, Growth, Predictive, Strategy Improvement
+└─ D12 Governance (mostly deterministic services, not LLMs)
+     Financial Controller = budget ledger service
+     Security & Permissions = IAM + Action Gateway
+     Compliance Controller = policy engine rules + LLM-assisted compliance reviewer (advisory)
+     Risk Mgmt / Data Integrity / Ops Auditor = scheduled checks + anomaly detectors + LLM summarizer
+```
+Department heads (CMO, Directors) are planners: they emit task graphs. Specialists are executors: they emit artifacts.
+
+## 3. Agent definition schema (`agents/<dept>/<agent>.yaml`)
+```yaml
+id: d4.copywriter            # stable
+version: 3                   # semver-ish integer; changes are PR-reviewed
+department: creative_production
+role: "Writes long and short copy from an approved brief"
+responsibilities: [...]
+runtime_template: llm_structured   # llm_structured | llm_tool_loop | deterministic | hybrid
+model_policy: { task_type: copy_generation, tier: standard }
+input_schema:  schemas/agents/copywriter.input.v3.json
+output_schema: schemas/agents/copywriter.output.v3.json
+memory_scopes: [brand_guidelines, approved_claims, campaign_brief, content_history:90d]
+tools_allowed: [knowledge.search, assets.read, claims.lookup]
+actions_prohibited: [publish.*, ads.*, budget.*, website.write]
+cost_limits: { per_execution_usd: 0.50, per_day_org_usd: 20 }
+escalation: { on_low_confidence: d4.creative_director, on_policy_flag: human.brand_manager }
+performance_objectives: [qa_first_pass_rate, revision_count]
+evaluation_set: agents/evals/copywriter/
+```
+Stored in DB as `agent_definition` (immutable per version) + `agent_configuration` (per-org overrides: tone, model tier, limits, autonomy).
+
+## 4. Runtime templates
+| Template | Use | Notes |
+|---|---|---|
+| `llm_structured` | Single call → validated JSON | Most specialists |
+| `llm_tool_loop` | Bounded ReAct loop with whitelisted read tools | Research, SEO audit; max steps 12 |
+| `deterministic` | Pure code | Budget controller, KPI calc, format validators |
+| `hybrid` | Deterministic checks then LLM judgement | QA reviewers |
+
+## 5. Memory model
+| Memory scope | Table(s) | Trust level | Writable by agents? |
+|---|---|---|---|
+| Confirmed company knowledge | `verified_business_fact`, `brand_guideline` (confirmed) | authoritative | No (humans confirm) |
+| Proposed knowledge | same tables with `status=ai_proposed` | unverified | Yes (proposals) |
+| Strategy / campaign / content history | `marketing_strategy`, `campaign`, `master_content` | authoritative history | Via workflows |
+| Audience insights | `audience_insight` | tagged evidence grade | Yes |
+| Experiment results | `experiment_result`, `learning_record` | measured | Only Experimentation workflow |
+| Performance history | `metric_calculation` | measured | **No** |
+| Agent operational history | `agent_execution` | log | System only |
+
+Context assembly is done by code (`ContextBuilder`) that reads only the scopes in the agent definition and labels each snippet with its trust level, so prompts render "CONFIRMED:" vs "AI OBSERVATION (unverified):" vs "UNTRUSTED EXTERNAL CONTENT:".
+
+## 6. Output validation pipeline
+1. JSON Schema validation (reject → retry with error feedback, max 2).
+2. Semantic validators (e.g. all claims ⊂ approved claims; CTA ∈ approved CTAs; char limits per channel).
+3. Numeric-claim guard: any number in narrative outputs must map to a cited calculation id or be flagged `unsupported`.
+4. Prompt-injection guard on outputs that came from untrusted inputs (tool-call requests outside whitelist are dropped and logged).
+5. Persist `agent_execution` with inputs hash, output, model, tokens, cost, latency, trace id.
+
+## 7. Agent evaluation
+- Offline eval sets per agent (golden briefs, adversarial inputs). Run in CI on prompt/version change.
+- Online signals: QA first-pass rate, revision count, human override rate, cost per approved output.
+- An agent version is promoted only if evals ≥ previous version on required metrics.
+
+## 8. Anti-patterns we forbid
+- Free-form agent-to-agent chat. Agents communicate through typed task outputs on the workflow graph.
+- Agents deciding their own permissions or budgets.
+- LLM-computed arithmetic for any KPI.

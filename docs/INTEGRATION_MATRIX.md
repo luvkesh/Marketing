@@ -1,0 +1,68 @@
+# Integration Matrix
+
+Status: Phase 0 draft v0.1. **Every row below must be re-validated against the platform's official documentation when the connector is designed** (PRD §20.2). Statements marked "verify" are from public documentation and reporting as of Dec 2026 and change often. Nothing here asserts an endpoint exists; endpoint design happens in the connector's own spec.
+
+## 1. Integration waves (proposed, see OD-05)
+| Wave | Phase | Platforms |
+|---|---|---|
+| A: measurement first | P2 | GA4, Google Search Console, Meta (FB/IG insights read), CSV/manual upload, simulated connectors |
+| B: organic | P5 | Instagram, Facebook Pages, LinkedIn Pages, YouTube, X; assisted mode for TikTok, Threads, Pinterest, Snapchat, Reddit until approved |
+| C: owned | P6 | WordPress, Shopify, Webflow; email ESP (OD-12) |
+| D: paid + commercial | P7 | Meta Ads, Google Ads (incl. YouTube), LinkedIn Ads, TikTok Ads; CRM (HubSpot/Salesforce); orders (Shopify/first-party) |
+
+## 2. Connector interface
+```python
+class Connector(Protocol):
+    platform: str
+    capability_profile_version: str
+    simulated: bool
+    async def authenticate(self, org, redirect) -> AuthStart
+    async def complete_auth(self, code) -> CredentialRef          # stored in vault
+    async def verify_connection(self, account) -> HealthResult
+    async def discover_capabilities(self, account) -> CapabilityProfile
+    async def sync(self, account, resource, window) -> SyncResult  # raw payload persisted
+    async def execute(self, account, action: ApprovedAction) -> ExecutionResult  # only via Action Gateway token
+    async def verify_execution(self, account, result) -> Verification
+    async def handle_webhook(self, headers, body) -> list[DomainEvent]  # signature verified first
+    async def reconcile(self, account, window) -> ReconcileReport
+    async def refresh_token(self, credential) -> CredentialRef
+```
+Rate limiting: per-platform token buckets in Redis keyed by app + account; backoff honours platform headers.
+
+## 3. Platform matrix
+Legend: ✅ supported via official API (verify) · 🟡 supported with app review / partner approval / restrictions · 🔶 assisted/export only until approval · ❌ not planned.
+
+| Platform | Organic publish | Read analytics | Comments/inbox | Ads | Key constraints to resolve |
+|---|---|---|---|---|---|
+| Instagram (Graph API, Business/Creator accounts) | 🟡 images, carousels, reels, stories | 🟡 insights | 🟡 comments | via Meta Ads | Meta app review + business verification; rolling 24h API publishing cap per account (query `content_publishing_limit`); media must be at a public URL. [docs](https://developers.facebook.com/docs/instagram-platform/content-publishing/) |
+| Facebook Pages | 🟡 | 🟡 | 🟡 | Meta Marketing API 🟡 | App review, Page permissions, Business Manager |
+| Meta Ads | — | 🟡 | — | 🟡 create/edit/pause | Ads Management Standard Access needed for scale; spend caps also set on platform as second guard |
+| YouTube Data API | 🟡 upload | ✅ Analytics API | 🟡 | via Google Ads | Default daily quota units; uploads from unverified API projects may be locked private until audit (verify) |
+| X | 🟡 | 🟡 | 🟡 | X Ads (separate access) | Pricing moved to pay-per-use in 2026; costs per post/read must enter COST_MODEL. [pricing](https://docs.x.com/x-api/getting-started/pricing) |
+| LinkedIn Pages | 🟡 | 🟡 | 🟡 | LinkedIn Marketing API 🟡 | Community Management API requires app review (development tier → standard tier). [overview](https://learn.microsoft.com/en-us/linkedin/marketing/community-management/community-management-overview) |
+| Threads | 🟡 | 🟡 | 🟡 | — | Separate Threads API; verify current scopes |
+| TikTok | 🔶 → 🟡 | 🟡 | limited | TikTok Marketing API 🟡 | Content Posting API: unaudited clients can only post private content; audit required for public direct post. [guidelines](https://developers.tiktok.com/doc/content-sharing-guidelines) |
+| Pinterest | 🟡 | 🟡 | — | 🟡 | Trial vs standard access |
+| Snapchat | 🔶 | 🔶 | — | Snap Marketing API 🟡 | Organic public API access limited; assisted mode |
+| Reddit | 🔶 | 🔶 | 🔶 | Reddit Ads 🟡 | Community rules + API terms; default assisted, human-posted |
+| Google Ads | — | ✅ | — | 🟡 | Developer token (test → basic → standard access) |
+| GA4 | — | ✅ Data API | — | — | Quotas per property; sampling/thresholding flags must be surfaced as limitations |
+| Search Console | — | ✅ | — | — | Data delay ~2–3 days; row limits |
+| WordPress | ✅ REST (app passwords / OAuth plugin) | — | — | — | Staging depends on host; plugin may be required |
+| Shopify | ✅ Admin API | ✅ orders | — | — | Protected zones: checkout, payments, policies |
+| Webflow | ✅ Data API | — | — | — | Publish is site-level; staging via draft items |
+| CRM (HubSpot, Salesforce) | — | ✅ | — | — | Field mapping per org; PII minimization |
+| Email ESP (TBD) | ✅ send | ✅ | — | — | Consent + unsubscribe; sender domain auth |
+| AI providers | — | — | — | — | via model gateway; per-provider data-retention terms per tenant (OD-08) |
+
+## 4. Market availability
+TikTok, X and others vary by country (e.g. TikTok is unavailable in India). Capability profiles carry `market_availability`, checked when a brand's markets are set. **Aertrip-relevant**: if India is a launch market, TikTok is excluded there (verify current status).
+
+## 5. Assisted publishing mode
+When a capability is 🔶: system prepares final assets + copy + schedule, sends a task to a human (mobile push/email/in-app) with one-tap copy and download; human pastes the resulting post URL; reconciliation job verifies the URL resolves and stores the external id. Never browser automation or scraping against platform terms.
+
+## 6. Simulation policy
+`connectors/simulated/<platform>` implement the same interface with deterministic fixtures. Data written by them is `data_realm='demo'`. UI shows a persistent "Simulated" badge on any account, post, or metric from a simulated connector.
+
+## 7. Per-connector checklist (definition of ready)
+Official doc links + date read · auth flow & scopes · app review requirements & lead time · rate limits/quotas · webhook signature method · idempotency support · verification method for publish/spend · data delay/settlement window · sandbox availability · ToS restrictions on automation/AI content labelling.

@@ -1,0 +1,90 @@
+# Development Roadmap
+
+Status: Phase 0 draft v0.1. Phases follow PRD §23. No calendar dates are assigned (PRD instruction); effort is in **engineer-weeks (ew)** ranges, assuming a team of ~4 engineers + 1 designer with AI-assisted development (OD-10). Detailed epics/tasks: ENGINEERING_BACKLOG.md.
+
+The ordering principle from the reference roadmap: **the AI must learn to measure reliably before it is given authority to optimize or spend.** Measurement (P2) precedes all execution phases; spend (P7) precedes autonomy (P8).
+
+## Phase summary
+| Phase | Theme | Depends on | Effort (ew) | External lead-time items to start early |
+|---|---|---|---|---|
+| P0 | Architecture & design | — | 2–3 | Meta/LinkedIn/TikTok/Google developer app registration + business verification |
+| P1 | Platform foundation & BI | P0 | 14–20 | IdP choice, cloud account, domain |
+| P2 | Orchestration & measurement foundations | P1 | 20–28 | GA4/GSC OAuth consent screen verification; Temporal hosting |
+| P3 | Research, strategy, planning | P2 | 12–18 | Search/SEO data provider contracts (OD-04) |
+| P4 | Creative production & QA | P2 (P3 for briefs) | 18–26 | Image/video provider contracts, licensing terms |
+| P5 | Multichannel organic | P4 | 18–26 | App reviews (Meta, LinkedIn CMA, TikTok audit, YouTube audit) — weeks to months |
+| P6 | Website, SEO, owned | P4 (P5 parallel) | 12–18 | ESP choice, sender domains |
+| P7 | Paid & commercial | P5, P6 measurement parts | 20–30 | Meta Ads Standard Access, Google Ads developer token standard access |
+| P8 | Autonomous optimization | P7 | 16–24 | Enough live data history (≥ 60–90 days) |
+| P9 | Enterprise & scale | all | 16–24 | Pen test vendor, SOC 2 auditor (if pursued) |
+
+Total ≈ 150–220 ew. With 4 engineers that is roughly 9–14 months of build, before integration review delays. Treat as an estimate to refine after P1 velocity is measured.
+
+**Parallelization**: P5 and P6 can run in parallel after P4 core (master content + QA). Integration app reviews should be filed during P1–P2 because approval cycles are the longest external dependency.
+
+## Phase acceptance criteria
+Each phase exits only when all criteria pass with automated tests and are recorded in PROJECT_STATUS.md.
+
+### P0
+- [x-pending review] All Section 28 docs drafted; diagrams drafted; backlog with dependencies; open decisions listed.
+- Exit: Aertrip reviews and resolves blocking open decisions (OD-01, 03, 05, 06, 09, 10).
+
+### P1 — Platform foundation & BI
+1. Two orgs onboarded end-to-end via UI; isolation test suite (API + DB + vector + storage) passes with zero cross-tenant reads.
+2. RBAC permission matrix tests pass for all six roles.
+3. Brand guideline and company profile versioning: create, update, view history, diff, restore.
+4. Knowledge upload → chunk → embed → retrieve scoped to brand; `confirmed` vs `ai_proposed` separation visible.
+5. Objectives with raw weights normalize correctly (280% example → 1.8/1.8/35.7/35.7/25.0).
+6. Audit events recorded for all writes; CI green; deploy to staging via pipeline.
+
+### P2 — Orchestration & measurement
+1. Workflow survives worker kill mid-run and resumes without duplicate side effects (chaos test).
+2. Agent outputs failing schema are retried then escalated; creator≠reviewer enforced.
+3. Action Gateway denies when paused, over budget, or autonomy insufficient (test matrix).
+4. GA4 + GSC + Meta insights sync live data; each KPI value traces to raw payload.
+5. KPI registry: all v1 formulas unit-tested incl. zero/missing/refund/currency cases.
+6. Demo realm data never appears in live aggregates (test).
+7. Model gateway fallback when primary provider errors; cost recorded per call.
+
+### P3 — Research & planning
+1. Research findings have ≥1 source with retrieval date; unsourced findings rejected.
+2. Opportunity scores show breakdown + methodology version.
+3. Monthly plan generated for a brand: every calendar entry linked to objective + KPI.
+4. Calendar revisions versioned and attributable (human/agent).
+
+### P4 — Creative & QA
+1. From an approved brief, produce master content + ≥3 channel adaptations with assets.
+2. QA failures create revision tasks; 3 failed cycles escalate to human.
+3. Asset versions record cost, model, licence, QA history; duplicate generation prevented by hash.
+
+### P5 — Organic
+1. Publish to ≥3 live platforms (subject to approvals) with verified external ids/URLs.
+2. Duplicate publish requests (same idempotency key, retries, double clicks) yield one post.
+3. Token expiry → account flagged, publications paused, owner notified.
+4. Unsupported capability → assisted mode, transparent in UI.
+5. Post analytics ingested and shown with provenance.
+
+### P6 — Website/SEO
+1. WordPress + Shopify change: draft → preview → stage → approve → publish → verify → rollback, all audited.
+2. Protected zones cannot be modified (negative tests).
+3. SEO metrics from GSC/GA4 only; CWV from CrUX/PSI.
+4. Email: unsubscribe honoured within one send cycle; no send to non-consented contacts.
+
+### P7 — Paid & commercial
+1. Concurrent reservations cannot exceed any enclosing budget (property-based + concurrency tests).
+2. Daily spend reconciliation with discrepancy alerts.
+3. Every ad decision has rationale, data refs, expected outcome; observed outcome back-filled.
+4. Attribution views show model and limitations; no cross-platform conversion sums.
+5. Emergency pause stops new actions < 5 s and (optionally) pauses platform campaigns.
+
+### P8 — Optimization
+1. Optimization refuses action under insufficient data (tests with small samples).
+2. Experiments record design, sample size, uncertainty; conclusions reviewed.
+3. Autonomous actions stay within delegated boundaries under fuzzed inputs.
+4. Decision explanations reproducible from stored data.
+
+### P9 — Enterprise
+1. Load test at target scale (OD: e.g. 500 orgs, 50k posts/month, 10M observations/month).
+2. Independent tenant-isolation pen test passed.
+3. Billing usage reproducible from ledgers.
+4. Restore drill meets RPO/RTO.

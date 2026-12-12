@@ -1,0 +1,123 @@
+# Database Schema (logical model)
+
+Status: Phase 0 draft v0.1. ERD: `diagrams/02-erd.md`. Physical DDL is produced in Phase 1 via Alembic migrations from this model.
+
+## 1. Conventions
+- PK `id uuid` (UUIDv7). All tenant tables: `organization_id uuid not null` + RLS; brand-scoped tables add `brand_id`.
+- `created_at, updated_at timestamptz`, `created_by_type (user|agent|system|connector)`, `created_by_id`.
+- Versioned entities: immutable rows with `version int`, `is_current bool`, `supersedes_id`.
+- Provenance columns where relevant: `source_type`, `source_ref`, `confidence_class`, `data_realm (live|demo|test)`.
+- Money: `amount_minor bigint`, `currency char(3)`.
+- Soft delete only where legally allowed; hard delete via data-deletion workflow.
+
+## 2. Entities by domain (key columns only)
+
+### 2.1 Organizations & governance
+| Table | Key columns |
+|---|---|
+| organization | name, legal_name, plan, region, status, default_currency, data_realm |
+| brand | org, name, timezone, default_language, status |
+| user | email, oidc_subject, name, status (global) |
+| membership | org, user, role_id, brand_scope[] |
+| role / permission / role_permission | name, permission key (e.g. `ads.budget.approve`) |
+| policy | org, brand?, scope, rule_type, rule_json, version, is_current |
+| autonomy_setting | org, brand?, department, channel?, action_type, level 1–5, version |
+| pause_switch | scope_type (global/org/brand/department/channel/campaign), scope_id, active, reason, actor |
+| approval | org, action_request_id, required_role, payload_hash, status, decided_by, decided_at |
+| action_request | org, brand, requester_type/id, action_type, target_ref, payload jsonb, idempotency_key UNIQUE, decision, decision_reasons jsonb, executed_at, outcome |
+| audit_event | org, actor, action, entity_type/id, before/after hash, prev_hash, hash (chain), trace_id. Append-only, partitioned monthly |
+| credential | org, integration_account_id, vault_ref (never secret itself), scopes, expires_at |
+
+### 2.2 Business intelligence
+| Table | Key columns |
+|---|---|
+| company_profile | org/brand, business_model, industries[], markets[], languages[], sales_channels[], usp, swot jsonb, seasonality jsonb, version |
+| product | brand, sku, name, category, price_minor, currency, unit_cost_minor?, margin_pct?, availability, inventory_source |
+| market | brand, country, region, language, currency, status |
+| audience_segment | brand, name, definition jsonb (schema-limited), journey_stage, source, status |
+| audience_insight | segment, statement, evidence_grade, sources[] |
+| competitor | brand, name, domains[], social_handles jsonb |
+| brand_guideline | brand, section, content jsonb, status (confirmed/ai_proposed/rejected), version |
+| approved_claim | brand, claim_text, evidence_refs[], valid_from/to, markets[], status |
+| knowledge_document | brand, title, source_uri, mime, storage_key, checksum, trust (internal/external_untrusted) |
+| knowledge_chunk | document, ordinal, text, embedding vector, embedding_model |
+| verified_business_fact | brand, key, value jsonb, confirmed_by, confirmed_at, source_ref, version |
+| research_source | url, publisher, retrieved_at, content_hash, storage_key |
+| research_finding | brand, topic, summary, relevance, evidence_grade, sources[] (via join), agent_execution_id |
+
+### 2.3 Marketing planning
+| Table | Key columns |
+|---|---|
+| business_objective | brand, name, category, priority, raw_weight, normalized_weight, weight_set_version, timeframe, constraints jsonb |
+| kpi_definition | key, version, formula_ref, unit, direction, classification_default, effective_from (global registry; org-specific extensions allowed) |
+| kpi_target | objective, kpi_definition_id+version, baseline_value, baseline_period, target_value, floor_value?, period |
+| marketing_strategy | brand, period, summary, pillars jsonb, status, version, approved_by |
+| campaign | brand, parent_campaign_id?, name, type, objective_ids[], start/end, status, budget_id? |
+| content_pillar | brand, name, mix_target_pct |
+| content_opportunity | brand, topic, description, score, score_breakdown jsonb, scoring_model_version, risks, status |
+| calendar_entry | brand, campaign, pillar, objective, topic, audience, channel_account, format, planned_at, master_content_id?, adaptation_id?, status, version |
+
+### 2.4 Creative & distribution
+| Table | Key columns |
+|---|---|
+| master_content | brand, campaign, concept, core_message, claims[], cta, audience, status, version |
+| creative_asset | brand, kind (image/video/audio/doc/template/font/logo), title, license_id?, origin (uploaded/generated/derived) |
+| asset_version | asset, version, storage_key, editable_source_key?, mime, width, height, duration, sha256, phash, generation_meta jsonb, cost_minor |
+| asset_license | asset, licensor, terms, scope, expires_at, proof_storage_key |
+| channel_adaptation | master_content, channel, format, mode (reuse/minor/convert/redevelop/original), copy, asset_version_ids[], status, version |
+| qa_review | subject_type/id, subject_version, stage, reviewer_type/id, checks jsonb, result (pass/fail/warn), blocking |
+| channel_account | brand, platform, external_account_id, display_name, capability_profile_version, status, token_status |
+| channel_capability_profile | platform, version, profile jsonb, verified_at, doc_refs[] |
+| publication | adaptation, channel_account, scheduled_for, status, external_post_id, external_url, published_at, verified_at, idempotency_key UNIQUE |
+| publishing_attempt | publication, attempt_no, request_hash, response_code, response_body_ref, error_class, at |
+
+### 2.5 AI orchestration
+| Table | Key columns |
+|---|---|
+| agent_definition | key, version, definition jsonb, status (global) |
+| agent_configuration | org, agent_key, overrides jsonb, version |
+| workflow_definition | key, version, graph jsonb |
+| workflow_instance | org, brand, definition key+version, temporal_workflow_id, state, trigger_type, trigger_ref, parent_id |
+| task | workflow_instance, agent_key, state, input_ref, output_ref, assigned_at, attempts, cost_minor |
+| task_dependency | task_id, depends_on_task_id |
+| agent_execution | task, agent_key+version, model, prompt_hash, input_hash, output jsonb, validation_result, tokens_in/out, cost_minor, latency_ms, trace_id |
+| model_usage | org, provider, model, task_type, units, cost_minor, at (partitioned) |
+| agent_evaluation | agent_key+version, eval_set, metrics jsonb, passed |
+
+### 2.6 Commercial operations
+| Table | Key columns |
+|---|---|
+| ad_account | brand, platform, external_id, currency, timezone, status |
+| ad_campaign / ad_group / advertisement | ad_account, external_id, objective, status, daily_budget_minor, creative refs |
+| budget | org/brand, scope (annual/quarter/month/day/channel/campaign/experiment/ai_production), period, limit_minor, currency, protected bool, hard bool |
+| budget_reservation | budget, action_request_id, amount_minor, status (held/committed/released/expired), expires_at |
+| spend_record | budget?, ad_account, period_date, amount_minor, kind (committed/estimated/confirmed), source, sync_run_id |
+| conversion | brand, source, external_id, event_type, value_minor, occurred_at, dedup_key |
+| order | brand, external_id, customer_ref (pseudonymous), revenue_minor, margin_minor?, refunds_minor, occurred_at |
+| attribution_record | conversion/order, model, touchpoint_ref, credit_fraction, method, confidence |
+
+### 2.7 Measurement & learning
+| Table | Key columns |
+|---|---|
+| data_source | org, type, connector, account ref, status, freshness_sla |
+| sync_run | data_source, window_start/end, status, records, raw_storage_key, started/finished |
+| metric_observation | org, brand, metric_key, entity_type/id, period_start/end, grain, value numeric?, value_status (present/missing/withheld), source_type, sync_run_id, data_realm (partitioned, append-only; corrections as new rows with `supersedes_id`) |
+| metric_calculation | org, kpi_key+version, scope, period, value?, status (ok/unavailable/insufficient), classification (measured/calculated/estimated/forecast/proxy/unavailable), inputs jsonb (observation ids), method, confidence, computed_at |
+| experiment | brand, hypothesis, evidence, design jsonb, primary_kpi, secondary_kpis[], sample_size_required, start/end, status |
+| experiment_result | experiment, arm, metrics jsonb, effect, ci_low, ci_high, p_or_posterior, conclusion |
+| learning_record | brand, statement, evidence refs, status (hypothesis/validated/refuted), scope |
+| optimization_decision | brand, kind, proposal jsonb, rationale, data_refs, weights_version, expected_outcome, observed_outcome, action_request_id |
+| performance_alert | brand, kpi, rule, severity, status |
+
+## 3. Indexing and partitioning (initial)
+- `(organization_id, brand_id, …)` leading on all hot tables.
+- `metric_observation (org, metric_key, entity_id, period_start)`; monthly partitions; BRIN on `period_start`.
+- `audit_event` monthly partitions; no UPDATE/DELETE grants.
+- `publication (idempotency_key)` and `action_request (idempotency_key)` unique.
+- HNSW index on `knowledge_chunk.embedding` with org filter (partial or partitioned by org for large tenants).
+
+## 4. Retention (defaults, configurable)
+Raw sync payloads 13 months; audit 7 years; agent prompts/outputs 18 months (redacted); demo realm data purged on demand; deleted-org data purged 30 days after request except legal holds.
+
+## 5. Backups
+PITR (WAL) with 14-day window, daily snapshot to separate account/region, quarterly restore drill (TESTING_STRATEGY.md).

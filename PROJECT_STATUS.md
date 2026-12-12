@@ -12,6 +12,7 @@ Last updated: 2026-12-12 · Current phase: **P0 Architecture & engineering desig
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- Decisions recorded 2026-12-12: OD-01, OD-05, OD-10 decided; OD-09 partly decided.
 - Aertrip review of Phase 0 documents and the open decisions below.
 
 ## Outstanding (before P1 coding)
@@ -33,19 +34,20 @@ Last updated: 2026-12-12 · Current phase: **P0 Architecture & engineering desig
 ## Open decisions
 | ID | Decision | Why it matters | Proposed default |
 |---|---|---|---|
-| ★OD-01 | First tenant: Aertrip's own marketing first, or external SaaS customers from day one? | Drives which channels, markets and integrations come first, and how much billing/self-serve onboarding P1 needs | Aertrip as design-partner tenant #1, multi-tenant from day one |
+| ✅OD-01 | First tenant | — | **Decided 2026-12-12**: the product is a separate SaaS, independent of Aertrip. Aertrip is customer #1 (design-partner tenant) and has no special code paths. |
 | OD-02 | Agency / white-label operation needed early? | Cross-org membership model | Later (P9); data model already allows it |
 | OD-03 | Business model and pricing (seats, brands, AI credits) | Billing design, per-org AI caps | Tiered + metered AI credits |
 | OD-04 | Paid data providers for research/SEO/social listening (e.g. DataForSEO, Semrush, Ahrefs, Brandwatch) | Research quality vs cost; PRD forbids scraping against terms | Decide in P3 with budget |
-| ★OD-05 | Launch markets and first-wave channels | App reviews, market availability (TikTok not available in India), languages | India + 1 international market; IG, FB, LinkedIn, YouTube, X first |
-| ★OD-06 | Identity provider | P1 auth | WorkOS or Auth0 (SSO-ready); Keycloak if self-host preferred |
+| ✅OD-05 | Launch markets and first-wave channels | — | **Decided 2026-12-12**: India first, most prominent channels first. Proposed order: Instagram, YouTube, Facebook, LinkedIn, X; TikTok excluded (unavailable in India). Languages: English + Hindi first. See OD-15 for WhatsApp. |
+| ★OD-06 | Identity provider | P1 auth | Recommended: WorkOS AuthKit (free to 1M MAU incl. MFA; enterprise SSO billed only per connection when a customer needs it). Alternatives: Clerk, Auth0, Keycloak (self-hosted) |
 | OD-07 | Data residency / hosting region | DPDP / GDPR exposure | Single region close to first tenant; cells in P9 |
 | OD-08 | Allowed AI providers and data-retention terms per tenant | Gateway config, contracts | Multi-provider; zero-retention enterprise terms where available |
-| ★OD-09 | Cloud provider; Temporal Cloud vs self-host | Infra & cost | AWS + Temporal Cloud |
-| ★OD-10 | Team and working model (who writes code, review process, size) | Estimates, CLAUDE.md workflow | Claude-assisted development with human PR review |
+| ★OD-09 | Cloud provider | Infra & cost, India data residency | Partly decided 2026-12-12: **Temporal Cloud now, self-host later**. Cloud still open; proposal: AWS ap-south-1 (Mumbai) |
+| ✅OD-10 | Team and working model | — | **Decided 2026-12-12**: AI writes the code; one human (the founder) reviews and merges. CI is treated as the second reviewer. |
 | OD-11 | Default definitions: qualified lead, CAC cost scope, attribution window | KPI defaults | Configurable per org; defaults documented in KPI registry |
 | OD-12 | Email service provider | P6 | Decide in P5 |
 | OD-13 | Legal counsel for privacy, AI-content labelling, ad disclosure in launch markets | Policy rules | Needed before P5 |
+| OD-15 | Add WhatsApp Business (Cloud API) as a channel? Not in the PRD but central to marketing in India | Channel scope, Meta approval, template-message costs | Propose adding to wave B as a broadcast/community channel |
 | OD-14 | Figma design library wanted, or code-first design system only? | Design workflow | Code-first (Storybook); Figma optional |
 
 ## Interpretations awaiting confirmation

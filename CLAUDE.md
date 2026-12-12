@@ -5,6 +5,9 @@ Persistent instructions for every development session. Read this file, PROJECT_S
 ## Project context
 Multi-tenant SaaS acting as an AI marketing department. Companies set objectives, budgets, policies and autonomy; AI agents plan, create, publish, advertise, measure and optimize inside deterministic guardrails. Product spec: `docs/PRODUCT_REQUIREMENTS.md`. Build phases: `docs/DEVELOPMENT_ROADMAP.md`. Do work in phase order; do not start a phase before the previous phase's exit criteria pass.
 
+## Working model
+AI writes the code and one human reviews and merges. Keep each PR small and reviewable in under 30 minutes, with a clear description of what changed, how it was tested and what is not done. CI must catch what a single reviewer can miss, so never weaken tests or gates to get green. Aertrip is the first customer tenant: no Aertrip-specific code, configuration only.
+
 ## Non-negotiable constraints
 1. **Tenant isolation**: every tenant table has `organization_id` and an RLS policy. All data access goes through repositories that require `OrgContext`. Never write an unscoped query. Add isolation tests for every new endpoint or repository method.
 2. **Action Gateway**: any external side effect (publish, reply, email, ads, budget, website change, integration connect/revoke) must be an `ActionRequest` evaluated by `action_gateway`. Never call a connector's `execute` from anywhere else.

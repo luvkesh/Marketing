@@ -115,7 +115,12 @@ The reference UI shows raw slider values 5 / 5 / 100 / 100 / 70 = **280%**, with
 - Each objective may also carry a **floor constraint** (e.g. "retention CSAT ≥ 4.2") that weights cannot trade away.
 - Weight sets are versioned; decisions record the weight version they used.
 
-## 6. Interpretations made in Phase 0 (review please)
+## 6. Confirmed context (2026-12-12)
+- The product is an independent SaaS. Aertrip is customer #1, with no Aertrip-specific code.
+- India is the first market, and the most prominent channels come first.
+- AI writes the code and a single founder reviews it.
+
+## 6b. Interpretations made in Phase 0 (review please)
 1. "Company" = `organization` (billing + isolation boundary). A company may own several `brands`; knowledge, channels and budgets attach to brand, policies cascade org → brand.
 2. Agents are logical roles executed as workflow activities, not long-running processes. The ~70 named agents in the PRD are grouped into 12 departments; many share a runtime template.
 3. "Level 5 autonomous strategy" still cannot change governance policies, budgets ceilings, or autonomy levels themselves.

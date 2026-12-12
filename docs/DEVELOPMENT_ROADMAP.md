@@ -1,6 +1,6 @@
 # Development Roadmap
 
-Status: Phase 0 draft v0.1. Phases follow PRD §23. No calendar dates are assigned (PRD instruction); effort is in **engineer-weeks (ew)** ranges, assuming a team of ~4 engineers + 1 designer with AI-assisted development (OD-10). Detailed epics/tasks: ENGINEERING_BACKLOG.md.
+Status: Phase 0 draft v0.1. Phases follow PRD §23. No calendar dates are assigned (PRD instruction); effort is in **engineer-weeks (ew)** ranges, originally sized for ~4 engineers. **Working model (OD-10, decided)**: AI writes the code and one person reviews and merges, so the limits are review bandwidth, external approvals and testing on live accounts, not typing speed. Detailed epics/tasks: ENGINEERING_BACKLOG.md.
 
 The ordering principle from the reference roadmap: **the AI must learn to measure reliably before it is given authority to optimize or spend.** Measurement (P2) precedes all execution phases; spend (P7) precedes autonomy (P8).
 
@@ -18,7 +18,9 @@ The ordering principle from the reference roadmap: **the AI must learn to measur
 | P8 | Autonomous optimization | P7 | 16–24 | Enough live data history (≥ 60–90 days) |
 | P9 | Enterprise & scale | all | 16–24 | Pen test vendor, SOC 2 auditor (if pursued) |
 
-Total ≈ 150–220 ew. With 4 engineers that is roughly 9–14 months of build, before integration review delays. Treat as an estimate to refine after P1 velocity is measured.
+Total ≈ 150–220 ew of conventional effort. With AI writing code and one reviewer, no reliable conversion to calendar time exists yet. Measure real throughput during P1 and re-estimate before P2.
+
+**Solo-operator adjustments**: prefer managed services (Temporal Cloud, managed Postgres/Redis, hosted IdP); keep PRs small enough to review in under 30 minutes; rely on CI gates (types, tests, isolation suite) as the second reviewer; Aertrip is the first tenant, so validate each phase on Aertrip's real accounts before generalizing.
 
 **Parallelization**: P5 and P6 can run in parallel after P4 core (master content + QA). Integration app reviews should be filed during P1–P2 because approval cycles are the longest external dependency.
 

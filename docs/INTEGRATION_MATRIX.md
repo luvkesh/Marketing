@@ -6,7 +6,7 @@ Status: Phase 0 draft v0.1. **Every row below must be re-validated against the p
 | Wave | Phase | Platforms |
 |---|---|---|
 | A: measurement first | P2 | GA4, Google Search Console, Meta (FB/IG insights read), CSV/manual upload, simulated connectors |
-| B: organic | P5 | Instagram, Facebook Pages, LinkedIn Pages, YouTube, X; assisted mode for TikTok, Threads, Pinterest, Snapchat, Reddit until approved |
+| B: organic | P5 | India-first order (OD-05): Instagram, YouTube, Facebook Pages, LinkedIn Pages, X; WhatsApp Business if OD-15 approved; assisted mode for Threads, Pinterest, Snapchat, Reddit until approved; TikTok only for non-India markets |
 | C: owned | P6 | WordPress, Shopify, Webflow; email ESP (OD-12) |
 | D: paid + commercial | P7 | Meta Ads, Google Ads (incl. YouTube), LinkedIn Ads, TikTok Ads; CRM (HubSpot/Salesforce); orders (Shopify/first-party) |
 

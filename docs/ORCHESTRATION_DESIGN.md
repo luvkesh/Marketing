@@ -1,0 +1,67 @@
+# Orchestration Design
+
+Status: Phase 0 draft v0.1. Diagrams: `diagrams/04-marketing-workflow.md`, `05-approval-governance.md`.
+
+## 1. Engine choice
+Temporal (self-hosted or Temporal Cloud, OD-09) for durable execution, timers, signals (approvals), retries, and history. Alternatives considered: Celery + DB state machine (rejected: hand-rolled durability), Prefect/Dagster (data-pipeline oriented), Inngest/Restate (viable, smaller ecosystem). ADR-003.
+
+Workflow code is deterministic; all IO (LLM, DB writes with side effects, connectors) is in activities.
+
+## 2. Domain state vs engine state
+Temporal holds execution state; Postgres holds **business state** (`workflow_instance`, `task`, `task_dependency`) so the UI, audit and reporting never query Temporal directly. Every state transition is written by an activity in the same transaction as an outbox event.
+
+## 3. Workflow states (business)
+Main path: `draft → planned → assigned → in_progress → qa_review → (revision_required ↺ in_progress) → approved → scheduled → executing → completed → measuring → optimizing → archived`
+Side states: `awaiting_approval, blocked, paused, failed, rejected, cancelled`.
+
+Transition table is code (`orchestration/state_machine.py`), with guards:
+- `qa_review → approved` requires ≥1 passing review by a reviewer ≠ creator, and all blocking deterministic checks green.
+- `approved → scheduled/executing` requires Action Gateway decision `allow`.
+- `executing → completed` requires external verification (publication confirmed, spend confirmed, website change verified).
+- Any → `paused` when a covering pause switch is active; resume restores prior state.
+
+## 4. Planning hierarchy
+```
+Cycle (per brand, e.g. monthly + event-triggered)
+  CMO Planning Workflow
+    reads: objectives+weights, budgets, verified KPIs, learning records, research opportunities
+    emits: Strategy revision proposal + Campaign plans + Task graph (DAG)
+  Campaign Workflow (child)  → Content Workflows (children) → Channel Adaptation → Publish Workflows
+  Measurement Workflows (scheduled, independent)
+  Optimization Workflow (scheduled; reads measurement; emits proposals)
+```
+Task graph is a DAG stored as `task` + `task_dependency`. The orchestrator topologically schedules ready tasks, runs independent ones in parallel up to per-org concurrency limits.
+
+## 5. Triggers
+- Schedules: research sweeps, sync runs, cycle planning, budget reconciliation.
+- Events: new research finding above threshold, KPI anomaly, QA failure, token expiry, comment flagged high-risk, budget threshold reached, manual command.
+- Every trigger creates a `workflow_instance` with `trigger_type`, `trigger_ref`.
+
+## 6. Reliability controls
+| Control | Mechanism |
+|---|---|
+| Idempotency | `idempotency_key` on every ActionRequest; unique index; connectors pass platform idempotency keys where supported, else pre-check + reconcile |
+| Retries | Activity retry policy per type; non-retryable errors (policy deny, 4xx validation) fail fast |
+| Loop guards | Max DAG depth 6, max tasks per workflow 200, max revision cycles 3 then escalate, max LLM spend per workflow |
+| Timeouts | Approval timers (default 48h → escalate or expire), activity start-to-close |
+| Recovery | Temporal replay; compensations for partial multi-step actions (e.g. campaign created but ad set failed → pause campaign) |
+| Concurrency | Per-org and per-connector semaphores in Redis |
+
+## 7. Approvals
+Approval = Temporal signal on a waiting workflow. `approval` row records requester (agent/workflow), approver role required, policy rule that triggered it, payload snapshot hash, decision, decider, timestamp. If payload changes after approval, approval is invalidated (hash mismatch).
+
+## 8. Multi-objective decision engine (used by CMO and Optimization)
+Inputs: objective set with normalized weights (PRODUCT_REQUIREMENTS.md §5), floor constraints, KPI calculations with confidence classes, candidate actions with expected effect estimates.
+Steps:
+1. Data sufficiency gate: drop KPIs that are `unavailable`, below min sample, or stale beyond freshness SLA → those objectives marked "insufficient evidence".
+2. Normalize each KPI to progress-to-target `p = (actual − baseline) / (target − baseline)`, clamped [−1, 2].
+3. Composite = Σ w_i · p_i over objectives with sufficient evidence; weights re-normalized over that subset and **the subset is displayed**.
+4. Constraint check: any floor breached → actions that worsen it are excluded.
+5. Intervention threshold + hysteresis: act only if expected improvement > threshold and the signal persisted ≥ N periods (configurable; default 2) and outside learning periods.
+6. Output: ranked proposals with components, weights version, data references, uncertainty. Never a single bare score.
+
+## 9. Conflict resolution
+Conflicts (two campaigns competing for the same budget, slot, or audience) are detected by deterministic rules; CMO proposes resolution; resource/budget conflicts beyond autonomy go to approval.
+
+## 10. Human-in-the-loop surfaces
+Approval queue, revision requests with comments (fed back to agents as structured feedback), manual override of any proposal, and "explain" on every decision (inputs, rule, model output, evidence).

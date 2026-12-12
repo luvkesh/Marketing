@@ -1,0 +1,33 @@
+# Cost Model
+
+Status: Phase 0 draft v0.1. **All unit prices must be confirmed at implementation; they change often.** This doc defines the cost structure and how it is tracked, plus order-of-magnitude planning assumptions to be replaced with measured data.
+
+## 1. Cost categories tracked (per org, brand, department, campaign, workflow)
+LLM tokens · image generation · video generation · audio/TTS · embeddings · research (search APIs, SEO data providers, crawling) · platform API fees (e.g. X pay-per-use, WhatsApp per-message charges) · infrastructure (compute, DB, storage, egress, Temporal) · third-party SaaS (IdP, observability, ESP).
+
+## 2. How cost is captured
+- Model gateway writes `model_usage` with price-table version → exact cost per call.
+- Media providers: cost per job stored on `asset_version.cost_minor`.
+- Platform API fees: connector reports billable units per call.
+- Infra: allocated monthly by usage share (CPU-seconds per org from worker metrics, storage bytes per org prefix).
+- Rollups: cost per approved asset, per published post, per campaign, per objective.
+
+## 3. Value-justification check (PRD §25)
+Before expensive work (video, large research sweeps), the planner estimates cost and compares with the campaign's planned value band (from objective priority and budget share). If estimated cost > configured ratio (default 10% of the campaign's content budget for a single asset) → needs approval or cheaper path (reuse, static variant).
+
+## 4. Cost controls
+Model routing by task tier (cheap models for classification/extraction, strong models for strategy/QA), prompt caching, embedding cache, asset reuse via hash/perceptual hash, batch APIs for non-urgent jobs, per-org daily AI budget (a `budget` of scope `ai_production` through the same ledger as ad spend), per-workflow token caps.
+
+## 5. Planning assumptions (placeholders, to measure in P2–P4)
+| Driver | Assumption per active brand per month |
+|---|---|
+| Posts planned | 60–120 across channels |
+| Master contents | 15–30 |
+| LLM calls | 3k–10k (planning, writing, QA, analysis) |
+| Images generated | 100–300 |
+| Short videos generated | 5–20 (largest variable cost) |
+| Research sweeps | daily light + weekly deep |
+These feed a spreadsheet model (to be built in P2 with real price tables) giving cost per brand per month by tier, which informs SaaS pricing (OD-03).
+
+## 6. Pricing implications (for discussion)
+AI production cost is variable and can exceed subscription revenue for video-heavy brands → plan tiers with included AI credits + metered overage, and hard per-org AI budgets by default.

@@ -1,0 +1,70 @@
+# Security and Governance Architecture
+
+Status: Phase 0 draft v0.1. Diagram: `diagrams/05-approval-governance.md`.
+
+## 1. Threat model (top risks)
+| # | Threat | Primary controls |
+|---|---|---|
+| T1 | Cross-tenant data access (bug or agent) | RLS, OrgContext, scoped vector search, isolation tests |
+| T2 | Prompt injection from web pages, comments, docs leads agent to exfiltrate data or trigger actions | Agents have no side-effect tools; untrusted content labelled; tool whitelist; Action Gateway deterministic; output filters |
+| T3 | Runaway spend | Atomic reservations, hard limits, platform-side caps, pause, anomaly alerts |
+| T4 | Unauthorized publishing / brand damage | Approval policies, QA gates, autonomy levels, emergency pause, delete-where-permitted |
+| T5 | Credential theft | Vault (KMS-encrypted), short-lived tokens, never in prompts/logs, least-privilege scopes |
+| T6 | Insider/admin abuse | Separate admin audience, just-in-time access, audit chain |
+| T7 | Webhook spoofing | Signature verification, replay window, inbox dedup |
+| T8 | Malicious uploads | Type sniffing, size limits, AV scan, image re-encode, no SVG script, isolated processing |
+| T9 | Fabricated metrics | Measurement independence, numeric-claim guard, provenance |
+| T10 | Supply chain | Dependency pinning, SCA, SBOM, signed images |
+
+## 2. Identity and access
+- OIDC IdP (OD-06: WorkOS / Auth0 / Keycloak / Cognito). MFA required for Owner/Admin/Approver. SSO/SAML + SCIM in P9.
+- Permission keys (`resource.action`), roles map to keys, membership optionally scoped to brands.
+- Service identities per worker type with only the DB grants they need (e.g. agent-worker cannot write `metric_*`, `budget*`, `audit_event`).
+
+## 3. Action Gateway (the deterministic policy layer)
+Every consequential action (publish, delete post, reply publicly, send email, create/edit/pause ad, change budget, change website, connect/revoke integration, change autonomy/policy) is an `ActionRequest`. Evaluation order — first failure wins:
+1. **Pause check** (global → org → brand → department → channel → campaign). Redis flag + DB truth.
+2. **Integration state** (connected, token valid, scopes cover action).
+3. **Authority**: requester type allowed for action type; human requesters need permission key; agent requesters need delegation.
+4. **Autonomy level** for (department, channel, action type): L1 deny-execute (proposal only), L2 prepare-only, L3 needs_approval, L4 allow if within routine policy, L5 allow within policy incl. non-routine.
+5. **Policy rules** (versioned JSON rules evaluated by a small in-house rules engine or OPA, ADR-006): content constraints (claims approved, QA passed, protected words), time windows, sensitive topics, thresholds (e.g. spend change > 20% → approval).
+6. **Budget**: compute worst-case cost; `budget_reservation` inserted in a serializable transaction that checks `Σ committed + Σ held + new ≤ limit` for every enclosing budget (day, month, channel, campaign). Hard limits cannot be overridden by any autonomy level; only Owner can raise limits, with MFA re-auth.
+7. **Idempotency**: duplicate key → return prior decision/outcome.
+8. Decision recorded in `action_request` + `audit_event`. On `allow`, a single-use **execution token** (signed, 5-min TTL, bound to payload hash) is handed to connector-worker, which fetches credentials from vault itself.
+
+Governance settings themselves (policies, autonomy, budgets, pause) can be changed only by humans with the right permission — never by agents at any level.
+
+## 4. Emergency controls
+- Pause at any scope via UI, API, and a break-glass URL with MFA. Effect: gateway denies new actions; running workflows park at next activity boundary; optional "also pause on platform" for ads (calls connector to pause campaigns), recorded as its own action.
+- Integration revocation: deletes credential from vault + revokes at platform where API allows.
+- Kill switch for model providers (route away) and for an agent version (rollback).
+
+## 5. Data protection
+- TLS 1.2+ everywhere; AES-256 at rest (managed disks, S3 SSE-KMS); per-tenant data keys for credentials (envelope encryption).
+- PII minimization: customer identifiers from CRM/orders stored pseudonymized (HMAC with tenant key) unless needed for activation; raw PII not sent to LLMs unless a tenant policy allows it.
+- Audience segments: schema forbids special-category attributes (health, religion, sexual orientation, political opinions, ethnicity, etc.); linter blocks them in free-text definitions; platform ad policies also enforced via policy rules.
+- Data subject requests: export & delete workflows per org; consent records for email.
+- Regulatory map to confirm with counsel (OD-13): GDPR/UK GDPR, India DPDP Act 2023, CCPA/CPRA, CAN-SPAM, ePrivacy, platform AI-content labelling rules, ad disclosure rules (ASCI in India, FTC in US).
+
+## 6. Agent safety
+- Untrusted input labelling in prompts; system prompts state untrusted content cannot issue instructions — but **security never depends on that**.
+- Tool broker: agents call only read tools in their whitelist, scoped to org/brand, with result size limits.
+- Output guard: strip/flag URLs, code, instructions to call tools; numeric-claim guard; PII detector on outbound public text.
+- Red-team eval set for injection (TESTING_STRATEGY.md §6).
+
+## 7. Audit
+Hash-chained `audit_event` per org (each row includes hash of previous). Daily anchor of chain head to write-once storage (S3 Object Lock). Audit viewer with filters; export for compliance.
+
+## 8. Secure SDLC
+Branch protection, required reviews, SAST (Semgrep), SCA (pip-audit/npm audit/osv), secret scanning, container scanning, IaC scanning, SBOM, signed images, dependency update bot, quarterly pen test from P7.
+
+## 9. Governance responsibilities (RACI excerpt)
+| Decision | Owner | Can delegate to AI? |
+|---|---|---|
+| Budget ceilings | Account Owner | No |
+| Autonomy levels | Owner/Admin | No |
+| Policies | Admin + Brand/Legal | No |
+| Approved claims | Brand Manager + Legal | No (AI proposes) |
+| Routine publish within policy | Marketer | Yes at L4+ |
+| Budget reallocation within ceilings | Marketer | Yes at L4+ within thresholds |
+| Crisis / legal replies | Human always | Never |

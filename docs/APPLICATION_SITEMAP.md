@@ -1,0 +1,30 @@
+# Application Sitemap
+
+Status: Phase 0 draft v0.1. Diagram: `diagrams/07-navigation.md`. Phase column = first phase the page is functional (not a mock).
+
+| # | Module | Routes (`/o/:org/b/:brand/...`) | Phase |
+|---|---|---|---|
+| 1 | Executive Command Centre | `/home` | P1 shell, P2 KPIs, grows each phase |
+| 2 | Company & Brand Centre | `/company` (profile, products, markets, audiences, competitors), `/brand` (guidelines, claims, assets kit), `/knowledge` (docs, facts) | P1 |
+| 3 | AI Workforce | `/workforce` (hierarchy), `/workforce/agents/:key` (config, executions, evals, cost), `/workforce/autonomy` | P2 |
+| 4 | Research Hub | `/research` (findings, competitors, trends, sources), `/research/opportunities` | P3 |
+| 5 | Strategy & Objectives | `/strategy` (current strategy, versions), `/objectives` (list, weights, targets) | P1 objectives, P3 strategy |
+| 6 | Campaign Manager | `/campaigns`, `/campaigns/:id` (plan, assets, budget, performance) | P3 |
+| 7 | Content Calendar | `/calendar?view=month|week|timeline|kanban|list` | P3 |
+| 8 | Creative Studio | `/studio`, `/studio/content/:id` (master + adaptations, QA) | P4 |
+| 9 | Digital Asset Library | `/assets`, `/assets/:id` | P4 |
+| 10 | Publishing Centre | `/publishing` (scheduled, published, failed, assisted tasks), `/publishing/accounts` | P5 |
+| 11 | Advertising Centre | `/ads` (accounts, campaigns, hero content, budgets, optimization log, experiments, controls) | P7 |
+| 12 | Website & SEO Centre | `/web` (sites, audit, SEO, blog, landing pages, changes) | P6 |
+| 13 | Community Centre | `/community` (inbox, reviews, sentiment, escalations) | P5 |
+| 14 | Analytics & Reports | `/analytics` (executive, brand, engagement, commercial, ads, web, attribution, custom, provenance explorer) | P2 base, P7 commercial |
+| 15 | Experimentation & Learning | `/experiments`, `/learning` | P8 |
+| 16 | Automation & Workflow Builder | `/workflows` (runs, DAG view) P2; `/workflows/builder` P8 | P2/P8 |
+| 17 | Approvals & Governance | `/governance` (approvals, policies, budgets, risk alerts, audit, emergency controls) | P2 |
+| 18 | Integrations & Administration | `/settings` (integrations, users, roles, AI providers, billing, usage, security) | P1–P9 |
+| — | Org-level | `/o/:org/brands`, `/o/:org/settings` | P1 |
+| — | Platform admin | separate app `/admin` | P1 minimal |
+
+Global elements: brand switcher, ⌘K search (entities + commands), pause pill, approvals bell, activity feed, assistant drawer.
+
+Rule: a route appears in navigation only when its backend is functional for that phase; earlier it is hidden (not a mock). Demo realm can populate functional pages with labelled simulated data.

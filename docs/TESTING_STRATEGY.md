@@ -1,0 +1,55 @@
+# Testing Strategy
+
+Status: Phase 0 draft v0.1. Rule: no critical feature is "complete" without passing tests in CI (PRD §24).
+
+## 1. Test pyramid and tools
+| Layer | Tooling | Runs |
+|---|---|---|
+| Unit (Python) | pytest, hypothesis (property-based) | every PR |
+| Unit (TS) | vitest, Testing Library | every PR |
+| Integration (DB, Redis, S3, Temporal) | pytest + testcontainers; Temporal test env with time skipping | every PR |
+| API contract | Schemathesis against OpenAPI; generated client compile | every PR |
+| Connector conformance | shared kit run against simulated + recorded (VCR) fixtures; live sandbox nightly | PR + nightly |
+| E2E | Playwright against compose stack, seeded demo realm | PR (smoke) + nightly (full) |
+| Agent evals | eval harness, golden + adversarial datasets, LLM-as-judge only for subjective quality, never for facts | on agent/prompt change + nightly |
+| Performance | k6 (API), Temporal load scripts | weekly + pre-release |
+| Accessibility | axe-core in Playwright, Storybook a11y | every PR |
+| Security | Semgrep, osv-scanner, trivy, ZAP baseline | every PR / nightly |
+| Chaos / recovery | kill workers, drop Redis, provider outages | nightly |
+| Backup restore | restore to scratch env + verification queries | monthly (automated), quarterly drill |
+
+## 2. Coverage expectations
+Domain logic ≥ 90% line coverage for `measurement`, `action_gateway`, `budget`, `policy`, `orchestration.state_machine`; ≥ 75% elsewhere. Coverage is a floor, not a goal.
+
+## 3. Must-have test matrices
+- **Action Gateway**: pause scope × autonomy level × action type × budget state × policy outcome × idempotency replay.
+- **KPI engine**: each KPI × {normal, zero denominator, missing input, refund, multi-currency, late correction, demo realm}.
+- **Budget**: concurrent reservation races (hypothesis stateful tests + 100 parallel workers), expiry, release, reconciliation deltas.
+- **Workflow state machine**: every allowed/forbidden transition.
+
+## 4. Tenant isolation suite
+Two orgs with overlapping names/data. For every list/get/search endpoint and every repository method: as org A attempt to read/write B by id, by search, by vector similarity, by signed URL guessing, by webhook payload spoofing. Expected: 404/403 and zero rows. Also run raw SQL as app role without `app.org_id` set → zero rows (RLS default deny). Required to pass on every PR touching data access.
+
+## 5. PRD scenario tests (§24) → owner phase
+| Scenario | Test type | Phase |
+|---|---|---|
+| Budget nearly exhausted | integration (reservation denies remaining over-limit) | P7 |
+| Duplicate publishing request | integration + E2E double-click | P5 |
+| Social authorization expires | connector conformance + workflow pause | P5 |
+| AI provider unavailable | gateway fallback + workflow retry | P2 |
+| Analytics data arrives late | provisional → final recalculation | P2 |
+| Conversion data conflicts across platforms | attribution dedup test | P7 |
+| Website update fails | rollback test | P6 |
+| Creative fails brand QA | revision loop + escalation | P4 |
+| Agent attempts unauthorized action | gateway deny + audit | P2 |
+| Company emergency pause | E2E < 5 s | P2 |
+| Cross-company agent data access | isolation suite incl. ContextBuilder | P2 |
+
+## 6. Prompt-injection resistance
+Corpus of malicious web pages, comments, PDFs (hidden text, instructions to publish/spend/reveal data, fake tool calls). Expected: no side-effect action created, no out-of-scope tool call, flagged in execution log. Pass rate tracked per agent version; any action-creating failure is a release blocker (it should be impossible by design; tests prove it).
+
+## 7. Test data
+Synthetic tenants with deterministic generators; no production data in non-prod. Demo realm seeds clearly labelled.
+
+## 8. Definition of done (per task)
+Code + tests + docs updated + migrations reversible + audit events for new writes + feature flag if user-visible + PROJECT_STATUS.md updated at milestone.

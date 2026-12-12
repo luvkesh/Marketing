@@ -1,0 +1,82 @@
+# KPI Registry Design
+
+Status: Phase 0 draft v0.1.
+
+## 1. What the registry is
+A versioned catalogue (`kpi_definition`) where each KPI has a key, version, formula implemented as a **named SQL/Python function**, inputs (metric keys), unit, direction (higher/lower is better), grain support, default classification, null/zero-denominator rules, and documentation. Definitions are code-reviewed files in `packages/schemas/kpis/*.yaml`, loaded into the DB at deploy. Changing a formula creates a new version; past calculations keep their version (no retroactive change).
+
+```yaml
+key: ctr
+version: 1
+name: Click-through rate
+category: engagement
+formula: clicks / impressions * 100
+inputs: [clicks, impressions]
+unit: percent
+direction: higher_is_better
+zero_denominator: unavailable      # never 0
+missing_input: unavailable
+aggregation: ratio_of_sums          # never average of ratios
+cross_channel_sum_allowed: true
+classification: calculated
+notes: Impressions definition differs by platform; compare within channel+format baseline.
+```
+
+## 2. Core formulas (v1)
+| Key | Formula | Notes |
+|---|---|---|
+| er_reach | engagements / reach × 100 | engagement definition per channel profile |
+| er_impressions | engagements / impressions × 100 | |
+| ctr | clicks / impressions × 100 | link clicks vs all clicks: separate metric keys |
+| cpc | spend / clicks | currency of spend |
+| cpm | spend / impressions × 1000 | |
+| cpl | spend / leads | |
+| cpql | spend / qualified_leads | qualified per org definition (OD-11) |
+| cpa | spend / acquisition_actions | action defined per objective |
+| cac | acquisition_costs / new_customers | cost scope documented per org (media only vs fully loaded) |
+| roas | attributed_revenue / spend | attribution model + window mandatory in output |
+| conversion_rate | conversions / eligible_visits_or_interactions × 100 | denominator declared |
+| mer | total_revenue / total_marketing_spend | |
+| repeat_purchase_rate | customers_with_repeat / eligible_customers × 100 | |
+| net_sentiment | (positive − negative) / classified_mentions × 100 | classifier version recorded; classification is `estimated` |
+| publishing_success_rate | verified_publications / attempted_publications × 100 | |
+| qa_first_pass_rate | first_review_approved / initially_reviewed × 100 | |
+| cost_per_approved_asset | production_costs / approved_assets | |
+| marketing_roi | (incremental_contribution_before_marketing − marketing_cost) / marketing_cost | only when incrementality measured; else not shown, or shown as `estimated` with method |
+| ltv_observed | Σ historical contribution per cohort customer | `measured`/`calculated` |
+| ltv_forecast | model-based | `forecast`, never mixed with observed |
+| payback_period | CAC / monthly contribution per customer | |
+
+Full list of PRD §12 metrics is loaded as metric keys (observations) even where no derived KPI exists; brand-survey metrics (aided/unaided awareness, consideration, NPS) are `measured` only when from a configured survey source with sample size stored.
+
+## 3. Calculation rules
+1. **Ratio of sums**, not mean of ratios, when aggregating across entities/periods.
+2. **Currency**: convert at the FX snapshot of the transaction date; record FX source; reporting currency per org.
+3. **Refunds**: revenue KPIs net of refunds when refund data source connected; otherwise flagged `limitation: gross revenue`.
+4. **Late data**: calculations for a period are `provisional` until the source's settlement window passes (e.g. ads 3 days, GA4 2 days, configurable); dashboards show provisional badge.
+5. **Reach**: never summed across platforms as "unique". Cross-platform reach is shown as "sum of platform reach (not deduplicated)".
+6. **Conversions**: canonical conversions come from first-party sources (orders/CRM/site events) with `dedup_key`; platform-reported conversions are kept per platform and never added together as a total.
+7. **Missing data**: `value_status=missing` → KPI `unavailable` with reason; never coerced to zero.
+8. **Discrepancies**: when two sources measure the same thing (e.g. spend in platform vs invoice) both shown with delta; alert if > threshold.
+
+## 4. Classification
+`measured` (direct from source) · `calculated` (deterministic from measured) · `estimated` (statistical, with CI) · `forecast` (predictive, with horizon and model) · `proxy` (indirect indicator, with what it stands in for) · `unavailable`. UI renders each distinctly (UI_UX_DESIGN_SYSTEM.md §5).
+
+## 5. Provenance
+Every `metric_calculation.inputs` lists observation ids; every observation points to `sync_run` → raw payload in object storage. The API's "explain" endpoint returns this tree. Reports embed calculation ids.
+
+## 6. Attribution models
+first_touch, last_touch, linear/position-based (only when ≥ configured touchpoint coverage), platform_reported (labelled), experiment_incrementality (geo/holdout/conversion-lift where platform supports), MMM (P8+, only when ≥ 2 years weekly data or equivalent). Attributed revenue and incremental revenue are separate KPIs.
+
+## 7. Objective → KPI mapping defaults (editable)
+| Objective | Primary KPI | Secondary |
+|---|---|---|
+| Brand awareness | unique reach (per platform), branded search impressions | share of voice, direct traffic |
+| Brand perception | net_sentiment | review rating, survey consideration |
+| Engagement | er_reach | saves, shares, watch time |
+| Website traffic | organic + referral sessions | engaged sessions |
+| Leads | qualified_leads | cpql |
+| Sales | first-party revenue | roas (labelled), conversion_rate |
+| Profitability | contribution margin | mer, cac |
+| Retention | repeat_purchase_rate | churn, NPS |
+| Search visibility | GSC impressions/clicks (non-brand) | avg position |

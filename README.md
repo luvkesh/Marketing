@@ -1,6 +1,21 @@
 # AI Marketing & Growth OS
 
-Phase 0: architecture and engineering design. No implementation code yet.
+Status: Phase 0 (architecture) is complete. Phase 1 (platform foundation) is in progress. See `PROJECT_STATUS.md`.
+
+## Local development
+Requires Docker, Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 22 with pnpm 10.
+
+```bash
+make install          # Python + JS dependencies
+make up               # Postgres+pgvector, Redis, MinIO, Temporal dev server, Mailpit
+cp .env.example apps/api/.env
+make api              # http://localhost:8000/healthz and /readyz
+make web              # http://localhost:3000
+make check            # lint, types, module boundaries, unit tests
+make test-integration # needs `make up`
+```
+
+## Design documents
 
 Draft v0.1, 2026-12-12. Start with `PROJECT_STATUS.md` (open decisions), then `docs/SYSTEM_ARCHITECTURE.md`.
 

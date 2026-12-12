@@ -9,3 +9,7 @@ __pycache__/
 .next/
 dist/
 coverage/
+*.tsbuildinfo
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/

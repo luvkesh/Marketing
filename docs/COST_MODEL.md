@@ -3,7 +3,7 @@
 Status: Phase 0 draft v0.1. **All unit prices must be confirmed at implementation; they change often.** This doc defines the cost structure and how it is tracked, plus order-of-magnitude planning assumptions to be replaced with measured data.
 
 ## 1. Cost categories tracked (per org, brand, department, campaign, workflow)
-LLM tokens · image generation · video generation · audio/TTS · embeddings · research (search APIs, SEO data providers, crawling) · platform API fees (e.g. X pay-per-use) · infrastructure (compute, DB, storage, egress, Temporal) · third-party SaaS (IdP, observability, ESP).
+LLM tokens · image generation · video generation · audio/TTS · embeddings · research (search APIs, SEO data providers, crawling) · platform API fees (e.g. X pay-per-use, WhatsApp per-message charges) · infrastructure (compute, DB, storage, egress, Temporal) · third-party SaaS (IdP, observability, ESP).
 
 ## 2. How cost is captured
 - Model gateway writes `model_usage` with price-table version → exact cost per call.

@@ -25,6 +25,8 @@ Key = (organization, brand?, department, channel?, action_type). Most-specific m
 | community.reply | ✔ | | intent ∈ {FAQ, thanks, routing}, sentiment not negative-high, no legal/medical/financial terms |
 | community.hide_comment | ✔ | | spam/abuse classifier ≥ threshold |
 | email.send | ✔ | | consented list, approved template |
+| whatsapp.broadcast | ✔ | ✔ | Meta-approved template, recorded opt-in for every recipient, within per-day message budget; first broadcast on a new number always human |
+| whatsapp.reply | ✔ | | inside service window, same rules as community.reply |
 | website.content_update | ✔ | | non-protected page, staged diff validated |
 | website.publish_new_page | ✔ | | blog posts only |
 | ads.create_campaign | ✔ | ✔ | never routine (always approval below L5) |

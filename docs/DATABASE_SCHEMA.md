@@ -69,6 +69,8 @@ Status: Phase 0 draft v0.1. ERD: `diagrams/02-erd.md`. Physical DDL is produced 
 | channel_account | brand, platform, external_account_id, display_name, capability_profile_version, status, token_status |
 | channel_capability_profile | platform, version, profile jsonb, verified_at, doc_refs[] |
 | publication | adaptation, channel_account, scheduled_for, status, external_post_id, external_url, published_at, verified_at, idempotency_key UNIQUE |
+| messaging_contact | brand, channel (whatsapp/email), address_hash, encrypted_address, consent_status, consent_source, consent_at, opted_out_at |
+| message_template | brand, channel, external_template_id, category, language, body, status (pending/approved/rejected) |
 | publishing_attempt | publication, attempt_no, request_hash, response_code, response_body_ref, error_class, at |
 
 ### 2.5 AI orchestration

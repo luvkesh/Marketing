@@ -17,7 +17,7 @@ AI CMO (planner/orchestrator)
 ├─ D3 Content Strategy        : Content Strategy Mgr, Editorial Director, Calendar Planner, Campaign Planner, Opportunity Analyst
 ├─ D4 Creative Production     : Creative Director, Copywriter, Social Writer, Graphic Designer, Video Producer, Scriptwriter, Motion, Audio/Voice, Localization
 ├─ D5 QA & Brand Governance   : Brand Guardian, Fact Checker, Visual QA, Editorial, Compliance, Copyright/Licensing, Platform Policy
-├─ D6 Organic Social          : one Channel Specialist template × channel profile
+├─ D6 Organic Social          : one Channel Specialist template × channel profile (incl. WhatsApp Business broadcasts)
 ├─ D7 Website/SEO/Owned       : Website Content, SEO Strategist, Technical SEO, Blog Writer, Landing Page, CRO, Email
 ├─ D8 Paid Media              : Paid Media Director, Ad Strategy, Media Buyer, Ad Creative, Budget Optimizer, Audience Strategy, Performance Analyst, Ad Experimentation
 ├─ D9 Community & Reputation  : Community Mgr, Engagement, Reputation Monitor, Sentiment, Feedback Analyst

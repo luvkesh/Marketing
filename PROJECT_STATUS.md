@@ -12,7 +12,7 @@ Last updated: 2026-12-12 · Current phase: **P0 Architecture & engineering desig
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
-- Decisions recorded 2026-12-12: OD-01, OD-05, OD-10 decided; OD-09 partly decided.
+- Decisions recorded 2026-12-12: OD-01, OD-05, OD-09, OD-10, OD-15 decided. OD-06 (login provider) awaiting choice.
 - Aertrip review of Phase 0 documents and the open decisions below.
 
 ## Outstanding (before P1 coding)
@@ -42,12 +42,12 @@ Last updated: 2026-12-12 · Current phase: **P0 Architecture & engineering desig
 | ★OD-06 | Identity provider | P1 auth | Recommended: WorkOS AuthKit (free to 1M MAU incl. MFA; enterprise SSO billed only per connection when a customer needs it). Alternatives: Clerk, Auth0, Keycloak (self-hosted) |
 | OD-07 | Data residency / hosting region | DPDP / GDPR exposure | Single region close to first tenant; cells in P9 |
 | OD-08 | Allowed AI providers and data-retention terms per tenant | Gateway config, contracts | Multi-provider; zero-retention enterprise terms where available |
-| ★OD-09 | Cloud provider | Infra & cost, India data residency | Partly decided 2026-12-12: **Temporal Cloud now, self-host later**. Cloud still open; proposal: AWS ap-south-1 (Mumbai) |
+| ✅OD-09 | Cloud provider | — | **Decided 2026-12-12**: AWS, using Aertrip's existing servers/account; Temporal Cloud now, self-host later. Recommendation: run the SaaS in its own AWS account (or at least its own VPC, IAM boundary and KMS keys) under Aertrip's AWS Organization, so customer data and blast radius stay separate from Aertrip's production systems and the product can be spun out later. Confirm region (ap-south-1 Mumbai proposed). |
 | ✅OD-10 | Team and working model | — | **Decided 2026-12-12**: AI writes the code; one human (the founder) reviews and merges. CI is treated as the second reviewer. |
 | OD-11 | Default definitions: qualified lead, CAC cost scope, attribution window | KPI defaults | Configurable per org; defaults documented in KPI registry |
 | OD-12 | Email service provider | P6 | Decide in P5 |
 | OD-13 | Legal counsel for privacy, AI-content labelling, ad disclosure in launch markets | Policy rules | Needed before P5 |
-| OD-15 | Add WhatsApp Business (Cloud API) as a channel? Not in the PRD but central to marketing in India | Channel scope, Meta approval, template-message costs | Propose adding to wave B as a broadcast/community channel |
+| ✅OD-15 | WhatsApp Business as a channel | — | **Decided 2026-12-12: yes.** Added to wave B (see INTEGRATION_MATRIX.md, AUTONOMY_POLICY.md). |
 | OD-14 | Figma design library wanted, or code-first design system only? | Design workflow | Code-first (Storybook); Figma optional |
 
 ## Interpretations awaiting confirmation

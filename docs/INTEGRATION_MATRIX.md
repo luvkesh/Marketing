@@ -6,7 +6,7 @@ Status: Phase 0 draft v0.1. **Every row below must be re-validated against the p
 | Wave | Phase | Platforms |
 |---|---|---|
 | A: measurement first | P2 | GA4, Google Search Console, Meta (FB/IG insights read), CSV/manual upload, simulated connectors |
-| B: organic | P5 | India-first order (OD-05): Instagram, YouTube, Facebook Pages, LinkedIn Pages, X; WhatsApp Business if OD-15 approved; assisted mode for Threads, Pinterest, Snapchat, Reddit until approved; TikTok only for non-India markets |
+| B: organic | P5 | India-first order (OD-05): Instagram, YouTube, Facebook Pages, LinkedIn Pages, X; WhatsApp Business (OD-15, approved); assisted mode for Threads, Pinterest, Snapchat, Reddit until approved; TikTok only for non-India markets |
 | C: owned | P6 | WordPress, Shopify, Webflow; email ESP (OD-12) |
 | D: paid + commercial | P7 | Meta Ads, Google Ads (incl. YouTube), LinkedIn Ads, TikTok Ads; CRM (HubSpot/Salesforce); orders (Shopify/first-party) |
 
@@ -45,6 +45,7 @@ Legend: ✅ supported via official API (verify) · 🟡 supported with app revie
 | Pinterest | 🟡 | 🟡 | — | 🟡 | Trial vs standard access |
 | Snapchat | 🔶 | 🔶 | — | Snap Marketing API 🟡 | Organic public API access limited; assisted mode |
 | Reddit | 🔶 | 🔶 | 🔶 | Reddit Ads 🟡 | Community rules + API terms; default assisted, human-posted |
+| WhatsApp Business Platform (Cloud API) | 🟡 template broadcasts to opted-in contacts; free-form replies only inside the customer service window | 🟡 delivery/read status via webhooks | 🟡 two-way inbox | Click-to-WhatsApp via Meta Ads | Meta business verification + display-name approval; message templates need Meta approval; per-message charges by category (marketing/utility/authentication) and country must enter COST_MODEL; messaging tier limits; quality rating can throttle sending; opt-in must be recorded. Verify current pricing model and window rules at connector design. |
 | Google Ads | — | ✅ | — | 🟡 | Developer token (test → basic → standard access) |
 | GA4 | — | ✅ Data API | — | — | Quotas per property; sampling/thresholding flags must be surfaced as limitations |
 | Search Console | — | ✅ | — | — | Data delay ~2–3 days; row limits |

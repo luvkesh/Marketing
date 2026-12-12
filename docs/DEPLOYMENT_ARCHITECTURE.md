@@ -1,6 +1,6 @@
 # Deployment Architecture
 
-Status: Phase 0 draft v0.1. Cloud provider is OD-09; design stays cloud-portable (containers, Postgres, S3 API, Terraform).
+Status: Phase 0 draft v0.1. **Cloud decided (OD-09): AWS, on Aertrip's existing AWS estate.** The design stays portable (containers, Postgres, S3 API, Terraform) so the product can move to its own account. Recommended: a dedicated AWS account, or at minimum a dedicated VPC, IAM roles and KMS keys, inside Aertrip's AWS Organization. Never share databases, buckets or IAM roles with Aertrip's own production systems.
 
 ## 1. Environments
 | Env | Purpose | Data |
@@ -11,9 +11,9 @@ Status: Phase 0 draft v0.1. Cloud provider is OD-09; design stays cloud-portable
 | production | customers | live + demo realm (separated) |
 
 ## 2. Production topology (initial, single region)
-- **Kubernetes** (EKS/GKE/AKS) or, for lower ops at start, a managed container service (ECS Fargate / Cloud Run) — ADR-009 recommends managed containers in P1–P6, K8s when worker fleet diversity grows (GPU media workers).
+- **Compute**: Docker containers on ECS (Fargate, or the EC2 capacity Aertrip already runs); EKS later if needed — ADR-009 recommends managed containers in P1–P6, K8s when worker fleet diversity grows (GPU media workers).
 - Services: `web` (Next.js), `api`, `webhook-ingress`, worker deployments (`orchestration`, `agent`, `media`, `connector`, `measurement`) autoscaled on Temporal task-queue backlog.
-- **Postgres**: managed (RDS/Cloud SQL/Aurora), Multi-AZ, PITR, read replica for analytics pages. pgvector enabled.
+- **Postgres**: RDS for PostgreSQL / Aurora, Multi-AZ, PITR, read replica for analytics pages. pgvector enabled.
 - **Redis**: managed, Multi-AZ.
 - **Temporal**: Temporal Cloud (recommended to avoid operating Cassandra/ES) or self-hosted on Postgres for small scale (OD-09).
 - **Object storage**: S3-compatible, versioning on, Object Lock bucket for audit anchors.

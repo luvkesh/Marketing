@@ -1,0 +1,5 @@
+# Reviewed false positives of the secret scan (CI "Security" job), one fingerprint per line:
+# <commit>:<file>:<rule>:<line>. Add an entry only after checking the value is not a secret.
+#
+# agent_key="d01.growth_planner" is an agent id in a test, not a key (2026-12-13).
+19712e1403d62f356dac4405f00cc18e85353485:apps/api/tests/test_workflow_runs.py:generic-api-key:80

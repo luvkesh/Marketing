@@ -127,7 +127,9 @@ def challenged(r: Response) -> bool:
 async def quota_events(test_db: DbHandles, org: Org) -> list[AuditEvent]:
     async with tenant_session(org.ctx(), test_db.app_maker) as session:
         rows = await session.scalars(
-            select(AuditEvent).where(AuditEvent.action == "model.quota_set")
+            select(AuditEvent)
+            .where(AuditEvent.action == "model.quota_set")
+            .order_by(AuditEvent.seq)
         )
         return list(rows)
 

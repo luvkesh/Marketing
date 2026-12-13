@@ -1,5 +1,8 @@
 # Reviewed false positives of the secret scan (CI "Security" job), one fingerprint per line:
-# <commit>:<file>:<rule>:<line>. Add an entry only after checking the value is not a secret.
+# <commit>:<file>:<rule>:<line>. Add an entry only after checking the value is not a secret,
+# and describe it here without quoting it (a quoted value is flagged again).
 #
-# agent_key="d01.growth_planner" is an agent id in a test, not a key (2026-12-13).
+# The generic-api-key rule matched an agent id passed as a task's agent key in
+# tests/test_workflow_runs.py; the first version of this file quoted it (2026-12-13).
 19712e1403d62f356dac4405f00cc18e85353485:apps/api/tests/test_workflow_runs.py:generic-api-key:80
+0f231428a7a53f112fa64205fc1960568833f429:.gitleaksignore:generic-api-key:4

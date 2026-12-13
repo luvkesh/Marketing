@@ -1,7 +1,7 @@
-"""Governance: pause switches, autonomy levels and Action Gateway decisions (backlog 2.4.1,
-part of 2.4.2 and 2.4.3)."""
+"""Governance: pause switches, autonomy levels, Action Gateway decisions and approvals
+(backlog 2.4.1, 2.2.4, part of 2.4.2 and 2.4.3)."""
 
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
@@ -12,15 +12,16 @@ from sqlalchemy import select
 from mos.api.deps import BrandScope, Maker, brand_scope, ensure_brand_access, require
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import not_found
-from mos.governance import service
+from mos.governance import approvals, service
 from mos.governance.catalog import ACTION_TYPES, DEPARTMENTS
-from mos.governance.models import ActionRequest
+from mos.governance.models import ActionRequest, Approval
 from mos.tenancy.models import Brand
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["governance"])
 OrgRead = Annotated[OrgContext, Depends(require("org.read"))]
 Govern = Annotated[OrgContext, Depends(require("governance.manage"))]
 BrandRead = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
+BrandDecide = Annotated[BrandScope, Depends(brand_scope("approvals.decide"))]
 
 Department = Literal[DEPARTMENTS]  # type: ignore[valid-type]
 Key = Annotated[str, Field(min_length=1, max_length=200, pattern=r"^[A-Za-z0-9_.:-]+$")]
@@ -236,3 +237,106 @@ async def list_action_requests(
         if decision is not None:
             query = query.where(ActionRequest.decision == decision)
         return (await session.scalars(query)).all()
+
+
+# --- approvals -----------------------------------------------------------------------------
+
+
+class ApprovedActionOut(BaseModel):
+    """What the approver is asked to approve: the request with its full content."""
+
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    requester_type: str
+    requester_ref: str
+    department: str
+    channel: str | None
+    action_type: str
+    target_ref: dict[str, Any]
+    payload: dict[str, Any]
+    estimated_cost_minor: int | None
+    currency: str | None
+    reasons: list[ReasonOut]
+    autonomy_level: int | None
+    workflow_id: str | None
+    task_id: str | None
+    created_at: datetime
+
+
+class ApprovalOut(BaseModel):
+    id: UUID
+    status: Literal[approvals.VIEW_STATUSES] = Field(  # type: ignore[valid-type]
+        description="A pending approval past expires_at shows as expired; it can no longer"
+        " be decided."
+    )
+    required_permission: str
+    payload_hash: str
+    expires_at: datetime
+    decided_by: UUID | None
+    decided_at: datetime | None
+    comment: str | None
+    created_at: datetime
+    action_request: ApprovedActionOut
+
+
+def _approval_out(row: Approval, request: ActionRequest, now: datetime) -> ApprovalOut:
+    return ApprovalOut(
+        id=row.id,
+        status=approvals.effective_status(row, now),
+        required_permission=row.required_permission,
+        payload_hash=row.payload_hash,
+        expires_at=row.expires_at,
+        decided_by=row.decided_by,
+        decided_at=row.decided_at,
+        comment=row.comment,
+        created_at=row.created_at,
+        action_request=ApprovedActionOut.model_validate(request),
+    )
+
+
+@router.get("/brands/{brand_id}/approvals", response_model=list[ApprovalOut])
+async def list_approvals(
+    s: BrandRead,
+    maker: Maker,
+    status: Literal[approvals.VIEW_STATUSES] | None = None,  # type: ignore[valid-type]
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+) -> list[ApprovalOut]:
+    now = datetime.now(UTC)
+    async with tenant_session(s.ctx, maker) as session:
+        query = (
+            select(Approval, ActionRequest)
+            .join(ActionRequest, ActionRequest.id == Approval.action_request_id)
+            .where(Approval.brand_id == s.brand_id)
+            .order_by(Approval.created_at.desc(), Approval.id.desc())
+            .limit(limit)
+        )
+        if status is not None:
+            query = query.where(approvals.with_status(status, now))
+        rows = (await session.execute(query)).all()
+        return [_approval_out(row, request, now) for row, request in rows]
+
+
+class DecisionIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    decision: Literal["approve", "reject"]
+    comment: str | None = Field(
+        default=None, max_length=1000, description="Required when rejecting."
+    )
+
+
+@router.post("/brands/{brand_id}/approvals/{approval_id}/decision", response_model=ApprovalOut)
+async def decide_approval(
+    approval_id: UUID, body: DecisionIn, s: BrandDecide, maker: Maker
+) -> ApprovalOut:
+    async with tenant_session(s.ctx, maker) as session:
+        row = await approvals.decide(
+            session,
+            s.ctx,
+            approval_id,
+            approve=body.decision == "approve",
+            comment=body.comment,
+            brand_id=s.brand_id,
+        )
+        request = await session.get(ActionRequest, row.action_request_id)
+        assert request is not None  # noqa: S101 (foreign key)
+        return _approval_out(row, request, datetime.now(UTC))

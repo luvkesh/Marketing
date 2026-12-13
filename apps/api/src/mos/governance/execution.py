@@ -1,11 +1,11 @@
 """Execution tokens: the only way an allowed action reaches a connector
 (SECURITY_AND_GOVERNANCE.md §3 step 8, CLAUDE.md constraint 2).
 
-On ``allow`` the gateway issues a signed token bound to the organization, the action
-request and its payload hash, valid for a few minutes. The connector worker redeems it:
-the signature, expiry, decision and pause state are checked again, and a row in
-``action_execution`` makes the token single-use. Only ``redeem`` builds an
-``ApprovedAction`` (a Semgrep rule enforces this).
+On ``allow``, or ``needs_approval`` once a person approved that payload, the gateway issues
+a signed token bound to the organization, the action request and its payload hash, valid for
+a few minutes. The connector worker redeems it: the signature, expiry, decision, approval and
+pause state are checked again, and a row in ``action_execution`` makes the token single-use.
+Only ``redeem`` builds an ``ApprovedAction`` (a Semgrep rule enforces this).
 """
 
 import base64
@@ -23,7 +23,8 @@ from mos.connectors.sdk import ApprovedAction, ExecutionResult, Verification
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError
 from mos.core.storage import ObjectStore
-from mos.governance.models import ActionExecution, ActionRequest
+from mos.governance import approvals
+from mos.governance.models import ActionExecution, ActionRequest, Approval
 from mos.governance.service import covering_pause
 
 VERSION = "v1"
@@ -39,9 +40,18 @@ def _signature(key: bytes, org_id: UUID, request: ActionRequest, expires: int) -
     return base64.urlsafe_b64encode(digest).rstrip(b"=").decode()
 
 
-def issue(key: bytes, ctx: OrgContext, request: ActionRequest, ttl_seconds: int) -> str:
-    if request.decision != "allow":
-        raise ProblemError(409, "not_allowed", f"the gateway decided {request.decision}")
+def issue(
+    key: bytes,
+    ctx: OrgContext,
+    request: ActionRequest,
+    ttl_seconds: int,
+    approval: Approval | None = None,
+) -> str:
+    """A token for an ``allow`` decision, or for ``needs_approval`` with its approved
+    approval (``approvals.authorize`` returns both after checking the content)."""
+    problem = approvals.refusal(request, approval)
+    if problem is not None:
+        raise problem
     expires = _now() + ttl_seconds
     return f"{VERSION}.{request.id}.{expires}.{_signature(key, ctx.org_id, request, expires)}"
 
@@ -76,8 +86,14 @@ async def redeem(
         raise _invalid()
     if expires < (now if now is not None else _now()):
         raise ProblemError(403, "token_expired", "execution token has expired")
-    if request.decision != "allow":
+    if request.decision == "deny":
         raise _invalid()
+    if request.decision != "allow":
+        # Locked, so a void or an expiry cannot pass this check halfway.
+        approval = await approvals.for_request(session, request.id, lock=True)
+        problem = approvals.refusal(request, approval)
+        if problem is not None:
+            raise problem
     # A pause activated after the decision still stops the action.
     paused_at = await covering_pause(
         session,

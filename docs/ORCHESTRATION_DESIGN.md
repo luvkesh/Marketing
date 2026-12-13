@@ -53,6 +53,8 @@ Task graph is a DAG stored as `task` + `task_dependency`. The orchestrator topol
 ## 7. Approvals
 Approval = Temporal signal on a waiting workflow. `approval` row records requester (agent/workflow), approver role required, policy rule that triggered it, payload snapshot hash, decision, decider, timestamp. If payload changes after approval, approval is invalidated (hash mismatch).
 
+As built (P2, 2.2.4): `mos.governance.approvals`. The gateway opens the approval with the `needs_approval` decision, in one transaction, with a 48-hour expiry. People decide through `POST /orgs/{o}/brands/{b}/approvals/{id}/decision` (`approvals.decide`, brand access, not the requester, a reason to reject). Before executing, the caller passes the hash of the content it holds now to `approvals.authorize`: a mismatch voids the approval (`payload_changed`), and execution tokens are issued and redeemed only while the approval is approved. Decisions emit `governance.approval.decided` outbox events; the Temporal timer and the signal to the waiting workflow come next.
+
 ## 8. Multi-objective decision engine (used by CMO and Optimization)
 Inputs: objective set with normalized weights (PRODUCT_REQUIREMENTS.md §5), floor constraints, KPI calculations with confidence classes, candidate actions with expected effect estimates.
 Steps:

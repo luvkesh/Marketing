@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #45 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #46 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,11 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "approvals" (stacked on the eval gate): backlog 2.2.4, first part (acceptance: a changed payload voids the approval).
+  - Every `needs_approval` decision opens one `approval` in the same transaction (migration 0021), bound to the request's payload hash, pending for 48 hours. The app role can change only its decision columns, so the binding cannot be rewritten.
+  - A person with `approvals.decide` and access to the brand approves or rejects (a reason is required); agents never decide, and the person who asked for an action cannot approve it. `GET /orgs/{o}/brands/{b}/approvals?status=` (with the full content to approve) and `POST …/approvals/{id}/decision`.
+  - Execution: `approvals.authorize` takes the hash of the content the caller holds now; different content is refused and voids an open or approved approval. Execution tokens are issued and redeemed for `needs_approval` requests only while their approval is approved, so a void between the two stops the token.
+  - Verified: 6 tests. Not yet: the Temporal timer that expires approvals and signals the waiting workflow (next PR; until then overdue approvals show as expired and cannot be decided or executed), the approvals queue page (2.4.6), escalation.
 - P2 PR "eval promotion gate" (stacked on agent evals): backlog 2.1.6 acceptance, a regression blocks agent version promotion.
   - `mos/agents/eval_results.json` records each evaluated version (fingerprint, eval set digest, score, previous version's score in the same run, route, date, cost). `python -m mos.cli agents-eval <agent> [--version n] --org --brand [--write]` runs the version and its predecessor with this environment's gateway.
   - The suite fails when an active version has no record for its exact definition, scores under 80%, or scores below its predecessor. Exempt: the three v1 agents, activated before evals existed, until a provider key allows a live run.

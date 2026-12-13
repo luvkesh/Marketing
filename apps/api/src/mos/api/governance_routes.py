@@ -19,7 +19,7 @@ from mos.api.deps import (
 )
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import not_found
-from mos.governance import approvals, policy, policy_store, service
+from mos.governance import approvals, autonomy, policy, policy_store, service
 from mos.governance.catalog import ACTION_TYPES, DEPARTMENTS
 from mos.governance.models import ActionRequest, Approval, PolicySet
 from mos.tenancy.models import Brand
@@ -31,6 +31,7 @@ BrandRead = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
 BrandDecide = Annotated[BrandScope, Depends(brand_scope("approvals.decide"))]
 
 Department = Literal[DEPARTMENTS]  # type: ignore[valid-type]
+Channel = Annotated[str, Field(min_length=1, max_length=40, pattern=r"^[a-z0-9_]+$")]
 Key = Annotated[str, Field(min_length=1, max_length=200, pattern=r"^[A-Za-z0-9_.:-]+$")]
 
 
@@ -193,6 +194,116 @@ async def list_autonomy(ctx: OrgRead, maker: Maker) -> AutonomyOverview:
         return AutonomyOverview(
             default_level=service.DEFAULT_LEVEL,
             settings=[AutonomyOut.model_validate(s) for s in visible],
+        )
+
+
+class AutonomyScopeIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    level: int = Field(ge=1, le=5)
+    brand_id: UUID | None = Field(default=None, description="Unset: every brand.")
+    department: Key | None = Field(default=None, description="A department key.")
+    channel: Channel | None = None
+    action_type: Key | None = Field(default=None, description="An action type key.")
+
+    def proposed(self) -> autonomy.Proposed:
+        return autonomy.Proposed(
+            self.level, self.brand_id, self.department, self.channel, self.action_type
+        )
+
+
+class AutonomyIn(AutonomyScopeIn):
+    reason: str = Field(min_length=3, max_length=500)
+    preview_hash: str | None = Field(
+        default=None,
+        description="From the preview. Required when the change raises any effective level.",
+    )
+
+
+class AutonomyChangeOut(BaseModel):
+    brand_id: UUID | None = Field(description="Null: every brand without its own setting.")
+    department: str
+    channel: str | None = Field(description="Null: any channel without its own setting.")
+    action_type: str
+    before: int
+    after: int
+    before_behaviour: autonomy.Behaviour
+    after_behaviour: autonomy.Behaviour
+    unlocks: bool = Field(description="Agents may do more on their own than before.")
+
+
+class AutonomyPreviewOut(BaseModel):
+    current_level: int | None = Field(description="The level set at exactly this scope.")
+    raises: bool = Field(description="Needs the preview acknowledged and MFA step-up.")
+    changes: list[AutonomyChangeOut]
+    preview_hash: str
+
+
+class AutonomySetOut(BaseModel):
+    setting: AutonomyOut
+    changed: bool = Field(description="False: the scope already had this level.")
+    preview: AutonomyPreviewOut
+
+
+def _preview_out(found: service.AutonomyPreview) -> AutonomyPreviewOut:
+    return AutonomyPreviewOut(
+        current_level=found.current.level if found.current else None,
+        raises=found.raises,
+        changes=[
+            AutonomyChangeOut(
+                brand_id=c.brand_id,
+                department=c.department,
+                channel=c.channel,
+                action_type=c.action_type,
+                before=c.before,
+                after=c.after,
+                before_behaviour=c.before_behaviour,
+                after_behaviour=c.after_behaviour,
+                unlocks=c.unlocks,
+            )
+            for c in found.changes
+        ],
+        preview_hash=found.digest,
+    )
+
+
+Manage = Annotated[OrgContext, Depends(require("autonomy.manage"))]
+
+
+@router.post("/governance/autonomy/preview", response_model=AutonomyPreviewOut)
+async def preview_autonomy(body: AutonomyScopeIn, ctx: Manage, maker: Maker) -> AutonomyPreviewOut:
+    """What setting this level would change, for the acknowledgement screen
+    (AUTONOMY_POLICY.md §1). Changes nothing."""
+    async with tenant_session(ctx, maker) as session:
+        return _preview_out(await service.preview_autonomy(session, ctx, body.proposed()))
+
+
+@router.put("/governance/autonomy", response_model=AutonomySetOut)
+async def set_autonomy(
+    body: AutonomyIn, ctx: Manage, maker: Maker, sign_in: RecentSignIn
+) -> AutonomySetOut:
+    """Sets the level for one scope. Lowering applies at once. A change that raises any
+    effective level needs the current preview's ``preview_hash`` (409 otherwise) and a
+    recent sign-in with a second factor (MFA step-up)."""
+    async with tenant_session(ctx, maker) as session:
+        setting, found = await service.set_autonomy(
+            session,
+            ctx,
+            level=body.level,
+            brand_id=body.brand_id,
+            department=body.department,
+            channel=body.channel,
+            action_type=body.action_type,
+            reason=body.reason,
+            acknowledged=body.preview_hash,
+        )
+        changed = found.current is None or found.current.id != setting.id
+        if changed and found.raises:
+            # Raising rolls the change back.
+            sign_in.require("governance.autonomy_raise")
+        return AutonomySetOut(
+            setting=AutonomyOut.model_validate(setting),
+            changed=changed,
+            preview=_preview_out(found),
         )
 
 

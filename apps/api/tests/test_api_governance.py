@@ -14,6 +14,7 @@ from mos.core.errors import ProblemError
 from mos.governance import service
 from mos.governance.gateway import IntegrationState, Requester
 from mos.iam.permissions import permissions_for
+from tests import helpers
 from tests.conftest import DbHandles
 from tests.helpers import add_member, auth, first_brand, make_client, new_org, new_sub, user_id_of
 
@@ -276,7 +277,7 @@ async def test_autonomy_resolution(test_db: DbHandles, org: Org) -> None:
 
     async def set_level(level: int, **scope: Any) -> None:
         async with tenant_session(ctx, test_db.app_maker) as session:
-            await service.set_autonomy(session, ctx, level=level, **scope)
+            await helpers.set_level(session, ctx, level, **scope)
 
     assert await level("content.publish", "organic_social", "instagram") == 1  # default
     await set_level(4, department="organic_social")
@@ -324,7 +325,7 @@ async def test_agent_requests_follow_autonomy(test_db: DbHandles, org: Org) -> N
 
     ctx = org.ctx()
     async with tenant_session(ctx, test_db.app_maker) as session:
-        await service.set_autonomy(session, ctx, level=3, department="organic_social")
+        await helpers.set_level(session, ctx, 3, department="organic_social")
     l3 = await submit(test_db, org, publish(org, "a-2"), bot, delegations=delegated)
     assert (l3.request.decision, l3.request.autonomy_level) == ("needs_approval", 3)
     # Without delegation the agent is refused before autonomy is considered.

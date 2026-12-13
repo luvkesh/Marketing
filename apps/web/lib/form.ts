@@ -49,6 +49,8 @@ const MESSAGES: Record<string, string> = {
   connector_output_invalid: "The platform sent numbers we could not accept, so nothing was stored.",
   [STEP_UP_CODE]: "Confirm it's you with your second factor, then save again. Nothing was changed.",
   quota_change_refused: "This limit cannot be changed that way.",
+  acknowledgement_required: "Preview the change and confirm what it unlocks first.",
+  preview_outdated: "Levels changed since this preview. Preview the change again.",
 };
 
 /** Turns an API problem into a message a person can act on. */

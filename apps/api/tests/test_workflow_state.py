@@ -14,7 +14,6 @@ from sqlalchemy.exc import DBAPIError
 from mos.audit.models import AuditEvent
 from mos.core.db import OrgContext, tenant_session
 from mos.governance import approvals
-from mos.governance import service as governance
 from mos.governance.gateway import Requester
 from mos.iam.permissions import permissions_for
 from mos.outbox.models import OutboxEvent
@@ -23,7 +22,7 @@ from mos.workflow import state_machine as sm
 from mos.workflow.models import Task, WorkflowInstance
 from mos.workflow.service import Evidence
 from tests.conftest import DbHandles
-from tests.helpers import make_client
+from tests.helpers import make_client, set_level
 from tests.test_api_governance import Delegated, Org, publish, submit
 from tests.test_connector_sync import make_org
 
@@ -305,7 +304,7 @@ async def test_a_decision_waiting_for_approval_runs_once_approved(
     await move(test_db, reviewer, instance_id, "approved")
     owner = org.ctx()
     async with tenant_session(owner, test_db.app_maker) as session:
-        await governance.set_autonomy(session, owner, level=3, department="organic_social")
+        await set_level(session, owner, 3, department="organic_social")
     waiting = await submit(
         test_db,
         org,

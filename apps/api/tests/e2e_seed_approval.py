@@ -19,6 +19,7 @@ import mos.registry  # noqa: F401 (every model, so foreign keys resolve)
 from mos.core.db import OrgContext, get_sessionmaker, tenant_session
 from mos.core.ids import uuid7
 from mos.governance import service
+from mos.governance.autonomy import Proposed
 from mos.governance.gateway import IntegrationState, Requester
 from mos.iam.models import Membership
 from mos.iam.permissions import permissions_for
@@ -56,7 +57,12 @@ async def seed(org_id: UUID, brand_id: UUID, text: str) -> str:
         permissions=permissions_for("owner"),
     )
     async with tenant_session(ctx, maker) as session:
-        await service.set_autonomy(session, ctx, level=3, department="organic_social")
+        found = await service.preview_autonomy(
+            session, ctx, Proposed(3, department="organic_social")
+        )
+        await service.set_autonomy(
+            session, ctx, level=3, department="organic_social", acknowledged=found.digest
+        )
         submitted = await service.submit(
             session,
             ctx,

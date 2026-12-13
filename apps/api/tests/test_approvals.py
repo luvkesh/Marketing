@@ -19,7 +19,16 @@ from mos.governance.models import ActionRequest, Approval
 from mos.iam.permissions import permissions_for
 from mos.outbox.models import OutboxEvent
 from tests.conftest import DbHandles
-from tests.helpers import add_member, auth, first_brand, make_client, new_org, new_sub, user_id_of
+from tests.helpers import (
+    add_member,
+    auth,
+    first_brand,
+    make_client,
+    new_org,
+    new_sub,
+    set_level,
+    user_id_of,
+)
 from tests.test_api_governance import Delegated, Org, publish, submit
 from tests.test_execution_tokens import KEY, TTL, redeem
 
@@ -42,7 +51,7 @@ async def org(client: AsyncClient, test_db: DbHandles) -> Org:
     org = Org(owner, UUID(created["id"]), UUID(brand), await user_id_of(client, owner))
     ctx = org.ctx()
     async with tenant_session(ctx, test_db.app_maker) as session:
-        await service.set_autonomy(session, ctx, level=3, department="organic_social")
+        await set_level(session, ctx, 3, department="organic_social")
     return org
 
 

@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #56 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #57 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,12 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "autonomy settings" (stacked on MFA step-up): backlog 2.4.3 (acceptance: resolution rules tested).
+  - Resolution moved into one pure function (`mos.governance.autonomy`) that the gateway and the new preview share. The preview lists every place whose effective level would move, with what agents may do before and after and whether it unlocks more.
+  - `POST /governance/autonomy/preview` and `PUT /governance/autonomy`: raising any effective level needs the preview's hash (so the person saw exactly what it unlocks; a preview made stale by another change is refused) and MFA step-up. Lowering applies at once; the same level again changes nothing. Brand-limited admins change only their brands.
+  - Autonomy page (new nav entry): current levels, the five levels explained, a form to preview a change by brand, department, channel and action, and the acknowledgement to raise.
+  - Verified: 18 API tests (resolution incl. the lowest-wins rule for public-facing actions, behaviour per level, preview contents and grouping, digest goes stale, acknowledgement, stale previews, step-up, permissions, validation, other organizations); existing gateway and approval tests now set levels through the preview. 3 web unit tests, 1 browser test (raise organic social to L3 with acknowledgement and step-up, then lower Instagram to L2 without). Full API suite: 1,020 passed; 16 browser tests.
+  - Not yet: removing a setting (back to inherited), promotion suggestions and automatic demotion (AUTONOMY_POLICY §6 and §7), routine checks that make L4 differ from L3.
 - P1 PR "MFA step-up" (stacked on cost attribution): backlog 1.2.8 (acceptance: step-up required on sensitive endpoints).
   - The API reads `auth_time`, `acr` and `amr` from access tokens and asks for a sign-in with a second factor in the last 5 minutes before: raising a model spend limit, saving a new policy version, granting the owner, admin or approver role. It answers with the RFC 9470 challenge, only once the change is otherwise valid and allowed, and saves nothing without it. Which `acr`/`amr` values mean MFA is configuration, because the provider is not chosen yet (OD-06 must issue `auth_time` and `acr` or `amr` in access tokens).
   - Web: forms show "Confirm it's you"; sign-in runs again with `prompt=login`, `max_age` and the configured `acr_values`, then returns to the page. Local and CI sign-in takes any six digits as the second factor. Owners can now change the daily and monthly spend limits on the Costs page.

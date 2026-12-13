@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, InlineAlert } from "@mos/ui";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useRef, useTransition, type ReactNode } from "react";
 
 import type { FormState } from "@/lib/form";
@@ -31,6 +31,9 @@ export function ActionForm({
   const [, startTransition] = useTransition();
   const ref = useRef<HTMLFormElement>(null);
   const pathname = usePathname();
+  const search = useSearchParams().toString();
+  // After signing in again the person returns to this exact page, query included.
+  const here = search ? `${pathname}?${search}` : pathname;
   useEffect(() => {
     if (resetOnSuccess && state.ok) ref.current?.reset();
   }, [state, resetOnSuccess]);
@@ -46,7 +49,7 @@ export function ActionForm({
     >
       {state.stepUp ? (
         <InlineAlert tone="warning" title={state.error ?? "Confirm it's you"}>
-          <a className="font-medium underline" href={stepUpHref(pathname, state.stepUp.maxAge)}>
+          <a className="font-medium underline" href={stepUpHref(here, state.stepUp.maxAge)}>
             Confirm it&apos;s you
           </a>
         </InlineAlert>

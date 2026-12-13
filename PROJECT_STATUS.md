@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #13); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #14); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,12 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P1 PR "observability baseline" (stacked on images/SAST): backlog 1.1.5.
+  - OpenTelemetry tracing: request span per route plus a span per SQL statement in the same trace (AC "trace spans API→DB visible"); OTLP/HTTP export when `MOS_OTEL_EXPORTER_OTLP_ENDPOINT` is set.
+  - JSON logs with trace, span, request and organization ids; one access line per request; uvicorn logs go through the same handler.
+  - `X-Request-ID` on every response; unhandled errors return problem+json `internal_error` with trace and request ids and never the exception text.
+  - Privacy: no query strings, bound SQL values, bodies, headers or emails in spans.
+  - Verified locally: 218 API tests (6 new); a real uvicorn run exported spans to a local OTLP sink and wrote JSON logs with ids.
 - P1 PR "container images and SAST" (stacked on the claims/products/audiences pages): backlog 1.1.3 (SAST, build images).
   - `apps/api/Dockerfile` (uv, production deps only, non-root uid 10001, migrations included, `alembic upgrade head` as a one-off) and `apps/web/Dockerfile` (Next.js standalone server, non-root). Both read all settings at runtime, so one image serves every environment.
   - CI job builds both images, checks they run as non-root, runs migrations and role bootstrap from the API image, then starts both containers and checks readiness, security headers (including the runtime upload origin) and static assets.
@@ -82,7 +88,7 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress
 - Aertrip review of Phase 0 documents and the open decisions below.
 
 ## Outstanding
-- P1 still to build: invitations (1.2.5), MFA step-up (1.2.8), admin/export/delete (1.7.x), image CVE scanning (1.1.3), staging IaC (1.1.4), observability (1.1.5).
+- P1 still to build: invitations (1.2.5), MFA step-up (1.2.8), admin/export/delete (1.7.x), image CVE scanning (1.1.3), staging IaC (1.1.4).
 - P0-05 register developer apps and start business verification with Meta, Google (Ads developer token, OAuth consent), LinkedIn and X. These reviews are the longest external lead time.
 - Each ADR moves from Proposed to Accepted after review.
 

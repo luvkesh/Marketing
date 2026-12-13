@@ -30,6 +30,14 @@ GitHub Actions: build → test → scan → SBOM → sign image → deploy stagi
 ## 5. Observability & on-call
 OTel collector → traces/metrics/logs backend (Grafana stack or vendor). SLOs: API availability, publish success, sync freshness, gateway latency. Alerts paged for: pause path failure, budget discrepancy, publish failure spike, sync stale, provider outage, audit chain verify failure.
 
+**What the API emits today (P1, `mos/core/observability.py`):**
+- Traces: one server span per request (named by route template, health checks excluded) and one client span per SQL statement in the same trace. Exported over OTLP/HTTP when `MOS_OTEL_EXPORTER_OTLP_ENDPOINT` is set; on AWS, run the ADOT collector as a sidecar (`http://localhost:4318`) and forward to X-Ray or the chosen backend. Sampling: `MOS_OTEL_SAMPLE_RATIO` (parent-based).
+- Logs: JSON lines on stdout outside local (`MOS_LOG_FORMAT`, `MOS_LOG_LEVEL`), each with `trace_id`, `span_id`, `request_id` and `organization_id` when known; one `mos.access` line per request with method, route template, status and duration.
+- Request ids: an incoming `X-Request-ID` (1–64 of `A-Za-z0-9._-`) is kept, otherwise one is generated; it is returned on every response.
+- Errors: unhandled exceptions are logged with their stack and recorded on the span; the caller gets problem+json `internal_error` with the trace and request ids, never the exception text.
+- Privacy: query strings are dropped from spans; SQL spans carry statements with placeholders, never bound values; no bodies, headers or emails are recorded.
+- Not yet: metrics, web (Next.js) traces and trace propagation from web to API, worker traces (with Temporal in P2).
+
 ## 6. DR
 RPO 15 min (PITR), RTO 4 h. Cross-region snapshot copies daily. Runbooks in `/docs/runbooks`. Temporal history backup per provider guidance.
 

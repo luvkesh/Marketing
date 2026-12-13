@@ -1,5 +1,6 @@
 from fastapi import FastAPI
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from mos.api.bi_routes import router as bi_router
 from mos.api.knowledge_routes import router as knowledge_router
@@ -10,9 +11,19 @@ from mos.core.db import get_sessionmaker
 from mos.core.errors import install_handlers
 from mos.core.health import CheckFn, build_router
 from mos.core.malware import Scanner, scanner_from_settings
+from mos.core.observability import (
+    RequestContextMiddleware,
+    configure_logging,
+    configure_tracing,
+    drop_query_string,
+    instrument_engine,
+)
 from mos.core.storage import ObjectStore, S3ObjectStore
 from mos.iam.auth import TokenVerifier, verifier_from_settings
 from mos.knowledge.embeddings import Embedder, embedder_from_settings
+
+VERSION = "0.1.0"
+QUIET_PATHS = frozenset({"/healthz", "/readyz"})
 
 
 def create_app(
@@ -26,10 +37,19 @@ def create_app(
     embedder: Embedder | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
-    app = FastAPI(title="AI Marketing & Growth OS API", version="0.1.0")
+    configure_logging(settings.resolved_log_format, settings.log_level)
+    configure_tracing(
+        settings.environment,
+        VERSION,
+        settings.otel_exporter_otlp_endpoint,
+        settings.otel_sample_ratio,
+    )
+    app = FastAPI(title="AI Marketing & Growth OS API", version=VERSION)
     app.state.settings = settings
     app.state.verifier = verifier or verifier_from_settings(settings)
     app.state.sessionmaker = maker or get_sessionmaker()
+    if isinstance(bind := app.state.sessionmaker.kw.get("bind"), AsyncEngine):
+        instrument_engine(bind)
     app.state.store = store or S3ObjectStore.from_settings(settings)
     app.state.scanner = scanner or scanner_from_settings(
         settings.av_scanner, settings.clamd_host, settings.clamd_port
@@ -43,6 +63,13 @@ def create_app(
     app.include_router(bi_router)
     app.include_router(objective_router)
     app.include_router(knowledge_router)
+    app.add_middleware(RequestContextMiddleware, quiet_paths=QUIET_PATHS)
+    FastAPIInstrumentor.instrument_app(
+        app,
+        excluded_urls="/healthz,/readyz",
+        server_request_hook=drop_query_string,
+        exclude_spans=["receive", "send"],
+    )
     return app
 
 

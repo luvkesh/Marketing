@@ -45,6 +45,18 @@ class Settings(BaseSettings):
     embedding_provider: Literal["bedrock_cohere", "local_hashing"] = "local_hashing"
     bedrock_region: str = "ap-south-1"
     embedding_model_id: str = "cohere.embed-multilingual-v3"
+    # Observability. Logs are JSON outside local unless set. Traces export over OTLP/HTTP
+    # when the endpoint is set (e.g. an ADOT collector at http://localhost:4318).
+    log_format: Literal["json", "text"] | None = None
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    otel_exporter_otlp_endpoint: str | None = None
+    otel_sample_ratio: float = Field(default=1.0, ge=0.0, le=1.0)
+
+    @property
+    def resolved_log_format(self) -> str:
+        if self.log_format is not None:
+            return self.log_format
+        return "text" if self.environment == "local" else "json"
 
     @model_validator(mode="after")
     def _hosted_environments_scan_uploads(self) -> "Settings":

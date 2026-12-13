@@ -1,7 +1,9 @@
 """Activities: the IO of workflows. Each opens its own tenant session as the system actor
 and calls the owning module's service, exactly as an API request would."""
 
-from collections.abc import Callable
+import asyncio
+from collections.abc import AsyncIterator, Callable
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Final
@@ -104,22 +106,26 @@ class AgentActivities:
         """Claims the task in one transaction, then runs its agent and moves the task in
         another. Raises a retryable error while the model is unavailable."""
         ctx = OrgContext(org_id=request.org_id, actor_type="system", actor_id=None)
-        attempt = activity.info().attempt
+        info = activity.info()
         try:
-            async with tenant_session(ctx, self.maker) as session:
-                state = await agent_tasks.claim(session, ctx, request.task_id)
-            if state != "in_progress":
-                return AgentTaskReport(task_state=state)
-            async with tenant_session(ctx, self.maker) as session:
-                outcome = await agent_tasks.run(
-                    session,
-                    ctx,
-                    self.services,
-                    request.task_id,
-                    final_attempt=attempt >= AGENT_ATTEMPTS,
-                )
+            async with _heartbeats(info.heartbeat_timeout):
+                async with tenant_session(ctx, self.maker) as session:
+                    state = await agent_tasks.claim(session, ctx, request.task_id)
+                if state != "in_progress":
+                    return AgentTaskReport(task_state=state)
+                # A worker killed here leaves the transaction uncommitted: Postgres rolls it
+                # back, and the retry runs the agent again from a task still in_progress.
+                async with tenant_session(ctx, self.maker) as session:
+                    outcome = await agent_tasks.run(
+                        session,
+                        ctx,
+                        self.services,
+                        request.task_id,
+                        final_attempt=info.attempt >= AGENT_ATTEMPTS,
+                    )
         except ProblemError as problem:
             raise as_application_error(problem) from None
+        attempt = info.attempt
         execution = outcome.execution
         if outcome.retry:
             raise ApplicationError(
@@ -171,6 +177,26 @@ class ReviewActivities:
         ctx = _system(org_id)
         async with tenant_session(ctx, self.maker) as session:
             return await weekly_review.finish(session, ctx, instance_id)
+
+
+@asynccontextmanager
+async def _heartbeats(limit: timedelta | None) -> AsyncIterator[None]:
+    """Heartbeats while the body runs (model calls can take minutes), so a killed worker is
+    noticed after ``limit`` rather than the activity's whole time limit."""
+
+    async def beat(every: float) -> None:
+        while True:
+            activity.heartbeat()
+            await asyncio.sleep(every)
+
+    if limit is None:
+        yield
+        return
+    task = asyncio.create_task(beat(limit.total_seconds() / 3))
+    try:
+        yield
+    finally:
+        task.cancel()
 
 
 def _system(org_id: UUID) -> OrgContext:

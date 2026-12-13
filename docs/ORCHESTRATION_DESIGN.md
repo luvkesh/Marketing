@@ -46,7 +46,7 @@ Task graph is a DAG stored as `task` + `task_dependency`. The orchestrator topol
 | Idempotency | `idempotency_key` on every ActionRequest; unique index; connectors pass platform idempotency keys where supported, else pre-check + reconcile |
 | Retries | Activity retry policy per type; non-retryable errors (policy deny, 4xx validation) fail fast |
 | Loop guards | Max DAG depth 6, max tasks per workflow 200, max revision cycles 3 then escalate, max LLM spend per workflow |
-| Timeouts | Approval timers (default 48h → escalate or expire), activity start-to-close |
+| Timeouts | Approval timers (default 48h → escalate or expire), activity start-to-close; long activities heartbeat (agent tasks: 60 s heartbeat timeout, so a killed worker's attempt is retried on another within about a minute) |
 | Recovery | Temporal replay; compensations for partial multi-step actions (e.g. campaign created but ad set failed → pause campaign) |
 | Concurrency | Per-org and per-connector semaphores in Redis |
 

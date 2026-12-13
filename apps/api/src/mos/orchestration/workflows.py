@@ -37,9 +37,9 @@ SYNC_RETRY = RetryPolicy(
 
 
 # The activity sets its own wait while the model is unavailable (doubling, at most ten
-# minutes) and blocks the task on the last attempt; this interval covers crashes.
+# minutes) and blocks the task on the last attempt; this interval covers crashed workers.
 AGENT_RETRY = RetryPolicy(
-    initial_interval=timedelta(seconds=30),
+    initial_interval=timedelta(seconds=5),
     backoff_coefficient=2.0,
     maximum_interval=timedelta(minutes=10),
     maximum_attempts=AGENT_ATTEMPTS,
@@ -77,6 +77,8 @@ class AgentTaskWorkflow:
             task_queue=sibling(workflow.info().task_queue, "agents"),
             # A tool loop makes up to 12 model calls.
             start_to_close_timeout=timedelta(minutes=30),
+            # A killed worker is noticed within this, not after the 30 minutes.
+            heartbeat_timeout=timedelta(seconds=request.heartbeat_seconds),
             retry_policy=AGENT_RETRY,
         )
 

@@ -87,7 +87,7 @@ Status: Phase 0 draft v0.1. ERD: `diagrams/02-erd.md`. Physical DDL is produced 
 | task | workflow_instance, agent_key, state, input_ref, output_ref, assigned_at, attempts, cost_minor |
 | task_dependency | task_id, depends_on_task_id |
 | agent_execution | task, agent_key+version, model, prompt_hash, input_hash, output jsonb, validation_result, tokens_in/out, cost_minor, latency_ms, trace_id |
-| model_usage | Built (P2): org, brand, generation_id + attempt, task_type, provider, model, effort, routing_version, status (succeeded, refused, failed, rejected), error kind and detail (no prompt text), stop reason, refusal category, input/output/cache-write (5m, 1h)/cache-read tokens, `cost_nanos` (ADR-018) + currency, price_version, provider request id, latency, requester, created_at. Append-only, RLS. Monthly partitions deferred like metric_observation |
+| model_usage | Built (P2): org, brand, generation_id + attempt, task_type, provider, model, effort, routing_version, status (succeeded, refused, invalid, failed, rejected; invalid = structured output that did not validate, migration 0011), error kind and detail (no prompt text or answer values), stop reason, refusal category, input/output/cache-write (5m, 1h)/cache-read tokens, `cost_nanos` (ADR-018) + currency, price_version, provider request id, latency, requester, created_at. Append-only, RLS. Monthly partitions deferred like metric_observation |
 | agent_evaluation | agent_key+version, eval_set, metrics jsonb, passed |
 
 ### 2.6 Commercial operations

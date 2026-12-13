@@ -5,13 +5,19 @@ Refusals and invalid requests end the call: a refusal is the model's answer (the
 escalates it to a person), and a request one provider rejects as invalid is not retried on
 another. Nothing here raises after writing: the caller commits the session, so failed
 attempts are kept in the ledger, then reports the outcome.
+
+With an output model (structured output), every answer is validated against it. An answer
+that does not validate is sent back on the same route with the problems listed, up to
+``max_repairs`` times; if it still does not validate the call ends as ``invalid`` and no
+answer is returned, so unvalidated output never reaches the caller.
 """
 
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from uuid import UUID
 
 import anthropic
+from pydantic import BaseModel, ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
@@ -24,6 +30,7 @@ from mos.model_gateway.providers.anthropic import AnthropicProvider
 from mos.model_gateway.providers.fake import FakeProvider
 from mos.model_gateway.types import (
     Completion,
+    Message,
     ModelRequest,
     Provider,
     ProviderRejectedError,
@@ -31,11 +38,18 @@ from mos.model_gateway.types import (
     Route,
 )
 
+REPAIR_PROMPT = (
+    "Your previous answer did not match the required JSON schema. Problems:\n{problems}\n"
+    "Reply again with only the corrected JSON."
+)
+# Statuses that end a call with the attempt's own status; "failed" becomes "unavailable".
+_FINAL = frozenset({"succeeded", "refused", "rejected", "invalid"})
+
 
 @dataclass(frozen=True)
 class Attempt:
     route: Route
-    status: str  # succeeded | refused | failed | rejected
+    status: str  # succeeded | refused | invalid | failed | rejected
     usage_id: UUID
     cost_nanos: int
     error_kind: str | None = None
@@ -44,18 +58,24 @@ class Attempt:
 @dataclass(frozen=True)
 class Generation:
     generation_id: UUID
+    # The answer, when the call succeeded or the model refused. Never an answer that did not
+    # validate against the output model.
     completion: Completion | None
     route: Route | None
     attempts: tuple[Attempt, ...] = field(default_factory=tuple)
+    # The validated answer when the call named an output model and succeeded.
+    parsed: BaseModel | None = None
 
     @property
     def status(self) -> str:
-        """succeeded, refused, rejected, or unavailable when every route failed."""
-        return self.attempts[-1].status if self.completion or self.rejected else "unavailable"
+        """succeeded, refused, rejected, invalid, or unavailable when the last attempt
+        failed (every route was unavailable, or a repair hit an outage)."""
+        last = self.attempts[-1].status if self.attempts else "failed"
+        return last if last in _FINAL else "unavailable"
 
     @property
     def rejected(self) -> bool:
-        return bool(self.attempts) and self.attempts[-1].status == "rejected"
+        return self.status == "rejected"
 
     @property
     def cost_nanos(self) -> int:
@@ -66,20 +86,45 @@ class UnknownTaskTypeError(ValueError):
     pass
 
 
+@dataclass(frozen=True)
+class _Tried:
+    attempt: Attempt
+    completion: Completion | None = None
+    parsed: BaseModel | None = None
+    problems: str = ""
+
+
+@dataclass
+class _Call:
+    """The attempts of one ``generate`` call."""
+
+    session: AsyncSession
+    ctx: OrgContext
+    brand_id: UUID | None
+    generation_id: UUID
+    output: type[BaseModel] | None
+    attempts: list[Attempt] = field(default_factory=list)
+
+
 class Gateway:
     def __init__(
         self,
         providers: dict[str, Provider],
         table: routing.RoutingTable,
         prices: pricing.PriceTable,
+        *,
+        max_repairs: int = 1,
     ) -> None:
         missing = sorted({r.provider for r in table.all_routes()} - set(providers))
         if missing:
             raise ValueError(f"routes use unconfigured providers: {', '.join(missing)}")
+        if max_repairs < 0:
+            raise ValueError("max_repairs must not be negative")
         prices.require_routes(table.all_routes())
         self._providers = providers
         self._table = table
         self._prices = prices
+        self._max_repairs = max_repairs
 
     async def generate(
         self,
@@ -88,112 +133,117 @@ class Gateway:
         request: ModelRequest,
         *,
         brand_id: UUID | None = None,
+        output: type[BaseModel] | None = None,
     ) -> Generation:
         routes = self._table.for_task(request.task_type)
         if not routes:
             raise UnknownTaskTypeError(f"no routes for task type {request.task_type!r}")
-        generation_id = uuid7()
-        attempts: list[Attempt] = []
-        result: Completion | None = None
-        served: Route | None = None
-        for number, route in enumerate(routes, start=1):
-            started = time.monotonic()
-            try:
-                completion = await self._providers[route.provider].complete(route, request)
-            except ProviderUnavailableError as exc:
-                attempts.append(
-                    await self._record(
-                        session,
-                        ctx,
-                        brand_id,
-                        generation_id,
-                        number,
-                        request,
-                        route,
-                        started,
-                        status="failed",
-                        error=(exc.kind, exc.detail),
-                    )
-                )
+        if output is not None:
+            request = replace(request, output_schema=output.model_json_schema())
+        call = _Call(session, ctx, brand_id, uuid7(), output)
+        tried: _Tried | None = None
+        for route in routes:
+            tried = await self._attempt(call, route, request)
+            if tried.attempt.status == "failed":
                 continue
-            except ProviderRejectedError as exc:
-                attempts.append(
-                    await self._record(
-                        session,
-                        ctx,
-                        brand_id,
-                        generation_id,
-                        number,
-                        request,
-                        route,
-                        started,
-                        status="rejected",
-                        error=(exc.kind, exc.detail),
-                    )
-                )
+            repaired = request
+            for _ in range(self._max_repairs):
+                if tried.attempt.status != "invalid" or tried.completion is None:
+                    break
+                repaired = _with_repair(repaired, tried.completion, tried.problems)
+                tried = await self._attempt(call, route, repaired)
+            if tried.attempt.status != "failed":
                 break
-            status = "refused" if completion.stop_reason == "refusal" else "succeeded"
-            attempts.append(
-                await self._record(
-                    session,
-                    ctx,
-                    brand_id,
-                    generation_id,
-                    number,
-                    request,
-                    route,
-                    started,
-                    status=status,
-                    completion=completion,
-                )
-            )
-            result, served = completion, route
-            break
+            # A repair hit an outage: the next route starts again from the original request.
 
-        generation = Generation(generation_id, result, served, tuple(attempts))
+        answered = tried is not None and tried.attempt.status in ("succeeded", "refused")
+        generation = Generation(
+            call.generation_id,
+            tried.completion if answered and tried else None,
+            tried.attempt.route if answered and tried else None,
+            tuple(call.attempts),
+            tried.parsed if tried else None,
+        )
+        served = generation.route
         await audit.record(
             session,
             ctx,
             "model.generation",
             "model_generation",
-            generation_id,
+            call.generation_id,
             {
                 "task_type": request.task_type,
                 "status": generation.status,
                 "provider": served.provider if served else None,
                 "model": served.model if served else None,
-                "attempts": len(attempts),
+                "attempts": len(call.attempts),
+                "structured": output is not None,
                 "cost_nanos": generation.cost_nanos,
                 "currency": self._prices.currency,
             },
         )
         return generation
 
+    async def _attempt(self, call: _Call, route: Route, request: ModelRequest) -> _Tried:
+        """One provider call, validated and recorded."""
+        started = time.monotonic()
+        try:
+            completion = await self._providers[route.provider].complete(route, request)
+        except ProviderUnavailableError as exc:
+            attempt = await self._record(
+                call, request, route, started, "failed", error=(exc.kind, exc.detail)
+            )
+            return _Tried(attempt)
+        except ProviderRejectedError as exc:
+            attempt = await self._record(
+                call, request, route, started, "rejected", error=(exc.kind, exc.detail)
+            )
+            return _Tried(attempt)
+        if completion.stop_reason == "refusal":
+            attempt = await self._record(call, request, route, started, "refused", completion)
+            return _Tried(attempt, completion)
+        if call.output is None:
+            attempt = await self._record(call, request, route, started, "succeeded", completion)
+            return _Tried(attempt, completion)
+        try:
+            parsed = call.output.model_validate_json(completion.text)
+        except ValidationError as exc:
+            problems = _problems(exc)
+            attempt = await self._record(
+                call,
+                request,
+                route,
+                started,
+                "invalid",
+                completion,
+                error=("schema_mismatch", problems),
+            )
+            return _Tried(attempt, completion, problems=problems)
+        attempt = await self._record(call, request, route, started, "succeeded", completion)
+        return _Tried(attempt, completion, parsed)
+
     async def _record(
         self,
-        session: AsyncSession,
-        ctx: OrgContext,
-        brand_id: UUID | None,
-        generation_id: UUID,
-        attempt: int,
+        call: _Call,
         request: ModelRequest,
         route: Route,
         started: float,
-        *,
         status: str,
         completion: Completion | None = None,
+        *,
         error: tuple[str, str] | None = None,
     ) -> Attempt:
         price = self._prices.price(route.provider, route.model)
         assert price is not None  # noqa: S101 (checked for every route at construction)
         usage = completion.usage if completion else None
         cost = price.cost(usage) if usage else 0
+        ctx = call.ctx
         row = ModelUsage(
             id=uuid7(),
             organization_id=ctx.org_id,
-            brand_id=brand_id,
-            generation_id=generation_id,
-            attempt=attempt,
+            brand_id=call.brand_id,
+            generation_id=call.generation_id,
+            attempt=len(call.attempts) + 1,
             task_type=request.task_type,
             provider=route.provider,
             model=route.model,
@@ -217,9 +267,32 @@ class Gateway:
             requested_by_type=ctx.actor_type if ctx.actor_type in ("user", "agent") else "system",
             requested_by_ref=str(ctx.actor_id) if ctx.actor_id else None,
         )
-        session.add(row)
-        await session.flush()
-        return Attempt(route, status, row.id, cost, error[0] if error else None)
+        call.session.add(row)
+        await call.session.flush()
+        attempt = Attempt(route, status, row.id, cost, error[0] if error else None)
+        call.attempts.append(attempt)
+        return attempt
+
+
+def _with_repair(request: ModelRequest, answer: Completion, problems: str) -> ModelRequest:
+    """The request again, with the invalid answer and what was wrong with it."""
+    return replace(
+        request,
+        messages=(
+            *request.messages,
+            Message("assistant", answer.text),
+            Message("user", REPAIR_PROMPT.format(problems=problems)),
+        ),
+    )
+
+
+def _problems(exc: ValidationError) -> str:
+    """Where and what, without the offending values (they may hold customer data)."""
+    lines = [
+        f"- {'.'.join(str(p) for p in e['loc']) or '(root)'}: {e['msg']}"
+        for e in exc.errors(include_input=False, include_url=False)[:10]
+    ]
+    return "\n".join(lines)
 
 
 def build_gateway(settings: Settings) -> Gateway:

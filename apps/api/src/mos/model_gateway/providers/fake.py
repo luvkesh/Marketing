@@ -1,10 +1,22 @@
 """A deterministic provider for local development and CI. Refused in staging and
 production (see ``build_gateway``). It answers with a digest of the request, so tests can
-tell answers apart without any network or cost."""
+tell answers apart without any network or cost. Given an output schema, it answers with the
+smallest JSON instance of the schema it can build."""
 
 import hashlib
+import json
+from typing import Any
 
 from mos.model_gateway.types import Completion, ModelRequest, Route, Usage
+
+_FORMATS = {
+    "date": "2026-01-01",
+    "date-time": "2026-01-01T00:00:00Z",
+    "time": "00:00:00Z",
+    "email": "fake@example.test",
+    "uri": "https://example.test/",
+    "uuid": "00000000-0000-0000-0000-000000000000",
+}
 
 
 class FakeProvider:
@@ -13,8 +25,11 @@ class FakeProvider:
     async def complete(self, route: Route, request: ModelRequest) -> Completion:
         prompt = request.system + "".join(f"\n{m.role}: {m.text}" for m in request.messages)
         digest = hashlib.sha256(prompt.encode()).hexdigest()[:12]
-        last = request.messages[-1].text[:200] if request.messages else ""
-        text = f"[fake {route.model} {digest}] {last}"
+        if request.output_schema is not None:
+            text = json.dumps(example(request.output_schema, request.output_schema))
+        else:
+            last = request.messages[-1].text[:200] if request.messages else ""
+            text = f"[fake {route.model} {digest}] {last}"
         return Completion(
             text=text,
             stop_reason="end_turn",
@@ -25,3 +40,47 @@ class FakeProvider:
             model=route.model,
             provider_request_id=f"fake-{digest}",
         )
+
+
+def example(schema: dict[str, Any], root: dict[str, Any]) -> Any:
+    """The smallest value that satisfies common JSON Schema keywords."""
+    if "$ref" in schema:
+        name = str(schema["$ref"]).rsplit("/", 1)[-1]
+        return example(root.get("$defs", {}).get(name, {}), root)
+    if "const" in schema:
+        return schema["const"]
+    if "enum" in schema:
+        return schema["enum"][0]
+    for key in ("anyOf", "oneOf", "allOf"):
+        if key in schema:
+            return example(schema[key][0], root)
+    kind = schema.get("type")
+    if isinstance(kind, list):
+        kind = kind[0] if kind else None
+    if kind == "object":
+        props = schema.get("properties", {})
+        return {k: example(props[k], root) for k in schema.get("required", []) if k in props}
+    if kind == "array":
+        count = int(schema.get("minItems", 0))
+        return [example(schema.get("items", {}), root) for _ in range(count)]
+    if kind == "string":
+        value = _FORMATS.get(str(schema.get("format")), "fake")
+        value = value.ljust(int(schema.get("minLength", 0)), "x")
+        return value[: int(schema["maxLength"])] if "maxLength" in schema else value
+    if kind in ("integer", "number"):
+        return _number(schema)
+    if kind == "boolean":
+        return False
+    return None
+
+
+def _number(schema: dict[str, Any]) -> Any:
+    if "minimum" in schema:
+        return schema["minimum"]
+    if "exclusiveMinimum" in schema:
+        return schema["exclusiveMinimum"] + 1
+    if "maximum" in schema and schema["maximum"] < 0:
+        return schema["maximum"]
+    if "exclusiveMaximum" in schema and schema["exclusiveMaximum"] <= 0:
+        return schema["exclusiveMaximum"] - 1
+    return 0

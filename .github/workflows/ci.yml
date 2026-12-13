@@ -33,7 +33,8 @@ jobs:
           --health-cmd "redis-cli ping" --health-interval 5s --health-retries 10
     env:
       MOS_ENVIRONMENT: ci
-      MOS_DATABASE_URL: postgresql+asyncpg://mos:mos@localhost:5432/mos
+      MOS_DATABASE_URL: postgresql+asyncpg://mos_app_user:mos_app@localhost:5432/mos
+      MOS_MIGRATION_DATABASE_URL: postgresql+asyncpg://mos:mos@localhost:5432/mos
       MOS_REDIS_URL: redis://localhost:6379/0
     defaults:
       run:

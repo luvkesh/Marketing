@@ -8,19 +8,20 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from mos.core.config import Settings
 from mos.main import create_app
+from tests.conftest import DbHandles
 
 pytestmark = pytest.mark.integration
 
 
-async def test_readyz_against_real_dependencies() -> None:
-    app = create_app(Settings())
+async def test_readyz_against_real_dependencies(test_db: DbHandles) -> None:
+    app = create_app(Settings(database_url=test_db.app_url))
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         resp = await client.get("/readyz")
     assert resp.status_code == 200, resp.json()
 
 
-async def test_pgvector_extension_available() -> None:
-    engine = create_async_engine(str(Settings().database_url))
+async def test_pgvector_extension_available(test_db: DbHandles) -> None:
+    engine = create_async_engine(test_db.owner_url)
     try:
         async with engine.begin() as conn:
             await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))

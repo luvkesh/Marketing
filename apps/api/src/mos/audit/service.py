@@ -1,0 +1,109 @@
+"""Write and verify the per-organization audit chain.
+
+Each event stores the hash of the previous event in the same organization. Appends
+take a transaction-scoped advisory lock per organization so sequence numbers and
+links stay linear under concurrency. The application role has no UPDATE/DELETE grant
+on ``audit_event``.
+"""
+
+import hashlib
+import json
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from typing import Any
+from uuid import UUID
+
+from sqlalchemy import select, text
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from mos.audit.models import AuditEvent
+from mos.core.db import OrgContext
+from mos.core.ids import uuid7
+
+GENESIS = "0" * 64
+
+
+def _digest(payload: dict[str, Any]) -> str:
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(canonical.encode()).hexdigest()
+
+
+def _payload(event: AuditEvent) -> dict[str, Any]:
+    return {
+        "id": str(event.id),
+        "organization_id": str(event.organization_id),
+        "seq": event.seq,
+        "occurred_at": event.occurred_at.isoformat(),
+        "actor_type": event.actor_type,
+        "actor_id": str(event.actor_id) if event.actor_id else None,
+        "action": event.action,
+        "entity_type": event.entity_type,
+        "entity_id": str(event.entity_id) if event.entity_id else None,
+        "data": event.data,
+        "prev_hash": event.prev_hash,
+    }
+
+
+async def record(
+    session: AsyncSession,
+    ctx: OrgContext,
+    action: str,
+    entity_type: str,
+    entity_id: UUID | None,
+    data: dict[str, Any] | None = None,
+    trace_id: str | None = None,
+) -> AuditEvent:
+    await session.execute(
+        text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"),
+        {"k": f"audit:{ctx.org_id}"},
+    )
+    last = (
+        await session.execute(
+            select(AuditEvent.seq, AuditEvent.hash)
+            .where(AuditEvent.organization_id == ctx.org_id)
+            .order_by(AuditEvent.seq.desc())
+            .limit(1)
+        )
+    ).first()
+    event = AuditEvent(
+        id=uuid7(),
+        organization_id=ctx.org_id,
+        seq=(last.seq + 1) if last else 1,
+        # Python-side timestamp so the hash covers exactly what is stored.
+        occurred_at=datetime.now(UTC),
+        actor_type=ctx.actor_type,
+        actor_id=ctx.actor_id,
+        action=action,
+        entity_type=entity_type,
+        entity_id=entity_id,
+        data=data or {},
+        trace_id=trace_id,
+        prev_hash=last.hash if last else GENESIS,
+    )
+    event.hash = _digest(_payload(event))
+    session.add(event)
+    await session.flush()
+    return event
+
+
+@dataclass(frozen=True)
+class ChainReport:
+    ok: bool
+    events_checked: int
+    first_broken_seq: int | None = None
+
+
+async def verify_chain(session: AsyncSession, org_id: UUID) -> ChainReport:
+    rows = (
+        await session.scalars(
+            select(AuditEvent).where(AuditEvent.organization_id == org_id).order_by(AuditEvent.seq)
+        )
+    ).all()
+    prev = GENESIS
+    for expected_seq, event in enumerate(rows, start=1):
+        if event.seq != expected_seq or event.prev_hash != prev:
+            return ChainReport(False, expected_seq - 1, event.seq)
+        if _digest(_payload(event)) != event.hash:
+            return ChainReport(False, expected_seq - 1, event.seq)
+        prev = event.hash
+    return ChainReport(True, len(rows))

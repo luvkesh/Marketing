@@ -287,7 +287,6 @@ async def run_workflow(client: Client, settings: Settings, request: AgentTaskReq
 
 
 @pytest.mark.temporal
-@pytest.mark.integration
 async def test_the_agents_pool_runs_a_task_through_an_outage(
     temporal_client: Client,
     settings: Settings,
@@ -312,7 +311,6 @@ async def test_the_agents_pool_runs_a_task_through_an_outage(
 
 
 @pytest.mark.temporal
-@pytest.mark.integration
 async def test_the_workflow_leaves_a_held_task_alone(
     temporal_client: Client,
     settings: Settings,

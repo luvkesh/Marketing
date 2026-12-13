@@ -49,7 +49,7 @@ def calculate(
         prepared = _prepare(kpi, rows, context)
         raw = kpi.parsed.evaluate(prepared.sums)
     except Unavailable as exc:
-        return _unavailable(kpi, exc.reason, rows, context)
+        return unavailable(kpi, exc.reason, rows, context)
     value = raw
     if kpi.unit == "currency":
         assert prepared.currency is not None  # noqa: S101 (guaranteed by _prepare)
@@ -93,6 +93,11 @@ def _prepare(kpi: KpiDefinition, rows: list[InputRow], context: dict[str, str]) 
     elif multi_channel and not kpi.cross_channel_sum_allowed:
         raise Unavailable(f"{kpi.key} is not combined across channels; compare per channel")
 
+    for name in kpi.inputs:
+        missing = sum(1 for r in rows if r.values.get(name) is None)
+        if missing:
+            raise Unavailable(f"missing input: {name} ({missing} of {len(rows)} rows)")
+
     money_inputs = [name for name, unit in kpi.inputs.items() if unit == "currency"]
     currencies = {r.currency for r in rows} if money_inputs else set()
     if money_inputs and (None in currencies):
@@ -106,9 +111,6 @@ def _prepare(kpi: KpiDefinition, rows: list[InputRow], context: dict[str, str]) 
     sums: dict[str, Decimal | None] = {}
     for name in kpi.inputs:
         present = [r.values.get(name) for r in rows]
-        missing = sum(1 for v in present if v is None)
-        if missing:
-            raise Unavailable(f"missing input: {name} ({missing} of {len(rows)} rows)")
         if name in money_inputs and any(not isinstance(v, int) for v in present):
             raise Unavailable(f"{name} must be integer minor units")
         sums[name] = sum((Decimal(v) for v in present if v is not None), Decimal(0))
@@ -120,7 +122,7 @@ def _prepare(kpi: KpiDefinition, rows: list[InputRow], context: dict[str, str]) 
     )
 
 
-def _unavailable(
+def unavailable(
     kpi: KpiDefinition, reason: str, rows: list[InputRow], context: dict[str, str]
 ) -> MetricValue:
     return MetricValue(

@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → #17 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,14 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "measurement store" (stacked on KPI registry v1): backlog 2.6.1, 2.6.2 and 2.6.4 (calculation records and `explain`); P2 exit criterion 6 (demo never in live), and the "value → raw payload" half of criterion 4 for uploaded data.
+  - Tables `data_source`, `sync_run`, `metric_observation`, `metric_calculation` with RLS. Observations and calculations are append-only (the app role cannot UPDATE or DELETE); a correction is a new row that `supersedes` the old one, once, from the same source, for the same metric and period.
+  - Upload API for manual and simulated sources: one idempotency key per run (a retry replays the first run), validation against registry metric keys and units (money in whole minor units with a currency, counts whole, missing never stored as 0), raw request body written once to object storage (`If-None-Match: *`) with its SHA-256.
+  - Demo isolation in three places: simulated sources are always `demo` (DB check), each observation's realm must equal its source's realm (composite FK), and calculations read one realm only.
+  - Calculations combine inputs from different sources per channel and period (ad spend + analytics revenue), refuse double counting when two sources report the same metric (choose a source), flag mixed currencies, and mark recent periods `provisional` using the source's settlement days. Every calculation is stored with the KPI version and the observation ids it used; `explain` returns formula → observations → runs (raw hash) → sources.
+  - New permission `data.manage` (owner, admin, analyst) for sources and uploads; anyone with `analytics.read` can calculate.
+  - Not yet: connector sources (GA4, Search Console, Meta: need app approvals and the connector SDK), FX conversion, monthly partitions (deferred, see DATABASE_SCHEMA.md §3), freshness alerts (2.6.7), the MetricValue UI (2.6.6).
+  - Verified locally: 336 API tests (38 new: 26 measurement API tests covering isolation, demo vs live, append-only grants and replay, plus the tenant-isolation suite over the 4 new tables), migration up/down/up and `alembic check` clean.
 - P2 PR "KPI registry v1" (stacked on staging infrastructure): backlog 2.6.3; P2 exit criterion 5.
   - 35 versioned KPI definitions (`mos/measurement/kpis/*.v1.yaml`) covering KPI_REGISTRY.md §2 and every KPI objectives can target; a lock file makes published versions immutable.
   - Restricted formula language (allow-listed AST, Decimal) with money/number unit checks at load time.

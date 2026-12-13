@@ -6,6 +6,8 @@ so calls run in a worker thread.
 """
 
 import asyncio
+import base64
+import hashlib
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any, Protocol
@@ -47,6 +49,12 @@ class ObjectStore(Protocol):
     async def read(self, key: str, max_bytes: int) -> bytes: ...
 
     async def delete(self, key: str) -> None: ...
+
+    async def put_once(self, key: str, data: bytes, content_type: str) -> None: ...
+
+
+class ObjectExistsError(Exception):
+    """``put_once`` found an object at the key already; stored objects are never replaced."""
 
 
 class S3ObjectStore:
@@ -146,3 +154,26 @@ class S3ObjectStore:
                     Bucket=self._bucket,
                     CreateBucketConfiguration={"LocationConstraint": region},  # type: ignore[typeddict-item]
                 )
+
+    async def put_once(self, key: str, data: bytes, content_type: str) -> None:
+        """Write a new object; never overwrite one (raw payloads are evidence). S3 checks
+        the SHA-256 on arrival."""
+        checksum = base64.b64encode(hashlib.sha256(data).digest()).decode()
+
+        def call() -> None:
+            try:
+                self._client.put_object(
+                    Bucket=self._bucket,
+                    Key=key,
+                    Body=data,
+                    ContentType=content_type,
+                    ChecksumSHA256=checksum,
+                    IfNoneMatch="*",
+                )
+            except ClientError as exc:
+                code = exc.response.get("Error", {}).get("Code")
+                if code in {"PreconditionFailed", "ConditionalRequestConflict"}:
+                    raise ObjectExistsError(key) from exc
+                raise
+
+        await asyncio.to_thread(call)

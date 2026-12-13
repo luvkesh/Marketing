@@ -102,10 +102,10 @@ Status: Phase 0 draft v0.1. ERD: `diagrams/02-erd.md`. Physical DDL is produced 
 ### 2.7 Measurement & learning
 | Table | Key columns |
 |---|---|
-| data_source | org, type, connector, account ref, status, freshness_sla |
-| sync_run | data_source, window_start/end, status, records, raw_storage_key, started/finished |
-| metric_observation | org, brand, metric_key, entity_type/id, period_start/end, grain, value numeric?, value_status (present/missing/withheld), source_type, sync_run_id, data_realm (partitioned, append-only; corrections as new rows with `supersedes_id`) |
-| metric_calculation | org, kpi_key+version, scope, period, value?, status (ok/unavailable/insufficient), classification (measured/calculated/estimated/forecast/proxy/unavailable), inputs jsonb (observation ids), method, confidence, computed_at |
+| data_source | org, brand, kind (manual/simulated/ga4/search_console/meta_insights), name, channel, account_ref, status, data_realm (simulated ⇒ demo), settlement_days, freshness_sla_hours |
+| sync_run | data_source, window_start/end, status, idempotency_key (unique per source), records, raw_storage_key + raw_sha256 + raw_size_bytes (required when succeeded; raw payload written once), started/finished |
+| metric_observation | org, brand, data_source, sync_run, metric_key, channel, entity_type/id, period_start/end, grain, value numeric? (money in minor units with currency), value_status (present/missing/withheld; value present exactly when status is present), dimensions, data_realm, supersedes_id (unique: a row is corrected once). Append-only (app role has INSERT/SELECT only). Composite FK `(org, data_source, data_realm)` pins every row to its source's realm |
+| metric_calculation | org, brand, kpi_key+version, scope jsonb, period, status (ok/unavailable), value?, unit, currency, classification, reason (required when unavailable), notes, inputs jsonb (observation ids, summed inputs, context), provisional, data_realm, computed_by, computed_at. Append-only |
 | experiment | brand, hypothesis, evidence, design jsonb, primary_kpi, secondary_kpis[], sample_size_required, start/end, status |
 | experiment_result | experiment, arm, metrics jsonb, effect, ci_low, ci_high, p_or_posterior, conclusion |
 | learning_record | brand, statement, evidence refs, status (hypothesis/validated/refuted), scope |
@@ -122,7 +122,7 @@ Status: Phase 0 draft v0.1. ERD: `diagrams/02-erd.md`. Physical DDL is produced 
 
 ## 3. Indexing and partitioning (initial)
 - `(organization_id, brand_id, …)` leading on all hot tables.
-- `metric_observation (org, metric_key, entity_id, period_start)`; monthly partitions; BRIN on `period_start`.
+- `metric_observation (org, brand, data_realm, metric_key, period_start)`; BRIN on `period_start`. Monthly partitions are deferred until volume needs them (the table is append-only, so converting is a copy, not a rewrite).
 - `audit_event` monthly partitions; no UPDATE/DELETE grants.
 - `publication (idempotency_key)` and `action_request (idempotency_key)` unique.
 - HNSW index on `knowledge_chunk.embedding` with org filter (partial or partitioned by org for large tenants).

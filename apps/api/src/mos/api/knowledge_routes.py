@@ -7,11 +7,10 @@ from uuid import UUID
 from fastapi import APIRouter, BackgroundTasks, Depends, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
-from mos.api.deps import BrandScope, Maker, brand_scope
+from mos.api.deps import BrandScope, Maker, Store, brand_scope
 from mos.core.config import Settings
 from mos.core.db import tenant_session
 from mos.core.malware import Scanner
-from mos.core.storage import ObjectStore
 from mos.knowledge import documents as docs
 from mos.knowledge import facts
 from mos.knowledge import search as kb_search
@@ -21,11 +20,6 @@ router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["know
 Read = Annotated[BrandScope, Depends(brand_scope("knowledge.read"))]
 Write = Annotated[BrandScope, Depends(brand_scope("knowledge.write"))]
 Confirm = Annotated[BrandScope, Depends(brand_scope("facts.confirm"))]
-
-
-def get_store(request: Request) -> ObjectStore:
-    store: ObjectStore = request.app.state.store
-    return store
 
 
 def get_scanner(request: Request) -> Scanner:
@@ -43,7 +37,6 @@ def get_embedder(request: Request) -> Embedder:
     return embedder
 
 
-Store = Annotated[ObjectStore, Depends(get_store)]
 EmbedderDep = Annotated[Embedder, Depends(get_embedder)]
 AvScanner = Annotated[Scanner, Depends(get_scanner)]
 Limits = Annotated[docs.UploadLimits, Depends(get_limits)]

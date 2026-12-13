@@ -1,0 +1,459 @@
+"""Measurement service: data sources, ingestion, KPI calculation and provenance.
+
+Everything that writes observations or calculations lives here (CLAUDE.md constraint 5).
+"""
+
+import hashlib
+import json
+from collections import defaultdict
+from dataclasses import dataclass
+from datetime import date, timedelta
+from decimal import Decimal
+from typing import Any
+from uuid import UUID
+
+from sqlalchemy import exists, select, text
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
+
+from mos.audit import service as audit
+from mos.core.db import OrgContext
+from mos.core.errors import ProblemError, not_found
+from mos.core.ids import uuid7
+from mos.core.storage import ObjectStore
+from mos.measurement.engine import InputRow, calculate, unavailable
+from mos.measurement.models import DataSource, MetricCalculation, MetricObservation, SyncRun
+from mos.measurement.registry import KpiDefinition, registry
+from mos.measurement.values import MetricValue
+
+MAX_OBSERVATIONS = 10_000
+# Sources filled by API upload. Connector sources are filled by their sync workers.
+MANUAL_KINDS = ("manual", "simulated")
+
+
+def metric_units() -> dict[str, str]:
+    """Every metric key the registry knows, with its unit. Observations must use these."""
+    units: dict[str, str] = {}
+    for kpi in registry().versions():
+        units.update(kpi.inputs)
+    return units
+
+
+# --- sources -------------------------------------------------------------------------------
+
+
+async def create_source(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, fields: dict[str, Any]
+) -> DataSource:
+    if fields["kind"] == "simulated":
+        fields["data_realm"] = "demo"
+    elif fields.get("data_realm") == "demo":
+        raise ProblemError(422, "realm_mismatch", "only simulated sources hold demo data")
+    source = DataSource(
+        organization_id=ctx.org_id, brand_id=brand_id, created_by=ctx.user_id, **fields
+    )
+    session.add(source)
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        "measurement.source.created",
+        "data_source",
+        source.id,
+        {"kind": source.kind, "realm": source.data_realm},
+    )
+    return source
+
+
+async def get_source(session: AsyncSession, brand_id: UUID, source_id: UUID) -> DataSource:
+    source = await session.get(DataSource, source_id)
+    if source is None or source.brand_id != brand_id:
+        raise not_found("data source")
+    return source
+
+
+# --- ingestion -----------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class IngestResult:
+    run: SyncRun
+    created: bool
+
+
+def _validate(observations: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    units = metric_units()
+    errors: list[dict[str, Any]] = []
+    for i, o in enumerate(observations):
+        unit = units.get(o["metric_key"])
+        if unit is None:
+            errors.append({"index": i, "error": f"unknown metric {o['metric_key']!r}"})
+            continue
+        if o["period_end"] < o["period_start"]:
+            errors.append({"index": i, "error": "period_end is before period_start"})
+        present = o["value_status"] == "present"
+        if present != (o["value"] is not None):
+            errors.append({"index": i, "error": "a value is given exactly when status is present"})
+        whole = o["value"] is None or o["value"] == o["value"].to_integral_value()
+        if unit == "count" and not whole:
+            errors.append({"index": i, "error": f"{o['metric_key']} is a whole count"})
+        if unit == "currency":
+            if not o.get("currency"):
+                errors.append({"index": i, "error": f"{o['metric_key']} needs a currency"})
+            if not whole:
+                errors.append({"index": i, "error": "money is whole minor units"})
+        elif o.get("currency"):
+            errors.append({"index": i, "error": f"{o['metric_key']} is not money"})
+    if errors:
+        raise ProblemError(422, "observations_invalid", "nothing was ingested", errors[:50])
+    return observations
+
+
+async def ingest(
+    session: AsyncSession,
+    ctx: OrgContext,
+    store: ObjectStore,
+    source: DataSource,
+    *,
+    idempotency_key: str,
+    window_start: date,
+    window_end: date,
+    observations: list[dict[str, Any]],
+    raw: bytes,
+) -> IngestResult:
+    """Store the raw payload unchanged, then its observations, in one run. Repeating a
+    request with the same idempotency key returns the first run and writes nothing."""
+    # Serialise runs with the same key so a concurrent retry waits and then replays.
+    await session.execute(
+        text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"),
+        {"k": f"sync_run:{source.id}:{idempotency_key}"},
+    )
+    existing = await session.scalar(
+        select(SyncRun).where(
+            SyncRun.data_source_id == source.id, SyncRun.idempotency_key == idempotency_key
+        )
+    )
+    if existing is not None:
+        return IngestResult(existing, created=False)
+    if source.kind not in MANUAL_KINDS:
+        raise ProblemError(
+            409, "source_not_manual", "connector sources are filled by their sync, not by upload"
+        )
+    if source.status != "active":
+        raise ProblemError(409, "source_inactive", f"data source is {source.status}")
+    if len(observations) > MAX_OBSERVATIONS:
+        raise ProblemError(413, "too_many_observations", f"at most {MAX_OBSERVATIONS} per run")
+    _validate(observations)
+    await _check_supersedes(session, source, observations)
+
+    run_id = uuid7()
+    key = f"org/{ctx.org_id}/brand/{source.brand_id}/raw/{source.id}/{run_id}.json"
+    run = SyncRun(
+        id=run_id,
+        organization_id=ctx.org_id,
+        data_source_id=source.id,
+        window_start=window_start,
+        window_end=window_end,
+        status="succeeded",
+        idempotency_key=idempotency_key,
+        records=len(observations),
+        raw_storage_key=key,
+        raw_sha256=hashlib.sha256(raw).hexdigest(),
+        raw_size_bytes=len(raw),
+        started_by=ctx.user_id,
+    )
+    session.add(run)
+    await session.flush()
+    session.add_all(
+        MetricObservation(
+            organization_id=ctx.org_id,
+            brand_id=source.brand_id,
+            data_source_id=source.id,
+            sync_run_id=run.id,
+            data_realm=source.data_realm,
+            channel=o.get("channel") or source.channel,
+            **{k: v for k, v in o.items() if k != "channel"},
+        )
+        for o in observations
+    )
+    # Rows are checked by the database first; the raw payload is written once the run is
+    # known to be valid. If the commit still fails, an unreferenced raw file remains.
+    await session.flush()
+    await store.put_once(key, raw, "application/json")
+    await audit.record(
+        session,
+        ctx,
+        "measurement.sync_run.ingested",
+        "sync_run",
+        run.id,
+        {"source_id": str(source.id), "records": len(observations), "sha256": run.raw_sha256},
+    )
+    return IngestResult(run, created=True)
+
+
+async def _check_supersedes(
+    session: AsyncSession, source: DataSource, observations: list[dict[str, Any]]
+) -> None:
+    ids = [o["supersedes_id"] for o in observations if o.get("supersedes_id")]
+    if not ids:
+        return
+    if len(set(ids)) != len(ids):
+        raise ProblemError(422, "observations_invalid", "an observation is corrected twice")
+    newer = aliased(MetricObservation)
+    current = {
+        r.id: r
+        for r in (
+            await session.execute(
+                select(
+                    MetricObservation.id,
+                    MetricObservation.data_source_id,
+                    MetricObservation.metric_key,
+                    MetricObservation.period_start,
+                    MetricObservation.period_end,
+                ).where(
+                    MetricObservation.id.in_(ids),
+                    ~exists().where(newer.supersedes_id == MetricObservation.id),
+                )
+            )
+        ).all()
+    }
+    problems = []
+    for i, o in enumerate(observations):
+        target = o.get("supersedes_id")
+        if target is None:
+            continue
+        old = current.get(target)
+        if old is None or old.data_source_id != source.id:
+            problems.append(
+                {"index": i, "error": "corrects no current observation from this source"}
+            )
+        elif (old.metric_key, old.period_start, old.period_end) != (
+            o["metric_key"],
+            o["period_start"],
+            o["period_end"],
+        ):
+            problems.append(
+                {"index": i, "error": "a correction keeps the metric and period it corrects"}
+            )
+    if problems:
+        raise ProblemError(422, "observations_invalid", "nothing was ingested", problems[:50])
+
+
+def canonical_payload(payload: dict[str, Any]) -> bytes:
+    return json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str).encode()
+
+
+# --- calculation ---------------------------------------------------------------------------
+
+
+async def _current_observations(
+    session: AsyncSession,
+    brand_id: UUID,
+    metric_keys: list[str],
+    period_start: date,
+    period_end: date,
+    realm: str,
+    channel: str | None,
+    data_source_id: UUID | None,
+) -> list[tuple[MetricObservation, DataSource]]:
+    newer = aliased(MetricObservation)
+    query = (
+        select(MetricObservation, DataSource)
+        .join(DataSource, DataSource.id == MetricObservation.data_source_id)
+        .where(
+            MetricObservation.brand_id == brand_id,
+            MetricObservation.metric_key.in_(metric_keys),
+            MetricObservation.data_realm == realm,
+            MetricObservation.period_start >= period_start,
+            MetricObservation.period_end <= period_end,
+            ~exists().where(newer.supersedes_id == MetricObservation.id),
+        )
+        .order_by(MetricObservation.period_start, MetricObservation.id)
+    )
+    if channel is not None:
+        query = query.where(MetricObservation.channel == channel)
+    if data_source_id is not None:
+        query = query.where(MetricObservation.data_source_id == data_source_id)
+    return [(o, s) for o, s in (await session.execute(query)).all()]
+
+
+def _rows(
+    kpi: KpiDefinition, found: list[tuple[MetricObservation, DataSource]]
+) -> tuple[list[InputRow], list[UUID], str | None]:
+    """One row per channel, entity and period, so inputs from different sources combine
+    (spend from an ad platform, revenue from analytics). Returns the rows, the observation
+    ids used, and a reason when the data is ambiguous."""
+    groups: dict[tuple[Any, ...], dict[str, tuple[MetricObservation, DataSource]]] = defaultdict(
+        dict
+    )
+    for obs, source in found:
+        key = (obs.channel, obs.entity_type, obs.entity_id, obs.period_start, obs.period_end)
+        if (seen := groups[key].get(obs.metric_key)) is not None:
+            names = sorted({seen[1].name, source.name})
+            return (
+                [],
+                [],
+                (
+                    f"{obs.metric_key} is reported twice for one channel and period "
+                    f"({' and '.join(names)}); choose one data source"
+                ),
+            )
+        groups[key][obs.metric_key] = (obs, source)
+    rows: list[InputRow] = []
+    used: list[UUID] = []
+    money = {name for name, unit in kpi.inputs.items() if unit == "currency"}
+    for (channel, _, _, start, end), by_metric in groups.items():
+        currencies = {o.currency for k, (o, _) in by_metric.items() if k in money and o.currency}
+        if len(currencies) > 1:
+            return [], [], f"mixed currencies ({', '.join(sorted(currencies))}) in one row"
+        values: dict[str, int | Decimal | None] = {}
+        for name in kpi.inputs:
+            entry = by_metric.get(name)
+            if entry is None or entry[0].value is None:
+                values[name] = None
+            else:
+                values[name] = _plain(entry[0].value)
+        used.extend(o.id for o, _ in by_metric.values())
+        rows.append(
+            InputRow(
+                values=values,
+                channel=channel,
+                period=(start, end),
+                currency=next(iter(currencies), None),
+            )
+        )
+    return rows, used, None
+
+
+async def calculate_kpi(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    *,
+    kpi_key: str,
+    period_start: date,
+    period_end: date,
+    channel: str | None = None,
+    realm: str = "live",
+    data_source_id: UUID | None = None,
+    context: dict[str, str] | None = None,
+    today: date | None = None,
+) -> tuple[MetricCalculation, MetricValue]:
+    kpi = registry().get(kpi_key)
+    if kpi is None:
+        raise ProblemError(422, "unknown_kpi", f"unknown KPI {kpi_key!r}")
+    if period_end < period_start:
+        raise ProblemError(422, "validation_failed", "period_end is before period_start")
+    found = await _current_observations(
+        session,
+        brand_id,
+        list(kpi.inputs),
+        period_start,
+        period_end,
+        realm,
+        channel,
+        data_source_id,
+    )
+    rows, used, ambiguity = _rows(kpi, found)
+    result = (
+        unavailable(kpi, ambiguity, rows, context or {})
+        if ambiguity
+        else calculate(kpi, rows, context)
+    )
+    used_ids = set(used)
+    settles = [
+        o.period_end + timedelta(days=s.settlement_days) for o, s in found if o.id in used_ids
+    ]
+    final_on = max(settles, default=None)
+    provisional = False
+    if final_on is not None and final_on >= (today or date.today()):
+        provisional = True
+        result.notes.append(f"provisional: the source may revise these numbers until {final_on}")
+    calc = MetricCalculation(
+        organization_id=ctx.org_id,
+        brand_id=brand_id,
+        kpi_key=kpi.key,
+        kpi_version=kpi.version,
+        scope={"channel": channel, "data_source_id": data_source_id and str(data_source_id)},
+        period_start=period_start,
+        period_end=period_end,
+        status=result.status,
+        value=_stored_value(result),
+        unit=result.unit,
+        currency=result.currency,
+        classification=result.classification,
+        reason=result.reason,
+        notes=result.notes,
+        inputs={
+            "observations": [str(i) for i in used],
+            "sums": result.inputs,
+            "context": result.context,
+        },
+        provisional=provisional,
+        data_realm=realm,
+        computed_by_type=ctx.actor_type,
+        computed_by_id=ctx.actor_id,
+    )
+    session.add(calc)
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        "measurement.calculation.created",
+        "metric_calculation",
+        calc.id,
+        {"kpi": kpi.ref, "status": calc.status, "realm": realm},
+    )
+    result.calculation_id = calc.id
+    result.provisional = provisional
+    result.data_realm = realm
+    result.period = (period_start, period_end)
+    return calc, result
+
+
+def _plain(value: Decimal) -> int | Decimal:
+    """Whole numbers as int (money must be int for the engine), others without padding."""
+    return int(value) if value == value.to_integral_value() else value.normalize()
+
+
+def _stored_value(result: MetricValue) -> Decimal | None:
+    return Decimal(result.value) if result.value is not None else None
+
+
+# --- provenance ----------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Explanation:
+    calculation: MetricCalculation
+    formula: str
+    observations: list[MetricObservation]
+    runs: list[SyncRun]
+    sources: list[DataSource]
+
+
+async def explain(session: AsyncSession, brand_id: UUID, calculation_id: UUID) -> Explanation:
+    """Calculation → observations → sync runs (with the raw payload hash) → sources."""
+    calc = await session.get(MetricCalculation, calculation_id)
+    if calc is None or calc.brand_id != brand_id:
+        raise not_found("calculation")
+    kpi = registry().get(calc.kpi_key, calc.kpi_version)
+    ids = [UUID(i) for i in calc.inputs.get("observations", [])]
+    observations = list(
+        await session.scalars(
+            select(MetricObservation)
+            .where(MetricObservation.id.in_(ids))
+            .order_by(MetricObservation.period_start, MetricObservation.id)
+        )
+    )
+    run_ids = {o.sync_run_id for o in observations}
+    runs = list(await session.scalars(select(SyncRun).where(SyncRun.id.in_(run_ids))))
+    source_ids = {r.data_source_id for r in runs}
+    sources = list(await session.scalars(select(DataSource).where(DataSource.id.in_(source_ids))))
+    return Explanation(
+        calculation=calc,
+        formula=kpi.formula if kpi else "(definition no longer in the registry)",
+        observations=observations,
+        runs=runs,
+        sources=sources,
+    )

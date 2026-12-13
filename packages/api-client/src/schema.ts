@@ -562,6 +562,93 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/calculations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Calculate */
+        post: operations["calculate_api_v1_orgs__org_id__brands__brand_id__measurement_calculations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/calculations/{calculation_id}/explain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Explain */
+        get: operations["explain_api_v1_orgs__org_id__brands__brand_id__measurement_calculations__calculation_id__explain_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Sources */
+        get: operations["list_sources_api_v1_orgs__org_id__brands__brand_id__measurement_sources_get"];
+        put?: never;
+        /** Create Source */
+        post: operations["create_source_api_v1_orgs__org_id__brands__brand_id__measurement_sources_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/sources/{source_id}/sync-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Sync Runs */
+        get: operations["list_sync_runs_api_v1_orgs__org_id__brands__brand_id__measurement_sources__source_id__sync_runs_get"];
+        put?: never;
+        /** Upload Metrics */
+        post: operations["upload_metrics_api_v1_orgs__org_id__brands__brand_id__measurement_sources__source_id__sync_runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/sources/{source_id}/sync-runs/{run_id}/observations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Run Observations */
+        get: operations["list_run_observations_api_v1_orgs__org_id__brands__brand_id__measurement_sources__source_id__sync_runs__run_id__observations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/objective-weights": {
         parameters: {
             query?: never;
@@ -932,6 +1019,96 @@ export interface components {
             /** Timezone */
             timezone: string;
         };
+        /** CalculationIn */
+        CalculationIn: {
+            /** Channel */
+            channel?: string | null;
+            /** Context */
+            context?: {
+                [key: string]: string;
+            };
+            /**
+             * Data Source Id
+             * @description Use one source when several report the same metric.
+             */
+            data_source_id?: string | null;
+            /** Kpi */
+            kpi: string;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /**
+             * Realm
+             * @description Demo and live data are never combined.
+             * @default live
+             * @enum {string}
+             */
+            realm: "live" | "demo" | "test";
+        };
+        /** CalculationOut */
+        CalculationOut: {
+            /** Classification */
+            classification: string;
+            /**
+             * Computed At
+             * Format: date-time
+             */
+            computed_at: string;
+            /** Computed By Id */
+            computed_by_id: string | null;
+            /** Computed By Type */
+            computed_by_type: string;
+            /** Currency */
+            currency: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Inputs */
+            inputs: {
+                [key: string]: unknown;
+            };
+            /** Kpi Key */
+            kpi_key: string;
+            /** Kpi Version */
+            kpi_version: number;
+            /** Notes */
+            notes: string[];
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /** Provisional */
+            provisional: boolean;
+            /** Reason */
+            reason: string | null;
+            /** Scope */
+            scope: {
+                [key: string]: unknown;
+            };
+            /** Status */
+            status: string;
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: string | null;
+        };
         /** ChainReportOut */
         ChainReportOut: {
             /** Events Checked */
@@ -1213,6 +1390,22 @@ export interface components {
             /** Ref */
             ref: string;
         };
+        /**
+         * ExplainOut
+         * @description Where a number came from: the formula version, every observation it used, the
+         *     runs that delivered them (with the raw payload hash) and their sources.
+         */
+        ExplainOut: {
+            calculation: components["schemas"]["CalculationOut"];
+            /** Formula */
+            formula: string;
+            /** Observations */
+            observations: components["schemas"]["ObservationOut"][];
+            /** Runs */
+            runs: components["schemas"]["SyncRunOut"][];
+            /** Sources */
+            sources: components["schemas"]["SourceOut"][];
+        };
         /** FactIn */
         FactIn: {
             /** Source Ref */
@@ -1476,6 +1669,64 @@ export interface components {
              */
             role: "owner" | "admin" | "marketer" | "approver" | "analyst" | "viewer";
         };
+        /** MetricValue */
+        MetricValue: {
+            /** Calculation Id */
+            calculation_id?: string | null;
+            /**
+             * Classification
+             * @enum {string}
+             */
+            classification: "measured" | "calculated" | "estimated" | "forecast" | "proxy" | "unavailable";
+            /** Context */
+            context?: {
+                [key: string]: string;
+            };
+            /** Currency */
+            currency?: string | null;
+            /** Data Realm */
+            data_realm?: string | null;
+            /** Inputs */
+            inputs?: {
+                [key: string]: string | null;
+            };
+            /** Kpi */
+            kpi: string;
+            /** Notes */
+            notes?: string[];
+            /** Period */
+            period?: [
+                string,
+                string
+            ] | null;
+            /**
+             * Provisional
+             * @description The source may still revise numbers for this period.
+             * @default false
+             */
+            provisional: boolean;
+            /**
+             * Reason
+             * @description Why the value is unavailable.
+             */
+            reason?: string | null;
+            /**
+             * Rows
+             * @default 0
+             */
+            rows: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: string | null;
+            /** Version */
+            version: number;
+        };
         /** ObjectiveIn */
         ObjectiveIn: {
             /**
@@ -1552,6 +1803,115 @@ export interface components {
              * Format: date
              */
             timeframe_start: string;
+        };
+        /** ObservationIn */
+        ObservationIn: {
+            /**
+             * Channel
+             * @description Defaults to the source's channel.
+             */
+            channel?: string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Dimensions */
+            dimensions?: {
+                [key: string]: string;
+            };
+            /** Entity Id */
+            entity_id?: string | null;
+            /** Entity Type */
+            entity_type?: string | null;
+            /**
+             * Grain
+             * @enum {string}
+             */
+            grain: "day" | "week" | "month" | "quarter" | "year" | "lifetime";
+            /** Metric Key */
+            metric_key: string;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /**
+             * Supersedes Id
+             * @description The observation this one corrects. History is kept.
+             */
+            supersedes_id?: string | null;
+            /**
+             * Value
+             * @description Money is whole minor units (paise for INR) with a currency.
+             */
+            value?: number | string | null;
+            /**
+             * Value Status
+             * @description Missing is never zero: send missing or withheld with no value.
+             * @default present
+             * @enum {string}
+             */
+            value_status: "present" | "missing" | "withheld";
+        };
+        /** ObservationOut */
+        ObservationOut: {
+            /** Channel */
+            channel: string | null;
+            /** Currency */
+            currency: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Data Source Id
+             * Format: uuid
+             */
+            data_source_id: string;
+            /** Dimensions */
+            dimensions: {
+                [key: string]: unknown;
+            };
+            /** Entity Id */
+            entity_id: string | null;
+            /** Entity Type */
+            entity_type: string | null;
+            /** Grain */
+            grain: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Metric Key */
+            metric_key: string;
+            /**
+             * Observed At
+             * Format: date-time
+             */
+            observed_at: string;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /** Supersedes Id */
+            supersedes_id: string | null;
+            /**
+             * Sync Run Id
+             * Format: uuid
+             */
+            sync_run_id: string;
+            /** Value */
+            value: string | null;
+            /** Value Status */
+            value_status: string;
         };
         /** OrganizationCreate */
         OrganizationCreate: {
@@ -1781,6 +2141,116 @@ export interface components {
              * @description e.g. 'Oct-Nov', 'Diwali', 'summer holidays'
              */
             period: string;
+        };
+        /** SourceIn */
+        SourceIn: {
+            /** Account Ref */
+            account_ref?: string | null;
+            /** Channel */
+            channel?: string | null;
+            /**
+             * Data Realm
+             * @description Simulated sources are always demo; others default to live.
+             */
+            data_realm?: ("live" | "test") | null;
+            /** Freshness Sla Hours */
+            freshness_sla_hours?: number | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "manual" | "simulated";
+            /** Name */
+            name: string;
+            /**
+             * Settlement Days
+             * @default 0
+             */
+            settlement_days: number;
+        };
+        /** SourceOut */
+        SourceOut: {
+            /** Account Ref */
+            account_ref: string | null;
+            /** Channel */
+            channel: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Freshness Sla Hours */
+            freshness_sla_hours: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Name */
+            name: string;
+            /** Settlement Days */
+            settlement_days: number;
+            /** Status */
+            status: string;
+        };
+        /** SyncRunIn */
+        SyncRunIn: {
+            /** Idempotency Key */
+            idempotency_key: string;
+            /** Observations */
+            observations: components["schemas"]["ObservationIn"][];
+            /**
+             * Window End
+             * Format: date
+             */
+            window_end: string;
+            /**
+             * Window Start
+             * Format: date
+             */
+            window_start: string;
+        };
+        /** SyncRunOut */
+        SyncRunOut: {
+            /**
+             * Data Source Id
+             * Format: uuid
+             */
+            data_source_id: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Raw Sha256 */
+            raw_sha256: string | null;
+            /** Raw Size Bytes */
+            raw_size_bytes: number | null;
+            /** Records */
+            records: number;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Started By */
+            started_by: string | null;
+            /** Status */
+            status: string;
+            /**
+             * Window End
+             * Format: date
+             */
+            window_end: string;
+            /**
+             * Window Start
+             * Format: date
+             */
+            window_start: string;
         };
         /** TargetIn */
         TargetIn: {
@@ -3357,6 +3827,254 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    calculate_api_v1_orgs__org_id__brands__brand_id__measurement_calculations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CalculationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetricValue"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    explain_api_v1_orgs__org_id__brands__brand_id__measurement_calculations__calculation_id__explain_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                calculation_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExplainOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_sources_api_v1_orgs__org_id__brands__brand_id__measurement_sources_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_source_api_v1_orgs__org_id__brands__brand_id__measurement_sources_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SourceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_sync_runs_api_v1_orgs__org_id__brands__brand_id__measurement_sources__source_id__sync_runs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncRunOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_metrics_api_v1_orgs__org_id__brands__brand_id__measurement_sources__source_id__sync_runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SyncRunIn"];
+            };
+        };
+        responses: {
+            /** @description Replay of an earlier run with the same idempotency key. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_run_observations_api_v1_orgs__org_id__brands__brand_id__measurement_sources__source_id__sync_runs__run_id__observations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+                run_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObservationOut"][];
+                };
             };
             /** @description Validation Error */
             422: {

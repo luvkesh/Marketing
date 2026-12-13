@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from mos.core.db import OrgContext, user_session
 from mos.core.errors import ProblemError, forbidden, not_found
 from mos.core.observability import tag_organization
+from mos.core.storage import ObjectStore
 from mos.iam import service as iam
 from mos.iam.auth import TokenVerifier
 
@@ -20,6 +21,14 @@ bearer = HTTPBearer(auto_error=False)
 class Principal:
     user_id: UUID
     email: str
+
+
+def get_store(request: Request) -> ObjectStore:
+    store: ObjectStore = request.app.state.store
+    return store
+
+
+Store = Annotated[ObjectStore, Depends(get_store)]
 
 
 def get_maker(request: Request) -> async_sessionmaker[AsyncSession]:

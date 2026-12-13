@@ -31,6 +31,7 @@ PERMISSIONS: Final[frozenset[str]] = frozenset(
         "budget.manage",
         "approvals.decide",
         "analytics.read",
+        "data.manage",
     }
 )
 
@@ -53,7 +54,8 @@ ROLE_PERMISSIONS: Final[dict[str, frozenset[str]]] = {
     "admin": PERMISSIONS - {"org.delete", "budget.manage"},
     "marketer": _READ | _WRITE_CONTENT,
     "approver": _READ | {"approvals.decide", "claims.approve", "facts.confirm", "audit.read"},
-    "analyst": _READ | {"audit.read"},
+    # Analysts own measurement inputs: data sources and manual metric uploads.
+    "analyst": _READ | {"audit.read", "data.manage"},
     "viewer": _READ,
 }
 

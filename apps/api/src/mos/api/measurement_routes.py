@@ -1,0 +1,300 @@
+"""Measurement: data sources, metric uploads, KPI calculations and their provenance
+(backlog 2.6.1-2.6.5)."""
+
+from datetime import date, datetime
+from decimal import Decimal
+from typing import Annotated, Any, Literal
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, Request, Response
+from pydantic import BaseModel, ConfigDict, Field, PlainSerializer
+from sqlalchemy import select
+
+from mos.api.deps import BrandScope, Maker, Store, brand_scope
+from mos.core.db import tenant_session
+from mos.measurement import service
+from mos.measurement.models import DataSource, MetricObservation, SyncRun
+from mos.measurement.values import MetricValue
+
+router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["measurement"])
+Read = Annotated[BrandScope, Depends(brand_scope("analytics.read"))]
+Manage = Annotated[BrandScope, Depends(brand_scope("data.manage"))]
+
+Realm = Literal["live", "demo", "test"]
+Grain = Literal["day", "week", "month", "quarter", "year", "lifetime"]
+Key = Annotated[str, Field(min_length=1, max_length=64, pattern=r"^[a-z][a-z0-9_]*$")]
+# Stored values are NUMERIC(30, 6); show them without padding ("400", not "400.000000").
+Plain = Annotated[Decimal, PlainSerializer(lambda d: format(d.normalize(), "f"), return_type=str)]
+Label = Annotated[str, Field(min_length=1, max_length=40, pattern=r"^[a-z0-9_.:-]+$")]
+
+
+# --- sources -------------------------------------------------------------------------------
+
+
+class SourceIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    # Connector sources (GA4, Search Console, Meta) are created when an integration is
+    # connected, through the Action Gateway; only upload sources are created here.
+    kind: Literal["manual", "simulated"]
+    name: str = Field(min_length=1, max_length=200)
+    channel: Label | None = None
+    account_ref: str | None = Field(default=None, max_length=200)
+    data_realm: Literal["live", "test"] | None = Field(
+        default=None, description="Simulated sources are always demo; others default to live."
+    )
+    settlement_days: int = Field(default=0, ge=0, le=90)
+    freshness_sla_hours: int | None = Field(default=None, ge=1, le=24 * 31)
+
+
+class SourceOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    kind: str
+    name: str
+    channel: str | None
+    account_ref: str | None
+    status: str
+    data_realm: str
+    settlement_days: int
+    freshness_sla_hours: int | None
+    created_at: datetime
+
+
+@router.get("/measurement/sources", response_model=list[SourceOut])
+async def list_sources(s: Read, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return (
+            await session.scalars(
+                select(DataSource)
+                .where(DataSource.brand_id == s.brand_id)
+                .order_by(DataSource.created_at)
+            )
+        ).all()
+
+
+@router.post("/measurement/sources", response_model=SourceOut, status_code=201)
+async def create_source(body: SourceIn, s: Manage, maker: Maker) -> Any:
+    fields = body.model_dump()
+    fields["data_realm"] = fields["data_realm"] or "live"
+    async with tenant_session(s.ctx, maker) as session:
+        return await service.create_source(session, s.ctx, s.brand_id, fields)
+
+
+# --- uploads -------------------------------------------------------------------------------
+
+
+class ObservationIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    metric_key: Key
+    channel: Label | None = Field(default=None, description="Defaults to the source's channel.")
+    entity_type: Label | None = None
+    entity_id: str | None = Field(default=None, max_length=200)
+    period_start: date
+    period_end: date
+    grain: Grain
+    value: Decimal | None = Field(
+        default=None,
+        max_digits=30,
+        decimal_places=6,
+        description="Money is whole minor units (paise for INR) with a currency.",
+    )
+    value_status: Literal["present", "missing", "withheld"] = Field(
+        default="present",
+        description="Missing is never zero: send missing or withheld with no value.",
+    )
+    currency: str | None = Field(default=None, pattern=r"^[A-Z]{3}$")
+    dimensions: dict[str, str] = Field(default_factory=dict, max_length=20)
+    supersedes_id: UUID | None = Field(
+        default=None, description="The observation this one corrects. History is kept."
+    )
+
+
+class SyncRunIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    idempotency_key: str = Field(min_length=8, max_length=200, pattern=r"^[A-Za-z0-9._:-]+$")
+    window_start: date
+    window_end: date
+    observations: list[ObservationIn] = Field(min_length=1, max_length=service.MAX_OBSERVATIONS)
+
+
+class SyncRunOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    data_source_id: UUID
+    window_start: date
+    window_end: date
+    status: str
+    records: int
+    raw_sha256: str | None
+    raw_size_bytes: int | None
+    started_at: datetime
+    started_by: UUID | None
+
+
+class ObservationOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    data_source_id: UUID
+    sync_run_id: UUID
+    metric_key: str
+    channel: str | None
+    entity_type: str | None
+    entity_id: str | None
+    period_start: date
+    period_end: date
+    grain: str
+    value: Plain | None
+    value_status: str
+    currency: str | None
+    dimensions: dict[str, Any]
+    data_realm: str
+    supersedes_id: UUID | None
+    observed_at: datetime
+
+
+@router.post(
+    "/measurement/sources/{source_id}/sync-runs",
+    response_model=SyncRunOut,
+    status_code=201,
+    responses={200: {"description": "Replay of an earlier run with the same idempotency key."}},
+)
+async def upload_metrics(
+    source_id: UUID,
+    body: SyncRunIn,
+    request: Request,
+    response: Response,
+    s: Manage,
+    maker: Maker,
+    store: Store,
+) -> Any:
+    raw = await request.body()
+    async with tenant_session(s.ctx, maker) as session:
+        source = await service.get_source(session, s.brand_id, source_id)
+        result = await service.ingest(
+            session,
+            s.ctx,
+            store,
+            source,
+            idempotency_key=body.idempotency_key,
+            window_start=body.window_start,
+            window_end=body.window_end,
+            observations=[o.model_dump() for o in body.observations],
+            raw=raw,
+        )
+        if not result.created:
+            response.status_code = 200
+        return result.run
+
+
+@router.get("/measurement/sources/{source_id}/sync-runs", response_model=list[SyncRunOut])
+async def list_sync_runs(source_id: UUID, s: Read, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        source = await service.get_source(session, s.brand_id, source_id)
+        return (
+            await session.scalars(
+                select(SyncRun)
+                .where(SyncRun.data_source_id == source.id)
+                .order_by(SyncRun.started_at.desc(), SyncRun.id.desc())
+                .limit(100)
+            )
+        ).all()
+
+
+@router.get(
+    "/measurement/sources/{source_id}/sync-runs/{run_id}/observations",
+    response_model=list[ObservationOut],
+)
+async def list_run_observations(source_id: UUID, run_id: UUID, s: Read, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        source = await service.get_source(session, s.brand_id, source_id)
+        return (
+            await session.scalars(
+                select(MetricObservation)
+                .where(
+                    MetricObservation.data_source_id == source.id,
+                    MetricObservation.sync_run_id == run_id,
+                )
+                .order_by(MetricObservation.id)
+            )
+        ).all()
+
+
+# --- calculations --------------------------------------------------------------------------
+
+
+class CalculationIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kpi: Key
+    period_start: date
+    period_end: date
+    channel: Label | None = None
+    data_source_id: UUID | None = Field(
+        default=None, description="Use one source when several report the same metric."
+    )
+    realm: Realm = Field(default="live", description="Demo and live data are never combined.")
+    context: dict[str, str] = Field(default_factory=dict, max_length=10)
+
+
+@router.post("/measurement/calculations", response_model=MetricValue, status_code=201)
+async def calculate(body: CalculationIn, s: Read, maker: Maker) -> MetricValue:
+    async with tenant_session(s.ctx, maker) as session:
+        _, value = await service.calculate_kpi(
+            session,
+            s.ctx,
+            s.brand_id,
+            kpi_key=body.kpi,
+            period_start=body.period_start,
+            period_end=body.period_end,
+            channel=body.channel,
+            realm=body.realm,
+            data_source_id=body.data_source_id,
+            context=body.context,
+        )
+        return value
+
+
+class CalculationOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    kpi_key: str
+    kpi_version: int
+    scope: dict[str, Any]
+    period_start: date
+    period_end: date
+    status: str
+    value: Plain | None
+    unit: str
+    currency: str | None
+    classification: str
+    reason: str | None
+    notes: list[str]
+    inputs: dict[str, Any]
+    provisional: bool
+    data_realm: str
+    computed_by_type: str
+    computed_by_id: UUID | None
+    computed_at: datetime
+
+
+class ExplainOut(BaseModel):
+    """Where a number came from: the formula version, every observation it used, the
+    runs that delivered them (with the raw payload hash) and their sources."""
+
+    calculation: CalculationOut
+    formula: str
+    observations: list[ObservationOut]
+    runs: list[SyncRunOut]
+    sources: list[SourceOut]
+
+
+@router.get("/measurement/calculations/{calculation_id}/explain", response_model=ExplainOut)
+async def explain(calculation_id: UUID, s: Read, maker: Maker) -> ExplainOut:
+    async with tenant_session(s.ctx, maker) as session:
+        found = await service.explain(session, s.brand_id, calculation_id)
+        return ExplainOut(
+            calculation=CalculationOut.model_validate(found.calculation),
+            formula=found.formula,
+            observations=[ObservationOut.model_validate(o) for o in found.observations],
+            runs=[SyncRunOut.model_validate(r) for r in found.runs],
+            sources=[SourceOut.model_validate(x) for x in found.sources],
+        )

@@ -11,6 +11,9 @@ that does not validate is sent back on the same route with the problems listed, 
 ``max_repairs`` times; if it still does not validate the call ends as ``invalid`` and no
 answer is returned, so unvalidated output never reaches the caller.
 
+Each attempt's request and answer are stored redacted in ``model_transcript`` (``redaction``)
+unless transcripts are turned off; the provider always receives the request as written.
+
 Before anything is called, the organization's model spend quotas are checked (``quota``);
 a call over quota raises ``QuotaExceededError`` and writes nothing.
 """
@@ -27,8 +30,8 @@ from mos.audit import service as audit
 from mos.core.config import Settings
 from mos.core.db import OrgContext
 from mos.core.ids import uuid7
-from mos.model_gateway import pricing, quota, routing
-from mos.model_gateway.models import ModelUsage
+from mos.model_gateway import pricing, quota, redaction, routing
+from mos.model_gateway.models import ModelTranscript, ModelUsage
 from mos.model_gateway.providers.anthropic import AnthropicProvider
 from mos.model_gateway.providers.fake import FakeProvider
 from mos.model_gateway.types import (
@@ -118,6 +121,7 @@ class Gateway:
         *,
         max_repairs: int = 1,
         quotas: quota.QuotaDefaults | None = None,
+        transcripts: bool = True,
     ) -> None:
         missing = sorted({r.provider for r in table.all_routes()} - set(providers))
         if missing:
@@ -130,6 +134,7 @@ class Gateway:
         self._prices = prices
         self._max_repairs = max_repairs
         self._quotas = quotas or quota.QuotaDefaults()
+        self._transcripts = transcripts
         if self._quotas.currency != prices.currency:
             raise ValueError("quotas and prices must use the same currency")
 
@@ -278,9 +283,49 @@ class Gateway:
         )
         call.session.add(row)
         await call.session.flush()
+        if self._transcripts:
+            call.session.add(_transcript(row, request, completion))
+            await call.session.flush()
         attempt = Attempt(route, status, row.id, cost, error[0] if error else None)
         call.attempts.append(attempt)
         return attempt
+
+
+TRANSCRIPT_MAX_CHARS = 200_000
+
+
+def _transcript(
+    usage: ModelUsage, request: ModelRequest, completion: Completion | None
+) -> ModelTranscript:
+    counts: dict[str, int] = {}
+    truncated = False
+
+    def clean(text: str) -> str:
+        nonlocal truncated
+        result = redaction.redact(text)
+        for kind, n in result.counts.items():
+            counts[kind] = counts.get(kind, 0) + n
+        if len(result.text) > TRANSCRIPT_MAX_CHARS:
+            truncated = True
+            return result.text[:TRANSCRIPT_MAX_CHARS]
+        return result.text
+
+    system = clean(request.system)
+    messages = [{"role": m.role, "text": clean(m.text)} for m in request.messages]
+    answer = clean(completion.text) if completion else None
+    return ModelTranscript(
+        id=uuid7(),
+        organization_id=usage.organization_id,
+        brand_id=usage.brand_id,
+        usage_id=usage.id,
+        system=system,
+        messages=messages,
+        answer=answer,
+        structured=request.output_schema is not None,
+        redactions=counts,
+        redaction_version=redaction.VERSION,
+        truncated=truncated,
+    )
 
 
 def _with_repair(request: ModelRequest, answer: Completion, problems: str) -> ModelRequest:
@@ -314,6 +359,7 @@ def build_gateway(settings: Settings) -> Gateway:
             routing.fake_table(),
             pricing.standard_prices(),
             quotas=_quotas(settings),
+            transcripts=settings.model_transcripts,
         )
     if settings.anthropic_api_key is None:
         raise ValueError("MOS_ANTHROPIC_API_KEY is required for the anthropic model gateway")
@@ -327,6 +373,7 @@ def build_gateway(settings: Settings) -> Gateway:
         routing.standard_table(),
         pricing.standard_prices(),
         quotas=_quotas(settings),
+        transcripts=settings.model_transcripts,
     )
 
 

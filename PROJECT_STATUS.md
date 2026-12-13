@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #29 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #30 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,13 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "business state machine and outbox" (stacked on Temporal workers): backlog 2.2.2 (acceptance: invalid transitions rejected).
+  - `mos.workflow`: `workflow_instance`, `task`, `task_dependency` with the ORCHESTRATION_DESIGN §3 state machine as a pure, exhaustively tested function. Holds (blocked, paused) resume to the state they interrupted; archived, failed, rejected and cancelled are final.
+  - Guards: the creator cannot approve their own work; human approval needs `approvals.decide`; nothing is scheduled or executed without an `allow` decision from the Action Gateway for the same brand; completion needs the platform's confirmation; holds and exits need a reason; a task's fourth revision is refused. Loop guards: at most 200 tasks and 6 levels per workflow, dependencies only on existing tasks of the same workflow (no cycles).
+  - `mos.outbox`: `outbox_event` written in the same transaction as each change (with its audit event). Optimistic locking stops two writers moving the same item.
+  - Migration 0014 (RLS on all four tables; events and dependencies append-only; workflows and tasks never deleted).
+  - Verified locally: 23 tests (every state pair, holds, finals, graph limits, events written per step, nothing changes on a refused step, every guard, revision cap, concurrent writers, isolation and grants). API suite 791 passed.
+  - Not yet: the outbox relay, a workflow API and UI (2.2.6), creating workflow instances from Temporal workflows, pausing items when a pause switch covers them.
 - P2 PR "Temporal workers" (stacked on model transcripts): backlog 2.2.1 (acceptance: worker restart resumes). ADR-019.
   - `mos.orchestration`: client (Pydantic data converter; TLS required in staging and production), worker pools `orchestration` and `connectors` on their own task queues (`<prefix>-<pool>`), `python -m mos.cli worker --pool <pool>` with graceful shutdown, `make worker`.
   - First workflow `IntegrationSync`: one connector sync window, run by the connectors pool through the same service as the API. Rate limits retry after the platform's wait, outages retry with backoff, an expired sign-in or refused window fails at once after the account's new state is committed.

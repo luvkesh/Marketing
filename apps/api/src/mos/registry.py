@@ -11,7 +11,9 @@ from mos.knowledge import models as knowledge_models
 from mos.measurement import models as measurement_models
 from mos.model_gateway import models as model_gateway_models
 from mos.objectives import models as objectives_models
+from mos.outbox import models as outbox_models
 from mos.tenancy import models as tenancy_models
+from mos.workflow import models as workflow_models
 
 __all__ = [
     "audience_models",
@@ -25,5 +27,7 @@ __all__ = [
     "measurement_models",
     "model_gateway_models",
     "objectives_models",
+    "outbox_models",
     "tenancy_models",
+    "workflow_models",
 ]

@@ -58,7 +58,7 @@ Status: Phase 0 draft v0.1. The OpenAPI 3.1 file is generated from FastAPI model
 
 ## 3. Internal contracts
 - **ActionRequest** (`packages/schemas/action_request.v1.json`): `{orgId, brandId, requester:{type,id}, actionType, target, payload, estimatedCost?, idempotencyKey, workflowId, taskId}` → **ActionDecision** `{decision: allow|needs_approval|deny, reasons[], reservationId?, approvalId?, policyVersion}`.
-- **Domain events** (outbox → Redis stream/SSE): `{eventType, version, orgId, brandId, entity, entityId, occurredAt, actor, data}`. Catalogue in `packages/schemas/events/`.
+- **Domain events** (outbox → Redis stream/SSE): `{eventType, version, orgId, brandId, entity, entityId, occurredAt, actor, data}`. Catalogue in `packages/schemas/events/`. Built (P2): the `outbox_event` table, written with each change; events so far: `workflow.created`, `workflow.state_changed`, `task.created`, `task.state_changed` (version 1). The relay to Redis streams/SSE and the schema catalogue come next.
 - **Connector interface**: see INTEGRATION_MATRIX.md §2.
 - **Agent I/O**: JSON Schemas per agent version in `packages/schemas/agents/`.
 

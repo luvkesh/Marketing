@@ -16,11 +16,12 @@ Temporal holds execution state; Postgres holds **business state** (`workflow_ins
 Main path: `draft → planned → assigned → in_progress → qa_review → (revision_required ↺ in_progress) → approved → scheduled → executing → completed → measuring → optimizing → archived`
 Side states: `awaiting_approval, blocked, paused, failed, rejected, cancelled`.
 
-Transition table is code (`orchestration/state_machine.py`), with guards:
+Transition table is code (`mos/workflow/state_machine.py`, built in P2: a pure function tested over every pair of states; `mos/workflow/service.py` applies it with the guards below, an audit event and an outbox event in one transaction, and an optimistic lock so two writers cannot both move an item), with guards:
 - `qa_review → approved` requires ≥1 passing review by a reviewer ≠ creator, and all blocking deterministic checks green.
 - `approved → scheduled/executing` requires Action Gateway decision `allow`.
 - `executing → completed` requires external verification (publication confirmed, spend confirmed, website change verified).
 - Any → `paused` when a covering pause switch is active; resume restores prior state.
+- Built guards (P2): creator ≠ approver on `qa_review → approved`; `awaiting_approval → approved` only by a person with `approvals.decide` who is not the creator; `approved → scheduled/executing` needs an `allow` ActionRequest for the same brand; `executing → completed` needs a `verification_ref`; holds, exits, rejections and revisions need a reason; a task's fourth revision is refused (escalate). Not yet: QA review records and deterministic checks for `qa_review → approved` (P4), pausing items automatically when a pause switch covers them.
 
 ## 4. Planning hierarchy
 ```

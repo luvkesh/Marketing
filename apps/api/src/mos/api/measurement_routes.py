@@ -1,7 +1,7 @@
 """Measurement: data sources, metric uploads, KPI calculations and their provenance
 (backlog 2.6.1-2.6.5)."""
 
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Annotated, Any, Literal
 from uuid import UUID
@@ -13,6 +13,7 @@ from sqlalchemy import select
 from mos.api.deps import BrandScope, Maker, Store, brand_scope
 from mos.core.db import tenant_session
 from mos.measurement import service
+from mos.measurement.freshness import Freshness, assess
 from mos.measurement.models import DataSource, MetricObservation, SyncRun
 from mos.measurement.values import MetricValue
 
@@ -46,7 +47,7 @@ class SourceIn(BaseModel):
     freshness_sla_hours: int | None = Field(default=None, ge=1, le=24 * 31)
 
 
-class SourceOut(BaseModel):
+class _SourceRow(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: UUID
     kind: str
@@ -59,18 +60,32 @@ class SourceOut(BaseModel):
     settlement_days: int
     freshness_sla_hours: int | None
     created_at: datetime
+    last_synced_at: datetime | None
+
+
+class SourceOut(_SourceRow):
+    freshness: Freshness = Field(
+        description="fresh, stale (no sync within the SLA), never_synced, or no_sla."
+    )
+    stale_since: datetime | None = Field(description="The last sync plus the SLA, when stale.")
+
+
+def source_out(source: DataSource, now: datetime) -> SourceOut:
+    state = assess(source.last_synced_at, source.freshness_sla_hours, now)
+    row = _SourceRow.model_validate(source).model_dump()
+    return SourceOut(**row, freshness=state.status, stale_since=state.stale_since)
 
 
 @router.get("/measurement/sources", response_model=list[SourceOut])
 async def list_sources(s: Read, maker: Maker) -> Any:
+    now = datetime.now(UTC)
     async with tenant_session(s.ctx, maker) as session:
-        return (
-            await session.scalars(
-                select(DataSource)
-                .where(DataSource.brand_id == s.brand_id)
-                .order_by(DataSource.created_at)
-            )
-        ).all()
+        rows = await session.scalars(
+            select(DataSource)
+            .where(DataSource.brand_id == s.brand_id)
+            .order_by(DataSource.created_at)
+        )
+        return [source_out(row, now) for row in rows]
 
 
 @router.post("/measurement/sources", response_model=SourceOut, status_code=201)
@@ -78,7 +93,8 @@ async def create_source(body: SourceIn, s: Manage, maker: Maker) -> Any:
     fields = body.model_dump()
     fields["data_realm"] = fields["data_realm"] or "live"
     async with tenant_session(s.ctx, maker) as session:
-        return await service.create_source(session, s.ctx, s.brand_id, fields)
+        created = await service.create_source(session, s.ctx, s.brand_id, fields)
+        return source_out(created, datetime.now(UTC))
 
 
 # --- uploads -------------------------------------------------------------------------------
@@ -302,5 +318,5 @@ async def explain(calculation_id: UUID, s: Read, maker: Maker) -> ExplainOut:
             formula=found.formula,
             observations=[ObservationOut.model_validate(o) for o in found.observations],
             runs=[SyncRunOut.model_validate(r) for r in found.runs],
-            sources=[SourceOut.model_validate(x) for x in found.sources],
+            sources=[source_out(x, datetime.now(UTC)) for x in found.sources],
         )

@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #52 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #53 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,11 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "source freshness" (stacked on the outbox relay): backlog 2.6.7, first part (acceptance: stale badge).
+  - `data_source.last_synced_at` (migration 0024, filled from earlier runs): set by every new sync run and by a connector sync that finds nothing new (audit `measurement.sync_run.unchanged`); a retried upload leaves it alone. `mos.measurement.freshness` turns it and the SLA into `fresh`, `stale` (with `stale_since`), `never_synced` or `no_sla` when read. Connected accounts' sources take the connector's SLA (36 hours).
+  - API: sources (list, create, explain) carry `last_synced_at`, `freshness` and `stale_since`. Web: a freshness badge and a sentence per account on Integrations and per source in the Inspector, and a "Stale data" warning on a KPI result fed by a stale source.
+  - Verified: 3 API tests (the rule; uploads: never synced, fresh, stale after the SLA, a retry stays stale, explain, no SLA; connector: SLA from the connector, a sync with nothing new makes it fresh again), 4 web unit tests, and browser tests (an account goes never synced → fresh → stale after 40 hours → fresh after a sync with nothing new; the Inspector shows fresh). Full API suite: 976 passed; web 50 unit, 13 e2e passed.
+  - Not yet: alerts when a source goes stale (with scheduled syncs, next PR), editing a source's SLA, freshness on MetricValue itself, the decision engine's sufficiency gate (P8).
 - P2 PR "outbox relay" (stacked on the task graph): finishes backlog 2.2.2 (outbox delivery) and connects 2.2.4 (approval signals) in production.
   - `python -m mos.cli outbox-relay` (`mos.orchestration.relay`): pending events, oldest first, go to the organization's Redis stream `mos:events:<org id>`, and approval events become workflow calls: a requested approval starts its `ApprovalWait` (so every approval now expires at its deadline), a decision signals it. A batch is marked relayed only after all of it was delivered; failures retry with backoff up to a minute (at least once, so consumers deduplicate on the event id).
   - Its own database role, `mos_relay` (migration 0023): reads every organization's events and can only set `relayed_at` once; no other table. `db-bootstrap --role relay` creates its login (`MOS_RELAY_DB_PASSWORD`, 24+ characters in hosted environments); `MOS_RELAY_DATABASE_URL` points the relay at it. ADR-019 addendum.

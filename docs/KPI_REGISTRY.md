@@ -61,6 +61,7 @@ Full list of PRD §12 metrics is loaded as metric keys (observations) even where
 6. **Conversions**: canonical conversions come from first-party sources (orders/CRM/site events) with `dedup_key`; platform-reported conversions are kept per platform and never added together as a total.
 7. **Missing data**: `value_status=missing` → KPI `unavailable` with reason; never coerced to zero.
 8. **Discrepancies**: when two sources measure the same thing (e.g. spend in platform vs invoice) both shown with delta; alert if > threshold.
+9. **Freshness** (built in P2, 2.6.7): each source has a freshness SLA in hours (connected accounts take their connector's, 36 hours so far; upload sources set their own or none). A source is `fresh` while its last successful sync (`data_source.last_synced_at`) is within the SLA and `stale` after; `never_synced` and `no_sla` say why there is no verdict. A connector sync that finds nothing new still counts, a retried upload does not. Freshness is computed when read, so it is never stored out of date. A value fed by a stale source is shown with a "Stale data" warning; the numbers themselves are unchanged. Stale sources will be excluded by the decision engine's data sufficiency gate (ORCHESTRATION_DESIGN.md §5).
 
 ## 4. Classification
 `measured` (direct from source) · `calculated` (deterministic from measured) · `estimated` (statistical, with CI) · `forecast` (predictive, with horizon and model) · `proxy` (indirect indicator, with what it stands in for) · `unavailable`. UI renders each distinctly (UI_UX_DESIGN_SYSTEM.md §5).

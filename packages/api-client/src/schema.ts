@@ -3088,6 +3088,12 @@ export interface components {
             created_at: string;
             /** Data Realm */
             data_realm: string;
+            /**
+             * Freshness
+             * @description fresh, stale (no sync within the SLA), never_synced, or no_sla.
+             * @enum {string}
+             */
+            freshness: "fresh" | "stale" | "never_synced" | "no_sla";
             /** Freshness Sla Hours */
             freshness_sla_hours: number | null;
             /**
@@ -3097,10 +3103,17 @@ export interface components {
             id: string;
             /** Kind */
             kind: string;
+            /** Last Synced At */
+            last_synced_at: string | null;
             /** Name */
             name: string;
             /** Settlement Days */
             settlement_days: number;
+            /**
+             * Stale Since
+             * @description The last sync plus the SLA, when stale.
+             */
+            stale_since: string | null;
             /** Status */
             status: string;
         };

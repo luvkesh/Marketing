@@ -37,6 +37,9 @@ test("analytics: a demo KPI traces to its raw records and never reaches live num
   await expect(inspector.getByRole("row", { name: /^impressions [\d,]+$/ })).toBeVisible();
   await expect(inspector.getByText("Observations (60)")).toBeVisible();
   await expect(inspector.getByText(/^SHA-256 [0-9a-f]{64}$/)).toBeVisible();
+  await expect(inspector.getByText("Fresh", { exact: true })).toBeVisible();
+  await expect(inspector.getByText(/should sync at least every 36 hours\.$/)).toBeVisible();
+  await expect(result.getByText("Stale data")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(inspector).toBeHidden();
 

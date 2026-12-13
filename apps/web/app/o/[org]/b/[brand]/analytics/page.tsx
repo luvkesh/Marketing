@@ -5,6 +5,7 @@ import { ActionForm } from "@/components/action-form";
 import { Drawer } from "@/components/drawer";
 import { MetricValue } from "@/components/metric-value";
 import { api, data } from "@/lib/api";
+import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessDetail, freshnessOf, staleSources, staleWarning } from "@/lib/freshness";
 import { CLASSIFICATION_LABELS, type Classification, formatInput, storedInputs } from "@/lib/metrics";
 import { defaultWindow } from "@/lib/periods";
 
@@ -44,6 +45,7 @@ export default async function Analytics({
   const calc = explained?.calculation;
   const kpi = calc ? kpiByKey.get(calc.kpi_key) : undefined;
   const scope = calc ? Object.entries(calc.scope).filter(([, v]) => v !== null && v !== "") : [];
+  const stale = staleWarning(explained ? staleSources(explained.sources) : []);
 
   return (
     <>
@@ -87,6 +89,11 @@ export default async function Analytics({
               {calc.status !== "ok" ? (
                 <InlineAlert tone="warning" title="Unavailable, not zero">
                   {calc.reason ?? "No reason was given."}
+                </InlineAlert>
+              ) : null}
+              {stale ? (
+                <InlineAlert tone="warning" title="Stale data">
+                  {stale}
                 </InlineAlert>
               ) : null}
               {calc.provisional ? (
@@ -292,11 +299,15 @@ function Inspector({
         <h3 className="font-medium">Sources</h3>
         <ul className="flex flex-col gap-1 text-[13px]">
           {explained.sources.map((s) => (
-            <li key={s.id} className="flex flex-wrap items-center gap-2">
-              <span>{s.name}</span>
-              <Badge>{s.kind}</Badge>
-              {s.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
-              {s.status !== "active" ? <Badge>{s.status}</Badge> : null}
+            <li key={s.id} className="flex flex-col gap-0.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span>{s.name}</span>
+                <Badge>{s.kind}</Badge>
+                <Badge tone={FRESHNESS_TONE[freshnessOf(s.freshness)]}>{FRESHNESS_LABEL[freshnessOf(s.freshness)]}</Badge>
+                {s.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
+                {s.status !== "active" ? <Badge>{s.status}</Badge> : null}
+              </div>
+              <p className="text-fg-muted">{freshnessDetail(s, when)}</p>
             </li>
           ))}
         </ul>

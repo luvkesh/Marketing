@@ -343,6 +343,301 @@
         "title": "ActionTypeOut",
         "type": "object"
       },
+      "ActivityOut": {
+        "properties": {
+          "by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Executions per status; none are left out.",
+            "title": "By Status",
+            "type": "object"
+          },
+          "cost_nanos": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Spend per currency, exact nanos.",
+            "title": "Cost Nanos",
+            "type": "object"
+          },
+          "executions": {
+            "title": "Executions",
+            "type": "integer"
+          },
+          "last_run_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Run At"
+          }
+        },
+        "required": [
+          "executions",
+          "by_status",
+          "cost_nanos",
+          "last_run_at"
+        ],
+        "title": "ActivityOut",
+        "type": "object"
+      },
+      "AgentDetailOut": {
+        "properties": {
+          "activity": {
+            "$ref": "#/components/schemas/ActivityOut"
+          },
+          "current_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Version"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "department": {
+            "title": "Department",
+            "type": "string"
+          },
+          "department_code": {
+            "title": "Department Code",
+            "type": "string"
+          },
+          "eval_set": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvalSetOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "executions": {
+            "description": "Newest first.",
+            "items": {
+              "$ref": "#/components/schemas/ExecutionOut"
+            },
+            "title": "Executions",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "versions": {
+            "description": "Newest first.",
+            "items": {
+              "$ref": "#/components/schemas/AgentVersionOut"
+            },
+            "title": "Versions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "department",
+          "department_code",
+          "current_version",
+          "versions",
+          "eval_set",
+          "days",
+          "activity",
+          "executions"
+        ],
+        "title": "AgentDetailOut",
+        "type": "object"
+      },
+      "AgentSummaryOut": {
+        "properties": {
+          "activity": {
+            "$ref": "#/components/schemas/ActivityOut"
+          },
+          "current_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The highest active version, if any.",
+            "title": "Current Version"
+          },
+          "department": {
+            "title": "Department",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "latest_version": {
+            "title": "Latest Version",
+            "type": "integer"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "runtime_template": {
+            "title": "Runtime Template",
+            "type": "string"
+          },
+          "status": {
+            "description": "Of the current version, or of the latest when none is active.",
+            "enum": [
+              "draft",
+              "active",
+              "retired"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "department",
+          "current_version",
+          "latest_version",
+          "status",
+          "role",
+          "runtime_template",
+          "activity"
+        ],
+        "title": "AgentSummaryOut",
+        "type": "object"
+      },
+      "AgentVersionOut": {
+        "properties": {
+          "actions_prohibited": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Actions Prohibited",
+            "type": "array"
+          },
+          "cost_currency": {
+            "title": "Cost Currency",
+            "type": "string"
+          },
+          "cost_limit_nanos": {
+            "description": "Per execution, in cost_currency.",
+            "title": "Cost Limit Nanos",
+            "type": "integer"
+          },
+          "escalation": {
+            "$ref": "#/components/schemas/EscalationOut"
+          },
+          "evaluation": {
+            "$ref": "#/components/schemas/EvaluationOut"
+          },
+          "fingerprint": {
+            "title": "Fingerprint",
+            "type": "string"
+          },
+          "input_contract": {
+            "title": "Input Contract",
+            "type": "string"
+          },
+          "instructions": {
+            "title": "Instructions",
+            "type": "string"
+          },
+          "memory_scopes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Memory Scopes",
+            "type": "array"
+          },
+          "output_contract": {
+            "title": "Output Contract",
+            "type": "string"
+          },
+          "performance_objectives": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Performance Objectives",
+            "type": "array"
+          },
+          "responsibilities": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Responsibilities",
+            "type": "array"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "runtime_template": {
+            "title": "Runtime Template",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "active",
+              "retired"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "task_type": {
+            "title": "Task Type",
+            "type": "string"
+          },
+          "tools_allowed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tools Allowed",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "status",
+          "role",
+          "responsibilities",
+          "runtime_template",
+          "task_type",
+          "input_contract",
+          "output_contract",
+          "memory_scopes",
+          "tools_allowed",
+          "actions_prohibited",
+          "cost_limit_nanos",
+          "cost_currency",
+          "escalation",
+          "performance_objectives",
+          "instructions",
+          "fingerprint",
+          "evaluation"
+        ],
+        "title": "AgentVersionOut",
+        "type": "object"
+      },
       "ApprovalOut": {
         "properties": {
           "action_request": {
@@ -2404,6 +2699,33 @@
         "title": "CostReportOut",
         "type": "object"
       },
+      "DepartmentOut": {
+        "properties": {
+          "agents": {
+            "items": {
+              "$ref": "#/components/schemas/AgentSummaryOut"
+            },
+            "title": "Agents",
+            "type": "array"
+          },
+          "code": {
+            "description": "D1 to D12 (AGENT_ARCHITECTURE.md \u00a72).",
+            "title": "Code",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "code",
+          "agents"
+        ],
+        "title": "DepartmentOut",
+        "type": "object"
+      },
       "DependencyStatus": {
         "properties": {
           "detail": {
@@ -2594,6 +2916,155 @@
         "title": "DownloadOut",
         "type": "object"
       },
+      "EscalationOut": {
+        "properties": {
+          "on_invalid_output": {
+            "title": "On Invalid Output",
+            "type": "string"
+          },
+          "on_low_confidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Low Confidence"
+          },
+          "on_policy_flag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Policy Flag"
+          }
+        },
+        "required": [
+          "on_invalid_output",
+          "on_low_confidence",
+          "on_policy_flag"
+        ],
+        "title": "EscalationOut",
+        "type": "object"
+      },
+      "EvalSetOut": {
+        "properties": {
+          "adversarial": {
+            "title": "Adversarial",
+            "type": "integer"
+          },
+          "cases": {
+            "title": "Cases",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "cases",
+          "adversarial"
+        ],
+        "title": "EvalSetOut",
+        "type": "object"
+      },
+      "EvaluationOut": {
+        "properties": {
+          "baseline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline"
+          },
+          "baseline_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Score"
+          },
+          "cases": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cases"
+          },
+          "route": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route"
+          },
+          "run_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run On"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "standing": {
+            "enum": [
+              "passed",
+              "failed",
+              "outdated",
+              "exempt",
+              "missing",
+              "not_required"
+            ],
+            "title": "Standing",
+            "type": "string"
+          }
+        },
+        "required": [
+          "standing",
+          "score",
+          "cases",
+          "baseline",
+          "baseline_score",
+          "route",
+          "run_on"
+        ],
+        "title": "EvaluationOut",
+        "type": "object"
+      },
       "Evidence": {
         "additionalProperties": false,
         "properties": {
@@ -2633,6 +3104,151 @@
           "ref"
         ],
         "title": "Evidence",
+        "type": "object"
+      },
+      "ExecutionOut": {
+        "properties": {
+          "agent_version": {
+            "title": "Agent Version",
+            "type": "integer"
+          },
+          "cost_limit_nanos": {
+            "title": "Cost Limit Nanos",
+            "type": "integer"
+          },
+          "cost_nanos": {
+            "title": "Cost Nanos",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "escalated_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escalated To"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "latency_ms": {
+            "title": "Latency Ms",
+            "type": "integer"
+          },
+          "over_limit": {
+            "title": "Over Limit",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "requested_by_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested By Ref"
+          },
+          "requested_by_type": {
+            "title": "Requested By Type",
+            "type": "string"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The workflow run of the task, if any.",
+            "title": "Run Id"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "steps": {
+            "title": "Steps",
+            "type": "integer"
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Task Id"
+          },
+          "task_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Task Key"
+          },
+          "tool_calls": {
+            "title": "Tool Calls",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "agent_version",
+          "status",
+          "reason",
+          "escalated_to",
+          "cost_nanos",
+          "cost_limit_nanos",
+          "currency",
+          "over_limit",
+          "latency_ms",
+          "steps",
+          "tool_calls",
+          "task_id",
+          "run_id",
+          "task_key",
+          "requested_by_type",
+          "requested_by_ref",
+          "created_at"
+        ],
+        "title": "ExecutionOut",
         "type": "object"
       },
       "ExplainOut": {
@@ -6888,6 +7504,37 @@
         "title": "WeightsOut",
         "type": "object"
       },
+      "WorkforceOut": {
+        "properties": {
+          "cmo": {
+            "description": "The AI CMO: planners above departments.",
+            "items": {
+              "$ref": "#/components/schemas/AgentSummaryOut"
+            },
+            "title": "Cmo",
+            "type": "array"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "departments": {
+            "description": "Every department, with or without agents.",
+            "items": {
+              "$ref": "#/components/schemas/DepartmentOut"
+            },
+            "title": "Departments",
+            "type": "array"
+          }
+        },
+        "required": [
+          "days",
+          "cmo",
+          "departments"
+        ],
+        "title": "WorkforceOut",
+        "type": "object"
+      },
       "mos__api__governance_routes__DecisionIn": {
         "additionalProperties": false,
         "properties": {
@@ -7499,6 +8146,193 @@
         "summary": "List Action Requests",
         "tags": [
           "governance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/agents": {
+      "get": {
+        "operationId": "workforce_api_v1_orgs__org_id__brands__brand_id__agents_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Activity over the last this many days.",
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "description": "Activity over the last this many days.",
+              "maximum": 90,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkforceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Workforce",
+        "tags": [
+          "workforce"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/agents/{agent_id}": {
+      "get": {
+        "operationId": "agent_api_v1_orgs__org_id__brands__brand_id__agents__agent_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "agent_id",
+            "required": true,
+            "schema": {
+              "title": "Agent Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Activity over the last this many days.",
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "description": "Activity over the last this many days.",
+              "maximum": 90,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "succeeded",
+                    "escalated",
+                    "failed",
+                    "blocked"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Agent",
+        "tags": [
+          "workforce"
         ]
       }
     },

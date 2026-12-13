@@ -369,3 +369,23 @@ def promotion_problems(reg: Registry, records: dict[str, EvalRecord]) -> list[st
                 f"{ref}: scored {record.score}, below {previous.ref} ({record.baseline_score})"
             )
     return problems
+
+
+Standing = Literal["passed", "failed", "outdated", "exempt", "missing", "not_required"]
+
+
+def standing(
+    definition: AgentDefinition, records: dict[str, EvalRecord]
+) -> tuple[Standing, EvalRecord | None]:
+    """Where one version stands with its evals, for people reading the workforce pages:
+    ``outdated`` when the record is for another definition, ``exempt`` for the versions
+    activated before evals could run (``UNEVALUATED``), ``missing`` for an active version
+    without a record (CI refuses that), ``not_required`` for drafts and retired versions."""
+    record = records.get(definition.ref)
+    if record is None:
+        if definition.ref in UNEVALUATED:
+            return "exempt", None
+        return ("missing" if definition.status == "active" else "not_required"), None
+    if record.definition_hash != fingerprint(definition):
+        return "outdated", record
+    return ("passed" if record.score >= PASS_THRESHOLD else "failed"), record

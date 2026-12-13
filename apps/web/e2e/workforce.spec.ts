@@ -1,0 +1,54 @@
+import { execFileSync } from "node:child_process";
+import path from "node:path";
+
+import { expect, test, type Page } from "@playwright/test";
+
+import { onboard } from "./helpers";
+
+/** Nothing in the web app starts an agent yet: run one Data Analyst task as the worker would. */
+function runAgentTask(page: Page): string {
+  const match = /\/o\/([^/]+)\/b\/([^/]+)\//.exec(new URL(page.url()).pathname);
+  if (!match) throw new Error(`not on a brand page: ${page.url()}`);
+  return execFileSync("uv", ["run", "python", "-m", "tests.e2e_seed_costs", match[1]!, match[2]!], {
+    cwd: path.join(__dirname, "..", "..", "api"),
+    encoding: "utf8",
+  }).trim();
+}
+
+test("workforce: the hierarchy shows each agent's runs, and an agent's page its definition, evals and executions", async ({
+  browser,
+}) => {
+  const page = await onboard(browser, `workforce-${Date.now()}@example.test`, "Crew Co", "Main");
+  await page.getByRole("link", { name: "AI workforce" }).click();
+  await expect(page.getByRole("region", { name: "AI CMO" }).getByRole("listitem", { name: "CMO planner" })).toBeVisible();
+  const analytics = page.getByRole("region", { name: "Analytics" });
+  await expect(analytics.getByRole("listitem", { name: "Data analyst" })).toContainText("No runs");
+  await expect(page.getByRole("region", { name: "Paid media" })).toContainText("No agents yet");
+
+  expect(runAgentTask(page)).toBe("qa_review");
+  await page.reload();
+  await expect(analytics.getByRole("listitem", { name: "Data analyst" })).toContainText("1 run: 1 succeeded");
+  await expect(page.getByRole("region", { name: "Summary" })).toContainText("Runs, last 30 days1");
+
+  await analytics.getByRole("link", { name: "Data analyst" }).click();
+  await expect(page.getByRole("heading", { name: "Data analyst" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Activity" })).toContainText("1 run: 1 succeeded");
+  const definition = page.getByRole("region", { name: "Definition" });
+  await expect(definition).toContainText("d10.data_analyst@1");
+  await expect(definition).toContainText("Every action");
+  await expect(definition).toContainText("Invalid answer: A person (analyst)");
+  const version = page.getByRole("region", { name: "Versions" }).getByRole("listitem", { name: "Version 1" });
+  await expect(version).toContainText("Active");
+  await expect(version).toContainText("Not evaluated yet");
+  await expect(page.getByRole("region", { name: "Instructions" })).toContainText("You are the data analyst");
+
+  const executions = page.getByRole("region", { name: "Executions" });
+  await expect(executions.getByRole("row")).toHaveCount(2);
+  await expect(executions.getByRole("row").nth(1)).toContainText("Succeeded");
+  await executions.getByRole("link", { name: "Escalated" }).click();
+  await expect(executions.getByText("No escalated executions")).toBeVisible();
+  await executions.getByRole("link", { name: "All" }).click();
+  await executions.getByRole("link", { name: "Task analyse" }).click();
+  await expect(page).toHaveURL(/\/workflows\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("heading", { name: "Weekly review (version 1)" })).toBeVisible();
+});

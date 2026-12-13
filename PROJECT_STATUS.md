@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #63 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #64 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,12 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "AI workforce pages" (stacked on the policy rules page): backlog 2.3.6, first part (hierarchy, agent page, executions, cost; the transcript viewer follows).
+  - AI workforce page (new nav entry after Workflows): the AI CMO above departments D1–D12, each agent with its version, status, role, how it works, and this brand's runs (by outcome), model spend and last run over 30 days, plus totals.
+  - An agent's page: activity; its latest 50 executions with outcome and reason, who it handed over to, cost against its per-run limit, time, steps and tool calls, and a link to the workflow run and task; filters by outcome; the definition (responsibilities, what it reads, tools, what it may never ask for, cost limit, handovers, what it is judged on, contracts); its instructions; and each version with where it stands with its evals.
+  - API: `GET /orgs/{o}/brands/{b}/agents` and `…/agents/{agent_id}` (read-only, brand members). Eval standing comes from `mos.agents.evaluation.standing`: the three v1 agents read "Not evaluated yet" (activated before evals could run, until a provider key exists).
+  - Verified: 5 API tests (hierarchy with every department and the CMO above them; activity only for this brand and window, other brands and organizations excluded; newest-first executions linked to their run and task; filters and limits; viewer, brand-limited member and outsider; unknown agent 404; definition, fingerprint and eval standing of each kind), 3 web unit tests, 1 browser test (a Data Analyst task run as the worker would shows on the hierarchy and the agent's page, whose execution links to its weekly-review run).
+  - Not yet: execution detail with output, checks and redacted model transcripts (next PR); per-organization agent configuration (`PATCH`, planned); executions without a brand (none exist yet) are not shown on brand pages.
 - P2 PR "policy rules page" (stacked on the emergency stop): backlog 2.4.4, the UI part (acceptance: versioned rules; dry-run mode).
   - Policy rules page (new nav entry after Pause switches): the current rules in words (what each checks, where it applies, what happens, enforced or on trial run, and the `rule:` code decisions show), trial-run results (recent decisions in the brand where a trial-run rule would have acted), and the version history with who saved each and what changed.
   - Owners and admins with access to every brand add a rule (choose the check, fill it in, read it back in words, save), change one (it keeps its id), enforce it or put it back on trial run, and remove it. New rules start on trial run. Every save is a new version and needs MFA step-up, as before.

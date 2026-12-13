@@ -142,6 +142,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/agents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Workforce */
+        get: operations["workforce_api_v1_orgs__org_id__brands__brand_id__agents_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/agents/{agent_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Agent */
+        get: operations["agent_api_v1_orgs__org_id__brands__brand_id__agents__agent_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/approvals": {
         parameters: {
             query?: never;
@@ -1448,6 +1482,120 @@ export interface components {
             /** Spends */
             spends: boolean;
         };
+        /** ActivityOut */
+        ActivityOut: {
+            /**
+             * By Status
+             * @description Executions per status; none are left out.
+             */
+            by_status: {
+                [key: string]: number;
+            };
+            /**
+             * Cost Nanos
+             * @description Spend per currency, exact nanos.
+             */
+            cost_nanos: {
+                [key: string]: number;
+            };
+            /** Executions */
+            executions: number;
+            /** Last Run At */
+            last_run_at: string | null;
+        };
+        /** AgentDetailOut */
+        AgentDetailOut: {
+            activity: components["schemas"]["ActivityOut"];
+            /** Current Version */
+            current_version: number | null;
+            /** Days */
+            days: number;
+            /** Department */
+            department: string;
+            /** Department Code */
+            department_code: string;
+            eval_set: components["schemas"]["EvalSetOut"] | null;
+            /**
+             * Executions
+             * @description Newest first.
+             */
+            executions: components["schemas"]["ExecutionOut"][];
+            /** Id */
+            id: string;
+            /**
+             * Versions
+             * @description Newest first.
+             */
+            versions: components["schemas"]["AgentVersionOut"][];
+        };
+        /** AgentSummaryOut */
+        AgentSummaryOut: {
+            activity: components["schemas"]["ActivityOut"];
+            /**
+             * Current Version
+             * @description The highest active version, if any.
+             */
+            current_version: number | null;
+            /** Department */
+            department: string;
+            /** Id */
+            id: string;
+            /** Latest Version */
+            latest_version: number;
+            /** Role */
+            role: string;
+            /** Runtime Template */
+            runtime_template: string;
+            /**
+             * Status
+             * @description Of the current version, or of the latest when none is active.
+             * @enum {string}
+             */
+            status: "draft" | "active" | "retired";
+        };
+        /** AgentVersionOut */
+        AgentVersionOut: {
+            /** Actions Prohibited */
+            actions_prohibited: string[];
+            /** Cost Currency */
+            cost_currency: string;
+            /**
+             * Cost Limit Nanos
+             * @description Per execution, in cost_currency.
+             */
+            cost_limit_nanos: number;
+            escalation: components["schemas"]["EscalationOut"];
+            evaluation: components["schemas"]["EvaluationOut"];
+            /** Fingerprint */
+            fingerprint: string;
+            /** Input Contract */
+            input_contract: string;
+            /** Instructions */
+            instructions: string;
+            /** Memory Scopes */
+            memory_scopes: string[];
+            /** Output Contract */
+            output_contract: string;
+            /** Performance Objectives */
+            performance_objectives: string[];
+            /** Responsibilities */
+            responsibilities: string[];
+            /** Role */
+            role: string;
+            /** Runtime Template */
+            runtime_template: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "active" | "retired";
+            /** Task Type */
+            task_type: string;
+            /** Tools Allowed */
+            tools_allowed: string[];
+            /** Version */
+            version: number;
+        };
         /** ApprovalOut */
         ApprovalOut: {
             action_request: components["schemas"]["ApprovedActionOut"];
@@ -2230,6 +2378,18 @@ export interface components {
              */
             totals: components["schemas"]["CostLineOut"][];
         };
+        /** DepartmentOut */
+        DepartmentOut: {
+            /** Agents */
+            agents: components["schemas"]["AgentSummaryOut"][];
+            /**
+             * Code
+             * @description D1 to D12 (AGENT_ARCHITECTURE.md §2).
+             */
+            code: string;
+            /** Key */
+            key: string;
+        };
         /** DependencyStatus */
         DependencyStatus: {
             /** Detail */
@@ -2290,6 +2450,42 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** EscalationOut */
+        EscalationOut: {
+            /** On Invalid Output */
+            on_invalid_output: string;
+            /** On Low Confidence */
+            on_low_confidence: string | null;
+            /** On Policy Flag */
+            on_policy_flag: string | null;
+        };
+        /** EvalSetOut */
+        EvalSetOut: {
+            /** Adversarial */
+            adversarial: number;
+            /** Cases */
+            cases: number;
+        };
+        /** EvaluationOut */
+        EvaluationOut: {
+            /** Baseline */
+            baseline: string | null;
+            /** Baseline Score */
+            baseline_score: number | null;
+            /** Cases */
+            cases: number | null;
+            /** Route */
+            route: string | null;
+            /** Run On */
+            run_on: string | null;
+            /** Score */
+            score: number | null;
+            /**
+             * Standing
+             * @enum {string}
+             */
+            standing: "passed" | "failed" | "outdated" | "exempt" | "missing" | "not_required";
+        };
         /** Evidence */
         Evidence: {
             /** Description */
@@ -2301,6 +2497,54 @@ export interface components {
             kind: "url" | "document" | "study" | "certification" | "internal_data" | "note";
             /** Ref */
             ref: string;
+        };
+        /** ExecutionOut */
+        ExecutionOut: {
+            /** Agent Version */
+            agent_version: number;
+            /** Cost Limit Nanos */
+            cost_limit_nanos: number;
+            /** Cost Nanos */
+            cost_nanos: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Currency */
+            currency: string;
+            /** Escalated To */
+            escalated_to: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Latency Ms */
+            latency_ms: number;
+            /** Over Limit */
+            over_limit: boolean;
+            /** Reason */
+            reason: string | null;
+            /** Requested By Ref */
+            requested_by_ref: string | null;
+            /** Requested By Type */
+            requested_by_type: string;
+            /**
+             * Run Id
+             * @description The workflow run of the task, if any.
+             */
+            run_id: string | null;
+            /** Status */
+            status: string;
+            /** Steps */
+            steps: number;
+            /** Task Id */
+            task_id: string | null;
+            /** Task Key */
+            task_key: string | null;
+            /** Tool Calls */
+            tool_calls: number;
         };
         /**
          * ExplainOut
@@ -3897,6 +4141,21 @@ export interface components {
             /** Version */
             version: number | null;
         };
+        /** WorkforceOut */
+        WorkforceOut: {
+            /**
+             * Cmo
+             * @description The AI CMO: planners above departments.
+             */
+            cmo: components["schemas"]["AgentSummaryOut"][];
+            /** Days */
+            days: number;
+            /**
+             * Departments
+             * @description Every department, with or without agents.
+             */
+            departments: components["schemas"]["DepartmentOut"][];
+        };
         /** DecisionIn */
         mos__api__governance_routes__DecisionIn: {
             /**
@@ -4228,6 +4487,79 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ActionRequestOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    workforce_api_v1_orgs__org_id__brands__brand_id__agents_get: {
+        parameters: {
+            query?: {
+                /** @description Activity over the last this many days. */
+                days?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkforceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    agent_api_v1_orgs__org_id__brands__brand_id__agents__agent_id__get: {
+        parameters: {
+            query?: {
+                /** @description Activity over the last this many days. */
+                days?: number;
+                status?: ("succeeded" | "escalated" | "failed" | "blocked") | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                agent_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentDetailOut"];
                 };
             };
             /** @description Validation Error */

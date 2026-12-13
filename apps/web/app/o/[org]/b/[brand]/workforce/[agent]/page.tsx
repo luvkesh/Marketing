@@ -1,0 +1,341 @@
+import { Badge, Card, cn, EmptyState, PageHeader } from "@mos/ui";
+import Link from "next/link";
+
+import { api, data } from "@/lib/api";
+import { formatNanos, share } from "@/lib/costs";
+import { spendLabel } from "@/lib/workflows";
+import {
+  activityLabel,
+  agentName,
+  departmentName,
+  durationLabel,
+  escalationLabel,
+  EXECUTION_STATUSES,
+  handovers,
+  paragraphs,
+  prohibitedLabel,
+  requesterLabel,
+  RUNTIME_LABEL,
+  shownVersion,
+  STANDING,
+  statusFrom,
+  statusLabel,
+  statusTone,
+  VERSION_STATUS,
+} from "@/lib/workforce";
+
+const when = (iso: string) =>
+  new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
+const list = (items: readonly string[]) =>
+  items.length ? items.join(", ") : "None";
+
+export default async function Agent({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ org: string; brand: string; agent: string }>;
+  searchParams: Promise<{ status?: string | string[] }>;
+}) {
+  const { org, brand, agent } = await params;
+  const id = decodeURIComponent(agent);
+  const status = statusFrom((await searchParams).status);
+  const brandBase = `/o/${org}/b/${brand}`;
+  const base = `${brandBase}/workforce/${encodeURIComponent(id)}`;
+  const client = await api(base);
+  const detail = data(
+    await client.GET(
+      "/api/v1/orgs/{org_id}/brands/{brand_id}/agents/{agent_id}",
+      {
+        params: {
+          path: { org_id: org, brand_id: brand, agent_id: id },
+          query: { days: 30, limit: 50, ...(status ? { status } : {}) },
+        },
+      },
+    ),
+    base,
+  );
+  const shown = shownVersion(detail);
+  const name = agentName(detail.id);
+
+  return (
+    <>
+      <p className="mb-2 text-sm">
+        <Link className="underline" href={`${brandBase}/workforce`}>
+          AI workforce
+        </Link>{" "}
+        / {detail.department_code} {departmentName(detail.department)}
+      </p>
+      <PageHeader title={name} description={shown?.role ?? ""} />
+      <div className="grid gap-6 xl:grid-cols-[1fr_26rem]">
+        <div className="flex flex-col gap-4">
+          <Card
+            role="region"
+            aria-label="Activity"
+            className="flex flex-wrap gap-x-10 gap-y-3 text-sm"
+          >
+            <div>
+              <p className="text-[13px] text-fg-muted">
+                Runs, last {detail.days} days
+              </p>
+              <p className="font-medium">{activityLabel(detail.activity)}</p>
+            </div>
+            <div>
+              <p className="text-[13px] text-fg-muted">Model spend</p>
+              <p className="font-medium">
+                {spendLabel(detail.activity.cost_nanos)}
+              </p>
+            </div>
+            <div>
+              <p className="text-[13px] text-fg-muted">Last run</p>
+              <p className="font-medium">
+                {detail.activity.last_run_at
+                  ? when(detail.activity.last_run_at)
+                  : "Never"}
+              </p>
+            </div>
+          </Card>
+          <Card
+            role="region"
+            aria-label="Executions"
+            className="flex flex-col gap-3 overflow-x-auto"
+          >
+            <h2 className="font-medium">Executions</h2>
+            <nav
+              aria-label="Filter executions"
+              className="flex flex-wrap gap-2 text-sm"
+            >
+              {[null, ...EXECUTION_STATUSES].map((s) => (
+                <Link
+                  key={s ?? "all"}
+                  href={s ? `${base}?status=${s}` : base}
+                  aria-current={s === status ? "page" : undefined}
+                  className={cn(
+                    "rounded-md border border-border px-3 py-1",
+                    s === status
+                      ? "bg-surface-muted font-medium"
+                      : "text-fg-muted",
+                  )}
+                >
+                  {s ? statusLabel(s) : "All"}
+                </Link>
+              ))}
+            </nav>
+            {detail.executions.length === 0 ? (
+              <EmptyState
+                title={
+                  status
+                    ? `No ${statusLabel(status).toLowerCase()} executions`
+                    : "No executions for this brand yet"
+                }
+              >
+                Agents run when a workflow gives them a task.
+              </EmptyState>
+            ) : (
+              <table className="w-full text-sm">
+                <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+                  <tr>
+                    <th className="py-2 pr-3 font-medium">When</th>
+                    <th className="py-2 pr-3 font-medium">Outcome</th>
+                    <th className="py-2 pr-3 font-medium">Cost</th>
+                    <th className="py-2 pr-3 font-medium">Took</th>
+                    <th className="py-2 pr-3 font-medium">For</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {detail.executions.map((e) => (
+                    <tr key={e.id} className="align-top">
+                      <td className="py-2 pr-3 whitespace-nowrap">
+                        {when(e.created_at)}
+                        <span className="block font-mono text-[12px] text-fg-muted">
+                          version {e.agent_version}
+                        </span>
+                      </td>
+                      <td className="py-2 pr-3">
+                        <Badge tone={statusTone(e.status)}>
+                          {statusLabel(e.status)}
+                        </Badge>
+                        {e.reason ? (
+                          <span className="block text-[13px] text-fg-muted">
+                            {e.reason.replaceAll("_", " ")}
+                          </span>
+                        ) : null}
+                        {e.escalated_to ? (
+                          <span className="block text-[13px] text-fg-muted">
+                            to {escalationLabel(e.escalated_to)}
+                          </span>
+                        ) : null}
+                      </td>
+                      <td className="py-2 pr-3 whitespace-nowrap">
+                        {formatNanos(e.cost_nanos, e.currency)}
+                        <span className="block text-[12px] text-fg-muted">
+                          {share(e.cost_nanos, e.cost_limit_nanos)} of its limit
+                          {e.over_limit ? " · over the limit" : ""}
+                        </span>
+                      </td>
+                      <td className="py-2 pr-3 whitespace-nowrap">
+                        {durationLabel(e.latency_ms)}
+                        <span className="block text-[12px] text-fg-muted">
+                          {e.steps} step{e.steps === 1 ? "" : "s"},{" "}
+                          {e.tool_calls} tool call
+                          {e.tool_calls === 1 ? "" : "s"}
+                        </span>
+                      </td>
+                      <td className="py-2 pr-3">
+                        {e.run_id ? (
+                          <Link
+                            className="underline"
+                            href={`${brandBase}/workflows/${e.run_id}`}
+                          >
+                            Task {e.task_key}
+                          </Link>
+                        ) : (
+                          requesterLabel(
+                            e.requested_by_type,
+                            e.requested_by_ref,
+                          )
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            <p className="text-[12px] text-fg-muted">
+              The latest 50, newest first, whatever their age.
+            </p>
+          </Card>
+          {shown ? (
+            <Card
+              role="region"
+              aria-label="Instructions"
+              className="flex flex-col gap-2"
+            >
+              <h2 className="font-medium">
+                Instructions (version {shown.version})
+              </h2>
+              <p className="text-[13px] text-fg-muted">
+                What the agent is told on every run. Changing them makes a new
+                version, which must pass its evals first.
+              </p>
+              <div className="flex max-h-96 flex-col gap-2 overflow-auto rounded-md border border-border bg-surface-muted p-3 text-[13px]">
+                {paragraphs(shown.instructions).map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </div>
+            </Card>
+          ) : null}
+        </div>
+        <div className="flex flex-col gap-4">
+          {shown ? (
+            <Card
+              role="region"
+              aria-label="Definition"
+              className="flex flex-col gap-3"
+            >
+              <h2 className="font-medium">
+                Definition{" "}
+                <span className="font-mono text-[12px] text-fg-muted">
+                  {detail.id}@{shown.version}
+                </span>
+              </h2>
+              <dl className="grid gap-x-3 gap-y-2 text-[13px] sm:grid-cols-[8rem_1fr]">
+                <dt className="text-fg-muted">Responsibilities</dt>
+                <dd>
+                  <ul className="list-disc pl-4">
+                    {shown.responsibilities.map((r) => (
+                      <li key={r}>{r}</li>
+                    ))}
+                  </ul>
+                </dd>
+                <dt className="text-fg-muted">Works as</dt>
+                <dd>
+                  {RUNTIME_LABEL[shown.runtime_template] ??
+                    shown.runtime_template}
+                </dd>
+                <dt className="text-fg-muted">Model route</dt>
+                <dd className="font-mono text-[12px]">{shown.task_type}</dd>
+                <dt className="text-fg-muted">Reads</dt>
+                <dd>
+                  {list(shown.memory_scopes.map((s) => s.replaceAll("_", " ")))}
+                </dd>
+                <dt className="text-fg-muted">Tools</dt>
+                <dd className="font-mono text-[12px]">
+                  {list(shown.tools_allowed)}
+                </dd>
+                <dt className="text-fg-muted">Never asks for</dt>
+                <dd>{prohibitedLabel(shown.actions_prohibited)}</dd>
+                <dt className="text-fg-muted">Cost limit</dt>
+                <dd>
+                  {formatNanos(shown.cost_limit_nanos, shown.cost_currency)} per
+                  run
+                </dd>
+                <dt className="text-fg-muted">Hands over to</dt>
+                <dd>
+                  <ul>
+                    {handovers(shown.escalation).map(([when, target]) => (
+                      <li key={when}>
+                        {when}: {target}
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+                <dt className="text-fg-muted">Judged on</dt>
+                <dd>
+                  {list(
+                    shown.performance_objectives.map((o) =>
+                      o.replaceAll("_", " "),
+                    ),
+                  )}
+                </dd>
+                <dt className="text-fg-muted">Contracts</dt>
+                <dd className="font-mono text-[12px]">
+                  {shown.input_contract} → {shown.output_contract}
+                </dd>
+              </dl>
+            </Card>
+          ) : null}
+          <Card
+            role="region"
+            aria-label="Versions"
+            className="flex flex-col gap-3"
+          >
+            <h2 className="font-medium">Versions and evals</h2>
+            <p className="text-[13px] text-fg-muted">
+              {detail.eval_set
+                ? `Eval set: ${detail.eval_set.cases} cases, ${detail.eval_set.adversarial} adversarial. A version goes live only after scoring at least 80% and no lower than the one before.`
+                : "No eval set yet."}
+            </p>
+            <ul className="flex flex-col gap-2">
+              {detail.versions.map((v) => {
+                const standing = STANDING[v.evaluation.standing];
+                return (
+                  <li
+                    key={v.version}
+                    aria-label={`Version ${v.version}`}
+                    className="flex flex-col gap-1 rounded-md border border-border p-3 text-[13px]"
+                  >
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-medium">Version {v.version}</span>
+                      <Badge tone={VERSION_STATUS[v.status].tone}>
+                        {VERSION_STATUS[v.status].label}
+                      </Badge>
+                      <Badge tone={standing.tone}>{standing.label}</Badge>
+                    </div>
+                    <p className="text-fg-muted">
+                      {v.evaluation.score !== null
+                        ? `Scored ${Math.round(v.evaluation.score * 100)}% on ${v.evaluation.cases ?? 0} cases${v.evaluation.run_on ? ` on ${v.evaluation.run_on}` : ""}${v.evaluation.baseline && v.evaluation.baseline_score !== null ? `; ${v.evaluation.baseline} scored ${Math.round(v.evaluation.baseline_score * 100)}%` : ""}.`
+                        : standing.hint}
+                    </p>
+                    <p className="font-mono text-[11px] text-fg-muted">
+                      fingerprint {v.fingerprint.slice(0, 12)}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          </Card>
+        </div>
+      </div>
+    </>
+  );
+}

@@ -4,6 +4,7 @@ passwords with quotes or dollar signs cannot break out of the statement."""
 import sys
 
 import pytest
+from pydantic import SecretStr
 from sqlalchemy import text
 from sqlalchemy.engine import URL, make_url
 from sqlalchemy.ext.asyncio import create_async_engine
@@ -65,7 +66,10 @@ async def test_bootstrap_creates_then_updates_a_login_role() -> None:
 
 def test_hosted_settings_reach_s3_with_the_task_role() -> None:
     hosted = Settings(
-        environment="staging", av_scanner="clamd", embedding_provider="bedrock_cohere"
+        environment="staging",
+        av_scanner="clamd",
+        embedding_provider="bedrock_cohere",
+        execution_token_secret=SecretStr("t" * 40),
     )
     assert hosted.s3_endpoint_url is None
     assert hosted.s3_access_key_id is None
@@ -76,6 +80,7 @@ def test_hosted_settings_reach_s3_with_the_task_role() -> None:
         environment="staging",
         av_scanner="clamd",
         embedding_provider="bedrock_cohere",
+        execution_token_secret=SecretStr("t" * 40),
         s3_endpoint_url="https://s3.example.test",
     )
     assert explicit.s3_endpoint_url == "https://s3.example.test"
@@ -85,6 +90,7 @@ def test_hosted_bootstrap_needs_a_real_password(monkeypatch: pytest.MonkeyPatch)
     monkeypatch.setenv("MOS_ENVIRONMENT", "staging")
     monkeypatch.setenv("MOS_AV_SCANNER", "clamd")
     monkeypatch.setenv("MOS_EMBEDDING_PROVIDER", "bedrock_cohere")
+    monkeypatch.setenv("MOS_EXECUTION_TOKEN_SECRET", "t" * 40)
     monkeypatch.setenv("MOS_APP_DB_PASSWORD", "short")
     monkeypatch.setattr(sys, "argv", ["mos", "db-bootstrap"])
     get_settings.cache_clear()

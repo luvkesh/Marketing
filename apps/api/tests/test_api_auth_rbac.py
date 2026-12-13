@@ -53,6 +53,7 @@ def test_dev_secret_refused_outside_local_and_ci() -> None:
                 environment="production",
                 av_scanner="clamd",
                 embedding_provider="bedrock_cohere",
+                execution_token_secret=SecretStr("t" * 40),
                 auth_dev_secret=SecretStr("x"),
             )
         )

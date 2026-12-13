@@ -51,6 +51,18 @@ class Settings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     otel_exporter_otlp_endpoint: str | None = None
     otel_sample_ratio: float = Field(default=1.0, ge=0.0, le=1.0)
+    # Signs single-use execution tokens (Action Gateway to connector worker). Required in
+    # staging and production; local and CI fall back to a fixed development key.
+    execution_token_secret: SecretStr | None = None
+    execution_token_ttl_seconds: int = Field(default=300, ge=30, le=900)
+
+    @property
+    def execution_token_key(self) -> bytes:
+        if self.execution_token_secret is not None:
+            return self.execution_token_secret.get_secret_value().encode()
+        if self.environment in {"staging", "production"}:
+            raise ValueError("MOS_EXECUTION_TOKEN_SECRET is required")
+        return b"local-and-ci-only-execution-token-key"
 
     @property
     def resolved_log_format(self) -> str:
@@ -75,6 +87,9 @@ class Settings(BaseSettings):
                 raise ValueError("uploads must be malware-scanned in staging and production")
             if self.embedding_provider == "local_hashing":
                 raise ValueError("the local hashing embedder is for local and CI only")
+            secret = self.execution_token_secret
+            if secret is None or len(secret.get_secret_value()) < 32:
+                raise ValueError("MOS_EXECUTION_TOKEN_SECRET must hold 32+ characters")
         return self
 
 

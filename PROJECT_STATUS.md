@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → #17 → #18 → #19 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → #17 → #18 → #19 → #20 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,13 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "execution tokens" (stacked on the connector SDK): completes gateway step 8 (SECURITY_AND_GOVERNANCE.md §3) from backlog 2.4.1.
+  - On `allow`, a signed token (HMAC-SHA256 over organization, action request, payload hash and expiry; 5 minutes) is issued. Redeeming checks signature, expiry, decision and pauses again, then inserts `action_execution`; its unique request id makes every token single-use.
+  - Only redemption builds an `ApprovedAction`, enforced by a new Semgrep rule; connectors accept nothing else.
+  - The platform's answer is stored write-once with its SHA-256; an action counts as done only when it succeeded and was verified. Unknown outcomes are recorded as `unknown` for reconciliation.
+  - `MOS_EXECUTION_TOKEN_SECRET` is required (32+ characters) in staging and production; Terraform generates it into Secrets Manager.
+  - Fix to the staging Terraform from the infrastructure PR: the migrate task now gets the same settings as the API (it would have failed hosted settings validation).
+  - Verified locally: 637 API tests (14 new, including 3 tenant-isolation cases for `action_execution`: single use, forged/tampered/expired/other-org tokens, pause after decision, simulated publish recorded and verified, unverified/failed/unknown outcomes, no deletes, hosted secret rules); Semgrep rule examples pass; `terraform validate` passes.
 - P2 PR "connector SDK and simulated connector" (stacked on the Action Gateway): backlog 2.5.1 (contract, rate limiter, conformance kit) and the connector half of 2.5.2.
   - Connector contract v1 (`mos/connectors/sdk.py`): capability profile, health, sync with the raw payload kept, execute only an `ApprovedAction`, verify execution; typed errors (rate limited with retry-after, transient, auth expired, permanent). No credentials in the contract.
   - Shared Redis token buckets per platform and account, using Redis time and atomic Lua; Retry-After blocks an account and is never shortened.

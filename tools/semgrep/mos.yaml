@@ -71,3 +71,16 @@ rules:
     pattern-either:
       - pattern: parseFloat(...)
       - pattern: Number.parseFloat(...)
+
+  - id: mos-approved-action-only-from-gateway
+    languages: [python]
+    severity: ERROR
+    message: >-
+      ApprovedAction is built only by mos.governance.execution.redeem after an execution
+      token is verified (CLAUDE.md constraint 2). Submit an ActionRequest instead.
+    pattern-either:
+      - pattern: ApprovedAction(...)
+      - pattern: $M.ApprovedAction(...)
+    paths:
+      exclude:
+        - "**/mos/governance/execution.py"

@@ -26,6 +26,7 @@ Status: Phase 0 draft v0.1. ERD: `diagrams/02-erd.md`. Physical DDL is produced 
 | platform_pause | the operator's global pause: reason, actor, activated_at, released_at/by, release_reason. Not tenant data; the app role has SELECT only and `mos pause-global` / `resume-global` write it |
 | approval | org, action_request_id, required_role, payload_hash, status, decided_by, decided_at |
 | action_request | org, brand, requester_type (user/agent), requester_ref, department, channel?, action_type, target_ref, payload jsonb, payload_hash, estimated_cost_minor? + currency, idempotency_key UNIQUE per org, decision, reasons jsonb (step, code, message), autonomy_level, policy_version, workflow_id, task_id. Append-only in v1; execution status and outcome arrive with execution tokens (2.5.1) |
+| action_execution | org, action_request (UNIQUE: each execution token is single-use), status (executing/succeeded/failed/unknown), platform_ref, verified (required once succeeded), verification_detail, error, raw_storage_key + raw_sha256 (platform answer kept unchanged), started_by, started/finished_at. No DELETE grant |
 | audit_event | org, actor, action, entity_type/id, before/after hash, prev_hash, hash (chain), trace_id. Append-only, partitioned monthly |
 | credential | org, integration_account_id, vault_ref (never secret itself), scopes, expires_at |
 

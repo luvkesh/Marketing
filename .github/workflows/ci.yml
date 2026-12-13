@@ -249,7 +249,7 @@ jobs:
             echo "$image runs as uid $uid"
             test "$uid" != "0"
           done
-      - name: Migrations and role bootstrap run from the API image
+      - name: Migrations, role bootstrap and the audit chain check run from the API image
         run: |
           docker run --rm --network host -e MOS_ENVIRONMENT=ci -e MOS_MIGRATION_DATABASE_URL="$DB_OWNER" \
             mos-api:ci alembic upgrade head
@@ -261,6 +261,9 @@ jobs:
             mos-api:ci python -m mos.cli db-bootstrap --role purge
           docker run --rm --network host -e MOS_ENVIRONMENT=ci -e MOS_MIGRATION_DATABASE_URL="$DB_OWNER" \
             mos-api:ci python -m mos.cli db-bootstrap --role platform
+          docker run --rm --network host -e MOS_ENVIRONMENT=ci -e MOS_MIGRATION_DATABASE_URL="$DB_OWNER" \
+            mos-api:ci python -m mos.cli db-bootstrap --role auditor
+          docker run --rm --network host -e MOS_ENVIRONMENT=ci mos-api:ci python -m mos.cli audit-verify
       - name: API and web containers serve requests
         run: |
           docker run -d --name api --network host -e MOS_ENVIRONMENT=ci \

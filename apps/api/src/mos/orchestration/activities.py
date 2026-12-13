@@ -2,6 +2,7 @@
 and calls the owning module's service, exactly as an API request would."""
 
 import asyncio
+import logging
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
@@ -14,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from temporalio import activity
 from temporalio.exceptions import ApplicationError
 
+from mos.audit import service as audit
 from mos.connectors.ratelimit import RateLimiter
 from mos.connectors.sdk import SyncWindow
 from mos.core.db import OrgContext, tenant_session
@@ -33,6 +35,8 @@ from mos.orchestration.types import (
     AgentTaskReport,
     AgentTaskRequest,
     ApprovalOutcome,
+    AuditChainBreak,
+    AuditVerifyReport,
     DataExportReport,
     DataExportRequest,
     FreshnessOutcome,
@@ -48,6 +52,8 @@ from mos.orchestration.types import (
     SyncRequest,
 )
 from mos.outbox.stream import stream_key
+
+logger = logging.getLogger(__name__)
 
 # Problems worth another attempt later; anything else would fail the same way again.
 _RETRYABLE = {"rate_limited", "platform_unavailable"}
@@ -367,6 +373,45 @@ class DeletionActivities:
             # The organization's live event stream goes too.
             await self.events.delete(stream_key(request.org_id))
         return OrgDeletionReport(status=done.status, rows=done.rows, objects=done.objects)
+
+
+@dataclass
+class AuditActivities:
+    """Checks every organization's audit hash chain (backlog 1.2.6), as the read-only
+    ``mos_auditor`` role; without one configured it refuses."""
+
+    auditor_maker: async_sessionmaker[AsyncSession] | None
+
+    @activity.defn(name="audit_verify_chains")
+    async def verify(self) -> AuditVerifyReport:
+        if self.auditor_maker is None:
+            raise ApplicationError("no auditor database role is configured", type="auditor_setup")
+        async with (
+            _heartbeats(activity.info().heartbeat_timeout),
+            self.auditor_maker() as session,
+            session.begin(),
+        ):
+            chains = await audit.verify_all(session)
+        broken = [
+            AuditChainBreak(
+                org_id=c.org_id,
+                first_broken_seq=c.report.first_broken_seq,
+                events_checked=c.report.events_checked,
+            )
+            for c in chains
+            if not c.report.ok
+        ]
+        for b in broken:
+            # One error per organization, for alerting; nothing about the events themselves.
+            logger.error(
+                "audit chain broken",
+                extra={"organization_id": str(b.org_id), "first_broken_seq": b.first_broken_seq},
+            )
+        return AuditVerifyReport(
+            organizations=len(chains),
+            events=sum(c.report.events_checked for c in chains),
+            broken=broken,
+        )
 
 
 @asynccontextmanager

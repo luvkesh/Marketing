@@ -2,10 +2,12 @@
 
 ``db-bootstrap`` creates the application login role (member of ``mos_app``), or with
 ``--role relay`` the outbox relay's (member of ``mos_relay``), with ``--role purge`` the
-organization purge's (member of ``mos_purge``) or with ``--role platform`` the platform admin
-API's (member of ``mos_platform``), and ``storage-bootstrap``
-creates the local MinIO bucket. In AWS the bucket comes from infrastructure code and
-passwords from Secrets Manager.
+organization purge's (member of ``mos_purge``), with ``--role platform`` the platform admin
+API's (member of ``mos_platform``) or with ``--role auditor`` the audit chain check's (member
+of ``mos_auditor``), and ``storage-bootstrap`` creates the local MinIO bucket.
+``schedules-bootstrap`` creates or updates the Temporal schedules (the audit chain check), and
+``audit-verify`` runs that check once and exits 1 if any organization's chain is broken. In
+AWS the bucket comes from infrastructure code and passwords from Secrets Manager.
 """
 
 import argparse
@@ -45,6 +47,7 @@ BOOTSTRAP_ROLES = {
     "relay": ("mos_relay", "mos_relay_user", "MOS_RELAY_DB_PASSWORD", "mos_relay"),
     "purge": ("mos_purge", "mos_purge_user", "MOS_PURGE_DB_PASSWORD", "mos_purge"),
     "platform": ("mos_platform", "mos_platform_user", "MOS_PLATFORM_DB_PASSWORD", "mos_platform"),
+    "auditor": ("mos_auditor", "mos_auditor_user", "MOS_AUDITOR_DB_PASSWORD", "mos_auditor"),
 }
 
 
@@ -190,6 +193,39 @@ async def _agents_eval(
     return json.dumps({"record": record.model_dump(mode="json"), "failed": failed}, indent=2)
 
 
+async def _audit_verify(url: str) -> tuple[bool, str]:
+    """Every organization's audit chain, as the read-only auditor role (backlog 1.2.6)."""
+    from sqlalchemy.ext.asyncio import AsyncSession
+
+    from mos.audit import service as audit
+
+    engine = create_async_engine(url)
+    try:
+        async with AsyncSession(engine) as session, session.begin():
+            chains = await audit.verify_all(session)
+    finally:
+        await engine.dispose()
+    broken = [
+        {"org_id": str(c.org_id), "first_broken_seq": c.report.first_broken_seq}
+        for c in chains
+        if not c.report.ok
+    ]
+    report = {
+        "organizations": len(chains),
+        "events": sum(c.report.events_checked for c in chains),
+        "broken": broken,
+    }
+    return not broken, json.dumps(report, indent=2)
+
+
+async def _schedules_bootstrap(settings: Settings) -> str:
+    from mos.orchestration import client as temporal
+    from mos.orchestration.schedules import ensure_schedules
+
+    ids = await ensure_schedules(await temporal.connect(settings), settings)
+    return "schedules up to date: " + ", ".join(ids)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="mos")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -211,6 +247,8 @@ def main() -> None:
     boot.add_argument("--app-user", help="login name (default per role)")
     boot.add_argument("--password-env", help="variable holding the password (default per role)")
     sub.add_parser("outbox-relay", help="deliver outbox events to streams and workflows")
+    sub.add_parser("audit-verify", help="check every organization's audit chain (exit 1 if broken)")
+    sub.add_parser("schedules-bootstrap", help="create or update the Temporal schedules")
     for name, help_text in (
         ("pause-global", "pause every organization's actions (operator emergency stop)"),
         ("resume-global", "release the global pause"),
@@ -252,6 +290,13 @@ def main() -> None:
             asyncio.run(_agents_eval(args.agent, args.version, args.org, args.brand, args.write))
             + "\n"
         )
+    if args.command == "audit-verify":
+        intact, report = asyncio.run(_audit_verify(str(get_settings().auditor_database_url)))
+        sys.stdout.write(report + "\n")
+        if not intact:
+            sys.exit(1)
+    if args.command == "schedules-bootstrap":
+        sys.stdout.write(asyncio.run(_schedules_bootstrap(get_settings())) + "\n")
     if args.command == "outbox-relay":
         from mos.orchestration import relay  # imported here so other commands skip Temporal
 

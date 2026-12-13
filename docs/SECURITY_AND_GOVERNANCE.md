@@ -59,6 +59,8 @@ Governance settings themselves (policies, autonomy, budgets, pause) can be chang
 ## 7. Audit
 Hash-chained `audit_event` per org (each row includes hash of previous). Daily anchor of chain head to write-once storage (S3 Object Lock). Audit viewer with filters; export for compliance.
 
+Scheduled chain check (built, P1 backlog 1.2.6): the `AuditChainVerify` workflow runs in the orchestration worker every `MOS_AUDIT_VERIFY_INTERVAL_HOURS` (default 24) from a Temporal schedule, which `python -m mos.cli schedules-bootstrap` creates or updates at each deploy (a run still going when the next is due is skipped). It recomputes every organization's chain as its own database role, `mos_auditor` (migration 0034, `db-bootstrap --role auditor`, `MOS_AUDITOR_DATABASE_URL`), which may read the organization list and the audit log and nothing else. A broken chain fails the run (`audit_chain_broken`, listing each organization and the first event that does not match) and logs one error per organization, for the alert in DEPLOYMENT_ARCHITECTURE.md; the events themselves are not logged. `python -m mos.cli audit-verify` runs the same check on demand and exits 1 when any chain is broken. Members with `audit.read` can still verify their own organization's chain from the audit log page. Not done: anchoring the chain head to write-once storage, and wiring the alert itself (with the staging apply).
+
 ## 8. Secure SDLC
 Branch protection, required reviews, SAST (Semgrep), SCA (pip-audit/npm audit/osv), secret scanning, container scanning, IaC scanning, SBOM, signed images, dependency update bot, quarterly pen test from P7.
 

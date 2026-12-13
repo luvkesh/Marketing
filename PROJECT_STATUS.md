@@ -12,6 +12,12 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P1 PR "audit chain check" (stacked on the command palette): the scheduled "chain verify job" of backlog 1.2.6. With it, every P1 backlog item is built except Storybook (1.3.1) and the staging deploy.
+  - `AuditChainVerify` workflow in the orchestration worker recomputes every organization's audit hash chain. A Temporal schedule starts it every `MOS_AUDIT_VERIFY_INTERVAL_HOURS` (default 24; an overdue run is skipped while one is still going); `python -m mos.cli schedules-bootstrap` creates the schedule or brings it up to date, and is meant to run at each deploy.
+  - Runs as a new database role, `mos_auditor` (migration 0034, `db-bootstrap --role auditor`, `MOS_AUDITOR_DATABASE_URL`): reads the organization list and the audit log of every organization, nothing else, no writes. Without it configured the check refuses at once rather than retrying.
+  - A broken chain fails the run (`audit_chain_broken`, naming each organization and the first event that does not match) and logs one error per organization for alerting. `python -m mos.cli audit-verify` runs the same check on demand and exits 1 when a chain is broken; CI runs it from the API image.
+  - Verified: 8 tests (a forged event found in one organization while another passes; the role reads only organizations and audit events and writes nothing; the on-demand command; the workflow fails naming the broken organization, refuses without the role, and passes only when every chain holds; the schedule is created, then updated in place); bootstrap password check for the new role. Ran the command and the schedule bootstrap against the local database (577 organizations, 4,817 events, all intact) and Temporal.
+  - Not yet: anchoring each chain head to write-once storage (S3 Object Lock); the alert itself and the staging wiring for the role's login and `schedules-bootstrap`, with the rest of the staging apply.
 - P1 PR "command palette" (stacked on the platform admin pages): backlog 1.3.3.
   - API `GET /orgs/{o}/brands/{b}/search?q=` (`mos.search`, beside `mos.agent_context` above the domain modules): one brand's products (name or SKU), markets, competitors, audiences, objectives, approved claims, knowledge documents (title or file name) and current confirmed facts (key or value), best matches first. Documents and facts need `knowledge.read`. Wildcards in the query are literal.
   - Web: ⌘K / Ctrl K, or "Search…" in the sidebar, opens a modal palette (combobox pattern: arrow keys, Enter, Escape): pages the member's role can open, filtered as they type, then matching records (from 2 characters, after a 150 ms pause), each opening the page that lists it.
@@ -453,7 +459,7 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 - Aertrip review of Phase 0 documents and the open decisions below.
 
 ## Outstanding
-- P1 still to build: applying the staging stack (needs AWS access, domain, login provider, and the provider's admin audience for operators).
+- P1 still to build: applying the staging stack (needs AWS access, domain, login provider, and the provider's admin audience for operators; it also wires the relay, purge, platform and auditor role logins and runs `schedules-bootstrap`), and Storybook for `packages/ui` (1.3.1 acceptance).
 - P0-05 register developer apps and start business verification with Meta, Google (Ads developer token, OAuth consent), LinkedIn and X. These reviews are the longest external lead time.
 - Each ADR moves from Proposed to Accepted after review.
 

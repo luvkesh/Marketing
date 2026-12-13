@@ -1,0 +1,78 @@
+"""``model_usage``: the cost ledger (DATABASE_SCHEMA.md, COST_MODEL.md). One append-only row
+per provider attempt, including failed ones, priced with the stored price-table version.
+Prompts and answers are not stored here (logging with redaction is backlog 2.1.5)."""
+
+from datetime import datetime
+from uuid import UUID
+
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    DateTime,
+    Index,
+    Integer,
+    SmallInteger,
+    String,
+    func,
+)
+from sqlalchemy.orm import Mapped, mapped_column
+
+from mos.core.db import Base, IdMixin, brand_fk
+
+USAGE_STATUSES = ("succeeded", "refused", "failed", "rejected")
+REQUESTER_TYPES = ("user", "agent", "system")
+
+
+def _in(column: str, values: tuple[str, ...]) -> str:
+    return f"{column} IN ({', '.join(repr(v) for v in values)})"
+
+
+class ModelUsage(IdMixin, Base):
+    __tablename__ = "model_usage"
+    __table_args__ = (
+        brand_fk(),
+        CheckConstraint(_in("status", USAGE_STATUSES), name="status_valid"),
+        CheckConstraint(_in("requested_by_type", REQUESTER_TYPES), name="requester_valid"),
+        CheckConstraint(
+            "input_tokens >= 0 AND output_tokens >= 0 AND cache_write_5m_tokens >= 0"
+            " AND cache_write_1h_tokens >= 0 AND cache_read_tokens >= 0",
+            name="tokens_not_negative",
+        ),
+        CheckConstraint("cost_nanos >= 0", name="cost_not_negative"),
+        CheckConstraint("attempt >= 1", name="attempt_positive"),
+        CheckConstraint(
+            "(status IN ('failed', 'rejected')) = (error_kind IS NOT NULL)", name="error_iff_failed"
+        ),
+        Index("ix_model_usage_org_created", "organization_id", "created_at"),
+    )
+
+    # Indexed with created_at below (ledger reads are per organization and period).
+    organization_id: Mapped[UUID]
+    brand_id: Mapped[UUID | None]
+    # Groups the attempts of one Gateway.generate call.
+    generation_id: Mapped[UUID] = mapped_column(index=True)
+    attempt: Mapped[int] = mapped_column(SmallInteger)
+    task_type: Mapped[str] = mapped_column(String(60))
+    provider: Mapped[str] = mapped_column(String(40))
+    model: Mapped[str] = mapped_column(String(100))
+    effort: Mapped[str] = mapped_column(String(10))
+    routing_version: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(20))
+    error_kind: Mapped[str | None] = mapped_column(String(40))
+    error_detail: Mapped[str | None] = mapped_column(String(300))
+    stop_reason: Mapped[str | None] = mapped_column(String(40))
+    refusal_category: Mapped[str | None] = mapped_column(String(40))
+    input_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    output_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    cache_write_5m_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    cache_write_1h_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    cache_read_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    # Billionths of the currency's major unit (ADR-018); exact for every published price.
+    cost_nanos: Mapped[int] = mapped_column(BigInteger, default=0)
+    currency: Mapped[str] = mapped_column(String(3))
+    price_version: Mapped[int] = mapped_column(Integer)
+    provider_request_id: Mapped[str | None] = mapped_column(String(120))
+    latency_ms: Mapped[int] = mapped_column(Integer)
+    requested_by_type: Mapped[str] = mapped_column(String(20))
+    requested_by_ref: Mapped[str | None] = mapped_column(String(200))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

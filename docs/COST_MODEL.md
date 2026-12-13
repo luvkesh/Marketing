@@ -6,7 +6,7 @@ Status: Phase 0 draft v0.1. **All unit prices must be confirmed at implementatio
 LLM tokens · image generation · video generation · audio/TTS · embeddings · research (search APIs, SEO data providers, crawling) · platform API fees (e.g. X pay-per-use, WhatsApp per-message charges) · infrastructure (compute, DB, storage, egress, Temporal) · third-party SaaS (IdP, observability, ESP).
 
 ## 2. How cost is captured
-- Model gateway writes `model_usage` with price-table version → exact cost per call.
+- Model gateway writes `model_usage` with price-table version → exact cost per call (built in P2: one row per provider attempt, cost in integer nanos per ADR-018, prices in `apps/api/src/mos/model_gateway/prices.v1.yaml` with their source and date).
 - Media providers: cost per job stored on `asset_version.cost_minor`.
 - Platform API fees: connector reports billable units per call.
 - Infra: allocated monthly by usage share (CPU-seconds per org from worker metrics, storage bytes per org prefix).

@@ -1,0 +1,12 @@
+# Model routing table v1 (backlog 2.1.1/2.1.3). For each task type, the routes the gateway
+# tries in order; it moves to the next route only when a provider is unavailable (outage,
+# overload, rate limit, timeout, credentials), never after a refusal or an invalid request.
+# Agents gain their own task types with the agent framework (E2.3). A second provider
+# (Claude on Amazon Bedrock, ap-south-1) joins as the fallback route in the next version.
+version: 1
+routes:
+  default:
+    - provider: anthropic
+      model: claude-opus-5-5
+      effort: medium
+      max_tokens: 16000

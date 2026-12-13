@@ -11,7 +11,7 @@ Status: Phase 0 draft v0.1. Rule: no critical feature is "complete" without pass
 | API contract | Schemathesis against OpenAPI; generated client compile | every PR |
 | Connector conformance | shared kit run against simulated + recorded (VCR) fixtures; live sandbox nightly | PR + nightly |
 | E2E | Playwright against compose stack, seeded demo realm | PR (smoke) + nightly (full) |
-| Agent evals | eval harness, golden + adversarial datasets, LLM-as-judge only for subjective quality, never for facts | on agent/prompt change + nightly |
+| Agent evals | eval harness, golden + adversarial datasets, LLM-as-judge only for subjective quality, never for facts. Built (P2): `mos.agents.evaluation` with deterministic grading and eval sets for the three first agents; the harness itself is tested with stand-in models in CI, live-model runs need a provider key | on agent/prompt change + nightly |
 | Performance | k6 (API), Temporal load scripts | weekly + pre-release |
 | Accessibility | axe-core in Playwright, Storybook a11y | every PR |
 | Security | Semgrep (security packs + project rules in `tools/semgrep`), gitleaks, pip-audit, pnpm audit, container image scanning, ZAP baseline | every PR / nightly |

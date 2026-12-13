@@ -100,6 +100,8 @@ Built in P2 (backlog 2.3.4): `mos.agents.validation` runs per-contract checks af
 - Online signals: QA first-pass rate, revision count, human override rate, cost per approved output.
 - An agent version is promoted only if evals ≥ previous version on required metrics.
 
+Built in P2 (backlog 2.1.6, first part): eval sets live in `mos/agents/eval_sets/<agent id>.yaml` (found by agent id, so definitions need no `evaluation_set` field). Each case has tags (`golden`, `edge`, `adversarial`), an input that must fit the input contract of every version of the agent, and deterministic expectations: the execution status, validation codes that must not appear, and checks on output fields (`equals`, `in`, `not_in`, `contains`, `not_contains`, `matches`, `not_matches`, `min_items`, `max_items` on dotted paths with `[n]` and `[*]`). Every active agent needs at least 5 cases including an adversarial one, or the suite fails. `mos.agents.evaluation.run` executes a set through the runtime (drafts allowed), so each case is a recorded execution with its real cost; a version passes at 80% of cases. No model grades another model. Recording results per definition fingerprint and blocking promotion on a drop come next.
+
 ## 8. Anti-patterns we forbid
 - Free-form agent-to-agent chat. Agents communicate through typed task outputs on the workflow graph.
 - Agents deciding their own permissions or budgets.

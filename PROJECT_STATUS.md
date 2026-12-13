@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #34 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #35 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,11 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "agent tool loop" (stacked on gateway tool use): backlog 2.3.3 (acceptance: a tool outside the whitelist is dropped and logged).
+  - `llm_tool_loop`: up to 12 model calls; only tools both allowed by the definition and provided by the caller (`AgentTool`) are offered and run. Other calls get an error result and are logged (`agent.tool_refused` audit event, tool log, warning). Arguments validated first; handlers in a savepoint; results cut at 20,000 characters; one cost limit for all steps; `step_limit` escalation.
+  - `agent_execution` gains steps, generation_ids and tool_calls (migration 0017, also allows reason `step_limit`). Runtime framing version 2.
+  - Verified locally: 11 tests (loop, whitelist refusal with audit, invalid arguments, failing tool with a broken query, long results, step limit, cost across steps, structured agents never run tools, missing or misnamed tools, catalogue names, the fake gateway). API suite 860 passed.
+  - Not yet: tool handlers for the catalogue (with the ContextBuilder, 2.3.2), the `hybrid` template.
 - P2 PR "tool use in the model gateway" (stacked on agent executions): prerequisite for the `llm_tool_loop` template (2.3.3), ADR-018 addendum.
   - `ModelRequest.tools`, `Completion.tool_calls`, `Message.tool_calls` / `tool_results`, `Completion.as_message(provider)`. The gateway never runs a tool.
   - Claude API provider: tools sent with `tool_choice` left at auto; tool-calling turns replayed exactly (thinking blocks and signatures); results in one user message before any text; another provider's turn rebuilt from its calls. Fake provider calls the first tool once, then answers.

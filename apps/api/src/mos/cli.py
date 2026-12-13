@@ -11,6 +11,7 @@ import json
 import os
 import subprocess
 import sys
+from datetime import UTC, datetime
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
@@ -118,6 +119,58 @@ def _agents_lock() -> None:
     sys.stdout.write(f"locked {len(added)} new version(s): {', '.join(added) or '-'}\n")
 
 
+async def _agents_eval(
+    agent_id: str, version: int | None, org_id: str, brand_id: str, write: bool
+) -> str:
+    """Runs an agent version's eval set, and its previous version's as the baseline, with
+    this environment's model gateway. Costs are recorded under ``org_id``."""
+    from uuid import UUID
+
+    from mos.agents import evaluation
+    from mos.agents.registry import registry
+    from mos.core.db import OrgContext, get_sessionmaker, tenant_session
+    from mos.model_gateway.service import build_gateway
+
+    reg = registry()
+    definition = reg.get(agent_id, version)
+    if definition is None:
+        raise SystemExit(f"unknown agent version {agent_id}@{version or 'active'}")
+    settings = get_settings()
+    maker = get_sessionmaker()
+    gateway = build_gateway(settings, ledger=maker)
+    eval_set = evaluation.eval_sets()[definition.id]
+    ctx = OrgContext(org_id=UUID(org_id), actor_type="system", actor_id=None)
+    previous = evaluation.previous_version(reg, definition)
+    reports = []
+    for target in [definition, previous] if previous else [definition]:
+        async with tenant_session(ctx, maker) as session:
+            reports.append(
+                await evaluation.run(
+                    session, ctx, gateway, target, eval_set, brand_id=UUID(brand_id)
+                )
+            )
+    route = gateway.primary_route(definition.model_policy.task_type)
+    record = evaluation.record_for(
+        definition,
+        reports[0],
+        reports[1] if previous else None,
+        route=route,
+        run_on=datetime.now(UTC).date(),
+    )
+    if write:
+        path = evaluation.RESULTS_FILE
+        stored = json.loads(path.read_text()) if path.exists() else {}
+        stored[definition.ref] = record.model_dump(mode="json")
+        path.write_text(json.dumps(stored, indent=2, sort_keys=True) + "\n")
+    failed = {
+        report.agent: [
+            f"{r.case_id}: {'; '.join(r.failures)}" for r in report.results if not r.passed
+        ]
+        for report in reports
+    }
+    return json.dumps({"record": record.model_dump(mode="json"), "failed": failed}, indent=2)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="mos")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -126,6 +179,12 @@ def main() -> None:
     sub.add_parser("openapi", help="print the OpenAPI document (source of the web API client)")
     sub.add_parser("kpi-lock", help="record new KPI versions in the registry lock file")
     sub.add_parser("agents-lock", help="record new agent definition versions in the lock file")
+    evals = sub.add_parser("agents-eval", help="run an agent version's evals against a model")
+    evals.add_argument("agent")
+    evals.add_argument("--version", type=int)
+    evals.add_argument("--org", required=True, help="organization the eval costs go to")
+    evals.add_argument("--brand", required=True)
+    evals.add_argument("--write", action="store_true", help="record the result for promotion")
     work = sub.add_parser("worker", help="run a Temporal worker for one pool")
     work.add_argument("--pool", required=True, choices=["orchestration", "connectors", "agents"])
     boot = sub.add_parser("db-bootstrap", help="create or update the app login role")
@@ -163,6 +222,11 @@ def main() -> None:
         _kpi_lock()
     if args.command == "agents-lock":
         _agents_lock()
+    if args.command == "agents-eval":
+        sys.stdout.write(
+            asyncio.run(_agents_eval(args.agent, args.version, args.org, args.brand, args.write))
+            + "\n"
+        )
     if args.command == "worker":
         from mos.orchestration import worker  # imported here so other commands skip Temporal
 

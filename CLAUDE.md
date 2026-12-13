@@ -36,7 +36,7 @@ Frontend: Next.js (App Router), React, TypeScript strict, Tailwind, `packages/ui
 - TS: strict, no `any`, eslint, vitest. Use the generated API client only.
 - Migrations follow expand/contract, are reversible, and carry no data loss without a two-release window.
 - Every write emits an audit event. Every new action type is added to AUTONOMY_POLICY.md and the gateway matrix tests.
-- Agent definitions are versioned; prompt or schema changes bump the version and must pass evals.
+- Agent definitions are versioned; prompt or schema changes bump the version and must pass evals: an active version needs a record in `mos/agents/eval_results.json` (`python -m mos.cli agents-eval <agent> --version <n> --org <id> --brand <id> --write`) scoring at least 80% and no lower than the previous version.
 - Commits: conventional commits (`feat(measurement): ...`). PRs are small and include tests and doc updates.
 
 ## Definition of done

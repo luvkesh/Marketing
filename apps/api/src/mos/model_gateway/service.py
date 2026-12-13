@@ -188,6 +188,14 @@ class Gateway:
         """The currency of every recorded cost."""
         return self._prices.currency
 
+    def primary_route(self, task_type: str) -> str:
+        """``provider/model`` of the task type's first route, with the routing version (for
+        eval records)."""
+        routes = self._table.for_task(task_type)
+        if not routes:
+            raise UnknownTaskTypeError(f"no routes for task type {task_type!r}")
+        return f"{routes[0].provider}/{routes[0].model} (routing v{self._table.version})"
+
     async def generate(
         self,
         session: AsyncSession,

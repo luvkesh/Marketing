@@ -1,0 +1,221 @@
+"""Deterministic checks before the model, for the ``hybrid`` runtime template
+(AGENT_ARCHITECTURE.md §4, backlog 2.3.3): reviewers whose rules can partly be checked in code.
+
+The runtime runs the checks registered for the definition's contracts before calling the model.
+Their findings are authoritative:
+
+- the model sees them, as data after the input, and is told not to repeat them;
+- they are merged into the model's output: the model cannot drop or weaken them, and the
+  verdict cannot be more lenient than they allow;
+- they are recorded on the execution even when the model call fails, so the person who picks
+  up an escalation still sees them.
+
+Brand Guardian (``brand_guardian.request@1`` to ``brand_guardian.review@1``):
+
+- Banned terms are blocking: whole words or phrases, in any case, with any spaces or hyphens
+  between words. Matching runs on NFKC-normalized text without zero-width characters, so
+  look-alike letters and hidden characters do not hide a term.
+- Figures that no approved claim contains: a percentage ("30%", "30 per cent") or a multiplier
+  ("3x") is blocking, because it is a performance or offer claim; a currency amount ("₹2,999",
+  "Rs. 500", "INR 1,000", "$20") is major. A figure is approved when an approved claim has the
+  same number of the same kind, formatting aside ("1,24,000" equals "124000.00"). Plain numbers
+  (dates, counts, phone numbers) are left to the model.
+
+The checks are lexical. They miss paraphrased claims and banned ideas put in other words; the
+model and the human reviewer cover those.
+"""
+
+import json
+import re
+import unicodedata
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from decimal import Decimal
+from typing import Any, Final
+
+from pydantic import BaseModel
+
+from mos.agents.context import neutralize
+from mos.agents.contracts import BrandReview, BrandReviewRequest, Issue
+
+VERSION: Final = 1
+HYBRID_RULES: Final = (
+    "- Deterministic checks already found the issues listed under <checks>. They are recorded "
+    "and merged into your answer: do not repeat them, and review everything else."
+)
+MAX_FINDINGS: Final = 30
+_EXCERPT_CHARS: Final = 120
+
+Check = Callable[[BaseModel], list[BaseModel]]
+# Returns the merged output and what the merge changed.
+Merge = Callable[[BaseModel, Sequence[BaseModel]], tuple[BaseModel, list[str]]]
+
+
+@dataclass(frozen=True)
+class Rules:
+    check: Check
+    merge: Merge
+
+
+def rules_for(input_contract: str, output_contract: str) -> Rules | None:
+    return RULES.get((input_contract, output_contract))
+
+
+def render(findings: Sequence[BaseModel]) -> str:
+    """The findings for the prompt. Excerpts quote the reviewed content, so framing tags in
+    them are disarmed like in any other input."""
+    body = json.dumps([f.model_dump(mode="json") for f in findings], indent=2, ensure_ascii=False)
+    return f'<checks source="deterministic">\n{neutralize(body)}\n</checks>'
+
+
+def record(findings: Sequence[BaseModel], changes: Sequence[str]) -> dict[str, Any]:
+    return {
+        "version": VERSION,
+        "findings": [f.model_dump(mode="json") for f in findings],
+        "changes": list(changes),
+    }
+
+
+# --- Brand Guardian ------------------------------------------------------------------------
+
+_HIDDEN = dict.fromkeys(map(ord, "\u00ad\u200b\u200c\u200d\u2060\ufeff"))
+_DASHES = "\\-\u2010\u2011\u2012\u2013\u2014\u2212"
+_NUM = r"(?<![\w.,])(?P<n>\d{1,3}(?:,\d{2,3})+(?:\.\d+)?|\d+(?:\.\d+)?)"
+_PERCENT = re.compile(_NUM + r"\s?(?:%|per\s?cent(?!\w))", re.IGNORECASE)
+_MULTIPLIER = re.compile(_NUM + r"\s?[x\u00d7](?!\w)", re.IGNORECASE)
+_CURRENCY = {"₹": "INR", "rs": "INR", "rs.": "INR", "inr": "INR", "$": "USD", "usd": "USD"}
+_CURRENCY |= {"€": "EUR", "eur": "EUR", "£": "GBP", "gbp": "GBP"}
+_MONEY = re.compile(
+    r"(?<!\w)(?P<c>₹|rs\.?|inr|\$|usd|€|eur|£|gbp)\s?"
+    r"(?P<n>\d{1,3}(?:,\d{2,3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?!\d)",
+    re.IGNORECASE,
+)
+
+
+def normal(text: str) -> str:
+    return unicodedata.normalize("NFKC", text).translate(_HIDDEN)
+
+
+def _figures(text: str) -> list[tuple[str, Decimal, int, int]]:
+    """(kind, value, start, end) for every percentage, multiplier and currency amount."""
+    found = [
+        *(("percent", m) for m in _PERCENT.finditer(text)),
+        *(("multiplier", m) for m in _MULTIPLIER.finditer(text)),
+        *((f"money:{_CURRENCY[m['c'].lower()]}", m) for m in _MONEY.finditer(text)),
+    ]
+    return sorted(
+        ((kind, Decimal(m["n"].replace(",", "")), m.start(), m.end()) for kind, m in found),
+        key=lambda f: f[2],
+    )
+
+
+def _excerpt(text: str, start: int, end: int) -> str:
+    """The matched text with some context, cut at sentence ends."""
+    left = max(0, start - _EXCERPT_CHARS)
+    right = min(len(text), end + _EXCERPT_CHARS)
+    stops = [text.rfind(s, left, start) for s in ".!?\n"]
+    left = max([left, *(s + 1 for s in stops if s >= 0)])
+    ends = [i for i in (text.find(s, end, right) for s in ".!?\n") if i >= 0]
+    right = min([right, *(i + 1 for i in ends)])
+    return " ".join(text[left:right].split())[:500]
+
+
+def _banned(text: str, terms: Sequence[str]) -> list[Issue]:
+    issues: list[Issue] = []
+    seen: set[str] = set()
+    for term in terms:
+        words = [w for w in re.split(f"[\\s{_DASHES}]+", normal(term).strip()) if w]
+        key = " ".join(words).casefold()
+        if not words or key in seen:
+            continue
+        seen.add(key)
+        gap = f"[\\s{_DASHES}]+"
+        pattern = re.compile(
+            r"(?<!\w)" + gap.join(map(re.escape, words)) + r"(?!\w)", re.IGNORECASE
+        )
+        match = pattern.search(text)
+        if match:
+            issues.append(
+                Issue(
+                    severity="blocking",
+                    rule=f"Banned term: {term.strip()}"[:200],
+                    excerpt=_excerpt(text, match.start(), match.end()),
+                    suggestion=f'Remove "{match[0]}" or reword without it.'[:500],
+                )
+            )
+    return issues
+
+
+def _unapproved_figures(text: str, claims: Sequence[str]) -> list[Issue]:
+    approved = {(kind, value) for claim in claims for kind, value, _, _ in _figures(normal(claim))}
+    issues: list[Issue] = []
+    seen: set[tuple[str, Decimal]] = set()
+    for kind, value, start, end in _figures(text):
+        if (kind, value) in approved or (kind, value) in seen:
+            continue
+        seen.add((kind, value))
+        figure = text[start:end]
+        if kind.startswith("money:"):
+            issues.append(
+                Issue(
+                    severity="major",
+                    rule="Price not in approved claims",
+                    excerpt=_excerpt(text, start, end),
+                    suggestion=(
+                        f'Check "{figure}" against the current offer, or add it to the approved '
+                        "claims."
+                    ),
+                )
+            )
+        else:
+            issues.append(
+                Issue(
+                    severity="blocking",
+                    rule="Figure not in approved claims",
+                    excerpt=_excerpt(text, start, end),
+                    suggestion=(
+                        f'Use a figure from the approved claims instead of "{figure}", or get '
+                        "it approved."
+                    ),
+                )
+            )
+    return issues
+
+
+def brand_findings(request: BaseModel) -> list[BaseModel]:
+    assert isinstance(request, BrandReviewRequest)  # noqa: S101 (registered for this contract)
+    text = normal(request.content)
+    issues = _banned(text, request.banned_terms) + _unapproved_figures(
+        text, request.approved_claims
+    )
+    return list(issues[:MAX_FINDINGS])
+
+
+def brand_merge(output: BaseModel, findings: Sequence[BaseModel]) -> tuple[BaseModel, list[str]]:
+    """Findings first, then the model's issues that are not exact repeats, up to the
+    contract's limit. A pass becomes revise when a finding is blocking or major."""
+    assert isinstance(output, BrandReview)  # noqa: S101 (registered for this contract)
+    found = [f for f in findings if isinstance(f, Issue)]
+    if not found:
+        return output, []
+
+    def key(issue: Issue) -> tuple[str, str, str]:
+        return issue.severity, issue.rule.casefold(), " ".join(issue.excerpt.split()).casefold()
+
+    known = {key(f) for f in found}
+    own = [i for i in output.issues if key(i) not in known]
+    issues = (found + own)[:MAX_FINDINGS]
+    changes: list[str] = []
+    if len(issues) < len(found) + len(own):
+        changes.append("issues_truncated")
+    verdict = output.verdict
+    if verdict == "pass" and any(f.severity in ("blocking", "major") for f in found):
+        verdict = "revise"
+        changes.append("verdict_raised")
+    merged = BrandReview(verdict=verdict, issues=issues, confidence=output.confidence)
+    return merged, changes
+
+
+RULES: Final[dict[tuple[str, str], Rules]] = {
+    ("brand_guardian.request@1", "brand_guardian.review@1"): Rules(brand_findings, brand_merge),
+}

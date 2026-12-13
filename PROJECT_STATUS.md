@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #38 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #39 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,10 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "hybrid template" (stacked on output validation): backlog 2.3.3, last template for P2 (`deterministic` comes with its first agent).
+  - `mos.agents.hybrid`: deterministic checks per contract pair run before the model; findings are shown to the model, merged into its output (cannot be dropped; a pass becomes revise on a blocking or major finding) and stored in `agent_execution.checks` even when the model fails (migration 0019).
+  - Brand Guardian: banned terms (any case, spacing, hyphens, look-alike or hidden characters) block; percentages and multipliers missing from approved claims block; prices missing from approved claims are major. Lexical only.
+  - Verified locally: 12 tests. API suite 898 passed.
 - P2 PR "output validation" (stacked on agent tools): backlog 2.3.4 (acceptance: uncited numbers flagged).
   - `mos.agents.validation`: per-contract deterministic checks after schema validation; `block` issues escalate with reason `validation_failed` (output kept for the reviewer), `flag` issues are recorded on a succeeded execution.
   - Numeric-claim guard for the data analyst: every number must be the value of a calculation the finding cites, or a plain year/month/day of a cited period; derived, rounded and zero-for-missing numbers are flagged; citing an unknown calculation blocks. Task graph and review consistency checks.

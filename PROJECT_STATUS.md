@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #54 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #55 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,12 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "cost attribution" (stacked on scheduled syncs): backlog 2.7.1 (acceptance: totals reconcile with the ledger).
+  - Every `model_usage` row records what its cost is attributed to: department and agent (from the agent definition), task, workflow instance and workflow definition (migration 0026). The agent runtime sets them on every call; agent tasks add the workflow.
+  - `GET /orgs/{o}/costs` sums the ledger for a period of UTC days by department, agent, workflow, task type, model, brand, requester or day, per currency, in exact nanos. Unattributed calls are their own line. Members limited to brands see only those brands' calls.
+  - Costs page (`/o/{o}/b/{b}/costs`, new nav entry): the report for this brand or the whole organization with shares, calls, attempts and tokens, and the daily and monthly spend limits.
+  - Verified: 4 API tests (attribution written by an agent task; for every grouping the lines add up to the totals and the totals equal the ledger's sum; brand-limited members; period checks; other organizations), 4 web unit tests (exact nanos formatting, shares, labels, period fallback), 1 browser test (an agent task run as the worker would shows under its department, agent and brand). Full API suite: 985 passed; web: 54 unit tests, 14 browser tests.
+  - Not yet: campaign attribution (campaigns arrive in P5), media, platform-fee and infrastructure costs, a cost-per-output rollup, CSV export.
 - P2 PR "scheduled syncs" (stacked on source freshness): backlog 2.6.7, second part (stale alerts), and the scheduled syncs INTEGRATION_MATRIX promised for 2.2.x.
   - `AccountSync` workflow per connected account: every 6 hours (the connector's `sync_interval_hours`) it syncs the latest complete days, back over the settlement window, as `IntegrationSync` children, then reviews the source's freshness. One `measurement.source.stale` alert per stale spell (a source that never synced counts from its creation) and `measurement.source.resolved` when it ends (`data_source.stale_alerted_at`, migration 0025), each audited. Expired accounts are reviewed, not synced; a revoke ends the run.
   - Integrations now emit `integration.connected` / `revoked` / `expired` outbox events. The relay starts `AccountSync` on connect (signal-with-start) and signals it on revoke and expiry, so it reacts at once.

@@ -1937,6 +1937,145 @@
         "title": "CostAbove",
         "type": "object"
       },
+      "CostLineOut": {
+        "properties": {
+          "attempts": {
+            "description": "Ledger rows: provider attempts, retries included.",
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "cost_nanos": {
+            "description": "Billionths of the currency (ADR-018), exact.",
+            "title": "Cost Nanos",
+            "type": "integer"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "generations": {
+            "description": "Gateway calls (one agent step, one eval case).",
+            "title": "Generations",
+            "type": "integer"
+          },
+          "input_tokens": {
+            "title": "Input Tokens",
+            "type": "integer"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the cost is attributed to; null: unattributed.",
+            "title": "Key"
+          },
+          "output_tokens": {
+            "title": "Output Tokens",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "currency",
+          "cost_nanos",
+          "attempts",
+          "generations",
+          "input_tokens",
+          "output_tokens"
+        ],
+        "title": "CostLineOut",
+        "type": "object"
+      },
+      "CostReportOut": {
+        "properties": {
+          "brand_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brand Id"
+          },
+          "classification": {
+            "const": "measured",
+            "default": "measured",
+            "title": "Classification",
+            "type": "string"
+          },
+          "end": {
+            "description": "Inclusive; days are UTC.",
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "group_by": {
+            "enum": [
+              "department",
+              "agent",
+              "workflow",
+              "task_type",
+              "model",
+              "brand",
+              "requester",
+              "day"
+            ],
+            "title": "Group By",
+            "type": "string"
+          },
+          "limited_to_brands": {
+            "description": "The member sees only their brands' calls, not organization-wide ones.",
+            "title": "Limited To Brands",
+            "type": "boolean"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/CostLineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "source": {
+            "const": "model_usage",
+            "default": "model_usage",
+            "description": "The model gateway's ledger, one row per attempt.",
+            "title": "Source",
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          },
+          "totals": {
+            "description": "One per currency; every grouping adds up.",
+            "items": {
+              "$ref": "#/components/schemas/CostLineOut"
+            },
+            "title": "Totals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "group_by",
+          "brand_id",
+          "limited_to_brands",
+          "totals",
+          "lines"
+        ],
+        "title": "CostReportOut",
+        "type": "object"
+      },
       "DependencyStatus": {
         "properties": {
           "detail": {
@@ -11023,6 +11162,111 @@
         "summary": "List Connectors",
         "tags": [
           "integrations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/costs": {
+      "get": {
+        "operationId": "cost_report_api_v1_orgs__org_id__costs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Start",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "End",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "group_by",
+            "required": false,
+            "schema": {
+              "default": "department",
+              "enum": [
+                "department",
+                "agent",
+                "workflow",
+                "task_type",
+                "model",
+                "brand",
+                "requester",
+                "day"
+              ],
+              "title": "Group By",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "brand_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Brand Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cost Report",
+        "tags": [
+          "models"
         ]
       }
     },

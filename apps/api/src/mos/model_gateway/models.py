@@ -86,6 +86,12 @@ class ModelUsage(IdMixin, Base):
     latency_ms: Mapped[int] = mapped_column(Integer)
     requested_by_type: Mapped[str] = mapped_column(String(20))
     requested_by_ref: Mapped[str | None] = mapped_column(String(200))
+    # What the cost is attributed to (types.Attribution, backlog 2.7.1); NULL: unattributed.
+    department: Mapped[str | None] = mapped_column(String(40))
+    agent_ref: Mapped[str | None] = mapped_column(String(80))
+    task_id: Mapped[UUID | None]
+    workflow_instance_id: Mapped[UUID | None]
+    workflow_key: Mapped[str | None] = mapped_column(String(80))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

@@ -50,6 +50,8 @@ from mos.model_gateway.models import ModelTranscript, ModelUsage
 from mos.model_gateway.providers.anthropic import AnthropicProvider
 from mos.model_gateway.providers.fake import FakeProvider
 from mos.model_gateway.types import (
+    NO_ATTRIBUTION,
+    Attribution,
     Completion,
     Message,
     ModelRequest,
@@ -147,6 +149,7 @@ class _Call:
     generation_id: UUID
     output: type[BaseModel] | None
     max_cost_nanos: int | None = None
+    attribution: Attribution = NO_ATTRIBUTION
     attempts: list[Attempt] = field(default_factory=list)
 
     def remaining(self) -> int | None:
@@ -205,6 +208,7 @@ class Gateway:
         brand_id: UUID | None = None,
         output: type[BaseModel] | None = None,
         max_cost_nanos: int | None = None,
+        attribution: Attribution = NO_ATTRIBUTION,
     ) -> Generation:
         routes = self._table.for_task(request.task_type)
         if not routes:
@@ -215,7 +219,7 @@ class Gateway:
         await quota.check(session, ctx, self._quotas)
         if output is not None:
             request = replace(request, output_schema=output.model_json_schema())
-        call = _Call(session, ctx, brand_id, uuid7(), output, max_cost_nanos)
+        call = _Call(session, ctx, brand_id, uuid7(), output, max_cost_nanos, attribution)
         tried: _Tried | None = None
         stopped = False
         for route in routes:
@@ -365,6 +369,11 @@ class Gateway:
             latency_ms=int((time.monotonic() - started) * 1000),
             requested_by_type=ctx.actor_type if ctx.actor_type in ("user", "agent") else "system",
             requested_by_ref=str(ctx.actor_id) if ctx.actor_id else None,
+            department=call.attribution.department,
+            agent_ref=call.attribution.agent_ref,
+            task_id=call.attribution.task_id,
+            workflow_instance_id=call.attribution.workflow_instance_id,
+            workflow_key=call.attribution.workflow_key,
         )
         if self._ledger is not None:
             async with tenant_session(ctx, self._ledger) as own:

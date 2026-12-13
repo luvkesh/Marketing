@@ -1,7 +1,8 @@
 """Model spend quotas (backlog 2.1.3): each organization's daily and monthly limit and what
-it has used. Setting a limit needs ``budget.manage`` (owners)."""
+it has used. Setting a limit needs ``budget.manage`` (owners). Cost attribution (backlog
+2.7.1): the model ledger summed by department, agent, workflow and more."""
 
-from datetime import datetime
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -11,8 +12,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from mos.api.deps import Maker, require
 from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
-from mos.core.errors import ProblemError, forbidden
-from mos.model_gateway import quota
+from mos.core.errors import ProblemError, forbidden, not_found
+from mos.model_gateway import costs, quota
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["models"])
 Read = Annotated[OrgContext, Depends(require("analytics.read"))]
@@ -87,3 +88,77 @@ async def set_quota(
             raise ProblemError(403, "quota_change_refused", str(exc)) from exc
         current = await quota.statuses(session, ctx, _defaults(request))
     return _out(next(s for s in current if s.period == period))
+
+
+# --- cost attribution ------------------------------------------------------------------------
+
+MAX_REPORT_DAYS = 366
+
+
+class CostLineOut(BaseModel):
+    key: str | None = Field(description="What the cost is attributed to; null: unattributed.")
+    currency: str
+    cost_nanos: int = Field(description="Billionths of the currency (ADR-018), exact.")
+    attempts: int = Field(description="Ledger rows: provider attempts, retries included.")
+    generations: int = Field(description="Gateway calls (one agent step, one eval case).")
+    input_tokens: int
+    output_tokens: int
+
+
+class CostReportOut(BaseModel):
+    start: date
+    end: date = Field(description="Inclusive; days are UTC.")
+    group_by: costs.GroupBy
+    brand_id: UUID | None
+    limited_to_brands: bool = Field(
+        description="The member sees only their brands' calls, not organization-wide ones."
+    )
+    classification: Literal["measured"] = "measured"
+    source: Literal["model_usage"] = Field(
+        default="model_usage", description="The model gateway's ledger, one row per attempt."
+    )
+    totals: list[CostLineOut] = Field(description="One per currency; every grouping adds up.")
+    lines: list[CostLineOut]
+
+
+def _line(line: costs.CostLine) -> CostLineOut:
+    return CostLineOut(
+        key=line.key,
+        currency=line.currency,
+        cost_nanos=line.cost_nanos,
+        attempts=line.attempts,
+        generations=line.generations,
+        input_tokens=line.input_tokens,
+        output_tokens=line.output_tokens,
+    )
+
+
+@router.get("/costs", response_model=CostReportOut)
+async def cost_report(
+    ctx: Read,
+    maker: Maker,
+    start: date,
+    end: date,
+    group_by: costs.GroupBy = "department",
+    brand_id: UUID | None = None,
+) -> CostReportOut:
+    if end < start or (end - start).days >= MAX_REPORT_DAYS:
+        raise ProblemError(
+            422, "invalid_period", f"end must be on or after start, within {MAX_REPORT_DAYS} days"
+        )
+    if brand_id is not None and ctx.brand_ids is not None and brand_id not in ctx.brand_ids:
+        raise not_found("brand")
+    brand_ids = frozenset({brand_id}) if brand_id is not None else ctx.brand_ids
+    since = datetime.combine(start, time.min, UTC)
+    until = datetime.combine(end + timedelta(days=1), time.min, UTC)
+    async with tenant_session(ctx, maker) as session:
+        found = await costs.report(session, since, until, group_by, brand_ids=brand_ids)
+    return CostReportOut(
+        start=start,
+        end=end,
+        group_by=group_by,
+        brand_id=brand_id,
+        limited_to_brands=ctx.brand_ids is not None,
+        totals=[_line(t) for t in found.totals],
+        lines=[_line(line) for line in found.lines],
+    )

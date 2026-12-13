@@ -57,7 +57,7 @@ from mos.core.ids import uuid7
 from mos.core.observability import current_trace_id
 from mos.model_gateway.quota import QuotaExceededError
 from mos.model_gateway.service import Gateway, Generation
-from mos.model_gateway.types import Message, ModelRequest, ToolCall, ToolResult
+from mos.model_gateway.types import Attribution, Message, ModelRequest, ToolCall, ToolResult
 from mos.outbox import service as outbox
 
 logger = logging.getLogger("mos.agents.runtime")
@@ -139,6 +139,8 @@ async def run(
     *,
     brand_id: UUID | None = None,
     task_id: UUID | None = None,
+    workflow_instance_id: UUID | None = None,
+    workflow_key: str | None = None,
     tools: Mapping[str, AgentTool] | None = None,
     context: Sequence[ContextItem] = (),
     allow_draft: bool = False,
@@ -174,6 +176,13 @@ async def run(
     specs = tuple(t.spec() for t in offered.values())
     steps = MAX_STEPS if definition.runtime_template == "llm_tool_loop" else 1
 
+    attribution = Attribution(
+        department=definition.department,
+        agent_ref=definition.ref,
+        task_id=task_id,
+        workflow_instance_id=workflow_instance_id,
+        workflow_key=workflow_key,
+    )
     started = time.monotonic()
     state = _Run(uuid7(), session, ctx, definition, brand_id, offered)
     prompt = _render(definition, data)
@@ -196,7 +205,7 @@ async def run(
         try:
             generation = await gateway.generate(
                 session, ctx, request, brand_id=brand_id, output=output_model,
-                max_cost_nanos=remaining,
+                max_cost_nanos=remaining, attribution=attribution,
             )  # fmt: skip
         except QuotaExceededError:
             status, reason = "blocked", "quota_exceeded"

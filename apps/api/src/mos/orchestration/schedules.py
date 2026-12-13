@@ -21,7 +21,7 @@ from temporalio.client import (
 from mos.core.config import Settings
 from mos.orchestration.queues import task_queue
 from mos.orchestration.types import AUDIT_VERIFY_SCHEDULE_ID
-from mos.orchestration.workflows import AuditChainVerifyWorkflow
+from mos.orchestration.workflows import AUDIT_VERIFY_WORKFLOW
 
 
 def schedule_id(settings: Settings, name: str) -> str:
@@ -32,7 +32,7 @@ def schedule_id(settings: Settings, name: str) -> str:
 def audit_verify_schedule(settings: Settings) -> Schedule:
     return Schedule(
         action=ScheduleActionStartWorkflow(
-            AuditChainVerifyWorkflow.run,
+            AUDIT_VERIFY_WORKFLOW,
             id=schedule_id(settings, AUDIT_VERIFY_SCHEDULE_ID),
             task_queue=task_queue(settings, "orchestration"),
         ),

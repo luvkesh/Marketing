@@ -484,9 +484,12 @@ class OrgDeletionWorkflow:
 
 AUDIT_VERIFY_TIMEOUT = timedelta(hours=1)
 AUDIT_VERIFY_HEARTBEAT = timedelta(minutes=2)
+# By name in the schedule: mypy cannot check ScheduleActionStartWorkflow's overloads with a
+# run method and then loses the types of get_workflow_handle_for calls elsewhere.
+AUDIT_VERIFY_WORKFLOW = "AuditChainVerify"
 
 
-@workflow.defn(name="AuditChainVerify")
+@workflow.defn(name=AUDIT_VERIFY_WORKFLOW)
 class AuditChainVerifyWorkflow:
     """Checks every organization's audit hash chain (backlog 1.2.6). A Temporal schedule
     (``mos.cli schedules-bootstrap``) starts it every ``audit_verify_interval_hours``. A

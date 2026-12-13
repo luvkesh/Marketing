@@ -12,6 +12,7 @@ turned into Temporal calls:
 - ``integration.connected`` starts the account's scheduled syncs (``AccountSync``), or tells
   the running one to plan again; ``integration.revoked`` and ``integration.expired`` tell
   it to plan again, so it stops or pauses syncing at once;
+- ``data_export.requested`` starts ``DataExport`` for the export (once per export);
 - events about a workflow run that a ``TaskGraph`` drives (the event names it as the run's
   ``driver``) wake that graph when more may run: a task approved or moved on, a task that
   ended badly, a new task, the run resumed from a hold. A running graph reads its graph
@@ -46,11 +47,13 @@ from mos.orchestration.types import (
     GRAPH_CHANGED,
     AccountSyncRequest,
     ApprovalWaitRequest,
+    DataExportRequest,
     GraphRequest,
 )
 from mos.orchestration.workflows import (
     AccountSyncWorkflow,
     ApprovalWaitWorkflow,
+    DataExportWorkflow,
     TaskGraphWorkflow,
 )
 from mos.outbox import stream
@@ -81,6 +84,7 @@ class Relay:
             "workflow.state_changed": self._wake_graph,
             "task.state_changed": self._wake_graph,
             "task.created": self._wake_graph,
+            "data_export.requested": self._start_data_export,
         }
 
     async def deliver(self, event: OutboxEvent) -> None:
@@ -94,6 +98,18 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # it ran already: the approval is decided
             await self._client.start_workflow(
                 ApprovalWaitWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_data_export(self, event: OutboxEvent) -> None:
+        request = DataExportRequest(org_id=event.organization_id, export_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # built already, or failed and recorded
+            await self._client.start_workflow(
+                DataExportWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

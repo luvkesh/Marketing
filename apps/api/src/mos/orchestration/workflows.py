@@ -8,6 +8,7 @@ from uuid import UUID
 
 from temporalio import workflow
 from temporalio.common import RetryPolicy
+from temporalio.exceptions import ActivityError, ApplicationError
 
 with workflow.unsafe.imports_passed_through():
     from mos.orchestration.activities import (
@@ -15,6 +16,7 @@ with workflow.unsafe.imports_passed_through():
         AccountSyncActivities,
         AgentActivities,
         ApprovalActivities,
+        ExportActivities,
         GraphActivities,
         ReviewActivities,
         SyncActivities,
@@ -30,6 +32,8 @@ with workflow.unsafe.imports_passed_through():
         AgentTaskRequest,
         ApprovalOutcome,
         ApprovalWaitRequest,
+        DataExportReport,
+        DataExportRequest,
         FreshnessOutcome,
         GraphReport,
         GraphRequest,
@@ -365,3 +369,47 @@ async def _agent_task(org_id: UUID, task_id: UUID) -> AgentTaskReport:
 
 async def _nothing() -> None:
     return None
+
+
+# Building an export reads every table once; a crashed worker is noticed by its heartbeats.
+EXPORT_ATTEMPTS = 3
+EXPORT_TIMEOUT = timedelta(minutes=30)
+EXPORT_HEARTBEAT = timedelta(minutes=1)
+EXPORT_FAILED = (
+    "The export could not be made. Try again later; if it keeps failing, contact support."
+)
+
+
+@workflow.defn(name="DataExport")
+class DataExportWorkflow:
+    """Builds one organization data export (backlog 1.7.2). The outbox relay starts it under
+    ``request.workflow_id`` when an owner asks; a failed build is recorded so the owner can
+    ask again."""
+
+    @workflow.run
+    async def run(self, request: DataExportRequest) -> DataExportReport:
+        try:
+            built: DataExportReport = await workflow.execute_activity_method(
+                ExportActivities.build,
+                request,
+                start_to_close_timeout=EXPORT_TIMEOUT,
+                heartbeat_timeout=EXPORT_HEARTBEAT,
+                retry_policy=RetryPolicy(
+                    initial_interval=timedelta(seconds=request.retry_seconds),
+                    maximum_attempts=EXPORT_ATTEMPTS,
+                ),
+            )
+            return built
+        except ActivityError as err:
+            cause = err.cause
+            # Only our own explanation reaches the owner, never an internal error's text.
+            reason = EXPORT_FAILED
+            if isinstance(cause, ApplicationError) and cause.type == "export_too_large":
+                reason = cause.message
+            failed: DataExportReport = await workflow.execute_activity_method(
+                ExportActivities.fail,
+                args=[request, reason],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            return failed

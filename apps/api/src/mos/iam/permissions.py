@@ -11,6 +11,7 @@ PERMISSIONS: Final[frozenset[str]] = frozenset(
         "org.read",
         "org.update",
         "org.delete",
+        "org.export",
         "members.read",
         "members.manage",
         "brand.read",
@@ -54,7 +55,8 @@ _WRITE_CONTENT: Final = frozenset(
 
 ROLE_PERMISSIONS: Final[dict[str, frozenset[str]]] = {
     "owner": PERMISSIONS,
-    "admin": PERMISSIONS - {"org.delete", "budget.manage"},
+    # Exporting everything (people's details included) is for owners only.
+    "admin": PERMISSIONS - {"org.delete", "org.export", "budget.manage"},
     # Marketers run publishing and ad actions themselves (still through the Action Gateway).
     "marketer": _READ | _WRITE_CONTENT | {"actions.execute", "ads.manage"},
     "approver": _READ | {"approvals.decide", "claims.approve", "facts.confirm", "audit.read"},

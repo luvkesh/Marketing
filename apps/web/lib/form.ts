@@ -70,6 +70,10 @@ const MESSAGES: Record<string, string> = {
   export_in_progress: "An export is already being made. Wait for it to finish.",
   export_not_ready: "This export is not ready to download.",
   export_expired: "This export has expired and its file is deleted. Make a new one.",
+  confirmation_mismatch: "Type the organization's name exactly as shown to confirm.",
+  deletion_scheduled: "A deletion is already scheduled.",
+  no_deletion: "No deletion is scheduled.",
+  purge_started: "The deletion has started and can no longer be cancelled.",
 };
 
 /** Turns an API problem into a message a person can act on. */

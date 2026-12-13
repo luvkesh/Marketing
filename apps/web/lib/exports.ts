@@ -1,12 +1,13 @@
 /**
- * Organization data export (backlog 1.7.2). The API decides who may export and checks every
- * rule again; these helpers only decide what to show.
+ * Organization data export and deletion (backlog 1.7.2). The API decides who may export or
+ * delete and checks every rule again; these helpers only decide what to show.
  */
 import type { components } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 
 export type DataExport = components["schemas"]["DataExportOut"];
 export type ExportStatus = DataExport["status"];
+export type OrgDeletion = components["schemas"]["OrgDeletionOut"];
 
 /** Roles with `org.export` (mos.iam.permissions): owners only. */
 export const EXPORT_ROLES: readonly string[] = ["owner"];
@@ -43,11 +44,28 @@ export function rowCount(tables: Record<string, number>): number {
   return Object.entries(tables).reduce((sum, [table, rows]) => (table === "people" ? sum : sum + rows), 0);
 }
 
-export function exportMessage(done: string | string[] | undefined): string | null {
+export function dataMessage(done: string | string[] | undefined): string | null {
   switch (Array.isArray(done) ? done[0] : done) {
     case "queued":
       return "Export queued. It is usually ready within a few minutes; this page updates by itself.";
+    case "deletion_scheduled":
+      return "Deletion scheduled. Everything in this organization is paused now.";
+    case "deletion_cancelled":
+      return "Deletion cancelled. The organization stays paused until someone releases the pause.";
     default:
       return null;
   }
+}
+
+/** Whole days left before the purge, never below zero ("today" once due). */
+export function daysLeft(purgeAfter: string, now: Date = new Date()): number {
+  const ms = new Date(purgeAfter).getTime() - now.getTime();
+  return Math.max(0, Math.ceil(ms / 86_400_000));
+}
+
+export function deletionNotice(deletion: OrgDeletion, now: Date = new Date()): string {
+  if (deletion.status === "purging") return "This organization's data is being deleted now.";
+  const days = daysLeft(deletion.purge_after, now);
+  const when = days === 0 ? "today" : days === 1 ? "in 1 day" : `in ${days} days`;
+  return `This organization will be deleted ${when}. Everything is paused until then.`;
 }

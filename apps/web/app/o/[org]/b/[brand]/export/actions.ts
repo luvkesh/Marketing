@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api";
-import { type FormState, problemState } from "@/lib/form";
+import { type FormState, optional, problemState, text } from "@/lib/form";
 
 const path = (org: string, brand: string) => `/o/${org}/b/${brand}/export`;
 
@@ -31,4 +31,28 @@ export async function downloadExport(
   });
   if (result.error) return problemState(result.error);
   redirect(result.data.url);
+}
+
+/** Pauses everything now and deletes the organization's data after 30 days. Needs the
+ * organization's name typed and a recent second factor. */
+export async function scheduleDeletion(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const confirm = text(form, "confirm_name");
+  if (!confirm) return { error: "Type the organization's name to confirm." };
+  const client = await api(path(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/deletion", {
+    params: { path: { org_id: org } },
+    body: { confirm_name: confirm, reason: optional(form, "reason") },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(`/o/${org}/b/${brand}`, "layout");
+  redirect(`${path(org, brand)}?done=deletion_scheduled`);
+}
+
+/** Keeps the organization. The pause stays until someone releases it. */
+export async function cancelDeletion(org: string, brand: string, _prev: FormState, _form: FormData): Promise<FormState> {
+  const client = await api(path(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/deletion/cancel", { params: { path: { org_id: org } } });
+  if (result.error) return problemState(result.error);
+  revalidatePath(`/o/${org}/b/${brand}`, "layout");
+  redirect(`${path(org, brand)}?done=deletion_cancelled`);
 }

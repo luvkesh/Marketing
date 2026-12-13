@@ -19,8 +19,8 @@ function buildExport(page: Page): void {
 test("data export: an owner confirms a second factor, the export is made, and downloads it", async ({ browser }) => {
   const email = `export-${Date.now()}@example.test`;
   const page = await onboard(browser, email, "Archive Co", "Main");
-  await page.getByRole("link", { name: "Data export" }).click();
-  await expect(page.getByRole("heading", { name: "Data export", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Export & delete" }).click();
+  await expect(page.getByRole("heading", { name: "Export and deletion", exact: true })).toBeVisible();
   await expect(page.getByText("No exports yet.")).toBeVisible();
 
   // Asking needs a recent sign-in with a second factor; nothing is queued without one.
@@ -60,4 +60,49 @@ test("data export: an owner confirms a second factor, the export is made, and do
   for (const action of ["data_export.requested", "data_export.ready", "data_export.downloaded"]) {
     await expect(page.getByText(action, { exact: true })).toBeVisible();
   }
+});
+
+test("deletion: an owner schedules it after a second factor, everyone is told, and it can be cancelled", async ({
+  browser,
+}) => {
+  const page = await onboard(browser, `delete-${Date.now()}@example.test`, "Sunset Co", "Main");
+  await page.getByRole("link", { name: "Export & delete" }).click();
+  const card = page.getByRole("region", { name: "Delete this organization" });
+  const banner = page.getByRole("region", { name: "Scheduled deletion" });
+  await expect(page.getByLabel("Pause status: Agents can act")).toBeVisible();
+
+  // The name must match.
+  await card.getByLabel(/Type the organization's name/).fill("Sunset Company");
+  await card.getByRole("button", { name: "Delete organization" }).click();
+  await expect(card.getByText("Type the organization's name exactly as shown to confirm.")).toBeVisible();
+
+  // Then a recent second factor; nothing happens without one.
+  await card.getByLabel(/Type the organization's name/).fill("sunset co");
+  await card.getByRole("button", { name: "Delete organization" }).click();
+  await expect(card.getByText("Confirm it's you with your second factor, then save again. Nothing was changed.")).toBeVisible();
+  await expect(banner).toHaveCount(0);
+  await card.getByRole("link", { name: "Confirm it's you" }).click();
+  await page.getByLabel("Authentication code").fill("123456");
+  await page.getByRole("button", { name: "Confirm" }).click();
+  await page.waitForURL("**/export");
+
+  await card.getByLabel(/Type the organization's name/).fill("Sunset Co");
+  await card.getByLabel("Reason (optional)").fill("Closing the pilot");
+  await card.getByRole("button", { name: "Delete organization" }).click();
+  await expect(page.getByText("Deletion scheduled. Everything in this organization is paused now.")).toBeVisible();
+  await expect(card.getByText("This organization will be deleted in 30 days. Everything is paused until then.")).toBeVisible();
+  await expect(card.getByText(/Reason: Closing the pilot/)).toBeVisible();
+  await expect(page.getByLabel("Pause status: Paused: whole organization")).toBeVisible();
+
+  // Every page says so.
+  await page.getByRole("link", { name: "Home" }).click();
+  await expect(banner.getByText("This organization will be deleted in 30 days.", { exact: false })).toBeVisible();
+  await banner.getByRole("link", { name: "Review or cancel the deletion" }).click();
+
+  await card.getByRole("button", { name: "Keep this organization" }).click();
+  await expect(page.getByText("Deletion cancelled. The organization stays paused until someone releases the pause.")).toBeVisible();
+  await expect(banner).toHaveCount(0);
+  await expect(card.getByRole("button", { name: "Delete organization" })).toBeVisible();
+  // Work does not restart by itself.
+  await expect(page.getByLabel("Pause status: Paused: whole organization")).toBeVisible();
 });

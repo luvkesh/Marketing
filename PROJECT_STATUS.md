@@ -12,11 +12,14 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P1 PR "deletion page" (stacked on the purge): the web part of deletion in backlog 1.7.2. With it, 1.7.2 is complete (export bundle produced; deletion scheduled, cancellable, purged).
+  - The owners' page is now "Export & delete". Its "Delete this organization" card explains what goes and what stays, asks for the organization's name (case and surrounding spaces forgiven), an optional reason and a recent second factor, and then shows the date, who asked and why, with "Keep this organization" (cancel; the pause stays). Every brand page shows a banner while a deletion is scheduled or running: owners get a link to review or cancel, others are told to ask an owner.
+  - Verified: web unit tests for the days left and the banner text (98 in all); a browser test (wrong name refused, step-up, scheduled with reason, organization paused, banner on other pages, cancelled, banner gone, still paused). Full browser suite: 28 passed.
 - P1 PR "organization purge" (stacked on deletion scheduling): the rest of deletion in backlog 1.7.2.
   - `OrgDeletion` workflow (started by the relay on `org.deletion_scheduled`, signalled on cancellation) waits until the purge date, then `mos.data_rights.deletion.purge` runs in the orchestration worker. It locks the request and checks again that it is due and not cancelled (from then on it cannot be cancelled: `purging`), deletes stored files (every `storage_key` / `*_storage_key` column), then deletes every tenant row, children before parents, ordered from the database's foreign keys. Then it renames the organization row to "Deleted organization", marks it `deleted`, and removes the Redis event stream. Audit `org.purge_started` and `org.purged` (rows per table, file count).
   - The deletes run as a new database role, `mos_purge` (migration 0032, `db-bootstrap --role purge`, `MOS_PURGE_DATABASE_URL`). It has SELECT and DELETE on tenant tables only, still confined by RLS to the organization being purged. Kept: the audit log, `org_deletion`, and the tombstone organization row. A tenant table the role cannot purge makes the purge refuse before deleting anything; a test fails for any new table without `grant_purge`.
   - Verified: 8 tests (a busy organization with a document, an invitation and an export purged completely, files gone, audit log kept, tombstone, another organization untouched, rerun harmless; not purged before the date or after a cancel; no cancel once purging; role rights; refusal without rights; order; the relay-started workflow ended by a cancellation; the workflow purging a due deletion and its event stream). Full API suite: 1,212 passed.
-  - Not yet: the web page for deletion; revoking access at Google and Meta; legal holds.
+  - Not yet: revoking access at Google and Meta; legal holds.
 - P1 PR "organization deletion: scheduling" (stacked on the data export page): the first part of deletion in backlog 1.7.2.
   - `mos.data_rights.deletion` and table `org_deletion` (migration 0031, RLS). An owner (`org.delete`) types the organization's name (case and surrounding spaces forgiven) and confirms a second factor (step-up `org.delete`). The whole organization is paused at once through the usual pause switch, and the purge is set for 30 days later (DATABASE_SCHEMA.md retention). Audit `org.deletion_scheduled` / `org.deletion_cancelled` and outbox events of the same names.
   - Every member can read the scheduled deletion (`GET /orgs/{o}/deletion`). Owners can cancel without step-up, since cancelling only keeps data. The pause stays until someone releases it (with step-up), so cancelling never restarts work by itself.
@@ -434,7 +437,7 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 - Aertrip review of Phase 0 documents and the open decisions below.
 
 ## Outstanding
-- P1 still to build: platform admin (1.7.1), organization deletion (1.7.2), applying the staging stack (needs AWS access, domain, login provider).
+- P1 still to build: platform admin (1.7.1), applying the staging stack (needs AWS access, domain, login provider).
 - P0-05 register developer apps and start business verification with Meta, Google (Ads developer token, OAuth consent), LinkedIn and X. These reviews are the longest external lead time.
 - Each ADR moves from Proposed to Accepted after review.
 

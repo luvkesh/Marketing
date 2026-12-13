@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from uuid import UUID
 
 from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
@@ -16,13 +17,11 @@ from mos.iam.permissions import ROLES, permissions_for
 
 
 async def upsert_user(session: AsyncSession, claims: Claims) -> AppUser:
-    user = await session.scalar(
-        select(AppUser).where(
-            AppUser.oidc_issuer == claims.issuer, AppUser.oidc_subject == claims.subject
-        )
-    )
-    if user is None:
-        user = AppUser(
+    # A new user's first page load sends several requests at once; ON CONFLICT lets them
+    # all create-or-find the same row instead of failing on the unique constraint.
+    await session.execute(
+        insert(AppUser)
+        .values(
             id=uuid7(),
             oidc_issuer=claims.issuer,
             oidc_subject=claims.subject,
@@ -30,9 +29,15 @@ async def upsert_user(session: AsyncSession, claims: Claims) -> AppUser:
             name=claims.name,
             status="active",
         )
-        session.add(user)
-    else:
-        user.email, user.name = claims.email, claims.name or user.name
+        .on_conflict_do_nothing(index_elements=["oidc_issuer", "oidc_subject"])
+    )
+    user = await session.scalar(
+        select(AppUser).where(
+            AppUser.oidc_issuer == claims.issuer, AppUser.oidc_subject == claims.subject
+        )
+    )
+    assert user is not None  # noqa: S101 (inserted or already present above)
+    user.email, user.name = claims.email, claims.name or user.name
     await session.flush()
     if user.status != "active":
         raise ProblemError(403, "user_disabled", "user is disabled")

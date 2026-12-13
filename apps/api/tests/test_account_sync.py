@@ -22,12 +22,13 @@ from mos.core.storage import S3ObjectStore
 from mos.measurement.models import DataSource
 from mos.orchestration import client as temporal
 from mos.orchestration.queues import task_queue
-from mos.orchestration.relay import Relay, stream_key
+from mos.orchestration.relay import Relay
 from mos.orchestration.types import AccountSyncReport, AccountSyncRequest
 from mos.orchestration.worker import Dependencies, build_worker
 from mos.orchestration.workflows import AccountSyncWorkflow
 from mos.outbox.models import OutboxEvent
 from mos.outbox.relay import relay_batch
+from mos.outbox.stream import stream_key
 from tests.conftest import DbHandles
 from tests.helpers import auth, make_client
 from tests.test_api_governance import Org

@@ -1,21 +1,29 @@
-"""Workflow runs (backlog 2.2.6): a brand's runs, one run's task graph, and holding a run.
+"""Workflow runs (backlog 2.2.6): a brand's runs, one run's task graph, holding a run, and
+live updates.
 
 Read-only for members who can see the brand. Pausing and resuming a run needs
 ``governance.manage``; both are state machine transitions, audited and emitted like any
-other.
+other. Live updates are server-sent events read from the organization's event stream, which
+the outbox relay writes.
 """
 
+import time
+from collections.abc import AsyncIterator
 from datetime import datetime
-from typing import Annotated, Any
+from typing import Annotated, Any, Final
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Header, Query, Request
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from mos.agents import reports
+from mos.api import sse
 from mos.api.deps import BrandScope, Maker, brand_scope
+from mos.core.config import Settings
 from mos.core.db import tenant_session
 from mos.core.errors import ProblemError, not_found
+from mos.outbox.stream import STREAM_ID, EventStream
 from mos.workflow import service as workflow
 from mos.workflow import state_machine as sm
 from mos.workflow.models import WorkflowInstance
@@ -138,6 +146,108 @@ async def list_runs(
     async with tenant_session(scope.ctx, maker) as session:
         runs = await workflow.list_runs(session, scope.brand_id, status, limit)
     return [_summary(r) for r in runs]
+
+
+# Event types a workflows page shows: runs and tasks changing state, and agents finishing.
+LIVE_PREFIXES: Final = ("workflow.", "task.")
+LIVE_TYPES: Final = frozenset({"agent.execution_finished"})
+RECONNECT_MS: Final = 3000
+
+
+def live_update(
+    event: dict[str, Any], brand_id: UUID, run_id: UUID | None
+) -> dict[str, Any] | None:
+    """What a workflows page needs to know about one stream event: enough to refresh, never
+    the event's data. None when it is not about this brand's runs (or this run)."""
+    kind = event.get("eventType")
+    if not isinstance(kind, str) or not (kind.startswith(LIVE_PREFIXES) or kind in LIVE_TYPES):
+        return None
+    if event.get("brandId") != str(brand_id):
+        return None
+    data = event.get("data")
+    data = data if isinstance(data, dict) else {}
+    run = (
+        event.get("entityId") if kind.startswith("workflow.") else data.get("workflow_instance_id")
+    )
+    if run_id is not None and run != str(run_id):
+        return None
+    state = data.get("to", data.get("state", data.get("status")))
+    return {
+        "type": kind,
+        "run": run if isinstance(run, str) else None,
+        "entity": event.get("entity"),
+        "entity_id": event.get("entityId"),
+        "state": state if isinstance(state, str) else None,
+    }
+
+
+async def _live(
+    request: Request,
+    events: EventStream,
+    settings: Settings,
+    scope: BrandScope,
+    run_id: UUID | None,
+    after: str,
+) -> AsyncIterator[str]:
+    deadline = time.monotonic() + settings.events_stream_seconds
+    yield sse.retry(RECONNECT_MS)
+    while (left := deadline - time.monotonic()) > 0:
+        if await request.is_disconnected():
+            return
+        wait = min(settings.events_heartbeat_seconds, left)
+        found = await events.read(scope.ctx.org_id, after, block_ms=max(1, int(wait * 1000)))
+        sent = False
+        for entry in found:
+            after = entry.stream_id
+            update = live_update(entry.event, scope.brand_id, run_id)
+            if update is not None:
+                sent = True
+                yield sse.frame("change", update, entry.stream_id)
+        if not sent:
+            yield sse.KEEP_ALIVE
+    # The browser reconnects with Last-Event-ID, which authorizes the reader again.
+
+
+@router.get(
+    "/workflows/events",
+    response_class=StreamingResponse,
+    responses={
+        200: {
+            "description": (
+                "Server-sent events: `change` with {type, run, entity, entity_id, state} for "
+                "each workflow, task or agent event of this brand (or of `run_id`). The "
+                "connection closes after `MOS_EVENTS_STREAM_SECONDS`; reconnect with "
+                "`Last-Event-ID` to continue."
+            ),
+            "content": {"text/event-stream": {"schema": {"type": "string"}}},
+        }
+    },
+)
+async def workflow_events(
+    request: Request,
+    scope: BrandRead,
+    maker: Maker,
+    run_id: UUID | None = None,
+    last_event_id: Annotated[str | None, Header(max_length=50)] = None,
+) -> StreamingResponse:
+    """Live updates for the workflows pages. Starts with what happens from now on, or after
+    ``Last-Event-ID`` when the browser reconnects (events trimmed from the stream are gone:
+    the page reloads its state anyway)."""
+    if run_id is not None:
+        async with tenant_session(scope.ctx, maker) as session:
+            if await workflow.load_run(session, scope.brand_id, run_id) is None:
+                raise not_found("workflow run")
+    events: EventStream = request.app.state.events
+    after = (
+        last_event_id
+        if last_event_id and STREAM_ID.match(last_event_id)
+        else await events.latest(scope.ctx.org_id)
+    )
+    return StreamingResponse(
+        _live(request, events, request.app.state.settings, scope, run_id, after),
+        media_type="text/event-stream",
+        headers=sse.SSE_HEADERS,
+    )
 
 
 @router.get("/workflows/{run_id}", response_model=RunDetailOut)

@@ -21,12 +21,13 @@ from mos.core.storage import S3ObjectStore
 from mos.governance.models import Approval
 from mos.orchestration import client as temporal
 from mos.orchestration.queues import task_queue
-from mos.orchestration.relay import Relay, stream_key
+from mos.orchestration.relay import Relay
 from mos.orchestration.types import ApprovalOutcome, ApprovalWaitRequest
 from mos.orchestration.worker import Dependencies, build_worker
 from mos.orchestration.workflows import ApprovalWaitWorkflow
 from mos.outbox.models import OutboxEvent
 from mos.outbox.relay import relay_batch
+from mos.outbox.stream import stream_key
 from tests.conftest import DbHandles
 from tests.helpers import first_brand, make_client, new_org, new_sub, set_level, user_id_of
 from tests.test_api_governance import Org

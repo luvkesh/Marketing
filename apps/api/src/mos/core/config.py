@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     outbox_batch_size: int = Field(default=100, ge=1, le=1000)
     # Entries kept in each organization's event stream (trimmed approximately).
     outbox_stream_maxlen: int = Field(default=10_000, ge=100)
+    # Live updates (server-sent events): how long one connection lives before the browser
+    # reconnects (and is authorized again), and how often an idle one sends a comment.
+    events_stream_seconds: int = Field(default=300, ge=1, le=3600)
+    events_heartbeat_seconds: int = Field(default=15, ge=1, le=60)
     dependency_timeout_seconds: float = 2.0
     # OIDC (provider-agnostic; OD-06). Unset issuer = authentication disabled (all 401).
     auth_issuer: str | None = None

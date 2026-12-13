@@ -960,6 +960,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/workflows/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Workflow Events
+         * @description Live updates for the workflows pages. Starts with what happens from now on, or after
+         *     ``Last-Event-ID`` when the browser reconnects (events trimmed from the stream are gone:
+         *     the page reloads its state anyway).
+         */
+        get: operations["workflow_events_api_v1_orgs__org_id__brands__brand_id__workflows_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/workflows/{run_id}": {
         parameters: {
             query?: never;
@@ -6367,6 +6389,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RunSummaryOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    workflow_events_api_v1_orgs__org_id__brands__brand_id__workflows_events_get: {
+        parameters: {
+            query?: {
+                run_id?: string | null;
+            };
+            header?: {
+                "last-event-id"?: string | null;
+            };
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Server-sent events: `change` with {type, run, entity, entity_id, state} for each workflow, task or agent event of this brand (or of `run_id`). The connection closes after `MOS_EVENTS_STREAM_SECONDS`; reconnect with `Last-Event-ID` to continue. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": string;
                 };
             };
             /** @description Validation Error */

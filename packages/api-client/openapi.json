@@ -11908,6 +11908,99 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/workflows/events": {
+      "get": {
+        "description": "Live updates for the workflows pages. Starts with what happens from now on, or after\n``Last-Event-ID`` when the browser reconnects (events trimmed from the stream are gone:\nthe page reloads its state anyway).",
+        "operationId": "workflow_events_api_v1_orgs__org_id__brands__brand_id__workflows_events_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "run_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Run Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "last-event-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 50,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Last-Event-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Server-sent events: `change` with {type, run, entity, entity_id, state} for each workflow, task or agent event of this brand (or of `run_id`). The connection closes after `MOS_EVENTS_STREAM_SECONDS`; reconnect with `Last-Event-ID` to continue."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Workflow Events",
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/workflows/{run_id}": {
       "get": {
         "operationId": "get_run_api_v1_orgs__org_id__brands__brand_id__workflows__run_id__get",

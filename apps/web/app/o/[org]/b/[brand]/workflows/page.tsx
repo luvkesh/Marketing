@@ -1,7 +1,9 @@
 import { Badge, Card, cn, EmptyState, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
+import { LiveRefresh } from "@/components/live-refresh";
 import { api, data } from "@/lib/api";
+import { eventsUrl } from "@/lib/live";
 import {
   RUN_STATUS_LABEL,
   RUN_STATUSES,
@@ -37,6 +39,7 @@ export default async function Workflows({
         title="Workflows"
         description="Runs of multi-step work, such as the weekly review: which tasks they hold, who works on each, and where each stands. Open a run to see its task graph or to pause it."
       />
+      <LiveRefresh url={eventsUrl(org, brand)} />
       <nav aria-label="Run status" className="mb-6 flex gap-1 border-b border-border">
         {RUN_STATUSES.map((s) => (
           <Link

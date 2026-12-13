@@ -277,6 +277,7 @@ async def run(
         "reason": reason,
         "escalated_to": escalated_to,
         "task_id": str(task_id) if task_id else None,
+        "workflow_instance_id": str(workflow_instance_id) if workflow_instance_id else None,
         "steps": row.steps,
         "tool_calls": len(state.tool_log),
         "context": agent_context.summary(context),

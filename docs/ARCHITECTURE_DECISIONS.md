@@ -49,3 +49,7 @@ PDF, DOCX and HTML parsers run in `python -I -m mos.knowledge.extract` with an e
 
 ### ADR-016 Provisional embeddings: Cohere Embed Multilingual v3 on Amazon Bedrock (Proposed, 2026-12-13)
 Chosen for in-region availability in ap-south-1 (customer data stays in the AWS account and region decided in OD-09), Hindi + English coverage, and no new vendor contract. 1,024 dimensions, stored per chunk with the model name so a later model change re-embeds instead of mixing vector spaces. Local/CI use a lexical hashing embedder that is refused in staging/production. The P2 model gateway takes over routing, budgets and metering; OD-08 (allowed AI providers per tenant) can still change the provider.
+
+### ADR-017 Connectors live in the API package as `mos.connectors` (Proposed, 2026-12-13)
+The SDK and every platform connector are subpackages of `mos.connectors` (`apps/api/src/mos/connectors/<platform>/`, each with a README citing the official docs and the date read) instead of a top-level `connectors/` directory. Import-linter places `mos.connectors` below measurement and governance and above IAM, so connectors cannot reach tenant data or decide anything; they receive an `Account` and an `ApprovedAction`. **Why**: one Python package and one test suite keep the contract, the conformance kit and the gateway in step while there is one deployable; a separate worker package can be split out when connector workers get their own image.
+

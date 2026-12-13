@@ -29,6 +29,8 @@ class Connector(Protocol):
 ```
 Rate limiting: per-platform token buckets in Redis keyed by app + account; backoff honours platform headers.
 
+**As built (P2, backlog 2.5.1):** `mos/connectors/sdk.py` defines the v1 subset: `profile` (capability profile with channel, sync resources, metric keys from the KPI registry, executable action types from the gateway catalogue, unavailable markets, official docs and the date read), `verify_connection`, `sync` (returns the raw payload plus observation drafts parsed from it), `execute` (takes an `ApprovedAction`) and `verify_execution`. Errors: `RateLimitedError` (with retry-after), `TransientError`, `AuthExpiredError`, `PermanentError`. `Account` never carries credentials. OAuth, webhooks, reconciliation and token refresh join the contract with the first platform connector that needs them. `mos/connectors/ratelimit.py` implements the shared token buckets (Redis time, atomic Lua, Retry-After blocks that only extend). Every connector must pass the conformance kit in `apps/api/tests/connector_conformance.py`. The first connector is `simulated_social` (demo realm only).
+
 ## 3. Platform matrix
 Legend: ✅ supported via official API (verify) · 🟡 supported with app review / partner approval / restrictions · 🔶 assisted/export only until approval · ❌ not planned.
 

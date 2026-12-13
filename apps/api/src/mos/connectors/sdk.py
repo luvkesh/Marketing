@@ -1,0 +1,160 @@
+"""The connector contract (INTEGRATION_MATRIX.md §2), v1 subset.
+
+v1 covers what measurement and execution need: capabilities, health, sync, execute and
+verify. OAuth (2.5.3), webhooks, reconciliation and token refresh are added to the contract
+with the first platform connector that needs them, rather than stubbed here.
+"""
+
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from datetime import date
+from decimal import Decimal
+from typing import Any, Literal, Protocol
+from uuid import UUID
+
+Realm = Literal["live", "demo", "test"]
+ValueStatus = Literal["present", "missing", "withheld"]
+Grain = Literal["day", "week", "month", "quarter", "year", "lifetime"]
+
+
+@dataclass(frozen=True)
+class CapabilityProfile:
+    platform: str
+    version: str
+    # Channel key used by measurement and the gateway (e.g. "instagram").
+    channel: str
+    simulated: bool
+    sync_resources: tuple[str, ...]
+    # Metric keys it reports; each must be a KPI registry input.
+    metrics: tuple[str, ...]
+    # Action types it can execute; each must be in the gateway catalogue.
+    actions: tuple[str, ...]
+    # Markets (ISO 3166-1 alpha-2) where the platform is not available.
+    unavailable_markets: tuple[str, ...] = ()
+    # Official documentation the connector was built from, and when it was read.
+    docs: tuple[str, ...] = ()
+    docs_reviewed_on: date | None = None
+
+
+@dataclass(frozen=True)
+class Account:
+    """The account a call is for. Never carries credentials: a platform connector fetches a
+    short-lived credential from the vault at call time (2.4.5)."""
+
+    organization_id: UUID
+    brand_id: UUID
+    account_ref: str
+    realm: Realm
+    currency: str = "INR"
+
+
+@dataclass(frozen=True)
+class SyncWindow:
+    start: date
+    end: date
+
+    def __post_init__(self) -> None:
+        if self.end < self.start:
+            raise ValueError("window end is before its start")
+
+    @property
+    def days(self) -> int:
+        return (self.end - self.start).days + 1
+
+
+@dataclass(frozen=True)
+class ObservationDraft:
+    """One number as the platform reported it, before measurement stores it."""
+
+    metric_key: str
+    period_start: date
+    period_end: date
+    grain: Grain
+    value: int | Decimal | None
+    value_status: ValueStatus = "present"
+    currency: str | None = None
+    channel: str | None = None
+    entity_type: str | None = None
+    entity_id: str | None = None
+    dimensions: Mapping[str, str] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class SyncResult:
+    # The platform's response, stored unchanged so every number traces back to it.
+    raw: bytes
+    content_type: str
+    observations: tuple[ObservationDraft, ...]
+
+
+@dataclass(frozen=True)
+class Health:
+    ok: bool
+    detail: str
+
+
+@dataclass(frozen=True)
+class ApprovedAction:
+    """An action the gateway allowed. Built only by the gateway's execution step from a
+    redeemed execution token (2.5.1 follow-up); connectors receive it, never create it."""
+
+    action_request_id: UUID
+    action_type: str
+    payload: Mapping[str, Any]
+    payload_hash: str
+    idempotency_key: str
+
+
+@dataclass(frozen=True)
+class ExecutionResult:
+    # "unknown": the platform did not say (timeout after send). Reconcile before retrying.
+    status: Literal["succeeded", "failed", "unknown"]
+    platform_ref: str | None
+    raw: bytes
+    error: str | None = None
+
+
+@dataclass(frozen=True)
+class Verification:
+    """ "Published" means verified by the platform (CLAUDE.md constraint 9)."""
+
+    verified: bool
+    detail: str
+
+
+class ConnectorError(Exception):
+    retryable: bool = False
+
+
+class RateLimitedError(ConnectorError):
+    retryable = True
+
+    def __init__(self, retry_after_seconds: float) -> None:
+        super().__init__(f"rate limited; retry after {retry_after_seconds:.1f}s")
+        self.retry_after_seconds = retry_after_seconds
+
+
+class TransientError(ConnectorError):
+    retryable = True
+
+
+class AuthExpiredError(ConnectorError):
+    """The credential is no longer valid; the integration is flagged for reconnection."""
+
+
+class PermanentError(ConnectorError):
+    """Retrying will not help (bad request, unsupported, refused by policy)."""
+
+
+class Connector(Protocol):
+    profile: CapabilityProfile
+
+    async def verify_connection(self, account: Account) -> Health: ...
+
+    async def sync(self, account: Account, resource: str, window: SyncWindow) -> SyncResult: ...
+
+    async def execute(self, account: Account, action: ApprovedAction) -> ExecutionResult: ...
+
+    async def verify_execution(
+        self, account: Account, action: ApprovedAction, result: ExecutionResult
+    ) -> Verification: ...

@@ -23,6 +23,10 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
   // Platforms reached with a sign-in offer it; the ID form offers only the others.
   const ga4 = page.getByRole("listitem").filter({ hasText: "Google Analytics 4" });
   await expect(ga4.getByRole("button", { name: "Sign in with Google" })).toBeVisible();
+  // No Meta app is configured in this environment, so Facebook says what is missing.
+  const facebook = page.getByRole("listitem").filter({ hasText: "Facebook Pages" });
+  await expect(facebook.getByText("Sign-in not set up")).toBeVisible();
+  await expect(facebook.getByText("Connecting it needs the Facebook OAuth client in the API settings.")).toBeVisible();
   await expect(page.getByLabel("Platform").locator("option")).toHaveText(["Simulated social"]);
 
   await page.getByLabel("Display name").fill("Demo page");

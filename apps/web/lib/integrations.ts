@@ -1,6 +1,10 @@
 import type { Tone } from "@mos/ui";
 
-const NAMES: Record<string, string> = { ga4: "Google Analytics 4", search_console: "Google Search Console" };
+const NAMES: Record<string, string> = {
+  ga4: "Google Analytics 4",
+  search_console: "Google Search Console",
+  facebook_pages: "Facebook Pages",
+};
 
 /** "ga4" → "Google Analytics 4"; otherwise "simulated_social" → "Simulated social". */
 export function platformLabel(platform: string): string {
@@ -16,7 +20,8 @@ export function directlyConnectable<T extends { connectable: boolean; sign_in: s
   return connectors.filter((c) => c.connectable && c.sign_in === null);
 }
 
-const PROVIDERS: Record<string, string> = { google: "Google", meta: "Meta" };
+// Meta's sign-in is Facebook Login, so people see "Sign in with Facebook".
+const PROVIDERS: Record<string, string> = { google: "Google", meta: "Facebook" };
 
 export function providerLabel(provider: string): string {
   return PROVIDERS[provider] ?? provider.charAt(0).toUpperCase() + provider.slice(1);

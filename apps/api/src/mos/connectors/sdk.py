@@ -54,6 +54,9 @@ class CapabilityProfile:
     # the scopes it must grant. None for simulated platforms.
     oauth_provider: str | None = None
     oauth_scopes: tuple[str, ...] = ()
+    # The measurement source kind its accounts fill (data_source.kind), when it is not the
+    # platform key: several Meta platforms fill "meta_insights" sources.
+    source_kind: str | None = None
 
 
 @dataclass(frozen=True)

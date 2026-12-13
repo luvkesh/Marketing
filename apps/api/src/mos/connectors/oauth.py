@@ -1,19 +1,20 @@
 """OAuth 2.0 sign-in with a platform: authorization URL, code exchange, refresh, revoke.
 
 Providers are described from their official documentation (links and review date on each
-``OAuthProvider``). The authorization-code flow always uses PKCE (S256) and a single-use
-``state``. Token responses become a ``Grant`` whose tokens are ``SecretStr``; errors never
-carry a token. Storing the grant is the vault's job (mos.vault), which this layer cannot
-reach: connectors only ever see an access token handed to them for one call.
+``OAuthProvider``). The authorization-code flow always uses a single-use ``state``, and PKCE
+(S256) where the provider supports it (Google; Meta's documented flow for a server with an
+app secret has none). Token responses become a ``Grant`` whose tokens are ``SecretStr``;
+errors never carry a token. Storing the grant is the vault's job (mos.vault), which this
+layer cannot reach: connectors only ever see an access token handed to them for one call.
 """
 
 import base64
 import hashlib
 import secrets
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import quote, urlencode
 
 import httpx
@@ -25,6 +26,16 @@ from mos.core.config import Settings
 GOOGLE_DOCS = (
     "https://developers.google.com/identity/protocols/oauth2/web-server",
     "https://developers.google.com/identity/protocols/oauth2/native-app",
+)
+# The newest Graph API version (released 2026-07-29), per the versions page.
+GRAPH_VERSION = "v26.0"
+GRAPH = f"https://graph.facebook.com/{GRAPH_VERSION}"
+META_DOCS = (
+    "https://developers.facebook.com/docs/facebook-login/guides/advanced/manual-flow",
+    "https://developers.facebook.com/docs/facebook-login/guides/access-tokens/get-long-lived",
+    "https://developers.facebook.com/documentation/facebook-login/facebook-login-for-business",
+    "https://developers.facebook.com/docs/graph-api/reference/user/permissions/",
+    "https://developers.facebook.com/docs/graph-api/changelog/versions",
 )
 
 
@@ -39,6 +50,9 @@ class OAuthProvider:
     authorize_params: Mapping[str, str] = field(default_factory=dict)
     docs: tuple[str, ...] = ()
     docs_reviewed_on: date | None = None
+    pkce: bool = True
+    # Google takes a form POST at its token endpoint; Meta documents a GET.
+    exchange_via: Literal["POST", "GET"] = "POST"
 
 
 GOOGLE = OAuthProvider(
@@ -54,7 +68,20 @@ GOOGLE = OAuthProvider(
     docs_reviewed_on=date(2026, 12, 13),
 )
 
-PROVIDERS: dict[str, OAuthProvider] = {GOOGLE.key: GOOGLE}
+META = OAuthProvider(
+    key="meta",
+    name="Meta",
+    authorize_url=f"https://www.facebook.com/{GRAPH_VERSION}/dialog/oauth",
+    token_url=f"{GRAPH}/oauth/access_token",
+    # Revoking (DELETE /me/permissions) is not used yet.
+    revoke_url=None,
+    docs=META_DOCS,
+    docs_reviewed_on=date(2026, 12, 13),
+    pkce=False,
+    exchange_via="GET",
+)
+
+PROVIDERS: dict[str, OAuthProvider] = {GOOGLE.key: GOOGLE, META.key: META}
 
 
 @dataclass(frozen=True)
@@ -64,6 +91,9 @@ class OAuthApp:
     client_id: str
     client_secret: SecretStr
     redirect_uri: str
+    # Sent with the authorization request. A Facebook Login for Business ``config_id`` takes
+    # the place of the list of scopes.
+    authorize_params: Mapping[str, str] = field(default_factory=dict)
 
 
 def configured_apps(settings: Settings) -> dict[str, OAuthApp]:
@@ -77,6 +107,14 @@ def configured_apps(settings: Settings) -> dict[str, OAuthApp]:
             settings.google_oauth_client_id,
             settings.google_oauth_client_secret,
             settings.oauth_redirect_url,
+        )
+    if settings.meta_app_id and settings.meta_app_secret:
+        config = settings.meta_login_config_id
+        apps[META.key] = OAuthApp(
+            settings.meta_app_id,
+            settings.meta_app_secret,
+            settings.oauth_redirect_url,
+            {"config_id": config} if config else {},
         )
     return apps
 
@@ -123,12 +161,15 @@ def authorization_url(
         "client_id": app.client_id,
         "redirect_uri": app.redirect_uri,
         "response_type": "code",
-        "scope": " ".join(scopes),
         "state": state,
-        "code_challenge": code_challenge(code_verifier),
-        "code_challenge_method": "S256",
-        **provider.authorize_params,
     }
+    if "config_id" not in app.authorize_params:
+        params["scope"] = " ".join(scopes)
+    if provider.pkce:
+        params["code_challenge"] = code_challenge(code_verifier)
+        params["code_challenge_method"] = "S256"
+    params.update(provider.authorize_params)
+    params.update(app.authorize_params)
     return f"{provider.authorize_url}?{urlencode(params, quote_via=quote)}"
 
 
@@ -162,11 +203,14 @@ async def _token_call(
     http: httpx.AsyncClient, provider: OAuthProvider, form: dict[str, str]
 ) -> Mapping[str, Any]:
     try:
-        response = await http.post(
-            provider.token_url,
-            data=form,
-            headers={"Accept": "application/json"},
-        )
+        if provider.exchange_via == "GET":
+            response = await http.get(
+                provider.token_url, params=form, headers={"Accept": "application/json"}
+            )
+        else:
+            response = await http.post(
+                provider.token_url, data=form, headers={"Accept": "application/json"}
+            )
     except httpx.HTTPError as exc:
         raise TransientError(f"{provider.name} sign-in could not be reached") from exc
     try:
@@ -178,7 +222,12 @@ async def _token_call(
     if response.status_code >= 500 or response.status_code == 429:
         raise TransientError(f"{provider.name} sign-in is unavailable ({response.status_code})")
     if response.status_code != 200:
-        error = str(answer.get("error") or response.status_code)[:60]
+        error_field = answer.get("error")
+        if isinstance(error_field, dict):
+            # Meta: {"error": {"type": "OAuthException", "code": 100, "message": ...}}
+            error = f"{error_field.get('type', 'error')} {error_field.get('code', '')}".strip()
+        else:
+            error = str(error_field or response.status_code)[:60]
         if error == "invalid_grant":
             raise AuthExpiredError(f"{provider.name} no longer accepts this sign-in")
         raise PermanentError(f"{provider.name} refused the sign-in ({error})")
@@ -195,19 +244,60 @@ async def exchange_code(
     requested: tuple[str, ...],
     now: datetime,
 ) -> Grant:
+    form = {
+        "grant_type": "authorization_code",
+        "code": code,
+        "redirect_uri": app.redirect_uri,
+        "client_id": app.client_id,
+        "client_secret": app.client_secret.get_secret_value(),
+    }
+    if provider.pkce:
+        form["code_verifier"] = code_verifier
+    grant = _grant(await _token_call(http, provider, form), requested, now)
+    if provider.key == META.key:
+        grant = await _meta_long_lived(http, app, grant, now)
+    return grant
+
+
+async def _meta_long_lived(
+    http: httpx.AsyncClient, app: OAuthApp, short: Grant, now: datetime
+) -> Grant:
+    """Meta issues a short-lived user token (about two hours) and no refresh token. It is
+    exchanged for a long-lived one (about 60 days), which a person renews by signing in
+    again; the permissions the person actually granted are read from ``/me/permissions``,
+    since people can untick some in the dialog."""
     answer = await _token_call(
         http,
-        provider,
+        META,
         {
-            "grant_type": "authorization_code",
-            "code": code,
-            "redirect_uri": app.redirect_uri,
+            "grant_type": "fb_exchange_token",
             "client_id": app.client_id,
             "client_secret": app.client_secret.get_secret_value(),
-            "code_verifier": code_verifier,
+            "fb_exchange_token": short.access_token.get_secret_value(),
         },
     )
-    return _grant(answer, requested, now)
+    long = _grant(answer, short.scopes, now)
+    try:
+        response = await http.get(
+            f"{GRAPH}/me/permissions",
+            params={"access_token": long.access_token.get_secret_value(), "limit": "200"},
+            headers={"Accept": "application/json"},
+        )
+    except httpx.HTTPError as exc:
+        raise TransientError("Meta could not be reached to read the granted permissions") from exc
+    if response.status_code >= 500:
+        raise TransientError(f"Meta is unavailable ({response.status_code})")
+    if response.status_code != 200:
+        raise PermanentError(f"Meta did not list the granted permissions ({response.status_code})")
+    rows = response.json().get("data", [])
+    granted = tuple(
+        sorted(
+            str(r["permission"])
+            for r in rows
+            if isinstance(r, dict) and r.get("status") == "granted" and r.get("permission")
+        )
+    )
+    return replace(long, scopes=granted)
 
 
 async def refresh(

@@ -1,0 +1,55 @@
+import { describe, expect, it } from "vitest";
+
+import { forBrand, type Pause, pauseMessage, pauseStatus, scopeLabel } from "@/lib/pauses";
+
+const names = (id: string) => ({ "b-1": "Main", "b-2": "Second" })[id];
+
+function pause(scope_type: Pause["scope_type"], brand_id: string | null = null, scope_key: string | null = null): Pause {
+  return {
+    id: `${scope_type}-${brand_id}-${scope_key}`,
+    scope_type,
+    brand_id,
+    scope_key,
+    reason: "incident",
+    activated_by: "u-1",
+    activated_at: "2026-12-13T10:00:00Z",
+    released_by: null,
+    released_at: null,
+    release_reason: null,
+  };
+}
+
+describe("pause switches", () => {
+  it("names what each pause covers", () => {
+    expect(scopeLabel(pause("org"), names)).toBe("Whole organization");
+    expect(scopeLabel(pause("brand", "b-1"), names)).toBe("Brand Main");
+    expect(scopeLabel(pause("department", null, "organic_social"), names)).toBe("Organic social department in every brand");
+    expect(scopeLabel(pause("channel", "b-2", "instagram"), names)).toBe("instagram channel in Second");
+    expect(scopeLabel(pause("campaign", "b-9", "c-1"), names)).toBe("Campaign c-1 in another brand");
+  });
+
+  it("says on every page whether agents can act in this brand", () => {
+    expect(pauseStatus({ global_pause: false, pauses: [] }, "b-1")).toEqual({ tone: "neutral", label: "Agents can act" });
+    const other = pause("brand", "b-2");
+    expect(pauseStatus({ global_pause: false, pauses: [other] }, "b-1").label).toBe("Agents can act");
+    const channel = pause("channel", null, "instagram");
+    expect(pauseStatus({ global_pause: false, pauses: [other, channel] }, "b-1")).toEqual({
+      tone: "warning",
+      label: "Partly paused: 1 switch",
+    });
+    expect(pauseStatus({ global_pause: false, pauses: [channel, pause("brand", "b-1")] }, "b-1").label).toBe(
+      "Paused: this brand",
+    );
+    expect(pauseStatus({ global_pause: false, pauses: [pause("org"), channel] }, "b-1").label).toBe(
+      "Paused: whole organization",
+    );
+    expect(pauseStatus({ global_pause: true, pauses: [] }, "b-1")).toEqual({ tone: "danger", label: "Paused: whole platform" });
+    expect(forBrand([other, channel], "b-1")).toEqual([channel]);
+  });
+
+  it("confirms only known outcomes", () => {
+    expect(pauseMessage("paused")).toMatch(/refused from now on/);
+    expect(pauseMessage(["released"])).toMatch(/Agents can act/);
+    expect(pauseMessage("x")).toBeNull();
+  });
+});

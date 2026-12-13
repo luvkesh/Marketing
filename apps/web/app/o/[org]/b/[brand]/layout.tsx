@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { SidebarNav } from "@/components/sidebar-nav";
 import { api, data } from "@/lib/api";
 import { visibleNav } from "@/lib/nav";
+import { pauseStatus } from "@/lib/pauses";
 
 export default async function BrandShell({
   children,
@@ -17,16 +18,21 @@ export default async function BrandShell({
   const { org, brand } = await params;
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/home`);
-  const [me, organization, brands] = await Promise.all([
+  const [me, organization, brands, pauses] = await Promise.all([
     client.GET("/api/v1/me").then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}", { params: { path: { org_id: org } } }).then((r) => data(r)),
     client
       .GET("/api/v1/orgs/{org_id}/brands", { params: { path: { org_id: org } } })
       .then((r) => data(r)),
+    client
+      .GET("/api/v1/orgs/{org_id}/governance/pauses", { params: { path: { org_id: org } } })
+      .then((r) => data(r)),
   ]);
   const current = brands.find((b) => b.id === brand);
   const membership = me.memberships.find((m) => m.organization_id === org);
   if (!current || !membership) notFound();
+  // Control is always visible (UI_UX_DESIGN_SYSTEM.md): whether agents can act, on every page.
+  const status = pauseStatus(pauses, brand);
 
   return (
     <div className="grid min-h-screen grid-cols-[15rem_1fr]">
@@ -37,6 +43,13 @@ export default async function BrandShell({
           </Link>
           <p className="mt-0.5 font-semibold">{current.name}</p>
           {organization.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
+          <Link
+            href={`${base}/pauses`}
+            aria-label={`Pause status: ${status.label}`}
+            className="mt-2 block w-fit hover:opacity-80"
+          >
+            <Badge tone={status.tone}>{status.label}</Badge>
+          </Link>
         </div>
         <SidebarNav base={base} items={visibleNav(membership.role)} />
         {brands.length > 1 ? (

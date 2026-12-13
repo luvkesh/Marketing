@@ -175,14 +175,21 @@ async def test_pause_takes_effect_on_the_next_request(
     listed = (await client.get(f"{org.base}/governance/pauses", headers=h)).json()
     assert (listed["global_pause"], [p["id"] for p in listed["pauses"]]) == (False, [pause_id])
 
+    # Releasing lets agents act again: it needs a recent second factor, and nothing changes
+    # without one.
+    release = f"{org.base}/governance/pauses/{pause_id}/release"
+    refused = await client.post(release, json={"reason": "fixed"}, headers=h)
+    assert refused.status_code == 401
+    assert refused.json()["code"] == "insufficient_user_authentication"
+    assert refused.json()["detail"]["action"] == "governance.pause_release"
+    still = (await client.get(f"{org.base}/governance/pauses", headers=h)).json()
+    assert [p["id"] for p in still["pauses"]] == [pause_id]
     released = await client.post(
-        f"{org.base}/governance/pauses/{pause_id}/release", json={"reason": "fixed"}, headers=h
+        release, json={"reason": "fixed"}, headers=auth(org.owner, mfa=True)
     )
     assert released.status_code == 200, released.text
     assert released.json()["released_by"] == str(org.owner_id)
-    twice = await client.post(
-        f"{org.base}/governance/pauses/{pause_id}/release", json={}, headers=h
-    )
+    twice = await client.post(release, json={}, headers=h)
     assert twice.json()["code"] == "already_released"
     assert (await submit(test_db, org, publish(org, "p-3"))).request.decision == "allow"
 

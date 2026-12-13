@@ -12716,6 +12716,7 @@
     },
     "/api/v1/orgs/{org_id}/governance/pauses/{pause_id}/release": {
       "post": {
+        "description": "Lets agents act again in the pause's scope, so it needs MFA step-up (checked once the\nrelease is otherwise valid; refusing rolls it back).",
         "operationId": "release_pause_api_v1_orgs__org_id__governance_pauses__pause_id__release_post",
         "parameters": [
           {

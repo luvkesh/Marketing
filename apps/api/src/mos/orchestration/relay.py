@@ -11,7 +11,11 @@ turned into Temporal calls:
   not there is fine: the decision is in Postgres, which is what the workflow reads;
 - ``integration.connected`` starts the account's scheduled syncs (``AccountSync``), or tells
   the running one to plan again; ``integration.revoked`` and ``integration.expired`` tell
-  it to plan again, so it stops or pauses syncing at once.
+  it to plan again, so it stops or pauses syncing at once;
+- events about a workflow run that a ``TaskGraph`` drives (the event names it as the run's
+  ``driver``) wake that graph when more may run: a task approved or moved on, a task that
+  ended badly, a new task, the run resumed from a hold. A running graph reads its graph
+  again; an ended one starts again under the same id, with the default limits.
 
 Delivery is at least once (``mos.outbox.relay``): stream readers deduplicate on ``id``, and
 the Temporal calls are idempotent.
@@ -22,6 +26,7 @@ import logging
 import signal
 from collections.abc import Awaitable, Callable
 from contextlib import suppress
+from uuid import UUID
 
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
@@ -33,17 +38,25 @@ from temporalio.service import RPCError, RPCStatusCode
 from mos.core.config import Settings
 from mos.core.observability import configure_logging
 from mos.orchestration import client as temporal
+from mos.orchestration import task_graph
 from mos.orchestration.queues import task_queue
 from mos.orchestration.types import (
     ACCOUNT_CHANGED,
     APPROVAL_DECIDED,
+    GRAPH_CHANGED,
     AccountSyncRequest,
     ApprovalWaitRequest,
+    GraphRequest,
 )
-from mos.orchestration.workflows import AccountSyncWorkflow, ApprovalWaitWorkflow
+from mos.orchestration.workflows import (
+    AccountSyncWorkflow,
+    ApprovalWaitWorkflow,
+    TaskGraphWorkflow,
+)
 from mos.outbox import stream
 from mos.outbox.models import OutboxEvent
 from mos.outbox.relay import relay_batch
+from mos.workflow import state_machine as sm
 
 logger = logging.getLogger("mos.orchestration.relay")
 
@@ -65,6 +78,9 @@ class Relay:
             "integration.connected": self._start_account_sync,
             "integration.revoked": self._signal_account_sync,
             "integration.expired": self._signal_account_sync,
+            "workflow.state_changed": self._wake_graph,
+            "task.state_changed": self._wake_graph,
+            "task.created": self._wake_graph,
         }
 
     async def deliver(self, event: OutboxEvent) -> None:
@@ -112,6 +128,19 @@ class Relay:
     async def _signal_account_sync(self, event: OutboxEvent) -> None:
         await self._signal(self._account_sync(event).workflow_id, ACCOUNT_CHANGED)
 
+    async def _wake_graph(self, event: OutboxEvent) -> None:
+        request = graph_to_wake(event)
+        if request is None:
+            return
+        await self._client.start_workflow(
+            TaskGraphWorkflow.run,
+            request,
+            id=request.workflow_id,
+            task_queue=self._queue,
+            id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            start_signal=GRAPH_CHANGED,
+        )
+
     async def _signal(self, workflow_id: str, name: str) -> None:
         """A run that is not there is fine: workflows read their state from Postgres."""
         try:
@@ -119,6 +148,32 @@ class Relay:
         except RPCError as err:
             if err.status != RPCStatusCode.NOT_FOUND:
                 raise
+
+
+def graph_to_wake(event: OutboxEvent) -> GraphRequest | None:
+    """The TaskGraph an event should wake, or None. Only runs a graph claimed are woken
+    (the event names it as ``driver``), never a run another workflow drives."""
+    data = event.data or {}
+    if event.event_type == "workflow.state_changed":
+        instance: object = str(event.entity_id)
+        wakes = data.get("from") in sm.HOLDS and data.get("to") not in sm.HOLDS | sm.TERMINAL
+    elif event.event_type == "task.state_changed":
+        instance = data.get("workflow_instance_id")
+        wakes = data.get("to") in task_graph.WAKES_ON_TASK
+    elif event.event_type == "task.created":
+        instance = data.get("workflow_instance_id")
+        wakes = True
+    else:
+        return None
+    if not wakes or not isinstance(instance, str):
+        return None
+    try:
+        instance_id = UUID(instance)
+    except ValueError:
+        return None
+    if data.get("driver") != task_graph.graph_id(instance_id):
+        return None
+    return GraphRequest(org_id=event.organization_id, instance_id=instance_id)
 
 
 def backoff(failures: int, poll_seconds: float) -> float:

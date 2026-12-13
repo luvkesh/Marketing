@@ -201,7 +201,11 @@ class GraphActivities:
         try:
             async with tenant_session(ctx, self.maker) as session:
                 result = await task_graph.step(
-                    session, ctx, request.instance_id, spend_limit_nanos=request.spend_limit_nanos
+                    session,
+                    ctx,
+                    request.instance_id,
+                    spend_limit_nanos=request.spend_limit_nanos,
+                    claim=True,
                 )
         except ProblemError as problem:
             raise as_application_error(problem) from None

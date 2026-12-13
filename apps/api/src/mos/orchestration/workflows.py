@@ -23,6 +23,7 @@ with workflow.unsafe.imports_passed_through():
     from mos.orchestration.types import (
         ACCOUNT_CHANGED,
         APPROVAL_DECIDED,
+        GRAPH_CHANGED,
         AccountSyncReport,
         AccountSyncRequest,
         AgentTaskReport,
@@ -294,13 +295,25 @@ MAX_GRAPH_ROUNDS = 1_000
 class TaskGraphWorkflow:
     """Runs a workflow instance's agent tasks in dependency order, at most
     ``max_parallel`` at a time, each as an ``AgentTask`` child (task_graph.py). Ends when
-    nothing more can run without people, or when the spend guard halts the graph."""
+    nothing more can run without people, or when the spend guard halts the graph. The
+    ``graph_changed`` signal (sent by the outbox relay after a review, a new task or a
+    resume) makes it read the graph again before it ends; after it ended, the relay starts
+    it again under the same id."""
+
+    def __init__(self) -> None:
+        self._changed = False
+
+    @workflow.signal(name=GRAPH_CHANGED)
+    def changed(self) -> None:
+        self._changed = True
 
     @workflow.run
     async def run(self, request: GraphRequest) -> GraphReport:
         report = GraphReport(instance_id=request.instance_id)
         running: dict[UUID, asyncio.Task[AgentTaskReport]] = {}
         for _ in range(MAX_GRAPH_ROUNDS):
+            # Cleared before reading, so a signal that arrives during the read is kept.
+            self._changed = False
             step: GraphStep = await workflow.execute_activity_method(
                 GraphActivities.step,
                 request,
@@ -317,6 +330,8 @@ class TaskGraphWorkflow:
             else:
                 report.halted = step.halted
             if not running:
+                if self._changed:
+                    continue
                 return report
             # A halted graph lets the tasks already running finish; they are paid for.
             when = "ALL_COMPLETED" if step.halted else "FIRST_COMPLETED"

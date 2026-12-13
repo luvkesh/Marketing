@@ -12,7 +12,10 @@
   decides what happens next.
 
 Tasks without an agent are people's work; the graph does not run them, and a run ends
-when nothing more can run without people.
+when nothing more can run without people. A graph claims its workflow instance (the
+instance's ``temporal_workflow_id``) the first time it reads it, so events about the
+instance name the graph and the relay can wake it again (after a review, on resume); an
+instance another workflow drives is left alone.
 """
 
 from collections import defaultdict
@@ -24,6 +27,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.agents.models import AgentExecution
+from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import not_found
 from mos.workflow import service as workflow
@@ -39,6 +43,15 @@ NOT_STARTED: Final = ("draft", "planned", "assigned")
 DEFAULT_SPEND_LIMIT_NANOS: Final = 2_000_000_000
 SPEND_CURRENCY: Final = "USD"
 SPEND_LIMIT: Final = "spend_limit"
+DRIVEN_ELSEWHERE: Final = "driven_elsewhere"
+# Events that can let more of a claimed graph run: a task reviewed and approved (or moved
+# on), a task that ended badly (its dependents are cancelled), a new task, a resumed run.
+WAKES_ON_TASK: Final = SATISFIED | ENDED_BADLY
+
+
+def graph_id(instance_id: UUID) -> str:
+    """The id of the ``TaskGraph`` run that drives an instance (GraphRequest.workflow_id)."""
+    return f"task-graph:{instance_id}"
 
 
 @dataclass
@@ -70,12 +83,29 @@ async def step(
     instance_id: UUID,
     *,
     spend_limit_nanos: int = DEFAULT_SPEND_LIMIT_NANOS,
+    claim: bool = False,
 ) -> Step:
+    """``claim``: this round runs in the instance's ``TaskGraph``, which drives it from now
+    on (tests and callers that only read the graph leave it unset)."""
     instance = await session.scalar(
         select(WorkflowInstance).where(WorkflowInstance.id == instance_id).with_for_update()
     )
     if instance is None:
         raise not_found("workflow")
+    if claim:
+        driver = graph_id(instance_id)
+        if instance.temporal_workflow_id not in (None, driver):
+            return Step(halted=DRIVEN_ELSEWHERE)
+        if instance.temporal_workflow_id is None:
+            instance.temporal_workflow_id = driver
+            await audit.record(
+                session,
+                ctx,
+                "workflow.driver_claimed",
+                "workflow_instance",
+                instance.id,
+                {"driver": driver},
+            )
     if instance.state in sm.TERMINAL or instance.state in sm.HOLDS:
         return Step(halted=f"workflow_{instance.state}")
     tasks = list(

@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → #17 → #18 → #19 → #20 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #21 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,13 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "integration accounts and the connector worker" (stacked on execution tokens): backlog 2.5.2 (simulated accounts) and the account half of 2.5.3, without OAuth.
+  - `integration_account` (no credentials; revoked, never deleted). Connect and revoke are always-human gateway actions with tokens and recorded outcomes; refusals are kept and reported (`action_not_allowed` with reasons).
+  - Connecting creates the account's measurement source (`data_source.connector`, demo realm for simulated), which refuses manual uploads; revoking marks it revoked, reconnecting reactivates it.
+  - The gateway integration port now reads real account state (connected, scope missing, token expired, not connected).
+  - Connector worker (`execute_allowed`): the only caller of `execute`; account and rate limit checked before the token is spent; every outcome recorded; unexpected errors after sending become `unknown`; platform rate limits block the account in Redis.
+  - API: connectors catalogue, list/connect/revoke integrations. Real platforms answer `oauth_required` until 2.5.3.
+  - Verified locally: 657 API tests (20 new: gateway flow and refusal kept under pause, revoke/reconnect, permissions, cross-org and cross-brand isolation, port states, worker success/failure/unknown/rate limits, token left usable when refused before redeeming); migration up/down/up and `alembic check` clean.
 - P2 PR "execution tokens" (stacked on the connector SDK): completes gateway step 8 (SECURITY_AND_GOVERNANCE.md §3) from backlog 2.4.1.
   - On `allow`, a signed token (HMAC-SHA256 over organization, action request, payload hash and expiry; 5 minutes) is issued. Redeeming checks signature, expiry, decision and pauses again, then inserts `action_execution`; its unique request id makes every token single-use.
   - Only redemption builds an `ApprovedAction`, enforced by a new Semgrep rule; connectors accept nothing else.

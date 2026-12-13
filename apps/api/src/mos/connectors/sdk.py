@@ -12,9 +12,12 @@ from decimal import Decimal
 from typing import Any, Literal, Protocol
 from uuid import UUID
 
+from mos.connectors.ratelimit import BucketSpec
+
 Realm = Literal["live", "demo", "test"]
 ValueStatus = Literal["present", "missing", "withheld"]
 Grain = Literal["day", "week", "month", "quarter", "year", "lifetime"]
+DEFAULT_RATE_LIMIT = BucketSpec(capacity=60, refill_per_second=1.0)
 
 
 @dataclass(frozen=True)
@@ -34,6 +37,8 @@ class CapabilityProfile:
     # Official documentation the connector was built from, and when it was read.
     docs: tuple[str, ...] = ()
     docs_reviewed_on: date | None = None
+    # Calls per account, shared by all workers (set from the platform's documented limits).
+    rate_limit: BucketSpec = DEFAULT_RATE_LIMIT
 
 
 @dataclass(frozen=True)

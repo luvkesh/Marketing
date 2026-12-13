@@ -6,6 +6,7 @@ from mos.brand import models as brand_models
 from mos.catalog import models as catalog_models
 from mos.governance import models as governance_models
 from mos.iam import models as iam_models
+from mos.integrations import models as integrations_models
 from mos.knowledge import models as knowledge_models
 from mos.measurement import models as measurement_models
 from mos.objectives import models as objectives_models
@@ -18,6 +19,7 @@ __all__ = [
     "catalog_models",
     "governance_models",
     "iam_models",
+    "integrations_models",
     "knowledge_models",
     "measurement_models",
     "objectives_models",

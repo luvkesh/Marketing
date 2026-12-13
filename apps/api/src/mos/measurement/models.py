@@ -73,6 +73,8 @@ class DataSource(IdMixin, TimestampMixin, Base):
     name: Mapped[str] = mapped_column(String(200))
     channel: Mapped[str | None] = mapped_column(String(40))
     account_ref: Mapped[str | None] = mapped_column(String(200))
+    # Platform key of the connector that fills this source; NULL for upload sources.
+    connector: Mapped[str | None] = mapped_column(String(40))
     status: Mapped[str] = mapped_column(String(20), default="active")
     data_realm: Mapped[str] = mapped_column(String(10))
     # Days after a period ends before its numbers are final (KPI_REGISTRY.md §3.4).

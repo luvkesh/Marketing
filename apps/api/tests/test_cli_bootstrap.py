@@ -98,6 +98,7 @@ def test_hosted_settings_reach_s3_with_the_task_role() -> None:
         (["db-bootstrap"], "MOS_APP_DB_PASSWORD"),
         (["db-bootstrap", "--role", "relay"], "MOS_RELAY_DB_PASSWORD"),
         (["db-bootstrap", "--role", "purge"], "MOS_PURGE_DB_PASSWORD"),
+        (["db-bootstrap", "--role", "platform"], "MOS_PLATFORM_DB_PASSWORD"),
     ],
 )
 def test_hosted_bootstrap_needs_a_real_password(
@@ -110,6 +111,7 @@ def test_hosted_bootstrap_needs_a_real_password(
     monkeypatch.setenv("MOS_APP_DB_PASSWORD", "short")
     monkeypatch.setenv("MOS_RELAY_DB_PASSWORD", "short")
     monkeypatch.setenv("MOS_PURGE_DB_PASSWORD", "short")
+    monkeypatch.setenv("MOS_PLATFORM_DB_PASSWORD", "short")
     monkeypatch.setattr(sys, "argv", ["mos", *argv])
     get_settings.cache_clear()
     try:

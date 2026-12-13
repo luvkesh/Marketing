@@ -6,6 +6,7 @@ from uuid import UUID
 
 from fastapi import Depends, Path, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from mos.core.config import Settings
@@ -16,6 +17,7 @@ from mos.core.storage import ObjectStore
 from mos.iam import service as iam
 from mos.iam import step_up
 from mos.iam.auth import TokenVerifier
+from mos.tenancy.models import Organization
 
 bearer = HTTPBearer(auto_error=False)
 
@@ -90,6 +92,14 @@ async def get_org_context(
 ) -> OrgContext:
     async with user_session(principal.user_id, maker) as session:
         ctx = await iam.context_for(session, org_id, principal.user_id)
+        status = await session.scalar(select(Organization.status).where(Organization.id == org_id))
+    # Suspended by the platform operator: nobody in it can read or change anything.
+    if status == "suspended":
+        raise ProblemError(
+            403, "organization_suspended", "this organization is suspended; contact support"
+        )
+    if status != "active":
+        raise not_found("organization")
     tag_organization(str(ctx.org_id))
     return ctx
 
@@ -125,3 +135,45 @@ def brand_scope(permission: str) -> Callable[..., Coroutine[Any, Any, BrandScope
         return BrandScope(ctx, brand_id)
 
     return dependency
+
+
+# --- platform admin (backlog 1.7.1) ------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class PlatformAdmin:
+    subject: str
+    email: str
+
+
+def get_platform_maker(request: Request) -> async_sessionmaker[AsyncSession]:
+    maker: async_sessionmaker[AsyncSession] = request.app.state.platform_sessionmaker
+    return maker
+
+
+PlatformMaker = Annotated[async_sessionmaker[AsyncSession], Depends(get_platform_maker)]
+
+
+def get_platform_admin(
+    request: Request,
+    creds: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+) -> PlatformAdmin:
+    """A token for the admin audience (product tokens fail here), from an allow-listed
+    subject, signed in with a second factor within ``admin_session_max_age_seconds``."""
+    verifier: TokenVerifier | None = request.app.state.admin_verifier
+    if creds is None or verifier is None:
+        raise ProblemError(401, "unauthenticated", "admin bearer token required")
+    claims = verifier.verify(creds.credentials)
+    settings: Settings = request.app.state.settings
+    if claims.subject not in settings.platform_admin_subjects:
+        raise ProblemError(403, "not_platform_admin", "this account is not a platform admin")
+    policy = step_up.StepUpPolicy(
+        max_age_seconds=settings.admin_session_max_age_seconds,
+        acr_values=settings.step_up_acr_values,
+        amr_values=settings.step_up_amr_values,
+    )
+    step_up.require(claims.authentication, policy, datetime.now(UTC), "platform.admin")
+    return PlatformAdmin(subject=claims.subject, email=claims.email)
+
+
+CurrentAdmin = Annotated[PlatformAdmin, Depends(get_platform_admin)]

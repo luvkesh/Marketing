@@ -79,14 +79,17 @@ class TokenVerifier:
         )
 
 
-def verifier_from_settings(settings: Settings) -> TokenVerifier | None:
+def verifier_from_settings(settings: Settings, audience: str | None = None) -> TokenVerifier | None:
+    """The product API's verifier, or with ``audience`` another client's (the platform admin
+    API uses ``admin_audience``), from the same identity provider."""
+    audience = audience or settings.auth_audience
     if settings.auth_dev_secret:
         if settings.environment not in ("local", "ci"):
             raise RuntimeError("MOS_AUTH_DEV_SECRET is only allowed in local/ci environments")
         secret = settings.auth_dev_secret.get_secret_value()
         return TokenVerifier(
             issuer=settings.auth_issuer or "mos-dev",
-            audience=settings.auth_audience,
+            audience=audience,
             key_resolver=lambda _token: secret,
             algorithms=("HS256",),
         )
@@ -96,6 +99,6 @@ def verifier_from_settings(settings: Settings) -> TokenVerifier | None:
     client = PyJWKClient(jwks_url, cache_keys=True, lifespan=3600)
     return TokenVerifier(
         issuer=settings.auth_issuer,
-        audience=settings.auth_audience,
+        audience=audience,
         key_resolver=lambda token: client.get_signing_key_from_jwt(token).key,
     )

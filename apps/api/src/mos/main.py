@@ -2,8 +2,14 @@ import httpx
 from fastapi import FastAPI
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 from redis.asyncio import Redis
-from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
+from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
 
+from mos.api.admin_routes import router as admin_router
 from mos.api.agent_routes import router as agent_router
 from mos.api.bi_routes import router as bi_router
 from mos.api.data_rights_routes import router as data_rights_router
@@ -44,7 +50,9 @@ def create_app(
     checks: dict[str, CheckFn] | None = None,
     *,
     verifier: TokenVerifier | None = None,
+    admin_verifier: TokenVerifier | None = None,
     maker: async_sessionmaker[AsyncSession] | None = None,
+    platform_maker: async_sessionmaker[AsyncSession] | None = None,
     store: ObjectStore | None = None,
     scanner: Scanner | None = None,
     embedder: Embedder | None = None,
@@ -64,6 +72,14 @@ def create_app(
     app = FastAPI(title="AI Marketing & Growth OS API", version=VERSION)
     app.state.settings = settings
     app.state.verifier = verifier or verifier_from_settings(settings)
+    # Platform admin (backlog 1.7.1): its own audience and its own database role.
+    app.state.admin_verifier = admin_verifier or verifier_from_settings(
+        settings, settings.admin_audience
+    )
+    app.state.platform_sessionmaker = platform_maker or async_sessionmaker(
+        create_async_engine(str(settings.platform_database_url), pool_pre_ping=True),
+        expire_on_commit=False,
+    )
     app.state.sessionmaker = maker or get_sessionmaker()
     if isinstance(bind := app.state.sessionmaker.kw.get("bind"), AsyncEngine):
         instrument_engine(bind)
@@ -96,6 +112,7 @@ def create_app(
     app.include_router(model_router)
     app.include_router(workflow_router)
     app.include_router(data_rights_router)
+    app.include_router(admin_router)
     app.include_router(agent_router)
     app.add_middleware(RequestContextMiddleware, quiet_paths=QUIET_PATHS)
     FastAPIInstrumentor.instrument_app(

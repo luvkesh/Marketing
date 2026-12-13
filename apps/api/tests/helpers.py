@@ -9,7 +9,7 @@ import jwt
 from cryptography.hazmat.primitives.asymmetric import rsa
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
@@ -26,7 +26,7 @@ from tests.doubles import EICAR, ScriptedScanner, SwitchableEmbedder
 
 __all__ = ["EICAR", "ScriptedScanner", "SwitchableEmbedder"]
 
-ISSUER, AUDIENCE = "https://idp.test", "mos-api"
+ISSUER, AUDIENCE, ADMIN_AUDIENCE = "https://idp.test", "mos-api", "mos-admin"
 KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 OTHER_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 
@@ -52,6 +52,16 @@ def auth(sub: str, *, mfa: bool = False) -> dict[str, str]:
     return {"Authorization": f"Bearer {signed}"}
 
 
+def admin_auth(sub: str, *, mfa: bool = True) -> dict[str, str]:
+    """A token for the platform admin API (its own audience)."""
+    signed = (
+        token(sub, aud=ADMIN_AUDIENCE, auth_time=int(time.time()), amr=["pwd", "mfa"])
+        if mfa
+        else token(sub, aud=ADMIN_AUDIENCE)
+    )
+    return {"Authorization": f"Bearer {signed}"}
+
+
 def new_sub() -> str:
     return f"u{time.time_ns()}"
 
@@ -64,15 +74,21 @@ async def make_client(
     embedder: Embedder | None = None,
     settings: Settings | None = None,
     oauth_http: httpx.AsyncClient | None = None,
+    platform_maker: async_sessionmaker[AsyncSession] | None = None,
 ) -> AsyncIterator[AsyncClient]:
     verifier = TokenVerifier(
         issuer=ISSUER, audience=AUDIENCE, key_resolver=lambda _t: KEY.public_key()
+    )
+    admin_verifier = TokenVerifier(
+        issuer=ISSUER, audience=ADMIN_AUDIENCE, key_resolver=lambda _t: KEY.public_key()
     )
     app = create_app(
         settings or Settings(environment="ci"),
         {},
         verifier=verifier,
+        admin_verifier=admin_verifier,
         maker=test_db.app_maker,
+        platform_maker=platform_maker,
         store=store,
         scanner=scanner,
         embedder=embedder,

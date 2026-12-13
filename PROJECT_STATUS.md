@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #76 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #81 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,12 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P1 PR "platform admin API" (stacked on the deletion page): backlog 1.7.1, the API half.
+  - `/admin/v1/tenants` lists every organization (status, realm, brand and member counts, scheduled purge date); `POST /admin/v1/tenants/{id}/suspend` and `/resume` take a reason. Separate from the product API: tokens for its own audience (`MOS_ADMIN_AUDIENCE`, refused if equal to the product audience), subjects allow-listed in `MOS_PLATFORM_ADMIN_SUBJECTS` (empty by default), a second factor within the last hour.
+  - Runs as a new database role, `mos_platform` (migration 0033, `db-bootstrap --role platform`, `MOS_PLATFORM_DATABASE_URL`): reads organizations, brands, memberships and deletion requests; changes an organization's status between active and suspended only; appends to that organization's audit chain (`org.suspended` / `org.resumed`, actor type `platform`). Nothing else.
+  - A suspended organization is closed: members (owners too) get 403 `organization_suspended`, and the Action Gateway denies new requests and earlier execution tokens (`organization_suspended`, checked before pauses; added to the gateway matrix and property tests).
+  - Verified: 6 API tests (audiences, allow list and second factor; the list; suspend, members shut out, gateway and execution refused, other organizations unaffected, resume restores, audit chain intact; unknown and deleted organizations; reason required; the role refused on other columns, other tables, `deleted` status and the audit log outside its organization). Full API suite: 1,220 passed.
+  - Not yet: the operator's web pages; staging wiring for the role's login (secret and bootstrap), with the rest of the staging apply; stopping background syncs of a suspended organization (they cannot act, since every action goes through the gateway).
 - P1 PR "deletion page" (stacked on the purge): the web part of deletion in backlog 1.7.2. With it, 1.7.2 is complete (export bundle produced; deletion scheduled, cancellable, purged).
   - The owners' page is now "Export & delete". Its "Delete this organization" card explains what goes and what stays, asks for the organization's name (case and surrounding spaces forgiven), an optional reason and a recent second factor, and then shows the date, who asked and why, with "Keep this organization" (cancel; the pause stays). Every brand page shows a banner while a deletion is scheduled or running: owners get a link to review or cancel, others are told to ask an owner.
   - Verified: web unit tests for the days left and the banner text (98 in all); a browser test (wrong name refused, step-up, scheduled with reason, organization paused, banner on other pages, cancelled, banner gone, still paused). Full browser suite: 28 passed.
@@ -437,7 +443,7 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 - Aertrip review of Phase 0 documents and the open decisions below.
 
 ## Outstanding
-- P1 still to build: platform admin (1.7.1), applying the staging stack (needs AWS access, domain, login provider).
+- P1 still to build: platform admin web pages (1.7.1, the API is built), applying the staging stack (needs AWS access, domain, login provider).
 - P0-05 register developer apps and start business verification with Meta, Google (Ads developer token, OAuth consent), LinkedIn and X. These reviews are the longest external lead time.
 - Each ADR moves from Proposed to Accepted after review.
 

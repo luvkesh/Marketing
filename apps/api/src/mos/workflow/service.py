@@ -13,6 +13,7 @@ from sqlalchemy.orm.exc import StaleDataError
 from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.ids import uuid7
+from mos.governance import approvals
 from mos.governance.models import ActionRequest
 from mos.outbox import service as outbox
 from mos.workflow import state_machine as sm
@@ -222,12 +223,16 @@ async def transition(
 async def _not_allowed(
     session: AsyncSession, item: WorkflowInstance | Task, evidence: Evidence
 ) -> str | None:
-    """Why the Action Gateway has not allowed this to run, or None when it has."""
+    """Why the Action Gateway has not allowed this to run, or None when it has: ``allow``,
+    or ``needs_approval`` with a person's approval of that payload."""
     if evidence.action_request_id is None:
         return "nothing runs without an Action Gateway decision (action_request_id)"
     request = await session.get(ActionRequest, evidence.action_request_id)
     if request is None or request.brand_id != item.brand_id:
         return "the Action Gateway decision was not found for this brand"
+    if request.decision == "needs_approval":
+        problem = approvals.refusal(request, await approvals.for_request(session, request.id))
+        return problem.title if problem else None
     if request.decision != "allow":
         return f"the Action Gateway decided {request.decision}"
     return None

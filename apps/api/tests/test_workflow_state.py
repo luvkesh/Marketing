@@ -13,6 +13,9 @@ from sqlalchemy.exc import DBAPIError
 
 from mos.audit.models import AuditEvent
 from mos.core.db import OrgContext, tenant_session
+from mos.governance import approvals
+from mos.governance import service as governance
+from mos.governance.gateway import Requester
 from mos.iam.permissions import permissions_for
 from mos.outbox.models import OutboxEvent
 from mos.workflow import service
@@ -21,7 +24,7 @@ from mos.workflow.models import Task, WorkflowInstance
 from mos.workflow.service import Evidence
 from tests.conftest import DbHandles
 from tests.helpers import make_client
-from tests.test_api_governance import Org, publish, submit
+from tests.test_api_governance import Delegated, Org, publish, submit
 from tests.test_connector_sync import make_org
 
 HAPPY_PATH = [
@@ -290,6 +293,36 @@ async def test_nothing_runs_without_an_allow_decision_or_completes_unverified(
         test_db, agent(org), instance_id, "completed", evidence=Evidence(verification_ref="ig:123")
     )
     assert done.state == "completed"
+
+
+@pytest.mark.integration
+async def test_a_decision_waiting_for_approval_runs_once_approved(
+    test_db: DbHandles, org: Org
+) -> None:
+    instance_id = await new_workflow(test_db, org)
+    reviewer = OrgContext(org_id=org.org_id, actor_type="agent", actor_id=UUID(int=43))
+    await move(test_db, agent(org), instance_id, "planned", "assigned", "in_progress", "qa_review")
+    await move(test_db, reviewer, instance_id, "approved")
+    owner = org.ctx()
+    async with tenant_session(owner, test_db.app_maker) as session:
+        await governance.set_autonomy(session, owner, level=3, department="organic_social")
+    waiting = await submit(
+        test_db,
+        org,
+        publish(org, "agent-post"),
+        Requester("agent", "d6.channel_specialist@1"),
+        delegations=Delegated("content.publish"),
+    )
+    assert waiting.request.decision == "needs_approval"
+    scheduled = Evidence(action_request_id=waiting.request.id)
+    with pytest.raises(sm.InvalidTransitionError, match="waiting for a person"):
+        await move(test_db, agent(org), instance_id, "scheduled", evidence=scheduled)
+    async with tenant_session(owner, test_db.app_maker) as session:
+        row = await approvals.for_request(session, waiting.request.id)
+        assert row is not None
+        await approvals.decide(session, owner, row.id, approve=True)
+    moved = await move(test_db, agent(org), instance_id, "scheduled", evidence=scheduled)
+    assert moved.state == "scheduled"
 
 
 @pytest.mark.integration

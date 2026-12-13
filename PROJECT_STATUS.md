@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #62 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #63 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,12 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "policy rules page" (stacked on the emergency stop): backlog 2.4.4, the UI part (acceptance: versioned rules; dry-run mode).
+  - Policy rules page (new nav entry after Pause switches): the current rules in words (what each checks, where it applies, what happens, enforced or on trial run, and the `rule:` code decisions show), trial-run results (recent decisions in the brand where a trial-run rule would have acted), and the version history with who saved each and what changed.
+  - Owners and admins with access to every brand add a rule (choose the check, fill it in, read it back in words, save), change one (it keeps its id), enforce it or put it back on trial run, and remove it. New rules start on trial run. Every save is a new version and needs MFA step-up, as before.
+  - API: `PUT /orgs/{o}/governance/policies` takes `expected_version`; the editor sends the whole rule set, so saving over a version someone else saved since is refused with 409 `concurrent_change` instead of dropping their change (saving the current rules again never conflicts). `GET` returns `can_change`.
+  - Verified: 1 new API test (stale edits refused, retries harmless, can_change for owner, viewer and brand-limited admin), 5 web unit tests, 1 browser test (add a deny rule on trial run after confirming a second factor; an agent's post through the real gateway still needs approval and the trial result shows; enforced, the same post is denied; change keeps the id; remove; 4 versions with notes).
+  - Not yet: viewing or restoring a past version's rules, organization-level governance hub (`/governance`), editing rules as JSON.
 - P2 PR "emergency stop" (stacked on the pause switches page): backlog 2.4.2, the break-glass part. With it 2.4.2 is complete except campaign pauses in the page (P5).
   - `/o/{o}/stop`, a page outside the brand pages to bookmark: any member, whatever their role, pauses the whole organization after confirming a second factor. `POST /orgs/{o}/governance/pauses/break-glass` records the pause and a `governance.break_glass` audit event with the member's role; using it while paused returns that pause. Releasing it still needs an owner or admin and a second factor. The Pause switches page links to it.
   - Chosen without the user: any member may stop (stopping is always safe; whoever notices a problem may not be an admin). Easy to narrow to owners and admins if wanted.

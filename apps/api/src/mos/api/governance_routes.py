@@ -361,12 +361,23 @@ class PolicySetOut(PolicyVersionOut):
 class PoliciesOut(BaseModel):
     current: PolicySetOut | None = Field(description="None until the first version is saved.")
     versions: list[PolicyVersionOut]
+    can_change: bool = Field(
+        description="Whether the caller may save a new version: governance.manage and "
+        "access to every brand."
+    )
 
 
 class PolicyIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     rules: list[policy.Rule] = Field(max_length=policy.MAX_RULES)
     note: str | None = Field(default=None, max_length=500)
+    expected_version: int | None = Field(
+        default=None,
+        ge=0,
+        description="The version these rules were edited from (0 when there is none yet). "
+        "If another version was saved since, 409 concurrent_change and nothing changes; "
+        "saving the current rules again never conflicts.",
+    )
 
     @model_validator(mode="after")
     def _valid_set(self) -> "PolicyIn":
@@ -405,6 +416,7 @@ async def list_policies(ctx: OrgRead, maker: Maker) -> PoliciesOut:
                 )
                 for r in rows
             ],
+            can_change=policy_store.can_change(ctx),
         )
 
 
@@ -422,7 +434,9 @@ async def save_policies(
     none."""
     rules = policy.RuleSet(rules=tuple(body.rules))
     async with tenant_session(ctx, maker) as session:
-        row, created = await policy_store.save(session, ctx, rules, body.note)
+        row, created = await policy_store.save(
+            session, ctx, rules, body.note, body.expected_version
+        )
         if created:
             # Raising rolls the new version back.
             sign_in.require("governance.policy_change")

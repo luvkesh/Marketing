@@ -225,7 +225,7 @@ RULES: list[dict[str, Any]] = [
 async def test_policy_versions(client: AsyncClient, test_db: DbHandles, org: Org) -> None:
     url, h = f"{org.base}/governance/policies", auth(org.owner, mfa=True)
     empty = await client.get(url, headers=h)
-    assert empty.json() == {"current": None, "versions": []}
+    assert empty.json() == {"current": None, "versions": [], "can_change": True}
 
     first = await client.put(url, json={"rules": RULES, "note": "Launch rules"}, headers=h)
     assert first.status_code == 201, first.text
@@ -243,6 +243,7 @@ async def test_policy_versions(client: AsyncClient, test_db: DbHandles, org: Org
         (2, True),
         (1, False),
     ]
+    assert listed["can_change"] is False
     assert (await client.put(url, json={"rules": []}, headers=auth(viewer))).status_code == 403
     duplicate = await client.put(url, json={"rules": [RULES[0], RULES[0]]}, headers=h)
     assert duplicate.status_code == 422
@@ -251,6 +252,7 @@ async def test_policy_versions(client: AsyncClient, test_db: DbHandles, org: Org
         test_db, org.org_id, org.owner_id, "admin", brand_ids=[org.brand_id]
     )
     assert (await client.put(url, json={"rules": []}, headers=auth(limited))).status_code == 403
+    assert (await client.get(url, headers=auth(limited))).json()["can_change"] is False
     agent = OrgContext(
         org_id=org.org_id,
         actor_type="agent",
@@ -265,6 +267,40 @@ async def test_policy_versions(client: AsyncClient, test_db: DbHandles, org: Org
     audit = await client.get(f"{org.base}/audit", headers=h)
     actions = [e["action"] for e in audit.json()["items"]]
     assert actions.count("governance.policy.changed") == 2
+
+
+@pytest.mark.integration
+async def test_a_stale_edit_is_refused(client: AsyncClient, test_db: DbHandles, org: Org) -> None:
+    """The editor sends the whole rule set, so saving over a newer version would silently drop
+    someone else's rule. The version it was edited from must still be current."""
+    url, h = f"{org.base}/governance/policies", auth(org.owner, mfa=True)
+    stale = await client.put(url, json={"rules": RULES, "expected_version": 1}, headers=h)
+    assert stale.status_code == 409, stale.text
+    assert (stale.json()["code"], stale.json()["detail"]) == (
+        "concurrent_change",
+        {"current_version": 0},
+    )
+    first = await client.put(url, json={"rules": RULES, "expected_version": 0}, headers=h)
+    assert (first.status_code, first.json()["version"]) == (201, 1)
+
+    # An admin saves version 2 while the owner still edits from version 1.
+    admin, _ = await add_member(test_db, org.org_id, org.owner_id, "admin")
+    theirs = await client.put(
+        url, json={"rules": RULES[:2], "expected_version": 1}, headers=auth(admin, mfa=True)
+    )
+    assert (theirs.status_code, theirs.json()["version"]) == (201, 2)
+    mine = await client.put(url, json={"rules": RULES[1:], "expected_version": 1}, headers=h)
+    assert (mine.status_code, mine.json()["code"]) == (409, "concurrent_change")
+    assert mine.json()["detail"] == {"current_version": 2}
+
+    # Submitting what is already current is harmless, whatever version it names.
+    again = await client.put(url, json={"rules": RULES[:2], "expected_version": 1}, headers=h)
+    assert (again.status_code, again.json()["version"]) == (200, 2)
+    listed = (await client.get(url, headers=h)).json()
+    assert [v["version"] for v in listed["versions"]] == [2, 1]
+    assert (
+        await client.put(url, json={"rules": [], "expected_version": -1}, headers=h)
+    ).status_code == 422
 
 
 @pytest.mark.integration

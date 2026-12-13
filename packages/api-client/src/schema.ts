@@ -3020,6 +3020,11 @@ export interface components {
         };
         /** PoliciesOut */
         PoliciesOut: {
+            /**
+             * Can Change
+             * @description Whether the caller may save a new version: governance.manage and access to every brand.
+             */
+            can_change: boolean;
             /** @description None until the first version is saved. */
             current: components["schemas"]["PolicySetOut"] | null;
             /** Versions */
@@ -3027,6 +3032,11 @@ export interface components {
         };
         /** PolicyIn */
         PolicyIn: {
+            /**
+             * Expected Version
+             * @description The version these rules were edited from (0 when there is none yet). If another version was saved since, 409 concurrent_change and nothing changes; saving the current rules again never conflicts.
+             */
+            expected_version?: number | null;
             /** Note */
             note?: string | null;
             /** Rules */

@@ -21,6 +21,7 @@ from mos.core.storage import ObjectStore
 from mos.governance import approvals
 from mos.governance.models import Approval
 from mos.integrations import service as integrations
+from mos.integrations.credentials import CredentialAccess
 from mos.measurement import service as measurement
 from mos.orchestration import agent_tasks, task_graph, weekly_review
 from mos.orchestration.agent_tasks import AgentServices
@@ -72,6 +73,8 @@ class SyncActivities:
     maker: async_sessionmaker[AsyncSession]
     store: ObjectStore
     limiter: RateLimiter | None
+    # Opens sign-ins for platforms that need one; the connectors pool only.
+    credentials: CredentialAccess | None = None
 
     @activity.defn(name="integration_sync")
     async def sync(self, request: SyncRequest) -> SyncReport:
@@ -88,6 +91,7 @@ class SyncActivities:
                     resource=request.resource,
                     window=window,
                     limiter=self.limiter,
+                    credentials=self.credentials,
                 )
         except ProblemError as problem:
             raise as_application_error(problem) from None

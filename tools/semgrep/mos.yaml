@@ -99,3 +99,4 @@ rules:
       exclude:
         - "**/mos/vault/**"
         - "**/mos/integrations/worker.py"
+        - "**/mos/integrations/credentials.py"

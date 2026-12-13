@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { problemState } from "@/lib/form";
-import { platformLabel, statusTone, syncSummary } from "@/lib/integrations";
+import { directlyConnectable, platformLabel, statusTone, syncSummary } from "@/lib/integrations";
 import { defaultWindow } from "@/lib/periods";
 
 describe("integrations helpers", () => {
   it("labels platforms", () => {
     expect(platformLabel("simulated_social")).toBe("Simulated social");
+    expect(platformLabel("ga4")).toBe("Google Analytics 4");
   });
 
   it("never colours a revoked account as healthy", () => {
@@ -44,5 +45,16 @@ describe("integration problems", () => {
   it("says when to retry after a rate limit", () => {
     const state = problemState({ status: 429, code: "rate_limited", title: "Too Many Requests", detail: { retry_after_seconds: 29.2 } });
     expect(state.details).toEqual(["Try again in 30 seconds."]);
+  });
+});
+
+describe("directlyConnectable", () => {
+  it("offers the ID form only for platforms without a sign-in", () => {
+    const connectors = [
+      { platform: "simulated_social", connectable: true, sign_in: null },
+      { platform: "ga4", connectable: true, sign_in: "google" },
+      { platform: "meta", connectable: false, sign_in: "meta" },
+    ];
+    expect(directlyConnectable(connectors).map((c) => c.platform)).toEqual(["simulated_social"]);
   });
 });

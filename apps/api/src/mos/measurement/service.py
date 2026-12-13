@@ -80,6 +80,7 @@ async def create_connector_source(
     account_ref: str,
     realm: str,
     freshness_sla_hours: int | None = None,
+    settlement_days: int = 0,
 ) -> DataSource:
     """The source a connected account's synced numbers are stored under. Created by the
     integrations module when an account is connected."""
@@ -95,6 +96,7 @@ async def create_connector_source(
             "data_realm": realm,
             "connector": connector,
             "freshness_sla_hours": freshness_sla_hours,
+            "settlement_days": settlement_days,
         },
     )
 

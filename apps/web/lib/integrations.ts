@@ -1,9 +1,19 @@
 import type { Tone } from "@mos/ui";
 
-/** "simulated_social" → "Simulated social". Real platforms bring their own names later. */
+const NAMES: Record<string, string> = { ga4: "Google Analytics 4" };
+
+/** "ga4" → "Google Analytics 4"; otherwise "simulated_social" → "Simulated social". */
 export function platformLabel(platform: string): string {
+  const named = NAMES[platform];
+  if (named) return named;
   const words = platform.replaceAll("_", " ");
   return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** Platforms connected by typing an account ID. Those reached with a sign-in are connected
+ * from the sign-in page instead, which lists the accounts the sign-in can read. */
+export function directlyConnectable<T extends { connectable: boolean; sign_in: string | null }>(connectors: T[]): T[] {
+  return connectors.filter((c) => c.connectable && c.sign_in === null);
 }
 
 export function statusTone(status: string): Tone {

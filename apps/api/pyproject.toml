@@ -23,6 +23,7 @@ dependencies = [
   "opentelemetry-instrumentation-fastapi>=0.67b1",
   "pyyaml>=6.0.2",
   "anthropic>=1",
+  "temporalio>=1.38",
 ]
 
 [dependency-groups]
@@ -73,18 +74,19 @@ testpaths = ["tests"]
 markers = [
   "integration: needs running Postgres and Redis (docker compose or CI services)",
   "clamd: needs a real clamd (MOS_TEST_CLAMD_HOST); runs in the CI malware-scan job",
+  "temporal: needs a Temporal server (MOS_TEST_TEMPORAL_ADDRESS, default localhost:7233)",
 ]
 
 [tool.importlinter]
 root_package = "mos"
 
 [[tool.importlinter.contracts]]
-name = "Layering: cli > entrypoints > http api > domain modules > iam > audit > core"
+name = "Layering: cli > entrypoints > http api, orchestration > domain modules > iam > audit > core"
 type = "layers"
 layers = [
   "mos.cli",
   "mos.main | mos.registry",
-  "mos.api",
+  "mos.api | mos.orchestration",
   "mos.tenancy | mos.brand | mos.catalog | mos.audience | mos.objectives | mos.knowledge | mos.integrations",
   "mos.measurement | mos.governance",
   "mos.connectors | mos.model_gateway",

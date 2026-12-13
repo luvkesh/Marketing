@@ -36,11 +36,18 @@ jobs:
       MOS_DATABASE_URL: postgresql+asyncpg://mos_app_user:mos_app@localhost:5432/mos
       MOS_MIGRATION_DATABASE_URL: postgresql+asyncpg://mos:mos@localhost:5432/mos
       MOS_REDIS_URL: redis://localhost:6379/0
+      MOS_TEST_TEMPORAL_ADDRESS: localhost:7233
     defaults:
       run:
         working-directory: apps/api
     steps:
       - uses: actions/checkout@v4
+      - name: Start a Temporal dev server
+        # Temporal CLI 1.10.2 (server 1.32.3), pinned by digest. Services cannot take a command.
+        run: |
+          docker run -d --name temporal -p 7233:7233 \
+            temporalio/temporal@sha256:ab03d4a30532dab7c630599232e4c85b860e8bc874e0d3cb839855d7c373ac00 \
+            server start-dev --ip 0.0.0.0 --headless
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
@@ -54,9 +61,16 @@ jobs:
       - name: Mypy (strict)
         run: uv run mypy
       - name: Unit tests
-        run: uv run pytest -m "not integration and not clamd"
+        run: uv run pytest -m "not integration and not clamd and not temporal"
       - name: Integration tests
         run: uv run pytest -m integration
+      - name: Workflow tests (Temporal dev server)
+        run: |
+          for _ in $(seq 1 30); do
+            docker exec temporal temporal operator cluster health 2>/dev/null | grep -q SERVING && break
+            sleep 2
+          done
+          uv run pytest -m temporal
       - name: Web API client matches the API
         run: |
           uv run python -m mos.cli openapi > /tmp/openapi.json

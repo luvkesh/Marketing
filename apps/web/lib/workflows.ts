@@ -1,0 +1,141 @@
+/**
+ * Workflow runs (ORCHESTRATION_DESIGN.md §3, backlog 2.2.6): labels for run and task states,
+ * and laying a run's task graph out in columns by depth.
+ */
+import type { components } from "@mos/api-client";
+import type { Tone } from "@mos/ui";
+
+import { formatNanos } from "./costs";
+
+export type RunSummary = components["schemas"]["RunSummaryOut"];
+export type RunDetail = components["schemas"]["RunDetailOut"];
+export type RunTask = components["schemas"]["TaskOut"];
+export type RunStatus = "active" | "held" | "ended" | "all";
+
+export const RUN_STATUSES: readonly RunStatus[] = ["all", "active", "held", "ended"];
+
+export const RUN_STATUS_LABEL: Record<RunStatus, string> = {
+  all: "All",
+  active: "Running",
+  held: "Paused or blocked",
+  ended: "Ended",
+};
+
+/** Roles with `governance.manage` (mos.iam.permissions); the API checks it again. */
+export const PAUSING_ROLES: readonly string[] = ["owner", "admin"];
+
+/** The state machine's order (mos.workflow.state_machine), used to list task counts. */
+export const STATES = [
+  "draft",
+  "planned",
+  "assigned",
+  "in_progress",
+  "qa_review",
+  "revision_required",
+  "approved",
+  "awaiting_approval",
+  "scheduled",
+  "executing",
+  "completed",
+  "measuring",
+  "optimizing",
+  "archived",
+  "blocked",
+  "paused",
+  "failed",
+  "rejected",
+  "cancelled",
+] as const;
+
+const TONE: Record<string, Tone> = {
+  assigned: "accent",
+  in_progress: "accent",
+  scheduled: "accent",
+  executing: "accent",
+  qa_review: "info",
+  revision_required: "info",
+  approved: "info",
+  awaiting_approval: "info",
+  completed: "success",
+  measuring: "success",
+  optimizing: "success",
+  archived: "success",
+  blocked: "warning",
+  paused: "warning",
+  failed: "danger",
+  rejected: "danger",
+};
+
+export const stateTone = (state: string): Tone => TONE[state] ?? "neutral";
+
+/** "in_progress" → "In progress", "qa_review" → "QA review". */
+export function stateLabel(state: string): string {
+  const words = state.replaceAll("_", " ").replace(/^qa\b/, "QA");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** "weekly_review", 1 → "Weekly review (version 1)". */
+export function runLabel(key: string, version: number): string {
+  return `${stateLabel(key.replaceAll(".", " "))} (version ${version})`;
+}
+
+export function runStatusFrom(value: string | string[] | undefined): RunStatus {
+  const v = Array.isArray(value) ? value[0] : value;
+  return RUN_STATUSES.find((s) => s === v) ?? "all";
+}
+
+/** "3 tasks: 2 draft, 1 planned", in state machine order. */
+export function taskCounts(tasks: Record<string, number>): string {
+  const total = Object.values(tasks).reduce((sum, n) => sum + n, 0);
+  if (total === 0) return "No tasks yet";
+  const known: readonly string[] = STATES;
+  const order = [...STATES, ...Object.keys(tasks).filter((s) => !known.includes(s)).sort()];
+  const parts = order.filter((s) => tasks[s]).map((s) => `${tasks[s]} ${stateLabel(s).toLowerCase()}`);
+  return `${total} task${total === 1 ? "" : "s"}: ${parts.join(", ")}`;
+}
+
+/** Agent spend in each currency, exact; "No agent spend" when nothing was recorded. */
+export function spendLabel(costNanos: Record<string, number>): string {
+  const entries = Object.entries(costNanos).sort(([a], [b]) => a.localeCompare(b));
+  if (entries.length === 0) return "No agent spend";
+  return entries.map(([currency, nanos]) => formatNanos(nanos, currency)).join(" + ");
+}
+
+/** Tasks pin their agent's version ("d10.data_analyst@1"); no agent means a person's task. */
+export function assigneeLabel(agentKey: string | null): string {
+  if (!agentKey) return "A person";
+  const [id, version] = agentKey.split("@");
+  return version ? `Agent ${id} (version ${version})` : `Agent ${agentKey}`;
+}
+
+/** Tasks in columns by depth: the first column needs nothing, each later one waits for earlier ones. */
+export function layers(tasks: readonly RunTask[]): RunTask[][] {
+  const byDepth = new Map<number, RunTask[]>();
+  for (const task of tasks) byDepth.set(task.depth, [...(byDepth.get(task.depth) ?? []), task]);
+  return [...byDepth.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([, column]) => [...column].sort((x, y) => x.key.localeCompare(y.key)));
+}
+
+/** The keys of the tasks a task waits for, in key order. */
+export function waitsFor(task: RunTask, tasks: readonly RunTask[]): string[] {
+  const keys = new Map(tasks.map((t) => [t.id, t.key]));
+  return task.depends_on.map((id) => keys.get(id) ?? "an unknown task").sort();
+}
+
+/** How the agent's latest execution ended, for a task an agent works on. */
+export function executionLabel(task: RunTask): string | null {
+  if (task.executions === 0) return task.agent_key ? "Not run yet" : null;
+  const runs = `${task.executions} run${task.executions === 1 ? "" : "s"}`;
+  const last = task.last_execution_status ? stateLabel(task.last_execution_status).toLowerCase() : "unknown";
+  const why = task.last_execution_reason ? ` (${task.last_execution_reason.replaceAll("_", " ")})` : "";
+  return `${runs}, last ${last}${why}`;
+}
+
+/** The confirmation shown after pausing or resuming; anything else shows nothing. */
+export function heldMessage(value: string | string[] | undefined): string | null {
+  const v = Array.isArray(value) ? value[0] : value;
+  if (v === "paused") return "The run is paused. Its tasks start nothing new until it is resumed.";
+  if (v === "resumed") return "The run is resumed.";
+  return null;
+}

@@ -30,6 +30,9 @@ Transition table is code (`mos/workflow/state_machine.py`, built in P2: a pure f
 ### Task graph scheduler (as built, P2, 2.2.3 and 2.2.5)
 `TaskGraph` (`mos.orchestration.task_graph`) runs one workflow instance's agent tasks in dependency order. Each round reads the graph in one transaction: an agent task that has not started runs once every task it depends on is approved or past approval (downstream work builds on reviewed output); a dependency that failed, was rejected or was cancelled cancels its dependents with the reason; the spend guard halts the graph. Ready tasks run as `AgentTask` children, at most `max_parallel` at once. A run ends when nothing more can run without people (reviews, people's tasks), and reports what ran, what was cancelled and how many tasks still wait. Restarting it after a review is the caller's job until the relay routes review events to graphs.
 
+### Workflow runs page (as built, P2, 2.2.6)
+`/o/{o}/b/{b}/workflows` lists a brand's runs (all, running, paused or blocked, ended) with task counts per state. A run's page lays its task graph out in columns by depth: each task shows who works on it (an agent and its pinned version, or a person), what it waits for, its state, how its agent runs ended and what they cost. People with `governance.manage` can pause a run with a reason and resume it to the state it was paused in; both are state machine transitions with audit and outbox events, and refuse a run that changed since the page showed it. A paused run starts nothing new, because the scheduler only runs tasks of runs that are not held; tasks already running finish. Resuming does not restart the graph yet (same gap as after a review). Live updates over SSE from the Redis streams are the next step; until then the page shows the state when it was loaded.
+
 ## 4. Planning hierarchy
 ```
 Cycle (per brand, e.g. monthly + event-triggered)

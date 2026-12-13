@@ -943,6 +943,80 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/workflows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Runs */
+        get: operations["list_runs_api_v1_orgs__org_id__brands__brand_id__workflows_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/workflows/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Run */
+        get: operations["get_run_api_v1_orgs__org_id__brands__brand_id__workflows__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/workflows/{run_id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pause Run
+         * @description Holds the run: its task graph starts nothing new until it is resumed.
+         */
+        post: operations["pause_run_api_v1_orgs__org_id__brands__brand_id__workflows__run_id__pause_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/workflows/{run_id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resume Run
+         * @description Returns a paused run to the state it was paused in.
+         */
+        post: operations["resume_run_api_v1_orgs__org_id__brands__brand_id__workflows__run_id__resume_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/connectors": {
         parameters: {
             query?: never;
@@ -2296,6 +2370,16 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** HoldIn */
+        HoldIn: {
+            /**
+             * Expected Version
+             * @description Refuse if the run changed since it was shown.
+             */
+            expected_version?: number | null;
+            /** Reason */
+            reason: string;
+        };
         /** ImportOut */
         ImportOut: {
             /** Created */
@@ -3143,6 +3227,13 @@ export interface components {
             /** Reason */
             reason?: string | null;
         };
+        /** ResumeIn */
+        ResumeIn: {
+            /** Expected Version */
+            expected_version?: number | null;
+            /** Reason */
+            reason?: string | null;
+        };
         /** RevokeIn */
         RevokeIn: {
             /** Idempotency Key */
@@ -3205,6 +3296,107 @@ export interface components {
             scope: components["schemas"]["Scope"];
             /** When */
             when: components["schemas"]["CostAbove"] | components["schemas"]["OutsideHours"] | components["schemas"]["ContainsTerms"] | components["schemas"]["NumberAbove-Output"];
+        };
+        /** RunDetailOut */
+        RunDetailOut: {
+            /** Can Pause */
+            can_pause: boolean;
+            /** Can Resume */
+            can_resume: boolean;
+            /**
+             * Cost Nanos
+             * @description All agent spend on this run.
+             */
+            cost_nanos: {
+                [key: string]: number;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string;
+            /** Definition Key */
+            definition_key: string;
+            /** Definition Version */
+            definition_version: number;
+            /**
+             * Held From
+             * @description Where a paused or blocked run resumes.
+             */
+            held_from: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** State */
+            state: string;
+            /** State Reason */
+            state_reason: string | null;
+            /**
+             * Tasks
+             * @description By depth, then key.
+             */
+            tasks: components["schemas"]["TaskOut"][];
+            /** Trigger Ref */
+            trigger_ref: string | null;
+            /** Trigger Type */
+            trigger_type: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version */
+            version: number;
+        };
+        /** RunSummaryOut */
+        RunSummaryOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string;
+            /** Definition Key */
+            definition_key: string;
+            /** Definition Version */
+            definition_version: number;
+            /**
+             * Held From
+             * @description Where a paused or blocked run resumes.
+             */
+            held_from: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** State */
+            state: string;
+            /** State Reason */
+            state_reason: string | null;
+            /**
+             * Tasks
+             * @description How many tasks are in each state.
+             */
+            tasks: {
+                [key: string]: number;
+            };
+            /** Trigger Ref */
+            trigger_ref: string | null;
+            /** Trigger Type */
+            trigger_type: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version */
+            version: number;
         };
         /**
          * Scope
@@ -3523,6 +3715,49 @@ export interface components {
             kpi_version: number;
             /** Target Value */
             target_value: string;
+        };
+        /** TaskOut */
+        TaskOut: {
+            /**
+             * Agent Key
+             * @description Null: a person's task.
+             */
+            agent_key: string | null;
+            /**
+             * Cost Nanos
+             * @description Agent spend per currency, exact nanos.
+             */
+            cost_nanos: {
+                [key: string]: number;
+            };
+            /** Depends On */
+            depends_on: string[];
+            /** Depth */
+            depth: number;
+            /** Executions */
+            executions: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Key */
+            key: string;
+            /** Last Execution Reason */
+            last_execution_reason: string | null;
+            /** Last Execution Status */
+            last_execution_status: string | null;
+            /** Revisions */
+            revisions: number;
+            /** State */
+            state: string;
+            /** State Reason */
+            state_reason: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
         /** UploadIn */
         UploadIn: {
@@ -6097,6 +6332,148 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProfileVersionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_runs_api_v1_orgs__org_id__brands__brand_id__workflows_get: {
+        parameters: {
+            query?: {
+                status?: "active" | "held" | "ended" | "all";
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunSummaryOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_run_api_v1_orgs__org_id__brands__brand_id__workflows__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pause_run_api_v1_orgs__org_id__brands__brand_id__workflows__run_id__pause_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HoldIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_run_api_v1_orgs__org_id__brands__brand_id__workflows__run_id__resume_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResumeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunDetailOut"];
                 };
             };
             /** @description Validation Error */

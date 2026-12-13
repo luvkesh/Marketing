@@ -51,6 +51,8 @@ const MESSAGES: Record<string, string> = {
   quota_change_refused: "This limit cannot be changed that way.",
   acknowledgement_required: "Preview the change and confirm what it unlocks first.",
   preview_outdated: "Levels changed since this preview. Preview the change again.",
+  workflow_transition_refused: "This run cannot change that way. Refresh the page to see where it stands.",
+  concurrent_change: "Someone changed this since the page loaded. Refresh the page and try again.",
 };
 
 /** Turns an API problem into a message a person can act on. */

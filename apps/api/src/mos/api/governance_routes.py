@@ -157,6 +157,35 @@ async def activate_pause(body: PauseIn, response: Response, ctx: Govern, maker: 
         return switch
 
 
+class BreakGlassIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    reason: str = Field(min_length=3, max_length=500)
+
+
+@router.post(
+    "/governance/pauses/break-glass",
+    response_model=PauseOut,
+    status_code=201,
+    responses={200: {"model": PauseOut, "description": "The organization was already paused."}},
+)
+async def break_glass(
+    body: BreakGlassIn,
+    response: Response,
+    ctx: OrgRead,
+    maker: Maker,
+    sign_in: RecentSignIn,
+) -> Any:
+    """Emergency stop: any member of the organization pauses all of it, after confirming a
+    recent second factor (checked once the pause is otherwise valid; refusing rolls it back).
+    Releasing it needs `governance.manage`, as for any pause."""
+    async with tenant_session(ctx, maker) as session:
+        switch, created = await service.break_glass(session, ctx, body.reason)
+        sign_in.require("governance.break_glass")
+        if not created:
+            response.status_code = 200
+        return switch
+
+
 @router.post("/governance/pauses/{pause_id}/release", response_model=PauseOut)
 async def release_pause(
     pause_id: UUID, body: ReleaseIn, ctx: Govern, maker: Maker, sign_in: RecentSignIn

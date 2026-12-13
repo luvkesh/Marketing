@@ -1152,6 +1152,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/governance/pauses/break-glass": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Break Glass
+         * @description Emergency stop: any member of the organization pauses all of it, after confirming a
+         *     recent second factor (checked once the pause is otherwise valid; refusing rolls it back).
+         *     Releasing it needs `governance.manage`, as for any pause.
+         */
+        post: operations["break_glass_api_v1_orgs__org_id__governance_pauses_break_glass_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/governance/pauses/{pause_id}/release": {
         parameters: {
             query?: never;
@@ -1767,6 +1789,11 @@ export interface components {
             status: string;
             /** Timezone */
             timezone: string;
+        };
+        /** BreakGlassIn */
+        BreakGlassIn: {
+            /** Reason */
+            reason: string;
         };
         /** CalculationIn */
         CalculationIn: {
@@ -6795,6 +6822,50 @@ export interface operations {
         };
         responses: {
             /** @description The same pause was already active. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PauseOut"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PauseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    break_glass_api_v1_orgs__org_id__governance_pauses_break_glass_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BreakGlassIn"];
+            };
+        };
+        responses: {
+            /** @description The organization was already paused. */
             200: {
                 headers: {
                     [name: string]: unknown;

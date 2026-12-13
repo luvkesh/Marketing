@@ -9,6 +9,7 @@ from sqlalchemy import (
     BigInteger,
     CheckConstraint,
     DateTime,
+    ForeignKey,
     Index,
     Integer,
     SmallInteger,
@@ -20,6 +21,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from mos.core.db import Base, IdMixin, brand_fk
 
 USAGE_STATUSES = ("succeeded", "refused", "invalid", "failed", "rejected")
+QUOTA_PERIODS = ("day", "month")
 REQUESTER_TYPES = ("user", "agent", "system")
 
 
@@ -77,4 +79,26 @@ class ModelUsage(IdMixin, Base):
     latency_ms: Mapped[int] = mapped_column(Integer)
     requested_by_type: Mapped[str] = mapped_column(String(20))
     requested_by_ref: Mapped[str | None] = mapped_column(String(200))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ModelQuota(IdMixin, Base):
+    """An organization's model spend limit for a period (backlog 2.1.3). Append-only: the
+    newest row per period is the limit, earlier rows are its history."""
+
+    __tablename__ = "model_quota"
+    __table_args__ = (
+        CheckConstraint(_in("period", QUOTA_PERIODS), name="period_valid"),
+        CheckConstraint("limit_minor >= 0", name="limit_not_negative"),
+        CheckConstraint("char_length(currency) = 3", name="currency_code"),
+        Index("ix_model_quota_org_period", "organization_id", "period", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(ForeignKey("organization.id", ondelete="CASCADE"))
+    period: Mapped[str] = mapped_column(String(10))
+    # Minor units of the currency (cents for USD). 0 turns model calls off.
+    limit_minor: Mapped[int] = mapped_column(BigInteger)
+    currency: Mapped[str] = mapped_column(String(3))
+    reason: Mapped[str] = mapped_column(String(500))
+    set_by: Mapped[UUID]
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

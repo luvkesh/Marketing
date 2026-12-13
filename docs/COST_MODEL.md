@@ -18,6 +18,8 @@ Before expensive work (video, large research sweeps), the planner estimates cost
 ## 4. Cost controls
 Model routing by task tier (cheap models for classification/extraction, strong models for strategy/QA), prompt caching, embedding cache, asset reuse via hash/perceptual hash, batch APIs for non-urgent jobs, per-org daily AI budget (a `budget` of scope `ai_production` through the same ledger as ad spend), per-workflow token caps.
 
+Built in P2 (backlog 2.1.3): per-organization **model spend quotas**, a daily and a monthly limit in US cents (platform defaults $25 a day and $500 a month, placeholders until plan pricing, OD-03; owners change them). Spend is the `model_usage` ledger since the UTC period start. Once spend reaches a limit, the gateway refuses calls with a typed `QuotaExceededError` before calling any provider. The check is not a reservation, so calls already running can pass the limit by their own cost; reservations arrive with the budget ledger (P7), which these quotas will move onto as `ai_production` budgets.
+
 ## 5. Planning assumptions (placeholders, to measure in P2–P4)
 | Driver | Assumption per active brand per month |
 |---|---|

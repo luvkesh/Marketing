@@ -1029,6 +1029,40 @@ export interface paths {
         patch: operations["update_member_api_v1_orgs__org_id__members__membership_id__patch"];
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/model-quotas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Quotas */
+        get: operations["list_quotas_api_v1_orgs__org_id__model_quotas_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/model-quotas/{period}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Quota */
+        put: operations["set_quota_api_v1_orgs__org_id__model_quotas__period__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/healthz": {
         parameters: {
             query?: never;
@@ -2487,6 +2521,70 @@ export interface components {
             /** Source Ref */
             source_ref?: string | null;
             value: components["schemas"]["JsonValue"];
+        };
+        /** QuotaIn */
+        QuotaIn: {
+            /**
+             * Currency
+             * @default USD
+             * @constant
+             */
+            currency: "USD";
+            /**
+             * Limit Minor
+             * @description 0 turns model calls off.
+             */
+            limit_minor: number;
+            /** Reason */
+            reason: string;
+        };
+        /** QuotaOut */
+        QuotaOut: {
+            /** Currency */
+            currency: string;
+            /**
+             * Exceeded
+             * @description Model calls are refused until resets_at.
+             */
+            exceeded: boolean;
+            /**
+             * Limit Minor
+             * @description Minor units of currency (cents for USD).
+             */
+            limit_minor: number;
+            /**
+             * Period
+             * @enum {string}
+             */
+            period: "day" | "month";
+            /** Reason */
+            reason: string | null;
+            /**
+             * Resets At
+             * Format: date-time
+             */
+            resets_at: string;
+            /** Set At */
+            set_at: string | null;
+            /** Set By */
+            set_by: string | null;
+            /**
+             * Source
+             * @description default: the platform limit, until an owner sets one.
+             * @enum {string}
+             */
+            source: "default" | "organization";
+            /**
+             * Starts At
+             * Format: date-time
+             * @description The period's start: a UTC day or month.
+             */
+            starts_at: string;
+            /**
+             * Used Nanos
+             * @description Model spend since starts_at in billionths of the currency (ADR-018).
+             */
+            used_nanos: number;
         };
         /** ReadinessReport */
         ReadinessReport: {
@@ -5550,6 +5648,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MemberOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_quotas_api_v1_orgs__org_id__model_quotas_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotaOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_quota_api_v1_orgs__org_id__model_quotas__period__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                period: "day" | "month";
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuotaIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotaOut"];
                 };
             };
             /** @description Validation Error */

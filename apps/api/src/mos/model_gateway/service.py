@@ -10,6 +10,9 @@ With an output model (structured output), every answer is validated against it. 
 that does not validate is sent back on the same route with the problems listed, up to
 ``max_repairs`` times; if it still does not validate the call ends as ``invalid`` and no
 answer is returned, so unvalidated output never reaches the caller.
+
+Before anything is called, the organization's model spend quotas are checked (``quota``);
+a call over quota raises ``QuotaExceededError`` and writes nothing.
 """
 
 import time
@@ -24,7 +27,7 @@ from mos.audit import service as audit
 from mos.core.config import Settings
 from mos.core.db import OrgContext
 from mos.core.ids import uuid7
-from mos.model_gateway import pricing, routing
+from mos.model_gateway import pricing, quota, routing
 from mos.model_gateway.models import ModelUsage
 from mos.model_gateway.providers.anthropic import AnthropicProvider
 from mos.model_gateway.providers.fake import FakeProvider
@@ -114,6 +117,7 @@ class Gateway:
         prices: pricing.PriceTable,
         *,
         max_repairs: int = 1,
+        quotas: quota.QuotaDefaults | None = None,
     ) -> None:
         missing = sorted({r.provider for r in table.all_routes()} - set(providers))
         if missing:
@@ -125,6 +129,9 @@ class Gateway:
         self._table = table
         self._prices = prices
         self._max_repairs = max_repairs
+        self._quotas = quotas or quota.QuotaDefaults()
+        if self._quotas.currency != prices.currency:
+            raise ValueError("quotas and prices must use the same currency")
 
     async def generate(
         self,
@@ -138,6 +145,8 @@ class Gateway:
         routes = self._table.for_task(request.task_type)
         if not routes:
             raise UnknownTaskTypeError(f"no routes for task type {request.task_type!r}")
+        # Raises QuotaExceededError before anything is called or written.
+        await quota.check(session, ctx, self._quotas)
         if output is not None:
             request = replace(request, output_schema=output.model_json_schema())
         call = _Call(session, ctx, brand_id, uuid7(), output)
@@ -300,7 +309,12 @@ def build_gateway(settings: Settings) -> Gateway:
     if settings.model_gateway == "fake":
         if settings.environment in {"staging", "production"}:
             raise ValueError("the fake model provider is for local and CI only")
-        return Gateway({"fake": FakeProvider()}, routing.fake_table(), pricing.standard_prices())
+        return Gateway(
+            {"fake": FakeProvider()},
+            routing.fake_table(),
+            pricing.standard_prices(),
+            quotas=_quotas(settings),
+        )
     if settings.anthropic_api_key is None:
         raise ValueError("MOS_ANTHROPIC_API_KEY is required for the anthropic model gateway")
     client = anthropic.AsyncAnthropic(
@@ -312,4 +326,9 @@ def build_gateway(settings: Settings) -> Gateway:
         {"anthropic": AnthropicProvider(client)},
         routing.standard_table(),
         pricing.standard_prices(),
+        quotas=_quotas(settings),
     )
+
+
+def _quotas(settings: Settings) -> quota.QuotaDefaults:
+    return quota.QuotaDefaults(settings.model_daily_quota_minor, settings.model_monthly_quota_minor)

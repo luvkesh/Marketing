@@ -4018,6 +4018,137 @@
         "title": "ProposalIn",
         "type": "object"
       },
+      "QuotaIn": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "const": "USD",
+            "default": "USD",
+            "title": "Currency",
+            "type": "string"
+          },
+          "limit_minor": {
+            "description": "0 turns model calls off.",
+            "maximum": 100000000000.0,
+            "minimum": 0.0,
+            "title": "Limit Minor",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "limit_minor",
+          "reason"
+        ],
+        "title": "QuotaIn",
+        "type": "object"
+      },
+      "QuotaOut": {
+        "properties": {
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "exceeded": {
+            "description": "Model calls are refused until resets_at.",
+            "title": "Exceeded",
+            "type": "boolean"
+          },
+          "limit_minor": {
+            "description": "Minor units of currency (cents for USD).",
+            "title": "Limit Minor",
+            "type": "integer"
+          },
+          "period": {
+            "enum": [
+              "day",
+              "month"
+            ],
+            "title": "Period",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "resets_at": {
+            "format": "date-time",
+            "title": "Resets At",
+            "type": "string"
+          },
+          "set_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Set At"
+          },
+          "set_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Set By"
+          },
+          "source": {
+            "description": "default: the platform limit, until an owner sets one.",
+            "enum": [
+              "default",
+              "organization"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "starts_at": {
+            "description": "The period's start: a UTC day or month.",
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "used_nanos": {
+            "description": "Model spend since starts_at in billionths of the currency (ADR-018).",
+            "title": "Used Nanos",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "period",
+          "limit_minor",
+          "currency",
+          "source",
+          "used_nanos",
+          "exceeded",
+          "starts_at",
+          "resets_at",
+          "set_by",
+          "set_at",
+          "reason"
+        ],
+        "title": "QuotaOut",
+        "type": "object"
+      },
       "ReadinessReport": {
         "properties": {
           "dependencies": {
@@ -10269,6 +10400,129 @@
         "summary": "Update Member",
         "tags": [
           "members"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/model-quotas": {
+      "get": {
+        "operationId": "list_quotas_api_v1_orgs__org_id__model_quotas_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/QuotaOut"
+                  },
+                  "title": "Response List Quotas Api V1 Orgs  Org Id  Model Quotas Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Quotas",
+        "tags": [
+          "models"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/model-quotas/{period}": {
+      "put": {
+        "operationId": "set_quota_api_v1_orgs__org_id__model_quotas__period__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "period",
+            "required": true,
+            "schema": {
+              "enum": [
+                "day",
+                "month"
+              ],
+              "title": "Period",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuotaIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotaOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Quota",
+        "tags": [
+          "models"
         ]
       }
     },

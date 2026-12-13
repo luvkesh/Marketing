@@ -19,8 +19,18 @@ export interface LoginTransaction {
   returnTo: string;
 }
 
+/** A platform sign-in under way: which brand and sign-in the provider's answer is for. */
+export interface PlatformSignIn {
+  org: string;
+  brand: string;
+  signInId: string;
+}
+
 export const SESSION_COOKIE = "mos_session";
 export const LOGIN_COOKIE = "mos_login";
+/** Sent only to the callback the provider returns the person to. */
+export const PLATFORM_SIGN_IN_COOKIE = "mos_platform_sign_in";
+export const PLATFORM_CALLBACK_PATH = "/integrations/callback";
 
 async function key(secret: string, purpose: string): Promise<Uint8Array> {
   const digest = await crypto.subtle.digest(

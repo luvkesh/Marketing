@@ -16,6 +16,36 @@ export function directlyConnectable<T extends { connectable: boolean; sign_in: s
   return connectors.filter((c) => c.connectable && c.sign_in === null);
 }
 
+const PROVIDERS: Record<string, string> = { google: "Google", meta: "Meta" };
+
+export function providerLabel(provider: string): string {
+  return PROVIDERS[provider] ?? provider.charAt(0).toUpperCase() + provider.slice(1);
+}
+
+/** Why a platform sign-in ended, from the API's problem code or the reason it stored. */
+const SIGN_IN_MESSAGES: Record<string, string> = {
+  sign_in_declined: "You did not allow access, so nothing was connected.",
+  access_denied: "You did not allow access, so nothing was connected.",
+  state_mismatch: "This sign-in link was not valid, so it was stopped. Start again from Integrations.",
+  sign_in_expired: "The sign-in took too long. Start again from Integrations.",
+  scope_missing: "Some permissions were not allowed. Sign in again and allow all of them.",
+  no_accounts: "This sign-in cannot read any accounts on the platform. Sign in with another account.",
+  platform_unavailable: "The platform did not respond. Try again in a few minutes.",
+  sign_in_not_configured: "Sign-in for this platform is not set up here.",
+  not_configured: "Sign-in for this platform is not set up here.",
+  sign_in_lost: "We could not tell which sign-in this was. Start again from Integrations.",
+};
+
+/** Whether accounts can still be connected from a sign-in. */
+export function signInOpen(signIn: { status: string; expires_at: string }, now: Date): boolean {
+  return signIn.status === "signed_in" && new Date(signIn.expires_at).getTime() > now.getTime();
+}
+
+export function signInMessage(reason: string | null | undefined): string | null {
+  if (!reason) return null;
+  return SIGN_IN_MESSAGES[reason] ?? "The sign-in did not work. Start again from Integrations.";
+}
+
 export function statusTone(status: string): Tone {
   if (status === "connected") return "success";
   if (status === "expired") return "warning";

@@ -3,10 +3,10 @@ import { Badge, Card, EmptyState, Field, Input, PageHeader, Select } from "@mos/
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessDetail, freshnessOf } from "@/lib/freshness";
-import { directlyConnectable, platformLabel, statusTone } from "@/lib/integrations";
+import { directlyConnectable, platformLabel, providerLabel, statusTone } from "@/lib/integrations";
 import { defaultWindow } from "@/lib/periods";
 
-import { connectAccount, revokeAccount, syncAccount } from "./actions";
+import { connectAccount, revokeAccount, startSignIn, syncAccount } from "./actions";
 
 const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 
@@ -112,6 +112,15 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                   </details>
                 ) : null}
                 <div className="flex flex-wrap gap-3">
+                  {a.status !== "connected" && platform?.sign_in && platform.connectable ? (
+                    <ActionForm
+                      action={startSignIn.bind(null, org, brand, a.platform)}
+                      submitLabel={`Sign in again with ${providerLabel(platform.sign_in)}`}
+                      pendingLabel="Opening sign-in…"
+                      variant="secondary"
+                      className="flex flex-col gap-2"
+                    />
+                  ) : null}
                   {a.status !== "connected" && platform && directlyConnectable([platform]).length > 0 ? (
                     <ActionForm
                       action={connectAccount.bind(null, org, brand)}
@@ -170,12 +179,26 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-medium">{platformLabel(c.platform)}</span>
                     {c.simulated ? <Badge tone="warning">Simulated</Badge> : null}
-                    {c.sign_in ? <Badge>Sign-in page not built yet</Badge> : null}
+                    {c.sign_in && !c.connectable ? <Badge>Sign-in not set up</Badge> : null}
                   </div>
                   <p className="text-[13px] text-fg-muted">
                     {c.channel} · {c.metrics.length} metrics
                     {c.unavailable_markets.length ? ` · not available in ${c.unavailable_markets.join(", ")}` : ""}
                   </p>
+                  {c.sign_in && c.connectable ? (
+                    <ActionForm
+                      action={startSignIn.bind(null, org, brand, c.platform)}
+                      submitLabel={`Sign in with ${providerLabel(c.sign_in)}`}
+                      pendingLabel="Opening sign-in…"
+                      variant="secondary"
+                      className="mt-1 flex flex-col gap-2"
+                    />
+                  ) : null}
+                  {c.sign_in && !c.connectable ? (
+                    <p className="text-[13px] text-fg-muted">
+                      Connecting it needs the {providerLabel(c.sign_in)} OAuth client in the API settings.
+                    </p>
+                  ) : null}
                 </li>
               ))}
             </ul>

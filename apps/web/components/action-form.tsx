@@ -19,6 +19,7 @@ export function ActionForm({
   className,
   variant = "primary",
   resetOnSuccess = false,
+  pendingLabel = "Saving…",
 }: {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
   submitLabel: string;
@@ -26,6 +27,7 @@ export function ActionForm({
   className?: string;
   variant?: "primary" | "secondary" | "danger";
   resetOnSuccess?: boolean;
+  pendingLabel?: string;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const [, startTransition] = useTransition();
@@ -68,7 +70,7 @@ export function ActionForm({
       {children}
       <div>
         <Button type="submit" variant={variant} disabled={pending}>
-          {pending ? "Saving…" : submitLabel}
+          {pending ? pendingLabel : submitLabel}
         </Button>
       </div>
     </form>

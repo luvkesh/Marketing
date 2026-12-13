@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 import { problemState } from "@/lib/form";
-import { directlyConnectable, platformLabel, statusTone, syncSummary } from "@/lib/integrations";
+import {
+  directlyConnectable,
+  platformLabel,
+  providerLabel,
+  signInMessage,
+  signInOpen,
+  statusTone,
+  syncSummary,
+} from "@/lib/integrations";
 import { defaultWindow } from "@/lib/periods";
 
 describe("integrations helpers", () => {
@@ -56,5 +64,27 @@ describe("directlyConnectable", () => {
       { platform: "meta", connectable: false, sign_in: "meta" },
     ];
     expect(directlyConnectable(connectors).map((c) => c.platform)).toEqual(["simulated_social"]);
+  });
+});
+
+describe("platform sign-ins", () => {
+  it("names providers", () => {
+    expect(providerLabel("google")).toBe("Google");
+    expect(providerLabel("linkedin")).toBe("Linkedin");
+  });
+
+  it("explains why a sign-in ended, never echoing the provider's text", () => {
+    expect(signInMessage("access_denied")).toBe("You did not allow access, so nothing was connected.");
+    expect(signInMessage("sign_in_declined")).toBe(signInMessage("access_denied"));
+    expect(signInMessage("scope_missing")).toMatch(/allow all of them/);
+    expect(signInMessage("TransientError: <script>")).toBe("The sign-in did not work. Start again from Integrations.");
+    expect(signInMessage(null)).toBeNull();
+  });
+
+  it("is open for choosing accounts only while signed in and not expired", () => {
+    const now = new Date("2026-12-13T10:00:00Z");
+    expect(signInOpen({ status: "signed_in", expires_at: "2026-12-13T10:30:00Z" }, now)).toBe(true);
+    expect(signInOpen({ status: "signed_in", expires_at: "2026-12-13T09:59:59Z" }, now)).toBe(false);
+    expect(signInOpen({ status: "failed", expires_at: "2026-12-13T10:30:00Z" }, now)).toBe(false);
   });
 });

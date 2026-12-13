@@ -20,9 +20,9 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
   const page = await onboard(browser, `int-${stamp}@example.test`, "Signal Labs", "Main");
   await page.getByRole("link", { name: "Integrations" }).click();
   await expect(page.getByText("No accounts connected")).toBeVisible();
-  // Platforms reached with a sign-in are listed, but the ID form offers only the others.
+  // Platforms reached with a sign-in offer it; the ID form offers only the others.
   const ga4 = page.getByRole("listitem").filter({ hasText: "Google Analytics 4" });
-  await expect(ga4.getByText("Sign-in page not built yet")).toBeVisible();
+  await expect(ga4.getByRole("button", { name: "Sign in with Google" })).toBeVisible();
   await expect(page.getByLabel("Platform").locator("option")).toHaveText(["Simulated social"]);
 
   await page.getByLabel("Display name").fill("Demo page");

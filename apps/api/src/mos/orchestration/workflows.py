@@ -14,6 +14,7 @@ with workflow.unsafe.imports_passed_through():
         AGENT_ATTEMPTS,
         AgentActivities,
         ApprovalActivities,
+        GraphActivities,
         ReviewActivities,
         SyncActivities,
     )
@@ -24,6 +25,9 @@ with workflow.unsafe.imports_passed_through():
         AgentTaskRequest,
         ApprovalOutcome,
         ApprovalWaitRequest,
+        GraphReport,
+        GraphRequest,
+        GraphStep,
         ReviewPlan,
         ReviewReport,
         ReviewRequest,
@@ -182,6 +186,60 @@ class ApprovalWaitWorkflow:
                 continue
             with contextlib.suppress(asyncio.TimeoutError):
                 await workflow.wait_condition(lambda: self._nudged, timeout=min(left, recheck))
+
+
+# More rounds than a graph can need: each round starts or finishes at least one task.
+MAX_GRAPH_ROUNDS = 1_000
+
+
+@workflow.defn(name="TaskGraph")
+class TaskGraphWorkflow:
+    """Runs a workflow instance's agent tasks in dependency order, at most
+    ``max_parallel`` at a time, each as an ``AgentTask`` child (task_graph.py). Ends when
+    nothing more can run without people, or when the spend guard halts the graph."""
+
+    @workflow.run
+    async def run(self, request: GraphRequest) -> GraphReport:
+        report = GraphReport(instance_id=request.instance_id)
+        running: dict[UUID, asyncio.Task[AgentTaskReport]] = {}
+        for _ in range(MAX_GRAPH_ROUNDS):
+            step: GraphStep = await workflow.execute_activity_method(
+                GraphActivities.step,
+                request,
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            report.cancelled.extend(step.cancelled)
+            report.waiting, report.spend_nanos = step.waiting, step.spend_nanos
+            if step.halted is None:
+                for task_id in step.ready:
+                    if task_id not in running and len(running) < request.max_parallel:
+                        running[task_id] = asyncio.create_task(_agent_task(request.org_id, task_id))
+                report.peak_parallel = max(report.peak_parallel, len(running))
+            else:
+                report.halted = step.halted
+            if not running:
+                return report
+            # A halted graph lets the tasks already running finish; they are paid for.
+            when = "ALL_COMPLETED" if step.halted else "FIRST_COMPLETED"
+            finished, _ = await workflow.wait(list(running.values()), return_when=when)
+            for task_id, child in list(running.items()):
+                if child in finished:
+                    report.ran.append(_outcome(task_id, child))
+                    del running[task_id]
+            if step.halted:
+                return report
+        raise RuntimeError("the task graph did not settle")
+
+
+def _outcome(task_id: UUID, child: "asyncio.Task[AgentTaskReport]") -> AgentTaskReport:
+    """A child that failed (a bug, not an agent outcome) is reported, not raised, so the
+    other tasks of the graph go on; its dependents keep waiting."""
+    if child.exception() is not None:
+        return AgentTaskReport(
+            task_id=task_id, task_state="unknown", reason="the agent task workflow failed"
+        )
+    return child.result()
 
 
 async def _agent_task(org_id: UUID, task_id: UUID) -> AgentTaskReport:

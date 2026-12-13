@@ -331,5 +331,5 @@ async def test_the_workflow_leaves_a_held_task_alone(
         report = await run_workflow(
             temporal_client, settings, AgentTaskRequest(org_id=org.org_id, task_id=task_id)
         )
-    assert report == AgentTaskReport(task_state="cancelled")
+    assert report == AgentTaskReport(task_state="cancelled", task_id=task_id)
     assert await executions(test_db, org, task_id) == []

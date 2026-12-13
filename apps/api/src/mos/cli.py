@@ -7,6 +7,7 @@ role and bucket are created by infrastructure code, with secrets from Secrets Ma
 
 import argparse
 import asyncio
+import json
 import os
 import subprocess
 import sys
@@ -14,7 +15,7 @@ import sys
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from mos.core.config import get_settings
+from mos.core.config import Settings, get_settings
 from mos.core.storage import S3ObjectStore
 
 
@@ -38,6 +39,7 @@ def main() -> None:
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("migrate", help="alembic upgrade head")
     sub.add_parser("storage-bootstrap", help="create the local MinIO bucket (local/CI)")
+    sub.add_parser("openapi", help="print the OpenAPI document (source of the web API client)")
     boot = sub.add_parser("db-bootstrap", help="create the app login role (local/CI)")
     boot.add_argument("--app-user", default="mos_app_user")
     boot.add_argument("--password-env", default="MOS_APP_DB_PASSWORD")
@@ -49,6 +51,11 @@ def main() -> None:
         if get_settings().environment not in ("local", "ci"):
             raise SystemExit("db-bootstrap is for local/ci; use infrastructure code elsewhere")
         asyncio.run(_bootstrap(args.app_user, os.environ.get(args.password_env, "mos_app")))
+    if args.command == "openapi":
+        from mos.main import create_app  # imported here so other commands skip building the app
+
+        document = create_app(Settings(environment="ci")).openapi()
+        sys.stdout.write(json.dumps(document, indent=2, sort_keys=True) + "\n")
     if args.command == "storage-bootstrap":
         settings = get_settings()
         if settings.environment not in ("local", "ci"):

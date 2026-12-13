@@ -72,10 +72,11 @@ markers = [
 root_package = "mos"
 
 [[tool.importlinter.contracts]]
-name = "Layering: entrypoints > http api > domain modules > iam > audit > core"
+name = "Layering: cli > entrypoints > http api > domain modules > iam > audit > core"
 type = "layers"
 layers = [
-  "mos.main | mos.registry | mos.cli",
+  "mos.cli",
+  "mos.main | mos.registry",
   "mos.api",
   "mos.tenancy | mos.brand | mos.catalog | mos.audience | mos.objectives | mos.knowledge",
   "mos.iam",

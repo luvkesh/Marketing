@@ -6,7 +6,8 @@ escalates it to a person), and a request one provider rejects as invalid is not 
 another. Nothing here raises after writing: the caller commits the session, so failed
 attempts are kept in the ledger, then reports the outcome.
 
-With an output model (structured output), every answer is validated against it. An answer
+With an output model (structured output), every answer is validated against it, except a
+turn that only calls tools (``ModelRequest.tools``): the caller runs them and asks again. An answer
 that does not validate is sent back on the same route with the problems listed, up to
 ``max_repairs`` times; if it still does not validate the call ends as ``invalid`` and no
 answer is returned, so unvalidated output never reaches the caller.
@@ -27,6 +28,7 @@ ends as ``over_budget``.
 import json
 import time
 from dataclasses import dataclass, field, replace
+from typing import Any
 from uuid import UUID
 
 import anthropic
@@ -49,11 +51,13 @@ from mos.model_gateway.types import (
     ProviderRejectedError,
     ProviderUnavailableError,
     Route,
+    ToolCall,
 )
 
 # Prompt tokens are bounded by the UTF-8 bytes of everything sent (byte-level tokenizers
 # encode at least one byte per token) plus this allowance for the provider's own framing:
-# roles, and the instructions it adds for structured output. The allowance is an estimate,
+# roles, and the instructions it adds for structured output and tools (286 tokens for tools
+# on Claude Opus 5.5). The allowance is an estimate,
 # so the recorded cost is still compared with the limit (``Generation.over_limit``).
 PROMPT_ALLOWANCE_TOKENS = 2_000
 # An attempt that cannot afford this many output tokens is not made.
@@ -281,7 +285,7 @@ class Gateway:
         if completion.stop_reason == "refusal":
             attempt = await self._record(call, request, route, started, "refused", completion)
             return _Tried(attempt, completion)
-        if call.output is None:
+        if call.output is None or completion.tool_calls:
             attempt = await self._record(call, request, route, started, "succeeded", completion)
             return _Tried(attempt, completion)
         try:
@@ -375,9 +379,25 @@ def _transcript(
             return result.text[:TRANSCRIPT_MAX_CHARS]
         return result.text
 
+    def calls(tool_calls: tuple[ToolCall, ...]) -> list[dict[str, Any]]:
+        return [
+            {"id": c.id, "name": c.name, "arguments": clean(_json(c.arguments))} for c in tool_calls
+        ]
+
     system = clean(request.system)
-    messages = [{"role": m.role, "text": clean(m.text)} for m in request.messages]
+    messages: list[dict[str, Any]] = []
+    for m in request.messages:
+        entry: dict[str, Any] = {"role": m.role, "text": clean(m.text)}
+        if m.tool_calls:
+            entry["tool_calls"] = calls(m.tool_calls)
+        if m.tool_results:
+            entry["tool_results"] = [
+                {"call_id": r.call_id, "content": clean(r.content), "is_error": r.is_error}
+                for r in m.tool_results
+            ]
+        messages.append(entry)
     answer = clean(completion.text) if completion else None
+    answer_calls = calls(completion.tool_calls) if completion and completion.tool_calls else None
     return ModelTranscript(
         id=uuid7(),
         organization_id=usage.organization_id,
@@ -386,6 +406,7 @@ def _transcript(
         system=system,
         messages=messages,
         answer=answer,
+        tool_calls=answer_calls,
         structured=request.output_schema is not None,
         redactions=counts,
         redaction_version=redaction.VERSION,
@@ -394,11 +415,24 @@ def _transcript(
 
 
 def prompt_bound(request: ModelRequest) -> int:
-    """An upper bound on the request's prompt tokens (see ``PROMPT_ALLOWANCE_TOKENS``)."""
-    size = len(request.system.encode()) + sum(len(m.text.encode()) for m in request.messages)
+    """An upper bound on the request's prompt tokens (see ``PROMPT_ALLOWANCE_TOKENS``):
+    every byte sent, tools and replayed tool turns included."""
+    size = len(request.system.encode())
+    for m in request.messages:
+        size += len(m.text.encode())
+        if m.provider_content is not None:
+            size += len(_json(list(m.provider_content)).encode())
+        size += sum(len(_json([c.id, c.name, c.arguments]).encode()) for c in m.tool_calls)
+        size += sum(len(r.call_id.encode()) + len(r.content.encode()) for r in m.tool_results)
     if request.output_schema is not None:
-        size += len(json.dumps(request.output_schema).encode())
+        size += len(_json(request.output_schema).encode())
+    for tool in request.tools:
+        size += len(_json([tool.name, tool.description, tool.input_schema]).encode())
     return size + PROMPT_ALLOWANCE_TOKENS
+
+
+def _json(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=False)
 
 
 def _with_repair(request: ModelRequest, answer: Completion, problems: str) -> ModelRequest:

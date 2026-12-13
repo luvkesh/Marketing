@@ -134,6 +134,8 @@ class ModelTranscript(IdMixin, Base):
     messages: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
     # None when the provider gave no answer (outage, rejected request).
     answer: Mapped[str | None] = mapped_column(Text)
+    # Tools the answer called: [{"id", "name", "arguments" (redacted JSON text)}].
+    tool_calls: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB(none_as_null=True))
     structured: Mapped[bool]
     # Replacements by kind, e.g. {"email": 2}.
     redactions: Mapped[dict[str, int]] = mapped_column(JSONB)

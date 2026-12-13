@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #33 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #34 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,11 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "tool use in the model gateway" (stacked on agent executions): prerequisite for the `llm_tool_loop` template (2.3.3), ADR-018 addendum.
+  - `ModelRequest.tools`, `Completion.tool_calls`, `Message.tool_calls` / `tool_results`, `Completion.as_message(provider)`. The gateway never runs a tool.
+  - Claude API provider: tools sent with `tool_choice` left at auto; tool-calling turns replayed exactly (thinking blocks and signatures); results in one user message before any text; another provider's turn rebuilt from its calls. Fake provider calls the first tool once, then answers.
+  - Tool-calling turns are not validated against the output model; final answers still are (and repaired). Transcripts record tool calls and results redacted (migration 0016). The spend limit's prompt bound counts tools and replayed turns.
+  - Verified locally: 8 tests. API suite 849 passed.
 - P2 PR "agent executions" (stacked on the per-call spend limit): backlog 2.3.3, first part (the `llm_structured` template).
   - `mos.agents.runtime.run(session, ctx, gateway, definition, payload, brand_id=, task_id=)`: input contract check, the definition's prompt with fixed runtime rules and the input as labelled data, structured output under the definition's per-execution cost limit.
   - `agent_execution` (migration 0015, RLS, append-only): agent and version, definition fingerprint, runtime version, contracts, input hash (the input itself is not stored), status and reason, escalation target, validated output, generation id, cost and limit, trace id. Audit event and outbox event `agent.execution_finished` per run.

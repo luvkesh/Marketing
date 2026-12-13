@@ -7,7 +7,7 @@ import hashlib
 import json
 from typing import Any
 
-from mos.model_gateway.types import Completion, ModelRequest, Route, Usage
+from mos.model_gateway.types import Completion, ModelRequest, Route, ToolCall, Usage
 
 _FORMATS = {
     "date": "2026-01-01",
@@ -24,7 +24,22 @@ class FakeProvider:
 
     async def complete(self, route: Route, request: ModelRequest) -> Completion:
         prompt = request.system + "".join(f"\n{m.role}: {m.text}" for m in request.messages)
+        prompt += "".join(r.content for m in request.messages for r in m.tool_results)
         digest = hashlib.sha256(prompt.encode()).hexdigest()[:12]
+        if request.tools and not any(m.tool_results for m in request.messages):
+            # Calls the first tool once, with the smallest valid arguments, then answers.
+            tool = request.tools[0]
+            call = ToolCall(
+                f"fake-{digest}", tool.name, example(tool.input_schema, tool.input_schema)
+            )
+            return Completion(
+                text="",
+                stop_reason="tool_use",
+                usage=Usage(input_tokens=max(1, len(prompt) // 4), output_tokens=10),
+                model=route.model,
+                provider_request_id=f"fake-{digest}",
+                tool_calls=(call,),
+            )
         if request.output_schema is not None:
             text = json.dumps(example(request.output_schema, request.output_schema))
         else:

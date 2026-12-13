@@ -8,9 +8,39 @@ Effort = Literal["low", "medium", "high", "xhigh", "max"]
 
 
 @dataclass(frozen=True)
+class ToolSpec:
+    """A tool the model may call. The caller runs it; the gateway never does."""
+
+    name: str
+    description: str
+    input_schema: dict[str, Any]
+
+
+@dataclass(frozen=True)
+class ToolCall:
+    id: str
+    name: str
+    arguments: dict[str, Any]
+
+
+@dataclass(frozen=True)
+class ToolResult:
+    call_id: str
+    content: str
+    is_error: bool = False
+
+
+@dataclass(frozen=True)
 class Message:
     role: Role
-    text: str
+    text: str = ""
+    # Assistant turns that called tools: the calls, and the provider's own content blocks,
+    # replayed unchanged to that provider (thinking blocks must go back as they came).
+    tool_calls: tuple[ToolCall, ...] = ()
+    provider: str | None = None
+    provider_content: tuple[dict[str, Any], ...] | None = None
+    # User turns answering tool calls: one result per call, all in one message.
+    tool_results: tuple[ToolResult, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -23,6 +53,9 @@ class ModelRequest:
     # JSON Schema the answer must match (structured output). The gateway validates every
     # answer itself; providers that can constrain decoding to the schema do so.
     output_schema: dict[str, Any] | None = None
+    # Tools the model may call instead of answering. A turn that calls tools is not
+    # validated against ``output_schema``: only the final answer is.
+    tools: tuple[ToolSpec, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -63,6 +96,14 @@ class Completion:
     provider_request_id: str | None = None
     # Set when the model declined (stop_reason "refusal"), e.g. a safety category.
     refusal_category: str | None = None
+    # Tools the model asked to call (stop_reason "tool_use"), and the provider's content
+    # blocks for replaying the turn (see ``Message.provider_content``).
+    tool_calls: tuple[ToolCall, ...] = ()
+    provider_content: tuple[dict[str, Any], ...] | None = None
+
+    def as_message(self, provider: str) -> Message:
+        """This answer as the assistant turn of the next request."""
+        return Message("assistant", self.text, self.tool_calls, provider, self.provider_content)
 
 
 class ProviderUnavailableError(Exception):

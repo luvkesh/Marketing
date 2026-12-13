@@ -1,7 +1,8 @@
 """``integration_account``: one platform account connected to a brand.
 
-The row holds no credentials. Real connectors keep a vault reference (2.4.5); simulated
-accounts need none. Rows are revoked, never deleted, so history and audit stay intact.
+The row holds no credentials: a real platform's sign-in is sealed in
+``integration_credential`` (mos.vault); simulated accounts need none. Rows are revoked,
+never deleted, so history and audit stay intact.
 """
 
 from datetime import datetime
@@ -30,6 +31,8 @@ class IntegrationAccount(IdMixin, TimestampMixin, Base):
             ["data_source.organization_id", "data_source.id"],
         ),
         UniqueConstraint("organization_id", "brand_id", "platform", "account_ref"),
+        # Target of the credential's composite foreign key.
+        UniqueConstraint("organization_id", "id"),
         CheckConstraint(
             "status IN ('connected', 'expired', 'error', 'revoked')", name="status_valid"
         ),

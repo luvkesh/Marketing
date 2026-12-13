@@ -113,6 +113,9 @@ locals {
     { name = "MOS_CLAMD_PORT", value = "3310" },
     { name = "MOS_EMBEDDING_PROVIDER", value = "bedrock_cohere" },
     { name = "MOS_BEDROCK_REGION", value = var.region },
+    { name = "MOS_VAULT_PROVIDER", value = "aws_kms" },
+    { name = "MOS_VAULT_KMS_KEY_ID", value = aws_kms_key.vault.arn },
+    { name = "MOS_VAULT_KMS_REGION", value = var.region },
   ]
 }
 

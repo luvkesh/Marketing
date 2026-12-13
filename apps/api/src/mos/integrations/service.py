@@ -40,6 +40,7 @@ from mos.integrations.models import IntegrationAccount
 from mos.measurement import service as measurement
 from mos.measurement.models import DataSource
 from mos.outbox import service as outbox
+from mos.vault import service as vault
 
 
 @dataclass(frozen=True)
@@ -302,9 +303,13 @@ async def revoke(
     )
     if isinstance(redeemed, ProblemError):
         return Outcome(row, problem=redeemed)
-    # Real connectors also revoke at the platform where its API allows (2.5.3); the
-    # simulated platform holds no grant to revoke.
-    detail = "no platform grant held" if connector.profile.simulated else "revoked locally"
+    # The stored sign-in is deleted with the revocation. Real connectors also revoke the
+    # grant at the platform where its API allows (2.5.3); the simulated platform holds none.
+    destroyed = await vault.destroy(session, ctx, row.id, reason="integration revoked")
+    if connector.profile.simulated:
+        detail = "no platform grant held"
+    else:
+        detail = "stored sign-in deleted" if destroyed else "no stored sign-in"
     await execution.record(
         session,
         ctx,

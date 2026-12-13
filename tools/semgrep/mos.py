@@ -51,3 +51,20 @@ def actions(sdk, request):
     # ok: mos-approved-action-only-from-gateway
     redeemed = execution.redeem(session, ctx, key, token)
     return forged, also_forged, redeemed
+
+
+def credentials(settings, session, ctx, account_id):
+    from mos.vault import keys, service as vault
+    from mos.vault.keys import build_opener
+
+    # ruleid: mos-vault-open-only-in-worker
+    opener = build_opener(settings)
+    # ruleid: mos-vault-open-only-in-worker
+    also = keys.build_opener(settings)
+    # ruleid: mos-vault-open-only-in-worker
+    tokens = vault.reveal(session, ctx, opener, account_id)
+    # ok: mos-vault-open-only-in-worker
+    sealer = keys.build_sealer(settings)
+    # ok: mos-vault-open-only-in-worker
+    status = vault.status(session, account_id)
+    return also, tokens, sealer, status

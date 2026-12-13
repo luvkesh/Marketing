@@ -29,7 +29,7 @@ Status: Phase 0 draft v0.1. ERD: `diagrams/02-erd.md`. Physical DDL is produced 
 | action_execution | org, action_request (UNIQUE: each execution token is single-use), status (executing/succeeded/failed/unknown), platform_ref, verified (required once succeeded), verification_detail, error, raw_storage_key + raw_sha256 (platform answer kept unchanged), started_by, started/finished_at. No DELETE grant |
 | audit_event | org, actor, action, entity_type/id, before/after hash, prev_hash, hash (chain), trace_id. Append-only, partitioned monthly |
 | integration_account | org, brand, platform, channel, account_ref (UNIQUE per brand and platform), display_name, data_realm (demo for simulated connectors), status (connected/expired/error/revoked), data_source_id (the measurement source its syncs fill), connected_by/at + connect_action_id, revoked_by/at + revoke_action_id, last_error. No credentials; revoked, never deleted |
-| credential | org, integration_account_id, vault_ref (never secret itself), scopes, expires_at |
+| integration_credential | org, integration_account_id (UNIQUE; composite FK, same organization), kind (oauth2), key_provider (aws_kms/local), key_id, wrapped_key, nonce, ciphertext (the sealed secret; never in the clear, ADR-021), scopes, expires_at, has_refresh_token, version (up on each sign-in or refresh), stored_by (null when the worker refreshed). Replaced on sign-in and refresh, deleted when the account is revoked |
 
 ### 2.2 Business intelligence
 | Table | Key columns |

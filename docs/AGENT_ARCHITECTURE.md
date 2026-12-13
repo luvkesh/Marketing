@@ -76,10 +76,13 @@ Built in P2 (backlog 2.3.3, first part): `mos.agents.runtime.run` runs `llm_stru
 | Experiment results | `experiment_result`, `learning_record` | measured | Only Experimentation workflow |
 | Performance history | `metric_calculation` | measured | **No** |
 | Agent operational history | `agent_execution` | log | System only |
+| Company documents (P2) | `knowledge_document`, `knowledge_chunk` | company document (internal) or untrusted external | No (people upload) |
 
 Context assembly is done by code (`ContextBuilder`) that reads only the scopes in the agent definition and labels each snippet with its trust level, so prompts render "CONFIRMED:" vs "AI OBSERVATION (unverified):" vs "UNTRUSTED EXTERNAL CONTENT:".
 
 Built in P2 (backlog 2.3.2): `mos.agent_context.build` (its own import layer, above the domain modules and below the API and orchestration) reads the declared scopes of one brand: confirmed facts, proposed facts and AI-proposed guideline sections, confirmed guideline sections, approved claims valid today (cited by claim id) and audience segments (confirmed or AI-proposed, never archived). Strategy history, experiment results and performance history have no source yet; KPI values reach agents only as calculations in their input. Items are cut at 4,000 characters and 50 per scope. The runtime refuses any item from an undeclared scope before anything is called, renders items inside `<context>` with a trust label (CONFIRMED, AI OBSERVATION (unverified), COMPANY DOCUMENT (not confirmed), UNTRUSTED EXTERNAL CONTENT), disarms framing tags inside data, and records per-scope counts and a hash in the execution's audit event.
+
+Tool handlers (`mos.agent_context.tools.catalogue`) read the same way and label their results: `facts.read`, `guidelines.read`, `claims.read` (confirmed, one brand), `knowledge.search` (company documents or untrusted external content, by the document's trust), `kpis.read` (registry definitions, not tenant data) and `measurement.explain` (a calculation with its formula, observations and sources). Each tool reads one memory scope (`catalog.TOOL_SCOPES`), and a definition that allows a tool must declare that scope.
 
 ## 6. Output validation pipeline
 1. JSON Schema validation (reject → retry with error feedback, max 2).

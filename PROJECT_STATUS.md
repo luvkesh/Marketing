@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #36 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #37 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,10 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "agent tools" (stacked on agent context): handlers for the read-only tool catalogue.
+  - `mos.agent_context.tools.catalogue(embedder)`: `facts.read`, `guidelines.read`, `claims.read`, `knowledge.search`, `kpis.read`, `measurement.explain`, each with a strict arguments model, one brand, row-level security and trust-labelled results.
+  - New memory scope `company_documents`; `catalog.TOOL_SCOPES` maps each tool to the scope it reads, and a definition allowing a tool must declare that scope.
+  - Verified locally: 8 tests (handlers and scope rule complete, scope rule enforced, facts/guidelines/claims, other brands and organizations see nothing, search labels by document trust, KPI definitions, measurement explain incl. missing and other-organization ids, a tool-loop agent reading claims end to end).
 - P2 PR "agent context" (stacked on the tool loop): backlog 2.3.2 (acceptance: agents receive only declared scopes).
   - `mos.agent_context.build`: reads only the definition's declared scopes for one brand, labelled by trust: confirmed facts, proposed facts and guideline sections, confirmed guidelines, approved claims valid today, audience segments. Strategy, experiment and performance history have no source yet.
   - Runtime `context=`: items from undeclared or unknown scopes are refused before anything is called; items render inside `<context>` with trust labels, framing tags inside data are disarmed, and the audit event keeps per-scope counts and a hash. Runtime framing version 3.

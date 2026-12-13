@@ -2,9 +2,9 @@ from decimal import Decimal
 from fnmatch import fnmatchcase
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from mos.agents.catalog import MEMORY_SCOPES, TOOLS
+from mos.agents.catalog import MEMORY_SCOPES, TOOL_SCOPES, TOOLS
 from mos.agents.contracts import CONTRACTS
 from mos.governance.catalog import ACTION_TYPES, DEPARTMENTS
 from mos.iam.permissions import ROLES
@@ -114,6 +114,14 @@ class AgentDefinition(BaseModel):
             if target.startswith("human.") and target.removeprefix("human.") not in ROLES:
                 raise ValueError(f"{target!r} is not a role")
         return value
+
+    @model_validator(mode="after")
+    def _tool_scopes(self) -> "AgentDefinition":
+        for tool in self.tools_allowed:
+            scope = TOOL_SCOPES[tool]
+            if scope is not None and scope not in self.memory_scopes:
+                raise ValueError(f"tool {tool} reads {scope}, which memory_scopes must declare")
+        return self
 
     @property
     def ref(self) -> str:

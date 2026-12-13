@@ -15,12 +15,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
 from mos.connectors import registry as connectors
+from mos.connectors.ratelimit import RateLimiter
 from mos.connectors.sdk import (
     Account,
+    AuthExpiredError,
     Connector,
     ExecutionResult,
     PermanentError,
+    RateLimitedError,
     Realm,
+    SyncWindow,
+    TransientError,
     Verification,
 )
 from mos.core.db import OrgContext
@@ -33,6 +38,7 @@ from mos.governance.gateway import IntegrationState
 from mos.governance.models import ActionRequest
 from mos.integrations.models import IntegrationAccount
 from mos.measurement import service as measurement
+from mos.measurement.models import DataSource
 
 
 @dataclass(frozen=True)
@@ -319,3 +325,69 @@ async def revoke(
         {"platform": row.platform, "action_request_id": str(redeemed.request.id)},
     )
     return Outcome(row)
+
+
+@dataclass(frozen=True)
+class SyncOutcome:
+    ingest: measurement.SyncIngest | None = None
+    problem: ProblemError | None = None
+
+
+async def sync(
+    session: AsyncSession,
+    ctx: OrgContext,
+    store: ObjectStore,
+    row: IntegrationAccount,
+    *,
+    resource: str,
+    window: SyncWindow,
+    limiter: RateLimiter | None = None,
+) -> SyncOutcome:
+    """Read one window from the platform into measurement. Reading has no side effect at
+    the platform, so it does not go through the Action Gateway."""
+    if row.status != "connected":
+        raise ProblemError(409, "integration_not_connected", f"integration is {row.status}")
+    connector = connector_for(row.platform)
+    if resource not in connector.profile.sync_resources:
+        raise ProblemError(422, "unknown_resource", f"{row.platform} has no {resource!r}")
+    if row.data_source_id is None:
+        raise ProblemError(409, "no_data_source", "this integration does not report numbers")
+    source = await session.get(DataSource, row.data_source_id)
+    if source is None:
+        raise not_found("data source")
+    if limiter is not None:
+        wait = await limiter.try_acquire(
+            row.platform, row.account_ref, connector.profile.rate_limit
+        )
+        if wait > 0:
+            raise ProblemError(
+                429, "rate_limited", "platform rate limit", {"retry_after_seconds": wait}
+            )
+    try:
+        result = await connector.sync(account_for(row), resource, window)
+    except RateLimitedError as exc:
+        if limiter is not None:
+            await limiter.block(row.platform, row.account_ref, exc.retry_after_seconds)
+        raise ProblemError(
+            429,
+            "rate_limited",
+            "the platform asked us to slow down",
+            {"retry_after_seconds": exc.retry_after_seconds},
+        ) from None
+    except AuthExpiredError:
+        # Kept (committed by the caller) so the gateway sees the expiry from now on.
+        row.status = "expired"
+        row.last_error = "credential expired; reconnect the account"
+        await session.flush()
+        await audit.record(session, ctx, "integration.expired", "integration_account", row.id, {})
+        return SyncOutcome(
+            problem=ProblemError(409, "integration_expired", "reconnect this account")
+        )
+    except TransientError as exc:
+        raise ProblemError(503, "platform_unavailable", str(exc)[:300]) from None
+    except PermanentError as exc:
+        raise ProblemError(422, "sync_refused", str(exc)[:300]) from None
+    ingest = await measurement.ingest_connector_sync(
+        session, ctx, store, source, resource=resource, window=window, result=result
+    )
+    return SyncOutcome(ingest)

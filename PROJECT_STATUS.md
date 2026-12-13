@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #21 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #22 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,12 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "connector sync into measurement" (stacked on integration accounts): backlog 2.6.1 for connector sources (P2 exit criteria 4 and 6 with simulated data).
+  - `POST …/integrations/{id}/sync` pulls a window from a connected account into its measurement source; replaying the same window and payload returns the earlier run.
+  - Raw payload kept write-once with SHA-256; drafts validated against the KPI registry and the window; unchanged values skipped, changed values supersede (re-syncs never double count).
+  - Platform errors: rate limits block the account in the shared limiter (429), expired credentials mark the account `expired` (409) so the gateway sees it, transient 503, permanent 422, invalid connector output stores nothing (502).
+  - Verified end to end: connect a simulated account → sync → CTR calculated in the demo realm → explain shows the run whose raw hash matches the stored object; the live realm stays `unavailable`.
+  - Not yet: scheduled syncs (Temporal, 2.2.x), freshness alerts (2.6.7), the integrations page and demo badge in the web app (2.6.6).
 - P2 PR "integration accounts and the connector worker" (stacked on execution tokens): backlog 2.5.2 (simulated accounts) and the account half of 2.5.3, without OAuth.
   - `integration_account` (no credentials; revoked, never deleted). Connect and revoke are always-human gateway actions with tokens and recorded outcomes; refusals are kept and reported (`action_not_allowed` with reasons).
   - Connecting creates the account's measurement source (`data_source.connector`, demo realm for simulated), which refuses manual uploads; revoking marks it revoked, reconnecting reactivates it.

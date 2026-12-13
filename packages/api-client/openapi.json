@@ -4431,6 +4431,96 @@
         "title": "SourceOut",
         "type": "object"
       },
+      "SyncIn": {
+        "additionalProperties": false,
+        "properties": {
+          "resource": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Resource",
+            "type": "string"
+          },
+          "window_end": {
+            "format": "date",
+            "title": "Window End",
+            "type": "string"
+          },
+          "window_start": {
+            "format": "date",
+            "title": "Window Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource",
+          "window_start",
+          "window_end"
+        ],
+        "title": "SyncIn",
+        "type": "object"
+      },
+      "SyncOut": {
+        "properties": {
+          "created": {
+            "description": "False when this exact payload was already stored.",
+            "title": "Created",
+            "type": "boolean"
+          },
+          "data_source_id": {
+            "format": "uuid",
+            "title": "Data Source Id",
+            "type": "string"
+          },
+          "raw_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Sha256"
+          },
+          "sync_run_id": {
+            "format": "uuid",
+            "title": "Sync Run Id",
+            "type": "string"
+          },
+          "unchanged": {
+            "description": "Numbers the platform reported again unchanged.",
+            "title": "Unchanged",
+            "type": "integer"
+          },
+          "window_end": {
+            "format": "date",
+            "title": "Window End",
+            "type": "string"
+          },
+          "window_start": {
+            "format": "date",
+            "title": "Window Start",
+            "type": "string"
+          },
+          "written": {
+            "description": "New or changed observations stored by this run.",
+            "title": "Written",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sync_run_id",
+          "data_source_id",
+          "window_start",
+          "window_end",
+          "raw_sha256",
+          "created",
+          "written",
+          "unchanged"
+        ],
+        "title": "SyncOut",
+        "type": "object"
+      },
       "SyncRunIn": {
         "additionalProperties": false,
         "properties": {
@@ -7334,6 +7424,87 @@
           }
         ],
         "summary": "Revoke",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/{account_id}/sync": {
+      "post": {
+        "operationId": "sync_api_v1_orgs__org_id__brands__brand_id__integrations__account_id__sync_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Account Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The same payload was already stored."
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sync",
         "tags": [
           "integrations"
         ]

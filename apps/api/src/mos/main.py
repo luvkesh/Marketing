@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
+from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from mos.api.bi_routes import router as bi_router
@@ -9,6 +10,7 @@ from mos.api.knowledge_routes import router as knowledge_router
 from mos.api.measurement_routes import router as measurement_router
 from mos.api.objective_routes import router as objective_router
 from mos.api.routes import router as api_router
+from mos.connectors.ratelimit import RateLimiter
 from mos.core.config import Settings, get_settings
 from mos.core.db import get_sessionmaker
 from mos.core.errors import install_handlers
@@ -38,6 +40,7 @@ def create_app(
     store: ObjectStore | None = None,
     scanner: Scanner | None = None,
     embedder: Embedder | None = None,
+    rate_limiter: RateLimiter | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.resolved_log_format, settings.log_level)
@@ -60,6 +63,8 @@ def create_app(
     app.state.embedder = embedder or embedder_from_settings(
         settings.embedding_provider, settings.bedrock_region, settings.embedding_model_id
     )
+    # Shared platform rate limits; the Redis client connects lazily on first use.
+    app.state.rate_limiter = rate_limiter or RateLimiter(Redis.from_url(str(settings.redis_url)))
     install_handlers(app)
     app.include_router(build_router(settings, checks))
     app.include_router(api_router)

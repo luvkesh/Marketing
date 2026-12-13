@@ -76,4 +76,4 @@ Errors carry only the HTTP status and Meta's code, never Meta's message or a tok
 - Meta's apps can require `appsecret_proof` on every call ("Require App Secret"); that
   setting must stay off until the worker sends proofs.
 - Revoking at Meta (`DELETE /me/permissions`) is not done on disconnect yet.
-- Instagram insights come in the next connector.
+- Instagram account insights are the `instagram` connector (`../instagram/README.md`).

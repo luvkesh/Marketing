@@ -9,14 +9,13 @@ in README.md.
 """
 
 import json
-from datetime import UTC, date, datetime, timedelta
-from typing import Any
+from datetime import date, timedelta
 
 import httpx
 from pydantic import SecretStr
 
 from mos.connectors.meta_api import DOCS as GRAPH_DOCS
-from mos.connectors.meta_api import GraphApi
+from mos.connectors.meta_api import MAX_PAGES, GraphApi, insights_count, insights_day
 from mos.connectors.ratelimit import BucketSpec
 from mos.connectors.sdk import (
     Account,
@@ -56,7 +55,6 @@ DOCS = (
 # "Only 90 days of insights can be viewed at one time when using the since and until
 # parameters"; ``until`` is the day after the window, so the window is at most 89 days.
 MAX_WINDOW_DAYS = 89
-MAX_PAGES = 20
 
 
 class FacebookPages:
@@ -166,22 +164,6 @@ class FacebookPages:
         return Verification(False, "Facebook Page insights are read-only here")
 
 
-def _day(end_time: Any) -> date:
-    """A daily value's ``end_time`` is the end of the day it covers (the first value of a
-    query is ``since`` plus one), so the day is the date before it."""
-    try:
-        moment = datetime.fromisoformat(str(end_time).replace("+0000", "+00:00"))
-    except ValueError:
-        raise PermanentError(f"Meta returned an unreadable end_time: {end_time!r}") from None
-    return moment.astimezone(UTC).date() - timedelta(days=1)
-
-
-def _count(value: Any) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-        raise PermanentError(f"Meta returned a value that is not a whole count: {value!r}")
-    return value
-
-
 def parse(raw: bytes, channel: str) -> list[ObservationDraft]:
     """Observations come from the stored payload, never from anywhere else.
 
@@ -197,10 +179,10 @@ def parse(raw: bytes, channel: str) -> list[ObservationDraft]:
         if result.get("period") != "day":
             raise PermanentError(f"Meta returned {result.get('period')!r} values, not daily")
         for value in result.get("values", []):
-            day = _day(value.get("end_time"))
+            day = insights_day(value.get("end_time"))
             if not start <= day <= end:
                 continue
-            found[(metric, day)] = _count(value.get("value"))
+            found[(metric, day)] = insights_count(value.get("value"))
 
     drafts: list[ObservationDraft] = []
     day = start

@@ -4,6 +4,7 @@ from functools import cache
 
 from mos.connectors.facebook_pages import FacebookPages
 from mos.connectors.ga4 import GoogleAnalytics
+from mos.connectors.instagram import Instagram
 from mos.connectors.sdk import Connector, PermanentError
 from mos.connectors.search_console import SearchConsole
 from mos.connectors.simulated import SimulatedSocial
@@ -16,6 +17,7 @@ def connectors() -> dict[str, Connector]:
         GoogleAnalytics(),
         SearchConsole(),
         FacebookPages(),
+        Instagram(),
     ]
     return {c.profile.platform: c for c in available}
 

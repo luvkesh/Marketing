@@ -51,7 +51,7 @@ Status: Phase 0 draft v0.1. The OpenAPI 3.1 file is generated from FastAPI model
 | Experiments | `CRUD /experiments`, `GET /learning-records` |
 | Workforce | `GET /agents`, `GET /agents/{key}/executions`, `PATCH /agents/{key}/configuration` |
 | Workflows | `GET /workflows`, `GET /workflows/{id}` (DAG + states), `POST /workflows/{id}:pause|resume|cancel` |
-| Governance | `GET/PUT /autonomy`, `CRUD /policies`, `GET /approvals?status=pending`, `POST /approvals/{id}:approve|reject`, `POST /pause` (scope), `DELETE /pause/{id}`, `GET /audit` |
+| Governance | Built: `GET /orgs/{o}/governance/action-types` (catalogue), `GET/POST /orgs/{o}/governance/pauses` (`governance.manage` to activate; activating an active pause returns it), `POST …/pauses/{id}/release`, `GET /orgs/{o}/governance/autonomy` (current settings, default L1), `GET /orgs/{o}/brands/{b}/action-requests?decision=` (gateway decisions with reasons), `GET /audit`. Planned: `PUT /autonomy` (with MFA step-up), `CRUD /policies`, `GET /approvals?status=pending`, `POST /approvals/{id}:approve|reject` |
 | Cost | `GET /cost/summary?groupBy=department|campaign|provider` |
 | Admin (platform) | `/admin/providers`, `/admin/tenants`, `/admin/incidents` (separate auth audience) |
 

@@ -21,10 +21,11 @@ Status: Phase 0 draft v0.1. ERD: `diagrams/02-erd.md`. Physical DDL is produced 
 | membership | org, user, role, brand_ids[] (NULL = all brands), status |
 | role / permission | **v1: static matrix in code** (`mos/iam/permissions.py`), role stored on membership. Tables for custom roles arrive in P9 (E9.1). |
 | policy | org, brand?, scope, rule_type, rule_json, version, is_current |
-| autonomy_setting | org, brand?, department, channel?, action_type, level 1–5, version |
-| pause_switch | scope_type (global/org/brand/department/channel/campaign), scope_id, active, reason, actor |
+| autonomy_setting | org, brand?, department?, channel?, action_type? (NULL = any), level 1–5, reason, set_by, created_at, superseded_at (a change adds a row and supersedes the old one; no DELETE grant). No matching row = L1 |
+| pause_switch | org, scope_type (org/brand/department/channel/campaign), brand_id?, scope_key? (department, channel or campaign id; shape checked in the DB), reason, activated_by/at, released_by/at, release_reason. Released, never deleted |
+| platform_pause | the operator's global pause: reason, actor, activated_at, released_at/by, release_reason. Not tenant data; the app role has SELECT only and `mos pause-global` / `resume-global` write it |
 | approval | org, action_request_id, required_role, payload_hash, status, decided_by, decided_at |
-| action_request | org, brand, requester_type/id, action_type, target_ref, payload jsonb, idempotency_key UNIQUE, decision, decision_reasons jsonb, executed_at, outcome |
+| action_request | org, brand, requester_type (user/agent), requester_ref, department, channel?, action_type, target_ref, payload jsonb, payload_hash, estimated_cost_minor? + currency, idempotency_key UNIQUE per org, decision, reasons jsonb (step, code, message), autonomy_level, policy_version, workflow_id, task_id. Append-only in v1; execution status and outcome arrive with execution tokens (2.5.1) |
 | audit_event | org, actor, action, entity_type/id, before/after hash, prev_hash, hash (chain), trace_id. Append-only, partitioned monthly |
 | credential | org, integration_account_id, vault_ref (never secret itself), scopes, expires_at |
 

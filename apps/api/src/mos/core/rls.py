@@ -26,6 +26,18 @@ def enable_tenant_rls(table: str, column: str = "organization_id") -> None:
     )
 
 
-def grant_dml(table: str, *, append_only: bool = False) -> None:
-    privileges = "SELECT, INSERT" if append_only else "SELECT, INSERT, UPDATE, DELETE"
+def grant_dml(table: str, *, append_only: bool = False, delete: bool = True) -> None:
+    """Grant the app role DML. ``append_only``: SELECT, INSERT. ``delete=False``: no DELETE
+    (rows are released or superseded, never removed)."""
+    if append_only:
+        privileges = "SELECT, INSERT"
+    elif not delete:
+        privileges = "SELECT, INSERT, UPDATE"
+    else:
+        privileges = "SELECT, INSERT, UPDATE, DELETE"
     op.execute(f"GRANT {privileges} ON {ident(table)} TO {APP_ROLE}")  # nosemgrep
+
+
+def grant_read(table: str) -> None:
+    """Platform tables the app may read but never change (e.g. the global pause)."""
+    op.execute(f"GRANT SELECT ON {ident(table)} TO {APP_ROLE}")  # nosemgrep

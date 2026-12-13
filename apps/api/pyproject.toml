@@ -85,7 +85,7 @@ layers = [
   "mos.main | mos.registry",
   "mos.api",
   "mos.tenancy | mos.brand | mos.catalog | mos.audience | mos.objectives | mos.knowledge",
-  "mos.measurement",
+  "mos.measurement | mos.governance",
   "mos.iam",
   "mos.audit",
   "mos.core",

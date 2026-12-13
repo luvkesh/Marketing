@@ -29,13 +29,13 @@ Every consequential action (publish, delete post, reply publicly, send email, cr
 4. **Autonomy level** for (department, channel, action type): L1 deny-execute (proposal only), L2 prepare-only, L3 needs_approval, L4 allow if within routine policy, L5 allow within policy incl. non-routine.
 5. **Policy rules** (versioned JSON rules evaluated by a small in-house rules engine or OPA, ADR-006): content constraints (claims approved, QA passed, protected words), time windows, sensitive topics, thresholds (e.g. spend change > 20% → approval).
 6. **Budget**: compute worst-case cost; `budget_reservation` inserted in a serializable transaction that checks `Σ committed + Σ held + new ≤ limit` for every enclosing budget (day, month, channel, campaign). Hard limits cannot be overridden by any autonomy level; only Owner can raise limits, with MFA re-auth.
-7. **Idempotency**: duplicate key → return prior decision/outcome.
+7. **Idempotency**: duplicate key → return prior decision/outcome. (As built, this lookup runs before step 1, so a retry gets the original decision; a reused key with different content is refused.)
 8. Decision recorded in `action_request` + `audit_event`. On `allow`, a single-use **execution token** (signed, 5-min TTL, bound to payload hash) is handed to connector-worker, which fetches credentials from vault itself.
 
 Governance settings themselves (policies, autonomy, budgets, pause) can be changed only by humans with the right permission — never by agents at any level.
 
 ## 4. Emergency controls
-- Pause at any scope via UI, API, and a break-glass URL with MFA. Effect: gateway denies new actions; running workflows park at next activity boundary; optional "also pause on platform" for ads (calls connector to pause campaigns), recorded as its own action.
+- Pause at any scope via UI, API, and a break-glass URL with MFA. Built (P2): org/brand/department/channel/campaign pauses through the API, checked on every gateway decision from the database (no cache, so the next request sees it); the global pause is an operator command (`mos pause-global` / `resume-global`) on a table the app can only read. Brand-limited members may activate any pause but release only their brands' pauses. Effect: gateway denies new actions; running workflows park at next activity boundary; optional "also pause on platform" for ads (calls connector to pause campaigns), recorded as its own action.
 - Integration revocation: deletes credential from vault + revokes at platform where API allows.
 - Kill switch for model providers (route away) and for an agent version (rollback).
 

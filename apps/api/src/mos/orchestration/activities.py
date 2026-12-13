@@ -3,8 +3,9 @@ and calls the owning module's service, exactly as an API request would."""
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Final
+from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from temporalio import activity
@@ -16,9 +17,16 @@ from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError
 from mos.core.storage import ObjectStore
 from mos.integrations import service as integrations
-from mos.orchestration import agent_tasks
+from mos.orchestration import agent_tasks, weekly_review
 from mos.orchestration.agent_tasks import AgentServices
-from mos.orchestration.types import AgentTaskReport, AgentTaskRequest, SyncReport, SyncRequest
+from mos.orchestration.types import (
+    AgentTaskReport,
+    AgentTaskRequest,
+    ReviewPlan,
+    ReviewRequest,
+    SyncReport,
+    SyncRequest,
+)
 
 # Problems worth another attempt later; anything else would fail the same way again.
 _RETRYABLE = {"rate_limited", "platform_unavailable"}
@@ -126,3 +134,44 @@ class AgentActivities:
             status=execution.status if execution else None,
             reason=execution.reason if execution else None,
         )
+
+
+@dataclass
+class ReviewActivities:
+    """The weekly review's database steps (weekly_review.py), each its own transaction."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="weekly_review_prepare")
+    async def prepare(self, request: ReviewRequest) -> ReviewPlan:
+        info = activity.info()
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await weekly_review.prepare(
+                    session, ctx, request, f"{info.workflow_id}/{info.workflow_run_id}"
+                )
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="weekly_review_add_review")
+    async def add_review(self, org_id: UUID, instance_id: UUID) -> UUID | None:
+        ctx = _system(org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            today = datetime.now(UTC).date()
+            return await weekly_review.add_review(session, ctx, instance_id, today)
+
+    @activity.defn(name="weekly_review_apply_review")
+    async def apply_review(self, org_id: UUID, instance_id: UUID) -> str | None:
+        async with tenant_session(_system(org_id), self.maker) as session:
+            return await weekly_review.apply_review(session, instance_id)
+
+    @activity.defn(name="weekly_review_finish")
+    async def finish(self, org_id: UUID, instance_id: UUID) -> str:
+        ctx = _system(org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            return await weekly_review.finish(session, ctx, instance_id)
+
+
+def _system(org_id: UUID) -> OrgContext:
+    return OrgContext(org_id=org_id, actor_type="system", actor_id=None)

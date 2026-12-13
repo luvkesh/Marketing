@@ -167,10 +167,12 @@ async def test_owner_rules(client: AsyncClient, test_db: DbHandles) -> None:
     _, viewer = await add_member(test_db, org_id, owner_id, "viewer")
     resp = await client.patch(f"{base}/{viewer}", json={"role": "owner"}, headers=auth(admin_sub))
     assert resp.status_code == 403
-    resp = await client.patch(f"{base}/{viewer}", json={"role": "owner"}, headers=auth(owner))
+    resp = await client.patch(
+        f"{base}/{viewer}", json={"role": "owner"}, headers=auth(owner, mfa=True)
+    )
     assert resp.status_code == 200
     resp = await client.patch(
-        f"{base}/{own_membership}", json={"role": "admin"}, headers=auth(owner)
+        f"{base}/{own_membership}", json={"role": "admin"}, headers=auth(owner, mfa=True)
     )
     assert resp.status_code == 200  # another owner now exists
 

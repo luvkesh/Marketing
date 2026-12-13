@@ -25,12 +25,21 @@ def _safe_errors(exc: RequestValidationError) -> list[dict[str, Any]]:
 
 
 class ProblemError(Exception):
-    def __init__(self, status: int, code: str, title: str, detail: Any = None) -> None:
+    def __init__(
+        self,
+        status: int,
+        code: str,
+        title: str,
+        detail: Any = None,
+        *,
+        headers: dict[str, str] | None = None,
+    ) -> None:
         super().__init__(title)
         self.status = status
         self.code = code
         self.title = title
         self.detail = detail
+        self.headers = headers
 
 
 def not_found(what: str = "resource") -> ProblemError:
@@ -55,6 +64,7 @@ def install_handlers(app: FastAPI) -> None:
             _body(exc.status, exc.code, exc.title, exc.detail),
             status_code=exc.status,
             media_type="application/problem+json",
+            headers=exc.headers,
         )
 
     async def validation(_: Request, exc: Exception) -> JSONResponse:

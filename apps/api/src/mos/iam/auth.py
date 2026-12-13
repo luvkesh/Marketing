@@ -13,6 +13,7 @@ from jwt import PyJWKClient
 
 from mos.core.config import Settings
 from mos.core.errors import ProblemError
+from mos.iam.step_up import UNKNOWN, Authentication, parse_amr
 
 KeyResolver = Callable[[str], Any]  # token -> verification key
 
@@ -23,6 +24,8 @@ class Claims:
     subject: str
     email: str
     name: str | None
+    # How and when the person signed in (RFC 9068 §2.2.1), for MFA step-up.
+    authentication: Authentication = UNKNOWN
 
 
 class TokenVerifier:
@@ -59,11 +62,20 @@ class TokenVerifier:
         if not isinstance(email, str) or "@" not in email:
             raise ProblemError(401, "unauthenticated", "token has no email claim")
         name = payload.get("name")
+        auth_time = payload.get("auth_time")
+        acr = payload.get("acr")
         return Claims(
             issuer=self.issuer,
             subject=str(payload["sub"]),
             email=email.lower(),
             name=name if isinstance(name, str) else None,
+            authentication=Authentication(
+                auth_time=int(auth_time)
+                if isinstance(auth_time, int | float) and not isinstance(auth_time, bool)
+                else None,
+                acr=acr if isinstance(acr, str) else None,
+                amr=parse_amr(payload.get("amr")),
+            ),
         )
 
 

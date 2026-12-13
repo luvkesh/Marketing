@@ -1,0 +1,33 @@
+/**
+ * MFA step-up (backlog 1.2.8). Sensitive changes answer 401 `insufficient_user_authentication`
+ * (RFC 9470) until the person has signed in again with a second factor. The web app sends
+ * them through sign-in once more with `prompt=login` and the API's `max_age`, then back to
+ * the page they were on, where they save again.
+ */
+
+export const STEP_UP_CODE = "insufficient_user_authentication";
+const DEFAULT_MAX_AGE = 300;
+
+/** The API's `max_age` from the problem detail, or the default when it is missing. */
+export function stepUpMaxAge(detail: unknown): number {
+  if (detail && typeof detail === "object" && !Array.isArray(detail)) {
+    const value = (detail as Record<string, unknown>).max_age;
+    if (typeof value === "number" && Number.isInteger(value) && value >= 0) return value;
+  }
+  return DEFAULT_MAX_AGE;
+}
+
+/** Where "Confirm it's you" leads: sign-in again, then back to `returnTo`. */
+export function stepUpHref(returnTo: string, maxAge: number): string {
+  const query = new URLSearchParams({ step_up: "1", max_age: String(maxAge), returnTo });
+  return `/auth/login?${query.toString()}`;
+}
+
+/** Reads `max_age` from the sign-in URL: a whole number of seconds, at most an hour. */
+export function parseMaxAge(value: string | null): number {
+  if (value === null || !/^\d{1,4}$/.test(value)) return 0;
+  return Math.min(Number(value), 3600);
+}
+
+/** Local and CI sign-in stands in for an authenticator app with any six digits. */
+export const DEV_CODE = /^\d{6}$/;

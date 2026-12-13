@@ -36,6 +36,11 @@ class Settings(BaseSettings):
     auth_jwks_url: str | None = None
     # Local/CI only: HS256 tokens signed with this secret. Refused in staging/production.
     auth_dev_secret: SecretStr | None = None
+    # MFA step-up (mos.iam.step_up): how recent the sign-in must be for a sensitive change,
+    # and the acr or amr values that count as a second factor for the chosen provider.
+    step_up_max_age_seconds: int = Field(default=300, ge=30, le=3600)
+    step_up_acr_values: tuple[str, ...] = ()
+    step_up_amr_values: tuple[str, ...] = ("mfa",)
     # Object storage. Endpoint and keys are for MinIO locally; on AWS leave them unset so
     # the bucket is reached through the region endpoint with the task role.
     s3_bucket: str = "mos-local"

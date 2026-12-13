@@ -30,6 +30,14 @@ export function toMinor(amount: string, currency: string): number | null {
   return Number(sign === "-" ? -minor : minor);
 }
 
+/** 129950 INR → "1299.50": the exact amount without symbol or grouping, for form fields. */
+export function minorToDecimal(minor: number, currency: string): string {
+  const digits = exponent(currency);
+  const raw = BigInt(Math.abs(minor)).toString().padStart(digits + 1, "0");
+  const decimal = digits ? `${raw.slice(0, -digits)}.${raw.slice(-digits)}` : raw;
+  return minor < 0 ? `-${decimal}` : decimal;
+}
+
 /** 129950 INR → "₹1,299.50" in Indian digit grouping. */
 export function formatMinor(minor: number, currency: string, locale = "en-IN"): string {
   const digits = exponent(currency);

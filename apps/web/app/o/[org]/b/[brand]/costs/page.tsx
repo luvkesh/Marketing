@@ -1,12 +1,16 @@
 import type { Schemas } from "@mos/api-client";
 import { Badge, Button, Card, EmptyState, Field, InlineAlert, Input, PageHeader, Select } from "@mos/ui";
 
+import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { costQuery, formatNanos, GROUP_LABEL, GROUPS, keyLabel, share } from "@/lib/costs";
-import { formatMinor } from "@/lib/money";
+import { formatMinor, minorToDecimal } from "@/lib/money";
+
+import { setLimit } from "./actions";
 
 type Line = Schemas["CostLineOut"];
 const QUOTA_LABEL = { day: "Today (UTC)", month: "This month (UTC)" } as const;
+const LIMIT_NAME = { day: "daily", month: "monthly" } as const;
 const count = (n: number) => n.toLocaleString("en-IN");
 
 export default async function Costs({
@@ -21,7 +25,8 @@ export default async function Costs({
   const base = `/o/${org}/b/${brand}/costs`;
   const client = await api(base);
   const orgPath = { params: { path: { org_id: org } } };
-  const [report, quotas, brands] = await Promise.all([
+  const [me, report, quotas, brands] = await Promise.all([
+    client.GET("/api/v1/me").then((r) => data(r, base)),
     client
       .GET("/api/v1/orgs/{org_id}/costs", {
         params: {
@@ -39,6 +44,8 @@ export default async function Costs({
     client.GET("/api/v1/orgs/{org_id}/brands", orgPath).then((r) => data(r, base)),
   ]);
   const brandName = (id: string) => brands.find((b) => b.id === id)?.name;
+  // Only owners set spend limits (budget.manage); the API enforces it either way.
+  const owner = me.memberships.find((m) => m.organization_id === org)?.role === "owner";
   const totals = new Map(report.totals.map((t) => [t.currency, t]));
   const scopeName = query.scope === "brand" ? (brandName(brand) ?? "this brand") : "the organization";
   const caption = `Costs by ${GROUP_LABEL[query.groupBy].toLowerCase()}`;
@@ -157,6 +164,30 @@ export default async function Costs({
               The limits cover the whole organization. Model calls are refused once one is reached.
             </p>
           </Card>
+          {owner
+            ? quotas.map((q) => (
+                <Card key={q.period} role="region" aria-label={`Change the ${LIMIT_NAME[q.period]} limit`}>
+                  <h2 className="mb-1 font-medium">Change the {LIMIT_NAME[q.period]} limit</h2>
+                  <p className="mb-3 text-[13px] text-fg-muted">
+                    Lowering applies at once. Raising asks you to confirm it&apos;s you with your second factor.
+                  </p>
+                  <ActionForm action={setLimit.bind(null, org, brand, q.period)} submitLabel="Save limit">
+                    <Field id={`limit-${q.period}`} label="Limit (USD)" hint="0 turns model calls off.">
+                      <Input
+                        id={`limit-${q.period}`}
+                        name="limit"
+                        inputMode="decimal"
+                        defaultValue={minorToDecimal(q.limit_minor, q.currency)}
+                        required
+                      />
+                    </Field>
+                    <Field id={`reason-${q.period}`} label="Reason">
+                      <Input id={`reason-${q.period}`} name="reason" required minLength={3} maxLength={500} />
+                    </Field>
+                  </ActionForm>
+                </Card>
+              ))
+            : null}
         </div>
       </div>
     </>

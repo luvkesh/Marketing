@@ -1055,7 +1055,12 @@ export interface paths {
         };
         /** List Policies */
         get: operations["list_policies_api_v1_orgs__org_id__governance_policies_get"];
-        /** Save Policies */
+        /**
+         * Save Policies
+         * @description Policy rules bound every agent action, so a new version needs a recent sign-in with a
+         *     second factor (MFA step-up). Saving the current rules again changes nothing and needs
+         *     none.
+         */
         put: operations["save_policies_api_v1_orgs__org_id__governance_policies_put"];
         post?: never;
         delete?: never;
@@ -1123,7 +1128,11 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Set Quota */
+        /**
+         * Set Quota
+         * @description Lowering a limit takes effect at once. Raising one needs a recent sign-in with a
+         *     second factor (MFA step-up, SECURITY_AND_GOVERNANCE.md §3).
+         */
         put: operations["set_quota_api_v1_orgs__org_id__model_quotas__period__put"];
         post?: never;
         delete?: never;

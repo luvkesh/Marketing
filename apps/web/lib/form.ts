@@ -1,9 +1,13 @@
 import { isProblem } from "@mos/api-client";
 
+import { STEP_UP_CODE, stepUpMaxAge } from "./step-up";
+
 export interface FormState {
   ok?: string;
   error?: string;
   details?: string[];
+  /** The API asked for a recent sign-in with a second factor (MFA step-up). */
+  stepUp?: { maxAge: number };
 }
 
 const MESSAGES: Record<string, string> = {
@@ -43,11 +47,16 @@ const MESSAGES: Record<string, string> = {
   platform_unavailable: "The platform is not responding. Try again later.",
   sync_refused: "The platform refused this sync.",
   connector_output_invalid: "The platform sent numbers we could not accept, so nothing was stored.",
+  [STEP_UP_CODE]: "Confirm it's you with your second factor, then save again. Nothing was changed.",
+  quota_change_refused: "This limit cannot be changed that way.",
 };
 
 /** Turns an API problem into a message a person can act on. */
 export function problemState(error: unknown, fallback = "That did not work. Try again."): FormState {
   if (!isProblem(error)) return { error: fallback };
+  if (error.code === STEP_UP_CODE) {
+    return { error: MESSAGES[STEP_UP_CODE], stepUp: { maxAge: stepUpMaxAge(error.detail) } };
+  }
   return { error: MESSAGES[error.code] ?? error.title ?? fallback, details: problemDetails(error.code, error.detail) };
 }
 

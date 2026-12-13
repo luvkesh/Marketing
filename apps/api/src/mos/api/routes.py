@@ -4,7 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy import select
 
-from mos.api.deps import CurrentPrincipal, Maker, ensure_brand_access, require
+from mos.api.deps import CurrentPrincipal, Maker, RecentSignIn, ensure_brand_access, require
 from mos.api.schemas import (
     AuditEventOut,
     AuditPage,
@@ -25,6 +25,7 @@ from mos.core.db import OrgContext, tenant_session, user_session
 from mos.core.errors import not_found
 from mos.iam import service as iam
 from mos.iam.models import Membership
+from mos.iam.permissions import PRIVILEGED_ROLES
 from mos.tenancy import service as tenancy
 from mos.tenancy.models import Brand, Organization
 
@@ -172,6 +173,7 @@ async def update_member(
     body: MemberUpdate,
     ctx: Annotated[OrgContext, Depends(require("members.manage"))],
     maker: Maker,
+    sign_in: RecentSignIn,
 ) -> MemberOut:
     async with tenant_session(ctx, maker) as session:
         await iam.update_membership(
@@ -183,6 +185,11 @@ async def update_member(
             brand_ids=body.brand_ids,
             brand_ids_set="brand_ids" in body.model_fields_set,
         )
+        # Granting a role that can approve, govern or administer needs MFA step-up. Checked
+        # after the change is validated and authorized, so people are only asked for a
+        # second factor when the change would go through; raising rolls it back.
+        if body.role in PRIVILEGED_ROLES:
+            sign_in.require("membership.grant_privileged_role")
         views = await iam.list_members(session, ctx)
     return _member_out(next(v for v in views if v.membership.id == membership_id))
 

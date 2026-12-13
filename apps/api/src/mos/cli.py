@@ -1,8 +1,9 @@
 """Operational commands: ``python -m mos.cli <command>``.
 
-``db-bootstrap`` creates the application login role (member of ``mos_app``) for local
-and CI databases, and ``storage-bootstrap`` creates the local MinIO bucket. In AWS the
-role and bucket are created by infrastructure code, with secrets from Secrets Manager.
+``db-bootstrap`` creates the application login role (member of ``mos_app``), or with
+``--role relay`` the outbox relay's (member of ``mos_relay``), and ``storage-bootstrap``
+creates the local MinIO bucket. In AWS the bucket comes from infrastructure code and
+passwords from Secrets Manager.
 """
 
 import argparse
@@ -24,30 +25,44 @@ DO $$
 DECLARE
   r text := current_setting('mos.bootstrap_role');
   pw text := current_setting('mos.bootstrap_password');
+  member_of text := current_setting('mos.bootstrap_member_of');
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = r) THEN
     EXECUTE format('ALTER ROLE %I LOGIN PASSWORD %L', r, pw);
   ELSE
     EXECUTE format('CREATE ROLE %I LOGIN PASSWORD %L', r, pw);
   END IF;
-  EXECUTE format('GRANT mos_app TO %I', r);
+  EXECUTE format('GRANT %I TO %I', member_of, r);
 END $$
 """
 
 
-async def _bootstrap(app_user: str, password: str, owner_url: str | None = None) -> None:
-    """Create or update the app login role. Postgres quotes the name and password itself
-    (format %I/%L), passed in as bound transaction-local settings, so nothing is spliced."""
+# Login roles db-bootstrap makes: group role, default user, password variable, local password.
+BOOTSTRAP_ROLES = {
+    "app": ("mos_app", "mos_app_user", "MOS_APP_DB_PASSWORD", "mos_app"),
+    "relay": ("mos_relay", "mos_relay_user", "MOS_RELAY_DB_PASSWORD", "mos_relay"),
+}
+
+
+async def _bootstrap(
+    app_user: str, password: str, owner_url: str | None = None, *, member_of: str = "mos_app"
+) -> None:
+    """Create or update a login role in ``member_of``. Postgres quotes the names and password
+    itself (format %I/%L), passed in as bound transaction-local settings, so nothing is
+    spliced."""
     if not app_user.replace("_", "").isalnum():
         raise SystemExit("invalid role name")
+    if member_of not in {group for group, *_ in BOOTSTRAP_ROLES.values()}:
+        raise SystemExit("invalid group role")
     engine = create_async_engine(owner_url or str(get_settings().migration_database_url))
     async with engine.begin() as conn:
         await conn.execute(
             text(
                 "SELECT set_config('mos.bootstrap_role', :role, true), "
-                "set_config('mos.bootstrap_password', :pw, true)"
+                "set_config('mos.bootstrap_password', :pw, true), "
+                "set_config('mos.bootstrap_member_of', :member_of, true)"
             ),
-            {"role": app_user, "pw": password},
+            {"role": app_user, "pw": password, "member_of": member_of},
         )
         await conn.execute(text(_BOOTSTRAP_ROLE))
     await engine.dispose()
@@ -187,9 +202,11 @@ def main() -> None:
     evals.add_argument("--write", action="store_true", help="record the result for promotion")
     work = sub.add_parser("worker", help="run a Temporal worker for one pool")
     work.add_argument("--pool", required=True, choices=["orchestration", "connectors", "agents"])
-    boot = sub.add_parser("db-bootstrap", help="create or update the app login role")
-    boot.add_argument("--app-user", default="mos_app_user")
-    boot.add_argument("--password-env", default="MOS_APP_DB_PASSWORD")
+    boot = sub.add_parser("db-bootstrap", help="create or update a login role")
+    boot.add_argument("--role", choices=sorted(BOOTSTRAP_ROLES), default="app")
+    boot.add_argument("--app-user", help="login name (default per role)")
+    boot.add_argument("--password-env", help="variable holding the password (default per role)")
+    sub.add_parser("outbox-relay", help="deliver outbox events to streams and workflows")
     for name, help_text in (
         ("pause-global", "pause every organization's actions (operator emergency stop)"),
         ("resume-global", "release the global pause"),
@@ -202,12 +219,16 @@ def main() -> None:
     if args.command == "migrate":
         sys.exit(subprocess.call(["alembic", "upgrade", "head"]))  # noqa: S607
     if args.command == "db-bootstrap":
-        password = os.environ.get(args.password_env)
+        group, default_user, default_env, local_password = BOOTSTRAP_ROLES[args.role]
+        password_env = args.password_env or default_env
+        password = os.environ.get(password_env)
         # Hosted: the password comes from the secret store and must be a real one.
         hosted = get_settings().environment not in ("local", "ci")
         if hosted and (not password or len(password) < 24):
-            raise SystemExit(f"{args.password_env} must hold a password of 24+ characters")
-        asyncio.run(_bootstrap(args.app_user, password or "mos_app"))
+            raise SystemExit(f"{password_env} must hold a password of 24+ characters")
+        asyncio.run(
+            _bootstrap(args.app_user or default_user, password or local_password, member_of=group)
+        )
     if args.command == "openapi":
         from mos.main import create_app  # imported here so other commands skip building the app
 
@@ -227,6 +248,10 @@ def main() -> None:
             asyncio.run(_agents_eval(args.agent, args.version, args.org, args.brand, args.write))
             + "\n"
         )
+    if args.command == "outbox-relay":
+        from mos.orchestration import relay  # imported here so other commands skip Temporal
+
+        asyncio.run(relay.run(get_settings()))
     if args.command == "worker":
         from mos.orchestration import worker  # imported here so other commands skip Temporal
 

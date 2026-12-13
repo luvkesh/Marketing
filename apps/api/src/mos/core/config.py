@@ -19,7 +19,16 @@ class Settings(BaseSettings):
     migration_database_url: PostgresDsn = Field(
         default=PostgresDsn("postgresql+asyncpg://mos:mos@localhost:5432/mos"),
     )
+    # Outbox relay: its own role (mos_relay), which reads every organization's events and
+    # marks them relayed, and nothing else.
+    relay_database_url: PostgresDsn = Field(
+        default=PostgresDsn("postgresql+asyncpg://mos_relay_user:mos_relay@localhost:5432/mos"),
+    )
     redis_url: RedisDsn = Field(default=RedisDsn("redis://localhost:6379/0"))
+    outbox_poll_seconds: float = Field(default=1.0, gt=0, le=60)
+    outbox_batch_size: int = Field(default=100, ge=1, le=1000)
+    # Entries kept in each organization's event stream (trimmed approximately).
+    outbox_stream_maxlen: int = Field(default=10_000, ge=100)
     dependency_timeout_seconds: float = 2.0
     # OIDC (provider-agnostic; OD-06). Unset issuer = authentication disabled (all 401).
     auth_issuer: str | None = None

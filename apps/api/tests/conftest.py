@@ -85,6 +85,23 @@ async def test_db() -> AsyncIterator[DbHandles]:
     await owner_engine.dispose()
 
 
+@pytest.fixture(scope="session")
+async def relay_maker(test_db: DbHandles) -> AsyncIterator[async_sessionmaker[AsyncSession]]:
+    """Sessions as the outbox relay's login role (member of ``mos_relay``)."""
+    relay_url = make_url(str(get_settings().relay_database_url)).set(
+        database=make_url(test_db.app_url).database
+    )
+    await _bootstrap(
+        relay_url.username or "mos_relay_user",
+        relay_url.password or "mos_relay",
+        test_db.owner_url,
+        member_of="mos_relay",
+    )
+    engine = create_async_engine(relay_url.render_as_string(hide_password=False))
+    yield async_sessionmaker(engine, expire_on_commit=False)
+    await engine.dispose()
+
+
 async def make_user(db: DbHandles, email: str) -> AppUser:
     async with db.app_maker() as session, session.begin():
         user = AppUser(

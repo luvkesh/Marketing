@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import DateTime, ForeignKeyConstraint, Index, SmallInteger, String, func
+from sqlalchemy import DateTime, ForeignKeyConstraint, Index, SmallInteger, String, func, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -11,8 +11,8 @@ from mos.core.db import Base, IdMixin
 
 class OutboxEvent(IdMixin, Base):
     """One domain event: ``{eventType, version, orgId, brandId, entity, entityId, occurredAt,
-    actor, data}``. Append-only for the app; ids are time-ordered (uuid7), so the relay
-    publishes in id order."""
+    actor, data}``. Append-only for the app; ids are time-ordered (uuid7). The relay
+    (``mos_relay`` role) delivers pending events in id order and sets ``relayed_at``."""
 
     __tablename__ = "outbox_event"
     __table_args__ = (
@@ -22,6 +22,7 @@ class OutboxEvent(IdMixin, Base):
             ondelete="CASCADE",
         ),
         Index("ix_outbox_event_org_id", "organization_id", "id"),
+        Index("ix_outbox_event_pending", "id", postgresql_where=text("relayed_at IS NULL")),
     )
 
     organization_id: Mapped[UUID]
@@ -37,3 +38,5 @@ class OutboxEvent(IdMixin, Base):
     occurred_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+    # Set once by the relay after the event reached the stream and its handlers.
+    relayed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #23 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #24 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,12 +12,19 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "analytics page, MetricValue and inspector" (stacked on the integrations page): backlog 2.6.6.
+  - `MetricValue` component renders all six classifications per UI_UX_DESIGN_SYSTEM.md §5 (unavailable is "—" with its reason, never 0; estimated, forecast and proxy carry a text chip) plus Provisional and Demo data badges. Values are formatted from exact decimal strings; money inputs from minor units without floats.
+  - `/o/{org}/b/{brand}/analytics`: calculate any registry KPI for a period, realm (live or demo), optional channel and source. The result is stored and linked as `?calculation={id}`.
+  - Inspector drawer (native dialog): definition and version, formula, limitations, summed inputs, every observation used with its source, the raw records with SHA-256, and the sources.
+  - `GET /kpis` now also returns each KPI's input units and decimals.
+  - Fixed: a new user's first page load sends several API calls at once, and they could fail on the users unique constraint (select-then-insert race). User creation now uses `ON CONFLICT DO NOTHING`; a regression test sends 6 concurrent first requests.
+  - Verified locally: 40 web unit tests (every classification rendered); 12 Playwright e2e tests, including sync → demo CTR → inspector shows formula, inputs, 60 observations and the raw hash → the same KPI on live data is unavailable. API suite 666 passed.
+  - Not yet: trend charts, saved views and the dashboard metrics endpoint (`GET /brands/{b}/metrics`), freshness dot (2.6.7).
 - P2 PR "integrations page" (stacked on connector sync): web half of backlog 2.5.2 (badge shown) and the account half of 2.5.3 without OAuth.
   - `/o/{org}/b/{brand}/integrations`: connected accounts with status and a "Demo data" badge for simulated accounts; connect, reconnect, disconnect (each through the Action Gateway, with its reasons shown when refused) and sync a date window. Expired sign-ins show as `expired` with the platform's message.
   - Available platforms list; real platforms show "Sign-in not built yet" and cannot be connected.
   - OpenAPI now documents the 200 replay bodies (connect, sync, measurement upload, pause), so the generated client types them.
   - Verified locally: 33 web unit tests; 11 Playwright e2e tests, including connect → sync 300 demo numbers → replay → expired sign-in → disconnect → reconnect.
-  - Not yet: MetricValue component, Inspector drawer and Analytics page (2.6.6, next PR).
 - P2 PR "connector sync into measurement" (stacked on integration accounts): backlog 2.6.1 for connector sources (P2 exit criteria 4 and 6 with simulated data).
   - `POST …/integrations/{id}/sync` pulls a window from a connected account into its measurement source; replaying the same window and payload returns the earlier run.
   - Raw payload kept write-once with SHA-256; drafts validated against the KPI registry and the window; unchanged values skipped, changed values supersede (re-syncs never double count).

@@ -1874,10 +1874,19 @@ export interface components {
             category: string;
             /** Classification */
             classification: string;
+            /** Decimals */
+            decimals: number;
             /** Direction */
             direction: string;
             /** Formula */
             formula: string;
+            /**
+             * Inputs
+             * @description Input metric keys and their units.
+             */
+            inputs: {
+                [key: string]: string;
+            };
             /** Key */
             key: string;
             /** Name */

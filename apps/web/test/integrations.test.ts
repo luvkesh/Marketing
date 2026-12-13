@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { problemState } from "@/lib/form";
-import { defaultWindow, platformLabel, statusTone, syncSummary } from "@/lib/integrations";
+import { platformLabel, statusTone, syncSummary } from "@/lib/integrations";
+import { defaultWindow } from "@/lib/periods";
 
 describe("integrations helpers", () => {
   it("labels platforms", () => {

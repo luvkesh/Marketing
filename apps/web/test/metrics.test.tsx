@@ -1,0 +1,69 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+
+import { MetricValue } from "@/components/metric-value";
+import { formatInput, formatMetric, minorToMajor, storedInputs } from "@/lib/metrics";
+
+describe("formatMetric", () => {
+  it("formats each unit from exact decimal strings", () => {
+    expect(formatMetric("4.25", "percent", null)).toBe("4.25%");
+    expect(formatMetric("120000", "count", null)).toBe("1,20,000");
+    expect(formatMetric("12.40", "currency", "INR")).toBe("₹12.40");
+    expect(formatMetric("3.10", "ratio", null)).toBe("3.10×");
+    expect(formatMetric("1", "days", null)).toBe("1 day");
+    // More digits than a float can hold survive formatting.
+    expect(formatMetric("12345678901234567.89", "count", null)).toBe("12,34,56,78,90,12,34,567.89");
+  });
+
+  it("converts money inputs from minor units without floats", () => {
+    expect(minorToMajor("129950", "INR")).toBe("1299.50");
+    expect(minorToMajor("5", "INR")).toBe("0.05");
+    expect(minorToMajor("-5", "KWD")).toBe("-0.005");
+    expect(minorToMajor("700", "JPY")).toBe("700");
+    expect(formatInput("129950", "currency", "INR")).toBe("₹1,299.50");
+    expect(formatInput(null, "count", null)).toBe("missing");
+  });
+});
+
+const render = (props: Partial<Parameters<typeof MetricValue>[0]>) =>
+  renderToStaticMarkup(
+    <MetricValue value="4.25" status="ok" unit="percent" currency={null} classification="measured" {...props} />,
+  );
+
+describe("MetricValue renders every classification", () => {
+  it("measured and calculated are solid values", () => {
+    expect(render({})).toContain("4.25%");
+    const calculated = render({ classification: "calculated" });
+    expect(calculated).toContain('data-classification="calculated"');
+    expect(calculated).toContain("ƒ");
+  });
+
+  it("estimated, forecast and proxy carry a text chip, not colour alone", () => {
+    expect(render({ classification: "estimated" })).toMatch(/decoration-dotted.*estimated/s);
+    expect(render({ classification: "forecast" })).toMatch(/italic.*forecast/s);
+    expect(render({ classification: "proxy" })).toContain(">proxy<");
+  });
+
+  it("unavailable is a dash with its reason, never zero", () => {
+    const html = render({ value: null, status: "unavailable", classification: "unavailable", reason: "no data for this scope and period" });
+    expect(html).toContain("—");
+    expect(html).toContain("Unavailable: no data for this scope and period");
+    expect(html).not.toMatch(/>0(\.0+)?%?</);
+  });
+
+  it("badges demo and provisional numbers", () => {
+    const html = render({ realm: "demo", provisional: true });
+    expect(html).toContain("Demo data");
+    expect(html).toContain("Provisional");
+    expect(render({ realm: "live" })).not.toContain("Demo data");
+  });
+});
+
+describe("storedInputs", () => {
+  it("reads the sums and context a calculation stored", () => {
+    expect(
+      storedInputs({ observations: ["a", "b"], sums: { clicks: "40", impressions: null }, context: { attribution: "last_click" } }),
+    ).toEqual({ sums: [["clicks", "40"], ["impressions", null]], context: [["attribution", "last_click"]] });
+    expect(storedInputs({})).toEqual({ sums: [], context: [] });
+  });
+});

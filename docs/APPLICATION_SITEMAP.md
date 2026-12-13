@@ -17,7 +17,7 @@ Status: Phase 0 draft v0.1. Diagram: `diagrams/07-navigation.md`. Phase column =
 | 11 | Advertising Centre | `/ads` (accounts, campaigns, hero content, budgets, optimization log, experiments, controls) | P7 |
 | 12 | Website & SEO Centre | `/web` (sites, audit, SEO, blog, landing pages, changes) | P6 |
 | 13 | Community Centre | `/community` (inbox, reviews, sentiment, escalations) | P5 |
-| 14 | Analytics & Reports | `/analytics` (executive, brand, engagement, commercial, ads, web, attribution, custom, provenance explorer) | P2 base, P7 commercial |
+| 14 | Analytics & Reports | `/analytics` (executive, brand, engagement, commercial, ads, web, attribution, custom, provenance explorer). P2 base built: calculate any registry KPI for a period, realm and optional channel or source; `?calculation={id}` shows the stored result with its inspector | P2 base, P7 commercial |
 | 15 | Experimentation & Learning | `/experiments`, `/learning` | P8 |
 | 16 | Automation & Workflow Builder | `/workflows` (runs, DAG view) P2; `/workflows/builder` P8 | P2/P8 |
 | 17 | Approvals & Governance | `/governance` (approvals, policies, budgets, risk alerts, audit, emergency controls) | P2 |

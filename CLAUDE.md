@@ -29,7 +29,7 @@ AI writes the code and one human reviews and merges. Keep each PR small and revi
 Frontend: Next.js (App Router), React, TypeScript strict, Tailwind, `packages/ui` (Radix-based). Backend: Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2 + Alembic, PostgreSQL 16 + pgvector, Redis, Temporal (Python SDK), S3-compatible storage. Observability: OpenTelemetry. Package managers: pnpm (JS) and uv (Python).
 
 ## Layout
-`apps/web`, `apps/api/src/mos/<module>`, Temporal workflows and activities in `apps/api/src/mos/orchestration` (ADR-019; workers run the API image with `python -m mos.cli worker --pool <pool>`), `packages/{ui,api-client,schemas}`, `apps/api/src/mos/connectors/<platform>` (ADR-017), agent definitions in `apps/api/src/mos/agents/definitions/<department>/<id>.v<version>.yaml` (ADR-020), `infra/`, `docs/`, `tests/`. Modules talk through public service interfaces (`mos/<module>/api.py`); import-linter enforces this.
+`apps/web`, `apps/api/src/mos/<module>`, agent context reads in `apps/api/src/mos/agent_context` (one layer above the domain modules), Temporal workflows and activities in `apps/api/src/mos/orchestration` (ADR-019; workers run the API image with `python -m mos.cli worker --pool <pool>`), `packages/{ui,api-client,schemas}`, `apps/api/src/mos/connectors/<platform>` (ADR-017), agent definitions in `apps/api/src/mos/agents/definitions/<department>/<id>.v<version>.yaml` (ADR-020), `infra/`, `docs/`, `tests/`. Modules talk through public service interfaces (`mos/<module>/api.py`); import-linter enforces this.
 
 ## Coding standards
 - Python: mypy --strict, ruff, pytest. Domain logic is in services, not routers. No business logic in Temporal workflow code beyond orchestration; IO goes in activities.

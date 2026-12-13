@@ -28,7 +28,7 @@ Like the gateway, nothing raises after writing: the caller commits, then reads t
 import hashlib
 import logging
 import time
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Final
 from uuid import UUID
@@ -36,6 +36,8 @@ from uuid import UUID
 from pydantic import BaseModel, ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from mos.agents import context as agent_context
+from mos.agents.context import ContextItem
 from mos.agents.contracts import CONTRACTS
 from mos.agents.definition import AgentDefinition
 from mos.agents.models import AgentExecution
@@ -54,7 +56,7 @@ from mos.outbox import service as outbox
 logger = logging.getLogger("mos.agents.runtime")
 
 # Bumped whenever the framing below changes, so executions show which framing they ran with.
-RUNTIME_VERSION: Final = 2
+RUNTIME_VERSION: Final = 3
 RUNTIME_RULES: Final = (
     "Rules of this runtime:\n"
     "- Answer with JSON matching the output schema, and nothing else.\n"
@@ -127,10 +129,12 @@ async def run(
     brand_id: UUID | None = None,
     task_id: UUID | None = None,
     tools: Mapping[str, AgentTool] | None = None,
+    context: Sequence[ContextItem] = (),
     allow_draft: bool = False,
 ) -> Execution:
     """Run one agent once and record it. ``tools`` maps catalogue names to implementations;
-    only those the definition allows are offered. ``allow_draft`` is for evals only."""
+    only those the definition allows are offered. ``context`` items must come from scopes
+    the definition declares (``mos.agent_context.build``). ``allow_draft`` is for evals."""
     if definition.status == "retired" or (definition.status == "draft" and not allow_draft):
         raise AgentNotRunnableError(f"{definition.ref} is {definition.status}")
     if definition.runtime_template not in TEMPLATES:
@@ -138,6 +142,7 @@ async def run(
             f"{definition.ref} needs the {definition.runtime_template} template, not built yet"
         )
     offered = _offered(definition, tools or {})
+    agent_context.check(definition, context)
     if brand_id is not None and ctx.brand_ids is not None and brand_id not in ctx.brand_ids:
         raise not_found("brand")
     if brand_id is None and ctx.brand_ids is not None:
@@ -145,14 +150,21 @@ async def run(
     data = _validated_input(definition, payload)
     output_model = CONTRACTS[definition.output_contract]
     limit = definition.cost_limits.per_execution_nanos
-    rules = f"{RUNTIME_RULES}\n{TOOL_RULES}" if offered else RUNTIME_RULES
+    rules = RUNTIME_RULES
+    if offered:
+        rules += f"\n{TOOL_RULES}"
+    if context:
+        rules += f"\n{agent_context.CONTEXT_RULES}"
     system = f"{definition.instructions.strip()}\n\n{rules}"
     specs = tuple(t.spec() for t in offered.values())
     steps = MAX_STEPS if definition.runtime_template == "llm_tool_loop" else 1
 
     started = time.monotonic()
     state = _Run(uuid7(), session, ctx, definition, brand_id, offered)
-    messages: list[Message] = [Message("user", _render(definition, data))]
+    prompt = _render(definition, data)
+    if context:
+        prompt = f"{agent_context.render(context)}\n\n{prompt}"
+    messages: list[Message] = [Message("user", prompt)]
     output: BaseModel | None = None
     status: str = "escalated"
     reason: str | None = "step_limit"
@@ -233,6 +245,7 @@ async def run(
         "task_id": str(task_id) if task_id else None,
         "steps": row.steps,
         "tool_calls": len(state.tool_log),
+        "context": agent_context.summary(context),
         "cost_nanos": row.cost_nanos,
         "over_limit": row.over_limit,
     }
@@ -338,7 +351,7 @@ def _validated_input(definition: AgentDefinition, payload: BaseModel | dict[str,
 def _render(definition: AgentDefinition, data: BaseModel) -> str:
     return (
         f'<input contract="{definition.input_contract}">\n'
-        f"{data.model_dump_json(indent=2)}\n"
+        f"{agent_context.neutralize(data.model_dump_json(indent=2))}\n"
         "</input>"
     )
 

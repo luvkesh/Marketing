@@ -1,0 +1,175 @@
+"""``build``: the context items for one agent run, read only from the memory scopes the
+agent's definition declares, each labelled with its trust (AGENT_ARCHITECTURE.md §5).
+
+Sources so far:
+
+- confirmed_knowledge: current confirmed business facts (CONFIRMED).
+- proposed_knowledge: proposed facts and AI-proposed guideline sections (AI OBSERVATION).
+- brand_guidelines: current confirmed guideline sections (CONFIRMED).
+- approved_claims: approved claims valid today (CONFIRMED), cited by claim id.
+- audience_insights: confirmed segments (CONFIRMED) and AI-proposed ones (AI OBSERVATION).
+
+strategy_history, experiment_results and performance_history have no source yet (P3 and P5
+add strategies, experiments and learning records; KPI values reach agents as calculations in
+their input, never as free text). Every read runs under row-level security and is limited to
+one brand.
+"""
+
+import json
+from collections.abc import Awaitable, Callable
+from datetime import UTC, date, datetime
+from typing import Any, Final
+from uuid import UUID
+
+from sqlalchemy import or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from mos.agents.context import ContextItem
+from mos.agents.definition import AgentDefinition
+from mos.audience.models import AudienceSegment
+from mos.brand import service as brand_service
+from mos.brand.models import ApprovedClaim
+from mos.core.db import OrgContext
+from mos.core.errors import not_found
+from mos.knowledge import facts
+
+MAX_ITEM_CHARS: Final = 4_000
+MAX_ITEMS_PER_SCOPE: Final = 50
+TRUNCATED: Final = " …[truncated]"
+
+Source = Callable[[AsyncSession, UUID, date], Awaitable[list[ContextItem]]]
+
+
+async def build(
+    session: AsyncSession,
+    ctx: OrgContext,
+    definition: AgentDefinition,
+    brand_id: UUID,
+    *,
+    today: date | None = None,
+) -> list[ContextItem]:
+    if ctx.brand_ids is not None and brand_id not in ctx.brand_ids:
+        raise not_found("brand")
+    day = today or datetime.now(UTC).date()
+    items: list[ContextItem] = []
+    for scope in definition.memory_scopes:
+        source = SOURCES.get(scope)
+        if source is not None:
+            items += (await source(session, brand_id, day))[:MAX_ITEMS_PER_SCOPE]
+    return items
+
+
+def _text(value: Any) -> str:
+    text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+    if len(text) > MAX_ITEM_CHARS:
+        return text[: MAX_ITEM_CHARS - len(TRUNCATED)] + TRUNCATED
+    return text
+
+
+async def _confirmed_facts(session: AsyncSession, brand_id: UUID, day: date) -> list[ContextItem]:
+    confirmed, _ = await facts.overview(session, brand_id)
+    return [
+        ContextItem(
+            "confirmed_knowledge", "confirmed", f.key, _text(f.value), f"fact:{f.key}@v{f.version}"
+        )
+        for f in confirmed
+    ]
+
+
+async def _proposals(session: AsyncSession, brand_id: UUID, day: date) -> list[ContextItem]:
+    _, proposed = await facts.overview(session, brand_id)
+    items = [
+        ContextItem(
+            "proposed_knowledge", "unverified", f.key, _text(f.value), f"fact:{f.key}@v{f.version}"
+        )
+        for f in proposed
+    ]
+    _, sections = await brand_service.guidelines_overview(session, brand_id)
+    items += [
+        ContextItem(
+            "proposed_knowledge",
+            "unverified",
+            f"guideline: {s.section}",
+            _text(s.content),
+            f"guideline:{s.section}@v{s.version}",
+        )
+        for s in sections
+    ]
+    return items
+
+
+async def _guidelines(session: AsyncSession, brand_id: UUID, day: date) -> list[ContextItem]:
+    confirmed, _ = await brand_service.guidelines_overview(session, brand_id)
+    return [
+        ContextItem(
+            "brand_guidelines",
+            "confirmed",
+            s.section,
+            _text(s.content),
+            f"guideline:{s.section}@v{s.version}",
+        )
+        for s in confirmed
+    ]
+
+
+async def _claims(session: AsyncSession, brand_id: UUID, day: date) -> list[ContextItem]:
+    rows = await session.scalars(
+        select(ApprovedClaim)
+        .where(
+            ApprovedClaim.brand_id == brand_id,
+            ApprovedClaim.status == "approved",
+            or_(ApprovedClaim.valid_from.is_(None), ApprovedClaim.valid_from <= day),
+            or_(ApprovedClaim.valid_to.is_(None), ApprovedClaim.valid_to >= day),
+        )
+        .order_by(ApprovedClaim.created_at, ApprovedClaim.id)
+    )
+    items = []
+    for claim in rows:
+        markets = f" (markets: {', '.join(claim.markets)})" if claim.markets else ""
+        items.append(
+            ContextItem(
+                "approved_claims",
+                "confirmed",
+                f"approved claim{markets}",
+                _text(claim.claim_text),
+                f"claim:{claim.id}",
+            )
+        )
+    return items
+
+
+async def _audiences(session: AsyncSession, brand_id: UUID, day: date) -> list[ContextItem]:
+    rows = await session.scalars(
+        select(AudienceSegment)
+        .where(
+            AudienceSegment.brand_id == brand_id,
+            AudienceSegment.status.in_(("confirmed", "ai_proposed")),
+        )
+        .order_by(AudienceSegment.name)
+    )
+    items = []
+    for segment in rows:
+        body = {
+            "description": segment.description,
+            "journey_stage": segment.journey_stage,
+            "definition": segment.definition,
+        }
+        items.append(
+            ContextItem(
+                "audience_insights",
+                "confirmed" if segment.status == "confirmed" else "unverified",
+                segment.name,
+                _text({k: v for k, v in body.items() if v}),
+                f"audience:{segment.id}",
+            )
+        )
+    return items
+
+
+SOURCES: Final[dict[str, Source]] = {
+    "confirmed_knowledge": _confirmed_facts,
+    "proposed_knowledge": _proposals,
+    "brand_guidelines": _guidelines,
+    "approved_claims": _claims,
+    "audience_insights": _audiences,
+}

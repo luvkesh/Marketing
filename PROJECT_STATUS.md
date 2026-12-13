@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #35 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #36 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,12 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "agent context" (stacked on the tool loop): backlog 2.3.2 (acceptance: agents receive only declared scopes).
+  - `mos.agent_context.build`: reads only the definition's declared scopes for one brand, labelled by trust: confirmed facts, proposed facts and guideline sections, confirmed guidelines, approved claims valid today, audience segments. Strategy, experiment and performance history have no source yet.
+  - Runtime `context=`: items from undeclared or unknown scopes are refused before anything is called; items render inside `<context>` with trust labels, framing tags inside data are disarmed, and the audit event keeps per-scope counts and a hash. Runtime framing version 3.
+  - New import layer `mos.agent_context` between the API/orchestration and the domain modules.
+  - Verified locally: 7 tests (each scope and label, only declared scopes, one brand and one organization, brand-limited members, long items, rendering and tag disarming, the runtime's prompt and audit, refusal of undeclared scopes). 
+  - Not yet: handlers for the catalogue tools, a context hash on the execution row.
 - P2 PR "agent tool loop" (stacked on gateway tool use): backlog 2.3.3 (acceptance: a tool outside the whitelist is dropped and logged).
   - `llm_tool_loop`: up to 12 model calls; only tools both allowed by the definition and provided by the caller (`AgentTool`) are offered and run. Other calls get an error result and are logged (`agent.tool_refused` audit event, tool log, warning). Arguments validated first; handlers in a savepoint; results cut at 20,000 characters; one cost limit for all steps; `step_limit` escalation.
   - `agent_execution` gains steps, generation_ids and tool_calls (migration 0017, also allows reason `step_limit`). Runtime framing version 2.

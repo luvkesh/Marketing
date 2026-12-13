@@ -1,0 +1,363 @@
+"""Business intelligence API (backlog E1.4): profile, guidelines, claims, catalog, audiences."""
+
+from typing import Annotated, Any
+from uuid import UUID
+
+from fastapi import APIRouter, Body, Depends, status
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from mos.api import crud
+from mos.api.bi_schemas import (
+    AudienceIn,
+    AudienceOut,
+    ClaimAction,
+    ClaimIn,
+    ClaimOut,
+    ClaimPatch,
+    CompetitorIn,
+    CompetitorOut,
+    GuidelineIn,
+    GuidelineOut,
+    GuidelinesOverview,
+    ImportOut,
+    MarginOut,
+    MarketIn,
+    MarketOut,
+    ProductIn,
+    ProductOut,
+    ProductPatch,
+    ProfileDiffOut,
+    ProfileVersionOut,
+    ProposalDecision,
+)
+from mos.api.deps import BrandScope, Maker, brand_scope
+from mos.audience.guard import SensitiveAttributeError, check_definition
+from mos.audience.models import AudienceSegment
+from mos.brand import service as brand_svc
+from mos.brand.models import GUIDELINE_SECTIONS, ApprovedClaim
+from mos.brand.schemas import CompanyProfileContent
+from mos.catalog import service as catalog
+from mos.catalog.models import Competitor, Market, Product
+from mos.core.db import tenant_session
+from mos.core.errors import ProblemError, not_found
+from mos.tenancy.models import Brand, Organization
+
+router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}")
+
+Read = Annotated[BrandScope, Depends(brand_scope("company.read"))]
+WriteCompany = Annotated[BrandScope, Depends(brand_scope("company.write"))]
+WriteGuidelines = Annotated[BrandScope, Depends(brand_scope("guidelines.write"))]
+ApproveClaims = Annotated[BrandScope, Depends(brand_scope("claims.approve"))]
+WriteCatalog = Annotated[BrandScope, Depends(brand_scope("catalog.write"))]
+WriteAudience = Annotated[BrandScope, Depends(brand_scope("audience.write"))]
+
+
+async def _brand_exists(session: AsyncSession, brand_id: UUID) -> Brand:
+    brand: Brand | None = await session.get(Brand, brand_id)
+    if brand is None:
+        raise not_found("brand")
+    return brand
+
+
+# --- company profile ----------------------------------------------------------------------
+
+
+@router.get("/profile", response_model=ProfileVersionOut | None, tags=["company"])
+async def get_profile(s: Read, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        await _brand_exists(session, s.brand_id)
+        return await brand_svc.current_profile(session, s.brand_id)
+
+
+@router.put("/profile", response_model=ProfileVersionOut, tags=["company"])
+async def put_profile(body: CompanyProfileContent, s: WriteCompany, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await brand_svc.save_profile(
+            session, s.ctx, s.brand_id, body.model_dump(mode="json")
+        )
+
+
+@router.get("/profile/versions", response_model=list[ProfileVersionOut], tags=["company"])
+async def list_profile_versions(s: Read, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await brand_svc.profile_versions(session, s.brand_id)
+
+
+@router.get("/profile/diff", response_model=ProfileDiffOut, tags=["company"])
+async def diff_profile(s: Read, maker: Maker, from_version: int, to_version: int) -> ProfileDiffOut:
+    async with tenant_session(s.ctx, maker) as session:
+        a = await brand_svc.profile_version(session, s.brand_id, from_version)
+        b = await brand_svc.profile_version(session, s.brand_id, to_version)
+    return ProfileDiffOut(
+        from_version=from_version,
+        to_version=to_version,
+        changes=brand_svc.diff(a.content, b.content),
+    )
+
+
+@router.post(
+    "/profile/versions/{version}/restore", response_model=ProfileVersionOut, tags=["company"]
+)
+async def restore_profile(version: int, s: WriteCompany, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        old = await brand_svc.profile_version(session, s.brand_id, version)
+        return await brand_svc.save_profile(session, s.ctx, s.brand_id, dict(old.content))
+
+
+# --- guidelines ---------------------------------------------------------------------------
+
+
+@router.get("/guidelines", response_model=GuidelinesOverview, tags=["guidelines"])
+async def get_guidelines(s: Read, maker: Maker) -> GuidelinesOverview:
+    async with tenant_session(s.ctx, maker) as session:
+        await _brand_exists(session, s.brand_id)
+        confirmed, pending = await brand_svc.guidelines_overview(session, s.brand_id)
+    have = {g.section for g in confirmed}
+    return GuidelinesOverview(
+        confirmed=[GuidelineOut.model_validate(g) for g in confirmed],
+        pending_proposals=[GuidelineOut.model_validate(g) for g in pending],
+        missing_sections=[sec for sec in GUIDELINE_SECTIONS if sec not in have],
+    )
+
+
+@router.put("/guidelines/{section}", response_model=GuidelineOut, tags=["guidelines"])
+async def put_guideline(section: str, body: GuidelineIn, s: WriteGuidelines, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await brand_svc.confirm_section(session, s.ctx, s.brand_id, section, body.content)
+
+
+@router.get("/guidelines/{section}/history", response_model=list[GuidelineOut], tags=["guidelines"])
+async def guideline_history(section: str, s: Read, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await brand_svc.section_history(session, s.brand_id, section)
+
+
+@router.post(
+    "/guidelines/proposals/{proposal_id}/decision", response_model=GuidelineOut, tags=["guidelines"]
+)
+async def decide_guideline(  # type: ignore[no-untyped-def]
+    proposal_id: UUID, body: ProposalDecision, s: WriteGuidelines, maker: Maker
+):
+    async with tenant_session(s.ctx, maker) as session:
+        return await brand_svc.decide_proposal(
+            session, s.ctx, s.brand_id, proposal_id, accept=body.accept
+        )
+
+
+# --- claims ---------------------------------------------------------------------------------
+
+
+@router.get("/claims", response_model=list[ClaimOut], tags=["claims"])
+async def list_claims(s: Read, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await crud.list_rows(session, ApprovedClaim, s.brand_id, ApprovedClaim.created_at)
+
+
+@router.post("/claims", response_model=ClaimOut, status_code=201, tags=["claims"])
+async def create_claim(body: ClaimIn, s: WriteGuidelines, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        await _brand_exists(session, s.brand_id)
+        return await brand_svc.create_claim(
+            session, s.ctx, s.brand_id, body.model_dump(mode="json")
+        )
+
+
+@router.patch("/claims/{claim_id}", response_model=ClaimOut, tags=["claims"])
+async def patch_claim(claim_id: UUID, body: ClaimPatch, s: WriteGuidelines, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await brand_svc.update_claim(
+            session, s.ctx, s.brand_id, claim_id, body.model_dump(mode="json", exclude_unset=True)
+        )
+
+
+@router.post("/claims/{claim_id}/submit", response_model=ClaimOut, tags=["claims"])
+async def submit_claim(claim_id: UUID, s: WriteGuidelines, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await brand_svc.transition_claim(session, s.ctx, s.brand_id, claim_id, "submit")
+
+
+@router.post("/claims/{claim_id}/decision", response_model=ClaimOut, tags=["claims"])
+async def decide_claim(claim_id: UUID, body: ClaimAction, s: ApproveClaims, maker: Maker) -> Any:
+    if body.action == "submit":
+        raise ProblemError(422, "validation_failed", "use /submit")
+    async with tenant_session(s.ctx, maker) as session:
+        return await brand_svc.transition_claim(
+            session, s.ctx, s.brand_id, claim_id, body.action, body.note
+        )
+
+
+# --- products -------------------------------------------------------------------------------
+
+
+def _product_out(p: Product) -> ProductOut:
+    out = ProductOut.model_validate(p)
+    m = catalog.gross_margin(p.price_minor, p.unit_cost_minor)
+    out.gross_margin = MarginOut(value_pct=m.value_pct, status=m.status, reason=m.reason)
+    return out
+
+
+@router.get("/products", response_model=list[ProductOut], tags=["catalog"])
+async def list_products(s: Read, maker: Maker) -> list[ProductOut]:
+    async with tenant_session(s.ctx, maker) as session:
+        rows = await crud.list_rows(session, Product, s.brand_id, Product.sku)
+    return [_product_out(p) for p in rows]
+
+
+@router.post("/products", response_model=ProductOut, status_code=201, tags=["catalog"])
+async def create_product(body: ProductIn, s: WriteCatalog, maker: Maker) -> ProductOut:
+    async with tenant_session(s.ctx, maker) as session:
+        await _brand_exists(session, s.brand_id)
+        row = await crud.create_row(session, s.ctx, Product, s.brand_id, body.model_dump())
+    return _product_out(row)
+
+
+@router.patch("/products/{product_id}", response_model=ProductOut, tags=["catalog"])
+async def patch_product(
+    product_id: UUID, body: ProductPatch, s: WriteCatalog, maker: Maker
+) -> ProductOut:
+    async with tenant_session(s.ctx, maker) as session:
+        row = await crud.update_row(
+            session, s.ctx, Product, s.brand_id, product_id, body.model_dump(exclude_unset=True)
+        )
+    return _product_out(row)
+
+
+@router.post("/products/import", response_model=ImportOut, tags=["catalog"])
+async def import_products(
+    s: WriteCatalog, maker: Maker, csv_text: Annotated[str, Body(media_type="text/csv")]
+) -> ImportOut:
+    async with tenant_session(s.ctx, maker) as session:
+        await _brand_exists(session, s.brand_id)
+        org = await session.get(Organization, s.ctx.org_id)
+        parsed = catalog.parse_products_csv(csv_text, org.default_currency if org else "INR")
+        if parsed.errors:
+            raise ProblemError(
+                422, "import_invalid", "file rejected; nothing was imported", parsed.errors
+            )
+        existing = {
+            p.sku: p
+            for p in (
+                await session.scalars(select(Product).where(Product.brand_id == s.brand_id))
+            ).all()
+        }
+        created = updated = 0
+        for row in parsed.rows:
+            if row["sku"] in existing:
+                await crud.update_row(
+                    session, s.ctx, Product, s.brand_id, existing[row["sku"]].id, row
+                )
+                updated += 1
+            else:
+                await crud.create_row(session, s.ctx, Product, s.brand_id, row)
+                created += 1
+    return ImportOut(created=created, updated=updated, errors=[])
+
+
+# --- markets & competitors ---------------------------------------------------------------------
+
+
+@router.get("/markets", response_model=list[MarketOut], tags=["catalog"])
+async def list_markets(s: Read, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await crud.list_rows(session, Market, s.brand_id, Market.country)
+
+
+@router.post("/markets", response_model=MarketOut, status_code=201, tags=["catalog"])
+async def create_market(body: MarketIn, s: WriteCatalog, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        await _brand_exists(session, s.brand_id)
+        return await crud.create_row(session, s.ctx, Market, s.brand_id, body.model_dump())
+
+
+@router.put("/markets/{market_id}", response_model=MarketOut, tags=["catalog"])
+async def put_market(market_id: UUID, body: MarketIn, s: WriteCatalog, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await crud.update_row(
+            session, s.ctx, Market, s.brand_id, market_id, body.model_dump()
+        )
+
+
+@router.delete("/markets/{market_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["catalog"])
+async def delete_market(market_id: UUID, s: WriteCatalog, maker: Maker) -> None:
+    async with tenant_session(s.ctx, maker) as session:
+        await crud.delete_row(session, s.ctx, Market, s.brand_id, market_id)
+
+
+@router.get("/competitors", response_model=list[CompetitorOut], tags=["catalog"])
+async def list_competitors(s: Read, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await crud.list_rows(session, Competitor, s.brand_id, Competitor.name)
+
+
+@router.post("/competitors", response_model=CompetitorOut, status_code=201, tags=["catalog"])
+async def create_competitor(body: CompetitorIn, s: WriteCatalog, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        await _brand_exists(session, s.brand_id)
+        return await crud.create_row(session, s.ctx, Competitor, s.brand_id, body.model_dump())
+
+
+@router.put("/competitors/{competitor_id}", response_model=CompetitorOut, tags=["catalog"])
+async def put_competitor(
+    competitor_id: UUID, body: CompetitorIn, s: WriteCatalog, maker: Maker
+) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await crud.update_row(
+            session, s.ctx, Competitor, s.brand_id, competitor_id, body.model_dump()
+        )
+
+
+@router.delete("/competitors/{competitor_id}", status_code=204, tags=["catalog"])
+async def delete_competitor(competitor_id: UUID, s: WriteCatalog, maker: Maker) -> None:
+    async with tenant_session(s.ctx, maker) as session:
+        await crud.delete_row(session, s.ctx, Competitor, s.brand_id, competitor_id)
+
+
+# --- audiences ---------------------------------------------------------------------------------
+
+
+def _guard(body: AudienceIn) -> None:
+    try:
+        check_definition(body.definition, name=body.name, description=body.description or "")
+    except SensitiveAttributeError as exc:
+        raise ProblemError(
+            422,
+            "sensitive_attribute",
+            "audience segments cannot use sensitive personal attributes",
+            exc.findings,
+        ) from exc
+
+
+@router.get("/audiences", response_model=list[AudienceOut], tags=["audiences"])
+async def list_audiences(s: Read, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await crud.list_rows(session, AudienceSegment, s.brand_id, AudienceSegment.name)
+
+
+@router.post("/audiences", response_model=AudienceOut, status_code=201, tags=["audiences"])
+async def create_audience(body: AudienceIn, s: WriteAudience, maker: Maker) -> Any:
+    _guard(body)
+    async with tenant_session(s.ctx, maker) as session:
+        await _brand_exists(session, s.brand_id)
+        return await crud.create_row(
+            session,
+            s.ctx,
+            AudienceSegment,
+            s.brand_id,
+            {**body.model_dump(), "source": "manual", "status": "confirmed"},
+        )
+
+
+@router.put("/audiences/{audience_id}", response_model=AudienceOut, tags=["audiences"])
+async def put_audience(audience_id: UUID, body: AudienceIn, s: WriteAudience, maker: Maker) -> Any:
+    _guard(body)
+    async with tenant_session(s.ctx, maker) as session:
+        return await crud.update_row(
+            session, s.ctx, AudienceSegment, s.brand_id, audience_id, body.model_dump()
+        )
+
+
+@router.delete("/audiences/{audience_id}", status_code=204, tags=["audiences"])
+async def delete_audience(audience_id: UUID, s: WriteAudience, maker: Maker) -> None:
+    async with tenant_session(s.ctx, maker) as session:
+        await crud.delete_row(session, s.ctx, AudienceSegment, s.brand_id, audience_id)

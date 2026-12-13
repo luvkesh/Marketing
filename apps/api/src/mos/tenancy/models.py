@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint, ForeignKey, ForeignKeyConstraint, String, UniqueConstraint
+from sqlalchemy import CheckConstraint, ForeignKey, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from mos.core.db import Base, IdMixin, TimestampMixin
@@ -41,12 +41,3 @@ class Brand(IdMixin, TimestampMixin, Base):
     timezone: Mapped[str] = mapped_column(String(64), default="Asia/Kolkata")
     default_language: Mapped[str] = mapped_column(String(16), default="en-IN")
     status: Mapped[str] = mapped_column(String(20), default="active")
-
-
-def brand_fk(column: str = "brand_id") -> ForeignKeyConstraint:
-    """Composite FK for brand-scoped tables: same organization guaranteed by the database."""
-    return ForeignKeyConstraint(
-        ["organization_id", column],
-        ["brand.organization_id", "brand.id"],
-        ondelete="CASCADE",
-    )

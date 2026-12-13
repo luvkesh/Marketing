@@ -66,7 +66,7 @@ type = "layers"
 layers = [
   "mos.main | mos.registry | mos.cli",
   "mos.api",
-  "mos.tenancy",
+  "mos.tenancy | mos.brand | mos.catalog | mos.audience",
   "mos.iam",
   "mos.audit",
   "mos.core",

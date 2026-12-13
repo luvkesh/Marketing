@@ -1,0 +1,92 @@
+"""Shared HTTP test helpers: signed tokens and an app wired to the test database."""
+
+import time
+from collections.abc import AsyncIterator
+from uuid import UUID
+
+import jwt
+from cryptography.hazmat.primitives.asymmetric import rsa
+from httpx import ASGITransport, AsyncClient
+from sqlalchemy import text
+
+from mos.core.config import Settings
+from mos.core.db import OrgContext, tenant_session
+from mos.iam.auth import TokenVerifier
+from mos.iam.models import Membership
+from mos.main import create_app
+from tests.conftest import DbHandles, make_user
+
+ISSUER, AUDIENCE = "https://idp.test", "mos-api"
+KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+OTHER_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+
+
+def token(sub: str, email: str | None = None, **overrides: object) -> str:
+    now = int(time.time())
+    claims: dict[str, object] = {
+        "iss": ISSUER,
+        "aud": AUDIENCE,
+        "sub": sub,
+        "iat": now,
+        "exp": now + 600,
+        "email": email if email is not None else f"{sub}@example.test",
+    }
+    key = overrides.pop("key", KEY)
+    claims.update(overrides)
+    return jwt.encode(claims, key, algorithm="RS256")  # type: ignore[arg-type]
+
+
+def auth(sub: str) -> dict[str, str]:
+    return {"Authorization": f"Bearer {token(sub)}"}
+
+
+def new_sub() -> str:
+    return f"u{time.time_ns()}"
+
+
+async def make_client(test_db: DbHandles) -> AsyncIterator[AsyncClient]:
+    verifier = TokenVerifier(
+        issuer=ISSUER, audience=AUDIENCE, key_resolver=lambda _t: KEY.public_key()
+    )
+    app = create_app(Settings(environment="ci"), {}, verifier=verifier, maker=test_db.app_maker)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+        yield c
+
+
+async def new_org(client: AsyncClient, sub: str) -> dict[str, str]:
+    resp = await client.post(
+        "/api/v1/orgs", json={"name": f"Org {sub}", "brand_name": "Main"}, headers=auth(sub)
+    )
+    assert resp.status_code == 201, resp.text
+    org: dict[str, str] = resp.json()
+    return org
+
+
+async def user_id_of(client: AsyncClient, sub: str) -> UUID:
+    return UUID((await client.get("/api/v1/me", headers=auth(sub))).json()["id"])
+
+
+async def first_brand(client: AsyncClient, sub: str, org_id: str) -> str:
+    brands = (await client.get(f"/api/v1/orgs/{org_id}/brands", headers=auth(sub))).json()
+    return str(brands[0]["id"])
+
+
+async def add_member(
+    test_db: DbHandles, org_id: UUID, owner_id: UUID, role: str, brand_ids: list[UUID] | None = None
+) -> tuple[str, UUID]:
+    sub = new_sub()
+    user = await make_user(test_db, f"{sub}@example.test")
+    ctx = OrgContext(org_id=org_id, actor_type="user", actor_id=owner_id, user_id=owner_id)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        m = Membership(
+            organization_id=org_id, user_id=user.id, role=role, status="active", brand_ids=brand_ids
+        )
+        session.add(m)
+        await session.flush()
+        membership_id = m.id
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            text("UPDATE app_user SET oidc_issuer = :i, oidc_subject = :s WHERE id = :u"),
+            {"i": ISSUER, "s": sub, "u": user.id},
+        )
+    return sub, membership_id

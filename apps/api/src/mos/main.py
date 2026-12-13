@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from mos.api.bi_routes import router as bi_router
 from mos.api.routes import router as api_router
 from mos.core.config import Settings, get_settings
 from mos.core.db import get_sessionmaker
@@ -24,6 +25,7 @@ def create_app(
     install_handlers(app)
     app.include_router(build_router(settings, checks))
     app.include_router(api_router)
+    app.include_router(bi_router)
     return app
 
 

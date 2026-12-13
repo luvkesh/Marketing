@@ -1,0 +1,118 @@
+"""Deterministic guard against sensitive personal attributes in audience definitions.
+
+Segments may describe needs, interests, behaviour and geography. They may not target
+special-category data (health, religion, ethnicity, sexual orientation, political or
+union views, genetic/biometric data, criminal history) or financial vulnerability,
+in line with GDPR Art. 9, India's DPDP Act and Meta/Google ad policies.
+
+This is a keyword guard: it blocks obvious cases and is not a classifier. Anything it
+misses is still subject to Compliance QA and platform policy review later.
+"""
+
+import re
+from typing import Any
+
+ALLOWED_KEYS = frozenset(
+    {
+        "geographies",
+        "age_range",
+        "languages",
+        "interests",
+        "needs",
+        "pain_points",
+        "purchase_behaviors",
+        "purchase_motivations",
+        "preferred_channels",
+        "price_sensitivity",
+        "journey_stage",
+        "historical_conversion",
+        "occupations",
+        "company_size",
+        "industries",
+        "notes",
+    }
+)
+
+_BLOCKED_TERMS = {
+    "health": [
+        r"health condition",
+        r"diagnos\w*",
+        r"disease",
+        r"illness",
+        r"disabilit\w*",
+        r"pregnan\w*",
+        r"diabet\w*",
+        r"cancer",
+        r"hiv",
+        r"mental health",
+        r"depress\w*",
+        r"medication",
+    ],
+    "religion": [
+        r"religio\w*",
+        r"hindu\w*",
+        r"muslim\w*",
+        r"christian\w*",
+        r"sikh\w*",
+        r"jain\w*",
+        r"buddhis\w*",
+        r"jew\w*",
+        r"caste",
+    ],
+    "ethnicity": [r"ethnic\w*", r"\brace\b", r"racial"],
+    "sexual_orientation": [
+        r"sexual orientation",
+        r"\bgay\b",
+        r"lesbian",
+        r"bisexual",
+        r"lgbt\w*",
+        r"queer",
+    ],
+    "political_opinion": [r"political (view|opinion|affiliation)\w*", r"party member\w*", r"voter"],
+    "union_membership": [r"trade union", r"union member\w*"],
+    "genetic_biometric": [r"genetic", r"biometric", r"\bdna\b"],
+    "criminal_record": [r"criminal (record|history)", r"convict\w*"],
+    "financial_vulnerability": [
+        r"\bdebt\b",
+        r"bankrupt\w*",
+        r"low credit",
+        r"payday",
+        r"loan default",
+    ],
+}
+_COMPILED = {k: [re.compile(p, re.IGNORECASE) for p in v] for k, v in _BLOCKED_TERMS.items()}
+
+
+class SensitiveAttributeError(ValueError):
+    def __init__(self, findings: list[dict[str, str]]) -> None:
+        super().__init__("audience definition uses sensitive attributes")
+        self.findings = findings
+
+
+def _strings(value: Any, path: str) -> list[tuple[str, str]]:
+    if isinstance(value, str):
+        return [(path, value)]
+    if isinstance(value, dict):
+        out: list[tuple[str, str]] = []
+        for k, v in value.items():
+            out += [(f"{path}.{k}", str(k)), *_strings(v, f"{path}.{k}")]
+        return out
+    if isinstance(value, list):
+        return [item for i, v in enumerate(value) for item in _strings(v, f"{path}[{i}]")]
+    return []
+
+
+def check_definition(definition: dict[str, Any], *, name: str = "", description: str = "") -> None:
+    findings: list[dict[str, str]] = []
+    for key in definition:
+        if key not in ALLOWED_KEYS:
+            findings.append({"path": key, "category": "unknown_attribute", "match": key})
+    texts = [("name", name), ("description", description), *_strings(definition, "definition")]
+    for path, text in texts:
+        for category, patterns in _COMPILED.items():
+            for pattern in patterns:
+                m = pattern.search(text)
+                if m:
+                    findings.append({"path": path, "category": category, "match": m.group(0)})
+    if findings:
+        raise SensitiveAttributeError(findings)

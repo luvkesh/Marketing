@@ -13,7 +13,7 @@ from datetime import datetime
 from functools import lru_cache
 from uuid import UUID
 
-from sqlalchemy import DateTime, MetaData, func, text
+from sqlalchemy import DateTime, ForeignKeyConstraint, MetaData, func, text
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -48,6 +48,17 @@ class TimestampMixin:
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+
+
+def brand_fk(column: str = "brand_id") -> ForeignKeyConstraint:
+    """Composite FK for brand-scoped tables: the database guarantees the same organization.
+
+    Plain foreign keys are checked without row-level security, so a single-column FK to
+    ``brand.id`` could reference another organization's brand.
+    """
+    return ForeignKeyConstraint(
+        ["organization_id", column], ["brand.organization_id", "brand.id"], ondelete="CASCADE"
     )
 
 

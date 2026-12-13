@@ -12,6 +12,13 @@ Last updated: 2026-12-12 · Current phase: **P1 Platform foundation (started)**.
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P1 PR "business intelligence" (stacked on the auth PR): backlog 1.4.1-1.4.5.
+  - Versioned company profile (history, diff, restore; identical saves do not create versions).
+  - 17 brand-guideline sections: confirmed vs AI-proposed; only a person can confirm or accept a proposal.
+  - Approved claims lifecycle (draft → pending → approved/rejected → retired); approval needs evidence or an explicit "no evidence" acknowledgement, enforced in the service and by a DB check constraint.
+  - Products (integer minor units; deterministic gross margin, `unavailable` when inputs are missing), all-or-nothing CSV import, markets, competitors.
+  - Audience segments with an allow-list of attributes and a keyword guard for sensitive categories (health, religion, ethnicity, sexual orientation, political/union, genetic/biometric, criminal, financial vulnerability). Known limitation: keyword-based, not a classifier.
+  - Verified locally: 106 tests pass; isolation suite now covers 11 tenant tables; composite brand FK proven to reject cross-org brand references below the API.
 - P1 PR "authentication, roles and organization API" (stacked on the tenancy PR): backlog 1.2.1, 1.2.4.
   - Provider-agnostic OIDC bearer-token verification (issuer, audience, JWKS); a local-only HS256 dev mode that refuses to start in staging/production.
   - `/api/v1/me`, org create/read/update, brands, members (role/brand scope/revoke), audit list + chain verification. Errors are problem+json.

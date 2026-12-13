@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 
 
 class ProblemError(Exception):
-    def __init__(self, status: int, code: str, title: str, detail: str | None = None) -> None:
+    def __init__(self, status: int, code: str, title: str, detail: Any = None) -> None:
         super().__init__(title)
         self.status = status
         self.code = code

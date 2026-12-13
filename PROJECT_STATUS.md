@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #31 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #32 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,10 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "per-call model spend limit" (stacked on agent definitions): prerequisite for agent executions (2.3.3), ADR-018 addendum.
+  - `Gateway.generate(..., max_cost_nanos=...)`: before every attempt (fallbacks and repairs too) the gateway bounds the prompt's tokens from above and lowers `max_tokens` to what the remaining limit pays for at that route's price; when fewer than 256 output tokens fit, nothing more is called and the call ends `over_budget`. `ModelPrice.max_output` finds the most output tokens exactly (long-prompt rates included).
+  - The prompt allowance (2,000 tokens for provider framing) is an estimate, so a recorded cost above the limit is reported (`Generation.over_limit`).
+  - Verified locally: 13 tests (exact output fit, cap and prompt edges, long-prompt rates, prompt bound, unlimited calls unchanged, limit too small calls nothing, a repair it cannot afford is stopped, a repair gets only what is left, an outage costs nothing, a bound violation is reported).
 - P2 PR "agent definitions and registry" (stacked on the business state machine): backlog 2.3.1 (acceptance: invalid YAML fails CI). ADR-020.
   - `mos.agents`: versioned definitions in `agents/definitions/<department>/<id>.v<version>.yaml`, typed Pydantic contracts by `<name>@<version>`, a read-only tool catalogue and memory scopes, and a lock file so published versions never change (`python -m mos.cli agents-lock`).
   - The loader rejects unknown fields, departments, contracts, scopes and tools, action patterns that match nothing, unknown escalation targets, unrouted task types and inexact cost limits.

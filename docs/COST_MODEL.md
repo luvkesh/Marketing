@@ -20,6 +20,8 @@ Model routing by task tier (cheap models for classification/extraction, strong m
 
 Built in P2 (backlog 2.1.3): per-organization **model spend quotas**, a daily and a monthly limit in US cents (platform defaults $25 a day and $500 a month, placeholders until plan pricing, OD-03; owners change them). Spend is the `model_usage` ledger since the UTC period start. Once spend reaches a limit, the gateway refuses calls with a typed `QuotaExceededError` before calling any provider. The check is not a reservation, so calls already running can pass the limit by their own cost; reservations arrive with the budget ledger (P7), which these quotas will move onto as `ai_production` budgets.
 
+Also built in P2: a **per-call spend limit** for agent executions. The gateway lowers each attempt's `max_tokens` so that a conservative bound on the prompt plus the output cannot cost more than what is left of the limit, and makes no attempt that cannot fit (ADR-018 addendum).
+
 ## 5. Planning assumptions (placeholders, to measure in P2–P4)
 | Driver | Assumption per active brand per month |
 |---|---|

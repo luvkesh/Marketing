@@ -16,8 +16,15 @@ unless transcripts are turned off; the provider always receives the request as w
 
 Before anything is called, the organization's model spend quotas are checked (``quota``);
 a call over quota raises ``QuotaExceededError`` and writes nothing.
+
+A call can also carry its own spend limit (``max_cost_nanos``, e.g. an agent's per-execution
+limit). Before each attempt the gateway bounds the prompt's tokens from above
+(``prompt_bound``) and lowers ``max_tokens`` so that the attempt cannot cost more than what
+is left; when not even ``MIN_OUTPUT_TOKENS`` fit, it makes no further attempt and the call
+ends as ``over_budget``.
 """
 
+import json
 import time
 from dataclasses import dataclass, field, replace
 from uuid import UUID
@@ -43,6 +50,14 @@ from mos.model_gateway.types import (
     ProviderUnavailableError,
     Route,
 )
+
+# Prompt tokens are bounded by the UTF-8 bytes of everything sent (byte-level tokenizers
+# encode at least one byte per token) plus this allowance for the provider's own framing:
+# roles, and the instructions it adds for structured output. The allowance is an estimate,
+# so the recorded cost is still compared with the limit (``Generation.over_limit``).
+PROMPT_ALLOWANCE_TOKENS = 2_000
+# An attempt that cannot afford this many output tokens is not made.
+MIN_OUTPUT_TOKENS = 256
 
 REPAIR_PROMPT = (
     "Your previous answer did not match the required JSON schema. Problems:\n{problems}\n"
@@ -71,11 +86,17 @@ class Generation:
     attempts: tuple[Attempt, ...] = field(default_factory=tuple)
     # The validated answer when the call named an output model and succeeded.
     parsed: BaseModel | None = None
+    # The call's spend limit, and whether it stopped the call before an answer.
+    max_cost_nanos: int | None = None
+    stopped_by_limit: bool = False
 
     @property
     def status(self) -> str:
-        """succeeded, refused, rejected, invalid, or unavailable when the last attempt
-        failed (every route was unavailable, or a repair hit an outage)."""
+        """succeeded, refused, rejected, invalid, over_budget when the spend limit left no
+        room for the next attempt, or unavailable when the last attempt failed (every route
+        was unavailable, or a repair hit an outage)."""
+        if self.stopped_by_limit:
+            return "over_budget"
         last = self.attempts[-1].status if self.attempts else "failed"
         return last if last in _FINAL else "unavailable"
 
@@ -86,6 +107,12 @@ class Generation:
     @property
     def cost_nanos(self) -> int:
         return sum(a.cost_nanos for a in self.attempts)
+
+    @property
+    def over_limit(self) -> bool:
+        """The recorded cost exceeded the limit: the prompt bound was wrong. Never expected;
+        callers report it."""
+        return self.max_cost_nanos is not None and self.cost_nanos > self.max_cost_nanos
 
 
 class UnknownTaskTypeError(ValueError):
@@ -109,7 +136,13 @@ class _Call:
     brand_id: UUID | None
     generation_id: UUID
     output: type[BaseModel] | None
+    max_cost_nanos: int | None = None
     attempts: list[Attempt] = field(default_factory=list)
+
+    def remaining(self) -> int | None:
+        if self.max_cost_nanos is None:
+            return None
+        return self.max_cost_nanos - sum(a.cost_nanos for a in self.attempts)
 
 
 class Gateway:
@@ -146,18 +179,26 @@ class Gateway:
         *,
         brand_id: UUID | None = None,
         output: type[BaseModel] | None = None,
+        max_cost_nanos: int | None = None,
     ) -> Generation:
         routes = self._table.for_task(request.task_type)
         if not routes:
             raise UnknownTaskTypeError(f"no routes for task type {request.task_type!r}")
+        if max_cost_nanos is not None and max_cost_nanos <= 0:
+            raise ValueError("max_cost_nanos must be positive")
         # Raises QuotaExceededError before anything is called or written.
         await quota.check(session, ctx, self._quotas)
         if output is not None:
             request = replace(request, output_schema=output.model_json_schema())
-        call = _Call(session, ctx, brand_id, uuid7(), output)
+        call = _Call(session, ctx, brand_id, uuid7(), output, max_cost_nanos)
         tried: _Tried | None = None
+        stopped = False
         for route in routes:
-            tried = await self._attempt(call, route, request)
+            first = await self._attempt(call, route, request)
+            if first is None:
+                stopped = True
+                break
+            tried = first
             if tried.attempt.status == "failed":
                 continue
             repaired = request
@@ -165,18 +206,26 @@ class Gateway:
                 if tried.attempt.status != "invalid" or tried.completion is None:
                     break
                 repaired = _with_repair(repaired, tried.completion, tried.problems)
-                tried = await self._attempt(call, route, repaired)
-            if tried.attempt.status != "failed":
+                again = await self._attempt(call, route, repaired)
+                if again is None:
+                    stopped = True
+                    break
+                tried = again
+            if stopped or tried.attempt.status != "failed":
                 break
             # A repair hit an outage: the next route starts again from the original request.
 
-        answered = tried is not None and tried.attempt.status in ("succeeded", "refused")
+        answered = (
+            not stopped and tried is not None and tried.attempt.status in ("succeeded", "refused")
+        )
         generation = Generation(
             call.generation_id,
             tried.completion if answered and tried else None,
             tried.attempt.route if answered and tried else None,
             tuple(call.attempts),
-            tried.parsed if tried else None,
+            tried.parsed if answered and tried else None,
+            max_cost_nanos,
+            stopped,
         )
         served = generation.route
         await audit.record(
@@ -193,13 +242,24 @@ class Gateway:
                 "attempts": len(call.attempts),
                 "structured": output is not None,
                 "cost_nanos": generation.cost_nanos,
+                "max_cost_nanos": max_cost_nanos,
                 "currency": self._prices.currency,
             },
         )
         return generation
 
-    async def _attempt(self, call: _Call, route: Route, request: ModelRequest) -> _Tried:
-        """One provider call, validated and recorded."""
+    async def _attempt(self, call: _Call, route: Route, request: ModelRequest) -> _Tried | None:
+        """One provider call, validated and recorded; None when the call's spend limit
+        leaves no room for it (nothing is called or recorded)."""
+        remaining = call.remaining()
+        if remaining is not None:
+            price = self._prices.price(route.provider, route.model)
+            assert price is not None  # noqa: S101 (checked for every route at construction)
+            cap = request.max_tokens or route.max_tokens
+            affordable = price.max_output(prompt_bound(request), remaining, cap)
+            if affordable < min(MIN_OUTPUT_TOKENS, cap):
+                return None
+            request = replace(request, max_tokens=affordable)
         started = time.monotonic()
         try:
             completion = await self._providers[route.provider].complete(route, request)
@@ -326,6 +386,14 @@ def _transcript(
         redaction_version=redaction.VERSION,
         truncated=truncated,
     )
+
+
+def prompt_bound(request: ModelRequest) -> int:
+    """An upper bound on the request's prompt tokens (see ``PROMPT_ALLOWANCE_TOKENS``)."""
+    size = len(request.system.encode()) + sum(len(m.text.encode()) for m in request.messages)
+    if request.output_schema is not None:
+        size += len(json.dumps(request.output_schema).encode())
+    return size + PROMPT_ALLOWANCE_TOKENS
 
 
 def _with_repair(request: ModelRequest, answer: Completion, problems: str) -> ModelRequest:

@@ -82,6 +82,9 @@ class DataSource(IdMixin, TimestampMixin, Base):
     freshness_sla_hours: Mapped[int | None] = mapped_column(Integer)
     # Last successful sync, including a connector sync that found nothing new (freshness).
     last_synced_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Set when a stale alert went out, cleared when that is over: one alert
+    # per stale spell (measurement.service.review_freshness).
+    stale_alerted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_by: Mapped[UUID | None]
 
 

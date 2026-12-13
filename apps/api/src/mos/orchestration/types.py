@@ -157,3 +157,51 @@ class GraphReport(BaseModel):
     halted: str | None = None
     # Most agent tasks that ran at the same time.
     peak_parallel: int = 0
+
+
+ACCOUNT_CHANGED = "account_changed"
+
+
+class AccountSyncRequest(BaseModel):
+    """Scheduled syncs of one connected account (``AccountSync``), started by the outbox
+    relay when the account is connected."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    brand_id: UUID
+    account_id: UUID
+    # None: the connector's sync interval. Tests shorten it.
+    interval_seconds: int | None = Field(default=None, ge=1, le=7 * 86_400)
+    # Rounds before the run continues as new, so its history stays short.
+    rounds_per_run: int = Field(default=100, ge=1, le=1000)
+
+    @property
+    def workflow_id(self) -> str:
+        return f"account-sync:{self.account_id}"
+
+
+class SyncPlan(BaseModel):
+    # The account's status; syncs stop when ``active`` is False (revoked, never connected).
+    status: str
+    active: bool
+    sync: bool
+    resources: list[str] = []
+    window_start: date | None = None
+    window_end: date | None = None
+    interval_seconds: int
+    data_source_id: UUID | None = None
+
+
+class FreshnessOutcome(BaseModel):
+    freshness: str
+    # The alert sent by this review: stale or resolved.
+    alert: str | None = None
+
+
+class AccountSyncReport(BaseModel):
+    rounds: int = 0
+    syncs_started: int = 0
+    syncs_failed: int = 0
+    alerts: list[str] = []
+    # Why the syncs stopped (the account's status), or None when the run continued as new.
+    ended: str | None = None

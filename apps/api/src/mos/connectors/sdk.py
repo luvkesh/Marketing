@@ -42,6 +42,8 @@ class CapabilityProfile:
     # How long its numbers stay current without a sync: the freshness SLA of the source a
     # connected account fills (KPI_REGISTRY.md §3.9).
     freshness_sla_hours: int = 36
+    # How often its accounts are synced (AccountSync workflow); well inside the SLA.
+    sync_interval_hours: int = 6
 
 
 @dataclass(frozen=True)

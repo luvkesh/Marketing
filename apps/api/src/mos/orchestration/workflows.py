@@ -12,6 +12,7 @@ from temporalio.common import RetryPolicy
 with workflow.unsafe.imports_passed_through():
     from mos.orchestration.activities import (
         AGENT_ATTEMPTS,
+        AccountSyncActivities,
         AgentActivities,
         ApprovalActivities,
         GraphActivities,
@@ -20,17 +21,22 @@ with workflow.unsafe.imports_passed_through():
     )
     from mos.orchestration.queues import sibling
     from mos.orchestration.types import (
+        ACCOUNT_CHANGED,
         APPROVAL_DECIDED,
+        AccountSyncReport,
+        AccountSyncRequest,
         AgentTaskReport,
         AgentTaskRequest,
         ApprovalOutcome,
         ApprovalWaitRequest,
+        FreshnessOutcome,
         GraphReport,
         GraphRequest,
         GraphStep,
         ReviewPlan,
         ReviewReport,
         ReviewRequest,
+        SyncPlan,
         SyncReport,
         SyncRequest,
     )
@@ -71,6 +77,97 @@ class IntegrationSyncWorkflow:
             start_to_close_timeout=timedelta(minutes=10),
             retry_policy=SYNC_RETRY,
         )
+
+
+@workflow.defn(name="AccountSync")
+class AccountSyncWorkflow:
+    """Scheduled syncs of one connected account (backlog 2.6.7). Every interval (the
+    connector's, 6 hours by default) it syncs each resource over the latest complete days
+    as an ``IntegrationSync`` child, then reviews the source's freshness, which sends one
+    alert when the source goes stale and one when that is over. A sync still retrying (rate
+    limits, outages) is not started again, and the round does not wait past the interval
+    for it. An expired account is reviewed but not synced. Ends when the account is
+    revoked; continues as new every ``rounds_per_run`` rounds. The ``account_changed``
+    signal starts the next round at once (reconnected, revoked)."""
+
+    def __init__(self) -> None:
+        self._changed = False
+        self._running: dict[str, asyncio.Task[SyncReport]] = {}
+
+    @workflow.signal(name=ACCOUNT_CHANGED)
+    def changed(self) -> None:
+        self._changed = True
+
+    @workflow.run
+    async def run(self, request: AccountSyncRequest) -> AccountSyncReport:
+        report = AccountSyncReport()
+        for _ in range(request.rounds_per_run):
+            self._changed = False
+            started = workflow.now()
+            plan: SyncPlan = await workflow.execute_activity_method(
+                AccountSyncActivities.plan,
+                request,
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            if not plan.active:
+                self._collect(report)
+                report.ended = plan.status
+                return report
+            report.rounds += 1
+            if plan.sync and plan.window_start and plan.window_end:
+                for resource in plan.resources:
+                    if resource in self._running:
+                        continue
+                    sync = SyncRequest(
+                        org_id=request.org_id,
+                        brand_id=request.brand_id,
+                        account_id=request.account_id,
+                        resource=resource,
+                        window_start=plan.window_start,
+                        window_end=plan.window_end,
+                    )
+                    self._running[resource] = asyncio.create_task(_sync(sync))
+                    report.syncs_started += 1
+            interval = timedelta(seconds=plan.interval_seconds)
+            if self._running:
+                await workflow.wait(list(self._running.values()), timeout=interval.total_seconds())
+            self._collect(report)
+            if plan.data_source_id is not None:
+                review: FreshnessOutcome = await workflow.execute_activity_method(
+                    AccountSyncActivities.review,
+                    args=[request.org_id, plan.data_source_id],
+                    start_to_close_timeout=DB_TIMEOUT,
+                    retry_policy=DB_RETRY,
+                )
+                if review.alert is not None:
+                    report.alerts.append(review.alert)
+            left = started + interval - workflow.now()
+            if left > timedelta(0):
+                with contextlib.suppress(asyncio.TimeoutError):
+                    await workflow.wait_condition(lambda: self._changed, timeout=left)
+        # Syncs still retrying carry on by themselves (abandoned, not cancelled).
+        workflow.continue_as_new(request)
+
+    def _collect(self, report: AccountSyncReport) -> None:
+        """Forgets finished syncs, counting the ones that failed."""
+        for resource, task in list(self._running.items()):
+            if task.done():
+                if task.exception() is not None:
+                    report.syncs_failed += 1
+                del self._running[resource]
+
+
+async def _sync(request: SyncRequest) -> SyncReport:
+    report: SyncReport = await workflow.execute_child_workflow(
+        IntegrationSyncWorkflow.run,
+        request,
+        id=request.workflow_id,
+        # A sync outlives a run that continues as new or ends; it stops by itself once the
+        # account is no longer connected.
+        parent_close_policy=workflow.ParentClosePolicy.ABANDON,
+    )
+    return report
 
 
 @workflow.defn(name="AgentTask")

@@ -8,7 +8,10 @@ turned into Temporal calls:
   run under the same id is joined, a finished one is left alone), so every approval expires
   at its deadline;
 - ``governance.approval.decided`` signals that run to read the decision now. A run that is
-  not there is fine: the decision is in Postgres, which is what the workflow reads.
+  not there is fine: the decision is in Postgres, which is what the workflow reads;
+- ``integration.connected`` starts the account's scheduled syncs (``AccountSync``), or tells
+  the running one to plan again; ``integration.revoked`` and ``integration.expired`` tell
+  it to plan again, so it stops or pauses syncing at once.
 
 Delivery is at least once (``mos.outbox.relay``): stream readers deduplicate on ``id``, and
 the Temporal calls are idempotent.
@@ -33,8 +36,13 @@ from mos.core.config import Settings
 from mos.core.observability import configure_logging
 from mos.orchestration import client as temporal
 from mos.orchestration.queues import task_queue
-from mos.orchestration.types import APPROVAL_DECIDED, ApprovalWaitRequest
-from mos.orchestration.workflows import ApprovalWaitWorkflow
+from mos.orchestration.types import (
+    ACCOUNT_CHANGED,
+    APPROVAL_DECIDED,
+    AccountSyncRequest,
+    ApprovalWaitRequest,
+)
+from mos.orchestration.workflows import AccountSyncWorkflow, ApprovalWaitWorkflow
 from mos.outbox.models import OutboxEvent
 from mos.outbox.relay import envelope, relay_batch
 
@@ -59,6 +67,9 @@ class Relay:
         self._handlers: dict[str, Callable[[OutboxEvent], Awaitable[None]]] = {
             "governance.approval.requested": self._start_approval_wait,
             "governance.approval.decided": self._signal_approval_wait,
+            "integration.connected": self._start_account_sync,
+            "integration.revoked": self._signal_account_sync,
+            "integration.expired": self._signal_account_sync,
         }
 
     async def deliver(self, event: OutboxEvent) -> None:
@@ -86,8 +97,35 @@ class Relay:
 
     async def _signal_approval_wait(self, event: OutboxEvent) -> None:
         request = ApprovalWaitRequest(org_id=event.organization_id, approval_id=event.entity_id)
+        await self._signal(request.workflow_id, APPROVAL_DECIDED)
+
+    def _account_sync(self, event: OutboxEvent) -> AccountSyncRequest:
+        if event.brand_id is None:
+            raise ValueError(f"integration event {event.id} has no brand")
+        return AccountSyncRequest(
+            org_id=event.organization_id, brand_id=event.brand_id, account_id=event.entity_id
+        )
+
+    async def _start_account_sync(self, event: OutboxEvent) -> None:
+        """Signal-with-start: a running AccountSync plans again at once; otherwise a new run
+        starts (also after an earlier run ended with a revoke)."""
+        request = self._account_sync(event)
+        await self._client.start_workflow(
+            AccountSyncWorkflow.run,
+            request,
+            id=request.workflow_id,
+            task_queue=self._queue,
+            id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            start_signal=ACCOUNT_CHANGED,
+        )
+
+    async def _signal_account_sync(self, event: OutboxEvent) -> None:
+        await self._signal(self._account_sync(event).workflow_id, ACCOUNT_CHANGED)
+
+    async def _signal(self, workflow_id: str, name: str) -> None:
+        """A run that is not there is fine: workflows read their state from Postgres."""
         try:
-            await self._client.get_workflow_handle(request.workflow_id).signal(APPROVAL_DECIDED)
+            await self._client.get_workflow_handle(workflow_id).signal(name)
         except RPCError as err:
             if err.status != RPCStatusCode.NOT_FOUND:
                 raise

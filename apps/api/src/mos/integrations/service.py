@@ -37,7 +37,7 @@ from mos.governance import execution
 from mos.governance import service as gateway
 from mos.governance.gateway import IntegrationState
 from mos.governance.models import ActionRequest
-from mos.integrations.credentials import CredentialAccess, access_token
+from mos.integrations.credentials import CredentialAccess, access_token, call_prover
 from mos.integrations.models import IntegrationAccount, IntegrationSignIn
 from mos.measurement import service as measurement
 from mos.measurement.models import DataSource
@@ -511,7 +511,7 @@ async def sync(
         account = account_for(row)
         if provider is not None and credentials is not None:
             token = await access_token(session, ctx, credentials, row, provider, datetime.now(UTC))
-            account = replace(account, access_token=token)
+            account = replace(account, access_token=token, prove=call_prover(credentials, provider))
         result = await connector.sync(account, resource, window)
     except RateLimitedError as exc:
         if limiter is not None:

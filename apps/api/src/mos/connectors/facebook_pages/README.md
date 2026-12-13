@@ -58,6 +58,16 @@ fill `meta_insights` measurement sources on channel `facebook`.
 A day the answer has no value for has no number (`missing`). A value that is not a whole
 non-negative number, an unreadable `end_time`, or a non-daily period is refused.
 
+## Signed calls (`appsecret_proof`)
+
+Every Graph call made with a token carries `appsecret_proof`, "a sha256 hash of your access
+token, using your app secret as the key" (https://developers.facebook.com/docs/graph-api/securing-requests,
+read 2026-12-13): `/me/permissions` at sign-in, the Page listing, the Page token read and the
+insights call (signed for the Page token it uses). The connector never holds the app secret:
+the sign-in service and the worker hand it a prover (`Account.prove`,
+`mos.connectors.oauth.token_prover`) that signs a given token. The app can therefore turn on
+"Require App Secret" (App Settings > Advanced), which is recommended.
+
 ## Errors (`mos.connectors.meta_api`)
 
 | Meta answer | Connector error | Effect |
@@ -73,7 +83,5 @@ Errors carry only the HTTP status and Meta's code, never Meta's message or a tok
 
 - Not tested against a real Page: that needs the user's Meta app (with Advanced Access to
   these permissions after App Review) and its redirect URL registered.
-- Meta's apps can require `appsecret_proof` on every call ("Require App Secret"); that
-  setting must stay off until the worker sends proofs.
 - Revoking at Meta (`DELETE /me/permissions`) is not done on disconnect yet.
 - Instagram account insights are the `instagram` connector (`../instagram/README.md`).

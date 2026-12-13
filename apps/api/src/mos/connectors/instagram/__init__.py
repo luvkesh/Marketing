@@ -31,6 +31,7 @@ from mos.connectors.sdk import (
     RateLimitedError,
     SyncResult,
     SyncWindow,
+    TokenProver,
     TransientError,
     Verification,
 )
@@ -90,11 +91,13 @@ class Instagram:
     def __init__(self, http: httpx.AsyncClient | None = None) -> None:
         self._api = GraphApi("Instagram", http)
 
-    async def accounts(self, access_token: SecretStr) -> tuple[AccountChoice, ...]:
+    async def accounts(
+        self, access_token: SecretStr, prove: TokenProver | None = None
+    ) -> tuple[AccountChoice, ...]:
         choices: dict[str, AccountChoice] = {}
         params = {"fields": ACCOUNT_FIELDS, "limit": "100"}
         for _ in range(MAX_PAGES):
-            page = await self._api.get("me/accounts", access_token, params, "list accounts")
+            page = await self._api.get("me/accounts", access_token, params, "list accounts", prove)
             for entry in page.get("data", []):
                 linked = entry.get("instagram_business_account")
                 if not isinstance(linked, dict):
@@ -124,7 +127,11 @@ class Instagram:
     async def verify_connection(self, account: Account) -> Health:
         try:
             answer = await self._api.get(
-                account.account_ref, self._token(account), {"fields": "id"}, "account"
+                account.account_ref,
+                self._token(account),
+                {"fields": "id"},
+                "account",
+                account.prove,
             )
         except (AuthExpiredError, PermanentError, TransientError, RateLimitedError) as exc:
             return Health(False, str(exc)[:300])
@@ -146,7 +153,7 @@ class Instagram:
             "until": str(_midnight(window.end + timedelta(days=1))),
         }
         answer = await self._api.get(
-            f"{account.account_ref}/insights", token, request, "account insights"
+            f"{account.account_ref}/insights", token, request, "account insights", account.prove
         )
         # Paging links carry the access token, so they are not kept.
         response = {k: v for k, v in answer.items() if k != "paging"}

@@ -209,7 +209,7 @@ async def complete(
                     {"missing": missing},
                 ),
             )
-        choices = await connector.accounts(grant.access_token)
+        choices = await connector.accounts(grant.access_token, oauth.token_prover(provider, app))
     except ConnectorError as exc:
         await _fail(session, ctx, row, f"{type(exc).__name__}: {exc}")
         status, code_name = (

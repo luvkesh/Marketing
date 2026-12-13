@@ -16,12 +16,19 @@ import httpx
 from pydantic import SecretStr
 
 from mos.connectors.oauth import GRAPH
-from mos.connectors.sdk import AuthExpiredError, PermanentError, RateLimitedError, TransientError
+from mos.connectors.sdk import (
+    AuthExpiredError,
+    PermanentError,
+    RateLimitedError,
+    TokenProver,
+    TransientError,
+)
 
 DOCS = (
     "https://developers.facebook.com/docs/graph-api/guides/error-handling",
     "https://developers.facebook.com/docs/graph-api/overview/rate-limiting",
     "https://developers.facebook.com/docs/graph-api/results",
+    "https://developers.facebook.com/docs/graph-api/securing-requests",
 )
 # Wait and retry: unknown, service, application limit, temporarily blocked.
 RETRY_CODES = {1, 2, 341, 368}
@@ -84,8 +91,18 @@ class GraphApi:
             self._http = httpx.AsyncClient(timeout=30.0, follow_redirects=False)
         return self._http
 
-    async def get(self, path: str, token: SecretStr, params: Mapping[str, str], what: str) -> Any:
+    async def get(
+        self,
+        path: str,
+        token: SecretStr,
+        params: Mapping[str, str],
+        what: str,
+        prove: TokenProver | None = None,
+    ) -> Any:
         query = {**params, "access_token": token.get_secret_value()}
+        if prove is not None:
+            # "add the result as an appsecret_proof parameter to each call you make"
+            query["appsecret_proof"] = prove(token).get_secret_value()
         try:
             response = await self.http.get(
                 f"{GRAPH}/{path}", params=query, headers={"Accept": "application/json"}

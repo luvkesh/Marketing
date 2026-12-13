@@ -31,6 +31,7 @@ from mos.connectors.sdk import (
     RateLimitedError,
     SyncResult,
     SyncWindow,
+    TokenProver,
     TransientError,
     ValueStatus,
     Verification,
@@ -82,7 +83,9 @@ class GoogleAnalytics:
     def __init__(self, http: httpx.AsyncClient | None = None) -> None:
         self._api = GoogleApi("Google Analytics", http)
 
-    async def accounts(self, access_token: SecretStr) -> tuple[AccountChoice, ...]:
+    async def accounts(
+        self, access_token: SecretStr, prove: TokenProver | None = None
+    ) -> tuple[AccountChoice, ...]:
         choices: list[AccountChoice] = []
         params: dict[str, str] = {"pageSize": "200"}
         for _ in range(MAX_SUMMARY_PAGES):

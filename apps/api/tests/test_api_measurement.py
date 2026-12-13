@@ -467,3 +467,168 @@ async def test_observations_and_calculations_are_append_only(
         with pytest.raises(DBAPIError, match="permission denied"):
             async with tenant_session(ctx, test_db.app_maker) as session:
                 await session.execute(text(statement))
+
+
+# --- trends --------------------------------------------------------------------------------
+
+
+async def trend(client: AsyncClient, base: str, sub: str, **params: Any) -> Any:
+    query = {"period_start": str(D1), "period_end": "2026-11-10", **params}
+    return await client.get(f"{base}/measurement/series", params=query, headers=auth(sub))
+
+
+async def stored_calculations(client: AsyncClient, test_db: DbHandles, sub: str, org: str) -> int:
+    ctx = OrgContext(org_id=UUID(org), actor_type="user", actor_id=await user_id_of(client, sub))
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        return int(
+            (await session.execute(text("SELECT count(*) FROM metric_calculation"))).one()[0]
+        )
+
+
+async def test_a_trend_has_one_point_per_calendar_bucket(
+    client: AsyncClient, test_db: DbHandles, brand: tuple[str, str, str]
+) -> None:
+    owner, org_id, base = brand
+    src = await source(client, base, owner)
+    days = [D1 + timedelta(days=i) for i in range(10)]  # Sunday 1 to Tuesday 10 November
+    gap = date(2026, 11, 5)
+    rows = [
+        o
+        for i, day in enumerate(days)
+        if day != gap
+        for o in (obs("impressions", 1000, day), obs("clicks", 10 + i, day))
+    ]
+    assert (await upload(client, base, owner, src["id"], rows)).status_code == 201
+
+    r = await trend(client, base, owner, kpi="ctr")
+    assert r.status_code == 200, r.text
+    daily = r.json()
+    assert (daily["kpi"], daily["version"], daily["unit"]) == ("ctr", 1, "percent")
+    assert (daily["granularity"], daily["realm"]) == ("day", "live")
+    points = daily["points"]
+    assert [p["period_start"] for p in points] == [str(d) for d in days]
+    assert points[0]["value"]["value"] == "1.00"
+    missing = points[4]["value"]
+    # A day without data is unavailable with its reason, never zero.
+    assert (missing["status"], missing["value"]) == ("unavailable", None)
+    assert missing["reason"] == "no data for this scope and period"
+    assert daily["source_ids"] == [src["id"]]
+    assert daily["notes"] == []
+
+    # Weeks run Monday to Sunday and are whole; each is a ratio of sums over its days.
+    weekly = (await trend(client, base, owner, kpi="ctr", granularity="week")).json()
+    assert (weekly["period_start"], weekly["period_end"]) == ("2026-10-26", "2026-11-15")
+    assert [(p["period_start"], p["period_end"]) for p in weekly["points"]] == [
+        ("2026-10-26", "2026-11-01"),
+        ("2026-11-02", "2026-11-08"),
+        ("2026-11-09", "2026-11-15"),
+    ]
+    second = weekly["points"][1]["value"]
+    assert second["inputs"] == {"clicks": "84", "impressions": "6000"}
+    assert (second["value"], second["classification"]) == ("1.40", "calculated")
+    assert weekly["points"][2]["value"]["value"] == "1.85"
+    # The data covers 1 of 7 days in the first week and 6 in the second (5 November is
+    # missing), so a chart can show partial weeks as partial rather than as a drop.
+    coverage = [(p["days"], p["days_with_data"]) for p in weekly["points"]]
+    assert coverage == [(7, 1), (7, 6), (7, 2)]
+
+    monthly = (await trend(client, base, owner, kpi="ctr", granularity="month")).json()
+    (november,) = monthly["points"]
+    assert (november["period_start"], november["period_end"]) == ("2026-11-01", "2026-11-30")
+    assert november["value"]["inputs"] == {"clicks": "131", "impressions": "9000"}
+    assert november["value"]["value"] == "1.46"
+
+    # Reading a trend stores nothing; a point is stored only when someone calculates it.
+    assert await stored_calculations(client, test_db, owner, org_id) == 0
+    value = await calc(
+        client, base, owner, kpi="ctr", period_start="2026-11-02", period_end="2026-11-08"
+    )
+    assert value["value"] == second["value"]
+    assert await stored_calculations(client, test_db, owner, org_id) == 1
+
+
+async def test_a_trend_never_splits_totals_or_mixes_realms(
+    client: AsyncClient, brand: tuple[str, str, str]
+) -> None:
+    owner, _, base = brand
+    src = await source(client, base, owner)
+    week_total = obs("sessions", 700, date(2026, 11, 2), period_end="2026-11-08", grain="week")
+    await upload(client, base, owner, src["id"], [obs("sessions", 5, D1), week_total])
+    demo = await source(client, base, owner, kind="simulated", name="Demo")
+    await upload(client, base, owner, demo["id"], [obs("sessions", 999, D2)])
+
+    daily = (await trend(client, base, owner, kpi="sessions")).json()
+    # The weekly total is not spread over its days.
+    assert daily["notes"] == [
+        "1 observation covers more than one day and is left out; "
+        "choose a coarser granularity to include them"
+    ]
+    assert daily["points"][0]["value"]["value"] == "5"
+    # Demo numbers never reach the live trend.
+    assert daily["points"][1]["value"]["status"] == "unavailable"
+    weekly = (await trend(client, base, owner, kpi="sessions", granularity="week")).json()
+    assert [p["value"]["value"] for p in weekly["points"]] == ["5", "700", None]
+    assert [p["days_with_data"] for p in weekly["points"]] == [1, 7, 0]
+    assert weekly["notes"] == []
+
+    shown = (await trend(client, base, owner, kpi="sessions", realm="demo")).json()
+    assert shown["points"][1]["value"]["value"] == "999"
+    assert shown["points"][1]["value"]["data_realm"] == "demo"
+    assert shown["source_ids"] == [demo["id"]]
+
+
+async def test_trend_requests_are_checked(client: AsyncClient, brand: tuple[str, str, str]) -> None:
+    owner, _, base = brand
+    r = await trend(client, base, owner, kpi="sessions", period_end="2027-11-10")
+    assert (r.status_code, r.json()["code"]) == (422, "too_many_points")
+    r = await trend(client, base, owner, kpi="vibes")
+    assert (r.status_code, r.json()["code"]) == (422, "unknown_kpi")
+    r = await trend(client, base, owner, kpi="sessions", period_end="2026-10-01")
+    assert r.status_code == 422
+    r = await trend(client, base, owner, kpi="sessions", granularity="hour")
+    assert r.status_code == 422
+    r = await trend(client, base, owner, kpi="roas", context=["attribution_model"])
+    assert r.status_code == 422
+    # ROAS needs its attribution context, given as key:value items.
+    src = await source(client, base, owner)
+    await upload(
+        client, base, owner, src["id"], [inr("attributed_revenue", 90_000), inr("spend", 30_000)]
+    )
+    r = await trend(client, base, owner, kpi="roas")
+    assert r.json()["points"][0]["value"]["reason"] == (
+        "required context missing: attribution_model, attribution_window"
+    )
+    r = await trend(
+        client,
+        base,
+        owner,
+        kpi="roas",
+        context=["attribution_model:last_click", "attribution_window:7d_click"],
+    )
+    first = r.json()["points"][0]["value"]
+    assert (first["value"], first["currency"]) == ("3.00", None)
+    assert first["context"] == {"attribution_model": "last_click", "attribution_window": "7d_click"}
+
+
+async def test_only_this_brands_readers_see_its_trend(
+    client: AsyncClient, test_db: DbHandles, brand: tuple[str, str, str]
+) -> None:
+    owner, org_id, base = brand
+    src = await source(client, base, owner)
+    await upload(client, base, owner, src["id"], [obs("sessions", 7)])
+    viewer, _ = await add_member(test_db, UUID(org_id), await user_id_of(client, owner), "viewer")
+    seen = (await trend(client, base, viewer, kpi="sessions")).json()
+    assert seen["points"][0]["value"]["value"] == "7"
+
+    stranger = new_sub()
+    other_org = await new_org(client, stranger)
+    assert (await trend(client, base, stranger, kpi="sessions")).status_code in (403, 404)
+    other_base = (
+        f"/api/v1/orgs/{other_org['id']}/brands/"
+        f"{await first_brand(client, stranger, other_org['id'])}"
+    )
+    own = (
+        await trend(client, other_base, stranger, kpi="sessions", data_source_id=src["id"])
+    ).json()
+    assert own["points"][0]["value"]["status"] == "unavailable"
+    assert own["source_ids"] == []

@@ -13,6 +13,7 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, declared_attr, mapped_column
 
 from mos.core.db import Base, IdMixin, brand_fk
@@ -85,6 +86,7 @@ class Task(_Stateful, IdMixin, Base):
         CheckConstraint(f"held_from IS NULL OR {_in('held_from', STATES)}", name="held_valid"),
         CheckConstraint("depth BETWEEN 1 AND 6", name="depth_range"),
         CheckConstraint("revisions >= 0", name="revisions_not_negative"),
+        CheckConstraint("(input IS NULL) = (input_contract IS NULL)", name="input_with_contract"),
     )
 
     organization_id: Mapped[UUID] = mapped_column(index=True)
@@ -97,6 +99,10 @@ class Task(_Stateful, IdMixin, Base):
     # 1 + the deepest task it depends on.
     depth: Mapped[int] = mapped_column(SmallInteger)
     revisions: Mapped[int] = mapped_column(SmallInteger, default=0)
+    # What the agent works on, validated against its input contract when the task was added.
+    # Stored here so workflow inputs and Temporal history carry ids, not company content.
+    input: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
+    input_contract: Mapped[str | None] = mapped_column(String(80))
 
 
 class TaskDependency(Base):

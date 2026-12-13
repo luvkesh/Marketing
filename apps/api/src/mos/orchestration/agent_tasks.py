@@ -1,0 +1,178 @@
+"""Tasks that an agent does (backlog 2.3.7, ORCHESTRATION_DESIGN.md §2-§3).
+
+A task names the agent version that does it (``agent_key``, pinned at ``<id>@<version>`` when
+the task is added) and holds the agent's input, validated against that version's input
+contract. Workflows pass only the task id; the input stays in Postgres.
+
+Running a task:
+
+1. ``claim`` moves an ``assigned`` task to ``in_progress`` in its own transaction, so people
+   see that work started. A task in any other state is left alone (paused, cancelled, done),
+   except ``in_progress``, which runs again (a retry, or a person resumed it).
+2. ``run`` runs the agent with the context its definition declares and the read-only tool
+   catalogue, records the ``agent_execution`` with the task id, and moves the task in the same
+   transaction:
+
+   - a validated output goes to ``qa_review`` (a reviewer, never the same agent, decides next);
+   - an escalation, a used-up spend quota, a rejected request, an input that no longer fits, or
+     a model that stayed unavailable on the final attempt goes to ``blocked`` with the reason a
+     person needs (resuming returns the task to ``in_progress`` to run again);
+   - a model that is unavailable before the final attempt leaves the task ``in_progress``, and
+     the caller retries later.
+"""
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+from typing import Any, Final
+from uuid import UUID
+
+from pydantic import BaseModel
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from mos.agent_context.builder import build as build_context
+from mos.agent_context.tools import catalogue
+from mos.agents import runtime
+from mos.agents.definition import AgentDefinition
+from mos.agents.registry import registry
+from mos.agents.runtime import AgentNotRunnableError, Execution, InputContractError
+from mos.agents.tools import AgentTool
+from mos.core.db import OrgContext
+from mos.core.errors import not_found
+from mos.knowledge.embeddings import Embedder
+from mos.model_gateway.service import Gateway
+from mos.workflow import service as workflow
+from mos.workflow.models import Task, WorkflowInstance
+
+QUOTA_USED: Final = "The organization's model spend quota is used up."
+REJECTED: Final = "The model provider rejected the request; check the input or the definition."
+UNAVAILABLE: Final = "The model stayed unavailable on every attempt; resume to try again."
+
+
+@dataclass(frozen=True)
+class AgentServices:
+    gateway: Gateway
+    embedder: Embedder
+
+    def tools(self) -> Mapping[str, AgentTool]:
+        return catalogue(self.embedder)
+
+
+@dataclass(frozen=True)
+class TaskRun:
+    task_state: str
+    execution: Execution | None = None
+    # The model was unavailable and an attempt is left: run again later.
+    retry: bool = False
+
+
+def definition_for(agent_key: str) -> AgentDefinition:
+    """``<id>@<version>``, or ``<id>`` for the highest active version."""
+    agent_id, _, version = agent_key.partition("@")
+    if version and not version.isdigit():
+        raise ValueError(f"unknown agent {agent_key!r}")
+    found = registry().get(agent_id, int(version) if version else None)
+    if found is None:
+        raise ValueError(f"unknown agent {agent_key!r}")
+    return found
+
+
+async def add_agent_task(
+    session: AsyncSession,
+    ctx: OrgContext,
+    instance: WorkflowInstance,
+    *,
+    key: str,
+    agent_key: str,
+    payload: BaseModel | dict[str, Any],
+    depends_on: tuple[UUID, ...] = (),
+) -> Task:
+    """Adds a task for the agent, pinned to its current version, with a validated input.
+    Raises ``InputContractError`` when the input does not fit."""
+    definition = definition_for(agent_key)
+    data = runtime.validated_input(definition, payload)
+    return await workflow.add_task(
+        session,
+        ctx,
+        instance,
+        key=key,
+        agent_key=definition.ref,
+        depends_on=depends_on,
+        input=data.model_dump(mode="json"),
+        input_contract=definition.input_contract,
+    )
+
+
+async def _locked(session: AsyncSession, task_id: UUID) -> Task:
+    task = await session.scalar(select(Task).where(Task.id == task_id).with_for_update())
+    if task is None:
+        raise not_found("task")
+    return task
+
+
+async def claim(session: AsyncSession, ctx: OrgContext, task_id: UUID) -> str:
+    """The task's state after claiming: ``in_progress`` means run it now."""
+    task = await _locked(session, task_id)
+    if task.state == "assigned":
+        await workflow.transition(session, ctx, task, "in_progress")
+    return task.state
+
+
+async def run(
+    session: AsyncSession,
+    ctx: OrgContext,
+    services: AgentServices,
+    task_id: UUID,
+    *,
+    final_attempt: bool,
+) -> TaskRun:
+    task = await _locked(session, task_id)
+    if task.state != "in_progress":
+        return TaskRun(task.state)
+    if task.agent_key is None or task.input is None:
+        return await _block(session, ctx, task, "The task has no agent or no input.")
+    try:
+        definition = definition_for(task.agent_key)
+    except ValueError:
+        return await _block(session, ctx, task, f"Unknown agent {task.agent_key}.")
+    if task.input_contract != definition.input_contract:
+        return await _block(
+            session, ctx, task, f"{definition.ref} takes {definition.input_contract}."
+        )
+    try:
+        context = await build_context(session, ctx, definition, task.brand_id)
+        execution = await runtime.run(
+            session,
+            ctx,
+            services.gateway,
+            definition,
+            task.input,
+            brand_id=task.brand_id,
+            task_id=task.id,
+            tools=services.tools(),
+            context=context,
+        )
+    except (AgentNotRunnableError, InputContractError) as exc:
+        return await _block(session, ctx, task, f"The agent cannot run: {exc}"[:500])
+
+    if execution.status == "succeeded":
+        await workflow.transition(session, ctx, task, "qa_review")
+        return TaskRun(task.state, execution)
+    if execution.retryable and not final_attempt:
+        return TaskRun(task.state, execution, retry=True)
+    match execution.status, execution.reason:
+        case "escalated", reason:
+            why = f"Escalated to {execution.escalated_to} ({reason})."
+        case "blocked", _:
+            why = QUOTA_USED
+        case "failed", "rejected":
+            why = REJECTED
+        case _:
+            why = UNAVAILABLE
+    await workflow.transition(session, ctx, task, "blocked", workflow.Evidence(reason=why))
+    return TaskRun(task.state, execution)
+
+
+async def _block(session: AsyncSession, ctx: OrgContext, task: Task, why: str) -> TaskRun:
+    await workflow.transition(session, ctx, task, "blocked", workflow.Evidence(reason=why))
+    return TaskRun(task.state)

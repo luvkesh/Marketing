@@ -32,3 +32,24 @@ class SyncReport(BaseModel):
     created: bool
     written: int
     unchanged: int
+
+
+class AgentTaskRequest(BaseModel):
+    """Run the agent of one task. Ids only: the input is on the task."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    task_id: UUID
+
+    @property
+    def workflow_id(self) -> str:
+        # One run per task at a time; a resumed task starts a new run under the same id.
+        return f"agent-task:{self.task_id}"
+
+
+class AgentTaskReport(BaseModel):
+    task_state: str
+    # None when the agent did not run (the task was not in progress, or could not run).
+    execution_id: UUID | None = None
+    status: str | None = None
+    reason: str | None = None

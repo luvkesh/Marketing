@@ -4,6 +4,7 @@ process", read 2026-12-13: https://docs.temporal.io/develop/python/workers/run-w
 
 import asyncio
 import signal
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
@@ -17,10 +18,13 @@ from mos.connectors.ratelimit import RateLimiter
 from mos.core.config import Settings
 from mos.core.db import get_sessionmaker
 from mos.core.storage import ObjectStore, S3ObjectStore
+from mos.knowledge.embeddings import embedder_from_settings
+from mos.model_gateway.service import build_gateway
 from mos.orchestration import client as temporal
-from mos.orchestration.activities import SyncActivities
+from mos.orchestration.activities import AgentActivities, SyncActivities
+from mos.orchestration.agent_tasks import AgentServices
 from mos.orchestration.queues import POOLS, Pool, task_queue
-from mos.orchestration.workflows import IntegrationSyncWorkflow
+from mos.orchestration.workflows import AgentTaskWorkflow, IntegrationSyncWorkflow
 
 # In-flight activities get this long to finish when a worker is stopped (deploys).
 SHUTDOWN_GRACE = timedelta(seconds=60)
@@ -31,13 +35,24 @@ class Dependencies:
     maker: async_sessionmaker[AsyncSession]
     store: ObjectStore
     limiter: RateLimiter | None
+    # The agents pool only: the model gateway and the embedder for knowledge search.
+    agents: AgentServices | None = None
+    # Waits between agent attempts while the model is unavailable (tests shorten them).
+    agent_backoff: Callable[[int], timedelta] | None = None
 
 
 def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]]:
     """The workflows and activities each pool runs. Every worker on a task queue must
     register the same types."""
     if pool == "orchestration":
-        return [IntegrationSyncWorkflow], []
+        return [IntegrationSyncWorkflow, AgentTaskWorkflow], []
+    if pool == "agents":
+        if deps.agents is None:
+            raise ValueError("the agents pool needs the model gateway and an embedder")
+        agents = AgentActivities(deps.maker, deps.agents)
+        if deps.agent_backoff is not None:
+            agents.backoff = deps.agent_backoff
+        return [], [agents.run_task]
     sync = SyncActivities(deps.maker, deps.store, deps.limiter)
     return [], [sync.sync]
 
@@ -63,10 +78,17 @@ def build_worker(
 
 async def run(settings: Settings, pool: Pool) -> None:
     """Runs until SIGTERM or SIGINT, then drains in-flight work."""
+    agents = None
+    if pool == "agents":
+        embedder = embedder_from_settings(
+            settings.embedding_provider, settings.bedrock_region, settings.embedding_model_id
+        )
+        agents = AgentServices(build_gateway(settings), embedder)
     deps = Dependencies(
         maker=get_sessionmaker(),
         store=S3ObjectStore.from_settings(settings),
         limiter=RateLimiter(Redis.from_url(str(settings.redis_url))),
+        agents=agents,
     )
     client = await temporal.connect(settings)
     stop = asyncio.Event()

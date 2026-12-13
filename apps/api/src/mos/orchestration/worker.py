@@ -10,7 +10,7 @@ from datetime import timedelta
 from typing import Any
 
 from redis.asyncio import Redis
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from temporalio.client import Client
 from temporalio.worker import Worker
 
@@ -27,6 +27,7 @@ from mos.orchestration.activities import (
     AccountSyncActivities,
     AgentActivities,
     ApprovalActivities,
+    DeletionActivities,
     ExportActivities,
     GraphActivities,
     ReviewActivities,
@@ -40,6 +41,7 @@ from mos.orchestration.workflows import (
     ApprovalWaitWorkflow,
     DataExportWorkflow,
     IntegrationSyncWorkflow,
+    OrgDeletionWorkflow,
     TaskGraphWorkflow,
     WeeklyReviewWorkflow,
 )
@@ -59,6 +61,10 @@ class Dependencies:
     agent_backoff: Callable[[int], timedelta] | None = None
     # The connectors pool only: opens sign-ins for platform calls (mos.vault).
     credentials: CredentialAccess | None = None
+    # The orchestration pool only: purges deleted organizations (its own database role),
+    # and removes their event streams.
+    purge_maker: async_sessionmaker[AsyncSession] | None = None
+    events: Redis | None = None
 
 
 def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]]:
@@ -70,6 +76,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         graph = GraphActivities(deps.maker)
         accounts = AccountSyncActivities(deps.maker)
         export = ExportActivities(deps.maker, deps.store)
+        deletions = DeletionActivities(deps.maker, deps.store, deps.purge_maker, deps.events)
         workflows: list[type] = [
             AccountSyncWorkflow,
             IntegrationSyncWorkflow,
@@ -78,6 +85,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             ApprovalWaitWorkflow,
             TaskGraphWorkflow,
             DataExportWorkflow,
+            OrgDeletionWorkflow,
         ]
         return workflows, [
             review.prepare,
@@ -91,6 +99,8 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             accounts.review,
             export.build,
             export.fail,
+            deletions.check,
+            deletions.purge,
         ]
     if pool == "agents":
         if deps.agents is None:
@@ -131,11 +141,18 @@ async def run(settings: Settings, pool: Pool) -> None:
             settings.embedding_provider, settings.bedrock_region, settings.embedding_model_id
         )
         agents = AgentServices(build_gateway(settings, ledger=maker), embedder)
+    redis = Redis.from_url(str(settings.redis_url))
+    purge_maker = None
+    if pool == "orchestration":
+        purge_engine = create_async_engine(str(settings.purge_database_url), pool_pre_ping=True)
+        purge_maker = async_sessionmaker(purge_engine, expire_on_commit=False)
     deps = Dependencies(
         maker=maker,
         store=S3ObjectStore.from_settings(settings),
-        limiter=RateLimiter(Redis.from_url(str(settings.redis_url))),
+        limiter=RateLimiter(redis),
         agents=agents,
+        purge_maker=purge_maker,
+        events=redis if pool == "orchestration" else None,
         # Only the connector worker can open sign-ins (and, in AWS, only its role can
         # unwrap them).
         credentials=credentials.worker_access(settings) if pool == "connectors" else None,

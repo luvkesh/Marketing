@@ -141,6 +141,8 @@ class GraphRequest(BaseModel):
 
 # Tells a running TaskGraph to read its graph again before it ends (outbox relay).
 GRAPH_CHANGED = "graph_changed"
+# An organization deletion was cancelled: read its status now.
+DELETION_CHANGED = "deletion_changed"
 
 
 class GraphStep(BaseModel):
@@ -230,3 +232,31 @@ class DataExportReport(BaseModel):
     # ready or failed.
     status: str
     tables: dict[str, int] = {}
+
+
+class OrgDeletionRequest(BaseModel):
+    """Purge an organization once its deletion is due (``OrgDeletion``, backlog 1.7.2)."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    deletion_id: UUID
+    # How often the deletion is read again in case a cancellation's signal was missed.
+    recheck_seconds: int = Field(default=86_400, ge=1, le=86_400)
+    # Wait before the first retry of a failed purge (doubling; tests shorten it).
+    retry_seconds: int = Field(default=60, ge=1, le=3_600)
+
+    @property
+    def workflow_id(self) -> str:
+        return f"org-deletion:{self.deletion_id}"
+
+
+class OrgDeletionCheck(BaseModel):
+    status: str
+    purge_after: datetime
+
+
+class OrgDeletionReport(BaseModel):
+    # purged or cancelled.
+    status: str
+    rows: dict[str, int] = {}
+    objects: int = 0

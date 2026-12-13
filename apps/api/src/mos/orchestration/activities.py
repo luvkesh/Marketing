@@ -9,6 +9,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Final
 from uuid import UUID
 
+from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from temporalio import activity
 from temporalio.exceptions import ApplicationError
@@ -18,7 +19,8 @@ from mos.connectors.sdk import SyncWindow
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.core.storage import ObjectStore
-from mos.data_rights import exports
+from mos.data_rights import deletion, exports
+from mos.data_rights.models import OrgDeletion
 from mos.governance import approvals
 from mos.governance.models import Approval
 from mos.integrations import service as integrations
@@ -36,12 +38,16 @@ from mos.orchestration.types import (
     FreshnessOutcome,
     GraphRequest,
     GraphStep,
+    OrgDeletionCheck,
+    OrgDeletionReport,
+    OrgDeletionRequest,
     ReviewPlan,
     ReviewRequest,
     SyncPlan,
     SyncReport,
     SyncRequest,
 )
+from mos.outbox.stream import stream_key
 
 # Problems worth another attempt later; anything else would fail the same way again.
 _RETRYABLE = {"rate_limited", "platform_unavailable"}
@@ -320,6 +326,47 @@ class ExportActivities:
     async def fail(self, request: DataExportRequest, reason: str) -> DataExportReport:
         await exports.fail(self.maker, request.org_id, request.export_id, reason, datetime.now(UTC))
         return DataExportReport(export_id=request.export_id, status="failed")
+
+
+@dataclass
+class DeletionActivities:
+    """Reads organization deletions and purges due ones (mos.data_rights.deletion). The purge
+    runs as its own database role; without one configured it refuses."""
+
+    maker: async_sessionmaker[AsyncSession]
+    store: ObjectStore
+    purge_maker: async_sessionmaker[AsyncSession] | None
+    events: Redis | None
+
+    @activity.defn(name="org_deletion_check")
+    async def check(self, org_id: UUID, deletion_id: UUID) -> OrgDeletionCheck:
+        async with tenant_session(_system(org_id), self.maker) as session:
+            row = await session.get(OrgDeletion, deletion_id)
+            if row is None:
+                raise as_application_error(not_found("deletion"))
+            return OrgDeletionCheck(status=row.status, purge_after=row.purge_after)
+
+    @activity.defn(name="org_deletion_purge")
+    async def purge(self, request: OrgDeletionRequest) -> OrgDeletionReport:
+        if self.purge_maker is None:
+            raise ApplicationError("no purge database role is configured", type="purge_setup")
+        async with _heartbeats(activity.info().heartbeat_timeout):
+            try:
+                done = await deletion.purge(
+                    self.maker,
+                    self.purge_maker,
+                    self.store,
+                    request.org_id,
+                    request.deletion_id,
+                    datetime.now(UTC),
+                )
+            except deletion.PurgeSetupError as err:
+                # Retrying cannot fix grants; an operator must (the workflow fails loudly).
+                raise ApplicationError(str(err), type="purge_setup", non_retryable=True) from None
+        if done.status == "purged" and self.events is not None:
+            # The organization's live event stream goes too.
+            await self.events.delete(stream_key(request.org_id))
+        return OrgDeletionReport(status=done.status, rows=done.rows, objects=done.objects)
 
 
 @asynccontextmanager

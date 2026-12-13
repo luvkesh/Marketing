@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-12 · Current phase: **P1 Platform foundation (started)**. P0 docs merged in PR #1.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → #3 → #4 → #5 → #6); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,13 @@ Last updated: 2026-12-12 · Current phase: **P1 Platform foundation (started)**.
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P1 PR "objectives and weights" (stacked on the business-intelligence PR): backlog 1.6.1-1.6.4 (API only; the weight-allocator UI ships with the web app shell).
+  - Objectives per brand (category, priority, timeframe, typed operating constraints, status).
+  - KPI targets against a versioned KPI key list (27 v1 keys with unit and direction). A baseline is required, or an explicit reason it is unavailable (missing is not zero). Targets must improve on the baseline in the KPI's direction; a floor must sit between baseline and target; money KPIs need an ISO currency. One primary KPI per objective.
+  - Completeness check lists what an objective still lacks (`kpi_target`, `primary_kpi`, `baseline`, `operating_constraints`).
+  - Objective weights: sliders store raw importance 0-100; every save is a new immutable version, normalized to fractions that sum to exactly 1 (8 dp, rounding residue on the largest weight). Display percentages use largest-remainder rounding, so they always total 100.0. The 280% reference mock gives 1.8 / 1.8 / 35.7 / 35.7 / 25.0, covered by a test. Weights must cover exactly the active objectives.
+  - Validation errors no longer echo the submitted input back in the problem+json body.
+  - Verified locally: 129 tests pass (incl. a property-based test for normalization); the isolation suite picks up the 4 new tables automatically.
 - P1 PR "business intelligence" (stacked on the auth PR): backlog 1.4.1-1.4.5.
   - Versioned company profile (history, diff, restore; identical saves do not create versions).
   - 17 brand-guideline sections: confirmed vs AI-proposed; only a person can confirm or accept a proposal.
@@ -35,21 +42,19 @@ Last updated: 2026-12-12 · Current phase: **P1 Platform foundation (started)**.
 - Decisions recorded 2026-12-12: OD-01, OD-05, OD-09, OD-10, OD-15 decided. OD-06 (login provider) awaiting choice.
 - Aertrip review of Phase 0 documents and the open decisions below.
 
-## Outstanding (before P1 coding)
-- P0-04 resolve blocking open decisions (marked ★).
-- P0-05 register developer apps and start business verification with Meta, Google (Ads developer token, OAuth consent), LinkedIn, TikTok and X. These reviews are the longest external lead time.
-- P0-06 choose the repository and commit these docs.
+## Outstanding
+- P1 still to build: knowledge base (1.5.x), web app shell, login and onboarding (1.3.x, 1.4.6), invitations (1.2.5), MFA step-up (1.2.8), admin/export/delete (1.7.x), SAST and container images (1.1.3), staging IaC (1.1.4), observability (1.1.5).
+- P0-05 register developer apps and start business verification with Meta, Google (Ads developer token, OAuth consent), LinkedIn and X. These reviews are the longest external lead time.
 - Each ADR moves from Proposed to Accepted after review.
 
 ## Blockers
-- Repository not chosen yet (decision card posted in thread).
-- Open decisions ★ below.
+- OD-06 login provider: the API verifies any OIDC provider, but the web login flow needs the choice.
 
 ## Known issues / limitations of this draft
 - Integration rows are from public docs as of Dec 2026 and must be re-validated per connector (INTEGRATION_MATRIX.md §7).
 - Effort estimates assume ~4 engineers + 1 designer; no calendar dates assigned (per PRD).
 - Cost model has structure only; unit prices are to be measured in P2.
-- No code exists. Nothing is implemented, simulated or live.
+- Nothing is deployed. All verification so far is local and CI.
 
 ## Open decisions
 | ID | Decision | Why it matters | Proposed default |

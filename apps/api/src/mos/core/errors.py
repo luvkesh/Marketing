@@ -7,6 +7,18 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 
+def _safe_errors(exc: RequestValidationError) -> list[dict[str, Any]]:
+    """Field errors without echoing the submitted input or internal exception objects."""
+    return [
+        {
+            "loc": list(e.get("loc", ())),
+            "msg": str(e.get("msg", "")),
+            "type": str(e.get("type", "")),
+        }
+        for e in exc.errors()
+    ]
+
+
 class ProblemError(Exception):
     def __init__(self, status: int, code: str, title: str, detail: Any = None) -> None:
         super().__init__(title)
@@ -43,7 +55,7 @@ def install_handlers(app: FastAPI) -> None:
     async def validation(_: Request, exc: Exception) -> JSONResponse:
         assert isinstance(exc, RequestValidationError)  # noqa: S101
         return JSONResponse(
-            _body(422, "validation_failed", "request validation failed", exc.errors()),
+            _body(422, "validation_failed", "request validation failed", _safe_errors(exc)),
             status_code=422,
             media_type="application/problem+json",
         )

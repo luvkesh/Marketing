@@ -23,6 +23,7 @@ dev = [
   "mypy>=1.10",
   "ruff>=0.5",
   "import-linter>=2.0",
+  "hypothesis>=6.173.2",
 ]
 
 [build-system]
@@ -66,7 +67,7 @@ type = "layers"
 layers = [
   "mos.main | mos.registry | mos.cli",
   "mos.api",
-  "mos.tenancy | mos.brand | mos.catalog | mos.audience",
+  "mos.tenancy | mos.brand | mos.catalog | mos.audience | mos.objectives",
   "mos.iam",
   "mos.audit",
   "mos.core",

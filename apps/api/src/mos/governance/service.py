@@ -18,12 +18,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
-from mos.governance import approvals
+from mos.governance import approvals, policy, policy_store
 from mos.governance.catalog import ACTION_TYPES, DEPARTMENTS
 from mos.governance.gateway import (
     Facts,
     GatewayRequest,
     IntegrationState,
+    Reason,
     Requester,
     evaluate,
 )
@@ -415,6 +416,19 @@ async def submit(
         )
     campaign = (req.target_ref or {}).get("campaign_id")
     action = ACTION_TYPES.get(req.action_type)
+    rules = await policy_store.outcome_for(
+        session,
+        policy.Subject(
+            brand_id=req.brand_id,
+            action_type=req.action_type,
+            department=req.department,
+            channel=req.channel,
+            payload=req.payload,
+            estimated_cost_minor=req.estimated_cost_minor,
+            currency=req.currency,
+            at=datetime.now(UTC),
+        ),
+    )
     facts = Facts(
         paused_at=await covering_pause(
             session, req.brand_id, req.department, req.channel, campaign and str(campaign)
@@ -429,6 +443,9 @@ async def submit(
         autonomy_level=await resolve_autonomy(
             session, req.brand_id, req.department, req.channel, req.action_type
         ),
+        policy_version=rules.version,
+        policy_denials=rules.denials,
+        policy_approvals=rules.approvals,
     )
     verdict = evaluate(
         GatewayRequest(req.action_type, req.department, req.channel, requester), facts
@@ -448,9 +465,10 @@ async def submit(
         currency=req.currency,
         idempotency_key=req.idempotency_key,
         decision=verdict.decision,
-        reasons=[{"step": r.step, "code": r.code, "message": r.message} for r in verdict.reasons],
+        reasons=[_reason(r) for r in verdict.reasons],
         autonomy_level=verdict.autonomy_level,
         policy_version=facts.policy_version,
+        policy_dry_run=[_reason(r) for r in rules.dry_run],
         workflow_id=req.workflow_id,
         task_id=req.task_id,
     )
@@ -469,6 +487,12 @@ async def submit(
             "decision": verdict.decision,
             "codes": [r.code for r in verdict.reasons],
             "requester": f"{requester.type}:{requester.ref}",
+            "policy_version": rules.version,
+            "dry_run": [r.code for r in rules.dry_run],
         },
     )
     return Submitted(row, replayed=False)
+
+
+def _reason(r: Reason) -> dict[str, str]:
+    return {"step": r.step, "code": r.code, "message": r.message}

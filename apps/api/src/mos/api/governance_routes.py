@@ -1,5 +1,5 @@
-"""Governance: pause switches, autonomy levels, Action Gateway decisions and approvals
-(backlog 2.4.1, 2.2.4, part of 2.4.2 and 2.4.3)."""
+"""Governance: pause switches, autonomy levels, policy rules, Action Gateway decisions and
+approvals (backlog 2.4.1, 2.4.4, 2.2.4, part of 2.4.2 and 2.4.3)."""
 
 from datetime import UTC, datetime
 from typing import Annotated, Any, Literal
@@ -12,9 +12,9 @@ from sqlalchemy import select
 from mos.api.deps import BrandScope, Maker, brand_scope, ensure_brand_access, require
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import not_found
-from mos.governance import approvals, service
+from mos.governance import approvals, policy, policy_store, service
 from mos.governance.catalog import ACTION_TYPES, DEPARTMENTS
-from mos.governance.models import ActionRequest, Approval
+from mos.governance.models import ActionRequest, Approval, PolicySet
 from mos.tenancy.models import Brand
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["governance"])
@@ -189,6 +189,87 @@ async def list_autonomy(ctx: OrgRead, maker: Maker) -> AutonomyOverview:
         )
 
 
+# --- policy rules --------------------------------------------------------------------------
+
+
+class PolicyVersionOut(BaseModel):
+    version: int
+    note: str | None
+    created_by: UUID
+    created_at: datetime
+    superseded_at: datetime | None
+    rule_count: int
+
+
+class PolicySetOut(PolicyVersionOut):
+    rules: list[policy.Rule]
+
+
+class PoliciesOut(BaseModel):
+    current: PolicySetOut | None = Field(description="None until the first version is saved.")
+    versions: list[PolicyVersionOut]
+
+
+class PolicyIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    rules: list[policy.Rule] = Field(max_length=policy.MAX_RULES)
+    note: str | None = Field(default=None, max_length=500)
+
+    @model_validator(mode="after")
+    def _valid_set(self) -> "PolicyIn":
+        policy.RuleSet(rules=tuple(self.rules))  # unique ids
+        return self
+
+
+def _policy_out(row: PolicySet) -> PolicySetOut:
+    rules = policy.RuleSet.model_validate(row.rules).rules
+    return PolicySetOut(
+        version=row.version,
+        note=row.note,
+        created_by=row.created_by,
+        created_at=row.created_at,
+        superseded_at=row.superseded_at,
+        rule_count=len(rules),
+        rules=list(rules),
+    )
+
+
+@router.get("/governance/policies", response_model=PoliciesOut)
+async def list_policies(ctx: OrgRead, maker: Maker) -> PoliciesOut:
+    async with tenant_session(ctx, maker) as session:
+        rows = await policy_store.history(session)
+        current = next((r for r in rows if r.superseded_at is None), None)
+        return PoliciesOut(
+            current=_policy_out(current) if current else None,
+            versions=[
+                PolicyVersionOut(
+                    version=r.version,
+                    note=r.note,
+                    created_by=r.created_by,
+                    created_at=r.created_at,
+                    superseded_at=r.superseded_at,
+                    rule_count=len(r.rules.get("rules", [])),
+                )
+                for r in rows
+            ],
+        )
+
+
+@router.put(
+    "/governance/policies",
+    response_model=PolicySetOut,
+    status_code=201,
+    responses={200: {"model": PolicySetOut, "description": "The rules were already current."}},
+)
+async def save_policies(body: PolicyIn, response: Response, ctx: Govern, maker: Maker) -> Any:
+    rules = policy.RuleSet(rules=tuple(body.rules))
+    async with tenant_session(ctx, maker) as session:
+        row, created = await policy_store.save(session, ctx, rules, body.note)
+        if not created:
+            response.status_code = 200
+        return _policy_out(row)
+
+
 # --- decisions -----------------------------------------------------------------------------
 
 
@@ -215,6 +296,9 @@ class ActionRequestOut(BaseModel):
     reasons: list[ReasonOut]
     autonomy_level: int | None
     policy_version: str
+    policy_dry_run: list[ReasonOut] = Field(
+        description="What dry-run policy rules would have done; never applied."
+    )
     workflow_id: str | None
     task_id: str | None
     created_at: datetime

@@ -203,6 +203,14 @@
             "title": "Payload Hash",
             "type": "string"
           },
+          "policy_dry_run": {
+            "description": "What dry-run policy rules would have done; never applied.",
+            "items": {
+              "$ref": "#/components/schemas/ReasonOut"
+            },
+            "title": "Policy Dry Run",
+            "type": "array"
+          },
           "policy_version": {
             "title": "Policy Version",
             "type": "string"
@@ -266,6 +274,7 @@
           "reasons",
           "autonomy_level",
           "policy_version",
+          "policy_dry_run",
           "workflow_id",
           "task_id",
           "created_at"
@@ -1872,6 +1881,62 @@
         "title": "Constraint",
         "type": "object"
       },
+      "ContainsTerms": {
+        "additionalProperties": false,
+        "description": "Any text in the payload contains one of the terms as a whole word or phrase, in any\ncase, spacing, look-alike or hidden characters.",
+        "properties": {
+          "kind": {
+            "const": "contains_terms",
+            "title": "Kind",
+            "type": "string"
+          },
+          "terms": {
+            "items": {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Terms",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "terms"
+        ],
+        "title": "ContainsTerms",
+        "type": "object"
+      },
+      "CostAbove": {
+        "additionalProperties": false,
+        "description": "The estimated cost is above an amount. A cost in another currency matches, and so\ndoes a missing estimate for an action type that spends: an unknown cost is not known to\nbe below the limit. Action types that cannot spend have nothing to limit.",
+        "properties": {
+          "amount_minor": {
+            "minimum": 0.0,
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "kind": {
+            "const": "cost_above",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "amount_minor",
+          "currency"
+        ],
+        "title": "CostAbove",
+        "type": "object"
+      },
       "DependencyStatus": {
         "properties": {
           "detail": {
@@ -3040,6 +3105,71 @@
         "title": "MetricValue",
         "type": "object"
       },
+      "NumberAbove-Input": {
+        "additionalProperties": false,
+        "description": "A number in the payload (``path`` is dotted, e.g. ``budget.change_percent``) is above\na value. A missing or non-numeric value matches.",
+        "properties": {
+          "kind": {
+            "const": "number_above",
+            "title": "Kind",
+            "type": "string"
+          },
+          "path": {
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*$",
+            "title": "Path",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "kind",
+          "path",
+          "value"
+        ],
+        "title": "NumberAbove",
+        "type": "object"
+      },
+      "NumberAbove-Output": {
+        "additionalProperties": false,
+        "description": "A number in the payload (``path`` is dotted, e.g. ``budget.change_percent``) is above\na value. A missing or non-numeric value matches.",
+        "properties": {
+          "kind": {
+            "const": "number_above",
+            "title": "Kind",
+            "type": "string"
+          },
+          "path": {
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*$",
+            "title": "Path",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "path",
+          "value"
+        ],
+        "title": "NumberAbove",
+        "type": "object"
+      },
       "ObjectiveIn": {
         "properties": {
           "category": {
@@ -3619,6 +3749,57 @@
         "title": "OrganizationUpdate",
         "type": "object"
       },
+      "OutsideHours": {
+        "additionalProperties": false,
+        "description": "The request arrives outside a daily window, in a time zone. ``days`` are ISO\nweekdays (1 = Monday); a day not listed is outside the window all day.",
+        "properties": {
+          "days": {
+            "default": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "items": {
+              "maximum": 7.0,
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "end": {
+            "format": "time",
+            "title": "End",
+            "type": "string"
+          },
+          "kind": {
+            "const": "outside_hours",
+            "title": "Kind",
+            "type": "string"
+          },
+          "start": {
+            "format": "time",
+            "title": "Start",
+            "type": "string"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "timezone",
+          "start",
+          "end"
+        ],
+        "title": "OutsideHours",
+        "type": "object"
+      },
       "PauseIn": {
         "additionalProperties": false,
         "properties": {
@@ -3793,6 +3974,182 @@
           "pauses"
         ],
         "title": "PausesOut",
+        "type": "object"
+      },
+      "PoliciesOut": {
+        "properties": {
+          "current": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PolicySetOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None until the first version is saved."
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/PolicyVersionOut"
+            },
+            "title": "Versions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "current",
+          "versions"
+        ],
+        "title": "PoliciesOut",
+        "type": "object"
+      },
+      "PolicyIn": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/Rule-Input"
+            },
+            "maxItems": 200,
+            "title": "Rules",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rules"
+        ],
+        "title": "PolicyIn",
+        "type": "object"
+      },
+      "PolicySetOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "format": "uuid",
+            "title": "Created By",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "rule_count": {
+            "title": "Rule Count",
+            "type": "integer"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/Rule-Output"
+            },
+            "title": "Rules",
+            "type": "array"
+          },
+          "superseded_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded At"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "note",
+          "created_by",
+          "created_at",
+          "superseded_at",
+          "rule_count",
+          "rules"
+        ],
+        "title": "PolicySetOut",
+        "type": "object"
+      },
+      "PolicyVersionOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "format": "uuid",
+            "title": "Created By",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "rule_count": {
+            "title": "Rule Count",
+            "type": "integer"
+          },
+          "superseded_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded At"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "note",
+          "created_by",
+          "created_at",
+          "superseded_at",
+          "rule_count"
+        ],
+        "title": "PolicyVersionOut",
         "type": "object"
       },
       "ProductIn": {
@@ -4446,6 +4803,205 @@
           }
         },
         "title": "RevokeIn",
+        "type": "object"
+      },
+      "Rule-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Description",
+            "type": "string"
+          },
+          "effect": {
+            "enum": [
+              "deny",
+              "require_approval"
+            ],
+            "title": "Effect",
+            "type": "string"
+          },
+          "id": {
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "^[a-z0-9][a-z0-9_-]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "mode": {
+            "default": "enforce",
+            "enum": [
+              "enforce",
+              "dry_run"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope",
+            "default": {
+              "action_types": [],
+              "brand_ids": [],
+              "channels": [],
+              "departments": []
+            }
+          },
+          "when": {
+            "discriminator": {
+              "mapping": {
+                "contains_terms": "#/components/schemas/ContainsTerms",
+                "cost_above": "#/components/schemas/CostAbove",
+                "number_above": "#/components/schemas/NumberAbove-Input",
+                "outside_hours": "#/components/schemas/OutsideHours"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CostAbove"
+              },
+              {
+                "$ref": "#/components/schemas/OutsideHours"
+              },
+              {
+                "$ref": "#/components/schemas/ContainsTerms"
+              },
+              {
+                "$ref": "#/components/schemas/NumberAbove-Input"
+              }
+            ],
+            "title": "When"
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "when",
+          "effect"
+        ],
+        "title": "Rule",
+        "type": "object"
+      },
+      "Rule-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Description",
+            "type": "string"
+          },
+          "effect": {
+            "enum": [
+              "deny",
+              "require_approval"
+            ],
+            "title": "Effect",
+            "type": "string"
+          },
+          "id": {
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "^[a-z0-9][a-z0-9_-]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "mode": {
+            "default": "enforce",
+            "enum": [
+              "enforce",
+              "dry_run"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope",
+            "default": {
+              "action_types": [],
+              "brand_ids": [],
+              "channels": [],
+              "departments": []
+            }
+          },
+          "when": {
+            "discriminator": {
+              "mapping": {
+                "contains_terms": "#/components/schemas/ContainsTerms",
+                "cost_above": "#/components/schemas/CostAbove",
+                "number_above": "#/components/schemas/NumberAbove-Output",
+                "outside_hours": "#/components/schemas/OutsideHours"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CostAbove"
+              },
+              {
+                "$ref": "#/components/schemas/OutsideHours"
+              },
+              {
+                "$ref": "#/components/schemas/ContainsTerms"
+              },
+              {
+                "$ref": "#/components/schemas/NumberAbove-Output"
+              }
+            ],
+            "title": "When"
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "when",
+          "effect"
+        ],
+        "title": "Rule",
+        "type": "object"
+      },
+      "Scope": {
+        "additionalProperties": false,
+        "description": "Which requests a rule looks at. An empty list means any.",
+        "properties": {
+          "action_types": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Action Types",
+            "type": "array"
+          },
+          "brand_ids": {
+            "default": [],
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Brand Ids",
+            "type": "array"
+          },
+          "channels": {
+            "default": [],
+            "items": {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "departments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Departments",
+            "type": "array"
+          }
+        },
+        "title": "Scope",
         "type": "object"
       },
       "SearchHit": {
@@ -10708,6 +11264,120 @@
           }
         ],
         "summary": "Release Pause",
+        "tags": [
+          "governance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/governance/policies": {
+      "get": {
+        "operationId": "list_policies_api_v1_orgs__org_id__governance_policies_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PoliciesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Policies",
+        "tags": [
+          "governance"
+        ]
+      },
+      "put": {
+        "operationId": "save_policies_api_v1_orgs__org_id__governance_policies_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicySetOut"
+                }
+              }
+            },
+            "description": "The rules were already current."
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicySetOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Policies",
         "tags": [
           "governance"
         ]

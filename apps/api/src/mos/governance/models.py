@@ -11,6 +11,9 @@
 - ``action_execution``: one row per redeemed execution token. The unique request id makes
   every token single-use; the row then records the platform's answer and whether it was
   verified ("published means verified").
+- ``policy_set``: the organization's policy rules (policy.py), versioned as a whole so a
+  decision names exactly the rules it saw. A change adds a version and supersedes the
+  current one; only ``superseded_at`` can be updated.
 - ``approval``: one per ``needs_approval`` decision, bound to the request's payload hash.
   Pending until a person decides, it expires or a changed payload voids it. The app role may
   update only the decision columns, so the binding cannot be rewritten.
@@ -31,6 +34,7 @@ from sqlalchemy import (
     String,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
@@ -171,6 +175,10 @@ class ActionRequest(IdMixin, Base):
     reasons: Mapped[list[dict[str, str]]] = mapped_column(JSONB, default=list)
     autonomy_level: Mapped[int | None] = mapped_column(Integer)
     policy_version: Mapped[str] = mapped_column(String(40))
+    # What dry-run policy rules would have done (step, code, message); never applied.
+    policy_dry_run: Mapped[list[dict[str, str]]] = mapped_column(
+        JSONB, default=list, server_default=text("'[]'::jsonb")
+    )
     workflow_id: Mapped[str | None] = mapped_column(String(200))
     task_id: Mapped[str | None] = mapped_column(String(200))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -204,6 +212,29 @@ class ActionExecution(IdMixin, Base):
     started_by_ref: Mapped[str | None] = mapped_column(String(200))
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class PolicySet(IdMixin, Base):
+    __tablename__ = "policy_set"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "version"),
+        CheckConstraint("version >= 1", name="version_positive"),
+        Index(
+            "ix_policy_set_current",
+            "organization_id",
+            unique=True,
+            postgresql_where="superseded_at IS NULL",
+        ),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    version: Mapped[int] = mapped_column(Integer)
+    # A validated ``policy.RuleSet``.
+    rules: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    note: Mapped[str | None] = mapped_column(String(500))
+    created_by: Mapped[UUID]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    superseded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Approval(IdMixin, Base):

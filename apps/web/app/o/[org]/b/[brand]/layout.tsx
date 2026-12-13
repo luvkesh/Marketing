@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { CommandPalette } from "@/components/command-palette";
 import { SidebarNav } from "@/components/sidebar-nav";
 import { api, data } from "@/lib/api";
 import { deletionNotice, EXPORT_ROLES } from "@/lib/exports";
@@ -53,6 +54,7 @@ export default async function BrandShell({
             <Badge tone={status.tone}>{status.label}</Badge>
           </Link>
         </div>
+        <CommandPalette base={base} items={visibleNav(membership.role)} />
         <SidebarNav base={base} items={visibleNav(membership.role)} />
         {brands.length > 1 ? (
           <div>

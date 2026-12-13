@@ -7380,35 +7380,62 @@
         "title": "SearchHit",
         "type": "object"
       },
-      "SearchOut": {
+      "SearchHitOut": {
         "properties": {
-          "embedding_model": {
-            "title": "Embedding Model",
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
             "type": "string"
           },
-          "mode": {
-            "title": "Mode",
+          "kind": {
+            "enum": [
+              "product",
+              "market",
+              "competitor",
+              "audience",
+              "objective",
+              "claim",
+              "document",
+              "fact"
+            ],
+            "title": "Kind",
             "type": "string"
           },
-          "query": {
-            "title": "Query",
-            "type": "string"
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
           },
-          "results": {
-            "items": {
-              "$ref": "#/components/schemas/SearchHit"
-            },
-            "title": "Results",
-            "type": "array"
+          "title": {
+            "title": "Title",
+            "type": "string"
           }
         },
         "required": [
-          "query",
-          "mode",
-          "embedding_model",
-          "results"
+          "kind",
+          "id",
+          "title",
+          "detail",
+          "status"
         ],
-        "title": "SearchOut",
+        "title": "SearchHitOut",
         "type": "object"
       },
       "SeasonalPattern": {
@@ -8866,6 +8893,58 @@
           "accept"
         ],
         "title": "DecisionIn",
+        "type": "object"
+      },
+      "mos__api__knowledge_routes__SearchOut": {
+        "properties": {
+          "embedding_model": {
+            "title": "Embedding Model",
+            "type": "string"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "query": {
+            "title": "Query",
+            "type": "string"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/SearchHit"
+            },
+            "title": "Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "query",
+          "mode",
+          "embedding_model",
+          "results"
+        ],
+        "title": "SearchOut",
+        "type": "object"
+      },
+      "mos__api__search_routes__SearchOut": {
+        "properties": {
+          "query": {
+            "title": "Query",
+            "type": "string"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/SearchHitOut"
+            },
+            "title": "Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "query",
+          "results"
+        ],
+        "title": "SearchOut",
         "type": "object"
       }
     },
@@ -12717,7 +12796,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SearchOut"
+                  "$ref": "#/components/schemas/mos__api__knowledge_routes__SearchOut"
                 }
               }
             },
@@ -14593,6 +14672,87 @@
         "summary": "Restore Profile",
         "tags": [
           "company"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/search": {
+      "get": {
+        "description": "Products, markets, competitors, audiences, objectives and approved claims (with\n``company.read``), knowledge documents and confirmed facts (with ``knowledge.read``)\nwhose name contains ``q``, best matches first.",
+        "operationId": "search_brand_api_v1_orgs__org_id__brands__brand_id__search_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 20,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mos__api__search_routes__SearchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Search Brand",
+        "tags": [
+          "search"
         ]
       }
     },

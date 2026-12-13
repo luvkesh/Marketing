@@ -25,6 +25,6 @@ Status: Phase 0 draft v0.1. Diagram: `diagrams/07-navigation.md`. Phase column =
 | — | Org-level | `/o/:org/brands`, `/o/:org/settings` | P1 |
 | — | Platform admin | separate area `/admin` (built, P1 1.7.1): its own sign-in for the admin audience with a second factor, its own cookie; Organizations list with status filter and search, suspend and resume with a reason. Not linked from any organization's navigation | P1 minimal |
 
-Global elements: brand switcher, ⌘K search (entities + commands), pause pill, approvals bell, activity feed, assistant drawer.
+Global elements: brand switcher, ⌘K search (entities + commands), pause pill, approvals bell, activity feed, assistant drawer. Built (P1 1.3.3): ⌘K / Ctrl K search in the sidebar of every brand page: the pages the member's role can open, and the brand's products, markets, competitors, audiences, objectives, approved claims, knowledge documents and confirmed facts by name; choosing a record opens the page that lists it.
 
 Rule: a route appears in navigation only when its backend is functional for that phase; earlier it is hidden (not a mock). Demo realm can populate functional pages with labelled simulated data.

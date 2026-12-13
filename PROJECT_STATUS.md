@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #82 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #83 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,11 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P1 PR "command palette" (stacked on the platform admin pages): backlog 1.3.3.
+  - API `GET /orgs/{o}/brands/{b}/search?q=` (`mos.search`, beside `mos.agent_context` above the domain modules): one brand's products (name or SKU), markets, competitors, audiences, objectives, approved claims, knowledge documents (title or file name) and current confirmed facts (key or value), best matches first. Documents and facts need `knowledge.read`. Wildcards in the query are literal.
+  - Web: ⌘K / Ctrl K, or "Search…" in the sidebar, opens a modal palette (combobox pattern: arrow keys, Enter, Escape): pages the member's role can open, filtered as they type, then matching records (from 2 characters, after a 150 ms pause), each opening the page that lists it.
+  - Verified: 4 API tests (every kind found and ranked, SKUs, limit, literal wildcards, proposed facts left out; short and long queries refused; another brand of the same organization, another organization and a brand-limited member see nothing outside their brand). 5 web unit tests; a browser test (shortcut, page filter, record found by name with its SKU, arrow keys and Enter, nothing found, Escape). Full browser suite: 30 passed.
+  - Not yet: opening a record's own detail (pages list records without anchors yet), search across brands, workflow runs and agents in results.
 - P1 PR "platform admin pages" (stacked on the platform admin API): the web half of backlog 1.7.1. With it, 1.7.1 is complete.
   - `/admin`, outside every organization's navigation: operators sign in separately (`/auth/login?admin=1`; locally the developer sign-in asks for an email and six digits), for the admin API's audience, always with a second factor. The token lives in its own cookie sent only to `/admin`, which ends a minute before the admin API stops accepting the sign-in (`MOS_ADMIN_SESSION_MAX_AGE_SECONDS`). Anyone not allow-listed sees "This account is not a platform admin."
   - Organizations page: every organization with status, scheduled purge date, brands and members, realm; filter by status and search by name or ID; suspend or resume with a reason.

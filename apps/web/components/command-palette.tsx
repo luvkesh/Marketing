@@ -1,0 +1,217 @@
+"use client";
+
+import { Badge, cn } from "@mos/ui";
+import { useRouter } from "next/navigation";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+
+import type { NavItem } from "@/lib/nav";
+import { KIND_LABEL, MIN_QUERY, matchCount, matchPages, shortcutLabel, step, type PaletteResult } from "@/lib/palette";
+
+const noSubscription = () => () => {};
+
+interface Option {
+  key: string;
+  label: string;
+  detail: string | null;
+  tag: string;
+  href: string;
+}
+
+/**
+ * ⌘K / Ctrl K, or the Search button: go to a page, or find a product, objective,
+ * document or other record of this brand by name. A modal native <dialog> with the
+ * combobox pattern (WAI-ARIA APG): arrow keys move, Enter opens, Escape closes.
+ */
+export function CommandPalette({ base, items }: { base: string; items: readonly NavItem[] }) {
+  const router = useRouter();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const listId = useId();
+  const [query, setQuery] = useState("");
+  const [records, setRecords] = useState<PaletteResult[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [active, setActive] = useState(-1);
+  const shortcut = useSyncExternalStore(
+    noSubscription,
+    () => shortcutLabel(navigator.platform),
+    () => "Ctrl K",
+  );
+  const pending = useRef<{ timer: number; controller: AbortController } | null>(null);
+
+  const cancel = () => {
+    if (pending.current) {
+      window.clearTimeout(pending.current.timer);
+      pending.current.controller.abort();
+      pending.current = null;
+    }
+  };
+
+  /** Records matching what was typed, asked for once typing pauses. */
+  const lookUp = (text: string) => {
+    cancel();
+    const q = text.trim();
+    setFailed(false);
+    if (q.length < MIN_QUERY) {
+      setRecords([]);
+      setSearching(false);
+      return;
+    }
+    setSearching(true);
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await fetch(`${base}/palette?${new URLSearchParams({ q }).toString()}`, {
+          signal: controller.signal,
+          cache: "no-store",
+        });
+        const body = (await response.json()) as { results: PaletteResult[] };
+        setRecords(body.results);
+        setFailed(!response.ok);
+      } catch {
+        if (!controller.signal.aborted) setFailed(true);
+      } finally {
+        if (!controller.signal.aborted) setSearching(false);
+      }
+    }, 150);
+    pending.current = { timer, controller };
+  };
+
+  const open = () => {
+    cancel();
+    setQuery("");
+    setRecords([]);
+    setSearching(false);
+    setFailed(false);
+    setActive(-1);
+    dialog.current?.showModal();
+    input.current?.focus();
+  };
+
+  const openRef = useRef(open);
+  useEffect(() => {
+    openRef.current = open;
+  });
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (!dialog.current?.open) openRef.current();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      cancel();
+    };
+  }, []);
+
+  const pages: Option[] = matchPages(items, query)
+    .slice(0, 6)
+    .map((item) => ({ key: `page:${item.segment}`, label: item.label, detail: null, tag: "Page", href: `${base}/${item.segment}` }));
+  const found: Option[] = records.map((r) => ({
+    key: `${r.kind}:${r.id}`,
+    label: r.title,
+    detail: r.detail,
+    tag: KIND_LABEL[r.kind],
+    href: r.href,
+  }));
+  const options = [...pages, ...found];
+
+  const choose = (option: Option | undefined) => {
+    if (!option) return;
+    dialog.current?.close();
+    router.push(option.href);
+  };
+
+  const renderOption = (option: Option, index: number) => (
+    <li
+      key={option.key}
+      id={`${listId}-${index}`}
+      role="option"
+      aria-selected={index === active}
+      className={cn(
+        "flex cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-2 text-sm",
+        index === active ? "bg-surface-muted" : "hover:bg-surface-muted",
+      )}
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={() => choose(option)}
+    >
+      <span className="min-w-0">
+        <span className="block truncate font-medium">{option.label}</span>
+        {option.detail ? <span className="block truncate text-[12px] text-fg-muted">{option.detail}</span> : null}
+      </span>
+      <Badge>{option.tag}</Badge>
+    </li>
+  );
+
+  const q = query.trim();
+  return (
+    <>
+      <button
+        type="button"
+        onClick={open}
+        className="flex w-full items-center justify-between rounded-md border border-border px-3 py-1.5 text-sm text-fg-muted hover:text-fg"
+      >
+        <span>Search…</span>
+        <kbd className="text-[12px]">{shortcut}</kbd>
+      </button>
+      <dialog
+        ref={dialog}
+        aria-label="Search this brand"
+        className="mx-auto mt-[12vh] w-full max-w-xl rounded-lg border border-border bg-surface p-0 text-fg backdrop:bg-black/30"
+        onClick={(event) => {
+          if (event.target === dialog.current) dialog.current.close();
+        }}
+      >
+        <div className="border-b border-border p-3">
+          <label htmlFor={`${listId}-input`} className="sr-only">
+            Search pages and records
+          </label>
+          <input
+            ref={input}
+            id={`${listId}-input`}
+            role="combobox"
+            aria-expanded={options.length > 0}
+            aria-controls={listId}
+            aria-autocomplete="list"
+            aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
+            autoComplete="off"
+            placeholder="Go to a page, or find a product, objective, document…"
+            className="w-full bg-transparent text-sm outline-none"
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setActive(-1);
+              lookUp(event.target.value);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                event.preventDefault();
+                setActive((current) => step(current, options.length, event.key === "ArrowDown" ? 1 : -1));
+              } else if (event.key === "Enter") {
+                event.preventDefault();
+                choose(options[active >= 0 ? active : 0]);
+              }
+            }}
+          />
+        </div>
+        <ul id={listId} role="listbox" aria-label="Results" className="max-h-[50vh] overflow-y-auto p-2">
+          {pages.map((option, index) => renderOption(option, index))}
+          {found.map((option, index) => renderOption(option, pages.length + index))}
+        </ul>
+        <p className="border-t border-border px-4 py-2 text-[12px] text-fg-muted" aria-live="polite">
+          {q.length > 0 && q.length < MIN_QUERY
+            ? `Type ${MIN_QUERY} or more characters to search records.`
+            : searching
+              ? "Searching…"
+              : failed
+                ? "Search did not answer. Try again."
+                : q.length >= MIN_QUERY
+                  ? `${matchCount(records.length)} “${q}”.`
+                  : "Pages are listed; type to find records."}
+        </p>
+      </dialog>
+    </>
+  );
+}

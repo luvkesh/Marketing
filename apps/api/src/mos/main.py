@@ -20,6 +20,7 @@ from mos.api.measurement_routes import router as measurement_router
 from mos.api.model_routes import router as model_router
 from mos.api.objective_routes import router as objective_router
 from mos.api.routes import router as api_router
+from mos.api.search_routes import router as search_router
 from mos.api.workflow_routes import router as workflow_router
 from mos.connectors.oauth import configured_apps
 from mos.connectors.ratelimit import RateLimiter
@@ -113,6 +114,7 @@ def create_app(
     app.include_router(workflow_router)
     app.include_router(data_rights_router)
     app.include_router(admin_router)
+    app.include_router(search_router)
     app.include_router(agent_router)
     app.add_middleware(RequestContextMiddleware, quiet_paths=QUIET_PATHS)
     FastAPIInstrumentor.instrument_app(

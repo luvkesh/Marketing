@@ -1,0 +1,12 @@
+# Paths Semgrep does not scan. Tests and fixtures are excluded on purpose; migrations are
+# DDL with constant identifiers and are covered by migration and isolation tests.
+:include .gitignore
+node_modules/
+.next/
+tools/semgrep/
+apps/api/tests/
+apps/api/migrations/
+apps/web/test/
+apps/web/e2e/
+packages/api-client/src/schema.ts
+packages/api-client/openapi.json

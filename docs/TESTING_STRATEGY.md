@@ -14,7 +14,7 @@ Status: Phase 0 draft v0.1. Rule: no critical feature is "complete" without pass
 | Agent evals | eval harness, golden + adversarial datasets, LLM-as-judge only for subjective quality, never for facts | on agent/prompt change + nightly |
 | Performance | k6 (API), Temporal load scripts | weekly + pre-release |
 | Accessibility | axe-core in Playwright, Storybook a11y | every PR |
-| Security | Semgrep, osv-scanner, trivy, ZAP baseline | every PR / nightly |
+| Security | Semgrep (security packs + project rules in `tools/semgrep`), gitleaks, pip-audit, pnpm audit, container image scanning, ZAP baseline | every PR / nightly |
 | Chaos / recovery | kill workers, drop Redis, provider outages | nightly |
 | Backup restore | restore to scratch env + verification queries | monthly (automated), quarterly drill |
 
@@ -53,3 +53,6 @@ Synthetic tenants with deterministic generators; no production data in non-prod.
 
 ## 8. Definition of done (per task)
 Code + tests + docs updated + migrations reversible + audit events for new writes + feature flag if user-visible + PROJECT_STATUS.md updated at milestone.
+
+## Container image scanning
+Images are built and run in CI on every PR (non-root, migrations, health and headers checked). Image CVE scanning is not wired yet. Trivy's GitHub Action and some release tags were compromised in March 2026 (CVE-2026-33634, [Aqua advisory](https://www.aquasec.com/blog/trivy-supply-chain-attack-what-you-need-to-know/)), so the scanner will be added only pinned to a verified digest or commit, after review (osv-scanner image scanning or a pinned Trivy release).

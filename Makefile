@@ -1,4 +1,4 @@
-.PHONY: up down install migrate api web api-client lint typecheck test test-integration e2e check
+.PHONY: up down install migrate api web api-client lint typecheck test test-integration e2e sast images check
 
 up:            ## start local dependencies
 	docker compose -f infra/docker-compose.yml up -d --wait postgres redis minio clamav temporal mailpit
@@ -30,3 +30,9 @@ test-integration:
 e2e:           ## browser tests against the real API (needs `make up migrate` and a web build)
 	pnpm --filter @mos/web build && pnpm --filter @mos/web e2e
 check: lint typecheck test
+sast:          ## Semgrep: project rules (with their examples) and security packs
+	uvx semgrep@1.189.0 --metrics off --disable-version-check --test tools/semgrep
+	uvx semgrep@1.189.0 scan --metrics off --disable-version-check --error --config p/python --config p/typescript --config p/react --config p/dockerfile --config tools/semgrep/mos.yaml
+images:        ## build the API and web container images
+	docker build -f apps/api/Dockerfile -t mos-api:dev .
+	docker build -f apps/web/Dockerfile -t mos-web:dev .

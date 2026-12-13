@@ -1,0 +1,73 @@
+# Project rules for CLAUDE.md constraints that generic SAST packs do not know about.
+# Each rule has examples in mos.py / mos.ts; CI runs `semgrep --test tools/semgrep`.
+rules:
+  - id: mos-sql-string-building
+    languages: [python]
+    severity: ERROR
+    message: >-
+      SQL is built with string formatting. Use bound parameters (text("... :name") with a
+      params dict) or SQLAlchemy expressions. DDL identifiers must go through
+      mos.core.rls.ident() and carry a nosemgrep comment saying so.
+    pattern-either:
+      - pattern: text(f"...")
+      - pattern: text("..." % ...)
+      - pattern: text("...".format(...))
+      - pattern: $X.execute(f"...", ...)
+      - pattern: $X.execute("..." % ..., ...)
+      - pattern: $X.execute("...".format(...), ...)
+
+  - id: mos-no-shell
+    languages: [python]
+    severity: ERROR
+    message: Commands must not go through a shell. Pass an argument list without shell=True.
+    pattern-either:
+      - pattern: subprocess.$F(..., shell=True, ...)
+      - pattern: os.system(...)
+      - pattern: os.popen(...)
+
+  - id: mos-money-not-float
+    languages: [python]
+    severity: ERROR
+    message: Money is integer minor units plus a currency (CLAUDE.md rule 11). Never a float.
+    patterns:
+      - pattern-either:
+          - pattern: $VAR = float(...)
+          - pattern: "$VAR: float = ..."
+          - pattern: "$VAR: float"
+      - metavariable-regex:
+          metavariable: $VAR
+          regex: (?i).*(_minor|amount|price|cost|budget|spend|revenue|margin_value).*
+
+  - id: mos-jwt-verify-signature
+    languages: [python]
+    severity: ERROR
+    message: Tokens must always be verified.
+    pattern-either:
+      - pattern: 'jwt.decode(..., options={..., "verify_signature": False, ...}, ...)'
+      - pattern: jwt.decode(..., verify=False, ...)
+
+  - id: mos-web-no-browser-storage
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      The session lives in an encrypted httpOnly cookie and tokens never reach the browser.
+      Do not keep data in localStorage or sessionStorage.
+    pattern-either:
+      - pattern: localStorage.$F(...)
+      - pattern: sessionStorage.$F(...)
+      - pattern: window.localStorage.$F(...)
+      - pattern: window.sessionStorage.$F(...)
+
+  - id: mos-web-no-raw-html
+    languages: [typescript]
+    severity: ERROR
+    message: Rendering raw HTML allows script injection. Render text, or sanitize on the server and document why.
+    pattern-regex: dangerouslySetInnerHTML
+
+  - id: mos-web-money-not-float
+    languages: [typescript]
+    severity: ERROR
+    message: Parse amounts with toMinor() from lib/money.ts; parseFloat loses precision.
+    pattern-either:
+      - pattern: parseFloat(...)
+      - pattern: Number.parseFloat(...)

@@ -4,8 +4,8 @@ up:            ## start local dependencies
 	docker compose -f infra/docker-compose.yml up -d --wait postgres redis minio temporal mailpit
 down:
 	docker compose -f infra/docker-compose.yml down
-migrate:       ## apply migrations and create the local app DB role
-	cd apps/api && uv run alembic upgrade head && uv run python -m mos.cli db-bootstrap
+migrate:       ## apply migrations, create the local app DB role and MinIO bucket
+	cd apps/api && uv run alembic upgrade head && uv run python -m mos.cli db-bootstrap && uv run python -m mos.cli storage-bootstrap
 install:
 	uv sync --all-packages
 	pnpm install

@@ -12,7 +12,7 @@ Status: Phase 0 draft v0.1. Diagram: `diagrams/05-approval-governance.md`.
 | T5 | Credential theft | Vault (KMS-encrypted), short-lived tokens, never in prompts/logs, least-privilege scopes |
 | T6 | Insider/admin abuse | Separate admin audience, just-in-time access, audit chain |
 | T7 | Webhook spoofing | Signature verification, replay window, inbox dedup |
-| T8 | Malicious uploads | Type sniffing, size limits, AV scan, image re-encode, no SVG script, isolated processing |
+| T8 | Malicious uploads | Type sniffing, size limits, AV scan, image re-encode, no SVG script, isolated processing. Knowledge uploads (P1): presigned POST policy, server-side size/type re-check, DOCX zip-bomb and path checks, clamd scan failing closed, HTML served only as a text attachment |
 | T9 | Fabricated metrics | Measurement independence, numeric-claim guard, provenance |
 | T10 | Supply chain | Dependency pinning, SCA, SBOM, signed images |
 

@@ -5,6 +5,7 @@ from mos.audit import models as audit_models
 from mos.brand import models as brand_models
 from mos.catalog import models as catalog_models
 from mos.iam import models as iam_models
+from mos.knowledge import models as knowledge_models
 from mos.objectives import models as objectives_models
 from mos.tenancy import models as tenancy_models
 
@@ -14,6 +15,7 @@ __all__ = [
     "brand_models",
     "catalog_models",
     "iam_models",
+    "knowledge_models",
     "objectives_models",
     "tenancy_models",
 ]

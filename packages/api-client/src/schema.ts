@@ -540,6 +540,77 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/sign-ins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Sign In */
+        post: operations["start_sign_in_api_v1_orgs__org_id__brands__brand_id__integrations_sign_ins_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/sign-ins/{sign_in_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Sign In */
+        get: operations["get_sign_in_api_v1_orgs__org_id__brands__brand_id__integrations_sign_ins__sign_in_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/sign-ins/{sign_in_id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Complete Sign In
+         * @description Called by the web app's callback page with what the provider sent back.
+         */
+        post: operations["complete_sign_in_api_v1_orgs__org_id__brands__brand_id__integrations_sign_ins__sign_in_id__complete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/sign-ins/{sign_in_id}/connect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Connect From Sign In */
+        post: operations["connect_from_sign_in_api_v1_orgs__org_id__brands__brand_id__integrations_sign_ins__sign_in_id__connect_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/{account_id}/revoke": {
         parameters: {
             query?: never;
@@ -2263,13 +2334,18 @@ export interface components {
             channel: string;
             /**
              * Connectable
-             * @description False until the platform's sign-in flow is built.
+             * @description True when it can be connected here: simulated, or its sign-in is set up.
              */
             connectable: boolean;
             /** Metrics */
             metrics: string[];
             /** Platform */
             platform: string;
+            /**
+             * Sign In
+             * @description The provider a person signs in with to connect it (None: simulated).
+             */
+            sign_in: string | null;
             /** Simulated */
             simulated: boolean;
             /** Sync Resources */
@@ -3958,6 +4034,81 @@ export interface components {
              * @description e.g. 'Oct-Nov', 'Diwali', 'summer holidays'
              */
             period: string;
+        };
+        /** SignInAccountOut */
+        SignInAccountOut: {
+            /** Account Ref */
+            account_ref: string;
+            /**
+             * Connected Account Id
+             * @description The brand's connected account for it, if there is one.
+             */
+            connected_account_id: string | null;
+            /** Detail */
+            detail: string;
+            /** Display Name */
+            display_name: string;
+        };
+        /** SignInCompleteIn */
+        SignInCompleteIn: {
+            /** Code */
+            code?: string | null;
+            /** Error */
+            error?: string | null;
+            /** State */
+            state: string;
+        };
+        /** SignInConnectIn */
+        SignInConnectIn: {
+            /** Account Ref */
+            account_ref: string;
+            /** Idempotency Key */
+            idempotency_key?: string | null;
+        };
+        /** SignInOut */
+        SignInOut: {
+            /** Accounts */
+            accounts: components["schemas"]["SignInAccountOut"][];
+            /** Error */
+            error: string | null;
+            /**
+             * Expires At
+             * Format: date-time
+             * @description Started: when the return from the provider stops being accepted. Signed in: until when accounts can be connected from it.
+             */
+            expires_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Platform */
+            platform: string;
+            /** Provider */
+            provider: string;
+            /** Scopes */
+            scopes: string[];
+            /** Signed In At */
+            signed_in_at: string | null;
+            /**
+             * Status
+             * @description started, signed_in, failed or expired.
+             */
+            status: string;
+        };
+        /** SignInStartIn */
+        SignInStartIn: {
+            /** Platform */
+            platform: string;
+        };
+        /** SignInStartOut */
+        SignInStartOut: {
+            /**
+             * Authorization Url
+             * @description Send the person here to sign in.
+             */
+            authorization_url: string;
+            sign_in: components["schemas"]["SignInOut"];
         };
         /** SourceIn */
         SourceIn: {
@@ -5733,6 +5884,158 @@ export interface operations {
         };
         responses: {
             /** @description The account was already connected. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountOut"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_sign_in_api_v1_orgs__org_id__brands__brand_id__integrations_sign_ins_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignInStartIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInStartOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_sign_in_api_v1_orgs__org_id__brands__brand_id__integrations_sign_ins__sign_in_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sign_in_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    complete_sign_in_api_v1_orgs__org_id__brands__brand_id__integrations_sign_ins__sign_in_id__complete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sign_in_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignInCompleteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    connect_from_sign_in_api_v1_orgs__org_id__brands__brand_id__integrations_sign_ins__sign_in_id__connect_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sign_in_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignInConnectIn"];
+            };
+        };
+        responses: {
+            /** @description Already connected with this sign-in. */
             200: {
                 headers: {
                     [name: string]: unknown;

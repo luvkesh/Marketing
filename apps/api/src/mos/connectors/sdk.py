@@ -1,8 +1,9 @@
 """The connector contract (INTEGRATION_MATRIX.md §2), v1 subset.
 
 v1 covers what measurement and execution need: capabilities, health, sync, execute and
-verify. OAuth (2.5.3), webhooks, reconciliation and token refresh are added to the contract
-with the first platform connector that needs them, rather than stubbed here.
+verify, plus, for platforms reached with a person's sign-in, the accounts a sign-in can
+reach (``SignInConnector``; the OAuth flow itself is in ``mos.connectors.oauth``).
+Webhooks and reconciliation are added with the first platform connector that needs them.
 """
 
 from collections.abc import Mapping
@@ -11,6 +12,8 @@ from datetime import date
 from decimal import Decimal
 from typing import Any, Literal, Protocol
 from uuid import UUID
+
+from pydantic import SecretStr
 
 from mos.connectors.ratelimit import BucketSpec
 
@@ -44,6 +47,10 @@ class CapabilityProfile:
     freshness_sla_hours: int = 36
     # How often its accounts are synced (AccountSync workflow); well inside the SLA.
     sync_interval_hours: int = 6
+    # Platforms reached with a person's sign-in: the provider (mos.connectors.oauth) and
+    # the scopes it must grant. None for simulated platforms.
+    oauth_provider: str | None = None
+    oauth_scopes: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -156,6 +163,15 @@ class PermanentError(ConnectorError):
     """Retrying will not help (bad request, unsupported, refused by policy)."""
 
 
+@dataclass(frozen=True)
+class AccountChoice:
+    """A platform account a signed-in person can connect (e.g. an Analytics property)."""
+
+    account_ref: str
+    display_name: str
+    detail: str = ""
+
+
 class Connector(Protocol):
     profile: CapabilityProfile
 
@@ -168,3 +184,11 @@ class Connector(Protocol):
     async def verify_execution(
         self, account: Account, action: ApprovedAction, result: ExecutionResult
     ) -> Verification: ...
+
+
+class SignInConnector(Connector, Protocol):
+    """A connector reached with a person's sign-in (``profile.oauth_provider`` is set)."""
+
+    async def accounts(self, access_token: SecretStr) -> tuple[AccountChoice, ...]:
+        """The accounts this sign-in can reach, for the person to choose from."""
+        ...

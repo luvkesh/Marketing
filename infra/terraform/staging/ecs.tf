@@ -116,6 +116,8 @@ locals {
     { name = "MOS_VAULT_PROVIDER", value = "aws_kms" },
     { name = "MOS_VAULT_KMS_KEY_ID", value = aws_kms_key.vault.arn },
     { name = "MOS_VAULT_KMS_REGION", value = var.region },
+    # Platform sign-in returns to the web app; register this URL with each provider.
+    { name = "MOS_OAUTH_REDIRECT_URL", value = "https://${var.domain_name}/integrations/callback" },
   ]
 }
 

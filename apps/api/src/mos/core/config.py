@@ -80,6 +80,13 @@ class Settings(BaseSettings):
     vault_kms_key_id: str | None = None
     vault_kms_region: str = "ap-south-1"
     vault_local_key: SecretStr | None = None
+    # Platform sign-in (OAuth). The redirect URL is the web app's callback page and must be
+    # registered with each provider exactly as written here (HTTPS outside local and CI).
+    # A provider whose client is not configured cannot be signed in to.
+    oauth_redirect_url: str = "http://localhost:3000/integrations/callback"
+    oauth_timeout_seconds: float = Field(default=15.0, gt=0, le=60)
+    google_oauth_client_id: str | None = None
+    google_oauth_client_secret: SecretStr | None = None
     # Model gateway (ADR-005, ADR-018). "fake" is deterministic and refused outside local/CI
     # when a gateway is built; "anthropic" needs the Claude API key.
     model_gateway: Literal["anthropic", "fake"] = "fake"

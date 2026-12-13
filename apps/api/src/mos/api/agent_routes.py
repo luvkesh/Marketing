@@ -1,13 +1,16 @@
 """The AI workforce (backlog 2.3.6): the agent hierarchy, each agent's definition by version,
-where it stands with its evals, and its executions and spend for a brand.
+where it stands with its evals, and its executions and spend for a brand, down to one
+execution's output, checks and model calls.
 
 Definitions are platform code (ADR-020), the same for every organization; activity is the
 brand's own executions. Read-only for members who can see the brand: agents are configured by
-reviewed definition files, never from the product.
+reviewed definition files, never from the product. The model transcripts of an execution are
+redacted, but names and addresses are not detected yet (SECURITY_AND_GOVERNANCE.md), so only
+members who can read the audit log see them.
 """
 
 from datetime import UTC, date, datetime, timedelta
-from typing import Annotated, Literal
+from typing import Annotated, Any, Final, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
@@ -21,12 +24,15 @@ from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
 from mos.core.errors import not_found
 from mos.governance.catalog import DEPARTMENTS
+from mos.model_gateway import transcripts
+from mos.model_gateway.models import ModelTranscript, ModelUsage
 from mos.workflow import service as workflow
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["workforce"])
 BrandRead = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
 Days = Annotated[int, Query(ge=1, le=90, description="Activity over the last this many days.")]
 CMO_PREFIX = "cmo."
+TRANSCRIPT_PERMISSION: Final = "audit.read"
 
 
 class ActivityOut(BaseModel):
@@ -136,6 +142,73 @@ class AgentDetailOut(BaseModel):
     days: int
     activity: ActivityOut
     executions: list[ExecutionOut] = Field(description="Newest first.")
+
+
+class TranscriptMessageOut(BaseModel):
+    role: str
+    text: str
+
+
+class TranscriptOut(BaseModel):
+    system: str
+    messages: list[TranscriptMessageOut]
+    answer: str | None = Field(description="None when the provider gave no answer.")
+    tool_calls: list[dict[str, Any]] = Field(
+        description="Tools the answer called, with redacted arguments."
+    )
+    structured: bool
+    redactions: dict[str, int] = Field(description="Replacements by kind, e.g. email: 2.")
+    redaction_version: int
+    truncated: bool
+
+
+class ModelCallOut(BaseModel):
+    id: UUID
+    generation_id: UUID
+    attempt: int
+    task_type: str
+    provider: str
+    model: str
+    effort: str
+    status: str
+    error_kind: str | None
+    stop_reason: str | None
+    refusal_category: str | None
+    input_tokens: int
+    output_tokens: int
+    cache_read_tokens: int
+    cache_write_tokens: int
+    cost_nanos: int
+    currency: str
+    latency_ms: int
+    created_at: datetime
+    transcript: TranscriptOut | None = Field(
+        description="None when transcripts are withheld from the caller or were not stored."
+    )
+
+
+class ExecutionDetailOut(ExecutionOut):
+    agent_id: str
+    definition_hash: str
+    runtime_template: str
+    runtime_version: int
+    input_contract: str
+    output_contract: str
+    input_hash: str
+    output: dict[str, Any] | None = Field(
+        description="Kept when the execution succeeded, and for the reviewer when its "
+        "checks blocked it (reason validation_failed)."
+    )
+    validation: dict[str, Any] = Field(description="Output checks: {version, issues}.")
+    checks: dict[str, Any] | None = Field(
+        description="Hybrid agents' code checks: {version, findings, changes}."
+    )
+    tools: list[dict[str, Any]] = Field(description="Each tool call: tool, outcome, ms.")
+    trace_id: str | None
+    model_calls: list[ModelCallOut] = Field(description="Every attempt, in order.")
+    transcripts_visible: bool = Field(
+        description=f"Whether the caller may read transcripts ({TRANSCRIPT_PERMISSION})."
+    )
 
 
 def _code(department: str) -> str:
@@ -298,4 +371,78 @@ async def agent(
         days=days,
         activity=_activity(activity.get(agent_id)),
         executions=[_execution(e, runs) for e in executions],
+    )
+
+
+def _transcript(t: ModelTranscript) -> TranscriptOut:
+    return TranscriptOut(
+        system=t.system,
+        messages=[
+            TranscriptMessageOut(role=str(m.get("role", "")), text=str(m.get("text", "")))
+            for m in t.messages
+        ],
+        answer=t.answer,
+        tool_calls=t.tool_calls or [],
+        structured=t.structured,
+        redactions=t.redactions,
+        redaction_version=t.redaction_version,
+        truncated=t.truncated,
+    )
+
+
+def _call(u: ModelUsage, t: ModelTranscript | None) -> ModelCallOut:
+    return ModelCallOut(
+        id=u.id,
+        generation_id=u.generation_id,
+        attempt=u.attempt,
+        task_type=u.task_type,
+        provider=u.provider,
+        model=u.model,
+        effort=u.effort,
+        status=u.status,
+        error_kind=u.error_kind,
+        stop_reason=u.stop_reason,
+        refusal_category=u.refusal_category,
+        input_tokens=u.input_tokens,
+        output_tokens=u.output_tokens,
+        cache_read_tokens=u.cache_read_tokens,
+        cache_write_tokens=u.cache_write_5m_tokens + u.cache_write_1h_tokens,
+        cost_nanos=u.cost_nanos,
+        currency=u.currency,
+        latency_ms=u.latency_ms,
+        created_at=u.created_at,
+        transcript=_transcript(t) if t is not None else None,
+    )
+
+
+@router.get("/agents/{agent_id}/executions/{execution_id}", response_model=ExecutionDetailOut)
+async def execution(
+    agent_id: str, execution_id: UUID, scope: BrandRead, maker: Maker
+) -> ExecutionDetailOut:
+    visible = TRANSCRIPT_PERMISSION in scope.ctx.permissions
+    async with tenant_session(scope.ctx, maker) as session:
+        found = await reports.execution(session, scope.brand_id, execution_id)
+        if found is None or found.agent_id != agent_id:
+            raise not_found("agent execution")
+        runs = await workflow.runs_of_tasks(session, [found.task_id] if found.task_id else [])
+        made = await transcripts.calls(
+            session, reports.generations(found), with_transcripts=visible
+        )
+    summary = _execution(found, runs)
+    return ExecutionDetailOut(
+        **summary.model_dump(),
+        agent_id=found.agent_id,
+        definition_hash=found.definition_hash,
+        runtime_template=found.runtime_template,
+        runtime_version=found.runtime_version,
+        input_contract=found.input_contract,
+        output_contract=found.output_contract,
+        input_hash=found.input_hash,
+        output=found.output,
+        validation=found.validation,
+        checks=found.checks,
+        tools=found.tool_calls,
+        trace_id=found.trace_id,
+        model_calls=[_call(u, t) for u, t in made],
+        transcripts_visible=visible,
     )

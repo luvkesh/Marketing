@@ -145,7 +145,9 @@ export default async function Agent({
                   {detail.executions.map((e) => (
                     <tr key={e.id} className="align-top">
                       <td className="py-2 pr-3 whitespace-nowrap">
-                        {when(e.created_at)}
+                        <Link className="underline" href={`${base}/runs/${e.id}`}>
+                          {when(e.created_at)}
+                        </Link>
                         <span className="block font-mono text-[12px] text-fg-muted">
                           version {e.agent_version}
                         </span>

@@ -112,3 +112,22 @@ async def recent(
     if status is not None:
         query = query.where(AgentExecution.status == status)
     return list(await session.scalars(query))
+
+
+async def execution(
+    session: AsyncSession, brand_id: UUID, execution_id: UUID
+) -> AgentExecution | None:
+    """One execution of a brand; None for another brand's (or none)."""
+    return await session.scalar(
+        select(AgentExecution).where(
+            AgentExecution.id == execution_id, AgentExecution.brand_id == brand_id
+        )
+    )
+
+
+def generations(found: AgentExecution) -> list[UUID]:
+    """The model generations an execution made: one per step of a tool loop."""
+    ids = list(found.generation_ids)
+    if found.generation_id is not None and found.generation_id not in ids:
+        ids.insert(0, found.generation_id)
+    return ids

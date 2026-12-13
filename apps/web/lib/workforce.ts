@@ -14,6 +14,8 @@ export type AgentVersion = components["schemas"]["AgentVersionOut"];
 export type Execution = components["schemas"]["ExecutionOut"];
 export type Activity = components["schemas"]["ActivityOut"];
 export type Standing = components["schemas"]["EvaluationOut"]["standing"];
+export type ExecutionDetail = components["schemas"]["ExecutionDetailOut"];
+export type ModelCall = components["schemas"]["ModelCallOut"];
 
 export const DEPARTMENT_NAME: Record<string, string> = {
   executive_strategy: "Executive strategy",
@@ -183,4 +185,62 @@ export function handovers(escalation: AgentVersion["escalation"]): [string, stri
     ["Policy flag", escalation.on_policy_flag],
   ];
   return found.flatMap(([when, target]) => (target ? [[when, escalationLabel(target)] as [string, string]] : []));
+}
+
+const REDACTION_NAME: Record<string, [string, string]> = {
+  secret: ["secret", "secrets"],
+  email: ["email address", "email addresses"],
+  upi: ["UPI ID", "UPI IDs"],
+  card: ["card number", "card numbers"],
+  aadhaar: ["Aadhaar number", "Aadhaar numbers"],
+  phone: ["phone number", "phone numbers"],
+  pan: ["PAN", "PANs"],
+  ip: ["IP address", "IP addresses"],
+};
+
+/** {"email": 2, "phone": 1} → "2 email addresses and 1 phone number removed". */
+export function redactionLabel(redactions: Record<string, number>): string {
+  const parts = Object.entries(redactions)
+    .filter(([, n]) => n > 0)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([kind, n]) => {
+      const [one, many] = REDACTION_NAME[kind] ?? [words(kind).toLowerCase(), `${words(kind).toLowerCase()}s`];
+      return `${n} ${n === 1 ? one : many}`;
+    });
+  if (parts.length === 0) return "Nothing needed removing";
+  const list = parts.length === 1 ? parts[0]! : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)!}`;
+  return `${list} removed`;
+}
+
+/** "1,000 in, 100 out" with cache reads and writes when there were any. */
+export function tokensLabel(call: Pick<ModelCall, "input_tokens" | "output_tokens" | "cache_read_tokens" | "cache_write_tokens">): string {
+  const n = (v: number) => v.toLocaleString("en-IN");
+  const cache = [
+    call.cache_read_tokens ? `${n(call.cache_read_tokens)} from cache` : "",
+    call.cache_write_tokens ? `${n(call.cache_write_tokens)} cached` : "",
+  ].filter(Boolean);
+  return [`${n(call.input_tokens)} in, ${n(call.output_tokens)} out`, ...cache].join(", ");
+}
+
+/** A check's finding as "key: value" pairs, whatever shape its agent gives it. */
+export function findingText(finding: unknown): string {
+  if (finding === null || typeof finding !== "object" || Array.isArray(finding)) return JSON.stringify(finding);
+  return Object.entries(finding as Record<string, unknown>)
+    .map(([key, value]) => `${words(key)}: ${typeof value === "string" ? value : JSON.stringify(value)}`)
+    .join(" · ");
+}
+
+/** Output-check issues as the runtime records them: {version, issues: [{code, severity, path, detail}]}. */
+export function issues(validation: Record<string, unknown>): { code: string; severity: string; path: string; detail: string }[] {
+  const found = validation.issues;
+  if (!Array.isArray(found)) return [];
+  return found.map((i: unknown) => {
+    const issue = (i && typeof i === "object" ? i : {}) as Record<string, unknown>;
+    return {
+      code: String(issue.code ?? ""),
+      severity: String(issue.severity ?? ""),
+      path: String(issue.path ?? ""),
+      detail: String(issue.detail ?? ""),
+    };
+  });
 }

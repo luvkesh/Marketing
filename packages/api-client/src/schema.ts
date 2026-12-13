@@ -176,6 +176,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/agents/{agent_id}/executions/{execution_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Execution */
+        get: operations["execution_api_v1_orgs__org_id__brands__brand_id__agents__agent_id__executions__execution_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/approvals": {
         parameters: {
             query?: never;
@@ -2498,6 +2515,108 @@ export interface components {
             /** Ref */
             ref: string;
         };
+        /** ExecutionDetailOut */
+        ExecutionDetailOut: {
+            /** Agent Id */
+            agent_id: string;
+            /** Agent Version */
+            agent_version: number;
+            /**
+             * Checks
+             * @description Hybrid agents' code checks: {version, findings, changes}.
+             */
+            checks: {
+                [key: string]: unknown;
+            } | null;
+            /** Cost Limit Nanos */
+            cost_limit_nanos: number;
+            /** Cost Nanos */
+            cost_nanos: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Currency */
+            currency: string;
+            /** Definition Hash */
+            definition_hash: string;
+            /** Escalated To */
+            escalated_to: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Input Contract */
+            input_contract: string;
+            /** Input Hash */
+            input_hash: string;
+            /** Latency Ms */
+            latency_ms: number;
+            /**
+             * Model Calls
+             * @description Every attempt, in order.
+             */
+            model_calls: components["schemas"]["ModelCallOut"][];
+            /**
+             * Output
+             * @description Kept when the execution succeeded, and for the reviewer when its checks blocked it (reason validation_failed).
+             */
+            output: {
+                [key: string]: unknown;
+            } | null;
+            /** Output Contract */
+            output_contract: string;
+            /** Over Limit */
+            over_limit: boolean;
+            /** Reason */
+            reason: string | null;
+            /** Requested By Ref */
+            requested_by_ref: string | null;
+            /** Requested By Type */
+            requested_by_type: string;
+            /**
+             * Run Id
+             * @description The workflow run of the task, if any.
+             */
+            run_id: string | null;
+            /** Runtime Template */
+            runtime_template: string;
+            /** Runtime Version */
+            runtime_version: number;
+            /** Status */
+            status: string;
+            /** Steps */
+            steps: number;
+            /** Task Id */
+            task_id: string | null;
+            /** Task Key */
+            task_key: string | null;
+            /** Tool Calls */
+            tool_calls: number;
+            /**
+             * Tools
+             * @description Each tool call: tool, outcome, ms.
+             */
+            tools: {
+                [key: string]: unknown;
+            }[];
+            /** Trace Id */
+            trace_id: string | null;
+            /**
+             * Transcripts Visible
+             * @description Whether the caller may read transcripts (audit.read).
+             */
+            transcripts_visible: boolean;
+            /**
+             * Validation
+             * @description Output checks: {version, issues}.
+             */
+            validation: {
+                [key: string]: unknown;
+            };
+        };
         /** ExecutionOut */
         ExecutionOut: {
             /** Agent Version */
@@ -2901,6 +3020,58 @@ export interface components {
             value: string | null;
             /** Version */
             version: number;
+        };
+        /** ModelCallOut */
+        ModelCallOut: {
+            /** Attempt */
+            attempt: number;
+            /** Cache Read Tokens */
+            cache_read_tokens: number;
+            /** Cache Write Tokens */
+            cache_write_tokens: number;
+            /** Cost Nanos */
+            cost_nanos: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Currency */
+            currency: string;
+            /** Effort */
+            effort: string;
+            /** Error Kind */
+            error_kind: string | null;
+            /**
+             * Generation Id
+             * Format: uuid
+             */
+            generation_id: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Latency Ms */
+            latency_ms: number;
+            /** Model */
+            model: string;
+            /** Output Tokens */
+            output_tokens: number;
+            /** Provider */
+            provider: string;
+            /** Refusal Category */
+            refusal_category: string | null;
+            /** Status */
+            status: string;
+            /** Stop Reason */
+            stop_reason: string | null;
+            /** Task Type */
+            task_type: string;
+            /** @description None when transcripts are withheld from the caller or were not stored. */
+            transcript: components["schemas"]["TranscriptOut"] | null;
         };
         /**
          * NumberAbove
@@ -4066,6 +4237,45 @@ export interface components {
              */
             updated_at: string;
         };
+        /** TranscriptMessageOut */
+        TranscriptMessageOut: {
+            /** Role */
+            role: string;
+            /** Text */
+            text: string;
+        };
+        /** TranscriptOut */
+        TranscriptOut: {
+            /**
+             * Answer
+             * @description None when the provider gave no answer.
+             */
+            answer: string | null;
+            /** Messages */
+            messages: components["schemas"]["TranscriptMessageOut"][];
+            /** Redaction Version */
+            redaction_version: number;
+            /**
+             * Redactions
+             * @description Replacements by kind, e.g. email: 2.
+             */
+            redactions: {
+                [key: string]: number;
+            };
+            /** Structured */
+            structured: boolean;
+            /** System */
+            system: string;
+            /**
+             * Tool Calls
+             * @description Tools the answer called, with redacted arguments.
+             */
+            tool_calls: {
+                [key: string]: unknown;
+            }[];
+            /** Truncated */
+            truncated: boolean;
+        };
         /** UploadIn */
         UploadIn: {
             /** Content Type */
@@ -4560,6 +4770,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AgentDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    execution_api_v1_orgs__org_id__brands__brand_id__agents__agent_id__executions__execution_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                agent_id: string;
+                execution_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExecutionDetailOut"];
                 };
             };
             /** @description Validation Error */

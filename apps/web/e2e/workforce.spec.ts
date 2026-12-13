@@ -15,7 +15,7 @@ function runAgentTask(page: Page): string {
   }).trim();
 }
 
-test("workforce: the hierarchy shows each agent's runs, and an agent's page its definition, evals and executions", async ({
+test("workforce: the hierarchy shows each agent's runs, an agent's page its definition, evals and executions, and a run its transcript", async ({
   browser,
 }) => {
   const page = await onboard(browser, `workforce-${Date.now()}@example.test`, "Crew Co", "Main");
@@ -48,7 +48,20 @@ test("workforce: the hierarchy shows each agent's runs, and an agent's page its 
   await executions.getByRole("link", { name: "Escalated" }).click();
   await expect(executions.getByText("No escalated executions")).toBeVisible();
   await executions.getByRole("link", { name: "All" }).click();
-  await executions.getByRole("link", { name: "Task analyse" }).click();
+
+  // One run: what came out, the checks, and each model call with its redacted transcript.
+  await executions.getByRole("row").nth(1).getByRole("link").first().click();
+  await expect(page.getByRole("heading", { name: "Data analyst run" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Outcome" })).toContainText("Succeeded");
+  await expect(page.getByRole("region", { name: "Output" })).toContainText('"summary"');
+  await expect(page.getByRole("region", { name: "Checks" })).toContainText("The output checks found nothing.");
+  const call = page.getByRole("region", { name: "Model calls" }).getByRole("listitem", { name: "Call 1" });
+  await call.getByText("Transcript").click();
+  await expect(call).toContainText("Nothing needed removing.");
+  await expect(call.getByRole("region", { name: "Instructions sent" })).toContainText("You are the data analyst");
+  await expect(call.getByRole("region", { name: "Input sent" })).toContainText('contract="data_analyst.request@1"');
+  await expect(call.getByRole("region", { name: "Answer" })).toContainText("summary");
+  await page.getByRole("region", { name: "Outcome" }).getByRole("link", { name: "Task analyse" }).click();
   await expect(page).toHaveURL(/\/workflows\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { name: "Weekly review (version 1)" })).toBeVisible();
 });

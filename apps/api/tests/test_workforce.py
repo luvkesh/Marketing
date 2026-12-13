@@ -1,6 +1,7 @@
 """The AI workforce (backlog 2.3.6): the agent hierarchy, each agent's versions with where they
 stand with their evals, and a brand's executions and spend per agent."""
 
+import json
 from collections.abc import AsyncIterator
 from datetime import UTC, date, datetime, timedelta
 from uuid import UUID
@@ -9,14 +10,17 @@ import pytest
 from httpx import AsyncClient
 
 from mos.agents import evaluation
+from mos.agents.contracts import AnalysisRequest
 from mos.agents.models import AgentExecution
 from mos.agents.registry import fingerprint, registry
 from mos.core.db import tenant_session
 from mos.governance.catalog import DEPARTMENTS
 from tests.conftest import DbHandles
 from tests.helpers import add_member, auth, make_client
+from tests.test_agent_runtime import NARRATIVE, REQUEST, execute
 from tests.test_api_governance import Org
 from tests.test_connector_sync import make_org
+from tests.test_model_gateway import Scripted, done
 from tests.test_workflow_runs import new_run, three_task_graph
 
 
@@ -219,6 +223,91 @@ async def test_a_version_shows_its_definition_and_eval_standing(
     assert version["evaluation"]["standing"] == "exempt"
     assert found["eval_set"]["cases"] >= evaluation.MIN_CASES
     assert found["eval_set"]["adversarial"] >= 1
+
+
+# --- one execution --------------------------------------------------------------------------
+
+EMAIL = "priya.sharma@example.com"
+
+
+@pytest.mark.integration
+async def test_an_execution_shows_its_output_and_redacted_model_calls(
+    client: AsyncClient, test_db: DbHandles, org: Org
+) -> None:
+    asked = AnalysisRequest.model_validate(
+        REQUEST.model_dump() | {"question": f"How did bookings do? Ask {EMAIL} if unsure."}
+    )
+    done_run = await execute(test_db, org, Scripted(done(NARRATIVE)), payload=asked)
+    path = f"/d10.data_analyst/executions/{done_run.id}"
+    r = await client.get(url(org, path), headers=auth(org.owner))
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert (body["id"], body["agent_id"], body["status"]) == (
+        str(done_run.id),
+        "d10.data_analyst",
+        "succeeded",
+    )
+    assert body["output"] == json.loads(NARRATIVE)
+    assert body["validation"] == {"version": 1, "issues": []}
+    assert (body["checks"], body["tools"], body["transcripts_visible"]) == (None, [], True)
+    [call] = body["model_calls"]
+    assert (call["attempt"], call["status"], call["output_tokens"]) == (1, "succeeded", 100)
+    assert call["cost_nanos"] == body["cost_nanos"] > 0
+    transcript = call["transcript"]
+    assert transcript["structured"] is True
+    assert transcript["redactions"] == {"email": 1}
+    assert [m["role"] for m in transcript["messages"]] == ["user"]
+    assert "How did bookings do?" in transcript["messages"][0]["text"]
+    assert transcript["answer"] == NARRATIVE
+    # Stored redacted, so never served: not even to the owner.
+    assert EMAIL not in r.text
+
+    # Two attempts at a valid answer, then a hand-over: both calls show, in order.
+    invalid = await execute(test_db, org, Scripted(done('{"summary": "x"}'), done("not json")))
+    found = (
+        await client.get(
+            url(org, f"/d10.data_analyst/executions/{invalid.id}"), headers=auth(org.owner)
+        )
+    ).json()
+    assert (found["status"], found["reason"], found["output"]) == (
+        "escalated",
+        "invalid_output",
+        None,
+    )
+    assert [c["transcript"]["answer"] for c in found["model_calls"]] == [
+        '{"summary": "x"}',
+        "not json",
+    ]
+
+
+@pytest.mark.integration
+async def test_transcripts_are_for_members_who_read_the_audit_log(
+    client: AsyncClient, test_db: DbHandles, org: Org
+) -> None:
+    ran_once = await execute(test_db, org, Scripted(done(NARRATIVE)))
+    path = f"/d10.data_analyst/executions/{ran_once.id}"
+    for role, sees in (("viewer", False), ("marketer", False), ("analyst", True)):
+        member, _ = await add_member(test_db, org.org_id, org.owner_id, role)
+        body = (await client.get(url(org, path), headers=auth(member))).json()
+        assert body["transcripts_visible"] is sees, role
+        assert (body["model_calls"][0]["transcript"] is not None) is sees, role
+        # Everyone who can see the brand sees what happened and what it cost.
+        assert body["output"] == json.loads(NARRATIVE)
+        assert body["model_calls"][0]["input_tokens"] == 1_000
+
+    second = await client.post(
+        f"{org.base}/brands", json={"name": "Second"}, headers=auth(org.owner)
+    )
+    other_brand = UUID(second.json()["id"])
+    h = auth(org.owner)
+    assert (await client.get(url(org, path, other_brand), headers=h)).status_code == 404
+    wrong_agent = url(org, f"/d5.brand_guardian/executions/{ran_once.id}")
+    assert (await client.get(wrong_agent, headers=h)).status_code == 404
+    outsider = await make_org(client)
+    assert (await client.get(url(org, path), headers=auth(outsider.owner))).status_code == 404
+    elsewhere = await ran(test_db, outsider)
+    leaked = url(org, f"/d10.data_analyst/executions/{elsewhere}")
+    assert (await client.get(leaked, headers=h)).status_code == 404
 
 
 def test_eval_standing() -> None:

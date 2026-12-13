@@ -30,6 +30,8 @@ const MESSAGES: Record<string, string> = {
   sensitive_attribute: "Audiences cannot use sensitive personal attributes such as religion, caste, health or sexuality.",
   conflict: "That conflicts with an existing record, for example a SKU already in use.",
   action_not_allowed: "The Action Gateway did not allow this.",
+  requester_cannot_approve: "You asked for this action, so someone else must approve it.",
+  approval_expired: "This request expired. The action needs a new request.",
   oauth_required: "This platform connects through its own sign-in, which is not built yet.",
   unknown_platform: "That platform is not available.",
   connection_failed: "The platform did not accept the connection.",

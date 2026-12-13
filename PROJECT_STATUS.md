@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #47 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #48 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,10 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "approvals page" (stacked on the approval wait): backlog 2.4.6 (acceptance: approve/reject with comment).
+  - `/o/{o}/b/{b}/approvals` in the navigation for every member, with tabs Waiting, Approved, Rejected, Expired and Void. Each request shows the agent and version, why it waits, the time left, the estimated cost and the full content (text as written, anything else as JSON). Owners, admins and approvers see Approve (optional comment) and Reject (reason required); the API checks the permission again.
+  - Verified: 6 unit tests for the helpers and messages, and a browser test against the real API and database that rejects one request with a reason and approves another. The e2e seeds the agent's request through the real gateway service (`apps/api/tests/e2e_seed_approval.py`), because agents do not submit actions through the product until publishing (P4/P5). Full e2e suite: 13 passed.
+  - Not yet: the approvals bell in the top bar, and naming people who made or decided a request (the page says "A person").
 - P2 PR "approval wait" (stacked on approvals): backlog 2.2.4, second part (signals and timers).
   - `ApprovalWait` workflow on the orchestration pool, id `approval:<approval id>`: reads the approval, then waits for the `approval_decided` signal, a recheck (default every 15 minutes, in case a signal was missed) or the deadline, at which it expires the approval as of the timer's time. Postgres holds the decision; the signal only says "read it now". The row lock means a person's decision and the expiry cannot both win.
   - Verified against the Temporal dev server: 3 tests (signal, missed signal caught by the recheck, deadline expiry with its audit event). Run 3 times: all passed.

@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #30 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #31 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,12 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "agent definitions and registry" (stacked on the business state machine): backlog 2.3.1 (acceptance: invalid YAML fails CI). ADR-020.
+  - `mos.agents`: versioned definitions in `agents/definitions/<department>/<id>.v<version>.yaml`, typed Pydantic contracts by `<name>@<version>`, a read-only tool catalogue and memory scopes, and a lock file so published versions never change (`python -m mos.cli agents-lock`).
+  - The loader rejects unknown fields, departments, contracts, scopes and tools, action patterns that match nothing, unknown escalation targets, unrouted task types and inexact cost limits.
+  - First definitions: `cmo.planner@1` (task graph proposal), `d10.data_analyst@1` (narrative citing calculation ids, never computing numbers), `d5.brand_guardian@1` (review against guidelines and approved claims). All prohibit every action type.
+  - Verified locally: 20 tests (real definitions load and are locked, contracts are valid structured-output schemas, current version selection, 15 invalid-definition cases, file naming and placement, changed or removed published versions).
+  - Not yet: running agents (runtime templates, 2.3.3), output validation incl. the numeric-claim guard (2.3.4), the definition and execution tables, evals before promotion (2.1.6).
 - P2 PR "business state machine and outbox" (stacked on Temporal workers): backlog 2.2.2 (acceptance: invalid transitions rejected).
   - `mos.workflow`: `workflow_instance`, `task`, `task_dependency` with the ORCHESTRATION_DESIGN §3 state machine as a pure, exhaustively tested function. Holds (blocked, paused) resume to the state they interrupted; archived, failed, rejected and cancelled are final.
   - Guards: the creator cannot approve their own work; human approval needs `approvals.decide`; nothing is scheduled or executed without an `allow` decision from the Action Gateway for the same brand; completion needs the platform's confirmation; holds and exits need a reason; a task's fourth revision is refused. Loop guards: at most 200 tasks and 6 levels per workflow, dependencies only on existing tasks of the same workflow (no cycles).

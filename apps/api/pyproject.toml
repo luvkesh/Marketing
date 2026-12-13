@@ -87,7 +87,7 @@ layers = [
   "mos.cli",
   "mos.main | mos.registry",
   "mos.api | mos.orchestration",
-  "mos.tenancy | mos.brand | mos.catalog | mos.audience | mos.objectives | mos.knowledge | mos.integrations | mos.workflow",
+  "mos.tenancy | mos.brand | mos.catalog | mos.audience | mos.objectives | mos.knowledge | mos.integrations | mos.workflow | mos.agents",
   "mos.measurement | mos.governance",
   "mos.connectors | mos.model_gateway",
   "mos.iam",

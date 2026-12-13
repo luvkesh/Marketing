@@ -52,6 +52,8 @@ evaluation_set: agents/evals/copywriter/
 ```
 Stored in DB as `agent_definition` (immutable per version) + `agent_configuration` (per-org overrides: tone, model tier, limits, autonomy).
 
+Built in P2 (ADR-020): definitions are `mos/agents/definitions/<department>/<id>.v<version>.yaml` with `status` (draft, active, retired), contracts by name (`data_analyst.narrative@1`), the prompt in `instructions`, `escalation.on_invalid_output` required, and cost limits in USD (exact nanos). First definitions: `cmo.planner@1`, `d10.data_analyst@1`, `d5.brand_guardian@1`. The `agent_definition` and `agent_configuration` tables come with agent executions (backlog 2.3.3).
+
 ## 4. Runtime templates
 | Template | Use | Notes |
 |---|---|---|

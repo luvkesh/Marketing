@@ -1,9 +1,11 @@
-"""``integration_credential``: one integration account's platform sign-in, sealed.
+"""``integration_credential``: one platform sign-in (an OAuth grant), sealed.
 
-Only the sealed form is stored: the wrapped data key, the nonce and the ciphertext. What
-the product shows without opening it (scopes, expiry, when it was stored) is kept beside
-it. A row is replaced when the account signs in again or its token is refreshed (version
-goes up), and deleted when the account is revoked.
+A sign-in belongs to a brand and may cover several platform accounts (one Google sign-in
+can read several Analytics properties), so integration accounts point at it
+(``integration_account.credential_id``) rather than the other way round. Only the sealed
+form is stored: the wrapped data key, the nonce and the ciphertext. What the product shows
+without opening it (scopes, expiry, when it was stored) is kept beside it. A row is
+replaced when the token is refreshed (version goes up) and deleted once no account uses it.
 """
 
 from datetime import datetime
@@ -12,7 +14,6 @@ from uuid import UUID
 from sqlalchemy import (
     CheckConstraint,
     DateTime,
-    ForeignKeyConstraint,
     Integer,
     LargeBinary,
     String,
@@ -21,7 +22,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
-from mos.core.db import Base, IdMixin, TimestampMixin
+from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
 
 CREDENTIAL_KINDS = ("oauth2",)
 
@@ -29,14 +30,9 @@ CREDENTIAL_KINDS = ("oauth2",)
 class IntegrationCredential(IdMixin, TimestampMixin, Base):
     __tablename__ = "integration_credential"
     __table_args__ = (
-        # Same organization guaranteed by the database (plain FKs skip row-level security).
-        ForeignKeyConstraint(
-            ["organization_id", "integration_account_id"],
-            ["integration_account.organization_id", "integration_account.id"],
-            ondelete="CASCADE",
-            name="fk_integration_credential_account",
-        ),
-        UniqueConstraint("integration_account_id"),
+        brand_fk(),
+        # Target of integration_account's composite foreign key (same organization).
+        UniqueConstraint("organization_id", "id"),
         CheckConstraint("kind IN ('oauth2')", name="kind_valid"),
         CheckConstraint("key_provider IN ('aws_kms', 'local')", name="key_provider_valid"),
         CheckConstraint("octet_length(nonce) = 12", name="nonce_length"),
@@ -44,7 +40,9 @@ class IntegrationCredential(IdMixin, TimestampMixin, Base):
     )
 
     organization_id: Mapped[UUID] = mapped_column(index=True)
-    integration_account_id: Mapped[UUID]
+    brand_id: Mapped[UUID]
+    # Who issued it (e.g. "google", "meta"): one sign-in serves that provider's connectors.
+    provider: Mapped[str] = mapped_column(String(40))
     kind: Mapped[str] = mapped_column(String(20))
     key_provider: Mapped[str] = mapped_column(String(20))
     # The KMS key (ARN) that wrapped the data key, or the local key ring's id.

@@ -66,8 +66,8 @@ resource "aws_kms_key" "vault" {
         Condition = {
           StringEquals = { "kms:EncryptionContext:purpose" = "integration_credential" }
           Null = {
-            "kms:EncryptionContext:organization_id"        = "false"
-            "kms:EncryptionContext:integration_account_id" = "false"
+            "kms:EncryptionContext:organization_id" = "false"
+            "kms:EncryptionContext:credential_id"   = "false"
           }
         }
       },

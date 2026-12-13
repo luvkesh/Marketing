@@ -1,7 +1,8 @@
 """integration credential
 
-The credential vault (backlog 2.4.5): each integration account's platform sign-in, sealed
-with its own KMS data key. Rows are replaced on sign-in or refresh and deleted on revoke.
+The credential vault (backlog 2.4.5, ADR-021): each platform sign-in, sealed with its own
+KMS data key. Integration accounts point at the sign-in they read with; a sign-in is
+replaced on refresh and deleted once no account uses it.
 
 Revision ID: 0027
 Revises: 0026
@@ -20,16 +21,11 @@ depends_on = None
 
 
 def upgrade() -> None:
-    # The credential's composite FK needs (organization_id, id) unique on the account.
-    op.create_unique_constraint(
-        op.f("uq_integration_account_organization_id_id"),
-        "integration_account",
-        ["organization_id", "id"],
-    )
     op.create_table(
         "integration_credential",
         sa.Column("organization_id", sa.Uuid(), nullable=False),
-        sa.Column("integration_account_id", sa.Uuid(), nullable=False),
+        sa.Column("brand_id", sa.Uuid(), nullable=False),
+        sa.Column("provider", sa.String(length=40), nullable=False),
         sa.Column("kind", sa.String(length=20), nullable=False),
         sa.Column("key_provider", sa.String(length=20), nullable=False),
         sa.Column("key_id", sa.String(length=300), nullable=False),
@@ -64,15 +60,14 @@ def upgrade() -> None:
         ),
         sa.CheckConstraint("version >= 1", name=op.f("ck_integration_credential_version_positive")),
         sa.ForeignKeyConstraint(
-            ["organization_id", "integration_account_id"],
-            ["integration_account.organization_id", "integration_account.id"],
-            name="fk_integration_credential_account",
+            ["organization_id", "brand_id"],
+            ["brand.organization_id", "brand.id"],
+            name=op.f("fk_integration_credential_organization_id_brand_id_brand"),
             ondelete="CASCADE",
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_integration_credential")),
         sa.UniqueConstraint(
-            "integration_account_id",
-            name=op.f("uq_integration_credential_integration_account_id"),
+            "organization_id", "id", name=op.f("uq_integration_credential_organization_id_id")
         ),
     )
     op.create_index(
@@ -82,15 +77,25 @@ def upgrade() -> None:
         unique=False,
     )
     enable_tenant_rls("integration_credential")
-    # Replaced on sign-in and refresh; deleted when the account is revoked.
+    # Replaced on refresh; deleted once no account uses it.
     grant_dml("integration_credential")
+    # Expand: nullable, so existing (simulated) accounts need nothing.
+    op.add_column("integration_account", sa.Column("credential_id", sa.Uuid(), nullable=True))
+    op.create_foreign_key(
+        "fk_integration_account_credential",
+        "integration_account",
+        "integration_credential",
+        ["organization_id", "credential_id"],
+        ["organization_id", "id"],
+    )
 
 
 def downgrade() -> None:
+    op.drop_constraint(
+        "fk_integration_account_credential", "integration_account", type_="foreignkey"
+    )
+    op.drop_column("integration_account", "credential_id")
     op.drop_index(
         op.f("ix_integration_credential_organization_id"), table_name="integration_credential"
     )
     op.drop_table("integration_credential")
-    op.drop_constraint(
-        op.f("uq_integration_account_organization_id_id"), "integration_account", type_="unique"
-    )

@@ -1,9 +1,9 @@
 """Key rings: seal a secret under a fresh data key, and open it again.
 
 ``KmsKeyring`` asks AWS KMS for each data key (``GenerateDataKey``) and to unwrap it
-(``Decrypt``). The encryption context names the organization and integration account, so a
+(``Decrypt``). The encryption context names the organization and credential, so a
 wrapped key copied to another row does not open, and CloudTrail records every unwrap with
-the account it was for. ``LocalKeyring`` mirrors that with a key from settings and is for
+the credential it was for. ``LocalKeyring`` mirrors that with a key from settings and is for
 local development and CI only: building one in staging or production is refused.
 
 The API process builds a sealer only (``build_sealer``); opening (``build_opener``) is for

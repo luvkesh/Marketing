@@ -31,8 +31,12 @@ class IntegrationAccount(IdMixin, TimestampMixin, Base):
             ["data_source.organization_id", "data_source.id"],
         ),
         UniqueConstraint("organization_id", "brand_id", "platform", "account_ref"),
-        # Target of the credential's composite foreign key.
-        UniqueConstraint("organization_id", "id"),
+        # The sign-in it reads with, in the same organization (mos.vault).
+        ForeignKeyConstraint(
+            ["organization_id", "credential_id"],
+            ["integration_credential.organization_id", "integration_credential.id"],
+            name="fk_integration_account_credential",
+        ),
         CheckConstraint(
             "status IN ('connected', 'expired', 'error', 'revoked')", name="status_valid"
         ),
@@ -50,6 +54,9 @@ class IntegrationAccount(IdMixin, TimestampMixin, Base):
     status: Mapped[str] = mapped_column(String(20))
     # Measurement source its synced numbers are stored under (connectors that read).
     data_source_id: Mapped[UUID | None]
+    # The platform sign-in (sealed in the vault) it is reached with; None for simulated
+    # accounts and once revoked.
+    credential_id: Mapped[UUID | None]
     connected_by: Mapped[UUID]
     connected_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     connect_action_id: Mapped[UUID]

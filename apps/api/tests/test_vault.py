@@ -18,7 +18,9 @@ from sqlalchemy.exc import IntegrityError
 from mos.audit.models import AuditEvent
 from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
+from mos.core.ids import uuid7
 from mos.core.storage import S3ObjectStore
+from mos.integrations.models import IntegrationAccount
 from mos.vault import service as vault
 from mos.vault.keys import (
     KmsKeyring,
@@ -209,12 +211,6 @@ def _ctx(org: Org) -> OrgContext:
     return OrgContext(org.org_id, "user", org.owner_id, user_id=org.owner_id)
 
 
-async def _account(client: AsyncClient, org: Org, ref: str = "demo-page") -> UUID:
-    r = await connect(client, org, account_ref=ref)
-    assert r.status_code == 201, r.text
-    return UUID(r.json()["id"])
-
-
 def _tokens(**changes: Any) -> vault.OAuthTokens:
     tokens = vault.OAuthTokens(
         SecretStr(ACCESS),
@@ -225,59 +221,64 @@ def _tokens(**changes: Any) -> vault.OAuthTokens:
     return replace(tokens, **changes)
 
 
+async def _store(
+    test_db: DbHandles, org: Org, ring: KmsKeyring, **changes: Any
+) -> vault.CredentialStatus:
+    async with tenant_session(_ctx(org), test_db.app_maker) as s:
+        return await vault.store(
+            s, _ctx(org), ring, _tokens(**changes), brand_id=org.brand_id, provider="google"
+        )
+
+
 @pytestmark_db
-async def test_a_credential_is_stored_sealed_and_opens_for_its_account(
+async def test_a_credential_is_stored_sealed_and_opens_by_its_id(
     client: AsyncClient, test_db: DbHandles, keyring: KmsKeyring
 ) -> None:
     org = await make_org(client)
-    account = await _account(client, org)
-    async with tenant_session(_ctx(org), test_db.app_maker) as s:
-        stored = await vault.store(s, _ctx(org), keyring, account, _tokens())
+    stored = await _store(test_db, org, keyring)
     assert (stored.version, stored.key_provider, stored.has_refresh_token) == (1, "aws_kms", True)
+    assert (stored.brand_id, stored.provider) == (org.brand_id, "google")
     assert stored.scopes == ("analytics.readonly", "webmasters.readonly")
 
     async with tenant_session(_ctx(org), test_db.app_maker) as s:
-        row = await s.scalar(select(IntegrationCredential))
+        row = await s.get(IntegrationCredential, stored.id)
         assert row is not None
         assert ACCESS.encode() not in row.ciphertext
         assert REFRESH.encode() not in row.ciphertext
-        opened = await vault.reveal(s, _ctx(org), keyring, account)
-        assert await vault.status(s, account) == stored
+        opened = await vault.reveal(s, _ctx(org), keyring, stored.id)
+        assert await vault.status(s, stored.id) == stored
     assert opened.access_token.get_secret_value() == ACCESS
     assert opened.refresh_token is not None
     assert opened.refresh_token.get_secret_value() == REFRESH
     assert opened.expires_at == datetime(2026, 12, 14, 10, tzinfo=UTC)
 
-    # Refreshing replaces it under a new data key; the old ciphertext no longer opens.
+    # A refresh replaces it under a new data key; the old ciphertext no longer opens.
     async with tenant_session(_ctx(org), test_db.app_maker) as s:
-        old = await s.scalar(select(IntegrationCredential))
+        old = await s.get(IntegrationCredential, stored.id)
         assert old is not None
         old_sealed = (old.wrapped_key, old.nonce, old.ciphertext)
-        system = OrgContext(org.org_id, "connector", None)
-        refreshed = await vault.store(
+        worker = OrgContext(org.org_id, "connector", None)
+        refreshed = await vault.replace(
             s,
-            system,
+            worker,
             keyring,
-            account,
+            stored.id,
             _tokens(access_token=SecretStr("ya29.next"), refresh_token=None, expires_at=None),
         )
-    assert (refreshed.version, refreshed.has_refresh_token, refreshed.expires_at) == (
-        2,
-        False,
-        None,
-    )
+    assert (refreshed.id, refreshed.version) == (stored.id, 2)
+    assert (refreshed.has_refresh_token, refreshed.expires_at) == (False, None)
     async with tenant_session(_ctx(org), test_db.app_maker) as s:
-        row = await s.scalar(select(IntegrationCredential))
+        row = await s.get(IntegrationCredential, stored.id)
         assert row is not None
         assert row.stored_by is None
-        assert (await vault.reveal(s, _ctx(org), keyring, account)).refresh_token is None
+        assert (await vault.reveal(s, _ctx(org), keyring, stored.id)).refresh_token is None
         await s.execute(
             update(IntegrationCredential).values(
                 wrapped_key=old_sealed[0], nonce=old_sealed[1], ciphertext=old_sealed[2]
             )
         )
         with pytest.raises(VaultError) as rolled_back:
-            await vault.reveal(s, _ctx(org), keyring, account)
+            await vault.reveal(s, _ctx(org), keyring, stored.id)
         assert rolled_back.value.kind == "refused"
 
     async with tenant_session(_ctx(org), test_db.app_maker) as s:
@@ -288,6 +289,8 @@ async def test_a_credential_is_stored_sealed_and_opens_for_its_account(
                 .order_by(AuditEvent.seq)
             )
         )
+        with pytest.raises(VaultError, match="no credential"):
+            await vault.replace(s, _ctx(org), keyring, uuid7(), _tokens())
     assert [(e.action, e.data["version"]) for e in events] == [
         ("vault.credential_stored", 1),
         ("vault.credential_stored", 2),
@@ -299,30 +302,27 @@ async def test_a_credential_is_stored_sealed_and_opens_for_its_account(
 
 
 @pytestmark_db
-async def test_a_credential_moved_to_another_account_does_not_open(
+async def test_a_ciphertext_moved_to_another_credential_does_not_open(
     client: AsyncClient, test_db: DbHandles, keyring: KmsKeyring
 ) -> None:
     org = await make_org(client)
-    first, second = await _account(client, org, "page-1"), await _account(client, org, "page-2")
+    first = await _store(test_db, org, keyring)
+    second = await _store(test_db, org, keyring, access_token=SecretStr("b"))
     async with tenant_session(_ctx(org), test_db.app_maker) as s:
-        await vault.store(s, _ctx(org), keyring, first, _tokens())
-        await vault.store(s, _ctx(org), keyring, second, _tokens(access_token=SecretStr("b")))
-    async with tenant_session(_ctx(org), test_db.app_maker) as s:
-        rows = {r.integration_account_id: r for r in await s.scalars(select(IntegrationCredential))}
-        donor = rows[first]
+        donor = await s.get(IntegrationCredential, first.id)
+        assert donor is not None
         await s.execute(
             update(IntegrationCredential)
-            .where(IntegrationCredential.integration_account_id == second)
+            .where(IntegrationCredential.id == second.id)
             .values(
                 key_id=donor.key_id,
                 wrapped_key=donor.wrapped_key,
                 nonce=donor.nonce,
                 ciphertext=donor.ciphertext,
-                version=donor.version,
             )
         )
         with pytest.raises(VaultError) as refused:
-            await vault.reveal(s, _ctx(org), keyring, second)
+            await vault.reveal(s, _ctx(org), keyring, second.id)
     assert refused.value.kind == "refused"
 
 
@@ -331,49 +331,70 @@ async def test_other_organizations_cannot_reach_a_credential(
     client: AsyncClient, test_db: DbHandles, keyring: KmsKeyring
 ) -> None:
     org, other = await make_org(client), await make_org(client)
-    account = await _account(client, org)
-    async with tenant_session(_ctx(org), test_db.app_maker) as s:
-        await vault.store(s, _ctx(org), keyring, account, _tokens())
+    stored = await _store(test_db, org, keyring)
 
     async with tenant_session(_ctx(other), test_db.app_maker) as s:
         assert await s.scalar(select(IntegrationCredential)) is None
-        assert await vault.status(s, account) is None
+        assert await vault.status(s, stored.id) is None
         with pytest.raises(VaultError) as missing:
-            await vault.reveal(s, _ctx(other), keyring, account)
+            await vault.reveal(s, _ctx(other), keyring, stored.id)
         assert missing.value.kind == "missing"
-        assert await vault.destroy(s, _ctx(other), account, reason="test") is False
-    # Storing for another organization's account is refused by the database.
+        assert await vault.destroy(s, _ctx(other), stored.id, reason="test") is False
+    # Storing for another organization's brand is refused by the database.
     with pytest.raises(IntegrityError):
         async with tenant_session(_ctx(other), test_db.app_maker) as s:
-            await vault.store(s, _ctx(other), keyring, account, _tokens())
+            await vault.store(
+                s, _ctx(other), keyring, _tokens(), brand_id=org.brand_id, provider="google"
+            )
+    # So is pointing an account at another organization's credential.
+    account = UUID((await connect(client, other)).json()["id"])
+    with pytest.raises(IntegrityError):
+        async with tenant_session(_ctx(other), test_db.app_maker) as s:
+            await s.execute(
+                update(IntegrationAccount)
+                .where(IntegrationAccount.id == account)
+                .values(credential_id=stored.id)
+            )
     async with tenant_session(_ctx(org), test_db.app_maker) as s:
-        assert (await vault.reveal(s, _ctx(org), keyring, account)).access_token is not None
+        assert (await vault.reveal(s, _ctx(org), keyring, stored.id)).access_token is not None
 
 
 @pytestmark_db
-async def test_revoking_an_account_deletes_its_credential(
+async def test_a_sign_in_is_deleted_when_its_last_account_is_revoked(
     client: AsyncClient, test_db: DbHandles, keyring: KmsKeyring
 ) -> None:
     org = await make_org(client)
-    account = await _account(client, org)
+    stored = await _store(test_db, org, keyring)
+    accounts = [UUID((await connect(client, org, account_ref=r)).json()["id"]) for r in "ab"]
     async with tenant_session(_ctx(org), test_db.app_maker) as s:
-        await vault.store(s, _ctx(org), keyring, account, _tokens())
-    url = f"{org.base}/brands/{org.brand_id}/integrations/{account}/revoke"
-    assert (await client.post(url, json={}, headers=auth(org.owner))).status_code == 200
+        await s.execute(
+            update(IntegrationAccount)
+            .where(IntegrationAccount.id.in_(accounts))
+            .values(credential_id=stored.id)
+        )
+        # An account still using it keeps the database from deleting it.
+        with pytest.raises(IntegrityError):
+            async with s.begin_nested():
+                await vault.destroy(s, _ctx(org), stored.id, reason="test")
+
+    def revoke(account: UUID) -> str:
+        return f"{org.base}/brands/{org.brand_id}/integrations/{account}/revoke"
+
+    assert (await client.post(revoke(accounts[0]), json={}, headers=auth(org.owner))).is_success
+    async with tenant_session(_ctx(org), test_db.app_maker) as s:
+        assert await vault.status(s, stored.id) is not None
+    assert (await client.post(revoke(accounts[1]), json={}, headers=auth(org.owner))).is_success
 
     async with tenant_session(_ctx(org), test_db.app_maker) as s:
         assert await s.scalar(select(IntegrationCredential)) is None
-        with pytest.raises(VaultError, match="no credential"):
-            await vault.reveal(s, _ctx(org), keyring, account)
+        rows = list(await s.scalars(select(IntegrationAccount).order_by(IntegrationAccount.id)))
         destroyed = await s.scalar(
             select(AuditEvent).where(AuditEvent.action == "vault.credential_destroyed")
         )
+    assert [r.credential_id for r in rows] == [None, None]
     assert destroyed is not None
-    assert destroyed.data == {
-        "integration_account_id": str(account),
-        "version": 1,
-        "reason": "integration revoked",
-    }
+    assert destroyed.entity_id == stored.id
+    assert destroyed.data == {"provider": "google", "version": 1, "reason": "integration revoked"}
 
 
 @pytestmark_db
@@ -381,17 +402,12 @@ async def test_store_checks_what_it_is_given(
     client: AsyncClient, test_db: DbHandles, keyring: KmsKeyring
 ) -> None:
     org = await make_org(client)
-    account = await _account(client, org)
-    async with tenant_session(_ctx(org), test_db.app_maker) as s:
-        with pytest.raises(ValueError, match="access token is required"):
-            await vault.store(s, _ctx(org), keyring, account, _tokens(access_token=SecretStr("")))
-        with pytest.raises(ValueError, match="larger than the vault accepts"):
-            await vault.store(
-                s, _ctx(org), keyring, account, _tokens(access_token=SecretStr("x" * 20_000))
-            )
-        soon = datetime.now(UTC) + timedelta(hours=1)
-        stored = await vault.store(s, _ctx(org), keyring, account, _tokens(expires_at=soon))
-    assert stored.expires_at == soon
+    with pytest.raises(ValueError, match="access token is required"):
+        await _store(test_db, org, keyring, access_token=SecretStr(""))
+    with pytest.raises(ValueError, match="larger than the vault accepts"):
+        await _store(test_db, org, keyring, access_token=SecretStr("x" * 20_000))
+    soon = datetime.now(UTC) + timedelta(hours=1)
+    assert (await _store(test_db, org, keyring, expires_at=soon)).expires_at == soon
 
 
 def test_sealed_values_keep_their_provider() -> None:

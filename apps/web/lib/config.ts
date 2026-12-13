@@ -17,8 +17,12 @@ export interface WebConfig {
     audience: string | undefined;
     /** Sent as `acr_values` when signing in again for MFA step-up (provider-specific). */
     stepUpAcrValues: string | undefined;
+    /** The platform admin API's audience, requested when an operator signs in (1.7.1). */
+    adminAudience: string | undefined;
   } | null;
   devAuthSecret: string | undefined;
+  /** How long an operator's sign-in lasts; the admin API refuses older second factors. */
+  adminSessionSeconds: number;
 }
 
 const ENVIRONMENTS = ["local", "ci", "staging", "production"] as const;
@@ -56,10 +60,22 @@ export function readConfig(env: Record<string, string | undefined> = process.env
             scopes: env.MOS_OIDC_SCOPES ?? "openid profile email offline_access",
             audience: env.MOS_OIDC_AUDIENCE || undefined,
             stepUpAcrValues: env.MOS_OIDC_STEP_UP_ACR_VALUES || undefined,
+            adminAudience: env.MOS_OIDC_ADMIN_AUDIENCE || undefined,
           }
         : null,
     devAuthSecret,
+    adminSessionSeconds: adminSessionSeconds(env.MOS_ADMIN_SESSION_MAX_AGE_SECONDS),
   };
+}
+
+/** Same bounds and default as the API's `MOS_ADMIN_SESSION_MAX_AGE_SECONDS`. */
+function adminSessionSeconds(value: string | undefined): number {
+  if (value === undefined || value === "") return 3600;
+  const seconds = Number(value);
+  if (!Number.isInteger(seconds) || seconds < 60 || seconds > 43_200) {
+    throw new Error("MOS_ADMIN_SESSION_MAX_AGE_SECONDS must be a whole number from 60 to 43200");
+  }
+  return seconds;
 }
 
 let cached: WebConfig | undefined;

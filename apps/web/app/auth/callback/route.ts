@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import * as client from "openid-client";
 
+import { adminExpiry, writeAdminSession } from "@/lib/admin";
 import { writeSession } from "@/lib/auth";
 import { config } from "@/lib/config";
 import { oidcConfiguration } from "@/lib/oidc";
@@ -26,12 +27,23 @@ export async function GET(request: NextRequest) {
       idTokenExpected: true,
     });
     const claims = tokens.claims();
-    await writeSession({
+    const now = Math.floor(Date.now() / 1000);
+    const session = {
       accessToken: tokens.access_token,
-      expiresAt: Math.floor(Date.now() / 1000) + (tokens.expiresIn() ?? 3600),
+      expiresAt: now + (tokens.expiresIn() ?? 3600),
       email: typeof claims?.email === "string" ? claims.email : "",
       idToken: tokens.id_token,
-    });
+    };
+    if (transaction.admin) {
+      // The operator's own cookie; the product session is left as it is.
+      const signedInAt = typeof claims?.auth_time === "number" ? claims.auth_time : now;
+      await writeAdminSession({
+        ...session,
+        expiresAt: adminExpiry(session.expiresAt, signedInAt, cfg.adminSessionSeconds),
+      });
+    } else {
+      await writeSession(session);
+    }
   } catch {
     return failed();
   }

@@ -3,7 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 /**
  * End-to-end tests against the real API, Postgres and Redis (P1 exit criterion 1:
  * two organizations onboarded through the UI). Before running, migrate the database
- * and create the app role (`make migrate`), and build the web app (`pnpm build`). Object
+ * and create the app and platform roles (`make migrate`), and build the web app (`pnpm build`). Object
  * storage is moto's S3 server on :9000 (or MinIO from `make up`, reused when running).
  */
 const env = {
@@ -19,6 +19,8 @@ const env = {
   // and never reach Google (e2e/platform-sign-in.spec.ts).
   MOS_GOOGLE_OAUTH_CLIENT_ID: "e2e-client.apps.googleusercontent.com",
   MOS_GOOGLE_OAUTH_CLIENT_SECRET: "e2e-placeholder",
+  // The platform operator of e2e/platform-admin.spec.ts (a dev sign-in's subject).
+  MOS_PLATFORM_ADMIN_SUBJECTS: '["dev:operator@platform.test"]',
 };
 
 export default defineConfig({

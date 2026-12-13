@@ -17,6 +17,8 @@ export interface LoginTransaction {
   nonce: string;
   codeVerifier: string;
   returnTo: string;
+  /** An operator signing in to the platform admin area (its own audience and cookie). */
+  admin?: boolean;
 }
 
 /** A platform sign-in under way: which brand and sign-in the provider's answer is for. */
@@ -27,6 +29,9 @@ export interface PlatformSignIn {
 }
 
 export const SESSION_COOKIE = "mos_session";
+/** The operator's admin-audience token, sent only to the platform admin area. */
+export const ADMIN_SESSION_COOKIE = "mos_admin_session";
+export const ADMIN_PATH = "/admin";
 export const LOGIN_COOKIE = "mos_login";
 /** Sent only to the callback the provider returns the person to. */
 export const PLATFORM_SIGN_IN_COOKIE = "mos_platform_sign_in";
@@ -74,4 +79,12 @@ export function safeReturnTo(value: string | null | undefined): string {
     return "/o";
   }
   return value;
+}
+
+/**
+ * When an operator's admin session ends: at the token's expiry, or a minute before the
+ * admin API stops accepting the sign-in's second factor, whichever comes first.
+ */
+export function adminExpiry(tokenExpiresAt: number, signedInAt: number, maxAgeSeconds: number): number {
+  return Math.min(tokenExpiresAt, signedInAt + maxAgeSeconds - 60);
 }

@@ -167,9 +167,11 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --all-packages --frozen
-      - name: Migrate and create the app role
+      - name: Migrate and create the app and platform admin roles
         working-directory: apps/api
-        run: uv run alembic upgrade head && uv run python -m mos.cli db-bootstrap
+        run: >-
+          uv run alembic upgrade head && uv run python -m mos.cli db-bootstrap
+          && uv run python -m mos.cli db-bootstrap --role platform
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:

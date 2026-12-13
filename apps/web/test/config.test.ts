@@ -26,6 +26,17 @@ describe("readConfig", () => {
     expect(ok.oidc?.scopes).toContain("openid");
   });
 
+  it("reads the platform admin settings", () => {
+    expect(readConfig(base).adminSessionSeconds).toBe(3600);
+    expect(readConfig({ ...base, MOS_ADMIN_SESSION_MAX_AGE_SECONDS: "900" }).adminSessionSeconds).toBe(900);
+    for (const bad of ["30", "50000", "1.5", "soon"]) {
+      expect(() => readConfig({ ...base, MOS_ADMIN_SESSION_MAX_AGE_SECONDS: bad })).toThrow(/60 to 43200/);
+    }
+    const oidc = { ...base, MOS_OIDC_ISSUER: "https://idp.example", MOS_OIDC_CLIENT_ID: "web" };
+    expect(readConfig(oidc).oidc?.adminAudience).toBeUndefined();
+    expect(readConfig({ ...oidc, MOS_OIDC_ADMIN_AUDIENCE: "mos-admin" }).oidc?.adminAudience).toBe("mos-admin");
+  });
+
   it("rejects unknown environments", () => {
     expect(() => readConfig({ ...base, MOS_ENVIRONMENT: "prod" })).toThrow(/MOS_ENVIRONMENT/);
   });

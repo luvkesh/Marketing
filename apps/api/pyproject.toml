@@ -65,6 +65,7 @@ name = "Layering: entrypoints > domain modules > iam/audit > core"
 type = "layers"
 layers = [
   "mos.main | mos.registry | mos.cli",
+  "mos.api",
   "mos.tenancy",
   "mos.iam | mos.audit",
   "mos.core",

@@ -1,0 +1,89 @@
+"""Bearer-token authentication against any OIDC provider (OD-06 is still open).
+
+The verifier only needs the issuer, the audience and a way to resolve signing keys, so
+switching between WorkOS, Clerk, Auth0 or Keycloak is configuration, not code.
+"""
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any
+
+import jwt
+from jwt import PyJWKClient
+
+from mos.core.config import Settings
+from mos.core.errors import ProblemError
+
+KeyResolver = Callable[[str], Any]  # token -> verification key
+
+
+@dataclass(frozen=True)
+class Claims:
+    issuer: str
+    subject: str
+    email: str
+    name: str | None
+
+
+class TokenVerifier:
+    def __init__(
+        self,
+        *,
+        issuer: str,
+        audience: str,
+        key_resolver: KeyResolver,
+        algorithms: tuple[str, ...] = ("RS256", "ES256"),
+        leeway_seconds: int = 30,
+    ) -> None:
+        self.issuer = issuer
+        self.audience = audience
+        self.key_resolver = key_resolver
+        self.algorithms = list(algorithms)
+        self.leeway = leeway_seconds
+
+    def verify(self, token: str) -> Claims:
+        try:
+            key = self.key_resolver(token)
+            payload: dict[str, Any] = jwt.decode(
+                token,
+                key=key,
+                algorithms=self.algorithms,
+                audience=self.audience,
+                issuer=self.issuer,
+                leeway=self.leeway,
+                options={"require": ["exp", "iat", "iss", "aud", "sub"]},
+            )
+        except jwt.PyJWTError as exc:
+            raise ProblemError(401, "unauthenticated", "invalid token", type(exc).__name__) from exc
+        email = payload.get("email")
+        if not isinstance(email, str) or "@" not in email:
+            raise ProblemError(401, "unauthenticated", "token has no email claim")
+        name = payload.get("name")
+        return Claims(
+            issuer=self.issuer,
+            subject=str(payload["sub"]),
+            email=email.lower(),
+            name=name if isinstance(name, str) else None,
+        )
+
+
+def verifier_from_settings(settings: Settings) -> TokenVerifier | None:
+    if settings.auth_dev_secret:
+        if settings.environment not in ("local", "ci"):
+            raise RuntimeError("MOS_AUTH_DEV_SECRET is only allowed in local/ci environments")
+        secret = settings.auth_dev_secret.get_secret_value()
+        return TokenVerifier(
+            issuer=settings.auth_issuer or "mos-dev",
+            audience=settings.auth_audience,
+            key_resolver=lambda _token: secret,
+            algorithms=("HS256",),
+        )
+    if not settings.auth_issuer:
+        return None  # auth not configured: every protected endpoint answers 401
+    jwks_url = settings.auth_jwks_url or f"{settings.auth_issuer.rstrip('/')}/.well-known/jwks.json"
+    client = PyJWKClient(jwks_url, cache_keys=True, lifespan=3600)
+    return TokenVerifier(
+        issuer=settings.auth_issuer,
+        audience=settings.auth_audience,
+        key_resolver=lambda token: client.get_signing_key_from_jwt(token).key,
+    )

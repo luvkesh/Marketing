@@ -12,6 +12,11 @@ Last updated: 2026-12-12 · Current phase: **P1 Platform foundation (started)**.
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P1 PR "authentication, roles and organization API" (stacked on the tenancy PR): backlog 1.2.1, 1.2.4.
+  - Provider-agnostic OIDC bearer-token verification (issuer, audience, JWKS); a local-only HS256 dev mode that refuses to start in staging/production.
+  - `/api/v1/me`, org create/read/update, brands, members (role/brand scope/revoke), audit list + chain verification. Errors are problem+json.
+  - Non-members get 404 for another org's resources. Owner rules: only owners grant/change owner access; the last owner cannot be removed.
+  - Verified locally: 58 tests pass (26 new HTTP tests: token rejection cases, cross-tenant 404s, full role matrix, owner rules, brand scoping, audit paging).
 - P1 PR "database, tenancy and audit" (stacked on the foundation PR): backlog 1.2.2, 1.2.3, 1.2.6, 1.2.7.
   - Postgres RLS with forced policies, two DB roles, composite brand FK helper, hash-chained audit log with advisory-lock ordering.
   - Isolation suite discovers every tenant table from ORM metadata and fails if one lacks forced RLS and a policy.

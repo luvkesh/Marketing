@@ -88,14 +88,15 @@ def build_worker(
 
 async def run(settings: Settings, pool: Pool) -> None:
     """Runs until SIGTERM or SIGINT, then drains in-flight work."""
+    maker = get_sessionmaker()
     agents = None
     if pool == "agents":
         embedder = embedder_from_settings(
             settings.embedding_provider, settings.bedrock_region, settings.embedding_model_id
         )
-        agents = AgentServices(build_gateway(settings), embedder)
+        agents = AgentServices(build_gateway(settings, ledger=maker), embedder)
     deps = Dependencies(
-        maker=get_sessionmaker(),
+        maker=maker,
         store=S3ObjectStore.from_settings(settings),
         limiter=RateLimiter(Redis.from_url(str(settings.redis_url))),
         agents=agents,

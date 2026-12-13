@@ -3,7 +3,8 @@ import { defineConfig, devices } from "@playwright/test";
 /**
  * End-to-end tests against the real API, Postgres and Redis (P1 exit criterion 1:
  * two organizations onboarded through the UI). Before running, migrate the database
- * and create the app role (`make migrate`), and build the web app (`pnpm build`).
+ * and create the app role (`make migrate`), and build the web app (`pnpm build`). Object
+ * storage is moto's S3 server on :9000 (or MinIO from `make up`, reused when running).
  */
 const env = {
   MOS_ENVIRONMENT: process.env.MOS_ENVIRONMENT ?? "local",
@@ -11,6 +12,9 @@ const env = {
   MOS_SESSION_SECRET: process.env.MOS_SESSION_SECRET ?? "e2e-session-secret-0123456789abcdef",
   MOS_API_URL: "http://localhost:8000",
   MOS_WEB_URL: "http://localhost:3000",
+  // Object storage: moto's S3 server stands in for S3/MinIO; browsers upload to it directly.
+  MOS_S3_ENDPOINT_URL: "http://localhost:9000",
+  MOS_UPLOAD_ORIGIN: "http://localhost:9000",
 };
 
 export default defineConfig({
@@ -22,7 +26,14 @@ export default defineConfig({
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: [
     {
-      command: "uv run uvicorn mos.main:app --port 8000",
+      command: "uv run moto_server -H 127.0.0.1 -p 9000",
+      cwd: "../api",
+      url: "http://localhost:9000/",
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
+    {
+      command: "uv run python -m mos.cli storage-bootstrap && uv run uvicorn mos.main:app --port 8000",
       cwd: "../api",
       url: "http://localhost:8000/healthz",
       env: { ...process.env, ...env } as Record<string, string>,

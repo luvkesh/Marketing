@@ -18,6 +18,11 @@ const MESSAGES: Record<string, string> = {
   forbidden: "Your role does not allow this.",
   already_decided: "Someone already decided this.",
   human_confirmation_required: "Only a person can confirm this.",
+  invalid_fact_key: "Keys are lower_snake_case, for example founded_year.",
+  unsupported_type: "That file type is not accepted. Use PDF, Word (.docx), HTML, Markdown or text.",
+  file_too_large: "The file is larger than the upload limit.",
+  upload_missing: "The file did not reach storage. Try again.",
+  invalid_state: "This document has already moved on. Refresh the page.",
 };
 
 /** Turns an API problem into a message a person can act on. */

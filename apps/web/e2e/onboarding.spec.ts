@@ -39,4 +39,6 @@ test("pages send security headers", async ({ request }) => {
   const response = await request.get("/");
   expect(response.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
   expect(response.headers()["x-frame-options"]).toBe("DENY");
+  // Browsers may upload only to the configured object-storage origin.
+  expect(response.headers()["content-security-policy"]).toContain("connect-src 'self' http://localhost:9000");
 });

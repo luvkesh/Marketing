@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #10); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #11); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,11 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P1 PR "knowledge pages" (stacked on the objectives/company/guideline pages): backlog 1.4.6 (part), UI for 1.5.1-1.5.5.
+  - Documents: list with pipeline status, scan result ("not scanned (local)" is shown, never implied clean) and passage count; upload goes from the browser straight to object storage with the API's presigned POST, then the API verifies, scans and indexes it while the page polls. Download is a short-lived signed link.
+  - Facts: confirm (new version each time), accept or reject proposals, retract. Search: hybrid, keyword or semantic, and the page says when the local lexical embedder is in use.
+  - Security headers now come from `proxy.ts` per request; `connect-src` admits only `MOS_UPLOAD_ORIGIN` (validated as a bare origin) for uploads.
+  - Verified locally: 20 web unit tests; 7 Playwright e2e tests, including upload → ready → search → download and a fake PDF refused as `rejected`. e2e uses moto's S3 server as object storage.
 - P1 PR "objectives, company and guideline pages" (stacked on the web shell): backlog 1.4.6 (part), 1.6.4 (WeightAllocator UI).
   - Objectives: list with completeness badges, create form, per-objective KPI target editor (baseline or reason, floor, currency, primary), WeightAllocator with live normalized preview (same largest-remainder rounding as the API) and versioned save.
   - Company profile form with version list, compare-with-current diff and restore. Brand guidelines: 17 sections, confirm a section, accept or reject AI proposals.
@@ -65,7 +70,7 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress
 - Aertrip review of Phase 0 documents and the open decisions below.
 
 ## Outstanding
-- P1 still to build: pages for knowledge (upload, facts, search), claims and catalog (1.4.6), invitations (1.2.5), MFA step-up (1.2.8), admin/export/delete (1.7.x), SAST and container images (1.1.3), staging IaC (1.1.4), observability (1.1.5).
+- P1 still to build: pages for claims and catalog (1.4.6), invitations (1.2.5), MFA step-up (1.2.8), admin/export/delete (1.7.x), SAST and container images (1.1.3), staging IaC (1.1.4), observability (1.1.5).
 - P0-05 register developer apps and start business verification with Meta, Google (Ads developer token, OAuth consent), LinkedIn and X. These reviews are the longest external lead time.
 - Each ADR moves from Proposed to Accepted after review.
 

@@ -1,0 +1,104 @@
+import { Badge, Card, EmptyState, PageHeader } from "@mos/ui";
+
+import { DocumentUpload } from "@/components/document-upload";
+import { KnowledgeTabs } from "@/components/knowledge-tabs";
+import { api, data } from "@/lib/api";
+import { formatBytes, STATUS_TONE } from "@/lib/knowledge";
+
+import { completeUpload, documentStatus, refreshKnowledge, startUpload } from "./actions";
+
+const MAX_BYTES = 25 * 1024 * 1024;
+
+export default async function KnowledgeDocuments({
+  params,
+}: {
+  params: Promise<{ org: string; brand: string }>;
+}) {
+  const { org, brand } = await params;
+  const base = `/o/${org}/b/${brand}/knowledge`;
+  const client = await api(base);
+  const documents = data(
+    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/knowledge/documents", {
+      params: { path: { org_id: org, brand_id: brand } },
+    }),
+  );
+  return (
+    <>
+      <PageHeader
+        title="Knowledge"
+        description="Source documents agents may cite. Every file is type-checked and malware-scanned before it is read."
+      />
+      <KnowledgeTabs base={base} active="" />
+      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+        <Card className="overflow-x-auto p-0">
+          {documents.length === 0 ? (
+            <div className="p-5">
+              <EmptyState title="No documents yet">Upload brochures, FAQs, policies or product sheets.</EmptyState>
+            </div>
+          ) : (
+            <table className="w-full text-sm">
+              <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+                <tr>
+                  <th className="px-4 py-2 font-medium">Document</th>
+                  <th className="px-4 py-2 font-medium">Size</th>
+                  <th className="px-4 py-2 font-medium">Status</th>
+                  <th className="px-4 py-2 font-medium">Scan</th>
+                  <th className="px-4 py-2 font-medium" />
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {documents.map((d) => (
+                  <tr key={d.id}>
+                    <td className="px-4 py-2">
+                      <p className="font-medium">{d.title}</p>
+                      <p className="text-[12px] text-fg-muted">
+                        {d.filename}
+                        {d.chunk_count ? ` · ${d.chunk_count} passages` : ""}
+                        {d.text_truncated ? " · text truncated" : ""}
+                      </p>
+                    </td>
+                    <td className="px-4 py-2 tabular-nums text-fg-muted">{formatBytes(d.size_bytes)}</td>
+                    <td className="px-4 py-2">
+                      <Badge tone={STATUS_TONE[d.status] ?? "neutral"}>{d.status.replaceAll("_", " ")}</Badge>
+                      {d.status_reason ? (
+                        <p className="mt-0.5 text-[12px] text-fg-muted">{d.status_reason.replaceAll("_", " ")}</p>
+                      ) : null}
+                    </td>
+                    <td className="px-4 py-2">
+                      {d.scan_status === "not_scanned" ? (
+                        <Badge tone="warning">not scanned (local)</Badge>
+                      ) : (
+                        <Badge tone={d.scan_status === "clean" ? "success" : d.scan_status === "infected" ? "danger" : "neutral"}>
+                          {d.scan_status}
+                        </Badge>
+                      )}
+                    </td>
+                    <td className="px-4 py-2 text-right">
+                      {["stored", "processing", "ready", "unparseable"].includes(d.status) ? (
+                        <a className="text-[13px] text-accent hover:underline" href={`${base}/documents/${d.id}/download`}>
+                          Download
+                        </a>
+                      ) : null}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </Card>
+        <Card>
+          <h2 className="mb-4 font-medium">Upload a document</h2>
+          <DocumentUpload
+            maxBytes={MAX_BYTES}
+            actions={{
+              startUpload: startUpload.bind(null, org, brand),
+              completeUpload: completeUpload.bind(null, org, brand),
+              documentStatus: documentStatus.bind(null, org, brand),
+              refresh: refreshKnowledge.bind(null, org, brand),
+            }}
+          />
+        </Card>
+      </div>
+    </>
+  );
+}

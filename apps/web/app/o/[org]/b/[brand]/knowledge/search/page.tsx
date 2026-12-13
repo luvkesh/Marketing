@@ -1,0 +1,83 @@
+import { Badge, Button, Card, EmptyState, Input, PageHeader, Select } from "@mos/ui";
+
+import { KnowledgeTabs } from "@/components/knowledge-tabs";
+import { api, data } from "@/lib/api";
+
+const MODES = ["hybrid", "keyword", "semantic"] as const;
+type Mode = (typeof MODES)[number];
+
+export default async function KnowledgeSearch({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ org: string; brand: string }>;
+  searchParams: Promise<{ q?: string; mode?: string }>;
+}) {
+  const { org, brand } = await params;
+  const { q = "", mode: rawMode } = await searchParams;
+  const mode: Mode = (MODES as readonly string[]).includes(rawMode ?? "") ? (rawMode as Mode) : "hybrid";
+  const base = `/o/${org}/b/${brand}/knowledge`;
+  const client = await api(`${base}/search`);
+  const query = q.trim();
+  const result =
+    query.length >= 2
+      ? data(
+          await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/knowledge/search", {
+            params: { path: { org_id: org, brand_id: brand }, query: { q: query, mode, limit: 20 } },
+          }),
+        )
+      : null;
+  return (
+    <>
+      <PageHeader title="Knowledge" description="Search this brand's documents by words and by meaning." />
+      <KnowledgeTabs base={base} active="/search" />
+      <form className="mb-6 flex flex-wrap gap-2" role="search">
+        <Input name="q" defaultValue={query} placeholder="e.g. cancellation policy" aria-label="Search" className="max-w-md" />
+        <Select name="mode" defaultValue={mode} aria-label="Search mode" className="w-36">
+          {MODES.map((m) => (
+            <option key={m} value={m}>
+              {m}
+            </option>
+          ))}
+        </Select>
+        <Button type="submit">Search</Button>
+      </form>
+      {result ? (
+        <>
+          <p className="mb-3 text-[13px] text-fg-muted">
+            {result.results.length} results · embeddings: {result.embedding_model}
+            {result.embedding_model.startsWith("local:") ? " (lexical, local development only)" : ""}
+          </p>
+          {result.results.length === 0 ? (
+            <EmptyState title="Nothing found">Try other words, or upload more documents.</EmptyState>
+          ) : (
+            <ol className="flex flex-col gap-3">
+              {result.results.map((r) => (
+                <li key={r.chunk_id}>
+                  <Card>
+                    <div className="mb-2 flex flex-wrap items-center gap-2">
+                      <span className="font-medium">{r.document_title}</span>
+                      {r.page_start ? (
+                        <span className="text-[12px] text-fg-muted">
+                          p. {r.page_start}
+                          {r.page_end && r.page_end !== r.page_start ? `–${r.page_end}` : ""}
+                        </span>
+                      ) : null}
+                      {r.matched.map((m) => (
+                        <Badge key={m} tone="info">
+                          {m}
+                        </Badge>
+                      ))}
+                      {r.trust !== "internal" ? <Badge tone="warning">external, untrusted</Badge> : null}
+                    </div>
+                    <p className="line-clamp-4 text-sm text-fg-muted">{r.text}</p>
+                  </Card>
+                </li>
+              ))}
+            </ol>
+          )}
+        </>
+      ) : null}
+    </>
+  );
+}

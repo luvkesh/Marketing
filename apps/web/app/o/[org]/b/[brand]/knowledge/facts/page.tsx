@@ -1,0 +1,100 @@
+import { Badge, Card, EmptyState, Field, Input, PageHeader } from "@mos/ui";
+
+import { ActionForm } from "@/components/action-form";
+import { KnowledgeTabs } from "@/components/knowledge-tabs";
+import { api, data } from "@/lib/api";
+import { showValue } from "@/lib/knowledge";
+
+import { confirmFact, decideFact, retractFact } from "../actions";
+
+export default async function Facts({ params }: { params: Promise<{ org: string; brand: string }> }) {
+  const { org, brand } = await params;
+  const base = `/o/${org}/b/${brand}/knowledge`;
+  const client = await api(`${base}/facts`);
+  const facts = data(
+    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/facts", {
+      params: { path: { org_id: org, brand_id: brand } },
+    }),
+  );
+  return (
+    <>
+      <PageHeader
+        title="Knowledge"
+        description="Verified business facts. Only confirmed facts are used; proposals wait for someone allowed to confirm them."
+      />
+      <KnowledgeTabs base={base} active="/facts" />
+      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+        <div className="flex flex-col gap-6">
+          {facts.proposals.length > 0 ? (
+            <Card>
+              <h2 className="mb-3 font-medium">Waiting for confirmation</h2>
+              <ul className="flex flex-col gap-3">
+                {facts.proposals.map((p) => (
+                  <li key={p.id} className="rounded-md border border-warning/40 p-3">
+                    <p className="font-mono text-[13px]">{p.key}</p>
+                    <p className="text-sm">{showValue(p.value)}</p>
+                    {p.rationale ? <p className="text-[13px] text-fg-muted">Why: {p.rationale}</p> : null}
+                    <div className="mt-2 flex gap-2">
+                      <ActionForm action={decideFact.bind(null, org, brand, p.id, true)} submitLabel="Accept" className="flex" />
+                      <ActionForm action={decideFact.bind(null, org, brand, p.id, false)} submitLabel="Reject" variant="secondary" className="flex" />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          ) : null}
+          <Card className="overflow-x-auto p-0">
+            {facts.confirmed.length === 0 ? (
+              <div className="p-5">
+                <EmptyState title="No confirmed facts yet">Add facts such as founded_year or support_hours.</EmptyState>
+              </div>
+            ) : (
+              <table className="w-full text-sm">
+                <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+                  <tr>
+                    <th className="px-4 py-2 font-medium">Fact</th>
+                    <th className="px-4 py-2 font-medium">Value</th>
+                    <th className="px-4 py-2 font-medium">Confirmed</th>
+                    <th className="px-4 py-2 font-medium" />
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {facts.confirmed.map((f) => (
+                    <tr key={f.id}>
+                      <td className="px-4 py-2 font-mono text-[13px]">{f.key}</td>
+                      <td className="px-4 py-2">
+                        {showValue(f.value)}
+                        {f.source_ref ? <p className="text-[12px] text-fg-muted">Source: {f.source_ref}</p> : null}
+                      </td>
+                      <td className="px-4 py-2 text-[13px] text-fg-muted">
+                        <Badge tone="success">v{f.version}</Badge>{" "}
+                        {f.confirmed_at ? new Date(f.confirmed_at).toLocaleDateString("en-IN") : ""}
+                      </td>
+                      <td className="px-4 py-2 text-right">
+                        <ActionForm action={retractFact.bind(null, org, brand, f.key)} submitLabel="Retract" variant="secondary" className="flex justify-end" />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </Card>
+        </div>
+        <Card>
+          <h2 className="mb-4 font-medium">Confirm a fact</h2>
+          <ActionForm action={confirmFact.bind(null, org, brand)} submitLabel="Confirm fact" resetOnSuccess>
+            <Field id="key" label="Key" hint="lower_snake_case, e.g. founded_year">
+              <Input id="key" name="key" required pattern="[a-z][a-z0-9_.]{1,99}" />
+            </Field>
+            <Field id="value" label="Value" hint="Text, a number, true/false, or JSON">
+              <Input id="value" name="value" required />
+            </Field>
+            <Field id="source_ref" label="Source (optional)" hint="Where this is documented">
+              <Input id="source_ref" name="source_ref" maxLength={500} />
+            </Field>
+          </ActionForm>
+        </Card>
+      </div>
+    </>
+  );
+}

@@ -1,0 +1,216 @@
+"""Deterministic checks on agent outputs after schema validation (AGENT_ARCHITECTURE.md §6,
+backlog 2.3.4; acceptance: uncited numbers are flagged).
+
+Each output contract may have checks. An issue is either:
+
+- ``block``: the output cannot be used (a citation of a calculation that was not in the input,
+  a task graph with a cycle). The runtime escalates the execution with reason
+  ``validation_failed`` and keeps the output for the reviewer.
+- ``flag``: the output can be used, but a person must see the issue (a number that no cited
+  calculation supports). The execution succeeds with its flags recorded.
+
+The numeric-claim guard: a number in a data analyst's narrative must equal the value of a
+calculation the same finding cites (formatting aside: "1,240" and "1240.00" equal 1240), or
+be part of a cited calculation's period (its year, month or day). Anything else is flagged
+``unsupported_number``. Numbers in the summary and caveats may use any calculation cited by
+a finding. Models never compute KPIs (CLAUDE.md rule 5), so a derived number (a difference, a
+percentage change, a rounded value) is unsupported by design.
+"""
+
+import re
+from collections.abc import Callable, Iterable
+from dataclasses import asdict, dataclass
+from datetime import date
+from decimal import Decimal, InvalidOperation
+from typing import Any, Final, Literal
+
+from pydantic import BaseModel
+
+from mos.agents.contracts import (
+    AnalysisNarrative,
+    AnalysisRequest,
+    BrandReview,
+    CalculationSummary,
+    TaskGraphProposal,
+)
+from mos.agents.registry import registry
+
+VERSION: Final = 1
+Severity = Literal["block", "flag"]
+
+# A number not glued to a word: "1,240", "1,24,000", "5.00", "12.5%", "₹500". Not "Q3",
+# "H1", "24x7" or "v2".
+_NUMBER = re.compile(r"(?<![\w.,])(\d{1,3}(?:,\d{2,3})+|\d+)(\.\d+)?%?(?![\w])")
+
+
+@dataclass(frozen=True)
+class Issue:
+    code: str
+    severity: Severity
+    path: str
+    detail: str
+
+    def as_dict(self) -> dict[str, str]:
+        return asdict(self)
+
+
+Check = Callable[[BaseModel, BaseModel], list[Issue]]
+
+
+def validate(contract: str, output: BaseModel, given: BaseModel) -> list[Issue]:
+    """The issues of ``output`` (of contract ``contract``) for the input ``given``."""
+    check = CHECKS.get(contract)
+    return check(output, given) if check is not None else []
+
+
+def blocking(issues: Iterable[Issue]) -> bool:
+    return any(i.severity == "block" for i in issues)
+
+
+def numbers(text: str) -> list[str]:
+    """Every number in ``text``, as written."""
+    return [m.group(0) for m in _NUMBER.finditer(text)]
+
+
+def _decimal(token: str) -> Decimal | None:
+    try:
+        return Decimal(token.rstrip("%").replace(",", ""))
+    except InvalidOperation:
+        return None
+
+
+@dataclass(frozen=True)
+class _Allowed:
+    values: frozenset[Decimal]
+    # Year, month and day of cited periods: plain integers only ("12" for December, never
+    # "12%" or "12.0").
+    date_parts: frozenset[int]
+
+
+def _supported(calculations: Iterable[CalculationSummary]) -> _Allowed:
+    values: set[Decimal] = set()
+    parts: set[int] = set()
+    for calc in calculations:
+        if calc.value is not None:
+            value = _decimal(calc.value)
+            if value is not None:
+                values.add(value)
+        for day in (calc.period_start, calc.period_end):
+            parts.update(_date_parts(day))
+    return _Allowed(frozenset(values), frozenset(parts))
+
+
+def _date_parts(day: date) -> tuple[int, int, int]:
+    return day.year, day.month, day.day
+
+
+def _unsupported(text: str, allowed: _Allowed, path: str) -> list[Issue]:
+    issues = []
+    for token in numbers(text):
+        value = _decimal(token)
+        if value is None:
+            ok = False
+        elif value in allowed.values:
+            ok = True
+        else:
+            ok = token.isdigit() and int(token) in allowed.date_parts
+        if not ok:
+            issues.append(Issue("unsupported_number", "flag", path, token))
+    return issues
+
+
+def _narrative(output: BaseModel, given: BaseModel) -> list[Issue]:
+    assert isinstance(output, AnalysisNarrative)  # noqa: S101 (registered for this contract)
+    assert isinstance(given, AnalysisRequest)  # noqa: S101
+    by_id = {c.calculation_id: c for c in given.calculations}
+    issues: list[Issue] = []
+    cited_anywhere: list[CalculationSummary] = []
+    for i, finding in enumerate(output.findings):
+        cited = []
+        for j, calc_id in enumerate(finding.calculation_ids):
+            calc = by_id.get(calc_id)
+            if calc is None:
+                path = f"findings[{i}].calculation_ids[{j}]"
+                issues.append(Issue("unknown_citation", "block", path, str(calc_id)))
+            else:
+                cited.append(calc)
+        cited_anywhere += cited
+        issues += _unsupported(finding.statement, _supported(cited), f"findings[{i}].statement")
+    everywhere = _supported(cited_anywhere)
+    issues += _unsupported(output.summary, everywhere, "summary")
+    for i, caveat in enumerate(output.caveats):
+        issues += _unsupported(caveat, everywhere, f"caveats[{i}]")
+    return issues
+
+
+def _task_graph(output: BaseModel, given: BaseModel) -> list[Issue]:
+    assert isinstance(output, TaskGraphProposal)  # noqa: S101 (registered for this contract)
+    agents = registry()
+    issues: list[Issue] = []
+    keys: dict[str, int] = {}
+    for i, task in enumerate(output.tasks):
+        if task.key in keys:
+            issues.append(Issue("duplicate_task", "block", f"tasks[{i}].key", task.key))
+        keys.setdefault(task.key, i)
+        if agents.get(task.agent_id) is None:
+            issues.append(Issue("unknown_agent", "block", f"tasks[{i}].agent_id", task.agent_id))
+    edges: dict[str, list[str]] = {t.key: [] for t in output.tasks}
+    for i, task in enumerate(output.tasks):
+        for j, dep in enumerate(task.depends_on):
+            path = f"tasks[{i}].depends_on[{j}]"
+            if dep == task.key:
+                issues.append(Issue("self_dependency", "block", path, dep))
+            elif dep not in keys:
+                issues.append(Issue("unknown_dependency", "block", path, dep))
+            else:
+                edges[task.key].append(dep)
+    cycle = _cycle(edges)
+    if cycle:
+        issues.append(Issue("dependency_cycle", "block", "tasks", " -> ".join(cycle)))
+    return issues
+
+
+def _cycle(edges: dict[str, list[str]]) -> list[str]:
+    """One dependency cycle, if any (depth-first search, deterministic order)."""
+    state: dict[str, int] = {}
+    stack: list[str] = []
+
+    def visit(node: str) -> list[str]:
+        state[node] = 1
+        stack.append(node)
+        for nxt in edges.get(node, []):
+            if state.get(nxt) == 1:
+                return [*stack[stack.index(nxt) :], nxt]
+            if nxt not in state:
+                found = visit(nxt)
+                if found:
+                    return found
+        stack.pop()
+        state[node] = 2
+        return []
+
+    for node in sorted(edges):
+        if node not in state:
+            found = visit(node)
+            if found:
+                return found
+    return []
+
+
+def _review(output: BaseModel, given: BaseModel) -> list[Issue]:
+    assert isinstance(output, BrandReview)  # noqa: S101 (registered for this contract)
+    blockers = [i for i, issue in enumerate(output.issues) if issue.severity == "blocking"]
+    if output.verdict == "pass" and blockers:
+        return [Issue("pass_with_blocking_issue", "block", f"issues[{blockers[0]}]", "pass")]
+    return []
+
+
+CHECKS: Final[dict[str, Check]] = {
+    "data_analyst.narrative@1": _narrative,
+    "cmo.task_graph@1": _task_graph,
+    "brand_guardian.review@1": _review,
+}
+
+
+def as_record(issues: list[Issue]) -> dict[str, Any]:
+    return {"version": VERSION, "issues": [i.as_dict() for i in issues]}

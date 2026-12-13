@@ -37,6 +37,7 @@ EXECUTION_REASONS = (
     "rejected",
     "quota_exceeded",
     "step_limit",
+    "validation_failed",
 )
 
 
@@ -54,7 +55,11 @@ class AgentExecution(IdMixin, Base):
         CheckConstraint(_in("status", EXECUTION_STATUSES), name="status_valid"),
         CheckConstraint(_in("reason", EXECUTION_REASONS), name="reason_valid"),
         CheckConstraint("(status = 'succeeded') = (reason IS NULL)", name="reason_iff_not_ok"),
-        CheckConstraint("(status = 'succeeded') = (output IS NOT NULL)", name="output_iff_ok"),
+        # The output is kept when it succeeded, and for the reviewer when checks blocked it.
+        CheckConstraint(
+            "(status = 'succeeded' OR reason = 'validation_failed') = (output IS NOT NULL)",
+            name="output_iff_ok",
+        ),
         CheckConstraint(
             "(status = 'escalated') = (escalated_to IS NOT NULL)", name="target_iff_escalated"
         ),
@@ -91,6 +96,11 @@ class AgentExecution(IdMixin, Base):
         ARRAY(Uuid), server_default=text("'{}'::uuid[]")
     )
     steps: Mapped[int] = mapped_column(SmallInteger, server_default=text("1"))
+    # Deterministic output checks (validation.py): {"version", "issues": [{code, severity,
+    # path, detail}]}.
+    validation: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, server_default=text("""'{"version": 1, "issues": []}'::jsonb""")
+    )
     # The tools the model called, in order: tool, outcome (ok, refused, invalid_arguments,
     # error), and for ok calls ms and truncated. Never the arguments or results.
     tool_calls: Mapped[list[dict[str, Any]]] = mapped_column(

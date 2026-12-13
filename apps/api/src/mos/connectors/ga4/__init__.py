@@ -16,6 +16,7 @@ from typing import Any
 import httpx
 from pydantic import SecretStr
 
+from mos.connectors.google_api import GoogleApi
 from mos.connectors.ratelimit import BucketSpec
 from mos.connectors.sdk import (
     Account,
@@ -55,34 +56,6 @@ MAX_SUMMARY_PAGES = 20
 PROPERTY_PREFIX = "properties/"
 
 
-def _headers(token: SecretStr) -> dict[str, str]:
-    return {"Authorization": f"Bearer {token.get_secret_value()}", "Accept": "application/json"}
-
-
-def _raise_for(response: httpx.Response, what: str) -> None:
-    """Google API errors, mapped to the connector error types. Never echoes the token."""
-    status = response.status_code
-    if status == 200:
-        return
-    try:
-        error = response.json().get("error", {})
-        reason = str(error.get("status") or status)
-    except (ValueError, AttributeError):
-        reason = str(status)
-    if status == 401:
-        raise AuthExpiredError(f"Google no longer accepts this sign-in ({what})")
-    if status == 403:
-        # Access to the property was removed, or the API is off for the client's project:
-        # either way a person has to act, so the account is flagged for reconnection.
-        raise AuthExpiredError(f"Google refused access ({what}: {reason})")
-    if status == 429:
-        retry = response.headers.get("Retry-After", "")
-        raise RateLimitedError(float(retry) if retry.isdigit() else 60.0)
-    if status >= 500:
-        raise TransientError(f"Google Analytics is unavailable ({what}: {status})")
-    raise PermanentError(f"Google Analytics refused the request ({what}: {reason})")
-
-
 class GoogleAnalytics:
     profile = CapabilityProfile(
         platform="ga4",
@@ -107,35 +80,13 @@ class GoogleAnalytics:
     )
 
     def __init__(self, http: httpx.AsyncClient | None = None) -> None:
-        self._http = http
-
-    @property
-    def http(self) -> httpx.AsyncClient:
-        if self._http is None:
-            self._http = httpx.AsyncClient(timeout=30.0, follow_redirects=False)
-        return self._http
-
-    async def _get(self, url: str, token: SecretStr, params: Mapping[str, str]) -> Any:
-        try:
-            response = await self.http.get(url, params=params, headers=_headers(token))
-        except httpx.HTTPError as exc:
-            raise TransientError("Google Analytics could not be reached") from exc
-        _raise_for(response, "list properties")
-        return response.json()
-
-    async def _post(self, url: str, token: SecretStr, body: Mapping[str, Any], what: str) -> Any:
-        try:
-            response = await self.http.post(url, json=body, headers=_headers(token))
-        except httpx.HTTPError as exc:
-            raise TransientError("Google Analytics could not be reached") from exc
-        _raise_for(response, what)
-        return response.json()
+        self._api = GoogleApi("Google Analytics", http)
 
     async def accounts(self, access_token: SecretStr) -> tuple[AccountChoice, ...]:
         choices: list[AccountChoice] = []
         params: dict[str, str] = {"pageSize": "200"}
         for _ in range(MAX_SUMMARY_PAGES):
-            page = await self._get(ACCOUNT_SUMMARIES, access_token, params)
+            page = await self._api.get(ACCOUNT_SUMMARIES, access_token, params, "list properties")
             for summary in page.get("accountSummaries", []):
                 account_name = str(summary.get("displayName") or summary.get("account") or "")
                 for prop in summary.get("propertySummaries", []):
@@ -166,7 +117,7 @@ class GoogleAnalytics:
         try:
             token = self._token(account)
             today = date.today().isoformat()
-            await self._post(
+            await self._api.post(
                 RUN_REPORT.format(property=account.account_ref),
                 token,
                 {
@@ -202,8 +153,8 @@ class GoogleAnalytics:
             "metrics": [{"name": "sessions"}],
             "limit": ROW_LIMIT,
         }
-        totals = await self._post(url, token, totals_request, "daily sessions")
-        channels = await self._post(url, token, channels_request, "sessions by channel")
+        totals = await self._api.post(url, token, totals_request, "daily sessions")
+        channels = await self._api.post(url, token, channels_request, "sessions by channel")
         payload = {
             "platform": self.profile.platform,
             "property": account.account_ref,

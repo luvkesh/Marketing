@@ -1,0 +1,68 @@
+import { Badge, Card, EmptyState, PageHeader } from "@mos/ui";
+
+import { ActionForm } from "@/components/action-form";
+import { AudienceFields } from "@/components/audience-fields";
+import { api, data } from "@/lib/api";
+import { AUDIENCE_FIELDS, fieldValue } from "@/lib/audiences";
+
+import { createAudience, deleteAudience, updateAudience } from "./actions";
+
+export default async function Audiences({ params }: { params: Promise<{ org: string; brand: string }> }) {
+  const { org, brand } = await params;
+  const client = await api(`/o/${org}/b/${brand}/audiences`);
+  const audiences = data(
+    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/audiences", {
+      params: { path: { org_id: org, brand_id: brand } },
+    }),
+  );
+  return (
+    <>
+      <PageHeader
+        title="Audiences"
+        description="Who the brand speaks to. Segments describe needs and context; sensitive personal attributes such as religion, caste, health or sexuality are refused."
+      />
+      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+        <div className="flex flex-col gap-3">
+          {audiences.length === 0 ? (
+            <Card>
+              <EmptyState title="No audiences yet">Describe the people the brand serves.</EmptyState>
+            </Card>
+          ) : null}
+          {audiences.map((a) => (
+            <Card key={a.id} className="flex flex-col gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="font-medium">{a.name}</h2>
+                {a.journey_stage ? <Badge tone="info">{a.journey_stage}</Badge> : null}
+                {a.source !== "manual" ? <Badge tone="warning">{a.source.replaceAll("_", " ")}</Badge> : null}
+              </div>
+              {a.description ? <p className="text-sm text-fg-muted">{a.description}</p> : null}
+              <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[10rem_1fr]">
+                {AUDIENCE_FIELDS.filter((f) => fieldValue(a.definition, f.key)).map((f) => (
+                  <div key={f.key} className="contents">
+                    <dt className="text-fg-muted">{f.label}</dt>
+                    <dd>{fieldValue(a.definition, f.key)}</dd>
+                  </div>
+                ))}
+              </dl>
+              <details>
+                <summary className="cursor-pointer text-[13px] text-accent">Edit</summary>
+                <div className="mt-3 flex flex-col gap-4">
+                  <ActionForm action={updateAudience.bind(null, org, brand, a.id)} submitLabel="Save changes" variant="secondary">
+                    <AudienceFields id={`edit-${a.id}`} defaults={a} />
+                  </ActionForm>
+                  <ActionForm action={deleteAudience.bind(null, org, brand, a.id)} submitLabel="Delete audience" variant="danger" className="flex" />
+                </div>
+              </details>
+            </Card>
+          ))}
+        </div>
+        <Card>
+          <h2 className="mb-4 font-medium">New audience</h2>
+          <ActionForm action={createAudience.bind(null, org, brand)} submitLabel="Save audience" resetOnSuccess>
+            <AudienceFields id="new" />
+          </ActionForm>
+        </Card>
+      </div>
+    </>
+  );
+}

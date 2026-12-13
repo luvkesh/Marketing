@@ -1,0 +1,116 @@
+import { Badge, Card, EmptyState, Field, Input, PageHeader } from "@mos/ui";
+
+import { ActionForm } from "@/components/action-form";
+import { ClaimFields } from "@/components/claim-fields";
+import { api, data } from "@/lib/api";
+import { CLAIM_STATUS_TONE, evidenceText } from "@/lib/claims";
+
+import { createClaim, decideClaim, editClaim, submitClaim } from "./actions";
+
+const ORDER = ["pending_approval", "draft", "rejected", "approved", "retired"];
+
+export default async function Claims({ params }: { params: Promise<{ org: string; brand: string }> }) {
+  const { org, brand } = await params;
+  const client = await api(`/o/${org}/b/${brand}/claims`);
+  const claims = [
+    ...data(
+      await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/claims", {
+        params: { path: { org_id: org, brand_id: brand } },
+      }),
+    ),
+  ].sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status));
+  return (
+    <>
+      <PageHeader
+        title="Approved claims"
+        description="The only factual claims content may make. A claim needs evidence, or an explicit note that there is none, before a person approves it."
+      />
+      <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
+        <div className="flex flex-col gap-3">
+          {claims.length === 0 ? (
+            <Card>
+              <EmptyState title="No claims yet">Add claims such as awards, guarantees or price promises.</EmptyState>
+            </Card>
+          ) : null}
+          {claims.map((c) => (
+            <Card key={c.id} className="flex flex-col gap-3" data-testid="claim">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <p className="max-w-prose">{c.claim_text}</p>
+                <Badge tone={CLAIM_STATUS_TONE[c.status] ?? "neutral"}>{c.status.replaceAll("_", " ")}</Badge>
+              </div>
+              <div className="text-[13px] text-fg-muted">
+                {c.evidence.length > 0 ? (
+                  <ul className="list-disc pl-5">
+                    {c.evidence.map((e, i) => (
+                      <li key={i}>
+                        <span className="font-medium">{String(e.kind).replaceAll("_", " ")}:</span> {String(e.ref)}
+                        {e.description ? ` — ${String(e.description)}` : ""}
+                      </li>
+                    ))}
+                  </ul>
+                ) : c.no_evidence_acknowledged ? (
+                  <Badge tone="warning">no evidence (acknowledged)</Badge>
+                ) : (
+                  <Badge tone="warning">evidence missing</Badge>
+                )}
+                {c.markets.length ? <p className="mt-1">Markets: {c.markets.join(", ")}</p> : null}
+                {c.valid_from || c.valid_to ? (
+                  <p className="mt-1">
+                    Valid {c.valid_from ?? "…"} to {c.valid_to ?? "…"}
+                  </p>
+                ) : null}
+                {c.decision_note ? <p className="mt-1">Decision note: {c.decision_note}</p> : null}
+              </div>
+              {c.status === "draft" || c.status === "rejected" ? (
+                <div className="flex flex-col gap-3">
+                  <ActionForm action={submitClaim.bind(null, org, brand, c.id)} submitLabel="Send for approval" className="flex flex-col gap-2" />
+                  <details>
+                    <summary className="cursor-pointer text-[13px] text-accent">Edit</summary>
+                    <div className="mt-3">
+                      <ActionForm action={editClaim.bind(null, org, brand, c.id)} submitLabel="Save changes" variant="secondary">
+                        <ClaimFields
+                          id={`edit-${c.id}`}
+                          defaults={{
+                            claim_text: c.claim_text,
+                            evidence: evidenceText(c.evidence),
+                            markets: c.markets.join(", "),
+                            no_evidence_acknowledged: c.no_evidence_acknowledged,
+                            valid_from: c.valid_from,
+                            valid_to: c.valid_to,
+                          }}
+                        />
+                      </ActionForm>
+                    </div>
+                  </details>
+                </div>
+              ) : null}
+              {c.status === "pending_approval" ? (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <ActionForm action={decideClaim.bind(null, org, brand, c.id, "approve")} submitLabel="Approve" className="flex flex-col gap-2">
+                    <Field id={`approve-${c.id}`} label="Note (optional)">
+                      <Input id={`approve-${c.id}`} name="note" maxLength={2000} />
+                    </Field>
+                  </ActionForm>
+                  <ActionForm action={decideClaim.bind(null, org, brand, c.id, "reject")} submitLabel="Reject" variant="secondary" className="flex flex-col gap-2">
+                    <Field id={`reject-${c.id}`} label="Why (optional)">
+                      <Input id={`reject-${c.id}`} name="note" maxLength={2000} />
+                    </Field>
+                  </ActionForm>
+                </div>
+              ) : null}
+              {c.status === "approved" ? (
+                <ActionForm action={decideClaim.bind(null, org, brand, c.id, "retire")} submitLabel="Retire" variant="secondary" className="flex flex-col gap-2" />
+              ) : null}
+            </Card>
+          ))}
+        </div>
+        <Card>
+          <h2 className="mb-4 font-medium">New claim</h2>
+          <ActionForm action={createClaim.bind(null, org, brand)} submitLabel="Save draft" resetOnSuccess>
+            <ClaimFields id="new" />
+          </ActionForm>
+        </Card>
+      </div>
+    </>
+  );
+}

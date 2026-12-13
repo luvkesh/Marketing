@@ -1,0 +1,167 @@
+import { Badge, Card, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
+
+import { ActionForm } from "@/components/action-form";
+import { api, data } from "@/lib/api";
+import { formatMinor } from "@/lib/money";
+
+import { createProduct, importProducts, setProductStatus } from "./actions";
+
+const AVAILABILITY_TONE = {
+  in_stock: "success",
+  limited: "warning",
+  out_of_stock: "danger",
+  preorder: "info",
+  discontinued: "neutral",
+  not_applicable: "neutral",
+} as const;
+
+export default async function Catalog({ params }: { params: Promise<{ org: string; brand: string }> }) {
+  const { org, brand } = await params;
+  const client = await api(`/o/${org}/b/${brand}/catalog`);
+  const products = data(
+    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/products", {
+      params: { path: { org_id: org, brand_id: brand } },
+    }),
+  );
+  const active = products.filter((p) => p.status === "active");
+  const archived = products.filter((p) => p.status !== "active");
+  return (
+    <>
+      <PageHeader
+        title="Products and services"
+        description="What the business sells, with prices and costs. Margins are calculated here, never estimated; a missing cost shows as unavailable, not zero."
+      />
+      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+        <div className="flex flex-col gap-6">
+          <Card className="overflow-x-auto p-0">
+            {active.length === 0 ? (
+              <div className="p-5">
+                <EmptyState title="No products yet">Add them one by one or import a CSV.</EmptyState>
+              </div>
+            ) : (
+              <table className="w-full text-sm">
+                <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+                  <tr>
+                    <th className="px-4 py-2 font-medium">Product</th>
+                    <th className="px-4 py-2 text-right font-medium">Price</th>
+                    <th className="px-4 py-2 text-right font-medium">Unit cost</th>
+                    <th className="px-4 py-2 text-right font-medium">Gross margin</th>
+                    <th className="px-4 py-2 font-medium">Availability</th>
+                    <th className="px-4 py-2 font-medium" />
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {active.map((p) => (
+                    <tr key={p.id}>
+                      <td className="px-4 py-2">
+                        <p className="font-medium">{p.name}</p>
+                        <p className="text-[12px] text-fg-muted">
+                          {p.sku}
+                          {p.category ? ` · ${p.category}` : ""}
+                        </p>
+                      </td>
+                      <td className="px-4 py-2 text-right tabular-nums">
+                        {p.price_minor === null ? <span className="text-fg-muted">not set</span> : formatMinor(p.price_minor, p.currency)}
+                      </td>
+                      <td className="px-4 py-2 text-right tabular-nums">
+                        {p.unit_cost_minor === null ? <span className="text-fg-muted">not set</span> : formatMinor(p.unit_cost_minor, p.currency)}
+                      </td>
+                      <td className="px-4 py-2 text-right tabular-nums">
+                        {p.gross_margin?.status === "ok" ? (
+                          `${p.gross_margin.value_pct}%`
+                        ) : (
+                          <span className="text-[12px] text-fg-muted" title="Calculated only when price and unit cost are known">
+                            unavailable{p.gross_margin?.reason ? `: ${p.gross_margin.reason}` : ""}
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-4 py-2">
+                        <Badge tone={AVAILABILITY_TONE[p.availability as keyof typeof AVAILABILITY_TONE] ?? "neutral"}>
+                          {p.availability.replaceAll("_", " ")}
+                        </Badge>
+                      </td>
+                      <td className="px-4 py-2 text-right">
+                        <ActionForm
+                          action={setProductStatus.bind(null, org, brand, p.id, "archived")}
+                          submitLabel="Archive"
+                          variant="secondary"
+                          className="flex justify-end"
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </Card>
+          {archived.length > 0 ? (
+            <Card>
+              <h2 className="mb-3 font-medium">Archived</h2>
+              <ul className="flex flex-col gap-2 text-sm">
+                {archived.map((p) => (
+                  <li key={p.id} className="flex items-center justify-between gap-3">
+                    <span>
+                      {p.name} <span className="text-fg-muted">({p.sku})</span>
+                    </span>
+                    <ActionForm action={setProductStatus.bind(null, org, brand, p.id, "active")} submitLabel="Restore" variant="secondary" className="flex" />
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          ) : null}
+        </div>
+        <div className="flex flex-col gap-6">
+          <Card>
+            <h2 className="mb-4 font-medium">Add a product</h2>
+            <ActionForm action={createProduct.bind(null, org, brand)} submitLabel="Add product" resetOnSuccess>
+              <Field id="sku" label="SKU">
+                <Input id="sku" name="sku" required maxLength={100} />
+              </Field>
+              <Field id="name" label="Name">
+                <Input id="name" name="name" required maxLength={300} />
+              </Field>
+              <Field id="category" label="Category (optional)">
+                <Input id="category" name="category" />
+              </Field>
+              <div className="grid grid-cols-[5rem_1fr_1fr] gap-3">
+                <Field id="currency" label="Currency">
+                  <Input id="currency" name="currency" defaultValue="INR" required pattern="[A-Za-z]{3}" maxLength={3} />
+                </Field>
+                <Field id="price" label="Price">
+                  <Input id="price" name="price" inputMode="decimal" placeholder="1299.00" />
+                </Field>
+                <Field id="unit_cost" label="Unit cost">
+                  <Input id="unit_cost" name="unit_cost" inputMode="decimal" />
+                </Field>
+              </div>
+              <Field id="availability" label="Availability">
+                <Select id="availability" name="availability" defaultValue="not_applicable">
+                  {Object.keys(AVAILABILITY_TONE).map((a) => (
+                    <option key={a} value={a}>
+                      {a.replaceAll("_", " ")}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field id="description" label="Description (optional)">
+                <Textarea id="description" name="description" rows={2} />
+              </Field>
+            </ActionForm>
+          </Card>
+          <Card>
+            <h2 className="mb-1 font-medium">Import a CSV</h2>
+            <p className="mb-4 text-[13px] text-fg-muted">
+              Columns: sku, name, currency, and optionally category, description, price, unit_cost, availability. Rows with an
+              existing SKU are updated. Any error rejects the whole file.
+            </p>
+            <ActionForm action={importProducts.bind(null, org, brand)} submitLabel="Import" variant="secondary" resetOnSuccess>
+              <Field id="csv" label="CSV file">
+                <Input id="csv" name="file" type="file" accept=".csv,text/csv" required className="py-1.5" />
+              </Field>
+            </ActionForm>
+          </Card>
+        </div>
+      </div>
+    </>
+  );
+}

@@ -80,4 +80,22 @@ test("policy rules: a rule on trial run only records, enforced it blocks, and ea
   await expect(versions).toContainText("Enforced “Never promise guaranteed returns”");
   await expect(versions).toContainText("Changed “No guaranteed returns, ever”");
   await expect(versions).toContainText("Removed “No guaranteed returns, ever”");
+
+  // An earlier version, compared with now, and restored as a new version.
+  await versions.getByRole("link", { name: "v2", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Policy rules, version 2" })).toBeVisible();
+  const old = page.getByRole("region", { name: "Rules in version 2" }).getByRole("listitem", {
+    name: "Never promise guaranteed returns",
+  });
+  await expect(old).toContainText("Enforced");
+  await expect(old).toContainText("Not in the current version");
+  const compared = page.getByRole("region", { name: "Compared with now" });
+  await expect(compared).toContainText("The current version is 4. Restoring it would bring back 1 rule.");
+  await compared.getByRole("button", { name: "Restore version 2" }).click();
+  await expect(page.getByText("Saved as version 5.")).toBeVisible();
+  await expect(current.getByRole("listitem", { name: "Never promise guaranteed returns" })).toContainText("Enforced");
+  await expect(versions).toContainText("Restored version 2");
+  expect(agentPublishes(page, "Guaranteed returns on every trip")).toBe("deny");
+  await versions.getByRole("link", { name: "v5", exact: true }).click();
+  await expect(page.getByText("This is the current version.")).toBeVisible();
 });

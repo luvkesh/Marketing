@@ -245,7 +245,10 @@ export default async function PolicyRules({
                   {view.versions.map((v) => (
                     <tr key={v.version}>
                       <td className="px-4 py-2 whitespace-nowrap">
-                        v{v.version} {v.superseded_at === null ? <Badge tone="success">Current</Badge> : null}
+                        <Link className="font-medium underline" href={`${base}/versions/${v.version}`}>
+                          v{v.version}
+                        </Link>{" "}
+                        {v.superseded_at === null ? <Badge tone="success">Current</Badge> : null}
                       </td>
                       <td className="px-4 py-2">{v.note ?? ""}</td>
                       <td className="px-4 py-2">{v.rule_count}</td>

@@ -13,8 +13,8 @@ from mos.api import crud
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
 from mos.core.errors import not_found
+from mos.measurement.registry import registry
 from mos.objectives import service as svc
-from mos.objectives.kpis import KPIS
 from mos.objectives.models import CATEGORIES, BusinessObjective
 from mos.tenancy.models import Brand
 
@@ -107,9 +107,14 @@ class WeightsOut(BaseModel):
 
 class KpiOut(BaseModel):
     key: str
+    version: int
     name: str
+    category: str
     unit: str
     direction: str
+    formula: str
+    classification: str
+    notes: str | None
 
 
 def _out(obj: BusinessObjective, targets: list[Any]) -> ObjectiveOut:
@@ -122,7 +127,18 @@ def _out(obj: BusinessObjective, targets: list[Any]) -> ObjectiveOut:
 @router.get("/kpis", response_model=list[KpiOut])
 async def list_kpis(s: Read) -> list[KpiOut]:
     return [
-        KpiOut(key=k.key, name=k.name, unit=k.unit, direction=k.direction) for k in KPIS.values()
+        KpiOut(
+            key=k.key,
+            version=k.version,
+            name=k.name,
+            category=k.category,
+            unit=k.unit,
+            direction=k.direction,
+            formula=k.formula,
+            classification=k.classification,
+            notes=k.notes,
+        )
+        for k in registry().latest()
     ]
 
 

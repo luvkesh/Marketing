@@ -1,0 +1,14 @@
+key: repeat_purchase_rate
+version: 1
+name: Repeat purchase rate
+category: retention
+unit: percent
+direction: higher_is_better
+formula: customers_with_repeat / eligible_customers * 100
+inputs:
+  customers_with_repeat: count
+  eligible_customers: count
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: true
+classification: calculated
+decimals: 2

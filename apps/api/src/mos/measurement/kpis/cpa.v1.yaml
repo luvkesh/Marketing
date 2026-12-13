@@ -1,0 +1,16 @@
+key: cpa
+version: 1
+name: Cost per acquisition
+category: efficiency
+unit: currency
+direction: lower_is_better
+formula: spend / acquisition_actions
+inputs:
+  spend: currency
+  acquisition_actions: count
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: true
+classification: calculated
+decimals: 2
+notes: >-
+  The acquisition action is defined per objective.

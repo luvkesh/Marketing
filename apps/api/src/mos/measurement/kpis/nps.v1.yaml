@@ -1,0 +1,17 @@
+key: nps
+version: 1
+name: Net Promoter Score
+category: reputation
+unit: score
+direction: higher_is_better
+formula: (promoters - detractors) / responses * 100
+inputs:
+  promoters: count
+  detractors: count
+  responses: count
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: true
+classification: calculated
+decimals: 1
+notes: >-
+  Measured only from a configured survey source; sample size is the responses input.

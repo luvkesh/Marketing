@@ -1,0 +1,13 @@
+key: organic_sessions
+version: 1
+name: Organic sessions
+category: traffic
+unit: count
+direction: higher_is_better
+formula: organic_sessions
+inputs:
+  organic_sessions: count
+aggregation: sum
+cross_channel_sum_allowed: true
+classification: measured
+decimals: 0

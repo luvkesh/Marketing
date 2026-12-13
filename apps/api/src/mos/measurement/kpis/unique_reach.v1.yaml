@@ -1,0 +1,15 @@
+key: unique_reach
+version: 1
+name: Unique reach (per platform)
+category: reach
+unit: count
+direction: higher_is_better
+formula: unique_reach
+inputs:
+  unique_reach: count
+aggregation: not_additive
+cross_channel_sum_allowed: false
+classification: measured
+decimals: 0
+notes: >-
+  Unique people per platform and period, as the platform reports it. Never summed across periods; across platforms it is shown as a sum of platform reach (not deduplicated), classified as proxy.

@@ -1,0 +1,13 @@
+key: sessions
+version: 1
+name: Website sessions
+category: traffic
+unit: count
+direction: higher_is_better
+formula: sessions
+inputs:
+  sessions: count
+aggregation: sum
+cross_channel_sum_allowed: true
+classification: measured
+decimals: 0

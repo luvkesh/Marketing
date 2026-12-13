@@ -1,0 +1,17 @@
+key: net_sentiment
+version: 1
+name: Net sentiment
+category: reputation
+unit: percent
+direction: higher_is_better
+formula: (positive_mentions - negative_mentions) / classified_mentions * 100
+inputs:
+  positive_mentions: count
+  negative_mentions: count
+  classified_mentions: count
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: true
+classification: estimated
+decimals: 2
+notes: >-
+  Mentions are classified by a model, so the result is estimated; the classifier version is recorded with the inputs.

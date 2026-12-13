@@ -1,0 +1,16 @@
+key: publishing_success_rate
+version: 1
+name: Publishing success rate
+category: operations
+unit: percent
+direction: higher_is_better
+formula: verified_publications / attempted_publications * 100
+inputs:
+  verified_publications: count
+  attempted_publications: count
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: true
+classification: calculated
+decimals: 2
+notes: >-
+  Published means verified by the platform response or reconciliation.

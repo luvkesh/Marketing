@@ -1,0 +1,14 @@
+key: qa_first_pass_rate
+version: 1
+name: QA first-pass rate
+category: operations
+unit: percent
+direction: higher_is_better
+formula: first_review_approved / initially_reviewed * 100
+inputs:
+  first_review_approved: count
+  initially_reviewed: count
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: true
+classification: calculated
+decimals: 2

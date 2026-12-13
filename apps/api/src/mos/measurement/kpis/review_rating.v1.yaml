@@ -1,0 +1,16 @@
+key: review_rating
+version: 1
+name: Average review rating
+category: reputation
+unit: score
+direction: higher_is_better
+formula: rating_points / review_count
+inputs:
+  rating_points: score
+  review_count: count
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: true
+classification: calculated
+decimals: 2
+notes: >-
+  Weighted by review count: total stars divided by number of reviews, never an average of averages.

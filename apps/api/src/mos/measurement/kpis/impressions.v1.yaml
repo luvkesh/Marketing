@@ -1,0 +1,13 @@
+key: impressions
+version: 1
+name: Impressions
+category: reach
+unit: count
+direction: higher_is_better
+formula: impressions
+inputs:
+  impressions: count
+aggregation: sum
+cross_channel_sum_allowed: true
+classification: measured
+decimals: 0

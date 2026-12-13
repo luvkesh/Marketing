@@ -1,0 +1,14 @@
+key: cost_per_approved_asset
+version: 1
+name: Cost per approved asset
+category: operations
+unit: currency
+direction: lower_is_better
+formula: production_costs / approved_assets
+inputs:
+  production_costs: currency
+  approved_assets: count
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: true
+classification: calculated
+decimals: 2

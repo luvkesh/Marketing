@@ -1,0 +1,16 @@
+key: cac
+version: 1
+name: Customer acquisition cost
+category: efficiency
+unit: currency
+direction: lower_is_better
+formula: acquisition_costs / new_customers
+inputs:
+  acquisition_costs: currency
+  new_customers: count
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: true
+classification: calculated
+decimals: 2
+notes: >-
+  Cost scope (media only or fully loaded) is documented per organization.

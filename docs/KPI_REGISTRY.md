@@ -3,7 +3,9 @@
 Status: Phase 0 draft v0.1.
 
 ## 1. What the registry is
-A versioned catalogue (`kpi_definition`) where each KPI has a key, version, formula implemented as a **named SQL/Python function**, inputs (metric keys), unit, direction (higher/lower is better), grain support, default classification, null/zero-denominator rules, and documentation. Definitions are code-reviewed files in `packages/schemas/kpis/*.yaml`, loaded into the DB at deploy. Changing a formula creates a new version; past calculations keep their version (no retroactive change).
+A versioned catalogue where each KPI has a key, version, formula, inputs (metric keys with units), unit, direction (higher/lower is better), aggregation rule, default classification and documentation. Changing a formula creates a new version; past calculations keep their version (no retroactive change).
+
+**As built (P2, backlog 2.6.3):** definitions are code-reviewed files `apps/api/src/mos/measurement/kpis/<key>.v<version>.yaml`, shipped inside the API package (so every image carries exactly the registry it was tested with) rather than loaded into a `kpi_definition` table; calculations store `kpi_key` + `version`. `kpis/registry.lock.json` holds a hash of every published version, and tests fail if one changes or disappears. New versions are recorded with `python -m mos.cli kpi-lock`. Formulas are a restricted arithmetic language (input names, whole numbers, `+ - * /`, parentheses), parsed with an allow-list and evaluated in `Decimal`; the loader type-checks money vs numbers against the declared unit. The zero-denominator and missing-input rules below are enforced by the engine for every KPI, so definitions do not repeat them.
 
 ```yaml
 key: ctr
@@ -11,14 +13,15 @@ version: 1
 name: Click-through rate
 category: engagement
 formula: clicks / impressions * 100
-inputs: [clicks, impressions]
 unit: percent
 direction: higher_is_better
-zero_denominator: unavailable      # never 0
-missing_input: unavailable
+inputs:
+  clicks: count
+  impressions: count
 aggregation: ratio_of_sums          # never average of ratios
 cross_channel_sum_allowed: true
 classification: calculated
+decimals: 2
 notes: Impressions definition differs by platform; compare within channel+format baseline.
 ```
 

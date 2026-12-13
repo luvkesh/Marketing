@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,12 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "KPI registry v1" (stacked on staging infrastructure): backlog 2.6.3; P2 exit criterion 5.
+  - 35 versioned KPI definitions (`mos/measurement/kpis/*.v1.yaml`) covering KPI_REGISTRY.md §2 and every KPI objectives can target; a lock file makes published versions immutable.
+  - Restricted formula language (allow-listed AST, Decimal) with money/number unit checks at load time.
+  - Calculation engine: ratio of sums, missing and zero denominators give `unavailable` with a reason, integer minor units with currency exponents, mixed currencies refused, required context (ROAS attribution model and window), reach never summed across periods and labelled `proxy` across platforms, per-channel-only KPIs refused across channels. Output is the `MetricValue` envelope.
+  - Objectives now validate KPI keys against the registry; `GET /kpis` returns version, category, formula and classification.
+  - Verified locally: 298 API tests (78 new, including hypothesis properties for ratio of sums and missing ≠ zero).
 - P1 PR "staging infrastructure and deploy pipeline" (stacked on observability): backlog 1.1.4, and image CVE gating for deploys (1.1.3).
   - `infra/terraform/bootstrap` (state bucket, GitHub OIDC deploy role) and `infra/terraform/staging` (VPC, RDS Postgres 16, Redis, uploads bucket, ECR, ECS Fargate web/api/clamav with Service Connect, ALB for the web app only, Secrets Manager, KMS, logs). Setup steps in `infra/terraform/README.md`.
   - `.github/workflows/deploy-staging.yml`: on merge to main, build and push images, stop on critical ECR scan findings, run migrations as a one-off task, roll out API then web, smoke test. Inactive until the `staging` environment has `AWS_DEPLOY_ROLE_ARN`.

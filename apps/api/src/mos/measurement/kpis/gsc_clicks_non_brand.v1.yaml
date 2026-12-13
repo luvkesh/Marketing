@@ -1,0 +1,13 @@
+key: gsc_clicks_non_brand
+version: 1
+name: Non-brand organic search clicks
+category: search
+unit: count
+direction: higher_is_better
+formula: gsc_clicks_non_brand
+inputs:
+  gsc_clicks_non_brand: count
+aggregation: sum
+cross_channel_sum_allowed: true
+classification: measured
+decimals: 0

@@ -1,0 +1,16 @@
+key: er_reach
+version: 1
+name: Engagement rate by reach
+category: engagement
+unit: percent
+direction: higher_is_better
+formula: engagements / reach * 100
+inputs:
+  engagements: count
+  reach: count
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: false
+classification: calculated
+decimals: 2
+notes: >-
+  Engagement definition comes from the channel profile; compared within a channel.

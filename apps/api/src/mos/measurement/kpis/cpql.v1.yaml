@@ -1,0 +1,14 @@
+key: cpql
+version: 1
+name: Cost per qualified lead
+category: efficiency
+unit: currency
+direction: lower_is_better
+formula: spend / qualified_leads
+inputs:
+  spend: currency
+  qualified_leads: count
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: true
+classification: calculated
+decimals: 2

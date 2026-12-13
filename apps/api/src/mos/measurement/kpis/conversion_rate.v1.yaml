@@ -1,0 +1,16 @@
+key: conversion_rate
+version: 1
+name: Conversion rate
+category: traffic
+unit: percent
+direction: higher_is_better
+formula: conversions / eligible_sessions * 100
+inputs:
+  conversions: count
+  eligible_sessions: count
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: true
+classification: calculated
+decimals: 2
+notes: >-
+  First-party conversions with a dedup key. Platform-reported conversions are never added together across platforms.

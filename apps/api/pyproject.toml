@@ -21,6 +21,7 @@ dependencies = [
   "opentelemetry-sdk>=1.46.1",
   "opentelemetry-exporter-otlp-proto-http>=1.46.1",
   "opentelemetry-instrumentation-fastapi>=0.67b1",
+  "pyyaml>=6.0.2",
 ]
 
 [dependency-groups]
@@ -35,6 +36,7 @@ dev = [
   "moto[s3,server]>=5.2.7",
   "boto3-stubs[bedrock-runtime,s3]>=1.44.23",
   "types-defusedxml>=0.7.0.20260504",
+  "types-pyyaml>=6.0.12.20261206",
 ]
 
 [build-system]
@@ -83,6 +85,7 @@ layers = [
   "mos.main | mos.registry",
   "mos.api",
   "mos.tenancy | mos.brand | mos.catalog | mos.audience | mos.objectives | mos.knowledge",
+  "mos.measurement",
   "mos.iam",
   "mos.audit",
   "mos.core",

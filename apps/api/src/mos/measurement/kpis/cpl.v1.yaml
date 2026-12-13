@@ -1,0 +1,14 @@
+key: cpl
+version: 1
+name: Cost per lead
+category: efficiency
+unit: currency
+direction: lower_is_better
+formula: spend / leads
+inputs:
+  spend: currency
+  leads: count
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: true
+classification: calculated
+decimals: 2

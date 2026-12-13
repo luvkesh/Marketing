@@ -1,0 +1,14 @@
+key: churn_rate
+version: 1
+name: Customer churn
+category: retention
+unit: percent
+direction: lower_is_better
+formula: churned_customers / customers_at_start * 100
+inputs:
+  churned_customers: count
+  customers_at_start: count
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: true
+classification: calculated
+decimals: 2

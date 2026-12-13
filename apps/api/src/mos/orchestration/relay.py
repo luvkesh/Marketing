@@ -13,6 +13,8 @@ turned into Temporal calls:
   the running one to plan again; ``integration.revoked`` and ``integration.expired`` tell
   it to plan again, so it stops or pauses syncing at once;
 - ``data_export.requested`` starts ``DataExport`` for the export (once per export);
+- ``integration.sign_in_released`` starts ``SignInRelease``, which revokes the grant at the
+  provider (unless another sign-in of the same person uses it) and deletes the sign-in.
 - ``org.deletion_scheduled`` starts ``OrgDeletion``, which purges the organization when the
   deletion is due, and ``org.deletion_cancelled`` signals it to read the deletion again;
 - events about a workflow run that a ``TaskGraph`` drives (the event names it as the run's
@@ -53,12 +55,14 @@ from mos.orchestration.types import (
     DataExportRequest,
     GraphRequest,
     OrgDeletionRequest,
+    SignInReleaseRequest,
 )
 from mos.orchestration.workflows import (
     AccountSyncWorkflow,
     ApprovalWaitWorkflow,
     DataExportWorkflow,
     OrgDeletionWorkflow,
+    SignInReleaseWorkflow,
     TaskGraphWorkflow,
 )
 from mos.outbox import stream
@@ -92,6 +96,7 @@ class Relay:
             "data_export.requested": self._start_data_export,
             "org.deletion_scheduled": self._start_org_deletion,
             "org.deletion_cancelled": self._signal_org_deletion,
+            "integration.sign_in_released": self._start_sign_in_release,
         }
 
     async def deliver(self, event: OutboxEvent) -> None:
@@ -129,6 +134,23 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # purged already, or cancelled and ended
             await self._client.start_workflow(
                 OrgDeletionWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_sign_in_release(self, event: OutboxEvent) -> None:
+        raw = (event.data or {}).get("action_request_id")
+        request = SignInReleaseRequest(
+            org_id=event.organization_id,
+            credential_id=event.entity_id,
+            action_request_id=UUID(raw) if isinstance(raw, str) else None,
+        )
+        with suppress(WorkflowAlreadyStartedError):  # released already
+            await self._client.start_workflow(
+                SignInReleaseWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

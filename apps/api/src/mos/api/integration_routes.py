@@ -47,7 +47,7 @@ Limiter = Annotated[RateLimiter, Depends(get_limiter)]
 
 def get_sign_in_deps(request: Request) -> SignInDeps:
     state = request.app.state
-    return SignInDeps(state.oauth_http, state.sealer, state.oauth_apps)
+    return SignInDeps(state.oauth_http, state.sealer, state.oauth_apps, state.sign_in_subject_key)
 
 
 SignIns = Annotated[SignInDeps, Depends(get_sign_in_deps)]

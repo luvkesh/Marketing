@@ -98,6 +98,7 @@ def create_app(
     # Platform sign-in: the API seals new sign-ins and never opens them (mos.vault).
     app.state.sealer = sealer or build_sealer(settings)
     app.state.oauth_apps = configured_apps(settings)
+    app.state.sign_in_subject_key = settings.sign_in_subject_key
     app.state.oauth_http = oauth_http or httpx.AsyncClient(
         timeout=settings.oauth_timeout_seconds, follow_redirects=False
     )

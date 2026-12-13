@@ -31,6 +31,7 @@ from mos.orchestration.activities import (
     DeletionActivities,
     ExportActivities,
     GraphActivities,
+    ReleaseActivities,
     ReviewActivities,
     SyncActivities,
 )
@@ -44,6 +45,7 @@ from mos.orchestration.workflows import (
     DataExportWorkflow,
     IntegrationSyncWorkflow,
     OrgDeletionWorkflow,
+    SignInReleaseWorkflow,
     TaskGraphWorkflow,
     WeeklyReviewWorkflow,
 )
@@ -92,6 +94,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             DataExportWorkflow,
             OrgDeletionWorkflow,
             AuditChainVerifyWorkflow,
+            SignInReleaseWorkflow,
         ]
         return workflows, [
             review.prepare,
@@ -117,7 +120,8 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             agents.backoff = deps.agent_backoff
         return [], [agents.run_task]
     sync = SyncActivities(deps.maker, deps.store, deps.limiter, deps.credentials)
-    return [], [sync.sync]
+    release = ReleaseActivities(deps.maker, deps.credentials)
+    return [], [sync.sync, release.release]
 
 
 def build_worker(

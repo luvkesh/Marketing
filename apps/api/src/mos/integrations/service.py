@@ -8,12 +8,14 @@ with the decision. Nothing here can be reached by an agent.
 import json
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
+from typing import Literal
 from uuid import UUID
 
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
+from mos.connectors import oauth
 from mos.connectors import registry as connectors
 from mos.connectors.ratelimit import RateLimiter
 from mos.connectors.sdk import (
@@ -341,13 +343,11 @@ async def revoke(
     )
     if isinstance(redeemed, ProblemError):
         return Outcome(row, problem=redeemed)
-    # The stored sign-in is deleted with the revocation. Real connectors also revoke the
-    # grant at the platform where its API allows (2.5.3); the simulated platform holds none.
-    destroyed = await _release_credential(session, ctx, row)
-    if connector.profile.simulated:
-        detail = "no platform grant held"
-    else:
-        detail = "stored sign-in deleted" if destroyed else "stored sign-in kept for other accounts"
+    # The account leaves its sign-in. The last account to leave hands it to the connector
+    # worker, which revokes the grant at the provider (unless another sign-in of the same
+    # person uses it) and then deletes it; the simulated platform holds none.
+    released = await _release_credential(session, ctx, row, redeemed.request.id)
+    detail = "no platform grant held" if connector.profile.simulated else RELEASED[released]
     await execution.record(
         session,
         ctx,
@@ -375,36 +375,76 @@ async def revoke(
     return Outcome(row)
 
 
+Released = Literal["none", "kept", "deleted", "released"]
+RELEASED: dict[Released, str] = {
+    "none": "no stored sign-in",
+    "kept": "stored sign-in kept for other accounts",
+    "deleted": "stored sign-in deleted",
+    "released": (
+        "stored sign-in handed to the connector worker, which revokes the grant at the "
+        "provider unless another sign-in of the same person uses it, then deletes it"
+    ),
+}
+
+
 async def _release_credential(
-    session: AsyncSession, ctx: OrgContext, row: IntegrationAccount
-) -> bool:
-    """Detach the account from its sign-in, and delete the sign-in once no other account
-    uses it. Returns True when it was deleted."""
+    session: AsyncSession, ctx: OrgContext, row: IntegrationAccount, action_request_id: UUID
+) -> Released:
+    """Detach the account from its sign-in, and let the sign-in go once no other account
+    uses it."""
     credential_id = row.credential_id
     if credential_id is None:
-        return False
+        return "none"
     row.credential_id = None
     await session.flush()
-    return await _drop_if_unused(session, ctx, credential_id, "integration revoked")
+    return await _drop_if_unused(
+        session, ctx, credential_id, "integration revoked", action_request_id=action_request_id
+    )
 
 
 async def _drop_if_unused(
-    session: AsyncSession, ctx: OrgContext, credential_id: UUID, reason: str
-) -> bool:
+    session: AsyncSession,
+    ctx: OrgContext,
+    credential_id: UUID,
+    reason: str,
+    *,
+    action_request_id: UUID | None = None,
+) -> Released:
+    """Delete a sign-in no account uses any more. When a person revoked the last account
+    (``action_request_id``) and the provider can withdraw the grant, the sign-in goes to the
+    connector worker instead (``integration.sign_in_released``): only the worker can open it
+    to revoke the grant, and it deletes the sign-in afterwards."""
     still_used = await session.scalar(
         select(IntegrationAccount.id)
         .where(IntegrationAccount.credential_id == credential_id)
         .limit(1)
     )
     if still_used is not None:
-        return False
+        return "kept"
     # A sign-in record keeps pointing at it for traceability; detach it first.
     await session.execute(
         update(IntegrationSignIn)
         .where(IntegrationSignIn.credential_id == credential_id)
         .values(credential_id=None)
     )
-    return await vault.destroy(session, ctx, credential_id, reason=reason)
+    status = await vault.status(session, credential_id)
+    if status is None:
+        return "none"
+    provider = oauth.PROVIDERS.get(status.provider)
+    revocable = provider is not None and provider.revoke_url is not None
+    if action_request_id is not None and revocable and status.subject_known:
+        await outbox.emit(
+            session,
+            ctx,
+            "integration.sign_in_released",
+            "integration_credential",
+            credential_id,
+            {"provider": status.provider, "action_request_id": str(action_request_id)},
+            brand_id=status.brand_id,
+        )
+        return "released"
+    await vault.destroy(session, ctx, credential_id, reason=reason)
+    return "deleted"
 
 
 async def _changed(

@@ -83,5 +83,5 @@ Errors carry only the HTTP status and Meta's code, never Meta's message or a tok
 
 - Not tested against a real Page: that needs the user's Meta app (with Advanced Access to
   these permissions after App Review) and its redirect URL registered.
-- Revoking at Meta (`DELETE /me/permissions`) is not done on disconnect yet.
+- Revoking at Meta (`DELETE /me/permissions`, [Requesting & Revoking Permissions](https://developers.facebook.com/documentation/facebook-login/guides/permissions/request-revoke), read 2026-12-13) happens when the last account using a sign-in is disconnected, and only if no other sign-in of the same person (app-scoped user id from `GET /me?fields=id`, [User](https://developers.facebook.com/docs/graph-api/reference/user/)) is stored: it de-authorizes the app for that person everywhere.
 - Instagram account insights are the `instagram` connector (`../instagram/README.md`).

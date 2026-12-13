@@ -72,5 +72,5 @@ The same mapping as Facebook Pages (`mos.connectors.meta_api`): sign in again (1
 - People whose Page role comes through Business Manager also need `ads_read` or
   `ads_management`; neither is asked for yet.
 - Not tested against a real account: that needs the user's Meta app (with Advanced Access to
-  these permissions after App Review). Revoking at Meta is not done (as for Facebook Pages).
+  these permissions after App Review). Revoking at Meta on disconnect works as for Facebook Pages (only when no other sign-in of the same person is stored).
 - Every call carries `appsecret_proof`, as for Facebook Pages (see its README).

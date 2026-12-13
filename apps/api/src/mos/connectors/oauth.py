@@ -1,5 +1,11 @@
 """OAuth 2.0 sign-in with a platform: authorization URL, code exchange, refresh, revoke.
 
+Revoking withdraws everything the person granted the app (Google: "Revocation removes all
+OAuth 2.0 scopes previously granted"; Meta: the person must "grant access to your app as if
+they were logging in for the first time"), so callers revoke only a grant nobody else uses.
+The exchange therefore also says whose grant it is (``Grant.subject``): Google's ``sub``
+from the ID token, Meta's app-scoped user id.
+
 Providers are described from their official documentation (links and review date on each
 ``OAuthProvider``). The authorization-code flow always uses a single-use ``state``, and PKCE
 (S256) where the provider supports it (Google; Meta's documented flow for a server with an
@@ -9,8 +15,10 @@ layer cannot reach: connectors only ever see an access token handed to them for 
 """
 
 import base64
+import binascii
 import hashlib
 import hmac
+import json
 import secrets
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
@@ -27,7 +35,10 @@ from mos.core.config import Settings
 GOOGLE_DOCS = (
     "https://developers.google.com/identity/protocols/oauth2/web-server",
     "https://developers.google.com/identity/protocols/oauth2/native-app",
+    "https://developers.google.com/identity/openid-connect/openid-connect",
 )
+# "Always https://accounts.google.com or accounts.google.com for Google ID tokens."
+GOOGLE_ISSUERS = frozenset({"https://accounts.google.com", "accounts.google.com"})
 # The newest Graph API version (released 2026-07-29), per the versions page.
 GRAPH_VERSION = "v26.0"
 GRAPH = f"https://graph.facebook.com/{GRAPH_VERSION}"
@@ -38,6 +49,8 @@ META_DOCS = (
     "https://developers.facebook.com/docs/graph-api/reference/user/permissions/",
     "https://developers.facebook.com/docs/graph-api/changelog/versions",
     "https://developers.facebook.com/docs/graph-api/securing-requests",
+    "https://developers.facebook.com/documentation/facebook-login/guides/permissions/request-revoke",
+    "https://developers.facebook.com/docs/graph-api/reference/user/",
 )
 
 
@@ -57,6 +70,10 @@ class OAuthProvider:
     exchange_via: Literal["POST", "GET"] = "POST"
     # Calls made with a token carry a proof of the app secret (Meta's appsecret_proof).
     proves_calls: bool = False
+    # Google takes the token in a form POST; Meta revokes with DELETE /me/permissions.
+    revoke_via: Literal["POST", "DELETE"] = "POST"
+    # Scopes added to every sign-in so the exchange says whose grant it is.
+    identity_scopes: tuple[str, ...] = ()
 
 
 GOOGLE = OAuthProvider(
@@ -70,6 +87,8 @@ GOOGLE = OAuthProvider(
     authorize_params={"access_type": "offline", "prompt": "consent"},
     docs=GOOGLE_DOCS,
     docs_reviewed_on=date(2026, 12, 13),
+    # The token answer then carries an ID token whose ``sub`` names the Google Account.
+    identity_scopes=("openid",),
 )
 
 META = OAuthProvider(
@@ -77,8 +96,9 @@ META = OAuthProvider(
     name="Meta",
     authorize_url=f"https://www.facebook.com/{GRAPH_VERSION}/dialog/oauth",
     token_url=f"{GRAPH}/oauth/access_token",
-    # Revoking (DELETE /me/permissions) is not used yet.
-    revoke_url=None,
+    # "DELETE /{user-id}/permissions" with the user access token de-authorizes the app.
+    revoke_url=f"{GRAPH}/me/permissions",
+    revoke_via="DELETE",
     docs=META_DOCS,
     docs_reviewed_on=date(2026, 12, 13),
     pkce=False,
@@ -152,6 +172,8 @@ class Grant:
     expires_at: datetime | None
     scopes: tuple[str, ...]
     token_type: str = "Bearer"  # noqa: S105 - the OAuth token type name, not a secret
+    # The provider's id for the person who granted it, when known.
+    subject: str | None = None
 
 
 def new_state() -> str:
@@ -188,7 +210,8 @@ def authorization_url(
         "state": state,
     }
     if "config_id" not in app.authorize_params:
-        params["scope"] = " ".join(scopes)
+        wanted = (*scopes, *(s for s in provider.identity_scopes if s not in scopes))
+        params["scope"] = " ".join(wanted)
     if provider.pkce:
         params["code_challenge"] = code_challenge(code_verifier)
         params["code_challenge_method"] = "S256"
@@ -277,10 +300,55 @@ async def exchange_code(
     }
     if provider.pkce:
         form["code_verifier"] = code_verifier
-    grant = _grant(await _token_call(http, provider, form), requested, now)
+    answer = await _token_call(http, provider, form)
+    grant = _grant(answer, requested, now)
+    if provider.key == GOOGLE.key:
+        grant = replace(grant, subject=id_token_subject(answer, app))
     if provider.key == META.key:
         grant = await _meta_long_lived(http, app, grant, now)
+        grant = replace(grant, subject=await _meta_subject(http, app, grant.access_token))
     return grant
+
+
+def id_token_subject(answer: Mapping[str, Any], app: OAuthApp) -> str | None:
+    """``sub`` of the ID token in a Google token answer: "unique among all Google Accounts
+    and never reused". Its signature is not checked: Google says a token received straight
+    from its token endpoint over HTTPS, authenticated with the client secret, "really comes
+    from Google and is valid". The issuer and audience are still checked."""
+    token = answer.get("id_token")
+    if not isinstance(token, str) or token.count(".") != 2:
+        return None
+    body = token.split(".")[1]
+    try:
+        claims = json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)))
+    except (ValueError, binascii.Error):
+        return None
+    if not isinstance(claims, dict) or claims.get("iss") not in GOOGLE_ISSUERS:
+        return None
+    audience = claims.get("aud")
+    if app.client_id not in (audience if isinstance(audience, list) else [audience]):
+        return None
+    sub = claims.get("sub")
+    return sub if isinstance(sub, str) and 0 < len(sub) <= 255 else None
+
+
+async def _meta_subject(http: httpx.AsyncClient, app: OAuthApp, token: SecretStr) -> str | None:
+    """The person's app-scoped user id ("unique to the app"). Unknown if Meta does not say:
+    the sign-in still works, it is just never revoked at Meta."""
+    try:
+        response = await http.get(
+            f"{GRAPH}/me",
+            params={
+                "fields": "id",
+                "access_token": token.get_secret_value(),
+                "appsecret_proof": _app_secret_proof(app, token).get_secret_value(),
+            },
+            headers={"Accept": "application/json"},
+        )
+        found = response.json().get("id") if response.status_code == 200 else None
+    except (httpx.HTTPError, ValueError, AttributeError):
+        return None
+    return found if isinstance(found, str) and 0 < len(found) <= 255 else None
 
 
 async def _meta_long_lived(
@@ -355,13 +423,37 @@ async def refresh(
     return grant
 
 
-async def revoke(http: httpx.AsyncClient, provider: OAuthProvider, token: SecretStr) -> bool:
-    """Revoke the grant at the provider. False when the provider has no revoke endpoint or
-    refused (the token may already be invalid); the caller deletes its copy either way."""
+async def revoke(
+    http: httpx.AsyncClient, provider: OAuthProvider, app: OAuthApp, token: SecretStr
+) -> bool:
+    """Withdraw the person's whole grant to the app. False when the provider has no revoke
+    endpoint or refused (the token may already be invalid); the caller deletes its copy
+    either way. Raises ``TransientError`` when the provider is unreachable or failing."""
     if provider.revoke_url is None:
         return False
     try:
-        response = await http.post(provider.revoke_url, data={"token": token.get_secret_value()})
+        if provider.revoke_via == "DELETE":
+            params = {"access_token": token.get_secret_value()}
+            if provider.proves_calls:
+                params["appsecret_proof"] = _app_secret_proof(app, token).get_secret_value()
+            response = await http.delete(
+                provider.revoke_url, params=params, headers={"Accept": "application/json"}
+            )
+        else:
+            response = await http.post(
+                provider.revoke_url, data={"token": token.get_secret_value()}
+            )
     except httpx.HTTPError as exc:
         raise TransientError(f"{provider.name} could not be reached to revoke") from exc
-    return response.status_code == 200
+    if response.status_code >= 500 or response.status_code == 429:
+        raise TransientError(f"{provider.name} could not revoke now ({response.status_code})")
+    if response.status_code != 200:
+        return False
+    if provider.revoke_via == "DELETE":
+        # Meta answers ``true`` (older versions) or ``{"success": true}``.
+        try:
+            answer = response.json()
+        except ValueError:
+            return False
+        return answer is True or (isinstance(answer, dict) and answer.get("success") is True)
+    return True

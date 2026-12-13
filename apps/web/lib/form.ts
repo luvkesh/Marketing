@@ -29,6 +29,18 @@ const MESSAGES: Record<string, string> = {
   import_invalid: "The file was rejected and nothing was imported.",
   sensitive_attribute: "Audiences cannot use sensitive personal attributes such as religion, caste, health or sexuality.",
   conflict: "That conflicts with an existing record, for example a SKU already in use.",
+  action_not_allowed: "The Action Gateway did not allow this.",
+  oauth_required: "This platform connects through its own sign-in, which is not built yet.",
+  unknown_platform: "That platform is not available.",
+  connection_failed: "The platform did not accept the connection.",
+  already_revoked: "This account is already disconnected.",
+  integration_not_connected: "This account is not connected. Reconnect it first.",
+  integration_expired: "The platform says the sign-in expired. Reconnect the account.",
+  unknown_resource: "The platform does not offer that data.",
+  rate_limited: "The platform asked us to slow down.",
+  platform_unavailable: "The platform is not responding. Try again later.",
+  sync_refused: "The platform refused this sync.",
+  connector_output_invalid: "The platform sent numbers we could not accept, so nothing was stored.",
 };
 
 /** Turns an API problem into a message a person can act on. */
@@ -39,6 +51,17 @@ export function problemState(error: unknown, fallback = "That did not work. Try 
 
 /** Per-item reasons the API attaches: field errors, CSV lines, sensitive-attribute findings. */
 function problemDetails(code: string, detail: unknown): string[] | undefined {
+  if (detail && typeof detail === "object" && !Array.isArray(detail)) {
+    const d = detail as Record<string, unknown>;
+    if (code === "action_not_allowed" && Array.isArray(d.reasons)) {
+      return (d.reasons as Record<string, unknown>[]).map((r) => String(r.message ?? r.code ?? ""));
+    }
+    if (code === "rate_limited" && typeof d.retry_after_seconds === "number") {
+      const seconds = Math.max(1, Math.ceil(d.retry_after_seconds));
+      return [`Try again in ${seconds} second${seconds === 1 ? "" : "s"}.`];
+    }
+    return undefined;
+  }
   if (!Array.isArray(detail)) return undefined;
   const items = detail as Record<string, unknown>[];
   if (code === "validation_failed") {

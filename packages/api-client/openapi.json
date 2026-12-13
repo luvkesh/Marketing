@@ -7317,6 +7317,13 @@
         },
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountOut"
+                }
+              }
+            },
             "description": "The account was already connected."
           },
           "201": {
@@ -7476,6 +7483,13 @@
         },
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncOut"
+                }
+              }
+            },
             "description": "The same payload was already stored."
           },
           "201": {
@@ -8647,6 +8661,13 @@
         },
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncRunOut"
+                }
+              }
+            },
             "description": "Replay of an earlier run with the same idempotency key."
           },
           "201": {
@@ -10008,6 +10029,13 @@
         },
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PauseOut"
+                }
+              }
+            },
             "description": "The same pause was already active."
           },
           "201": {

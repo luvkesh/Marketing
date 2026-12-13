@@ -4036,7 +4036,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AccountOut"];
+                };
             };
             /** @description Successful Response */
             201: {
@@ -4117,7 +4119,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["SyncOut"];
+                };
             };
             /** @description Successful Response */
             201: {
@@ -4702,7 +4706,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["SyncRunOut"];
+                };
             };
             /** @description Successful Response */
             201: {
@@ -5421,7 +5427,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PauseOut"];
+                };
             };
             /** @description Successful Response */
             201: {

@@ -61,12 +61,13 @@ markers = ["integration: needs running Postgres and Redis (docker compose or CI 
 root_package = "mos"
 
 [[tool.importlinter.contracts]]
-name = "Layering: entrypoints > domain modules > iam/audit > core"
+name = "Layering: entrypoints > http api > domain modules > iam > audit > core"
 type = "layers"
 layers = [
   "mos.main | mos.registry | mos.cli",
   "mos.api",
   "mos.tenancy",
-  "mos.iam | mos.audit",
+  "mos.iam",
+  "mos.audit",
   "mos.core",
 ]

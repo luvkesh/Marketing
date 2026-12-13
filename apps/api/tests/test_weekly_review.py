@@ -189,7 +189,6 @@ async def tasks(test_db: DbHandles, org: Org, instance_id: UUID) -> dict[str, Ta
 
 
 @pytest.mark.temporal
-@pytest.mark.integration
 async def test_the_weekly_review_runs_three_agents_end_to_end(
     temporal_client: Client,
     settings: Settings,
@@ -256,7 +255,6 @@ async def test_the_weekly_review_runs_three_agents_end_to_end(
 
 
 @pytest.mark.temporal
-@pytest.mark.integration
 async def test_a_clean_narrative_is_approved_and_planning_waits_for_weights(
     temporal_client: Client,
     settings: Settings,

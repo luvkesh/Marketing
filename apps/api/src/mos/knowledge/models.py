@@ -2,18 +2,22 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     BigInteger,
     Boolean,
     CheckConstraint,
+    Computed,
     DateTime,
+    ForeignKeyConstraint,
     Index,
     Integer,
     String,
     Text,
     UniqueConstraint,
+    func,
 )
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column
 
 from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
@@ -23,10 +27,15 @@ DOCUMENT_STATUSES = (
     "awaiting_upload",  # presigned upload issued, bytes not confirmed yet
     "verifying",  # size, type, checksum and malware checks running
     "stored",  # verified original kept in object storage
+    "processing",  # text extraction, chunking and embedding running
+    "ready",  # chunks searchable
+    "unparseable",  # verified and kept, but no usable text (reason in status_reason)
     "rejected",  # failed a check (reason in status_reason); object deleted
     "quarantined",  # malware found; object deleted
-    "failed",  # a check could not run (e.g. scanner down); retry with /complete
+    "failed",  # a step could not run (scanner or embedder down); retry with /complete
 )
+VERIFIED_STATUSES = ("stored", "processing", "ready", "unparseable")
+EMBEDDING_DIMENSIONS = 1024
 SCAN_STATUSES = ("pending", "clean", "infected", "not_scanned")
 TRUST_LEVELS = ("internal", "external_untrusted")
 
@@ -75,11 +84,12 @@ class VerifiedBusinessFact(IdMixin, Base):
 
 
 class KnowledgeDocument(IdMixin, TimestampMixin, Base):
-    """An uploaded source document. Parsing and chunking arrive in the next PR (1.5.2)."""
+    """An uploaded source document and where it is in the ingest pipeline."""
 
     __tablename__ = "knowledge_document"
     __table_args__ = (
         brand_fk(),
+        UniqueConstraint("organization_id", "id"),
         Index(
             "uq_knowledge_document_checksum",
             "brand_id",
@@ -92,8 +102,8 @@ class KnowledgeDocument(IdMixin, TimestampMixin, Base):
         CheckConstraint(_in("trust", TRUST_LEVELS), name="trust_valid"),
         CheckConstraint("size_bytes > 0", name="size_positive"),
         CheckConstraint(
-            "status <> 'stored' OR (sha256 IS NOT NULL AND detected_type IS NOT NULL "
-            "AND scan_status IN ('clean', 'not_scanned'))",
+            f"NOT {_in('status', VERIFIED_STATUSES)} OR (sha256 IS NOT NULL "
+            "AND detected_type IS NOT NULL AND scan_status IN ('clean', 'not_scanned'))",
             name="stored_is_verified",
         ),
     )
@@ -114,3 +124,43 @@ class KnowledgeDocument(IdMixin, TimestampMixin, Base):
     scan_engine: Mapped[str | None] = mapped_column(String(50))
     scan_signature: Mapped[str | None] = mapped_column(String(200))
     uploaded_by: Mapped[UUID | None]
+    chunk_count: Mapped[int | None] = mapped_column(Integer)
+    text_truncated: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    embedding_model: Mapped[str | None] = mapped_column(String(100))
+
+
+class KnowledgeChunk(IdMixin, Base):
+    """A searchable passage. ``search_vector`` is computed by Postgres; ``embedding`` is
+    comparable only with query vectors from the same ``embedding_model``."""
+
+    __tablename__ = "knowledge_chunk"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "document_id"],
+            ["knowledge_document.organization_id", "knowledge_document.id"],
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("document_id", "ordinal"),
+        Index("ix_knowledge_chunk_search", "search_vector", postgresql_using="gin"),
+        Index(
+            "ix_knowledge_chunk_embedding",
+            "embedding",
+            postgresql_using="hnsw",
+            postgresql_ops={"embedding": "vector_cosine_ops"},
+        ),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID] = mapped_column(index=True)
+    document_id: Mapped[UUID] = mapped_column(index=True)
+    ordinal: Mapped[int] = mapped_column(Integer)
+    text: Mapped[str] = mapped_column(Text)
+    page_start: Mapped[int | None] = mapped_column(Integer)
+    page_end: Mapped[int | None] = mapped_column(Integer)
+    embedding: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIMENSIONS))
+    embedding_model: Mapped[str] = mapped_column(String(100))
+    search_vector: Mapped[str] = mapped_column(
+        TSVECTOR, Computed("to_tsvector('simple'::regconfig, text)", persisted=True)
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

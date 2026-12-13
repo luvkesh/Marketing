@@ -34,7 +34,7 @@ Status: Phase 0 draft v0.1. The OpenAPI 3.1 file is generated from FastAPI model
 | Company & brand | `GET/PUT /brands/{b}/profile`, `GET/POST /brands/{b}/guidelines` (versioned), `POST /brands/{b}/guidelines/proposals:generate`, `POST .../proposals/{id}:confirm|reject` |
 | Catalog | `CRUD /brands/{b}/products`, `CRUD /markets`, `CRUD /competitors`, `CRUD /audiences` |
 | Claims | `CRUD /brands/{b}/claims` with evidence |
-| Knowledge | `POST /brands/{b}/knowledge/documents` (presigned upload), `POST …/documents/{id}/complete` (202, then verify), `GET …/documents/{id}/download` (attachment URL), `GET /knowledge/search?q=` (next PR); facts: `GET /facts`, `PUT/DELETE /facts/{key}` (confirm/retract, `facts.confirm`), `POST /facts/{key}/proposals`, `POST /facts/proposals/{id}/decision`, `GET /facts/{key}/history` |
+| Knowledge | `POST /brands/{b}/knowledge/documents` (presigned upload), `POST …/documents/{id}/complete` (202, then verify), `GET …/documents/{id}/download` (attachment URL), `GET /knowledge/search?q=&mode=hybrid|keyword|semantic&limit=` (brand-scoped, reciprocal rank fusion); facts: `GET /facts`, `PUT/DELETE /facts/{key}` (confirm/retract, `facts.confirm`), `POST /facts/{key}/proposals`, `POST /facts/proposals/{id}/decision`, `GET /facts/{key}/history` |
 | Objectives | `CRUD /brands/{b}/objectives`, `PUT /brands/{b}/objectives/weights` (raw values → server returns normalized), `CRUD /kpi-targets` |
 | KPI registry | `GET /kpis`, `GET /kpis/{key}/versions` |
 | Metrics | `GET /brands/{b}/metrics?kpi=&scope=&period=` → MetricValue[], `GET /metrics/calculations/{id}` (provenance tree) |

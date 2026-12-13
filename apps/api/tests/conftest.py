@@ -5,13 +5,17 @@ Unit tests need nothing. Tests marked ``integration`` get a fresh database
 """
 
 import asyncio
-from collections.abc import AsyncIterator
+import socket
+from collections.abc import AsyncIterator, Iterator
 from dataclasses import dataclass
 from uuid import UUID
 
+import boto3
 import pytest
 from alembic import command
 from alembic.config import Config
+from botocore.config import Config as BotoConfig
+from moto.server import ThreadedMotoServer
 from sqlalchemy import text
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import (
@@ -24,8 +28,10 @@ from sqlalchemy.ext.asyncio import (
 from mos.cli import _bootstrap
 from mos.core.config import get_settings
 from mos.core.ids import uuid7
+from mos.core.storage import S3ObjectStore
 from mos.iam.models import AppUser
 from mos.tenancy.service import CreatedOrganization, create_organization
+from tests.doubles import ScriptedScanner, SwitchableEmbedder
 
 
 @dataclass
@@ -118,3 +124,37 @@ async def two_tenants(test_db: DbHandles) -> TwoTenants:
         maker=test_db.app_maker,
     )
     return TwoTenants(a, b, ua.id, ub.id)
+
+
+@pytest.fixture(scope="session")
+def s3_store() -> Iterator[S3ObjectStore]:
+    """A local fake S3 (moto server). It does not enforce presigned POST policies, which
+    lets tests prove the API's own re-checks."""
+    sock = socket.socket()
+    sock.bind(("127.0.0.1", 0))
+    port = sock.getsockname()[1]
+    sock.close()
+    server = ThreadedMotoServer(ip_address="127.0.0.1", port=port, verbose=False)
+    server.start()
+    client = boto3.client(
+        "s3",
+        region_name="ap-south-1",
+        endpoint_url=f"http://127.0.0.1:{port}",
+        aws_access_key_id="test",
+        aws_secret_access_key="test",  # noqa: S106 - local fake S3
+        config=BotoConfig(signature_version="s3v4", s3={"addressing_style": "path"}),
+    )
+    store = S3ObjectStore(client, "mos-test")
+    store.ensure_bucket()
+    yield store
+    server.stop()
+
+
+@pytest.fixture
+def scanner() -> ScriptedScanner:
+    return ScriptedScanner()
+
+
+@pytest.fixture
+def embedder() -> SwitchableEmbedder:
+    return SwitchableEmbedder()

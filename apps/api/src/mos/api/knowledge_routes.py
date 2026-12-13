@@ -1,10 +1,10 @@
-"""Knowledge base: verified facts and secure document upload (backlog 1.5.1, 1.5.5)."""
+"""Knowledge base: verified facts, secure upload, ingest and search (backlog E1.5)."""
 
 from datetime import datetime
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 from mos.api.deps import BrandScope, Maker, brand_scope
@@ -14,6 +14,8 @@ from mos.core.malware import Scanner
 from mos.core.storage import ObjectStore
 from mos.knowledge import documents as docs
 from mos.knowledge import facts
+from mos.knowledge import search as kb_search
+from mos.knowledge.embeddings import Embedder
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["knowledge"])
 Read = Annotated[BrandScope, Depends(brand_scope("knowledge.read"))]
@@ -36,7 +38,13 @@ def get_limits(request: Request) -> docs.UploadLimits:
     return docs.UploadLimits(settings.upload_max_bytes, settings.upload_url_ttl_seconds)
 
 
+def get_embedder(request: Request) -> Embedder:
+    embedder: Embedder = request.app.state.embedder
+    return embedder
+
+
 Store = Annotated[ObjectStore, Depends(get_store)]
+EmbedderDep = Annotated[Embedder, Depends(get_embedder)]
 AvScanner = Annotated[Scanner, Depends(get_scanner)]
 Limits = Annotated[docs.UploadLimits, Depends(get_limits)]
 
@@ -158,6 +166,9 @@ class DocumentOut(BaseModel):
     scan_status: str
     scan_engine: str | None
     scan_signature: str | None
+    chunk_count: int | None
+    text_truncated: bool
+    embedding_model: str | None
     created_at: datetime
 
 
@@ -214,6 +225,7 @@ async def complete_upload(
     maker: Maker,
     store: Store,
     scanner: AvScanner,
+    embedder: EmbedderDep,
     limits: Limits,
     background: BackgroundTasks,
 ) -> Any:
@@ -221,7 +233,8 @@ async def complete_upload(
     async with tenant_session(s.ctx, maker) as session:
         doc = await docs.complete_upload(session, s.ctx, store, s.brand_id, document_id)
         out = DocumentOut.model_validate(doc)
-    background.add_task(docs.verify, maker, s.ctx, store, scanner, limits, s.brand_id, document_id)
+    deps = docs.IngestDeps(store=store, scanner=scanner, embedder=embedder, limits=limits)
+    background.add_task(docs.ingest, maker, s.ctx, deps, s.brand_id, document_id)
     return out
 
 
@@ -239,3 +252,43 @@ async def download_document(
     async with tenant_session(s.ctx, maker) as session:
         url = await docs.download_url(session, store, s.brand_id, document_id, 300)
     return DownloadOut(url=url)
+
+
+class SearchHit(BaseModel):
+    chunk_id: UUID
+    document_id: UUID
+    document_title: str
+    trust: str
+    ordinal: int
+    page_start: int | None
+    page_end: int | None
+    text: str
+    score: float
+    matched: list[str]
+    similarity: float | None
+
+
+class SearchOut(BaseModel):
+    query: str
+    mode: str
+    embedding_model: str
+    results: list[SearchHit]
+
+
+@router.get("/knowledge/search", response_model=SearchOut)
+async def search_knowledge(
+    s: Read,
+    maker: Maker,
+    embedder: EmbedderDep,
+    q: Annotated[str, Query(min_length=2, max_length=500)],
+    mode: Literal["hybrid", "keyword", "semantic"] = "hybrid",
+    limit: Annotated[int, Query(ge=1, le=50)] = 10,
+) -> SearchOut:
+    async with tenant_session(s.ctx, maker) as session:
+        hits = await kb_search.search(session, s.brand_id, embedder, q, mode=mode, limit=limit)
+    return SearchOut(
+        query=q,
+        mode=mode,
+        embedding_model=embedder.model,
+        results=[SearchHit.model_validate(h, from_attributes=True) for h in hits],
+    )

@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → #3 → #4 → #5 → #6 → #7); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → #3 → #4 → #5 → #6 → #7 → #8); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,12 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P1 PR "knowledge base part 2" (stacked on part 1): backlog 1.5.2-1.5.4. Completes E1.5.
+  - Ingest continues after verification: text extraction (PDF per page, DOCX, HTML without scripts/styles, Markdown, text) in a sandboxed child process (ADR-015), deterministic chunking (about 1,000 characters, 150 overlap, Hindi danda aware), embeddings, then `ready`. No text gives `unparseable` (original kept); an embedding outage gives `failed` and `/complete` retries.
+  - Embeddings: Cohere Embed Multilingual v3 on Bedrock in ap-south-1 (ADR-016, Proposed; needs model access enabled in the AWS account). Local/CI use a lexical hashing embedder, refused in staging/production.
+  - Search: `GET /knowledge/search`, keyword (Postgres full-text, `simple` config) + semantic (pgvector cosine, same model only) fused by reciprocal rank; brand-scoped and RLS-limited. Results carry document, page range, trust level and which method matched.
+  - Verified locally: 200 tests pass. Cross-organization and cross-brand searches return nothing; the isolation suite covers the new chunk table.
+  - Known limitations: no OCR for scanned PDFs; HNSW search with tenant filters can under-return on large shared tables until pgvector iterative scans (0.8+) are enabled in staging.
 - P1 PR "knowledge base part 1" (stacked on the objectives PR): backlog 1.5.1 (secure upload) and 1.5.5 (verified facts).
   - Verified business facts: versioned; proposals (people or, later, agents) never count until someone with `facts.confirm` accepts them; confirmer and time stored; retract keeps history.
   - Upload: presigned POST pinned to one key, content type and size range; the API then re-checks size, detects the real type from the bytes (PDF, DOCX, HTML, Markdown, text), blocks zip bombs and path traversal in DOCX, hashes, dedupes per brand and malware-scans with clamd. Failed files are deleted from storage; a scanner outage fails closed (`failed`, retryable). HTML is only ever served as a plain-text attachment.
@@ -49,7 +55,7 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress
 - Aertrip review of Phase 0 documents and the open decisions below.
 
 ## Outstanding
-- P1 still to build: knowledge base parsing, chunking, embeddings and search (1.5.2-1.5.4), web app shell, login and onboarding (1.3.x, 1.4.6), invitations (1.2.5), MFA step-up (1.2.8), admin/export/delete (1.7.x), SAST and container images (1.1.3), staging IaC (1.1.4), observability (1.1.5).
+- P1 still to build: web app shell, login and onboarding (1.3.x, 1.4.6), invitations (1.2.5), MFA step-up (1.2.8), admin/export/delete (1.7.x), SAST and container images (1.1.3), staging IaC (1.1.4), observability (1.1.5).
 - P0-05 register developer apps and start business verification with Meta, Google (Ads developer token, OAuth consent), LinkedIn and X. These reviews are the longest external lead time.
 - Each ADR moves from Proposed to Accepted after review.
 

@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #74 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #75 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,10 +12,14 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P1 PR "team page" (stacked on invitations): the web half of backlog 1.2.5.
+  - Team (`/o/{o}/b/{b}/team`) now lets owners and admins invite someone (email, role with what it allows, all brands or chosen ones; brand-limited people only their brands) and shows the invitation link once to copy, since no email is sent yet. It lists open and expired invitations with a Withdraw button, and lets them change a member's role, remove a member and restore a removed one. Owner rows and owner invitations are changed only by owners; granting owner, admin or approver asks for the second factor as before.
+  - The link leads to `/invitations/{org}/{invitation}?token=`: after signing in, the person sees the organization, role, brands, who invited them and when it expires, and accepts; signed in with another address, they are told which one to use. Used, withdrawn, expired or broken links say so in words.
+  - Verified: 4 web unit tests (roles only owners grant, brand names, link encoding, messages); 2 browser tests (invite, another account refused, accept and land in the organization, link works once, change role, remove and lose access; a withdrawn link). Full browser suite: 26 passed.
 - P1 PR "invitations" (stacked on the signed Meta calls): the API half of backlog 1.2.5 (invite → accept → role applied).
   - `mos.tenancy.invitations` and table `invitation` (migration 0029, RLS): people who can manage members invite an email address with a role and, optionally, brands. The single-use secret is returned once and only its SHA-256 is kept; invitations last 7 days; a newer one replaces an open one for the same address. Only owners invite owners; inviting an owner, admin or approver needs MFA step-up; people limited to brands invite only to those brands; members already in the organization are refused.
   - The invited person signs in with the invited address, previews (organization, role, brands, who invited them) and accepts; a wrong secret or organization is not found, and another address is refused with `wrong_account`. Accepting creates the membership (or restores a removed member with the new role) and closes the invitation. Audited: `invitation.created`, `invitation.revoked`, `invitation.accepted`, `membership.created`/`membership.updated`.
-  - No email is sent yet (email provider is OD-12, P5): the person who invites shares the link. The web pages (members, accept link) come in the next PR.
+  - No email is sent yet (email provider is OD-12, P5): the person who invites shares the link.
   - Verified: 6 API tests (the whole flow with the role applied, case-insensitive addresses, hashed secret, single use; wrong secret, organization or address; expiry, withdrawal and replacement; who may invite whom incl. step-up with nothing stored when refused; brand limits; a removed member invited back); the tenant isolation suite covers the new table.
 - P2 PR "signed Meta calls" (stacked on Instagram): every Graph API call made with a token carries Meta's `appsecret_proof` (HMAC-SHA256 of the token keyed with the app secret), so the Meta app can turn on "Require App Secret".
   - The connectors never hold the app secret: the sign-in service and the connector worker give them a prover (`Account.prove`, and a second argument to `accounts`) from `mos.connectors.oauth.token_prover`, which signs any token, including the Page token Facebook Pages reads during a sync. Google asks for no proof, so its calls are unchanged.
@@ -411,7 +415,7 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 - Aertrip review of Phase 0 documents and the open decisions below.
 
 ## Outstanding
-- P1 still to build: the invitations web pages (1.2.5, API built), admin/export/delete (1.7.x), applying the staging stack (needs AWS access, domain, login provider).
+- P1 still to build: admin/export/delete (1.7.x), applying the staging stack (needs AWS access, domain, login provider).
 - P0-05 register developer apps and start business verification with Meta, Google (Ads developer token, OAuth consent), LinkedIn and X. These reviews are the longest external lead time.
 - Each ADR moves from Proposed to Accepted after review.
 

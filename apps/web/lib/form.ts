@@ -8,6 +8,8 @@ export interface FormState {
   details?: string[];
   /** The API asked for a recent sign-in with a second factor (MFA step-up). */
   stepUp?: { maxAge: number };
+  /** A value shown once, to copy now (for example an invitation link). */
+  reveal?: { label: string; value: string; hint?: string };
 }
 
 const MESSAGES: Record<string, string> = {
@@ -58,6 +60,13 @@ const MESSAGES: Record<string, string> = {
   preview_outdated: "Levels changed since this preview. Preview the change again.",
   workflow_transition_refused: "This run cannot change that way. Refresh the page to see where it stands.",
   concurrent_change: "Someone changed this since the page loaded. Refresh the page and try again.",
+  already_member: "This person is already a member.",
+  unknown_brand: "A chosen brand is not in this organization.",
+  last_owner: "An organization must keep at least one owner.",
+  invitation_accepted: "This invitation has already been used.",
+  invitation_revoked: "This invitation was already withdrawn.",
+  invitation_expired: "This invitation has expired. Ask for a new link.",
+  wrong_account: "This invitation is for another email address. Sign in with that address.",
 };
 
 /** Turns an API problem into a message a person can act on. */

@@ -7,6 +7,8 @@ import { useActionState, useEffect, useRef, useTransition, type ReactNode } from
 import type { FormState } from "@/lib/form";
 import { stepUpHref } from "@/lib/step-up";
 
+import { CopyField } from "./copy-field";
+
 /**
  * A form bound to a server action, with pending state and the action's message.
  * Submits through a transition instead of `<form action>`, so a failed save keeps what the
@@ -67,6 +69,7 @@ export function ActionForm({
         </InlineAlert>
       ) : null}
       {state.ok ? <InlineAlert tone="success" title={state.ok} /> : null}
+      {state.reveal ? <CopyField label={state.reveal.label} value={state.reveal.value} hint={state.reveal.hint} /> : null}
       {children}
       <div>
         <Button type="submit" variant={variant} disabled={pending}>

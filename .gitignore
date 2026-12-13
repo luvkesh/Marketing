@@ -18,3 +18,11 @@ coverage/
 apps/web/test-results/
 apps/web/playwright-report/
 dump.rdb
+# Terraform: local state, variables and plugin caches stay out of git. The provider lock
+# file is committed once the stack is first initialised against the real registry.
+**/.terraform/
+**/.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+**/terraform.tfvars
+**/backend.hcl

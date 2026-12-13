@@ -32,7 +32,7 @@ e2e:           ## browser tests against the real API (needs `make up migrate` an
 check: lint typecheck test
 sast:          ## Semgrep: project rules (with their examples) and security packs
 	uvx semgrep@1.189.0 --metrics off --disable-version-check --test tools/semgrep
-	uvx semgrep@1.189.0 scan --metrics off --disable-version-check --error --config p/python --config p/typescript --config p/react --config p/dockerfile --config tools/semgrep/mos.yaml
+	uvx semgrep@1.189.0 scan --metrics off --disable-version-check --error --config p/python --config p/typescript --config p/react --config p/dockerfile --config p/terraform --config tools/semgrep/mos.yaml
 images:        ## build the API and web container images
 	docker build -f apps/api/Dockerfile -t mos-api:dev .
 	docker build -f apps/web/Dockerfile -t mos-web:dev .

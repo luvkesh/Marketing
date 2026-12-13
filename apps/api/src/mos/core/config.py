@@ -1,5 +1,5 @@
 from functools import lru_cache
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import Field, PostgresDsn, RedisDsn, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -57,6 +57,16 @@ class Settings(BaseSettings):
         if self.log_format is not None:
             return self.log_format
         return "text" if self.environment == "local" else "json"
+
+    @model_validator(mode="before")
+    @classmethod
+    def _hosted_storage_uses_task_role(cls, data: Any) -> Any:
+        """The S3 defaults above point at local MinIO. On AWS the bucket is reached through
+        the regional endpoint with the task role, so unset values mean "none" there."""
+        if isinstance(data, dict) and data.get("environment") in {"staging", "production"}:
+            for key in ("s3_endpoint_url", "s3_access_key_id", "s3_secret_access_key"):
+                data.setdefault(key, None)
+        return data
 
     @model_validator(mode="after")
     def _hosted_environments_scan_uploads(self) -> "Settings":

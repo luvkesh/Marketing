@@ -1,13 +1,15 @@
 """db-bootstrap passes the role name and password to Postgres as bound values, so
 passwords with quotes or dollar signs cannot break out of the statement."""
 
+import sys
+
 import pytest
 from sqlalchemy import text
 from sqlalchemy.engine import URL, make_url
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from mos.cli import _bootstrap
-from mos.core.config import get_settings
+from mos.cli import _bootstrap, main
+from mos.core.config import Settings, get_settings
 from mos.core.rls import ident
 
 ODD_PASSWORD = "it's $$ \"odd\" '); DROP ROLE mos_app; --"  # noqa: S105 (test value)
@@ -59,3 +61,35 @@ async def test_bootstrap_creates_then_updates_a_login_role() -> None:
         async with owner.begin() as conn:
             await conn.execute(text("DROP ROLE IF EXISTS mos_bootstrap_test"))
         await owner.dispose()
+
+
+def test_hosted_settings_reach_s3_with_the_task_role() -> None:
+    hosted = Settings(
+        environment="staging", av_scanner="clamd", embedding_provider="bedrock_cohere"
+    )
+    assert hosted.s3_endpoint_url is None
+    assert hosted.s3_access_key_id is None
+    assert hosted.s3_secret_access_key is None
+    local = Settings(environment="local")
+    assert local.s3_endpoint_url == "http://localhost:9000"
+    explicit = Settings(
+        environment="staging",
+        av_scanner="clamd",
+        embedding_provider="bedrock_cohere",
+        s3_endpoint_url="https://s3.example.test",
+    )
+    assert explicit.s3_endpoint_url == "https://s3.example.test"
+
+
+def test_hosted_bootstrap_needs_a_real_password(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("MOS_ENVIRONMENT", "staging")
+    monkeypatch.setenv("MOS_AV_SCANNER", "clamd")
+    monkeypatch.setenv("MOS_EMBEDDING_PROVIDER", "bedrock_cohere")
+    monkeypatch.setenv("MOS_APP_DB_PASSWORD", "short")
+    monkeypatch.setattr(sys, "argv", ["mos", "db-bootstrap"])
+    get_settings.cache_clear()
+    try:
+        with pytest.raises(SystemExit, match="24\\+ characters"):
+            main()
+    finally:
+        get_settings.cache_clear()

@@ -1,0 +1,4 @@
+domain_name     = "staging.example.com"
+certificate_arn = "arn:aws:acm:ap-south-1:123456789012:certificate/..."
+oidc_issuer     = "https://your-login-provider.example"
+oidc_client_id  = "client_..."

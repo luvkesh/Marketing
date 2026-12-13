@@ -58,7 +58,7 @@ def main() -> None:
     sub.add_parser("migrate", help="alembic upgrade head")
     sub.add_parser("storage-bootstrap", help="create the local MinIO bucket (local/CI)")
     sub.add_parser("openapi", help="print the OpenAPI document (source of the web API client)")
-    boot = sub.add_parser("db-bootstrap", help="create the app login role (local/CI)")
+    boot = sub.add_parser("db-bootstrap", help="create or update the app login role")
     boot.add_argument("--app-user", default="mos_app_user")
     boot.add_argument("--password-env", default="MOS_APP_DB_PASSWORD")
     args = parser.parse_args()
@@ -66,9 +66,12 @@ def main() -> None:
     if args.command == "migrate":
         sys.exit(subprocess.call(["alembic", "upgrade", "head"]))  # noqa: S607
     if args.command == "db-bootstrap":
-        if get_settings().environment not in ("local", "ci"):
-            raise SystemExit("db-bootstrap is for local/ci; use infrastructure code elsewhere")
-        asyncio.run(_bootstrap(args.app_user, os.environ.get(args.password_env, "mos_app")))
+        password = os.environ.get(args.password_env)
+        # Hosted: the password comes from the secret store and must be a real one.
+        hosted = get_settings().environment not in ("local", "ci")
+        if hosted and (not password or len(password) < 24):
+            raise SystemExit(f"{args.password_env} must hold a password of 24+ characters")
+        asyncio.run(_bootstrap(args.app_user, password or "mos_app"))
     if args.command == "openapi":
         from mos.main import create_app  # imported here so other commands skip building the app
 

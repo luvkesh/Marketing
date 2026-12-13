@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #14); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,12 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P1 PR "staging infrastructure and deploy pipeline" (stacked on observability): backlog 1.1.4, and image CVE gating for deploys (1.1.3).
+  - `infra/terraform/bootstrap` (state bucket, GitHub OIDC deploy role) and `infra/terraform/staging` (VPC, RDS Postgres 16, Redis, uploads bucket, ECR, ECS Fargate web/api/clamav with Service Connect, ALB for the web app only, Secrets Manager, KMS, logs). Setup steps in `infra/terraform/README.md`.
+  - `.github/workflows/deploy-staging.yml`: on merge to main, build and push images, stop on critical ECR scan findings, run migrations as a one-off task, roll out API then web, smoke test. Inactive until the `staging` environment has `AWS_DEPLOY_ROLE_ARN`.
+  - Hosted settings: S3 is reached with the task role (no MinIO defaults); `db-bootstrap` runs in hosted environments only with a 24+ character password from the secret store.
+  - CI: Terraform format/validate job; Semgrep adds `p/terraform`.
+  - Verified locally: `terraform validate` passes for both stacks (Terraform 1.17.3, AWS provider 6.75.0); 220 API tests. Not applied: needs the AWS account, domain/certificate and login provider (blocker for P1 exit criterion 6).
 - P1 PR "observability baseline" (stacked on images/SAST): backlog 1.1.5.
   - OpenTelemetry tracing: request span per route plus a span per SQL statement in the same trace (AC "trace spans API→DB visible"); OTLP/HTTP export when `MOS_OTEL_EXPORTER_OTLP_ENDPOINT` is set.
   - JSON logs with trace, span, request and organization ids; one access line per request; uvicorn logs go through the same handler.
@@ -88,12 +94,13 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress
 - Aertrip review of Phase 0 documents and the open decisions below.
 
 ## Outstanding
-- P1 still to build: invitations (1.2.5), MFA step-up (1.2.8), admin/export/delete (1.7.x), image CVE scanning (1.1.3), staging IaC (1.1.4).
+- P1 still to build: invitations (1.2.5), MFA step-up (1.2.8), admin/export/delete (1.7.x), applying the staging stack (needs AWS access, domain, login provider).
 - P0-05 register developer apps and start business verification with Meta, Google (Ads developer token, OAuth consent), LinkedIn and X. These reviews are the longest external lead time.
 - Each ADR moves from Proposed to Accepted after review.
 
 ## Blockers
 - OD-06 login provider: both apps work with any OIDC provider; staging needs the chosen provider's issuer and client id.
+- Staging deploy (P1 exit criterion 6): needs an AWS account decision (separate account recommended), region confirmation (ap-south-1), a staging host name with an ACM certificate, and someone with admin access to apply `infra/terraform/bootstrap` once. Steps in `infra/terraform/README.md`.
 
 ## Known issues / limitations of this draft
 - Integration rows are from public docs as of Dec 2026 and must be re-validated per connector (INTEGRATION_MATRIX.md §7).

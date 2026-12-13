@@ -1,0 +1,298 @@
+resource "aws_ecs_cluster" "main" {
+  name = var.name
+  setting {
+    name  = "containerInsights"
+    value = "enabled"
+  }
+  service_connect_defaults {
+    namespace = aws_service_discovery_http_namespace.main.arn
+  }
+}
+
+# Services find each other by name (api, clamav) through ECS Service Connect.
+resource "aws_service_discovery_http_namespace" "main" {
+  name = "${var.name}.internal"
+}
+
+resource "aws_cloudwatch_log_group" "service" {
+  for_each          = toset(["api", "web", "clamav", "migrate"])
+  name              = "/${var.name}/${each.key}"
+  retention_in_days = 30
+  kms_key_id        = aws_kms_key.main.arn
+}
+
+# --- roles -----------------------------------------------------------------------------------
+
+data "aws_iam_policy_document" "ecs_tasks_trust" {
+  statement {
+    actions = ["sts:AssumeRole"]
+    principals {
+      type        = "Service"
+      identifiers = ["ecs-tasks.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role" "execution" {
+  name               = "${var.name}-execution"
+  assume_role_policy = data.aws_iam_policy_document.ecs_tasks_trust.json
+}
+
+resource "aws_iam_role_policy_attachment" "execution" {
+  role       = aws_iam_role.execution.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
+}
+
+resource "aws_iam_role_policy" "execution_secrets" {
+  role = aws_iam_role.execution.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      { Effect = "Allow", Action = "secretsmanager:GetSecretValue", Resource = [for s in aws_secretsmanager_secret.app : s.arn] },
+      { Effect = "Allow", Action = "kms:Decrypt", Resource = aws_kms_key.main.arn },
+    ]
+  })
+}
+
+resource "aws_iam_role" "api" {
+  name               = "${var.name}-api"
+  assume_role_policy = data.aws_iam_policy_document.ecs_tasks_trust.json
+}
+
+resource "aws_iam_role_policy" "api" {
+  role = aws_iam_role.api.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid      = "Uploads"
+        Effect   = "Allow"
+        Action   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+        Resource = "${aws_s3_bucket.uploads.arn}/*"
+      },
+      { Sid = "UploadsList", Effect = "Allow", Action = "s3:ListBucket", Resource = aws_s3_bucket.uploads.arn },
+      {
+        Sid      = "UploadsKey"
+        Effect   = "Allow"
+        Action   = ["kms:Decrypt", "kms:GenerateDataKey"]
+        Resource = aws_kms_key.main.arn
+      },
+      {
+        Sid      = "Embeddings"
+        Effect   = "Allow"
+        Action   = "bedrock:InvokeModel"
+        Resource = "arn:aws:bedrock:${var.region}::foundation-model/cohere.embed-multilingual-v3"
+      },
+    ]
+  })
+}
+
+resource "aws_iam_role" "web" {
+  name               = "${var.name}-web"
+  assume_role_policy = data.aws_iam_policy_document.ecs_tasks_trust.json
+}
+
+# --- task definitions ------------------------------------------------------------------------
+
+locals {
+  api_image = "${aws_ecr_repository.app["api"].repository_url}:${var.image_tag}"
+  web_image = "${aws_ecr_repository.app["web"].repository_url}:${var.image_tag}"
+  secret    = { for k, s in aws_secretsmanager_secret.app : k => s.arn }
+  logs = { for k, g in aws_cloudwatch_log_group.service : k => {
+    logDriver = "awslogs"
+    options   = { "awslogs-group" = g.name, "awslogs-region" = var.region, "awslogs-stream-prefix" = k }
+  } }
+  api_environment = [
+    { name = "MOS_ENVIRONMENT", value = "staging" },
+    { name = "MOS_AUTH_ISSUER", value = var.oidc_issuer },
+    { name = "MOS_AUTH_AUDIENCE", value = var.oidc_audience },
+    { name = "MOS_S3_BUCKET", value = aws_s3_bucket.uploads.bucket },
+    { name = "MOS_S3_REGION", value = var.region },
+    { name = "MOS_AV_SCANNER", value = "clamd" },
+    { name = "MOS_CLAMD_HOST", value = "clamav" },
+    { name = "MOS_CLAMD_PORT", value = "3310" },
+    { name = "MOS_EMBEDDING_PROVIDER", value = "bedrock_cohere" },
+    { name = "MOS_BEDROCK_REGION", value = var.region },
+  ]
+}
+
+resource "aws_ecs_task_definition" "api" {
+  family                   = "${var.name}-api"
+  requires_compatibilities = ["FARGATE"]
+  network_mode             = "awsvpc"
+  cpu                      = 512
+  memory                   = 1024
+  execution_role_arn       = aws_iam_role.execution.arn
+  task_role_arn            = aws_iam_role.api.arn
+  runtime_platform {
+    operating_system_family = "LINUX"
+    cpu_architecture        = "X86_64"
+  }
+  container_definitions = jsonencode([{
+    name         = "api"
+    image        = local.api_image
+    essential    = true
+    portMappings = [{ name = "api", containerPort = 8000, protocol = "tcp" }]
+    environment  = local.api_environment
+    secrets = [
+      { name = "MOS_DATABASE_URL", valueFrom = local.secret["database-url"] },
+      { name = "MOS_REDIS_URL", valueFrom = local.secret["redis-url"] },
+    ]
+    healthCheck = {
+      command     = ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval    = 30
+      timeout     = 5
+      retries     = 3
+      startPeriod = 20
+    }
+    logConfiguration = local.logs["api"]
+  }])
+}
+
+# One-off: migrate the schema, then create or update the app's database login role.
+resource "aws_ecs_task_definition" "migrate" {
+  family                   = "${var.name}-migrate"
+  requires_compatibilities = ["FARGATE"]
+  network_mode             = "awsvpc"
+  cpu                      = 256
+  memory                   = 512
+  execution_role_arn       = aws_iam_role.execution.arn
+  task_role_arn            = aws_iam_role.api.arn
+  container_definitions = jsonencode([{
+    name        = "migrate"
+    image       = local.api_image
+    essential   = true
+    command     = ["sh", "-c", "alembic upgrade head && python -m mos.cli db-bootstrap"]
+    environment = [{ name = "MOS_ENVIRONMENT", value = "staging" }]
+    secrets = [
+      { name = "MOS_MIGRATION_DATABASE_URL", valueFrom = local.secret["migration-database-url"] },
+      { name = "MOS_APP_DB_PASSWORD", valueFrom = local.secret["app-db-password"] },
+    ]
+    logConfiguration = local.logs["migrate"]
+  }])
+}
+
+resource "aws_ecs_task_definition" "web" {
+  family                   = "${var.name}-web"
+  requires_compatibilities = ["FARGATE"]
+  network_mode             = "awsvpc"
+  cpu                      = 512
+  memory                   = 1024
+  execution_role_arn       = aws_iam_role.execution.arn
+  task_role_arn            = aws_iam_role.web.arn
+  container_definitions = jsonencode([{
+    name         = "web"
+    image        = local.web_image
+    essential    = true
+    portMappings = [{ name = "web", containerPort = 3000, protocol = "tcp" }]
+    environment = [
+      { name = "MOS_ENVIRONMENT", value = "staging" },
+      { name = "MOS_API_URL", value = "http://api:8000" },
+      { name = "MOS_WEB_URL", value = "https://${var.domain_name}" },
+      { name = "MOS_OIDC_ISSUER", value = var.oidc_issuer },
+      { name = "MOS_OIDC_CLIENT_ID", value = var.oidc_client_id },
+      { name = "MOS_OIDC_AUDIENCE", value = var.oidc_audience },
+      # The API presigns path-style URLs on the regional S3 endpoint.
+      { name = "MOS_UPLOAD_ORIGIN", value = "https://s3.${var.region}.amazonaws.com" },
+    ]
+    secrets          = [{ name = "MOS_SESSION_SECRET", valueFrom = local.secret["session-secret"] }]
+    logConfiguration = local.logs["web"]
+  }])
+}
+
+resource "aws_ecs_task_definition" "clamav" {
+  family                   = "${var.name}-clamav"
+  requires_compatibilities = ["FARGATE"]
+  network_mode             = "awsvpc"
+  cpu                      = 1024
+  memory                   = 4096 # signatures need about 3 GiB
+  execution_role_arn       = aws_iam_role.execution.arn
+  container_definitions = jsonencode([{
+    name             = "clamav"
+    image            = var.clamav_image
+    essential        = true
+    portMappings     = [{ name = "clamav", containerPort = 3310, protocol = "tcp" }]
+    logConfiguration = local.logs["clamav"]
+  }])
+}
+
+# --- services --------------------------------------------------------------------------------
+
+locals {
+  private_network = {
+    subnets          = aws_subnet.private[*].id
+    assign_public_ip = false
+  }
+}
+
+resource "aws_ecs_service" "clamav" {
+  name                   = "clamav"
+  cluster                = aws_ecs_cluster.main.id
+  task_definition        = aws_ecs_task_definition.clamav.arn
+  desired_count          = 1
+  launch_type            = "FARGATE"
+  enable_execute_command = false
+  network_configuration {
+    subnets          = local.private_network.subnets
+    assign_public_ip = false
+    security_groups  = [aws_security_group.clamav.id]
+  }
+  service_connect_configuration {
+    enabled = true
+    service {
+      port_name = "clamav"
+      client_alias { port = 3310 }
+    }
+  }
+}
+
+resource "aws_ecs_service" "api" {
+  name            = "api"
+  cluster         = aws_ecs_cluster.main.id
+  task_definition = aws_ecs_task_definition.api.arn
+  desired_count   = 1
+  launch_type     = "FARGATE"
+  deployment_circuit_breaker {
+    enable   = true
+    rollback = true
+  }
+  network_configuration {
+    subnets          = local.private_network.subnets
+    assign_public_ip = false
+    security_groups  = [aws_security_group.api.id]
+  }
+  service_connect_configuration {
+    enabled = true
+    service {
+      port_name = "api"
+      client_alias { port = 8000 }
+    }
+  }
+  # The deploy workflow rolls out new task definition revisions.
+  lifecycle { ignore_changes = [task_definition] }
+}
+
+resource "aws_ecs_service" "web" {
+  name            = "web"
+  cluster         = aws_ecs_cluster.main.id
+  task_definition = aws_ecs_task_definition.web.arn
+  desired_count   = 1
+  launch_type     = "FARGATE"
+  deployment_circuit_breaker {
+    enable   = true
+    rollback = true
+  }
+  network_configuration {
+    subnets          = local.private_network.subnets
+    assign_public_ip = false
+    security_groups  = [aws_security_group.web.id]
+  }
+  load_balancer {
+    target_group_arn = aws_lb_target_group.web.arn
+    container_name   = "web"
+    container_port   = 3000
+  }
+  service_connect_configuration { enabled = true }
+  lifecycle { ignore_changes = [task_definition] }
+  depends_on = [aws_lb_listener.https]
+}

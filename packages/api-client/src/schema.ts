@@ -1233,6 +1233,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/deletion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Deletion
+         * @description The scheduled deletion, if any: every member sees it, so nobody is surprised.
+         */
+        get: operations["get_deletion_api_v1_orgs__org_id__deletion_get"];
+        put?: never;
+        /**
+         * Schedule Deletion
+         * @description Pauses the whole organization now and purges its data after 30 days.
+         */
+        post: operations["schedule_deletion_api_v1_orgs__org_id__deletion_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/deletion/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Deletion
+         * @description Keeps the organization. Its pause stays until someone releases it.
+         */
+        post: operations["cancel_deletion_api_v1_orgs__org_id__deletion_cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/exports": {
         parameters: {
             query?: never;
@@ -2619,6 +2663,13 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /** DeletionIn */
+        DeletionIn: {
+            /** Confirm Name */
+            confirm_name: string;
+            /** Reason */
+            reason?: string | null;
+        };
         /** DepartmentOut */
         DepartmentOut: {
             /** Agents */
@@ -3616,6 +3667,33 @@ export interface components {
             value: string | null;
             /** Value Status */
             value_status: string;
+        };
+        /** OrgDeletionOut */
+        OrgDeletionOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Purge After
+             * Format: date-time
+             */
+            purge_after: string;
+            /** Reason */
+            reason: string | null;
+            /** Requested By Email */
+            requested_by_email: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "scheduled" | "cancelled" | "purging" | "purged";
         };
         /** OrganizationCreate */
         OrganizationCreate: {
@@ -7835,6 +7913,103 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CostReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_deletion_api_v1_orgs__org_id__deletion_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrgDeletionOut"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    schedule_deletion_api_v1_orgs__org_id__deletion_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeletionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrgDeletionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_deletion_api_v1_orgs__org_id__deletion_cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrgDeletionOut"];
                 };
             };
             /** @description Validation Error */

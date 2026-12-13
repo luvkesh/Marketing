@@ -12,6 +12,11 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P1 PR "organization deletion: scheduling" (stacked on the data export page): the first part of deletion in backlog 1.7.2.
+  - `mos.data_rights.deletion` and table `org_deletion` (migration 0031, RLS). An owner (`org.delete`) types the organization's name (case and surrounding spaces forgiven) and confirms a second factor (step-up `org.delete`). The whole organization is paused at once through the usual pause switch, and the purge is set for 30 days later (DATABASE_SCHEMA.md retention). Audit `org.deletion_scheduled` / `org.deletion_cancelled` and outbox events of the same names.
+  - Every member can read the scheduled deletion (`GET /orgs/{o}/deletion`). Owners can cancel without step-up, since cancelling only keeps data. The pause stays until someone releases it (with step-up), so cancelling never restarts work by itself.
+  - Verified: 3 API tests (schedule, pause, audit and outbox; every member sees it; owners only, name and step-up required, nothing kept or paused when refused; other organizations refused; cancel, pause kept, schedule again).
+  - Not yet: the purge (next PR: worker, its own database role, storage cleanup) and the web page.
 - P1 PR "data export page" (stacked on data export): the web half of the export part of backlog 1.7.2.
   - Data export (`/o/{o}/b/{b}/export`), in the navigation for owners only: says what an export holds and leaves out, asks for one ("Export all data", which needs a recent second factor), lists exports with status, who asked, size, record count and SHA-256, refreshes itself every 5 seconds while one is being made, and downloads a ready one through a fresh 5-minute link (a server action, so each download is recorded). Other roles who open the address are told only owners can export.
   - Verified: 5 web unit tests (owners-only navigation, refreshing only while in progress, status words, sizes and record counts, messages); a browser test (step-up refused then confirmed, queued, built as the worker would by `tests/e2e_build_export.py`, the page turns ready by itself, the downloaded file is a ZIP with a manifest, and the audit log shows requested, ready and downloaded). Full browser suite: 27 passed.

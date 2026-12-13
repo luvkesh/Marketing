@@ -1,20 +1,25 @@
-"""Exporting an organization's data (backlog 1.7.2). Owners only, with MFA step-up."""
+"""Exporting and deleting an organization's data (backlog 1.7.2). Owners only, with MFA
+step-up for anything that lets data leave or go."""
 
 from datetime import UTC, datetime
 from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Response, status
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from mos.api.deps import CurrentPrincipal, Maker, RecentSignIn, Store, require
 from mos.core.db import OrgContext, tenant_session
-from mos.data_rights import exports
-from mos.data_rights.models import DataExport
+from mos.core.errors import not_found
+from mos.data_rights import deletion, exports
+from mos.data_rights.models import DataExport, OrgDeletion
+from mos.tenancy.models import Organization
 
 router = APIRouter(prefix="/api/v1", tags=["data rights"])
 
 Exporter = Annotated[OrgContext, Depends(require("org.export"))]
+Deleter = Annotated[OrgContext, Depends(require("org.delete"))]
+Member = Annotated[OrgContext, Depends(require("org.read"))]
 
 
 class DataExportOut(BaseModel):
@@ -83,3 +88,82 @@ async def download_export(
     async with tenant_session(ctx, maker) as session:
         url = await exports.download_url(session, ctx, store, export_id, datetime.now(UTC))
     return DownloadLink(url=url, expires_in_seconds=exports.DOWNLOAD_SECONDS)
+
+
+# --- deletion ------------------------------------------------------------------------------
+
+
+class DeletionIn(BaseModel):
+    # The organization's name, typed to confirm.
+    confirm_name: str = Field(min_length=1, max_length=200)
+    reason: str | None = Field(default=None, max_length=500)
+
+
+class OrgDeletionOut(BaseModel):
+    id: UUID
+    status: deletion.DeletionStatus
+    requested_by_email: str | None
+    reason: str | None
+    created_at: datetime
+    # When the organization's data is purged, unless an owner cancels first.
+    purge_after: datetime
+
+
+def _deletion_out(row: OrgDeletion, email: str | None) -> OrgDeletionOut:
+    return OrgDeletionOut(
+        id=row.id,
+        status=deletion.status_of(row),
+        requested_by_email=email,
+        reason=row.reason,
+        created_at=row.created_at,
+        purge_after=row.purge_after,
+    )
+
+
+@router.get("/orgs/{org_id}/deletion", response_model=OrgDeletionOut | None)
+async def get_deletion(ctx: Member, maker: Maker) -> OrgDeletionOut | None:
+    """The scheduled deletion, if any: every member sees it, so nobody is surprised."""
+    async with tenant_session(ctx, maker) as session:
+        row = await deletion.current(session, ctx)
+        if row is None:
+            return None
+        return _deletion_out(row, await deletion.requester_email(session, row))
+
+
+@router.post(
+    "/orgs/{org_id}/deletion",
+    response_model=OrgDeletionOut,
+    status_code=status.HTTP_201_CREATED,
+)
+async def schedule_deletion(
+    body: DeletionIn,
+    ctx: Deleter,
+    maker: Maker,
+    principal: CurrentPrincipal,
+    sign_in: RecentSignIn,
+) -> OrgDeletionOut:
+    """Pauses the whole organization now and purges its data after 30 days."""
+    async with tenant_session(ctx, maker) as session:
+        org = await session.get(Organization, ctx.org_id)
+        if org is None:
+            raise not_found("organization")
+        row = await deletion.schedule(
+            session,
+            ctx,
+            organization_name=org.name,
+            confirm_name=body.confirm_name,
+            reason=body.reason,
+            now=datetime.now(UTC),
+        )
+        sign_in.require("org.delete")
+        await session.refresh(row)
+        return _deletion_out(row, principal.email)
+
+
+@router.post("/orgs/{org_id}/deletion/cancel", response_model=OrgDeletionOut)
+async def cancel_deletion(ctx: Deleter, maker: Maker) -> OrgDeletionOut:
+    """Keeps the organization. Its pause stays until someone releases it."""
+    async with tenant_session(ctx, maker) as session:
+        row = await deletion.cancel(session, ctx, datetime.now(UTC))
+        await session.refresh(row)
+        return _deletion_out(row, await deletion.requester_email(session, row))

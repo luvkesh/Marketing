@@ -19,6 +19,7 @@ Status: Phase 0 draft v0.1. ERD: `diagrams/02-erd.md`. Physical DDL is produced 
 | brand | org, name, timezone, default_language, status |
 | app_user | oidc_issuer, oidc_subject, email, name, status (global, no RLS; reachable by tenants only via membership) |
 | membership | org, user, role, brand_ids[] (NULL = all brands), status |
+| invitation | org, email (lower case), role, brand_ids[] (NULL = all brands), token_hash (SHA-256 of the single-use secret; the secret is shown once and never stored), invited_by, status (pending/accepted/revoked; at most one pending per address, partial unique index), expires_at (7 days), accepted_by/accepted_at, revoked_at. Kept, never deleted (P1, 1.2.5) |
 | role / permission | **v1: static matrix in code** (`mos/iam/permissions.py`), role stored on membership. Tables for custom roles arrive in P9 (E9.1). |
 | policy_set | Built (P2): org, version (UNIQUE per org), rules jsonb (a validated rule set; each rule carries its own scope, condition, effect and mode), note, created_by/at, superseded_at (one current per org, partial unique index). Versioned as a whole so `action_request.policy_version` names exactly the rules a decision saw. The app role may only insert and set `superseded_at` |
 | autonomy_setting | org, brand?, department?, channel?, action_type? (NULL = any), level 1–5, reason, set_by, created_at, superseded_at (a change adds a row and supersedes the old one; no DELETE grant). No matching row = L1 |

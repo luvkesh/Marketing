@@ -30,7 +30,7 @@ Status: Phase 0 draft v0.1. The OpenAPI 3.1 file is generated from FastAPI model
 ## 2. Resource surface
 | Area | Endpoints (abbrev.) |
 |---|---|
-| Identity | `GET /me`, `GET/POST /orgs`, `GET/POST/PATCH /orgs/{o}/members`, `GET /orgs/{o}/roles` |
+| Identity | `GET /me`, `GET/POST /orgs`, `GET/POST/PATCH /orgs/{o}/members`, `GET /orgs/{o}/roles`. Invitations (built, P1 1.2.5): `GET /orgs/{o}/invitations` (`members.read`; open and expired ones, newest first), `POST /orgs/{o}/invitations` (`members.manage`; body `email`, `role`, optional `brand_ids`; 201 with the invitation and its `token`, shown only in this answer; a newer invitation replaces an open one for the same address; 409 `already_member`; only owners invite owners; owner, admin and approver need MFA step-up; people limited to brands invite only to those brands, 422 `unknown_brand` for another organization's brand), `POST /orgs/{o}/invitations/{id}/revoke` (409 `invitation_accepted`/`invitation_revoked` when closed). For the invited person, signed in: `POST /invitations/preview` and `POST /invitations/accept`, body `organization_id`, `invitation_id`, `token` (a wrong secret or organization is 404; 409 `invitation_accepted`, `invitation_revoked`, `invitation_expired`, `already_member`; accepting needs the invited address, else 403 `wrong_account` with `invited_email`). No email is sent yet (OD-12): the inviter shares the link |
 | Brands | `CRUD /orgs/{o}/brands` |
 | Company & brand | `GET/PUT /brands/{b}/profile`, `GET/POST /brands/{b}/guidelines` (versioned), `POST /brands/{b}/guidelines/proposals:generate`, `POST .../proposals/{id}:confirm|reject` |
 | Catalog | `CRUD /brands/{b}/products`, `CRUD /markets`, `CRUD /competitors`, `CRUD /audiences` |

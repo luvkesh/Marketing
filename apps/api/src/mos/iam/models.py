@@ -1,6 +1,16 @@
+from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint, ForeignKey, String, UniqueConstraint, Uuid
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    String,
+    UniqueConstraint,
+    Uuid,
+    text,
+)
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -37,3 +47,48 @@ class Membership(IdMixin, TimestampMixin, Base):
     # NULL = all brands; otherwise the brands this member may act on.
     brand_ids: Mapped[list[UUID] | None] = mapped_column(ARRAY(Uuid))
     status: Mapped[str] = mapped_column(String(20), default="active")
+
+
+class Invitation(IdMixin, TimestampMixin, Base):
+    """An invitation to join an organization (backlog 1.2.5).
+
+    Bound to one email address and a single-use secret (only its SHA-256 is kept): the
+    person opens the link, signs in with that address and accepts, and becomes a member with
+    the role and brands chosen here. Pending until accepted, revoked or replaced by a newer
+    invitation for the same address; past ``expires_at`` it can no longer be accepted.
+    """
+
+    __tablename__ = "invitation"
+    __table_args__ = (
+        CheckConstraint(f"role IN {tuple(ROLES)}", name="role"),
+        CheckConstraint("status IN ('pending', 'accepted', 'revoked')", name="status"),
+        CheckConstraint("email = lower(email)", name="email_lowercase"),
+        CheckConstraint(
+            "(status = 'accepted') = (accepted_by IS NOT NULL AND accepted_at IS NOT NULL)",
+            name="accepted_by_whom",
+        ),
+        CheckConstraint("(status = 'revoked') = (revoked_at IS NOT NULL)", name="revoked_when"),
+        # At most one open invitation per address in an organization.
+        Index(
+            "uq_invitation_pending_email",
+            "organization_id",
+            "email",
+            unique=True,
+            postgresql_where=text("status = 'pending'"),
+        ),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(
+        ForeignKey("organization.id", ondelete="CASCADE"), index=True
+    )
+    email: Mapped[str] = mapped_column(String(320))
+    role: Mapped[str] = mapped_column(String(20))
+    # NULL = all brands; otherwise the brands the new member may act on.
+    brand_ids: Mapped[list[UUID] | None] = mapped_column(ARRAY(Uuid))
+    token_hash: Mapped[str] = mapped_column(String(64))
+    invited_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    status: Mapped[str] = mapped_column(String(20), default="pending")
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    accepted_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+    accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

@@ -77,6 +77,48 @@ class MemberUpdate(BaseModel):
     brand_ids: list[UUID] | None = None
 
 
+class InvitationCreate(BaseModel):
+    email: str = Field(min_length=3, max_length=320)
+    role: RoleName
+    # Omitted or null: all brands.
+    brand_ids: list[UUID] | None = Field(default=None, max_length=200)
+
+
+class InvitationOut(BaseModel):
+    id: UUID
+    email: str
+    role: RoleName
+    brand_ids: list[UUID] | None
+    # pending: can be accepted; expired: past expires_at, can only be withdrawn or replaced.
+    status: Literal["pending", "expired", "accepted", "revoked"]
+    invited_by_email: str | None
+    created_at: datetime
+    expires_at: datetime
+
+
+class InvitationCreated(BaseModel):
+    invitation: InvitationOut
+    # The invitation's secret, shown only in this answer: the link to share carries it.
+    token: str
+
+
+class InvitationToken(BaseModel):
+    organization_id: UUID
+    invitation_id: UUID
+    token: str = Field(min_length=20, max_length=200)
+
+
+class InvitationPreviewOut(BaseModel):
+    organization_id: UUID
+    organization_name: str
+    email: str
+    role: RoleName
+    brand_names: list[str] | None
+    invited_by_email: str | None
+    expires_at: datetime
+    for_signed_in_person: bool
+
+
 class AuditEventOut(OrmModel):
     seq: int
     occurred_at: datetime

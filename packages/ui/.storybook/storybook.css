@@ -1,0 +1,11 @@
+/* The same setup as the web app (apps/web/app/globals.css). */
+@import "tailwindcss";
+@import "../src/styles.css";
+
+@source "../src";
+
+body {
+  background: var(--color-surface);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+}

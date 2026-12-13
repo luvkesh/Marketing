@@ -15,6 +15,8 @@
   --mos-success: #1a7f4b;
   --mos-warning: #9a6200;
   --mos-danger: #c42b2b;
+  /* Text on a danger fill (destructive buttons). */
+  --mos-danger-fg: #ffffff;
   --mos-info: #2463a6;
   --mos-focus: #2f5bea;
   /* The single-series chart line; checked for contrast and CVD in light and dark. */
@@ -35,6 +37,7 @@
     --mos-success: #4cc38a;
     --mos-warning: #e0a339;
     --mos-danger: #ff7a7a;
+    --mos-danger-fg: #0f1115;
     --mos-info: #6fb1f2;
     --mos-focus: #a3b8ff;
     --mos-chart-1: #6b8cff;
@@ -54,6 +57,7 @@
   --color-success: var(--mos-success);
   --color-warning: var(--mos-warning);
   --color-danger: var(--mos-danger);
+  --color-danger-fg: var(--mos-danger-fg);
   --color-info: var(--mos-info);
   --color-focus: var(--mos-focus);
   --color-chart-1: var(--mos-chart-1);

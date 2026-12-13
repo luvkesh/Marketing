@@ -2,6 +2,8 @@
 
 Status: Phase 0 draft v0.1. Implemented in `packages/ui` (React + Tailwind + Radix primitives). Figma library optional (OD-14).
 
+Storybook (built in P1, 1.3.1): `pnpm --filter @mos/ui storybook` (port 6006); `pnpm --filter @mos/ui build` writes the static site. Stories cover the colour tokens and every exported component. Each story is also a test (`pnpm --filter @mos/ui test`, Storybook's Vitest addon): it renders in Chromium in the light and the dark colour scheme and fails on any axe accessibility violation (`a11y.test = "error"`), in CI too. A new component needs a story. The first run found the destructive button's white text at 2.5:1 on the dark danger fill; it now uses `--color-danger-fg` (white in light, the dark surface colour in dark).
+
 ## 1. Principles
 1. **Objectives over activities**: home screens lead with objectives, progress and decisions waiting, not task lists.
 2. **Evidence on demand**: every KPI and AI decision has an inspector one click away.

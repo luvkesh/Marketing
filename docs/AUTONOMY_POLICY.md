@@ -78,6 +78,6 @@ What v1 does not do yet, and how it fails safe:
 - **Budget**: spending actions (`ads.create_campaign`, `ads.budget_change`, `whatsapp.broadcast`, `experiment.start`) are denied for everyone until the budget ledger (E7.1) can reserve funds.
 - **Policy rules** (2.4.4) are not evaluated yet; `policy_version` is `none`.
 - **Integrations and agent delegation** come from the connector registry (2.5.1) and agent definitions (2.3.1). Until then nothing is connected and no agent is delegated anything, so every external action is denied.
-- **Approvals**: each `needs_approval` decision opens an approval bound to the payload hash, decided by a person with `approvals.decide` who did not make the request, within 48 hours. It executes only the approved content; different content voids the approval and needs a new request. Escalation before expiry is not built yet.
+- **Approvals**: each `needs_approval` decision opens an approval bound to the payload hash, decided by a person with `approvals.decide` who did not make the request, within 48 hours. It executes only the approved content; different content voids the approval and needs a new request. The `ApprovalWait` workflow expires it at the deadline. Escalation before expiry is not built yet.
 - **Raising autonomy** has no HTTP endpoint yet; it arrives with MFA step-up (1.2.8, 2.4.3). The service refuses agents and anyone without `autonomy.manage`.
 - `ads.pause` as an automatic safety action at L2+ needs policy rules to trigger it; until then it follows the normal levels.

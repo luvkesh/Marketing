@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #46 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #47 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,10 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "approval wait" (stacked on approvals): backlog 2.2.4, second part (signals and timers).
+  - `ApprovalWait` workflow on the orchestration pool, id `approval:<approval id>`: reads the approval, then waits for the `approval_decided` signal, a recheck (default every 15 minutes, in case a signal was missed) or the deadline, at which it expires the approval as of the timer's time. Postgres holds the decision; the signal only says "read it now". The row lock means a person's decision and the expiry cannot both win.
+  - Verified against the Temporal dev server: 3 tests (signal, missed signal caught by the recheck, deadline expiry with its audit event). Run 3 times: all passed.
+  - Not yet: nothing sends the signal or starts the wait in production. The workflows that submit actions (publishing, P4/P5) will run it as a child, and the outbox relay will turn `governance.approval.decided` events into signals. Escalation before expiry needs notifications.
 - P2 PR "approvals" (stacked on the eval gate): backlog 2.2.4, first part (acceptance: a changed payload voids the approval).
   - Every `needs_approval` decision opens one `approval` in the same transaction (migration 0021), bound to the request's payload hash, pending for 48 hours. The app role can change only its decision columns, so the binding cannot be rewritten.
   - A person with `approvals.decide` and access to the brand approves or rejects (a reason is required); agents never decide, and the person who asked for an action cannot approve it. `GET /orgs/{o}/brands/{b}/approvals?status=` (with the full content to approve) and `POST …/approvals/{id}/decision`.

@@ -2,6 +2,7 @@
 APIs; all of that is in activities (CLAUDE.md coding standards)."""
 
 import asyncio
+import contextlib
 from datetime import timedelta
 from uuid import UUID
 
@@ -12,13 +13,17 @@ with workflow.unsafe.imports_passed_through():
     from mos.orchestration.activities import (
         AGENT_ATTEMPTS,
         AgentActivities,
+        ApprovalActivities,
         ReviewActivities,
         SyncActivities,
     )
     from mos.orchestration.queues import sibling
     from mos.orchestration.types import (
+        APPROVAL_DECIDED,
         AgentTaskReport,
         AgentTaskRequest,
+        ApprovalOutcome,
+        ApprovalWaitRequest,
         ReviewPlan,
         ReviewReport,
         ReviewRequest,
@@ -133,6 +138,50 @@ class WeeklyReviewWorkflow:
             verdict=verdict,
             skipped=plan.skipped,
         )
+
+
+@workflow.defn(name="ApprovalWait")
+class ApprovalWaitWorkflow:
+    """Waits for a person's decision on one approval, or expires it at its deadline
+    (ORCHESTRATION_DESIGN.md §7). Postgres holds the decision; the ``approval_decided``
+    signal only says "read it now", and a missed signal is caught at the next recheck. The
+    workflow that submitted the action runs this as a child with ``request.workflow_id``."""
+
+    def __init__(self) -> None:
+        self._nudged = False
+
+    @workflow.signal(name=APPROVAL_DECIDED)
+    def decided(self) -> None:
+        self._nudged = True
+
+    @workflow.run
+    async def run(self, request: ApprovalWaitRequest) -> ApprovalOutcome:
+        org, approval = request.org_id, request.approval_id
+        recheck = timedelta(seconds=request.recheck_seconds)
+        while True:
+            # Cleared before reading, so a signal that arrives during the read is kept.
+            self._nudged = False
+            outcome: ApprovalOutcome = await workflow.execute_activity_method(
+                ApprovalActivities.check,
+                args=[org, approval],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            if outcome.status != "pending":
+                return outcome
+            left = outcome.expires_at - workflow.now()
+            if left <= timedelta(0):
+                expired: ApprovalOutcome = await workflow.execute_activity_method(
+                    ApprovalActivities.expire,
+                    args=[org, approval, workflow.now()],
+                    start_to_close_timeout=DB_TIMEOUT,
+                    retry_policy=DB_RETRY,
+                )
+                if expired.status != "pending":
+                    return expired
+                continue
+            with contextlib.suppress(asyncio.TimeoutError):
+                await workflow.wait_condition(lambda: self._nudged, timeout=min(left, recheck))
 
 
 async def _agent_task(org_id: UUID, task_id: UUID) -> AgentTaskReport:

@@ -1,8 +1,9 @@
 """The community inbox (backlog 5.6.1, part 1): comments people left on the brand's posts,
 read by the accounts' syncs, and the brand's replies (5.6.2, part 1). Reading needs
-``brand.read``; deciding about a comment and replying need ``actions.execute``, the
-permission the Action Gateway checks for ``community.reply``. A reply is sent only through
-the gateway, as the person who wrote it."""
+``brand.read``; deciding about a comment, replying and asking the community manager for
+suggestions (5.6.1 part 2, 5.6.2 part 2) need ``actions.execute``, the permission the
+Action Gateway checks for ``community.reply``. A reply is sent only through the gateway, as
+the person who wrote it; the agent only suggests."""
 
 from datetime import datetime
 from typing import Annotated, Any, Literal
@@ -12,14 +13,16 @@ from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from mos.api.deps import BrandScope, Maker, brand_scope
-from mos.community import replies
+from mos.community import replies, triage
 from mos.community import service as community
 from mos.community.models import (
     CATEGORIES,
     CATEGORIZED_BY,
+    CONFIDENCES,
     MAX_REPLY,
     REPLY_STATUSES,
     STATUSES,
+    TRIAGE_STATUSES,
 )
 from mos.core.db import tenant_session
 
@@ -30,6 +33,8 @@ Status = Literal[STATUSES]  # type: ignore[valid-type]
 Category = Literal[CATEGORIES]  # type: ignore[valid-type]
 CategorizedBy = Literal[CATEGORIZED_BY]  # type: ignore[valid-type]
 ReplyStatus = Literal[REPLY_STATUSES]  # type: ignore[valid-type]
+TriageStatus = Literal[TRIAGE_STATUSES]  # type: ignore[valid-type]
+Confidence = Literal[CONFIDENCES]  # type: ignore[valid-type]
 IdemKey = Annotated[str, Field(min_length=8, max_length=200, pattern=r"^[A-Za-z0-9._:-]+$")]
 
 
@@ -56,6 +61,12 @@ class CommentOut(BaseModel):
     note: str | None
     decided_by: UUID | None
     decided_at: datetime | None
+    triage_id: UUID | None = Field(description="The community manager's request, if it sorted it.")
+    suggestion_note: str | None = Field(description="Why the agent chose the category.")
+    suggestion_confidence: Confidence | None
+    suggested_reply: str | None = Field(
+        description="A reply the agent suggests, for a person to edit and send."
+    )
 
 
 class CommentsWaitingOut(BaseModel):
@@ -174,3 +185,49 @@ async def list_replies(s: Read, maker: Maker, comment_id: UUID | None = None) ->
 async def get_reply(reply_id: UUID, s: Read, maker: Maker) -> Any:
     async with tenant_session(s.ctx, maker) as session:
         return await replies.get(session, s.brand_id, reply_id)
+
+
+class TriageResultOut(BaseModel):
+    comment_id: UUID
+    category: Category
+    confidence: Confidence
+    applied: bool = Field(description="False when someone sorted the comment first.")
+    reply: bool = Field(description="A reply was suggested and kept.")
+    note: str | None = Field(description="Why it was not applied, or what was dropped.")
+
+
+class TriageOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    status: TriageStatus
+    requested_by: UUID
+    comment_ids: list[UUID]
+    workflow_instance_id: UUID | None
+    agent_execution_id: UUID | None
+    results: list[TriageResultOut]
+    reason: str | None
+    data_realm: str
+    created_at: datetime
+    finished_at: datetime | None
+
+
+@router.post("/brands/{brand_id}/comment-triages", response_model=TriageOut, status_code=202)
+async def ask_for_triage(s: Respond, maker: Maker) -> Any:
+    """Ask the community manager to sort the new comments nobody has categorized (at most
+    50, newest first) and suggest replies. Escalated comments are never sent to it. The
+    workflow applies its answer to the comments that are still untouched then."""
+    async with tenant_session(s.ctx, maker) as session:
+        return await triage.ask(session, s.ctx, s.brand_id)
+
+
+@router.get("/brands/{brand_id}/comment-triages", response_model=list[TriageOut])
+async def list_triages(s: Read, maker: Maker) -> Any:
+    """Newest first (at most 20)."""
+    async with tenant_session(s.ctx, maker) as session:
+        return await triage.listed(session, s.brand_id)
+
+
+@router.get("/brands/{brand_id}/comment-triages/{triage_id}", response_model=TriageOut)
+async def get_triage(triage_id: UUID, s: Read, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await triage.get(session, s.brand_id, triage_id)

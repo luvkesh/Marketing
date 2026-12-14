@@ -1,4 +1,4 @@
-import { Badge, Card, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import { Badge, Card, EmptyState, Field, Input, InlineAlert, PageHeader, Select, Textarea } from "@mos/ui";
 import Link from "next/link";
 
 import type { components } from "@mos/api-client";
@@ -9,14 +9,16 @@ import {
   CATEGORY_LABEL,
   COMMUNITY_ROLES,
   FILTERS,
+  OPEN_TRIAGE,
   categoryText,
   commentStatus,
   repliesByComment,
   replyStatus,
+  triageText,
 } from "@/lib/community";
 import { inZone } from "@/lib/publishing";
 
-import { decideComment, replyToComment } from "./actions";
+import { askForTriage, decideComment, replyToComment } from "./actions";
 
 type Comment = components["schemas"]["CommentOut"];
 type Reply = components["schemas"]["ReplyOut"];
@@ -38,7 +40,7 @@ export default async function Community({
   const client = await api(`${base}/community`);
   const path = { org_id: org, brand_id: brand };
   const status = (filter || undefined) as Status | undefined;
-  const [brandRow, me, comments, waiting, accounts, publications, replies] = await Promise.all([
+  const [brandRow, me, comments, waiting, accounts, publications, replies, triages] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path } }).then(data),
     client.GET("/api/v1/me").then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/comments", { params: { path, query: { status } } }).then(data),
@@ -46,6 +48,7 @@ export default async function Community({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publishing/accounts", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/replies", { params: { path } }).then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/comment-triages", { params: { path } }).then(data),
   ]);
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const canDecide = COMMUNITY_ROLES.includes(role);
@@ -53,6 +56,9 @@ export default async function Community({
   const adaptationOf = new Map(publications.map((p) => [p.id, p.adaptation_id]));
   const answers = repliesByComment(replies);
   const zone = brandRow.timezone;
+  const latest = triages[0];
+  const latestText = latest ? triageText(latest) : null;
+  const asking = latest !== undefined && OPEN_TRIAGE.has(latest.status);
   return (
     <>
       <PageHeader
@@ -78,6 +84,25 @@ export default async function Community({
           );
         })}
       </nav>
+      <Card className="mb-4 flex flex-col gap-2" data-testid="triage">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-medium">Community manager</span>
+          <Badge tone="accent">AI suggestions</Badge>
+        </div>
+        <p className="text-[13px] text-fg-muted">
+          An agent reads the new comments nobody has sorted, suggests a category for each and drafts a reply in the
+          brand&apos;s voice. It never sends anything: you edit a suggested reply and send it yourself. Comments a rule
+          sent to a person are never given to it, and it can send more to a person.
+        </p>
+        {latestText ? (
+          <InlineAlert tone={latestText.tone} title={latestText.text}>
+            {latest?.data_realm === "demo" ? "Demo data: the comments came from simulated accounts." : null}
+          </InlineAlert>
+        ) : null}
+        {canDecide && !asking ? (
+          <ActionForm action={askForTriage.bind(null, org, brand)} submitLabel="Suggest categories and replies" />
+        ) : null}
+      </Card>
       {comments.length === 0 ? (
         <Card>
           <EmptyState title={filter ? "No comments here" : "No comments yet"}>
@@ -127,6 +152,8 @@ function CommentItem({
   const status = commentStatus(c.status);
   const category = categoryText(c);
   const decide = (to: Status) => decideComment.bind(null, org, brand, c.id, to);
+  // The agent's draft fills the reply box until someone has replied.
+  const suggested = replies.length === 0 ? c.suggested_reply : null;
   return (
     <li>
       <Card className="flex flex-col gap-2" data-testid="comment">
@@ -151,6 +178,11 @@ function CommentItem({
           )}
           {c.note ? <span>Note: {c.note}</span> : null}
         </div>
+        {c.suggestion_note ? (
+          <p className="text-[13px] text-fg-muted" data-testid="suggestion-note">
+            Agent&apos;s note ({c.suggestion_confidence ?? "unknown"} confidence): {c.suggestion_note}
+          </p>
+        ) : null}
         {replies.length ? (
           <ul className="flex flex-col gap-2 border-l-2 border-border pl-3" aria-label="Replies">
             {replies.map((r) => {
@@ -180,11 +212,13 @@ function CommentItem({
               label="Reply"
               hint={
                 c.status === "escalated"
-                  ? "A rule sent this comment to a person: you are that person. Check what you promise."
-                  : "Sent as you, through the Action Gateway."
+                  ? "This comment was sent to a person: you are that person. Check what you promise."
+                  : suggested
+                    ? "Drafted by the community manager (AI). Edit it before you send: it goes out as you, through the Action Gateway."
+                    : "Sent as you, through the Action Gateway."
               }
             >
-              <Textarea id={`reply-${c.id}`} name="text" rows={2} required />
+              <Textarea id={`reply-${c.id}`} name="text" rows={suggested ? 3 : 2} defaultValue={suggested ?? ""} required />
             </Field>
           </ActionForm>
         ) : null}

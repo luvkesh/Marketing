@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { categoryText, commentStatus, repliesByComment, replyStatus } from "@/lib/community";
+import { categoryText, commentStatus, repliesByComment, replyStatus, triageText } from "@/lib/community";
 
 describe("community", () => {
   it("says who categorized a comment", () => {
@@ -26,5 +26,24 @@ describe("community", () => {
     ]);
     expect(grouped.get("c1")?.map((r) => r.id)).toEqual(["r1", "r2"]);
     expect(grouped.get("c2")?.map((r) => r.id)).toEqual(["r3"]);
+  });
+
+  it("says what the community manager did", () => {
+    expect(triageText({ status: "analysing", comment_ids: ["a", "b"], results: [] })).toEqual({
+      text: "Reading 2 new comments.",
+      tone: "info",
+    });
+    expect(triageText({ status: "failed", comment_ids: ["a"], results: [], reason: "It needs a passing evaluation." })).toEqual({
+      text: "Could not sort the comments: It needs a passing evaluation.",
+      tone: "danger",
+    });
+    const results = [
+      { applied: true, category: "question", reply: true },
+      { applied: true, category: "escalate", reply: false },
+      { applied: false, category: "praise", reply: false },
+    ];
+    expect(triageText({ status: "answered", comment_ids: ["a", "b", "c"], results }).text).toBe(
+      "Sorted 2 comments, sent 1 to a person, suggested 1 reply. 1 comment was sorted by people first.",
+    );
   });
 });

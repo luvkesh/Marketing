@@ -537,6 +537,33 @@ class OpportunitySuggestionReport(BaseModel):
     reason: str | None = None
 
 
+class CommunityTriageRequest(BaseModel):
+    """Sort one person's batch of new comments (``CommunityTriage``, 5.6.1 part 2)."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    triage_id: UUID
+
+    @property
+    def workflow_id(self) -> str:
+        return f"community-triage:{self.triage_id}"
+
+
+class CommunityTriageStep(BaseModel):
+    """What runs next: the community manager's task, or nothing."""
+
+    next: Literal["sort", "done"]
+    task_id: UUID | None = None
+    status: str
+    reason: str | None = None
+
+
+class CommunityTriageReport(BaseModel):
+    triage_id: UUID
+    status: str
+    reason: str | None = None
+
+
 PUBLICATION_CHANGED = "publication_changed"
 
 

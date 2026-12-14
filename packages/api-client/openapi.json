@@ -5778,6 +5778,46 @@
             "title": "Status",
             "type": "string"
           },
+          "suggested_reply": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A reply the agent suggests, for a person to edit and send.",
+            "title": "Suggested Reply"
+          },
+          "suggestion_confidence": {
+            "anyOf": [
+              {
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggestion Confidence"
+          },
+          "suggestion_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the agent chose the category.",
+            "title": "Suggestion Note"
+          },
           "sync_run_id": {
             "description": "The stored platform response it was read from.",
             "format": "uuid",
@@ -5787,6 +5827,19 @@
           "text": {
             "title": "Text",
             "type": "string"
+          },
+          "triage_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The community manager's request, if it sorted it.",
+            "title": "Triage Id"
           }
         },
         "required": [
@@ -5808,7 +5861,11 @@
           "status",
           "note",
           "decided_by",
-          "decided_at"
+          "decided_at",
+          "triage_id",
+          "suggestion_note",
+          "suggestion_confidence",
+          "suggested_reply"
         ],
         "title": "CommentOut",
         "type": "object"
@@ -19090,6 +19147,177 @@
         "title": "TranscriptOut",
         "type": "object"
       },
+      "TriageOut": {
+        "properties": {
+          "agent_execution_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Execution Id"
+          },
+          "comment_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Comment Ids",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "requested_by": {
+            "format": "uuid",
+            "title": "Requested By",
+            "type": "string"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/TriageResultOut"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "requested",
+              "analysing",
+              "answered",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "workflow_instance_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workflow Instance Id"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "requested_by",
+          "comment_ids",
+          "workflow_instance_id",
+          "agent_execution_id",
+          "results",
+          "reason",
+          "data_realm",
+          "created_at",
+          "finished_at"
+        ],
+        "title": "TriageOut",
+        "type": "object"
+      },
+      "TriageResultOut": {
+        "properties": {
+          "applied": {
+            "description": "False when someone sorted the comment first.",
+            "title": "Applied",
+            "type": "boolean"
+          },
+          "category": {
+            "enum": [
+              "question",
+              "praise",
+              "complaint",
+              "spam",
+              "escalate"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "comment_id": {
+            "format": "uuid",
+            "title": "Comment Id",
+            "type": "string"
+          },
+          "confidence": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it was not applied, or what was dropped.",
+            "title": "Note"
+          },
+          "reply": {
+            "description": "A reply was suggested and kept.",
+            "title": "Reply",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "comment_id",
+          "category",
+          "confidence",
+          "applied",
+          "reply",
+          "note"
+        ],
+        "title": "TriageResultOut",
+        "type": "object"
+      },
       "UploadIn": {
         "properties": {
           "content_type": {
@@ -25134,6 +25362,194 @@
         "summary": "Submit Claim",
         "tags": [
           "claims"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/comment-triages": {
+      "get": {
+        "description": "Newest first (at most 20).",
+        "operationId": "list_triages_api_v1_orgs__org_id__brands__brand_id__comment_triages_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TriageOut"
+                  },
+                  "title": "Response List Triages Api V1 Orgs  Org Id  Brands  Brand Id  Comment Triages Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Triages",
+        "tags": [
+          "community"
+        ]
+      },
+      "post": {
+        "description": "Ask the community manager to sort the new comments nobody has categorized (at most\n50, newest first) and suggest replies. Escalated comments are never sent to it. The\nworkflow applies its answer to the comments that are still untouched then.",
+        "operationId": "ask_for_triage_api_v1_orgs__org_id__brands__brand_id__comment_triages_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TriageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ask For Triage",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/comment-triages/{triage_id}": {
+      "get": {
+        "operationId": "get_triage_api_v1_orgs__org_id__brands__brand_id__comment_triages__triage_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "triage_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Triage Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TriageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Triage",
+        "tags": [
+          "community"
         ]
       }
     },

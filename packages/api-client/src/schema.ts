@@ -1085,6 +1085,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/comment-triages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Triages
+         * @description Newest first (at most 20).
+         */
+        get: operations["list_triages_api_v1_orgs__org_id__brands__brand_id__comment_triages_get"];
+        put?: never;
+        /**
+         * Ask For Triage
+         * @description Ask the community manager to sort the new comments nobody has categorized (at most
+         *     50, newest first) and suggest replies. Escalated comments are never sent to it. The
+         *     workflow applies its answer to the comments that are still untouched then.
+         */
+        post: operations["ask_for_triage_api_v1_orgs__org_id__brands__brand_id__comment_triages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/comment-triages/{triage_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Triage */
+        get: operations["get_triage_api_v1_orgs__org_id__brands__brand_id__comment_triages__triage_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/comments": {
         parameters: {
             query?: never;
@@ -5631,6 +5674,18 @@ export interface components {
              */
             status: "new" | "escalated" | "handled" | "dismissed";
             /**
+             * Suggested Reply
+             * @description A reply the agent suggests, for a person to edit and send.
+             */
+            suggested_reply: string | null;
+            /** Suggestion Confidence */
+            suggestion_confidence: ("low" | "medium" | "high") | null;
+            /**
+             * Suggestion Note
+             * @description Why the agent chose the category.
+             */
+            suggestion_note: string | null;
+            /**
              * Sync Run Id
              * Format: uuid
              * @description The stored platform response it was read from.
@@ -5638,6 +5693,11 @@ export interface components {
             sync_run_id: string;
             /** Text */
             text: string;
+            /**
+             * Triage Id
+             * @description The community manager's request, if it sorted it.
+             */
+            triage_id: string | null;
         };
         /** CommentsWaitingOut */
         CommentsWaitingOut: {
@@ -10683,6 +10743,76 @@ export interface components {
             /** Truncated */
             truncated: boolean;
         };
+        /** TriageOut */
+        TriageOut: {
+            /** Agent Execution Id */
+            agent_execution_id: string | null;
+            /** Comment Ids */
+            comment_ids: string[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /** Results */
+            results: components["schemas"]["TriageResultOut"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "requested" | "analysing" | "answered" | "failed";
+            /** Workflow Instance Id */
+            workflow_instance_id: string | null;
+        };
+        /** TriageResultOut */
+        TriageResultOut: {
+            /**
+             * Applied
+             * @description False when someone sorted the comment first.
+             */
+            applied: boolean;
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "question" | "praise" | "complaint" | "spam" | "escalate";
+            /**
+             * Comment Id
+             * Format: uuid
+             */
+            comment_id: string;
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "low" | "medium" | "high";
+            /**
+             * Note
+             * @description Why it was not applied, or what was dropped.
+             */
+            note: string | null;
+            /**
+             * Reply
+             * @description A reply was suggested and kept.
+             */
+            reply: boolean;
+        };
         /** UploadIn */
         UploadIn: {
             /** Content Type */
@@ -13381,6 +13511,103 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ClaimOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_triages_api_v1_orgs__org_id__brands__brand_id__comment_triages_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TriageOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_for_triage_api_v1_orgs__org_id__brands__brand_id__comment_triages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TriageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_triage_api_v1_orgs__org_id__brands__brand_id__comment_triages__triage_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                triage_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TriageOut"];
                 };
             };
             /** @description Validation Error */

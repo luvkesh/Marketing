@@ -35,6 +35,7 @@ from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
 from mos.core.storage import ObjectStore
+from mos.core.text_length import length
 from mos.governance import approvals, execution
 from mos.governance import service as gateway
 from mos.governance.models import ActionExecution, ActionRequest, Approval
@@ -49,6 +50,23 @@ DEPARTMENT = "community"
 ACTION = "community.reply"
 # Waits when the platform or our limiter says so, and between unknown outcomes.
 RATE_LIMIT_FLOOR = 30.0
+# The longest reply each platform takes (X counts a reply as a post, by its weighting). The
+# simulated twins refuse longer ones the same way (connectors/simulated/publishing.py).
+REPLY_LIMITS: dict[str, int] = {
+    "instagram": 2200,
+    "facebook": 8000,
+    "linkedin": 1250,
+    "x": 280,
+    "youtube": 10000,
+}
+
+
+def reply_limit(channel: str) -> int:
+    return REPLY_LIMITS.get(channel, MAX_REPLY)
+
+
+def reply_length(channel: str, text: str) -> int:
+    return length(text, "x_weighted" if channel == "x" else "characters")
 
 
 @dataclass(frozen=True)
@@ -114,6 +132,11 @@ async def request(
     comment = await session.get(CommunityComment, comment_id)
     if comment is None or comment.brand_id != brand_id:
         raise not_found("comment")
+    limit = reply_limit(comment.channel)
+    if reply_length(comment.channel, text) > limit:
+        raise ProblemError(
+            422, "reply_too_long", f"a reply on {comment.channel} has at most {limit} characters"
+        )
     account = await session.get(IntegrationAccount, comment.integration_account_id)
     assert account is not None  # noqa: S101 (composite FK)
     if account.status != "connected":
@@ -156,6 +179,14 @@ async def request(
         "community.reply.requested",
         integration_account_id=str(account.id),
         on_escalated=row.on_escalated,
+        # Whether the person sent the community manager's suggestion as it was.
+        suggestion=(
+            "none"
+            if comment.suggested_reply is None
+            else "unchanged"
+            if comment.suggested_reply == text
+            else "edited"
+        ),
     )
     return Requested(row, created=True)
 

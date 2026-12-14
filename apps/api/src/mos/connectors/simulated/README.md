@@ -52,7 +52,8 @@ the Phase 5 notes in docs/ENGINEERING_BACKLOG.md) and serves only `demo` account
 - Replies (backlog 5.6.2): `community.reply` with payload `{post_ref, comment_ref, text,
   reply_id}` adds the account's reply to a comment on its own live post (refused for a
   deleted post, an empty reply, or one longer than the platform takes: X 280, LinkedIn
-  1,250, Instagram 2,200, Facebook 8,000, YouTube 10,000 characters). Like a post, a reply
+  1,250, Instagram 2,200, Facebook 8,000, YouTube 10,000 characters; X counted as X
+  weighs a post, as `mos.community.replies` does). Like a post, a reply
   is not idempotent at the platform: `find_published` finds the reply a request made (by
   `reply_id`), and `replies()` / `reply_text()` let tests count and read them. Replies are
   not returned by the `post_comments` sync.

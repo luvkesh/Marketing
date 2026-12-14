@@ -570,6 +570,40 @@ class Adaptations(_Contract):
     confidence: Confidence
 
 
+# --- d9.community_manager (backlog 5.6.1 part 2, 5.6.2 part 2) ----------------------------
+
+CommentCategory = Literal["question", "praise", "complaint", "spam", "escalate"]
+
+
+class TriageComment(_Contract):
+    ref: str = Field(min_length=1, max_length=64)
+    channel: str = Field(max_length=40)
+    text: str = Field(min_length=1, max_length=10_000)
+    # The brand's post it is on, when we published it (its copy as approved).
+    post_text: str | None = Field(default=None, max_length=5_000)
+    # The longest reply the platform takes.
+    reply_limit: int = Field(ge=1, le=10_000)
+
+
+class TriageRequest(_Contract):
+    brand_name: str = Field(min_length=1, max_length=200)
+    language: str = Field(min_length=2, max_length=35)
+    comments: list[TriageComment] = Field(min_length=1, max_length=50)
+
+
+class TriagedComment(_Contract):
+    ref: str = Field(min_length=1, max_length=64)
+    category: CommentCategory
+    confidence: Confidence
+    # A suggested reply for a person to edit and send; none for spam or escalate.
+    reply: str | None = Field(default=None, max_length=10_000)
+    rationale: str = Field(min_length=3, max_length=500)
+
+
+class CommunityTriage(_Contract):
+    comments: list[TriagedComment] = Field(max_length=50)
+
+
 CONTRACTS: dict[str, type[BaseModel]] = {
     "data_analyst.request@1": AnalysisRequest,
     "data_analyst.narrative@1": AnalysisNarrative,
@@ -591,4 +625,6 @@ CONTRACTS: dict[str, type[BaseModel]] = {
     "creative.master_copy@1": MasterCopy,
     "creative.adaptation_request@1": AdaptationRequest,
     "creative.adaptations@1": Adaptations,
+    "community.triage_request@1": TriageRequest,
+    "community.triage@1": CommunityTriage,
 }

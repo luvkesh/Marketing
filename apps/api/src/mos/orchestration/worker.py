@@ -31,6 +31,7 @@ from mos.orchestration.activities import (
     ApprovalActivities,
     AuditActivities,
     CaptureActivities,
+    CommunityTriageActivities,
     ContentProductionActivities,
     DeletionActivities,
     ExportActivities,
@@ -57,6 +58,7 @@ from mos.orchestration.workflows import (
     ApprovalWaitWorkflow,
     AuditChainVerifyWorkflow,
     AuditRetentionWorkflow,
+    CommunityTriageWorkflow,
     ContentProductionWorkflow,
     DataExportWorkflow,
     IntegrationSyncWorkflow,
@@ -123,6 +125,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         drafts = ProfileDraftActivities(deps.maker)
         publish_checks = PublishCheckActivities(deps.maker)
         reply_checks = ReplyCheckActivities(deps.maker)
+        triages = CommunityTriageActivities(deps.maker)
         workflows: list[type] = [
             AccountSyncWorkflow,
             IntegrationSyncWorkflow,
@@ -145,6 +148,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             ProfileDraftWorkflow,
             PublishWorkflow,
             ReplyWorkflow,
+            CommunityTriageWorkflow,
         ]
         return workflows, [
             review.prepare,
@@ -183,6 +187,9 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             suggestions.prepare,
             suggestions.record,
             suggestions.fail,
+            triages.prepare,
+            triages.record,
+            triages.fail,
             drafts.prepare,
             drafts.record,
             drafts.fail,

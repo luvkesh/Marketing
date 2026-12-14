@@ -37,6 +37,13 @@ class Settings(BaseSettings):
             "postgresql+asyncpg://mos_platform_user:mos_platform@localhost:5432/mos"
         ),
     )
+    # Audit chain verification (backlog 1.2.6): its own role (mos_auditor), which reads the
+    # organization list and every audit event, and nothing else. The orchestration worker
+    # runs the check on a Temporal schedule every ``audit_verify_interval_hours``.
+    auditor_database_url: PostgresDsn = Field(
+        default=PostgresDsn("postgresql+asyncpg://mos_auditor_user:mos_auditor@localhost:5432/mos"),
+    )
+    audit_verify_interval_hours: int = Field(default=24, ge=1, le=168)
     redis_url: RedisDsn = Field(default=RedisDsn("redis://localhost:6379/0"))
     outbox_poll_seconds: float = Field(default=1.0, gt=0, le=60)
     outbox_batch_size: int = Field(default=100, ge=1, le=1000)

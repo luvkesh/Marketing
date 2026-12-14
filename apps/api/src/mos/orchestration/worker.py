@@ -27,6 +27,7 @@ from mos.orchestration.activities import (
     AccountSyncActivities,
     AgentActivities,
     ApprovalActivities,
+    AuditActivities,
     DeletionActivities,
     ExportActivities,
     GraphActivities,
@@ -39,6 +40,7 @@ from mos.orchestration.workflows import (
     AccountSyncWorkflow,
     AgentTaskWorkflow,
     ApprovalWaitWorkflow,
+    AuditChainVerifyWorkflow,
     DataExportWorkflow,
     IntegrationSyncWorkflow,
     OrgDeletionWorkflow,
@@ -65,6 +67,8 @@ class Dependencies:
     # and removes their event streams.
     purge_maker: async_sessionmaker[AsyncSession] | None = None
     events: Redis | None = None
+    # The orchestration pool only: checks every organization's audit chain (read-only role).
+    auditor_maker: async_sessionmaker[AsyncSession] | None = None
 
 
 def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]]:
@@ -77,6 +81,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         accounts = AccountSyncActivities(deps.maker)
         export = ExportActivities(deps.maker, deps.store)
         deletions = DeletionActivities(deps.maker, deps.store, deps.purge_maker, deps.events)
+        audits = AuditActivities(deps.auditor_maker)
         workflows: list[type] = [
             AccountSyncWorkflow,
             IntegrationSyncWorkflow,
@@ -86,6 +91,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             TaskGraphWorkflow,
             DataExportWorkflow,
             OrgDeletionWorkflow,
+            AuditChainVerifyWorkflow,
         ]
         return workflows, [
             review.prepare,
@@ -101,6 +107,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             export.fail,
             deletions.check,
             deletions.purge,
+            audits.verify,
         ]
     if pool == "agents":
         if deps.agents is None:
@@ -142,16 +149,19 @@ async def run(settings: Settings, pool: Pool) -> None:
         )
         agents = AgentServices(build_gateway(settings, ledger=maker), embedder)
     redis = Redis.from_url(str(settings.redis_url))
-    purge_maker = None
+    purge_maker = auditor_maker = None
     if pool == "orchestration":
         purge_engine = create_async_engine(str(settings.purge_database_url), pool_pre_ping=True)
         purge_maker = async_sessionmaker(purge_engine, expire_on_commit=False)
+        auditor_engine = create_async_engine(str(settings.auditor_database_url), pool_pre_ping=True)
+        auditor_maker = async_sessionmaker(auditor_engine, expire_on_commit=False)
     deps = Dependencies(
         maker=maker,
         store=S3ObjectStore.from_settings(settings),
         limiter=RateLimiter(redis),
         agents=agents,
         purge_maker=purge_maker,
+        auditor_maker=auditor_maker,
         events=redis if pool == "orchestration" else None,
         # Only the connector worker can open sign-ins (and, in AWS, only its role can
         # unwrap them).

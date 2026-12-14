@@ -136,6 +136,23 @@ async def platform_maker(test_db: DbHandles) -> AsyncIterator[async_sessionmaker
     await engine.dispose()
 
 
+@pytest.fixture(scope="session")
+async def auditor_maker(test_db: DbHandles) -> AsyncIterator[async_sessionmaker[AsyncSession]]:
+    """Sessions as the audit chain check's login role (member of ``mos_auditor``)."""
+    auditor_url = make_url(str(get_settings().auditor_database_url)).set(
+        database=make_url(test_db.app_url).database
+    )
+    await _bootstrap(
+        auditor_url.username or "mos_auditor_user",
+        auditor_url.password or "mos_auditor",
+        test_db.owner_url,
+        member_of="mos_auditor",
+    )
+    engine = create_async_engine(auditor_url.render_as_string(hide_password=False))
+    yield async_sessionmaker(engine, expire_on_commit=False)
+    await engine.dispose()
+
+
 async def make_user(db: DbHandles, email: str) -> AppUser:
     async with db.app_maker() as session, session.begin():
         user = AppUser(

@@ -260,3 +260,21 @@ class OrgDeletionReport(BaseModel):
     status: str
     rows: dict[str, int] = {}
     objects: int = 0
+
+
+# --- audit chain verification (backlog 1.2.6) ------------------------------------------------
+
+AUDIT_VERIFY_SCHEDULE_ID = "audit-chain-verify"
+
+
+class AuditChainBreak(BaseModel):
+    org_id: UUID
+    # The first event whose link or hash does not match.
+    first_broken_seq: int | None
+    events_checked: int
+
+
+class AuditVerifyReport(BaseModel):
+    organizations: int
+    events: int
+    broken: list[AuditChainBreak] = []

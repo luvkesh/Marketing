@@ -107,3 +107,17 @@ async def verify_chain(session: AsyncSession, org_id: UUID) -> ChainReport:
             return ChainReport(False, expected_seq - 1, event.seq)
         prev = event.hash
     return ChainReport(True, len(rows))
+
+
+@dataclass(frozen=True)
+class OrgChain:
+    org_id: UUID
+    report: ChainReport
+
+
+async def verify_all(session: AsyncSession) -> list[OrgChain]:
+    """Every organization's chain, for the scheduled check (backlog 1.2.6). Run it as the
+    ``mos_auditor`` role, which reads every organization's events; under the app role, RLS
+    would show none."""
+    org_ids = (await session.scalars(text("SELECT id FROM organization ORDER BY id"))).all()
+    return [OrgChain(org_id, await verify_chain(session, org_id)) for org_id in org_ids]

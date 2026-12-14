@@ -16,6 +16,7 @@ with workflow.unsafe.imports_passed_through():
         AccountSyncActivities,
         AgentActivities,
         ApprovalActivities,
+        AuditActivities,
         DeletionActivities,
         ExportActivities,
         GraphActivities,
@@ -34,6 +35,7 @@ with workflow.unsafe.imports_passed_through():
         AgentTaskRequest,
         ApprovalOutcome,
         ApprovalWaitRequest,
+        AuditVerifyReport,
         DataExportReport,
         DataExportRequest,
         FreshnessOutcome,
@@ -478,3 +480,37 @@ class OrgDeletionWorkflow:
             if report.status in ("purged", "cancelled"):
                 return report
             await workflow.sleep(PURGE_NOT_DUE_WAIT)
+
+
+AUDIT_VERIFY_TIMEOUT = timedelta(hours=1)
+AUDIT_VERIFY_HEARTBEAT = timedelta(minutes=2)
+# By name in the schedule: mypy cannot check ScheduleActionStartWorkflow's overloads with a
+# run method and then loses the types of get_workflow_handle_for calls elsewhere.
+AUDIT_VERIFY_WORKFLOW = "AuditChainVerify"
+
+
+@workflow.defn(name=AUDIT_VERIFY_WORKFLOW)
+class AuditChainVerifyWorkflow:
+    """Checks every organization's audit hash chain (backlog 1.2.6). A Temporal schedule
+    (``mos.cli schedules-bootstrap``) starts it every ``audit_verify_interval_hours``. A
+    broken chain fails the run, so it shows as failed in Temporal and the worker logs an
+    error per organization."""
+
+    @workflow.run
+    async def run(self) -> AuditVerifyReport:
+        report: AuditVerifyReport = await workflow.execute_activity_method(
+            AuditActivities.verify,
+            start_to_close_timeout=AUDIT_VERIFY_TIMEOUT,
+            heartbeat_timeout=AUDIT_VERIFY_HEARTBEAT,
+            retry_policy=RetryPolicy(
+                maximum_attempts=3, non_retryable_error_types=["auditor_setup"]
+            ),
+        )
+        if report.broken:
+            raise ApplicationError(
+                f"audit chain broken in {len(report.broken)} organization(s)",
+                report,
+                type="audit_chain_broken",
+                non_retryable=True,
+            )
+        return report

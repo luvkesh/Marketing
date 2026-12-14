@@ -5,7 +5,7 @@ up:            ## start local dependencies
 down:
 	docker compose -f infra/docker-compose.yml down
 migrate:       ## apply migrations, create the local app, relay, purge and platform DB roles and MinIO bucket
-	cd apps/api && uv run alembic upgrade head && uv run python -m mos.cli db-bootstrap && uv run python -m mos.cli db-bootstrap --role relay && uv run python -m mos.cli db-bootstrap --role purge && uv run python -m mos.cli db-bootstrap --role platform && uv run python -m mos.cli storage-bootstrap
+	cd apps/api && uv run alembic upgrade head && uv run python -m mos.cli db-bootstrap && uv run python -m mos.cli db-bootstrap --role relay && uv run python -m mos.cli db-bootstrap --role purge && uv run python -m mos.cli db-bootstrap --role platform && uv run python -m mos.cli db-bootstrap --role auditor && uv run python -m mos.cli storage-bootstrap
 install:
 	uv sync --all-packages
 	pnpm install

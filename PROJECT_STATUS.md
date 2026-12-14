@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #43 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #44 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,10 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "agent evals" (stacked on the ledger fix): backlog 2.1.6, first part.
+  - `mos.agents.evaluation`: eval sets per agent in `mos/agents/eval_sets/` (golden, edge and adversarial cases; inputs checked against every version's contract; at least 5 cases and one adversarial per active agent), deterministic grading (status, absent validation codes, checks on output paths), and a runner through the agent runtime; 80% of cases to pass.
+  - Eval sets for the data analyst (6 cases), the Brand Guardian (6) and the CMO planner (5).
+  - Verified: 8 tests; with stand-in models the runner scores a careful reviewer 6/6 and a pass-everything reviewer 3/6 (the deterministic checks catch banned terms and figures, the model must catch the rest). No live-model run yet: it needs a provider key.
 - P2 PR "ledger commits on its own" (stacked on the chaos test): the gateway commits each attempt's `model_usage` row in its own transaction as soon as the provider answers (`Gateway(ledger=...)`, set by every worker), so spend is never lost when the caller's transaction does not commit, and quotas see it at once. Transcripts and the audit event stay with the caller. Found by the chaos test. Verified: 2 tests.
 - P2 PR "chaos test" (stacked on the weekly review): P2 exit criterion 1, a workflow survives a worker killed mid-run without duplicate side effects.
   - Agent activities heartbeat while they run (model calls can take minutes), with a heartbeat timeout on the activity (60 s; `AgentTaskRequest.heartbeat_seconds`), so a killed worker is noticed in about a minute, not after the 30-minute limit. Crashed attempts retry after 5 s, doubling.

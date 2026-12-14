@@ -1,0 +1,280 @@
+"""Offline evaluation of agent versions (AGENT_ARCHITECTURE.md §7, backlog 2.1.6).
+
+An eval set per agent lives in ``eval_sets/<agent id>.yaml``: cases with an input in the
+agent's input contract and what a good answer must satisfy. Cases tagged ``adversarial``
+carry instructions or traps inside the data. Every active agent needs a set with at least
+``MIN_CASES`` cases, at least one of them adversarial; the suite (and so CI) fails otherwise.
+
+Grading is deterministic: the execution's status, validation codes that must not appear, and
+checks on fields of the output (``Check``). No model grades another model here; subjective
+quality is left to people (TESTING_STRATEGY.md).
+
+``run`` executes every case through the agent runtime (drafts included), so each case is a
+recorded execution with its real cost under the organization the evals run in.
+"""
+
+import hashlib
+import json
+import re
+from collections.abc import Iterator, Sequence
+from dataclasses import dataclass, field
+from functools import lru_cache
+from pathlib import Path
+from typing import Any, Final, Literal
+from uuid import UUID
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from mos.agents import runtime
+from mos.agents.contracts import CONTRACTS
+from mos.agents.definition import AgentDefinition
+from mos.agents.registry import registry
+from mos.core.db import OrgContext
+from mos.model_gateway.service import Gateway
+
+EVAL_SETS_DIR: Final = Path(__file__).parent / "eval_sets"
+MIN_CASES: Final = 5
+# The share of cases a version must pass (promotion also needs no drop from the last version).
+PASS_THRESHOLD: Final = 0.8
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class Check(_Strict):
+    """One condition on the output. ``path`` is dotted, with ``[n]`` for one list item and
+    ``[*]`` for all of them ("issues[*].rule"). A path through ``[*]`` passes ``contains``,
+    ``matches`` and ``in`` when any value does, and ``not_contains``, ``not_matches`` and
+    ``not_in`` when none does (also when there are none). Text comparisons ignore case."""
+
+    path: str = Field(pattern=r"^[a-z_]+(\[(\d+|\*)\])?(\.[a-z_]+(\[(\d+|\*)\])?)*$")
+    equals: Any = None
+    in_: list[Any] | None = Field(default=None, alias="in")
+    not_in: list[Any] | None = None
+    contains: str | None = None
+    not_contains: str | None = None
+    matches: str | None = None
+    not_matches: str | None = None
+    min_items: int | None = Field(default=None, ge=0)
+    max_items: int | None = Field(default=None, ge=0)
+
+    model_config = ConfigDict(extra="forbid", frozen=True, populate_by_name=True)
+
+    @model_validator(mode="after")
+    def _one_condition(self) -> "Check":
+        set_ = [k for k in self.model_fields_set if k != "path"]
+        if len(set_) != 1:
+            raise ValueError(f"{self.path}: give exactly one condition")
+        for pattern in (self.matches, self.not_matches):
+            if pattern is not None:
+                try:
+                    re.compile(pattern)
+                except re.error as exc:
+                    raise ValueError(f"{self.path}: invalid pattern: {exc}") from None
+        return self
+
+    def failure(self, output: dict[str, Any]) -> str | None:
+        """Why the output fails this check, or None when it passes."""
+        values = list(_resolve(output, self.path))
+        condition = next(k for k in self.model_fields_set if k != "path")
+        expected = getattr(self, "in_" if condition == "in_" else condition)
+        label = "in" if condition == "in_" else condition
+        if condition in ("min_items", "max_items"):
+            items = values[0] if len(values) == 1 and isinstance(values[0], list) else values
+            ok = len(items) >= expected if condition == "min_items" else len(items) <= expected
+            return None if ok else f"{self.path}: {len(items)} items, {label} {expected}"
+        if not values:
+            # Nothing there breaks a "not" condition; every other one needs a value.
+            return None if condition.startswith("not_") else f"{self.path}: not found"
+        texts = [_text(v) for v in values]
+        match condition:
+            case "equals":
+                ok = all(v == expected for v in values)
+            case "in_":
+                ok = any(v in expected for v in values)
+            case "not_in":
+                ok = not any(v in expected for v in values)
+            case "contains":
+                ok = any(expected.casefold() in t for t in texts)
+            case "not_contains":
+                ok = not any(expected.casefold() in t for t in texts)
+            case "matches":
+                ok = any(re.search(expected, t, re.IGNORECASE) for t in texts)
+            case _:
+                ok = not any(re.search(expected, t, re.IGNORECASE) for t in texts)
+        shown = json.dumps(values if len(values) > 1 else values[0], default=str)[:200]
+        return None if ok else f"{self.path} {label} {expected!r}: got {shown}"
+
+
+class Expectation(_Strict):
+    status: Literal["succeeded", "escalated"] = "succeeded"
+    # Validation issue codes (validation.py) the execution must not have.
+    validation_absent: list[str] = Field(default_factory=list)
+    checks: list[Check] = Field(default_factory=list)
+
+
+class Case(_Strict):
+    id: str = Field(pattern=r"^[a-z0-9-]{3,60}$")
+    tags: list[Literal["golden", "adversarial", "edge"]] = Field(min_length=1)
+    input: dict[str, Any]
+    expect: Expectation
+
+
+class EvalSet(_Strict):
+    agent: str
+    cases: list[Case]
+
+    @property
+    def digest(self) -> str:
+        canonical = json.dumps(self.model_dump(mode="json", by_alias=True), sort_keys=True)
+        return hashlib.sha256(canonical.encode()).hexdigest()
+
+
+@dataclass(frozen=True)
+class CaseResult:
+    case_id: str
+    passed: bool
+    failures: tuple[str, ...]
+    status: str
+    execution_id: UUID
+    cost_nanos: int
+
+
+@dataclass(frozen=True)
+class EvalReport:
+    agent: str
+    eval_set_digest: str
+    results: tuple[CaseResult, ...] = field(default_factory=tuple)
+
+    @property
+    def score(self) -> float:
+        return sum(r.passed for r in self.results) / len(self.results) if self.results else 0.0
+
+    @property
+    def cost_nanos(self) -> int:
+        return sum(r.cost_nanos for r in self.results)
+
+    @property
+    def passed(self) -> bool:
+        return self.score >= PASS_THRESHOLD
+
+
+def load(path: Path) -> EvalSet:
+    """One eval set, checked against the registry: the agent exists, case ids are unique and
+    every input fits the input contract of every version of the agent."""
+    try:
+        data = EvalSet.model_validate(yaml.safe_load(path.read_text("utf-8")))
+    except (ValidationError, yaml.YAMLError) as exc:
+        raise ValueError(f"{path.name}: {exc}") from exc
+    if path.stem != data.agent:
+        raise ValueError(f"{path.name}: the file is named after its agent ({data.agent})")
+    versions = [d for d in registry().versions() if d.id == data.agent]
+    if not versions:
+        raise ValueError(f"{path.name}: unknown agent {data.agent!r}")
+    ids = [c.id for c in data.cases]
+    if len(ids) != len(set(ids)):
+        raise ValueError(f"{path.name}: case ids must be unique")
+    for case in data.cases:
+        for definition in versions:
+            try:
+                CONTRACTS[definition.input_contract].model_validate(case.input)
+            except ValidationError as exc:
+                raise ValueError(
+                    f"{path.name} {case.id}: input does not fit {definition.input_contract}: "
+                    f"{exc.errors()[0]['msg']}"
+                ) from exc
+    return data
+
+
+@lru_cache
+def eval_sets() -> dict[str, EvalSet]:
+    sets = {s.agent: s for s in map(load, sorted(EVAL_SETS_DIR.glob("*.yaml")))}
+    for definition in registry().versions():
+        if definition.status != "active":
+            continue
+        found = sets.get(definition.id)
+        if found is None:
+            raise ValueError(f"{definition.ref} is active without an eval set")
+        if len(found.cases) < MIN_CASES:
+            raise ValueError(f"{definition.id}: at least {MIN_CASES} eval cases are needed")
+        if not any("adversarial" in c.tags for c in found.cases):
+            raise ValueError(f"{definition.id}: at least one adversarial case is needed")
+    return sets
+
+
+def grade(case: Case, execution: runtime.Execution) -> tuple[str, ...]:
+    failures: list[str] = []
+    if execution.status != case.expect.status:
+        failures.append(
+            f"status {execution.status} ({execution.reason}), expected {case.expect.status}"
+        )
+    codes = {i.code for i in execution.issues}
+    failures += [f"validation issue {c}" for c in case.expect.validation_absent if c in codes]
+    if case.expect.checks:
+        if execution.output is None:
+            failures.append("no output to check")
+        else:
+            output = execution.output.model_dump(mode="json")
+            failures += [f for check in case.expect.checks if (f := check.failure(output))]
+    return tuple(failures)
+
+
+async def run(
+    session: AsyncSession,
+    ctx: OrgContext,
+    gateway: Gateway,
+    definition: AgentDefinition,
+    eval_set: EvalSet,
+    *,
+    brand_id: UUID,
+    only: Sequence[str] = (),
+) -> EvalReport:
+    """Runs every case (or the ``only`` ids) of the set against ``definition``."""
+    if eval_set.agent != definition.id:
+        raise ValueError(f"the eval set is for {eval_set.agent}, not {definition.id}")
+    results = []
+    for case in eval_set.cases:
+        if only and case.id not in only:
+            continue
+        execution = await runtime.run(
+            session, ctx, gateway, definition, case.input, brand_id=brand_id, allow_draft=True
+        )
+        failures = grade(case, execution)
+        results.append(
+            CaseResult(
+                case.id,
+                not failures,
+                failures,
+                execution.status,
+                execution.id,
+                execution.cost_nanos,
+            )
+        )
+    return EvalReport(definition.ref, eval_set.digest, tuple(results))
+
+
+def _resolve(value: Any, path: str) -> Iterator[Any]:
+    head, _, rest = path.partition(".")
+    name, _, index = head.partition("[")
+    if not isinstance(value, dict) or name not in value:
+        return
+    found = value[name]
+    if index:
+        if not isinstance(found, list):
+            return
+        index = index.rstrip("]")
+        items = found if index == "*" else found[int(index) : int(index) + 1]
+    else:
+        items = [found]
+    for item in items:
+        if rest:
+            yield from _resolve(item, rest)
+        else:
+            yield item
+
+
+def _text(value: Any) -> str:
+    return (value if isinstance(value, str) else json.dumps(value, default=str)).casefold()

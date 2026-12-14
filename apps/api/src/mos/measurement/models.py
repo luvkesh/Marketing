@@ -80,6 +80,8 @@ class DataSource(IdMixin, TimestampMixin, Base):
     # Days after a period ends before its numbers are final (KPI_REGISTRY.md §3.4).
     settlement_days: Mapped[int] = mapped_column(Integer, default=0)
     freshness_sla_hours: Mapped[int | None] = mapped_column(Integer)
+    # Last successful sync, including a connector sync that found nothing new (freshness).
+    last_synced_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_by: Mapped[UUID | None]
 
 

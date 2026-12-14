@@ -2,6 +2,7 @@ import { Badge, Card, EmptyState, Field, Input, PageHeader, Select } from "@mos/
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
+import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessDetail, freshnessOf } from "@/lib/freshness";
 import { platformLabel, statusTone } from "@/lib/integrations";
 import { defaultWindow } from "@/lib/periods";
 
@@ -12,15 +13,14 @@ const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: 
 export default async function Integrations({ params }: { params: Promise<{ org: string; brand: string }> }) {
   const { org, brand } = await params;
   const client = await api(`/o/${org}/b/${brand}/integrations`);
-  const [connectors, accounts] = await Promise.all([
+  const path = { params: { path: { org_id: org, brand_id: brand } } };
+  const [connectors, accounts, sources] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/connectors", { params: { path: { org_id: org } } }).then((r) => data(r)),
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", {
-        params: { path: { org_id: org, brand_id: brand } },
-      })
-      .then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", path).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/sources", path).then((r) => data(r)),
   ]);
   const byPlatform = new Map(connectors.map((c) => [c.platform, c]));
+  const sourceById = new Map(sources.map((s) => [s.id, s]));
   const connectable = connectors.filter((c) => c.connectable);
   const window = defaultWindow(new Date());
 
@@ -39,12 +39,17 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
           ) : null}
           {accounts.map((a) => {
             const resources = byPlatform.get(a.platform)?.sync_resources ?? [];
+            const source = a.data_source_id ? sourceById.get(a.data_source_id) : undefined;
+            const freshness = source ? freshnessOf(source.freshness) : undefined;
             return (
               <Card key={a.id} role="region" className="flex flex-col gap-3" aria-label={`${a.display_name} account`}>
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="font-medium">{a.display_name}</h2>
                   <Badge tone={statusTone(a.status)}>{a.status}</Badge>
                   {a.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
+                  {a.status === "connected" && freshness ? (
+                    <Badge tone={FRESHNESS_TONE[freshness]}>{FRESHNESS_LABEL[freshness]}</Badge>
+                  ) : null}
                 </div>
                 <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[9rem_1fr]">
                   <dt className="text-fg-muted">Platform</dt>
@@ -55,6 +60,12 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                   <dd>{a.channel}</dd>
                   <dt className="text-fg-muted">Connected</dt>
                   <dd>{when(a.connected_at)}</dd>
+                  {source ? (
+                    <>
+                      <dt className="text-fg-muted">Numbers</dt>
+                      <dd>{freshnessDetail(source, when)}</dd>
+                    </>
+                  ) : null}
                   {a.revoked_at ? (
                     <>
                       <dt className="text-fg-muted">Disconnected</dt>

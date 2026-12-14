@@ -36,7 +36,7 @@ Governance: **PauseControl** (scope picker, confirmation), ApprovalQueue, AuditT
 | forecast | italic, "forecast" chip, horizon |
 | proxy | value with "proxy for X" chip |
 | unavailable | "—" with reason tooltip, never 0 |
-Plus freshness dot (fresh / stale / provisional) and source logos. Click → Inspector drawer: definition & version, formula, inputs with source records, sync time, attribution model, limitations, trend.
+Plus freshness dot (fresh / stale / provisional) and source logos. As built (P2): a freshness badge per source (Fresh green; Stale and Never synced amber; No freshness target neutral; unknown states shown as Stale) with a sentence on the last sync and the target, on the Integrations page and in the Inspector's sources, and a "Stale data" warning on a KPI result fed by a stale source. Click → Inspector drawer: definition & version, formula, inputs with source records, sync time, attribution model, limitations, trend.
 
 ## 6. WeightAllocator (objective weighting)
 Based on the reference mock: sliders capture **raw importance**; a stacked bar shows the **live normalized split**; the footer shows "Raw total 280% → normalized to 100%" informationally rather than as an error, and Save always stores normalized weights. Includes: lock a weight, reset, per-objective floor constraint editor, version history, and a preview of which KPIs each objective uses. Accessible: sliders have numeric inputs, keyboard steps of 1/10.

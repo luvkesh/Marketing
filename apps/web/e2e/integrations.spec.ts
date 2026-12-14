@@ -1,6 +1,19 @@
-import { expect, test } from "@playwright/test";
+import { execFileSync } from "node:child_process";
+import path from "node:path";
+
+import { expect, test, type Page } from "@playwright/test";
 
 import { onboard } from "./helpers";
+
+/** A day and a half cannot pass in a test: backdate the brand's last syncs instead. */
+function ageSources(page: Page, hours: number): void {
+  const match = /\/o\/([^/]+)\/b\/([^/]+)\//.exec(new URL(page.url()).pathname);
+  if (!match) throw new Error(`not on a brand page: ${page.url()}`);
+  execFileSync("uv", ["run", "python", "-m", "tests.e2e_age_sources", match[1]!, match[2]!, String(hours)], {
+    cwd: path.join(__dirname, "..", "..", "api"),
+    encoding: "utf8",
+  });
+}
 
 test("integrations: connect a simulated account, sync demo numbers, handle expiry, disconnect", async ({ browser }) => {
   const stamp = Date.now();
@@ -16,13 +29,27 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
   const demo = page.getByRole("region", { name: "Demo page account" });
   await expect(demo.getByText("connected", { exact: true })).toBeVisible();
   await expect(demo.getByText("Demo data")).toBeVisible();
+  await expect(demo.getByText("Never synced", { exact: true })).toBeVisible();
+  await expect(demo.getByText("No successful sync yet.")).toBeVisible();
   await demo.getByText("Sync numbers").click();
   await demo.getByLabel("From").fill("2026-11-01");
   await demo.getByLabel("To").fill("2026-11-30");
   await demo.getByRole("button", { name: "Sync now" }).click();
   await expect(demo.getByText("Synced: stored 300 new or changed numbers.")).toBeVisible();
+  await expect(demo.getByText("Fresh", { exact: true })).toBeVisible();
+
+  // No sync for 40 hours, past the connector's 36-hour target: the account shows stale.
+  ageSources(page, 40);
+  await page.reload();
+  await expect(demo.getByText("Stale", { exact: true })).toBeVisible();
+  await expect(demo.getByText(/should sync at least every 36 hours\. It has been stale since/)).toBeVisible();
+  // A sync that finds nothing new still brings the numbers up to date.
+  await demo.getByText("Sync numbers").click();
+  await demo.getByLabel("From").fill("2026-11-01");
+  await demo.getByLabel("To").fill("2026-11-30");
   await demo.getByRole("button", { name: "Sync now" }).click();
   await expect(demo.getByText(/^Already synced/)).toBeVisible();
+  await expect(demo.getByText("Fresh", { exact: true })).toBeVisible();
 
   // The simulated platform reports an expired sign-in for this account reference.
   await page.getByLabel("Display name").fill("Expiring page");

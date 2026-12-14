@@ -77,6 +77,7 @@ async def create_connector_source(
     channel: str,
     account_ref: str,
     realm: str,
+    freshness_sla_hours: int | None = None,
 ) -> DataSource:
     """The source a connected account's synced numbers are stored under. Created by the
     integrations module when an account is connected."""
@@ -91,6 +92,7 @@ async def create_connector_source(
             "account_ref": account_ref,
             "data_realm": realm,
             "connector": connector,
+            "freshness_sla_hours": freshness_sla_hours,
         },
     )
 
@@ -184,6 +186,7 @@ async def ingest(
         )
     )
     if existing is not None:
+        # A retried upload delivers no newer numbers, so freshness does not move.
         return IngestResult(existing, created=False)
     if source.kind not in MANUAL_KINDS or source.connector is not None:
         raise ProblemError(
@@ -213,6 +216,7 @@ async def ingest(
         started_by=ctx.user_id,
     )
     session.add(run)
+    source.last_synced_at = datetime.now(UTC)
     await session.flush()
     session.add_all(
         MetricObservation(
@@ -334,6 +338,17 @@ async def ingest_connector_sync(
         )
     )
     if existing is not None:
+        # The platform reported the same numbers again: they are current as of now.
+        source.last_synced_at = datetime.now(UTC)
+        await session.flush()
+        await audit.record(
+            session,
+            ctx,
+            "measurement.sync_run.unchanged",
+            "sync_run",
+            existing.id,
+            {"source_id": str(source.id), "resource": resource, "sha256": digest},
+        )
         return SyncIngest(existing, created=False, written=0, unchanged=0)
 
     drafts: list[dict[str, Any]] = [
@@ -411,6 +426,7 @@ async def ingest_connector_sync(
         finished_at=datetime.now(UTC),
     )
     session.add(run)
+    source.last_synced_at = run.finished_at
     await session.flush()
     session.add_all(
         MetricObservation(

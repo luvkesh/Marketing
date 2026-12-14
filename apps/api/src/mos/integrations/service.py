@@ -237,6 +237,7 @@ async def connect(
             channel=profile.channel,
             account_ref=account_ref,
             realm=realm,
+            freshness_sla_hours=profile.freshness_sla_hours,
         )
         source_id = source.id
     elif source_id is not None:

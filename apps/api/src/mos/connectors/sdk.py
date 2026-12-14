@@ -39,6 +39,9 @@ class CapabilityProfile:
     docs_reviewed_on: date | None = None
     # Calls per account, shared by all workers (set from the platform's documented limits).
     rate_limit: BucketSpec = DEFAULT_RATE_LIMIT
+    # How long its numbers stay current without a sync: the freshness SLA of the source a
+    # connected account fills (KPI_REGISTRY.md §3.9).
+    freshness_sla_hours: int = 36
 
 
 @dataclass(frozen=True)

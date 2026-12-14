@@ -5294,6 +5294,17 @@
             "title": "Data Realm",
             "type": "string"
           },
+          "freshness": {
+            "description": "fresh, stale (no sync within the SLA), never_synced, or no_sla.",
+            "enum": [
+              "fresh",
+              "stale",
+              "never_synced",
+              "no_sla"
+            ],
+            "title": "Freshness",
+            "type": "string"
+          },
           "freshness_sla_hours": {
             "anyOf": [
               {
@@ -5314,6 +5325,18 @@
             "title": "Kind",
             "type": "string"
           },
+          "last_synced_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Synced At"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -5321,6 +5344,19 @@
           "settlement_days": {
             "title": "Settlement Days",
             "type": "integer"
+          },
+          "stale_since": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The last sync plus the SLA, when stale.",
+            "title": "Stale Since"
           },
           "status": {
             "title": "Status",
@@ -5338,7 +5374,10 @@
           "data_realm",
           "settlement_days",
           "freshness_sla_hours",
-          "created_at"
+          "created_at",
+          "last_synced_at",
+          "freshness",
+          "stale_since"
         ],
         "title": "SourceOut",
         "type": "object"

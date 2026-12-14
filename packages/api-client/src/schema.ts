@@ -1426,6 +1426,83 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/opportunity-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Suggestions */
+        get: operations["list_suggestions_api_v1_orgs__org_id__brands__brand_id__opportunity_suggestions_get"];
+        put?: never;
+        /**
+         * Ask For Suggestions
+         * @description Queues a request for the opportunity analyst. Poll it until it leaves ``requested``
+         *     and ``analysing``.
+         */
+        post: operations["ask_for_suggestions_api_v1_orgs__org_id__brands__brand_id__opportunity_suggestions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/opportunity-suggestions/{suggestion_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Suggestion */
+        get: operations["get_suggestion_api_v1_orgs__org_id__brands__brand_id__opportunity_suggestions__suggestion_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/opportunity-suggestions/{suggestion_id}/candidates/{index}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept Candidate
+         * @description Records the candidate as an opportunity in your name, scored by code; the opportunity
+         *     names the agent's run.
+         */
+        post: operations["accept_candidate_api_v1_orgs__org_id__brands__brand_id__opportunity_suggestions__suggestion_id__candidates__index__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/opportunity-suggestions/{suggestion_id}/candidates/{index}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Candidate */
+        post: operations["reject_candidate_api_v1_orgs__org_id__brands__brand_id__opportunity_suggestions__suggestion_id__candidates__index__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/opportunity-weights": {
         parameters: {
             query?: never;
@@ -5168,6 +5245,55 @@ export interface components {
             /** Value Status */
             value_status: string;
         };
+        /**
+         * OpportunityCandidateOut
+         * @description One opportunity the agent proposed. It becomes an opportunity, scored by code, only
+         *     when a person accepts it.
+         */
+        OpportunityCandidateOut: {
+            /** Audience Segment Ids */
+            audience_segment_ids: string[];
+            /** Decided At */
+            decided_at: string | null;
+            /** Decided By */
+            decided_by: string | null;
+            /** Description */
+            description: string;
+            /** Finding Ids */
+            finding_ids: string[];
+            /** Index */
+            index: number;
+            /**
+             * Issues
+             * @description Why it cannot be accepted.
+             */
+            issues: string[];
+            /** Note */
+            note: string | null;
+            /** Objective Ids */
+            objective_ids: string[];
+            /** Opportunity Id */
+            opportunity_id: string | null;
+            /** Risks */
+            risks: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "accepted" | "rejected";
+            /** Topic */
+            topic: string;
+            /**
+             * Warnings
+             * @description What a person should check before accepting.
+             */
+            warnings: string[];
+        };
+        /** OpportunityCandidateRejectIn */
+        OpportunityCandidateRejectIn: {
+            /** Note */
+            note?: string | null;
+        };
         /** OpportunityIn */
         OpportunityIn: {
             /**
@@ -5228,6 +5354,11 @@ export interface components {
             id: string;
             /** Objective Ids */
             objective_ids: string[];
+            /**
+             * Proposed By Execution Id
+             * @description The opportunity analyst's run, when a person accepted its candidate.
+             */
+            proposed_by_execution_id: string | null;
             /** Risk Level */
             risk_level: number | null;
             /** Risks */
@@ -5367,6 +5498,61 @@ export interface components {
              * @enum {string}
              */
             status: "new" | "accepted" | "rejected" | "planned";
+        };
+        /** OpportunitySuggestionIn */
+        OpportunitySuggestionIn: {
+            /**
+             * Focus
+             * @description What the opportunities should be about; the agent reads the brand's 50 most relevant active findings either way.
+             */
+            focus?: string | null;
+        };
+        /**
+         * OpportunitySuggestionOut
+         * @description ``reason`` says why a request failed (for example: the opportunity analyst has no
+         *     active version yet).
+         */
+        OpportunitySuggestionOut: {
+            /** Agent Execution Id */
+            agent_execution_id: string | null;
+            /** Candidates */
+            candidates: components["schemas"]["OpportunityCandidateOut"][];
+            /** Confidence */
+            confidence: ("low" | "medium" | "high") | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Finding Ids */
+            finding_ids: string[];
+            /** Finished At */
+            finished_at: string | null;
+            /** Focus */
+            focus: string | null;
+            /** Gaps */
+            gaps: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "requested" | "analysing" | "answered" | "failed";
+            /** Summary */
+            summary: string | null;
         };
         /** OpportunityWeightsIn */
         OpportunityWeightsIn: {
@@ -10887,6 +11073,181 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OpportunityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_suggestions_api_v1_orgs__org_id__brands__brand_id__opportunity_suggestions_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunitySuggestionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_for_suggestions_api_v1_orgs__org_id__brands__brand_id__opportunity_suggestions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpportunitySuggestionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunitySuggestionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_suggestion_api_v1_orgs__org_id__brands__brand_id__opportunity_suggestions__suggestion_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                suggestion_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunitySuggestionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_candidate_api_v1_orgs__org_id__brands__brand_id__opportunity_suggestions__suggestion_id__candidates__index__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                suggestion_id: string;
+                index: number;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunitySuggestionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_candidate_api_v1_orgs__org_id__brands__brand_id__opportunity_suggestions__suggestion_id__candidates__index__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                suggestion_id: string;
+                index: number;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpportunityCandidateRejectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunitySuggestionOut"];
                 };
             };
             /** @description Validation Error */

@@ -32,6 +32,7 @@ from mos.measurement import service as measurement
 from mos.orchestration import (
     agent_tasks,
     monthly_plan,
+    opportunity_suggestion,
     research_question,
     task_graph,
     weekly_review,
@@ -51,6 +52,8 @@ from mos.orchestration.types import (
     GraphStep,
     MonthlyPlanRunRequest,
     MonthlyPlanStep,
+    OpportunitySuggestionRunRequest,
+    OpportunitySuggestionStep,
     OrgDeletionCheck,
     OrgDeletionReport,
     OrgDeletionRequest,
@@ -335,6 +338,45 @@ class ResearchQuestionActivities:
         ctx = _system(request.org_id)
         async with tenant_session(ctx, self.maker) as session:
             return await research_question.fail(session, ctx, request, reason)
+
+
+@dataclass
+class OpportunitySuggestionActivities:
+    """The opportunity suggestion's database steps (opportunity_suggestion.py), each its own
+    transaction."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="opportunity_suggestion_prepare")
+    async def prepare(self, request: OpportunitySuggestionRunRequest) -> OpportunitySuggestionStep:
+        info = activity.info()
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await opportunity_suggestion.prepare(
+                    session, ctx, request, f"{info.workflow_id}/{info.workflow_run_id}"
+                )
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="opportunity_suggestion_record")
+    async def record(
+        self, request: OpportunitySuggestionRunRequest, task_id: UUID
+    ) -> OpportunitySuggestionStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await opportunity_suggestion.record(session, ctx, request, task_id)
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="opportunity_suggestion_fail")
+    async def fail(
+        self, request: OpportunitySuggestionRunRequest, reason: str
+    ) -> OpportunitySuggestionStep:
+        ctx = _system(request.org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            return await opportunity_suggestion.fail(session, ctx, request, reason)
 
 
 @dataclass

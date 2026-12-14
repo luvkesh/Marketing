@@ -12,7 +12,12 @@ Last updated: 2026-12-14 · Current phase: **P3 Research & planning (started 202
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
-- P3 PR "Opportunity analyst": backlog 3.3.3, part 1 (the workflow recording its candidates for people to accept, and the page, come next).
+- P3 PR "Opportunity suggestions": backlog 3.3.3, part 2 (the page comes next).
+  - A person asks the opportunity analyst for suggestions (`POST /opportunity-suggestions`, optional focus); the brand's 50 most relevant active findings are given, with its active objectives, audience segments and the topics of its opportunities; at most 2 requests are open per brand. The relay starts `OpportunitySuggestion`, which runs the agent as an `AgentTask` and keeps its answer on the request (migration 0047).
+  - Each candidate waits for a person: accepting creates the opportunity in their name, naming the agent's run (`content_opportunity.proposed_by_execution_id`), with its links checked again and the score computed by code; an agent's opportunity without a finding is refused (`finding_required`). Rejecting keeps an optional note. A candidate on a finding that is no longer active cannot be accepted; one repeating an open topic carries a warning.
+  - Without an active analyst (a draft until a live eval) the request fails at once with "The opportunity analyst has no active version yet…".
+  - Verified: 6 tests (asking with the most relevant active findings, the open limit, other organizations see nothing, viewers read but do not ask; no active agent fails the request and cancels the run; a scripted run through prepare, the agent task and record, then accept with provenance, links and a code score, repeat, reject with a note; issues, `finding_required` and archived findings refused; the relay starts the Temporal workflow end to end).
+- P3 PR "Opportunity analyst" (merged): backlog 3.3.3, part 1 (the workflow recording its candidates for people to accept, and the page, come next).
   - `d3.opportunity_analyst@1` (draft until a live eval with model credentials; `llm_tool_loop`, content strategy): input `opportunity.request@1` (findings, objectives, segments, open topics, an optional focus), output `opportunity.candidates@1` (candidates with topic, description, risks and links; at least one finding each; no score, since code scores accepted opportunities).
   - Guard: a candidate may link only findings it was given or read with `research.findings.read` in the same run, and only the objectives and segments given, each once (blocking); a repeated topic is flagged.
   - Eval set of 6 cases (golden, edge, adversarial: instructions and fake ids inside a finding), one with a findings tool stub.

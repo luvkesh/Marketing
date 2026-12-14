@@ -391,3 +391,30 @@ class ResearchQuestionReport(BaseModel):
     question_id: UUID
     status: str
     reason: str | None = None
+
+
+class OpportunitySuggestionRunRequest(BaseModel):
+    """Suggest opportunities for one person's request (``OpportunitySuggestion``, 3.3.3)."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    suggestion_id: UUID
+
+    @property
+    def workflow_id(self) -> str:
+        return f"opportunity-suggestion:{self.suggestion_id}"
+
+
+class OpportunitySuggestionStep(BaseModel):
+    """What runs next: the opportunity analyst's task, or nothing."""
+
+    next: Literal["analyse", "done"]
+    task_id: UUID | None = None
+    status: str
+    reason: str | None = None
+
+
+class OpportunitySuggestionReport(BaseModel):
+    suggestion_id: UUID
+    status: str
+    reason: str | None = None

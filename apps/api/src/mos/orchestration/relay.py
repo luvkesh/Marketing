@@ -21,6 +21,9 @@ turned into Temporal calls:
   planner draft the plan once (it ends proposed, applied, escalated, refused or failed);
 - ``research.question_asked`` starts ``ResearchQuestion``, which has the research agent
   answer the question once (its findings then wait for people, or the question fails);
+- ``opportunities.suggestions_requested`` starts ``OpportunitySuggestion``, which has the
+  opportunity analyst answer once (its candidates then wait for people, or the request
+  fails);
 - ``org.deletion_scheduled`` starts ``OrgDeletion``, which purges the organization when the
   deletion is due, and ``org.deletion_cancelled`` signals it to read the deletion again;
 - events about a workflow run that a ``TaskGraph`` drives (the event names it as the run's
@@ -61,6 +64,7 @@ from mos.orchestration.types import (
     DataExportRequest,
     GraphRequest,
     MonthlyPlanRunRequest,
+    OpportunitySuggestionRunRequest,
     OrgDeletionRequest,
     ResearchQuestionRunRequest,
     SignInReleaseRequest,
@@ -71,6 +75,7 @@ from mos.orchestration.workflows import (
     ApprovalWaitWorkflow,
     DataExportWorkflow,
     MonthlyPlanWorkflow,
+    OpportunitySuggestionWorkflow,
     OrgDeletionWorkflow,
     ResearchQuestionWorkflow,
     SignInReleaseWorkflow,
@@ -112,6 +117,7 @@ class Relay:
             "research.capture_requested": self._start_web_capture,
             "planning.monthly_plan_requested": self._start_monthly_plan,
             "research.question_asked": self._start_research_question,
+            "opportunities.suggestions_requested": self._start_opportunity_suggestion,
         }
 
     async def deliver(self, event: OutboxEvent) -> None:
@@ -204,6 +210,20 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # researched once already
             await self._client.start_workflow(
                 ResearchQuestionWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_opportunity_suggestion(self, event: OutboxEvent) -> None:
+        request = OpportunitySuggestionRunRequest(
+            org_id=event.organization_id, suggestion_id=event.entity_id
+        )
+        with suppress(WorkflowAlreadyStartedError):  # analysed once already
+            await self._client.start_workflow(
+                OpportunitySuggestionWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

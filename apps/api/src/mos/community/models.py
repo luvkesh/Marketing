@@ -37,6 +37,8 @@ class CommunityComment(IdMixin, TimestampMixin, Base):
     __table_args__ = (
         brand_fk(),
         UniqueConstraint("integration_account_id", "platform_comment_id"),
+        # The target of brand-scoped references (the brand's replies to it).
+        UniqueConstraint("organization_id", "brand_id", "id"),
         ForeignKeyConstraint(
             ["organization_id", "brand_id", "integration_account_id"],
             [

@@ -119,6 +119,12 @@ def upgrade() -> None:
             "platform_comment_id",
             name=op.f("uq_community_comment_integration_account_id_platform_comment_id"),
         ),
+        sa.UniqueConstraint(
+            "organization_id",
+            "brand_id",
+            "id",
+            name=op.f("uq_community_comment_organization_id_brand_id_id"),
+        ),
     )
     op.create_index(
         "ix_community_comment_brand_time",

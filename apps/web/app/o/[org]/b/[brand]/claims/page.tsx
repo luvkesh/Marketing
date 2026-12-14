@@ -53,6 +53,7 @@ export default async function Claims({ params }: { params: Promise<{ org: string
                 ) : (
                   <Badge tone="warning">evidence missing</Badge>
                 )}
+                {c.disclosure ? <p className="mt-1">Required disclosure: {c.disclosure}</p> : null}
                 {c.markets.length ? <p className="mt-1">Markets: {c.markets.join(", ")}</p> : null}
                 {c.valid_from || c.valid_to ? (
                   <p className="mt-1">
@@ -72,6 +73,7 @@ export default async function Claims({ params }: { params: Promise<{ org: string
                           id={`edit-${c.id}`}
                           defaults={{
                             claim_text: c.claim_text,
+                            disclosure: c.disclosure,
                             evidence: evidenceText(c.evidence),
                             markets: c.markets.join(", "),
                             no_evidence_acknowledged: c.no_evidence_acknowledged,

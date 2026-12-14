@@ -18,7 +18,7 @@ from mos.audit import service as audit
 from mos.brand.service import brand_rules
 from mos.core.db import OrgContext
 from mos.core.errors import not_found
-from mos.creative import checks, claims, formats, media
+from mos.creative import checks, claims, formats, licences, media
 from mos.creative.models import ChannelAdaptation, ContentBrief, MasterContent, QaReview
 from mos.planning.calendar import local_of
 from mos.planning.models import CalendarEntry
@@ -82,16 +82,23 @@ async def material(session: AsyncSession, subject: Subject) -> checks.Material:
     entry = await session.get(CalendarEntry, subject.calendar_entry_id)
     if entry is None:
         raise not_found("calendar entry")
+    planned_day = local_of(entry).date()
+    today = await claims.today(session, subject.brand_id)
     allowed: frozenset[UUID] | None = None
     limits: formats.FormatLimits | None = None
     shown: list[formats.Media] = []
     unusable: list[int] = []
+    licensed: list[licences.Shown] = []
     copy: dict[str, Any] = {}
     if isinstance(subject, ChannelAdaptation):
         # An adaptation carries its master content's claims, which the brief allowed.
         master = await session.get(MasterContent, subject.master_content_id)
         named = list(master.claim_ids) if master else []
         shown, unusable = await media.load(session, subject.brand_id, subject.asset_version_ids)
+        # It goes out on the planned day, or as soon as approved once that has passed.
+        licensed = await licences.shown(
+            session, subject.brand_id, subject.asset_version_ids, max(planned_day, today)
+        )
         limits = formats.limits(subject.channel, subject.format)
         copy = subject.copy
     else:
@@ -100,18 +107,15 @@ async def material(session: AsyncSession, subject: Subject) -> checks.Material:
         brief = await session.get(ContentBrief, subject.brief_id)
         allowed = frozenset(brief.claim_ids) if brief else frozenset()
     rows = await claims.by_id(session, set(named))
+    own = [c for c in rows.values() if c.brand_id == subject.brand_id]
     _, banned = await brand_rules(session, subject.brand_id)
     return checks.Material(
         subject_type=_type_of(subject),
         texts=_texts(subject),
         claim_ids=named,
-        claim_texts={c.id: c.claim_text for c in rows.values() if c.brand_id == subject.brand_id},
+        claim_texts={c.id: c.claim_text for c in own},
         unusable=await claims.unusable(
-            session,
-            subject.brand_id,
-            named,
-            planned_day=local_of(entry).date(),
-            today=await claims.today(session, subject.brand_id),
+            session, subject.brand_id, named, planned_day=planned_day, today=today
         ),
         allowed_claim_ids=allowed,
         banned_terms=banned,
@@ -119,6 +123,8 @@ async def material(session: AsyncSession, subject: Subject) -> checks.Material:
         copy=copy,
         media=shown,
         unusable_assets=unusable,
+        licences=licensed,
+        disclosures={c.id: c.disclosure for c in own if c.disclosure},
     )
 
 

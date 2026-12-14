@@ -21,7 +21,17 @@ The three run on channel adaptations too (backlog 4.2.2), with two more:
   (``mos.creative.formats``); a measure a limit needs but that is unknown fails.
 - ``assets_usable@1``: every asset version shown is stored and its asset active.
 
-Required disclosures, text contrast, logo use and asset licences come with 4.4.1 part 2.
+Part 2 (backlog 4.4.1) adds:
+
+- ``disclosures_present@1`` (master content and adaptations): the disclosure of every
+  claim the version names that has one (``approved_claim.disclosure``, such as "T&Cs
+  apply") appears in one of its text fields, in any case and spacing, a final full stop
+  optional. Text on images comes with templates (4.2.3).
+- ``licences_valid@1`` (adaptations): every brand asset shown has a current licence that
+  has started and not expired on the day it goes out (the planned day, or today when that
+  has passed).
+
+Text contrast and logo use are measured on templates and come with them (4.2.3).
 """
 
 from collections.abc import Callable, Mapping, Sequence
@@ -32,6 +42,7 @@ from uuid import UUID
 from mos.agents.hybrid import banned_matches, excerpt, normal, unapproved_figures
 from mos.creative import formats
 from mos.creative.claims import Unusable
+from mos.creative.licences import Shown
 
 REASONS: Final = {
     "not_found": "Claim not found for this brand",
@@ -69,6 +80,9 @@ class Material:
     copy: Mapping[str, str | Sequence[str]] = field(default_factory=dict)
     media: Sequence[formats.Media] = ()
     unusable_assets: Sequence[int] = ()
+    licences: Sequence[Shown] = ()
+    # The named claims' required disclosures, by claim.
+    disclosures: Mapping[UUID, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -133,14 +147,51 @@ def _assets_usable(m: Material) -> list[Finding]:
     ]
 
 
+def _plain(text: str) -> str:
+    return " ".join(normal(text).casefold().split())
+
+
+def _disclosures(m: Material) -> list[Finding]:
+    texts = [_plain(value) for _, value in m.texts]
+    found: list[Finding] = []
+    for i, claim_id in enumerate(m.claim_ids):
+        wanted = m.disclosures.get(claim_id)
+        if not wanted:
+            continue
+        needle = _plain(wanted).rstrip(".")
+        if not any(needle in text for text in texts):
+            found.append(Finding(f"claim_ids[{i}]", f'Required disclosure missing: "{wanted}"'))
+    return found
+
+
+def _licences(m: Material) -> list[Finding]:
+    found: list[Finding] = []
+    for s in m.licences:
+        name = f"asset_version_ids[{s.position}]"
+        if s.state == "missing":
+            found.append(Finding(name, "No licence recorded for the asset"))
+        elif s.state == "expired":
+            found.append(
+                Finding(name, f"Licence expired before the day it goes out ({s.expires_on})")
+            )
+        elif s.state == "not_started":
+            found.append(
+                Finding(name, f"Licence not started by the day it goes out ({s.starts_on})")
+            )
+    return found
+
+
 _ALL: Final = frozenset({"content_brief", "master_content", "channel_adaptation"})
 _ADAPTATION: Final = frozenset({"channel_adaptation"})
+_COPY: Final = frozenset({"master_content", "channel_adaptation"})
 REGISTRY: Final[tuple[Check, ...]] = (
     Check("prohibited_terms", 1, _ALL, _prohibited_terms),
     Check("claims_usable", 1, _ALL, _claims_usable),
     Check("figures_from_claims", 1, _ALL, _figures_from_claims),
     Check("format_limits", 1, _ADAPTATION, _format_limits),
     Check("assets_usable", 1, _ADAPTATION, _assets_usable),
+    Check("disclosures_present", 1, _COPY, _disclosures),
+    Check("licences_valid", 1, _ADAPTATION, _licences),
 )
 
 

@@ -66,8 +66,14 @@ class Evidence(BaseModel):
     description: str | None = Field(default=None, max_length=1000)
 
 
+def _disclosure(value: str | None) -> str | None:
+    """One line, single spaced; empty means none."""
+    return " ".join(value.split()) or None if value is not None else None
+
+
 class ClaimIn(BaseModel):
     claim_text: str = Field(min_length=3, max_length=2000)
+    disclosure: str | None = Field(default=None, max_length=500)
     evidence: list[Evidence] = []
     no_evidence_acknowledged: bool = False
     markets: list[str] = []
@@ -81,19 +87,31 @@ class ClaimIn(BaseModel):
             raise ValueError("markets must be ISO 3166-1 alpha-2 codes")
         return v
 
+    @field_validator("disclosure")
+    @classmethod
+    def _one_line(cls, v: str | None) -> str | None:
+        return _disclosure(v)
+
 
 class ClaimPatch(BaseModel):
     claim_text: str | None = Field(default=None, min_length=3, max_length=2000)
+    disclosure: str | None = Field(default=None, max_length=500)
     evidence: list[Evidence] | None = None
     no_evidence_acknowledged: bool | None = None
     markets: list[str] | None = None
     valid_from: date | None = None
     valid_to: date | None = None
 
+    @field_validator("disclosure")
+    @classmethod
+    def _one_line(cls, v: str | None) -> str | None:
+        return _disclosure(v)
+
 
 class ClaimOut(Orm):
     id: UUID
     claim_text: str
+    disclosure: str | None
     evidence: list[dict[str, Any]]
     no_evidence_acknowledged: bool
     markets: list[str]

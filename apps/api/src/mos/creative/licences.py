@@ -3,9 +3,11 @@
 A licence is never edited: recording one makes it the asset's current licence and keeps
 the earlier ones as history. An asset's licence is ``valid``, ``expiring`` (its last day is
 within ``EXPIRING_DAYS``), ``expired``, ``not_started`` or ``missing``, counted in the
-brand's time zone. Adaptations will refuse assets whose licence has expired (backlog 4.4.1).
+brand's time zone. QA fails a channel adaptation showing an asset whose licence is missing,
+expired or not started on the day it goes out (check ``licences_valid``, backlog 4.4.1).
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from typing import Final, Literal
@@ -19,7 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
-from mos.creative.models import AssetLicense, CreativeAsset
+from mos.creative.models import AssetLicense, AssetVersion, CreativeAsset
 from mos.tenancy.models import Brand
 
 EXPIRING_DAYS: Final = 30
@@ -106,6 +108,46 @@ def where_state(
     return query.where(
         cur.c.id.is_not(None), started, or_(cur.c.expires_on.is_(None), cur.c.expires_on > soon)
     )
+
+
+@dataclass(frozen=True)
+class Shown:
+    """The licence state of the asset shown at ``position`` of an adaptation."""
+
+    position: int
+    state: LicenceState
+    starts_on: date | None
+    expires_on: date | None
+
+
+async def shown(
+    session: AsyncSession, brand_id: UUID, asset_version_ids: Sequence[UUID], on: date
+) -> list[Shown]:
+    """Each shown version's asset licence state on ``on``, in order; versions that are not
+    the brand's are left out (the assets check reports them)."""
+    if not asset_version_ids:
+        return []
+    rows = await session.execute(
+        select(AssetVersion.id, AssetVersion.asset_id).where(
+            AssetVersion.id.in_(list(asset_version_ids)), AssetVersion.brand_id == brand_id
+        )
+    )
+    asset_of = {version_id: asset_id for version_id, asset_id in rows}
+    licences = await current(session, list(set(asset_of.values())))
+    out: list[Shown] = []
+    for i, version_id in enumerate(asset_version_ids):
+        if version_id not in asset_of:
+            continue
+        licence = licences.get(asset_of[version_id])
+        out.append(
+            Shown(
+                i,
+                state(licence, on),
+                licence.starts_on if licence else None,
+                licence.expires_on if licence else None,
+            )
+        )
+    return out
 
 
 async def history(session: AsyncSession, asset_id: UUID) -> list[AssetLicense]:

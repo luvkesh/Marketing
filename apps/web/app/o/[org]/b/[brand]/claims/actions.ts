@@ -11,6 +11,7 @@ const base = (org: string, brand: string) => `/o/${org}/b/${brand}/claims`;
 function fields(form: FormData) {
   return {
     claim_text: text(form, "claim_text"),
+    disclosure: optional(form, "disclosure"),
     evidence: parseEvidence(text(form, "evidence")),
     markets: csv(form, "markets").map((m) => m.toUpperCase()),
     no_evidence_acknowledged: form.get("no_evidence_acknowledged") === "on",

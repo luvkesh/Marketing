@@ -2364,6 +2364,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Publication Metrics */
+        get: operations["publication_metrics_api_v1_orgs__org_id__brands__brand_id__publications__publication_id__metrics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}/posted": {
         parameters: {
             query?: never;
@@ -7962,6 +7979,29 @@ export interface components {
             superseded_at: string | null;
             /** Version */
             version: number;
+        };
+        /**
+         * PostMetricsOut
+         * @description A published post's numbers (backlog 5.5.1): each a ``MetricValue`` computed in code
+         *     from the registry, with the observations it used and the stored platform responses
+         *     they came from.
+         */
+        PostMetricsOut: {
+            /**
+             * As Of
+             * @description The day the platform's numbers are as of.
+             */
+            as_of: string | null;
+            /** Observations */
+            observations: components["schemas"]["ObservationOut"][];
+            /**
+             * Runs
+             * @description The platform responses, stored unchanged.
+             */
+            runs: components["schemas"]["SyncRunOut"][];
+            source: components["schemas"]["SourceOut"] | null;
+            /** Values */
+            values: components["schemas"]["MetricValue"][];
         };
         /** PostedIn */
         PostedIn: {
@@ -16328,6 +16368,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publication_metrics_api_v1_orgs__org_id__brands__brand_id__publications__publication_id__metrics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publication_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostMetricsOut"];
                 };
             };
             /** @description Validation Error */

@@ -48,6 +48,20 @@ export default async function AdaptationPage({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publishing/accounts", { params: { path } }).then(data),
   ]);
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
+  const metrics = Object.fromEntries(
+    await Promise.all(
+      publications
+        .filter((p) => p.status === "published")
+        .map(async (p) => [
+          p.id,
+          data(
+            await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}/metrics", {
+              params: { path: { ...path, publication_id: p.id } },
+            }),
+          ),
+        ]),
+    ),
+  );
   const versions = siblings.filter((a) => a.channel === adaptation.channel && a.format === adaptation.format);
   const open = versions.find((v) => v.status === "draft" || v.status === "in_qa");
   const move = (status: "draft" | "in_qa" | "approved" | "rejected") =>
@@ -177,6 +191,7 @@ export default async function AdaptationPage({
               adaptation={adaptation}
               publications={publications}
               accounts={accounts}
+              metrics={metrics}
               timeZone={brandRow.timezone}
               canPublish={PUBLISHING_ROLES.includes(role)}
             />

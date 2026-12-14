@@ -21,13 +21,21 @@ reference's last ``:`` part (``demo-ig:unknown``):
 - ``fail``: refused; ``unknown``: the post is made but the answer is lost;
 - ``lost_once``: the first send never arrives and its answer is lost;
 - ``transient_once``: the first send raises a transient error before arriving.
+
+Post metrics (backlog 5.5.1): resource ``post_metrics`` reports each live post made in the
+window, with its lifetime numbers as of the window's last day (grain ``lifetime``, entity
+``post``). The numbers grow with the post's age and are generated from its id and that day,
+so the same window reads the same numbers. As platforms do, a twin reports only what its
+platform does (Instagram reports no link clicks) and now and then withholds a number,
+which measurement stores as withheld: missing is never zero. Account references ending in
+``:rate_limited`` or ``:auth_expired`` fail syncs the same way.
 """
 
 import hashlib
 import json
 from collections import Counter
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any
 
 from mos.connectors.sdk import (
@@ -37,6 +45,7 @@ from mos.connectors.sdk import (
     CapabilityProfile,
     ExecutionResult,
     Health,
+    ObservationDraft,
     PermanentError,
     PostRead,
     PublishFormat,
@@ -52,6 +61,18 @@ ACTIONS = ("content.publish", "content.edit_published", "content.delete")
 FAILURES = frozenset(
     {"auth_expired", "rate_limited", "fail", "unknown", "lost_once", "transient_once"}
 )
+POST_METRICS = "post_metrics"
+POST_ENTITY = "post"
+# What each platform reports for one post: Instagram's media insights have no link clicks.
+REPORTED: dict[str, tuple[str, ...]] = {
+    "instagram": ("impressions", "reach", "engagements"),
+    "facebook": ("impressions", "reach", "engagements", "clicks"),
+    "linkedin": ("impressions", "reach", "engagements", "clicks"),
+    "x": ("impressions", "engagements", "clicks"),
+    "youtube": ("impressions", "engagements", "clicks"),
+}
+# Post numbers keep changing for weeks: scheduled syncs read the last four weeks again.
+SETTLEMENT_DAYS = 28
 # Reserved for documentation and tests (RFC 2606): never resolves, so a simulated link can
 # never be mistaken for a real post.
 URL_BASE = "https://simulated.invalid"
@@ -161,8 +182,8 @@ class SimulatedPublisher:
             version="1",
             channel=channel,
             simulated=True,
-            sync_resources=(),
-            metrics=(),
+            sync_resources=(POST_METRICS,),
+            metrics=REPORTED[channel],
             actions=tuple(
                 a
                 for a in ACTIONS
@@ -171,6 +192,7 @@ class SimulatedPublisher:
                 or (a == "content.delete" and PUBLISHING[channel].deletes)
             ),
             publishing=PUBLISHING[channel],
+            settlement_days=SETTLEMENT_DAYS,
         )
 
     # What the simulated platform holds, for tests.
@@ -208,7 +230,78 @@ class SimulatedPublisher:
         return Health(True, f"simulated {self.channel} reachable")
 
     async def sync(self, account: Account, resource: str, window: SyncWindow) -> SyncResult:
-        raise PermanentError("this simulated platform only publishes")
+        self._demo_only(account)
+        if resource != POST_METRICS:
+            raise PermanentError(f"unknown resource {resource!r}")
+        suffix = account.account_ref.rpartition(":")[2] if ":" in account.account_ref else ""
+        if suffix == "rate_limited":
+            raise RateLimitedError(60)
+        if suffix == "auth_expired":
+            raise AuthExpiredError("simulated sign-in expired")
+        as_of = window.end
+        rows = [
+            {
+                "id": post.ref,
+                "created": post.created_at.date().isoformat(),
+                "metrics": self._post_numbers(post, as_of),
+            }
+            for post in self._platform.posts.values()
+            if post.account_ref == account.account_ref
+            and not post.deleted
+            and window.start <= post.created_at.date() <= window.end
+        ]
+        payload = {
+            "platform": self.profile.platform,
+            "account": account.account_ref,
+            "resource": resource,
+            "as_of": as_of.isoformat(),
+            "posts": rows,
+        }
+        raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+        return SyncResult(raw, "application/json", tuple(self._parse(raw)))
+
+    def _post_numbers(self, post: _Post, as_of: date) -> dict[str, int | None]:
+        def unit(*parts: str) -> float:
+            digest = hashlib.sha256("|".join((post.ref, *parts)).encode()).digest()
+            return int.from_bytes(digest[:8], "big") / 2**64
+
+        # Most of a post's audience arrives in its first days.
+        age = (as_of - post.created_at.date()).days + 1
+        grown = min(1.0, 0.45 + 0.1 * age)
+        impressions = int((800 + unit("impressions") * 9_200) * grown)
+        numbers: dict[str, int | None] = {
+            "impressions": impressions,
+            "reach": int(impressions * (0.6 + 0.3 * unit("reach"))),
+            "engagements": int(impressions * (0.01 + 0.05 * unit("engagements"))),
+            "clicks": int(impressions * (0.002 + 0.012 * unit("clicks"))),
+        }
+        reported: dict[str, int | None] = {
+            k: v for k, v in numbers.items() if k in REPORTED[self.channel]
+        }
+        # About one read in twelve the platform withholds reach, as real ones sometimes do.
+        if "reach" in reported and unit(as_of.isoformat(), "withheld") < 1 / 12:
+            reported["reach"] = None
+        return reported
+
+    def _parse(self, raw: bytes) -> list[ObservationDraft]:
+        """Observations come from the stored payload, never from anywhere else."""
+        payload = json.loads(raw)
+        as_of = date.fromisoformat(payload["as_of"])
+        return [
+            ObservationDraft(
+                metric_key=metric,
+                period_start=date.fromisoformat(row["created"]),
+                period_end=as_of,
+                grain="lifetime",
+                value=None if value is None else int(value),
+                value_status="present" if value is not None else "withheld",
+                channel=self.channel,
+                entity_type=POST_ENTITY,
+                entity_id=row["id"],
+            )
+            for row in payload["posts"]
+            for metric, value in row["metrics"].items()
+        ]
 
     def _answer(self, post: _Post, status: str = "ok") -> bytes:
         body = {"id": post.ref, "permalink": self.url(post.ref), "status": status}

@@ -137,3 +137,11 @@ export function byUrgency<T extends { status: string; scheduled_at: string }>(ro
     return rank(a) === 2 ? tb - ta : ta - tb;
   });
 }
+
+/** The KPIs a published post shows (API `mos.measurement.posts.POST_KPIS`). */
+export const POST_KPI_LABEL: Record<string, string> = {
+  impressions: "Impressions",
+  er_impressions: "Engagement rate (impressions)",
+  er_reach: "Engagement rate (reach)",
+  ctr: "Click-through rate",
+};

@@ -3,8 +3,11 @@ import { Badge, Card, Field, Input, Select } from "@mos/ui";
 import type { components } from "@mos/api-client";
 
 import { ActionForm } from "@/components/action-form";
+import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessOf } from "@/lib/freshness";
+import { formatMetric } from "@/lib/metrics";
 import {
   CANCELLABLE,
+  POST_KPI_LABEL,
   RESCHEDULABLE,
   destinations,
   inZone,
@@ -16,6 +19,50 @@ import { cancelPublication, markPosted, reschedulePublication, schedulePublicati
 
 type Publication = components["schemas"]["PublicationOut"];
 type AccountPublishing = components["schemas"]["AccountPublishingOut"];
+type PostMetrics = components["schemas"]["PostMetricsOut"];
+
+/** A published post's numbers, each with its classification, and where they came from. */
+function PostNumbers({ metrics, timeZone }: { metrics: PostMetrics; timeZone: string }) {
+  const run = metrics.runs[metrics.runs.length - 1];
+  const freshness = metrics.source ? freshnessOf(metrics.source.freshness) : null;
+  return (
+    <section className="flex flex-col gap-1 rounded-md border border-border p-2" data-testid="post-numbers">
+      <div className="flex flex-wrap items-center gap-1">
+        <span className="font-medium">
+          {metrics.as_of ? `Numbers as of ${metrics.as_of}` : "Numbers"}
+        </span>
+        {freshness ? <Badge tone={FRESHNESS_TONE[freshness]}>{FRESHNESS_LABEL[freshness]}</Badge> : null}
+        {metrics.source?.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+      </div>
+      <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5">
+        {metrics.values.map((v) => (
+          <div key={v.kpi} className="contents" data-testid={`post-${v.kpi}`}>
+            <dt className="text-fg-muted">{POST_KPI_LABEL[v.kpi] ?? v.kpi}</dt>
+            <dd className="text-right tabular-nums">
+              {v.status === "ok" && v.value !== null ? (
+                <>
+                  {formatMetric(v.value, v.unit, v.currency ?? null)}{" "}
+                  <span className="text-fg-muted">({v.classification})</span>
+                </>
+              ) : (
+                <span className="text-fg-muted">unavailable</span>
+              )}
+            </dd>
+            {v.status !== "ok" && v.reason ? (
+              <dd className="col-span-2 text-[12px] text-fg-muted">{v.reason}</dd>
+            ) : null}
+          </div>
+        ))}
+      </dl>
+      {run ? (
+        <p className="text-[12px] text-fg-muted">
+          From the platform&apos;s response read {inZone(run.started_at, timeZone)}, stored unchanged (SHA-256{" "}
+          <span className="font-mono">{run.raw_sha256?.slice(0, 12) ?? "not stored"}</span>).
+        </p>
+      ) : null}
+    </section>
+  );
+}
 
 /** Where an approved adaptation goes out, when, and what became of it (backlog 5.4.7). */
 export function PublishingPanel({
@@ -24,6 +71,7 @@ export function PublishingPanel({
   adaptation,
   publications,
   accounts,
+  metrics,
   timeZone,
   canPublish,
 }: {
@@ -32,6 +80,8 @@ export function PublishingPanel({
   adaptation: { id: string; channel: string; format: string; status: string };
   publications: Publication[];
   accounts: AccountPublishing[];
+  /** Numbers of the published ones, by publication id. */
+  metrics: Record<string, PostMetrics>;
   timeZone: string;
   canPublish: boolean;
 }) {
@@ -62,6 +112,7 @@ export function PublishingPanel({
                   : inZone(p.scheduled_at, timeZone)}
               </span>
               {p.mode === "assisted" && p.mode_reason ? <span className="text-fg-muted">{p.mode_reason}</span> : null}
+              {metrics[p.id] ? <PostNumbers metrics={metrics[p.id]!} timeZone={timeZone} /> : null}
               {p.reason ? <span data-testid="publication-reason">{p.reason}</span> : null}
               {p.url ? (
                 <a className="text-accent hover:underline" href={p.url} target="_blank" rel="noreferrer">

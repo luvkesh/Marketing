@@ -36,3 +36,9 @@ the Phase 5 notes in docs/ENGINEERING_BACKLOG.md) and serves only `demo` account
 - Failure injection: account references ending in `:auth_expired` or `:rate_limited`;
   payload `simulate` of `fail`, `unknown` (made, answer lost), `lost_once` (first send never
   arrives) or `transient_once` (first send raises a transient error).
+- Post metrics (backlog 5.5.1): resource `post_metrics` reports each live post made in the
+  sync window with its lifetime numbers as of the window's last day (grain `lifetime`,
+  entity `post`, the twin's post id). Numbers grow with the post's age and come from its id
+  and that day, so a window reads the same numbers again. Each twin reports what its
+  platform does (Instagram no link clicks; X and YouTube no reach), withholds reach about
+  one read in twelve, and settles after 28 days, which scheduled syncs read again.

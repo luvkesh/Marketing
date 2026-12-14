@@ -605,6 +605,14 @@ def _kpi(kpi_key: str, period_start: date, period_end: date) -> KpiDefinition:
     return kpi
 
 
+def evaluate(
+    kpi: KpiDefinition, found: list[tuple[MetricObservation, DataSource]], today: date
+) -> tuple[MetricValue, list[UUID], bool]:
+    """The KPI over observations a caller chose (one post's, say), without storing a
+    calculation: the value, the observation ids it used, and whether it is provisional."""
+    return _evaluate(kpi, found, None, today)
+
+
 def _evaluate(
     kpi: KpiDefinition,
     found: list[tuple[MetricObservation, DataSource]],

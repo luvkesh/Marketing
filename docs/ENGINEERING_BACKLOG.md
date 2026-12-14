@@ -294,7 +294,7 @@ Planned 2026-12-14, once the P4 backlog was built and its three exit criteria pa
 ### E5.5 Post analytics
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| 5.5.1 | Per-post metrics (Instagram media insights, Facebook post insights, LinkedIn share statistics, X public metrics, YouTube Analytics) synced into measurement for each verified post, by post entity, with the raw response kept; shown on the publication with provenance and freshness | L | 5.4.x, 2.6.5 | P5 exit 5: a post's numbers trace to the stored response; missing is not zero |
+| 5.5.1 | **Built for the simulated platforms (`post_metrics` sync, `mos.measurement.posts`, `GET …/publications/{id}/metrics`, numbers on the adaptation's Publishing card); each real connector adds its own read.** Per-post metrics (Instagram media insights, Facebook post insights, LinkedIn share statistics, X public metrics, YouTube Analytics) synced into measurement for each verified post, by post entity, with the raw response kept; shown on the publication with provenance and freshness | L | 5.4.x, 2.6.5 | P5 exit 5: a post's numbers trace to the stored response; missing is not zero |
 
 ### E5.6 Community foundations
 | ID | Task | Size | → | AC |

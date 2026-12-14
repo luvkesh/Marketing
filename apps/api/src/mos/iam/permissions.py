@@ -1,0 +1,67 @@
+"""Static role → permission matrix (v1). Custom roles arrive in P9 (E9.1).
+
+Permission keys are ``resource.action``. The matrix is code so it is reviewed, versioned
+and covered by tests; it is never decided by a model.
+"""
+
+from typing import Final
+
+PERMISSIONS: Final[frozenset[str]] = frozenset(
+    {
+        "org.read",
+        "org.update",
+        "org.delete",
+        "members.read",
+        "members.manage",
+        "brand.read",
+        "brand.manage",
+        "company.read",
+        "company.write",
+        "guidelines.write",
+        "claims.approve",
+        "catalog.write",
+        "audience.write",
+        "objectives.write",
+        "knowledge.read",
+        "knowledge.write",
+        "facts.confirm",
+        "audit.read",
+        "governance.manage",
+        "autonomy.manage",
+        "budget.manage",
+        "approvals.decide",
+        "analytics.read",
+    }
+)
+
+_READ: Final = frozenset(
+    {"org.read", "members.read", "brand.read", "company.read", "knowledge.read", "analytics.read"}
+)
+_WRITE_CONTENT: Final = frozenset(
+    {
+        "company.write",
+        "guidelines.write",
+        "catalog.write",
+        "audience.write",
+        "objectives.write",
+        "knowledge.write",
+    }
+)
+
+ROLE_PERMISSIONS: Final[dict[str, frozenset[str]]] = {
+    "owner": PERMISSIONS,
+    "admin": PERMISSIONS - {"org.delete", "budget.manage"},
+    "marketer": _READ | _WRITE_CONTENT,
+    "approver": _READ | {"approvals.decide", "claims.approve", "facts.confirm", "audit.read"},
+    "analyst": _READ | {"audit.read"},
+    "viewer": _READ,
+}
+
+ROLES: Final[tuple[str, ...]] = tuple(ROLE_PERMISSIONS)
+
+
+def permissions_for(role: str) -> frozenset[str]:
+    try:
+        return ROLE_PERMISSIONS[role]
+    except KeyError:
+        return frozenset()

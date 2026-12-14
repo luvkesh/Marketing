@@ -9,6 +9,7 @@ Requires Docker, Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 22 with
 make install          # Python + JS dependencies
 make up               # Postgres+pgvector, Redis, MinIO, Temporal dev server, Mailpit
 cp .env.example apps/api/.env
+make migrate          # schema + local app role (row-level security applies to it)
 make api              # http://localhost:8000/healthz and /readyz
 make web              # http://localhost:3000
 make check            # lint, types, module boundaries, unit tests

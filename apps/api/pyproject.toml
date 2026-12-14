@@ -11,6 +11,8 @@ dependencies = [
   "sqlalchemy[asyncio]>=2.0.30",
   "asyncpg>=0.29",
   "redis>=5.0",
+  "alembic>=1.20.1",
+  "pyjwt[crypto]>=2.15.1",
 ]
 
 [dependency-groups]
@@ -39,7 +41,8 @@ select = ["E", "F", "W", "I", "B", "UP", "N", "S", "ASYNC", "RUF", "SIM", "PT"]
 ignore = []
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101"]
+"tests/**" = ["S101", "PT012"]
+"migrations/**" = ["E501"]
 
 [tool.mypy]
 strict = true
@@ -49,7 +52,8 @@ files = ["src", "tests"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
-asyncio_default_fixture_loop_scope = "function"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
 testpaths = ["tests"]
 markers = ["integration: needs running Postgres and Redis (docker compose or CI services)"]
 
@@ -57,6 +61,11 @@ markers = ["integration: needs running Postgres and Redis (docker compose or CI 
 root_package = "mos"
 
 [[tool.importlinter.contracts]]
-name = "Layering: app entrypoint above domain modules above core"
+name = "Layering: entrypoints > domain modules > iam/audit > core"
 type = "layers"
-layers = ["mos.main", "mos.core"]
+layers = [
+  "mos.main | mos.registry | mos.cli",
+  "mos.tenancy",
+  "mos.iam | mos.audit",
+  "mos.core",
+]

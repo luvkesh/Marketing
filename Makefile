@@ -1,9 +1,11 @@
-.PHONY: up down install api web lint typecheck test test-integration check
+.PHONY: up down install migrate api web lint typecheck test test-integration check
 
 up:            ## start local dependencies
 	docker compose -f infra/docker-compose.yml up -d --wait postgres redis minio temporal mailpit
 down:
 	docker compose -f infra/docker-compose.yml down
+migrate:       ## apply migrations and create the local app DB role
+	cd apps/api && uv run alembic upgrade head && uv run python -m mos.cli db-bootstrap
 install:
 	uv sync --all-packages
 	pnpm install

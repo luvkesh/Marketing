@@ -1,0 +1,120 @@
+"""Shared fixtures.
+
+Unit tests need nothing. Tests marked ``integration`` get a fresh database
+(``<configured db>_test``) migrated to head, accessed through the RLS-bound app role.
+"""
+
+import asyncio
+from collections.abc import AsyncIterator
+from dataclasses import dataclass
+from uuid import UUID
+
+import pytest
+from alembic import command
+from alembic.config import Config
+from sqlalchemy import text
+from sqlalchemy.engine import make_url
+from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
+
+from mos.cli import _bootstrap
+from mos.core.config import get_settings
+from mos.core.ids import uuid7
+from mos.iam.models import AppUser
+from mos.tenancy.service import CreatedOrganization, create_organization
+
+
+@dataclass
+class DbHandles:
+    owner_url: str
+    app_url: str
+    owner_engine: AsyncEngine
+    app_engine: AsyncEngine
+    app_maker: async_sessionmaker[AsyncSession]
+
+
+async def _recreate_database(owner_url: str, db_name: str) -> None:
+    admin = create_async_engine(
+        make_url(owner_url).set(database="postgres"), isolation_level="AUTOCOMMIT"
+    )
+    async with admin.connect() as conn:
+        await conn.execute(text(f'DROP DATABASE IF EXISTS "{db_name}" WITH (FORCE)'))
+        await conn.execute(text(f'CREATE DATABASE "{db_name}"'))
+    await admin.dispose()
+
+
+@pytest.fixture(scope="session")
+async def test_db() -> AsyncIterator[DbHandles]:
+    settings = get_settings()
+    base_owner = make_url(str(settings.migration_database_url))
+    db_name = f"{base_owner.database}_test"
+    owner_url = base_owner.set(database=db_name).render_as_string(hide_password=False)
+    app_url = (
+        make_url(str(settings.database_url))
+        .set(database=db_name)
+        .render_as_string(hide_password=False)
+    )
+    await _recreate_database(owner_url, db_name)
+
+    cfg = Config("alembic.ini")
+    cfg.attributes["url"] = owner_url
+    await asyncio.to_thread(command.upgrade, cfg, "head")
+    app_user = make_url(app_url)
+    await _bootstrap(app_user.username or "mos_app_user", app_user.password or "mos_app", owner_url)
+
+    owner_engine = create_async_engine(owner_url)
+    app_engine = create_async_engine(app_url)
+    yield DbHandles(
+        owner_url,
+        app_url,
+        owner_engine,
+        app_engine,
+        async_sessionmaker(app_engine, expire_on_commit=False),
+    )
+    await app_engine.dispose()
+    await owner_engine.dispose()
+
+
+async def make_user(db: DbHandles, email: str) -> AppUser:
+    async with db.app_maker() as session, session.begin():
+        user = AppUser(
+            id=uuid7(),
+            oidc_issuer="https://test.invalid",
+            oidc_subject=email,
+            email=email,
+            status="active",
+        )
+        session.add(user)
+    return user
+
+
+@dataclass
+class TwoTenants:
+    a: CreatedOrganization
+    b: CreatedOrganization
+    user_a: UUID
+    user_b: UUID
+
+
+@pytest.fixture
+async def two_tenants(test_db: DbHandles) -> TwoTenants:
+    suffix = uuid7().hex[-8:]
+    ua = await make_user(test_db, f"a-{suffix}@example.test")
+    ub = await make_user(test_db, f"b-{suffix}@example.test")
+    a = await create_organization(
+        owner_user_id=ua.id,
+        name=f"Org A {suffix}",
+        brand_name="Shared Name",
+        maker=test_db.app_maker,
+    )
+    b = await create_organization(
+        owner_user_id=ub.id,
+        name=f"Org B {suffix}",
+        brand_name="Shared Name",
+        maker=test_db.app_maker,
+    )
+    return TwoTenants(a, b, ua.id, ub.id)

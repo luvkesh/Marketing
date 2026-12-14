@@ -12,6 +12,10 @@ Last updated: 2026-12-12 · Current phase: **P1 Platform foundation (started)**.
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P1 PR "database, tenancy and audit" (stacked on the foundation PR): backlog 1.2.2, 1.2.3, 1.2.6, 1.2.7.
+  - Postgres RLS with forced policies, two DB roles, composite brand FK helper, hash-chained audit log with advisory-lock ordering.
+  - Isolation suite discovers every tenant table from ORM metadata and fails if one lacks forced RLS and a policy.
+  - Verified locally against Postgres 16 + pgvector and Redis: 32 tests pass (incl. migration upgrade → downgrade → upgrade).
 - P1 PR "repository foundation": backlog 1.1.1 (monorepo scaffold), 1.1.2 (compose dev stack), 1.1.3 (CI, partial), 1.1.6 (module boundary lint).
   - Verified locally: ruff, ruff format, mypy --strict, import-linter, 4 unit tests, web lint/typecheck/build, pip-audit and pnpm audit clean.
   - Integration tests (readiness, pgvector, Redis) pass in CI against Postgres+pgvector and Redis service containers. The full compose stack has not been started anywhere yet (no Docker in the build environment).

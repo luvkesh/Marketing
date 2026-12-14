@@ -17,9 +17,9 @@ Status: Phase 0 draft v0.1. ERD: `diagrams/02-erd.md`. Physical DDL is produced 
 |---|---|
 | organization | name, legal_name, plan, region, status, default_currency, data_realm |
 | brand | org, name, timezone, default_language, status |
-| user | email, oidc_subject, name, status (global) |
-| membership | org, user, role_id, brand_scope[] |
-| role / permission / role_permission | name, permission key (e.g. `ads.budget.approve`) |
+| app_user | oidc_issuer, oidc_subject, email, name, status (global, no RLS; reachable by tenants only via membership) |
+| membership | org, user, role, brand_ids[] (NULL = all brands), status |
+| role / permission | **v1: static matrix in code** (`mos/iam/permissions.py`), role stored on membership. Tables for custom roles arrive in P9 (E9.1). |
 | policy | org, brand?, scope, rule_type, rule_json, version, is_current |
 | autonomy_setting | org, brand?, department, channel?, action_type, level 1–5, version |
 | pause_switch | scope_type (global/org/brand/department/channel/campaign), scope_id, active, reason, actor |
@@ -110,6 +110,14 @@ Status: Phase 0 draft v0.1. ERD: `diagrams/02-erd.md`. Physical DDL is produced 
 | learning_record | brand, statement, evidence refs, status (hypothesis/validated/refuted), scope |
 | optimization_decision | brand, kind, proposal jsonb, rationale, data_refs, weights_version, expected_outcome, observed_outcome, action_request_id |
 | performance_alert | brand, kpi, rule, severity, status |
+
+## 2.8 Isolation mechanics (implemented in migration 0001)
+- Two DB roles: schema owner (migrations) and `mos_app` (DML only). The app logs in as a member of `mos_app`.
+- `mos_current_org()` / `mos_current_user()` read transaction-local settings; empty → NULL → no rows.
+- Every tenant table: `ENABLE` + `FORCE ROW LEVEL SECURITY`, policy `tenant_isolation` (USING and WITH CHECK).
+- `organization` and `membership` add SELECT-only policies so a user can list their own orgs.
+- Brand-scoped child tables use the composite FK `(organization_id, brand_id) → brand(organization_id, id)` because plain FKs bypass RLS.
+- `audit_event`: `mos_app` has SELECT, INSERT only.
 
 ## 3. Indexing and partitioning (initial)
 - `(organization_id, brand_id, …)` leading on all hot tables.

@@ -1,0 +1,97 @@
+"""Organization and brand lifecycle."""
+
+from dataclasses import dataclass
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from mos.audit import service as audit
+from mos.core.db import OrgContext, get_sessionmaker, set_tenant
+from mos.core.ids import uuid7
+from mos.iam.models import Membership
+from mos.tenancy.models import Brand, Organization
+
+
+@dataclass(frozen=True)
+class CreatedOrganization:
+    organization: Organization
+    brand: Brand
+    membership: Membership
+
+
+async def create_organization(
+    *,
+    owner_user_id: UUID,
+    name: str,
+    brand_name: str,
+    default_currency: str = "INR",
+    timezone: str = "Asia/Kolkata",
+    data_realm: str = "live",
+    maker: async_sessionmaker[AsyncSession] | None = None,
+) -> CreatedOrganization:
+    """Create an organization with its first brand and the creator as owner.
+
+    The new id is generated first and set as the tenant context, so every insert passes
+    the RLS ``WITH CHECK`` for its own organization and nothing else.
+    """
+    org_id = uuid7()
+    ctx = OrgContext(
+        org_id=org_id, actor_type="user", actor_id=owner_user_id, user_id=owner_user_id
+    )
+    maker = maker or get_sessionmaker()
+    async with maker() as session, session.begin():
+        await set_tenant(session, org_id, owner_user_id)
+        org = Organization(
+            id=org_id,
+            name=name,
+            default_currency=default_currency,
+            region="ap-south-1",
+            status="active",
+            data_realm=data_realm,
+        )
+        session.add(org)
+        await session.flush()
+        brand = Brand(
+            organization_id=org_id,
+            name=brand_name,
+            timezone=timezone,
+            default_language="en-IN",
+            status="active",
+        )
+        membership = Membership(
+            organization_id=org_id, user_id=owner_user_id, role="owner", status="active"
+        )
+        session.add_all([brand, membership])
+        await session.flush()
+        await audit.record(
+            session, ctx, "organization.created", "organization", org_id, {"name": name}
+        )
+        await audit.record(session, ctx, "brand.created", "brand", brand.id, {"name": brand_name})
+        await audit.record(
+            session, ctx, "membership.created", "membership", membership.id, {"role": "owner"}
+        )
+    return CreatedOrganization(org, brand, membership)
+
+
+async def list_brands(session: AsyncSession, ctx: OrgContext) -> list[Brand]:
+    query = select(Brand).where(Brand.organization_id == ctx.org_id).order_by(Brand.name)
+    if ctx.brand_ids is not None:
+        query = query.where(Brand.id.in_(ctx.brand_ids))
+    return list((await session.scalars(query)).all())
+
+
+async def create_brand(
+    session: AsyncSession, ctx: OrgContext, *, name: str, timezone: str, default_language: str
+) -> Brand:
+    brand = Brand(
+        organization_id=ctx.org_id,
+        name=name,
+        timezone=timezone,
+        default_language=default_language,
+        status="active",
+    )
+    session.add(brand)
+    await session.flush()
+    await audit.record(session, ctx, "brand.created", "brand", brand.id, {"name": name})
+    return brand

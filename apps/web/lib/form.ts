@@ -75,6 +75,16 @@ const MESSAGES: Record<string, string> = {
   no_deletion: "No deletion is scheduled.",
   purge_started: "The deletion has started and can no longer be cancelled.",
   organization_suspended: "This organization is suspended by the platform. Nothing can change until it is resumed; contact support.",
+  source_needs_origin: "Give the source's link or its publisher.",
+  retrieved_in_future: "The date you read it cannot be in the future.",
+  document_not_verified: "Only a document that passed its checks can be cited.",
+  calculation_unavailable: "An unavailable value is no evidence, so it cannot be cited.",
+  finding_needs_source: "Choose at least one source. A finding cannot be saved without one.",
+  too_many_sources: "A finding can cite at most 20 sources.",
+  duplicate_source: "Each source can be cited once.",
+  source_not_found: "A chosen source is not available. Refresh the page.",
+  grade_above_sources: "The grade is stronger than the chosen sources support.",
+  already_archived: "This finding is already archived.",
 };
 
 /** Turns an API problem into a message a person can act on. */
@@ -92,6 +102,9 @@ function problemDetails(code: string, detail: unknown): string[] | undefined {
     const d = detail as Record<string, unknown>;
     if (code === "action_not_allowed" && Array.isArray(d.reasons)) {
       return (d.reasons as Record<string, unknown>[]).map((r) => String(r.message ?? r.code ?? ""));
+    }
+    if (code === "grade_above_sources" && typeof d.best_allowed === "string") {
+      return [`These sources allow grade ${d.best_allowed} at best.`];
     }
     if (code === "rate_limited" && typeof d.retry_after_seconds === "number") {
       const seconds = Math.max(1, Math.ceil(d.retry_after_seconds));

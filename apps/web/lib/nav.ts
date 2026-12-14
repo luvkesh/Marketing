@@ -24,6 +24,7 @@ export const NAV: readonly NavItem[] = [
   { segment: "audiences", label: "Audiences" },
   { segment: "objectives", label: "Objectives" },
   { segment: "knowledge", label: "Knowledge" },
+  { segment: "research", label: "Research" },
   { segment: "analytics", label: "Analytics" },
   { segment: "costs", label: "Costs" },
   { segment: "integrations", label: "Integrations" },

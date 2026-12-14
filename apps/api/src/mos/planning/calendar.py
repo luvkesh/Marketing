@@ -215,6 +215,7 @@ async def _revise(
     change: str,
     before: dict[str, Any] | None,
     reason: str | None,
+    proposal_id: UUID | None = None,
 ) -> CalendarEntryRevision:
     after = snapshot(entry)
     changed = sorted(k for k in SNAPSHOT if before is None or before.get(k) != after[k])
@@ -236,6 +237,7 @@ async def _revise(
         before=before,
         after=after,
         reason=reason,
+        proposal_id=proposal_id,
         **actor,
     )
     session.add(revision)
@@ -252,6 +254,7 @@ async def _revise(
             "fields": revision.changed_fields,
             "status": entry.status,
             "reason": reason,
+            "proposal_id": str(proposal_id) if proposal_id else None,
         },
     )
     return revision
@@ -303,7 +306,7 @@ async def create(
     return entry
 
 
-async def _locked(
+async def locked(
     session: AsyncSession, brand_id: UUID, entry_id: UUID, version: int
 ) -> CalendarEntry:
     entry = await session.get(CalendarEntry, entry_id, with_for_update=True)
@@ -319,6 +322,48 @@ async def _locked(
     return entry
 
 
+EDITABLE = (
+    "topic",
+    "brief",
+    "objective_id",
+    "kpi_key",
+    "campaign_id",
+    "pillar_key",
+    "audience_segment_id",
+    "opportunity_id",
+    "channel",
+    "format",
+)
+
+
+async def plan_edit(
+    session: AsyncSession, brand_id: UUID, entry: CalendarEntry, changes: dict[str, Any]
+) -> dict[str, Any]:
+    """Checks an edit against the rules without applying it: the entry's attributes and
+    their new values (``planned_local`` becomes ``planned_at`` and ``timezone``)."""
+    unknown = sorted(set(changes) - {*EDITABLE, "planned_local"})
+    if unknown:
+        raise ProblemError(422, "validation_failed", "these fields cannot be changed", unknown)
+    if entry.status == "cancelled":
+        raise ProblemError(409, "entry_cancelled", "restore the entry as an idea first")
+    brand = await _brand(session, brand_id)
+    tz = zone(brand)
+    fields = Fields(
+        **{key: changes.get(key, getattr(entry, key)) for key in EDITABLE},
+        planned_local=changes.get("planned_local", local_of(entry)),
+    )
+    values: dict[str, Any] = {key: getattr(fields, key) for key in EDITABLE}
+    values["strategy_id"] = await _check(session, brand_id, fields, entry)
+    if "planned_local" in changes:
+        values["planned_at"] = to_instant(fields.planned_local, tz)
+        values["timezone"] = brand.timezone
+    return values
+
+
+def changes_anything(entry: CalendarEntry, values: dict[str, Any]) -> bool:
+    return any(getattr(entry, key) != value for key, value in values.items())
+
+
 async def update(
     session: AsyncSession,
     ctx: OrgContext,
@@ -328,55 +373,39 @@ async def update(
     version: int,
     changes: dict[str, Any],
     reason: str | None,
+    proposal_id: UUID | None = None,
 ) -> CalendarEntry:
     """Changes the fields given. Returns the entry unchanged, with no revision, when nothing
     actually changes."""
     why = _clean(reason)
     if why is None:
         raise ProblemError(422, "reason_required", "say why the entry changes")
-    entry = await _locked(session, brand_id, entry_id, version)
-    if entry.status == "cancelled":
-        raise ProblemError(409, "entry_cancelled", "restore the entry as an idea first")
-    brand = await _brand(session, brand_id)
-    tz = zone(brand)
-    fields = Fields(
-        topic=changes.get("topic", entry.topic),
-        brief=changes.get("brief", entry.brief),
-        objective_id=changes.get("objective_id", entry.objective_id),
-        kpi_key=changes.get("kpi_key", entry.kpi_key),
-        campaign_id=changes.get("campaign_id", entry.campaign_id),
-        pillar_key=changes.get("pillar_key", entry.pillar_key),
-        audience_segment_id=changes.get("audience_segment_id", entry.audience_segment_id),
-        opportunity_id=changes.get("opportunity_id", entry.opportunity_id),
-        channel=changes.get("channel", entry.channel),
-        format=changes.get("format", entry.format),
-        planned_local=changes.get("planned_local", local_of(entry)),
-    )
-    strategy_id = await _check(session, brand_id, fields, entry)
-    before = snapshot(entry)
-    for key in (
-        "topic",
-        "brief",
-        "objective_id",
-        "kpi_key",
-        "campaign_id",
-        "pillar_key",
-        "audience_segment_id",
-        "opportunity_id",
-        "channel",
-        "format",
-    ):
-        setattr(entry, key, getattr(fields, key))
-    entry.strategy_id = strategy_id
-    if "planned_local" in changes:
-        entry.planned_at = to_instant(fields.planned_local, tz)
-        entry.timezone = brand.timezone
-    if snapshot(entry) == before:
+    entry = await locked(session, brand_id, entry_id, version)
+    values = await plan_edit(session, brand_id, entry, changes)
+    if not changes_anything(entry, values):
         return entry
+    before = snapshot(entry)
+    for key, value in values.items():
+        setattr(entry, key, value)
     entry.version += 1
     await session.flush()
-    await _revise(session, ctx, entry, change="edited", before=before, reason=why)
+    await _revise(
+        session, ctx, entry, change="edited", before=before, reason=why, proposal_id=proposal_id
+    )
     return entry
+
+
+def check_move(entry: CalendarEntry, target: str, reason: str | None) -> None:
+    current = entry.status
+    if target not in TRANSITIONS[current]:
+        raise ProblemError(
+            409,
+            "invalid_transition",
+            f"a {current.replace('_', ' ')} entry cannot become {target.replace('_', ' ')}",
+            {"allowed": sorted(TRANSITIONS[current])},
+        )
+    if target == "cancelled" and _clean(reason) is None:
+        raise ProblemError(422, "reason_required", "say why the entry is cancelled")
 
 
 async def move(
@@ -388,24 +417,18 @@ async def move(
     version: int,
     target: str,
     reason: str | None,
+    proposal_id: UUID | None = None,
 ) -> CalendarEntry:
     why = _clean(reason)
-    entry = await _locked(session, brand_id, entry_id, version)
-    current = entry.status
-    if target not in TRANSITIONS[current]:
-        raise ProblemError(
-            409,
-            "invalid_transition",
-            f"a {current.replace('_', ' ')} entry cannot become {target.replace('_', ' ')}",
-            {"allowed": sorted(TRANSITIONS[current])},
-        )
-    if target == "cancelled" and why is None:
-        raise ProblemError(422, "reason_required", "say why the entry is cancelled")
+    entry = await locked(session, brand_id, entry_id, version)
+    check_move(entry, target, why)
     before = snapshot(entry)
     entry.status = target
     entry.version += 1
     await session.flush()
-    await _revise(session, ctx, entry, change="status", before=before, reason=why)
+    await _revise(
+        session, ctx, entry, change="status", before=before, reason=why, proposal_id=proposal_id
+    )
     return entry
 
 

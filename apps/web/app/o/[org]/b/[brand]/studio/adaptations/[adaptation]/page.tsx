@@ -7,9 +7,11 @@ import { QaPanel } from "@/components/qa-panel";
 import { MODES, fieldLabel } from "@/lib/adaptation";
 import { api, data } from "@/lib/api";
 import { placement } from "@/lib/calendar";
+import { PUBLISHING_ROLES } from "@/lib/publishing";
 import { CONTENT_TONE, STATUS_LABEL } from "@/lib/studio";
 
 import { moveAdaptation } from "../../actions";
+import { PublishingPanel } from "../../publishing-panel";
 
 export default async function AdaptationPage({
   params,
@@ -25,7 +27,7 @@ export default async function AdaptationPage({
       params: { path: { ...path, adaptation_id: adaptationId } },
     }),
   );
-  const [reviews, siblings] = await Promise.all([
+  const [reviews, siblings, brandRow, me, publications, accounts] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/qa-reviews", {
         params: { path, query: { subject_type: "channel_adaptation", subject_id: adaptation.id } },
@@ -36,7 +38,16 @@ export default async function AdaptationPage({
         params: { path, query: { brief_id: adaptation.brief_id, limit: 100 } },
       })
       .then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path } }).then(data),
+    client.GET("/api/v1/me").then(data),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", {
+        params: { path, query: { adaptation_id: adaptation.id } },
+      })
+      .then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publishing/accounts", { params: { path } }).then(data),
   ]);
+  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const versions = siblings.filter((a) => a.channel === adaptation.channel && a.format === adaptation.format);
   const open = versions.find((v) => v.status === "draft" || v.status === "in_qa");
   const move = (status: "draft" | "in_qa" | "approved" | "rejected") =>
@@ -159,6 +170,17 @@ export default async function AdaptationPage({
               </Link>
             ) : null}
           </Card>
+          {adaptation.status === "approved" || publications.length ? (
+            <PublishingPanel
+              org={org}
+              brand={brand}
+              adaptation={adaptation}
+              publications={publications}
+              accounts={accounts}
+              timeZone={brandRow.timezone}
+              canPublish={PUBLISHING_ROLES.includes(role)}
+            />
+          ) : null}
           <QaPanel reviews={reviews} />
           {versions.length > 1 ? (
             <Card>

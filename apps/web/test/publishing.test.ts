@@ -1,0 +1,55 @@
+import { describe, expect, it } from "vitest";
+
+import { byUrgency, destinations, inZone, localInput, publicationStatus, withOffset } from "@/lib/publishing";
+
+describe("publishing helpers", () => {
+  it("adds the zone's offset to a wall-clock time", () => {
+    expect(withOffset("2027-01-05T10:00", "Asia/Kolkata")).toBe("2027-01-05T10:00:00+05:30");
+    expect(withOffset("2027-07-01T09:30", "Europe/London")).toBe("2027-07-01T09:30:00+01:00");
+    expect(withOffset("2027-01-01T09:30", "America/New_York")).toBe("2027-01-01T09:30:00-05:00");
+    expect(withOffset("tomorrow", "Asia/Kolkata")).toBeNull();
+  });
+
+  it("shows instants in the brand's zone", () => {
+    expect(inZone("2027-01-05T04:30:00Z", "Asia/Kolkata")).toBe("5 Jan 2027, 10:00 IST");
+    expect(localInput("2027-01-05T04:30:00Z", "Asia/Kolkata")).toBe("2027-01-05T10:00");
+  });
+
+  it("labels statuses and destinations", () => {
+    expect(publicationStatus("awaiting_person").label).toBe("to post by hand");
+    expect(publicationStatus("something_new").label).toBe("something new");
+    const accounts = [
+      {
+        account_id: "a1",
+        display_name: "Aertrip IG",
+        channel: "instagram",
+        data_realm: "demo",
+        formats: [{ format: "post", mode: "api" as const, reason: "" }],
+      },
+      {
+        account_id: "a2",
+        display_name: "Aertrip X",
+        channel: "x",
+        data_realm: "live",
+        formats: [{ format: "post", mode: "api" as const, reason: "" }],
+      },
+    ];
+    expect(destinations(accounts, "instagram", "post").map((d) => d.label)).toEqual([
+      "Aertrip IG (demo): publish automatically",
+      "No account: a person posts it",
+    ]);
+  });
+});
+
+describe("byUrgency", () => {
+  it("puts what needs a person first, then upcoming soonest first, then finished newest first", () => {
+    const rows = [
+      { id: "old-done", status: "published", scheduled_at: "2027-01-01T10:00:00Z" },
+      { id: "late", status: "scheduled", scheduled_at: "2027-01-09T10:00:00Z" },
+      { id: "held", status: "held", scheduled_at: "2027-01-08T10:00:00Z" },
+      { id: "new-done", status: "posted_by_person", scheduled_at: "2027-01-03T10:00:00Z" },
+      { id: "soon", status: "scheduled", scheduled_at: "2027-01-05T10:00:00Z" },
+    ];
+    expect(byUrgency(rows).map((r) => r.id)).toEqual(["held", "soon", "late", "new-done", "old-done"]);
+  });
+});

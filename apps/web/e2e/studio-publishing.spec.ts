@@ -1,0 +1,71 @@
+import { expect, test } from "@playwright/test";
+
+import { onboard } from "./helpers";
+import { approvedAdaptation, dayFromNow, marketer, planEntry } from "./studio-helpers";
+
+test("studio publishing: schedule to a simulated account, post one by hand, move and cancel", async ({ browser }) => {
+  test.setTimeout(150_000);
+  const stamp = Date.now();
+  const owner = await onboard(browser, `pub-owner-${stamp}@example.test`, "Publish Co", "Main");
+  await planEntry(owner, "Monsoon getaways", "LinkedIn post", dayFromNow(30));
+
+  await owner.getByRole("link", { name: "Integrations" }).click();
+  await owner.getByLabel("Platform").selectOption({ label: "Simulated LinkedIn" });
+  await owner.getByLabel("Display name").fill("Company page");
+  await owner.getByLabel("Account ID").fill(`li-${stamp}`);
+  await owner.getByRole("button", { name: "Connect", exact: true }).click();
+  await expect(owner.getByText('Simulated LinkedIn account "Company page" connected.')).toBeVisible();
+
+  const writer = await marketer(browser, owner, `pub-writer-${stamp}@example.test`);
+  const adaptationUrl = await approvedAdaptation(owner, writer, "Escape to the hills this monsoon. #monsoon");
+
+  // The writer (a marketer) schedules it at the calendar's time on the simulated page.
+  await writer.goto(adaptationUrl);
+  const panel = writer.getByTestId("publishing");
+  await expect(panel.getByText("Not scheduled anywhere yet.")).toBeVisible();
+  await expect(panel.getByLabel("Where").locator("option")).toHaveText([
+    "Company page (demo): publish automatically",
+    "No account: a person posts it",
+  ]);
+  await panel.getByRole("button", { name: "Schedule" }).click();
+  await expect(panel.getByText("Scheduled.", { exact: true })).toBeVisible();
+  const auto = panel.getByTestId("publication").filter({ hasText: "Company page" });
+  await expect(auto.getByText("scheduled", { exact: true })).toBeVisible();
+  await expect(auto.getByText("demo", { exact: true })).toBeVisible();
+
+  // A second one there is refused; one by hand is fine.
+  await panel.getByRole("button", { name: "Schedule" }).click();
+  await expect(panel.getByText("This adaptation is already going out there. Cancel that one first.")).toBeVisible();
+  await panel.getByLabel("Where").selectOption({ label: "No account: a person posts it" });
+  await panel.getByRole("button", { name: "Schedule" }).click();
+  await expect(panel.getByText("Added to the posts a person makes by hand.")).toBeVisible();
+  const byHand = panel.getByTestId("publication").filter({ hasText: "By hand" });
+  await expect(byHand.getByText("to post by hand")).toBeVisible();
+
+  // Marking it posted needs a link to a LinkedIn post.
+  await byHand.getByLabel("Link to the post").fill("https://example.com/post/1");
+  await byHand.getByRole("button", { name: "Mark as posted" }).click();
+  await expect(byHand.getByText("That is not a link to a post on this channel.")).toBeVisible();
+  await byHand.getByLabel("Link to the post").fill(`https://www.linkedin.com/posts/publish-co-${stamp}`);
+  await byHand.getByRole("button", { name: "Mark as posted" }).click();
+  await expect(byHand.getByText("posted by hand")).toBeVisible();
+  await expect(byHand.getByRole("link", { name: "Open the post (not verified)" })).toBeVisible();
+
+  // Move the automatic one a day later, then cancel it.
+  const later = `${dayFromNow(31)}T11:30`;
+  await auto.getByLabel(/^New time/).fill(later);
+  await auto.getByRole("button", { name: "Move" }).click();
+  await expect(auto.getByText("New time saved.")).toBeVisible();
+  await expect(auto.getByLabel(/^New time/)).toHaveValue(later);
+  await auto.getByRole("button", { name: "Cancel" }).click();
+  await expect(auto.getByText("cancelled", { exact: true })).toBeVisible();
+
+  // The Studio's publishing list shows both.
+  await writer.getByRole("link", { name: "Studio", exact: true }).click();
+  await writer.getByRole("link", { name: "Publishing" }).click();
+  await writer.waitForURL(/\/studio\/publishing$/);
+  const rows = writer.getByTestId("publication-row");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.filter({ hasText: "By hand" }).getByText("posted by hand")).toBeVisible();
+  await expect(rows.filter({ hasText: "Company page" }).getByText("cancelled")).toBeVisible();
+});

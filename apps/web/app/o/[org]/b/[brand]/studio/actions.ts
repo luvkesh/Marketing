@@ -1,5 +1,7 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -8,6 +10,7 @@ import type { components } from "@mos/api-client";
 import { copyOf } from "@/lib/adaptation";
 import { api } from "@/lib/api";
 import { type FormState, lines, optional, problemState, text } from "@/lib/form";
+import { withOffset } from "@/lib/publishing";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/studio`;
 const path = (org: string, brand: string) => ({ org_id: org, brand_id: brand });
@@ -201,4 +204,98 @@ export async function moveAdaptation(
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand), "layout");
   return { ok: MOVED[status] };
+}
+
+// Publishing (backlog 5.4.7). Times are typed as the brand's wall clock and sent with the
+// zone's offset; an empty time means the calendar entry's time.
+
+const publications = (org: string, brand: string) => `${root(org, brand)}/publishing`;
+
+function revalidatePublishing(org: string, brand: string, adaptation: string) {
+  revalidatePath(`${root(org, brand)}/adaptations/${adaptation}`);
+  revalidatePath(publications(org, brand));
+}
+
+export async function schedulePublication(
+  org: string,
+  brand: string,
+  adaptation: string,
+  timeZone: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const local = text(form, "scheduled_local");
+  const when = local ? withOffset(local, timeZone) : null;
+  if (local && !when) return { error: "Choose a date and time." };
+  const account = text(form, "integration_account_id");
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", {
+    params: { path: path(org, brand) },
+    body: {
+      adaptation_id: adaptation,
+      integration_account_id: account || null,
+      scheduled_at: when,
+      idempotency_key: `pub-${randomUUID()}`,
+    },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePublishing(org, brand, adaptation);
+  const done = result.data;
+  if (done.status === "awaiting_approval") return { ok: "Scheduled. It goes out once someone approves it." };
+  if (done.mode === "assisted") return { ok: "Added to the posts a person makes by hand." };
+  return { ok: "Scheduled." };
+}
+
+export async function reschedulePublication(
+  org: string,
+  brand: string,
+  adaptation: string,
+  publication: string,
+  timeZone: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const when = withOffset(text(form, "scheduled_local"), timeZone);
+  if (!when) return { error: "Choose a date and time." };
+  const client = await api(root(org, brand));
+  const result = await client.POST(
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}/reschedule",
+    { params: { path: { ...path(org, brand), publication_id: publication } }, body: { scheduled_at: when } },
+  );
+  if (result.error) return problemState(result.error);
+  revalidatePublishing(org, brand, adaptation);
+  return { ok: "New time saved." };
+}
+
+export async function cancelPublication(
+  org: string,
+  brand: string,
+  adaptation: string,
+  publication: string,
+): Promise<FormState> {
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}/cancel", {
+    params: { path: { ...path(org, brand), publication_id: publication } },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePublishing(org, brand, adaptation);
+  return { ok: "Cancelled." };
+}
+
+export async function markPosted(
+  org: string,
+  brand: string,
+  adaptation: string,
+  publication: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}/posted", {
+    params: { path: { ...path(org, brand), publication_id: publication } },
+    body: { url: text(form, "url") },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePublishing(org, brand, adaptation);
+  return { ok: "Marked as posted." };
 }

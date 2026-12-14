@@ -1,4 +1,4 @@
-import { Badge, Card, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import { Badge, Button, Card, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
@@ -35,6 +35,11 @@ export default async function Studio({ params }: { params: Promise<{ org: string
       <PageHeader
         title="Studio"
         description="Briefs, master content and channel adaptations. Everything passes the QA checks, and the person who wrote a version never approves it."
+        actions={
+          <Button asChild variant="secondary">
+            <Link href={`${base}/publishing`}>Publishing</Link>
+          </Button>
+        }
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
         <Card className="overflow-x-auto p-0">

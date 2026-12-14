@@ -182,10 +182,12 @@ async def test_checks_run_again_on_request(client: AsyncClient, t: Team) -> None
     assert problem(await move(t, "approver", m, "approved")) == (409, "qa_not_passed")
 
     listed = await t.call("viewer", "GET", "/qa-checks")
-    assert [(c["check"], c["version"]) for c in listed.json()] == [
-        ("prohibited_terms", 1),
-        ("claims_usable", 1),
-        ("figures_from_claims", 1),
+    assert [(c["check"], c["version"], c["subjects"]) for c in listed.json()] == [
+        ("prohibited_terms", 1, ["channel_adaptation", "content_brief", "master_content"]),
+        ("claims_usable", 1, ["channel_adaptation", "content_brief", "master_content"]),
+        ("figures_from_claims", 1, ["channel_adaptation", "content_brief", "master_content"]),
+        ("format_limits", 1, ["channel_adaptation"]),
+        ("assets_usable", 1, ["channel_adaptation"]),
     ]
 
     outsider = new_sub()

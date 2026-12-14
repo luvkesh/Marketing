@@ -387,6 +387,373 @@
         "title": "ActivityOut",
         "type": "object"
       },
+      "AdaptationIn": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_version_ids": {
+            "description": "Stored versions of the brand's active assets, in the order shown.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Asset Version Ids",
+            "type": "array"
+          },
+          "based_on_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The version this one changes; an open draft is superseded.",
+            "title": "Based On Id"
+          },
+          "channel": {
+            "maxLength": 20,
+            "title": "Channel",
+            "type": "string"
+          },
+          "copy": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              ]
+            },
+            "description": "Text by field, as GET /format-limits lists them; tags, buttons and thread posts are lists.",
+            "title": "Copy",
+            "type": "object"
+          },
+          "format": {
+            "maxLength": 30,
+            "title": "Format",
+            "type": "string"
+          },
+          "master_content_id": {
+            "description": "Approved master content.",
+            "format": "uuid",
+            "title": "Master Content Id",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "reuse",
+              "minor",
+              "convert",
+              "redevelop",
+              "original"
+            ],
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "master_content_id",
+          "channel",
+          "format",
+          "mode"
+        ],
+        "title": "AdaptationIn",
+        "type": "object"
+      },
+      "AdaptationMoveIn": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Needed to reject, and to return someone else's version to draft.",
+            "title": "Note"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "in_qa",
+              "approved",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "AdaptationMoveIn",
+        "type": "object"
+      },
+      "AdaptationOut": {
+        "properties": {
+          "agent_execution_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Execution Id"
+          },
+          "asset_version_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Asset Version Ids",
+            "type": "array"
+          },
+          "author_type": {
+            "enum": [
+              "user",
+              "agent"
+            ],
+            "title": "Author Type",
+            "type": "string"
+          },
+          "author_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author User Id"
+          },
+          "based_on_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Based On Id"
+          },
+          "brief_id": {
+            "format": "uuid",
+            "title": "Brief Id",
+            "type": "string"
+          },
+          "calendar_entry_id": {
+            "format": "uuid",
+            "title": "Calendar Entry Id",
+            "type": "string"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "copy": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              ]
+            },
+            "title": "Copy",
+            "type": "object"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By Id"
+          },
+          "decision_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Note"
+          },
+          "format": {
+            "title": "Format",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "master_content_id": {
+            "format": "uuid",
+            "title": "Master Content Id",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "reuse",
+              "minor",
+              "convert",
+              "redevelop",
+              "original"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "in_qa",
+              "approved",
+              "rejected",
+              "superseded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "submitted_by_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted By Id"
+          },
+          "superseded_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded At"
+          },
+          "superseded_by_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded By Id"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "master_content_id",
+          "brief_id",
+          "calendar_entry_id",
+          "channel",
+          "format",
+          "mode",
+          "version",
+          "status",
+          "copy",
+          "asset_version_ids",
+          "data_realm",
+          "based_on_id",
+          "author_type",
+          "author_user_id",
+          "agent_execution_id",
+          "submitted_at",
+          "submitted_by_id",
+          "decided_at",
+          "decided_by_id",
+          "decision_note",
+          "superseded_at",
+          "superseded_by_id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "AdaptationOut",
+        "type": "object"
+      },
       "AgentDetailOut": {
         "properties": {
           "activity": {
@@ -6934,6 +7301,14 @@
             "title": "Texts",
             "type": "array"
           },
+          "unlimited_fields": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Unlimited Fields",
+            "type": "array"
+          },
           "videos": {
             "anyOf": [
               {
@@ -11814,7 +12189,8 @@
             "items": {
               "enum": [
                 "content_brief",
-                "master_content"
+                "master_content",
+                "channel_adaptation"
               ],
               "type": "string"
             },
@@ -11911,7 +12287,8 @@
           "subject_type": {
             "enum": [
               "content_brief",
-              "master_content"
+              "master_content",
+              "channel_adaptation"
             ],
             "title": "Subject Type",
             "type": "string"
@@ -11926,6 +12303,18 @@
       },
       "QaReviewOut": {
         "properties": {
+          "channel_adaptation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel Adaptation Id"
+          },
           "check_versions": {
             "items": {
               "type": "string"
@@ -12011,7 +12400,8 @@
           "subject_type": {
             "enum": [
               "content_brief",
-              "master_content"
+              "master_content",
+              "channel_adaptation"
             ],
             "title": "Subject Type",
             "type": "string"
@@ -12022,6 +12412,7 @@
           "subject_type",
           "content_brief_id",
           "master_content_id",
+          "channel_adaptation_id",
           "stage",
           "outcome",
           "checks",
@@ -18010,6 +18401,352 @@
         "summary": "List Action Requests",
         "tags": [
           "governance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations": {
+      "get": {
+        "description": "Newest first.",
+        "operationId": "list_adaptations_api_v1_orgs__org_id__brands__brand_id__adaptations_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "master_content_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Master Content Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "brief_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Brief Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "draft",
+                    "in_qa",
+                    "approved",
+                    "rejected",
+                    "superseded"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AdaptationOut"
+                  },
+                  "title": "Response List Adaptations Api V1 Orgs  Org Id  Brands  Brand Id  Adaptations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Adaptations",
+        "tags": [
+          "adaptations"
+        ]
+      },
+      "post": {
+        "description": "A new draft version for approved master content in one channel format; 409\n``adaptation_in_progress`` unless it starts from the open draft for the same brief and\nformat, which it then supersedes.",
+        "operationId": "write_adaptation_api_v1_orgs__org_id__brands__brand_id__adaptations_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdaptationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdaptationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Write Adaptation",
+        "tags": [
+          "adaptations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}": {
+      "get": {
+        "operationId": "get_adaptation_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "adaptation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Adaptation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdaptationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Adaptation",
+        "tags": [
+          "adaptations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/status": {
+      "post": {
+        "description": "Send to QA or take back (``creative.write``); approve or reject (``content.approve``,\na person who neither wrote the version nor sent it to QA; approving needs a passing QA\nreview of the version, 409 ``qa_not_passed``, and the master content still approved).",
+        "operationId": "move_adaptation_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__status_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "adaptation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Adaptation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdaptationMoveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdaptationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Move Adaptation",
+        "tags": [
+          "adaptations"
         ]
       }
     },
@@ -27913,7 +28650,8 @@
             "schema": {
               "enum": [
                 "content_brief",
-                "master_content"
+                "master_content",
+                "channel_adaptation"
               ],
               "title": "Subject Type",
               "type": "string"

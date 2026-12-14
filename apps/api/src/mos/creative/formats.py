@@ -35,6 +35,8 @@ GB: Final = 1_000_000_000
 KIB: Final = 1024
 
 Counting = Literal["characters", "x_weighted", "youtube_tags"]
+# Copy fields that hold a list of texts; every other field is one text.
+LIST_FIELDS: Final = frozenset({"tags", "buttons", "posts"})
 MediaKind = Literal["image", "video", "document"]
 
 
@@ -124,6 +126,12 @@ class FormatLimits:
     sources: tuple[FormatSource, ...] = ()
     # Why no platform limits apply, for a format with none.
     no_limits: str | None = None
+    # Copy fields the format takes that have no documented limit.
+    unlimited_fields: tuple[str, ...] = ()
+
+    def fields(self) -> tuple[str, ...]:
+        """Every copy field the format takes, limited ones first."""
+        return tuple(dict.fromkeys([t.field for t in self.texts] + list(self.unlimited_fields)))
 
 
 @dataclass(frozen=True)
@@ -295,6 +303,8 @@ _EMAIL = (
     "content limits; deliverability rules arrive with the email channel."
 )
 _WEBSITE = "Published on the brand's own website, which sets no platform limits."
+_EMAIL_FIELDS = ("subject", "preheader", "text")
+_PAGE_FIELDS = ("title", "description", "text")
 
 LIMITS: Final[Mapping[tuple[str, str], FormatLimits]] = {
     (f.channel, f.format): f
@@ -382,6 +392,7 @@ LIMITS: Final[Mapping[tuple[str, str], FormatLimits]] = {
                 "PNG over 1 MB may look pixelated (Meta's recommendation, not a limit).",
             ),
             sources=(_FB_PHOTOS,),
+            unlimited_fields=("text",),
         ),
         FormatLimits(
             "facebook",
@@ -394,6 +405,7 @@ LIMITS: Final[Mapping[tuple[str, str], FormatLimits]] = {
                 "description limits.",
             ),
             sources=(_FB_VIDEOS,),
+            unlimited_fields=("title", "text"),
         ),
         FormatLimits(
             "facebook",
@@ -406,6 +418,7 @@ LIMITS: Final[Mapping[tuple[str, str], FormatLimits]] = {
                 "limit is documented.",
             ),
             sources=(_FB_REELS,),
+            unlimited_fields=("text",),
         ),
         FormatLimits(
             "facebook",
@@ -496,6 +509,7 @@ LIMITS: Final[Mapping[tuple[str, str], FormatLimits]] = {
                 "The WhatsApp Business Platform's message API sends messages to recipients "
                 "and has no message type for Status updates, so there are no API limits."
             ),
+            unlimited_fields=("text",),
         ),
         FormatLimits(
             "linkedin",
@@ -522,6 +536,7 @@ LIMITS: Final[Mapping[tuple[str, str], FormatLimits]] = {
                 "or description.",
             ),
             sources=(_LI_UGC, _LI_POSTS, _LI_MULTI),
+            unlimited_fields=("title", "description"),
         ),
         FormatLimits(
             "linkedin",
@@ -585,10 +600,10 @@ LIMITS: Final[Mapping[tuple[str, str], FormatLimits]] = {
             ),
             sources=(_X_COUNTING, _X_TEXT_CONFIG, _X_MEDIA),
         ),
-        FormatLimits("email", "newsletter", no_limits=_EMAIL),
-        FormatLimits("email", "campaign_email", no_limits=_EMAIL),
-        FormatLimits("website", "blog_post", no_limits=_WEBSITE),
-        FormatLimits("website", "landing_page", no_limits=_WEBSITE),
+        FormatLimits("email", "newsletter", no_limits=_EMAIL, unlimited_fields=_EMAIL_FIELDS),
+        FormatLimits("email", "campaign_email", no_limits=_EMAIL, unlimited_fields=_EMAIL_FIELDS),
+        FormatLimits("website", "blog_post", no_limits=_WEBSITE, unlimited_fields=_PAGE_FIELDS),
+        FormatLimits("website", "landing_page", no_limits=_WEBSITE, unlimited_fields=_PAGE_FIELDS),
     )
 }
 

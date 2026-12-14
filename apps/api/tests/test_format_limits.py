@@ -56,6 +56,11 @@ def test_every_calendar_format_has_sourced_limits_or_says_why_not() -> None:
         for media in (f.images, f.videos, f.documents):
             if media is not None and media.max_count is not None and f.max_media is not None:
                 assert media.max_count <= f.max_media
+    # The copy fields each format takes: limited ones first, then those without a limit.
+    assert LIMITS[("youtube", "video")].fields() == ("title", "description", "tags")
+    assert LIMITS[("linkedin", "article")].fields() == ("text", "title", "description")
+    assert LIMITS[("email", "newsletter")].fields() == ("subject", "preheader", "text")
+    assert LIMITS[("instagram", "story")].fields() == ()
     assert {(f.channel, f.format) for f in LIMITS.values() if f.no_limits} == {
         ("whatsapp", "status"),
         ("email", "newsletter"),

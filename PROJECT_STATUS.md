@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #12); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #13); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,13 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P1 PR "container images and SAST" (stacked on the claims/products/audiences pages): backlog 1.1.3 (SAST, build images).
+  - `apps/api/Dockerfile` (uv, production deps only, non-root uid 10001, migrations included, `alembic upgrade head` as a one-off) and `apps/web/Dockerfile` (Next.js standalone server, non-root). Both read all settings at runtime, so one image serves every environment.
+  - CI job builds both images, checks they run as non-root, runs migrations and role bootstrap from the API image, then starts both containers and checks readiness, security headers (including the runtime upload origin) and static assets.
+  - Semgrep CI job: security packs (python, typescript, react, dockerfile) plus project rules in `tools/semgrep/mos.yaml` for CLAUDE.md constraints (no SQL string building, no shell, money never float, JWT always verified, no browser storage, no raw HTML). Rules have examples tested with `semgrep --test`.
+  - `db-bootstrap` now lets Postgres quote the role name and password (`format %I/%L` from bound settings) instead of splicing them into SQL; RLS migration helpers validate identifiers.
+  - Not yet: image CVE scanning (see TESTING_STRATEGY.md; Trivy's action was compromised in March 2026, CVE-2026-33634).
+  - Verified locally: production-only install runs migrations to head and serves /healthz and /readyz; the standalone web server serves pages, assets and headers; 7/7 Semgrep rule examples pass and the repo has 0 findings for project rules. Docker is not available locally, so the image builds are verified in CI.
 - P1 PR "claims, products and audiences pages" (stacked on the knowledge pages): completes backlog 1.4.6.
   - Approved claims: draft → send for approval → approve/reject with a note → retire; rejected claims can be edited and resent. Approval without evidence or an explicit "no evidence" tick is refused by the API and explained in the page.
   - Products: add one, or import a CSV (any bad line rejects the whole file and the page lists each line's problem); archive and restore. Money is parsed from text to integer minor units without floats (`lib/money.ts` mirrors `mos.core.money`) and shown with Indian digit grouping; gross margin shows "unavailable: unit cost missing" instead of a number when cost is unknown.
@@ -75,7 +82,7 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress
 - Aertrip review of Phase 0 documents and the open decisions below.
 
 ## Outstanding
-- P1 still to build: invitations (1.2.5), MFA step-up (1.2.8), admin/export/delete (1.7.x), SAST and container images (1.1.3), staging IaC (1.1.4), observability (1.1.5).
+- P1 still to build: invitations (1.2.5), MFA step-up (1.2.8), admin/export/delete (1.7.x), image CVE scanning (1.1.3), staging IaC (1.1.4), observability (1.1.5).
 - P0-05 register developer apps and start business verification with Meta, Google (Ads developer token, OAuth consent), LinkedIn and X. These reviews are the longest external lead time.
 - Each ADR moves from Proposed to Accepted after review.
 

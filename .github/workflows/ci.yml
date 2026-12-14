@@ -168,6 +168,85 @@ jobs:
       - name: Browser tests
         run: pnpm --filter @mos/web e2e
 
+  sast:
+    name: SAST (Semgrep)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Project rules match their examples
+        run: uvx semgrep@1.189.0 --metrics off --disable-version-check --test tools/semgrep
+      - name: Scan with security packs and project rules
+        # Paths left out are listed, with reasons, in .semgrepignore.
+        run: >-
+          uvx semgrep@1.189.0 scan --metrics off --disable-version-check --error
+          --config p/python --config p/typescript --config p/react --config p/dockerfile
+          --config tools/semgrep/mos.yaml
+
+  images:
+    name: Container images (build, migrate, run)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: mos
+          POSTGRES_PASSWORD: mos
+          POSTGRES_DB: mos
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U mos -d mos" --health-interval 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-retries 10
+    env:
+      DB_OWNER: postgresql+asyncpg://mos:mos@localhost:5432/mos
+      DB_APP: postgresql+asyncpg://mos_app_user:mos_app@localhost:5432/mos
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build API image
+        run: docker build -f apps/api/Dockerfile -t mos-api:ci .
+      - name: Build web image
+        run: docker build -f apps/web/Dockerfile -t mos-web:ci .
+      - name: Images run as a non-root user
+        run: |
+          for image in mos-api:ci mos-web:ci; do
+            uid=$(docker run --rm --entrypoint id "$image" -u)
+            echo "$image runs as uid $uid"
+            test "$uid" != "0"
+          done
+      - name: Migrations and role bootstrap run from the API image
+        run: |
+          docker run --rm --network host -e MOS_ENVIRONMENT=ci -e MOS_MIGRATION_DATABASE_URL="$DB_OWNER" \
+            mos-api:ci alembic upgrade head
+          docker run --rm --network host -e MOS_ENVIRONMENT=ci -e MOS_MIGRATION_DATABASE_URL="$DB_OWNER" \
+            mos-api:ci python -m mos.cli db-bootstrap
+      - name: API and web containers serve requests
+        run: |
+          docker run -d --name api --network host -e MOS_ENVIRONMENT=ci \
+            -e MOS_DATABASE_URL="$DB_APP" -e MOS_MIGRATION_DATABASE_URL="$DB_OWNER" \
+            -e MOS_REDIS_URL=redis://localhost:6379/0 -e MOS_AUTH_DEV_SECRET=ci-images-dev-secret-0123456789abcdef \
+            mos-api:ci
+          docker run -d --name web --network host -e MOS_ENVIRONMENT=ci \
+            -e MOS_API_URL=http://localhost:8000 -e MOS_WEB_URL=http://localhost:3000 \
+            -e MOS_SESSION_SECRET=ci-images-session-secret-0123456789abcdef \
+            -e MOS_AUTH_DEV_SECRET=ci-images-dev-secret-0123456789abcdef \
+            -e MOS_UPLOAD_ORIGIN=https://uploads.example.test \
+            mos-web:ci
+          for i in $(seq 60); do curl -fsS localhost:8000/readyz && break; sleep 1; done
+          curl -fsS localhost:8000/readyz | grep -q '"status":"ready"'
+          for i in $(seq 60); do curl -fsS -o /dev/null localhost:3000/ && break; sleep 1; done
+          curl -fsS -D - -o /dev/null localhost:3000/ | tee /tmp/headers
+          grep -qi "connect-src 'self' https://uploads.example.test" /tmp/headers
+          grep -qi "x-frame-options: DENY" /tmp/headers
+          css=$(curl -fsS localhost:3000/ | grep -o '/_next/static/[^"]*\.css' | head -1)
+          curl -fsS -o /dev/null "localhost:3000$css"
+      - name: Container logs
+        if: failure()
+        run: docker logs api; docker logs web
+
   security:
     name: Security (secrets, dependency audit)
     runs-on: ubuntu-latest

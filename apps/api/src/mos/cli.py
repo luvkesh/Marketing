@@ -18,19 +18,37 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from mos.core.config import Settings, get_settings
 from mos.core.storage import S3ObjectStore
 
+_BOOTSTRAP_ROLE = """
+DO $$
+DECLARE
+  r text := current_setting('mos.bootstrap_role');
+  pw text := current_setting('mos.bootstrap_password');
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = r) THEN
+    EXECUTE format('ALTER ROLE %I LOGIN PASSWORD %L', r, pw);
+  ELSE
+    EXECUTE format('CREATE ROLE %I LOGIN PASSWORD %L', r, pw);
+  END IF;
+  EXECUTE format('GRANT mos_app TO %I', r);
+END $$
+"""
+
 
 async def _bootstrap(app_user: str, password: str, owner_url: str | None = None) -> None:
+    """Create or update the app login role. Postgres quotes the name and password itself
+    (format %I/%L), passed in as bound transaction-local settings, so nothing is spliced."""
     if not app_user.replace("_", "").isalnum():
         raise SystemExit("invalid role name")
     engine = create_async_engine(owner_url or str(get_settings().migration_database_url))
     async with engine.begin() as conn:
-        exists = (
-            await conn.execute(text("SELECT 1 FROM pg_roles WHERE rolname = :r"), {"r": app_user})
-        ).first()
-        quoted_pw = password.replace("'", "''")
-        verb = "ALTER" if exists else "CREATE"
-        await conn.execute(text(f"{verb} ROLE {app_user} LOGIN PASSWORD '{quoted_pw}'"))
-        await conn.execute(text(f"GRANT mos_app TO {app_user}"))
+        await conn.execute(
+            text(
+                "SELECT set_config('mos.bootstrap_role', :role, true), "
+                "set_config('mos.bootstrap_password', :pw, true)"
+            ),
+            {"role": app_user, "pw": password},
+        )
+        await conn.execute(text(_BOOTSTRAP_ROLE))
     await engine.dispose()
 
 

@@ -5,6 +5,11 @@ const NAMES: Record<string, string> = {
   search_console: "Google Search Console",
   facebook_pages: "Facebook Pages",
   instagram: "Instagram",
+  simulated_instagram: "Simulated Instagram",
+  simulated_facebook: "Simulated Facebook",
+  simulated_linkedin: "Simulated LinkedIn",
+  simulated_x: "Simulated X",
+  simulated_youtube: "Simulated YouTube",
 };
 
 /** "ga4" → "Google Analytics 4"; otherwise "simulated_social" → "Simulated social". */

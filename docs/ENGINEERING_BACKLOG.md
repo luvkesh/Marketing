@@ -263,8 +263,8 @@ Planned 2026-12-14, once the P4 backlog was built and its three exit criteria pa
 ### E5.1 Capability profiles
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| 5.1.1 | Publishing capabilities in each platform's versioned `CapabilityProfile`: the channel formats it publishes, media it accepts, native scheduling or ours, edit and delete support, how a post is verified, documented caps (Instagram 100 a day, YouTube 100 uploads a day per project), per-post cost, unavailable markets, docs and date; `GET /capabilities` | M | 4.2.1, 2.5.1 | every calendar placement maps to a profile that publishes it by API, by assisted mode, or not at all, with the reason |
-| 5.1.2 | Publish mode per connected account: `api` when the account's sign-in granted the publishing scopes and the profile publishes the format, else `assisted`; shown wherever an account is chosen | S | 5.1.1, 2.5.3 | a missing scope or format shows assisted mode with the reason, never a failing publish |
+| 5.1.1 | **Built (simulated platforms).** Publishing capabilities in each platform's versioned `CapabilityProfile`: the channel formats it publishes, media it accepts, native scheduling or ours, edit and delete support, how a post is verified, documented caps (Instagram 100 a day, YouTube 100 uploads a day per project), per-post cost, unavailable markets, docs and date; `GET /capabilities` | M | 4.2.1, 2.5.1 | every calendar placement maps to a profile that publishes it by API, by assisted mode, or not at all, with the reason |
+| 5.1.2 | **Built.** Publish mode per connected account: `api` when the account's sign-in granted the publishing scopes and the profile publishes the format, else `assisted`; shown wherever an account is chosen | S | 5.1.1, 2.5.3 | a missing scope or format shows assisted mode with the reason, never a failing publish |
 
 ### E5.2 Channel adaptation
 | ID | Task | Size | → | AC |
@@ -283,7 +283,7 @@ Planned 2026-12-14, once the P4 backlog was built and its three exit criteria pa
 ### E5.4 Platform connectors
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| 5.4.1 | Simulated publishing for Instagram, Facebook, LinkedIn, YouTube and X: deterministic ids and permalinks, reads that verify, injectable transient, auth-expired, rate-limited and unknown-after-send failures | M | 5.3.2 | the engine's tests run on it; its posts are demo and badged |
+| 5.4.1 | **Built (connectors; the engine uses them from 5.3.2).** Simulated publishing for Instagram, Facebook, LinkedIn, YouTube and X: deterministic ids and permalinks, reads that verify, injectable transient, auth-expired, rate-limited and unknown-after-send failures | M | 5.3.2 | the engine's tests run on it; its posts are demo and badged |
 | 5.4.2 | Instagram publishing (Facebook Login path): image and carousel containers from short-lived presigned JPEG URLs, container status polling, `media_publish`, the publishing limit read first, verify by reading the media's permalink; reels once video assets exist | L | 5.4.1, 2.6.5, app review | a container that errors or expires fails with Meta's reason |
 | 5.4.3 | Facebook Page publishing: text and photo posts with the Page token, Meta's scheduling not used (ours is), verify by reading the post, delete | M | 5.4.1, 2.6.5, app review | a post is verified with its permalink |
 | 5.4.4 | LinkedIn organization posts: LinkedIn sign-in provider (`w_organization_social`, `r_organization_social`), Images API upload, Posts API with the pinned `Linkedin-Version`, verify by reading the post URN, delete | L | 5.4.1, 2.5.3, Community Management API access | the version header is pinned and checked against LinkedIn's sunset dates |

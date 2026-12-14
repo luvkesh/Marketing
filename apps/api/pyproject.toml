@@ -93,6 +93,7 @@ layers = [
   "mos.api | mos.orchestration",
   "mos.platform_admin",
   "mos.agent_context | mos.search",
+  "mos.publishing",
   "mos.creative",
   "mos.planning",
   "mos.opportunities",

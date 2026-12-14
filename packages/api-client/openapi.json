@@ -127,6 +127,53 @@
         "title": "AccountOut",
         "type": "object"
       },
+      "AccountPublishingOut": {
+        "properties": {
+          "account_id": {
+            "format": "uuid",
+            "title": "Account Id",
+            "type": "string"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "formats": {
+            "items": {
+              "$ref": "#/components/schemas/PublishFormatOut"
+            },
+            "title": "Formats",
+            "type": "array"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_id",
+          "platform",
+          "channel",
+          "display_name",
+          "data_realm",
+          "status",
+          "formats"
+        ],
+        "title": "AccountPublishingOut",
+        "type": "object"
+      },
       "ActionRequestOut": {
         "properties": {
           "action_type": {
@@ -11974,6 +12021,56 @@
         "title": "PillarOut",
         "type": "object"
       },
+      "PlacementOut": {
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "format": {
+            "title": "Format",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "api",
+              "assisted"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "platform": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None when no connector serves the channel.",
+            "title": "Platform"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "channel",
+          "format",
+          "platform",
+          "simulated",
+          "mode",
+          "reason"
+        ],
+        "title": "PlacementOut",
+        "type": "object"
+      },
       "PlanIssueOut": {
         "properties": {
           "code": {
@@ -12134,6 +12231,74 @@
           "issues"
         ],
         "title": "PlannedItemOut",
+        "type": "object"
+      },
+      "PlatformPublishingOut": {
+        "properties": {
+          "actions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "docs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Docs",
+            "type": "array"
+          },
+          "docs_reviewed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Docs Reviewed On"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "publishing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublishingOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "platform",
+          "version",
+          "channel",
+          "simulated",
+          "actions",
+          "publishing",
+          "docs",
+          "docs_reviewed_on"
+        ],
+        "title": "PlatformPublishingOut",
         "type": "object"
       },
       "PoliciesOut": {
@@ -12894,6 +13059,131 @@
           "rationale"
         ],
         "title": "ProposalIn",
+        "type": "object"
+      },
+      "PublishFormatOut": {
+        "properties": {
+          "format": {
+            "title": "Format",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "api",
+              "assisted"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "reason": {
+            "description": "Why a person posts it (assisted); empty for api.",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "format",
+          "mode",
+          "reason"
+        ],
+        "title": "PublishFormatOut",
+        "type": "object"
+      },
+      "PublishingOut": {
+        "properties": {
+          "daily_cap": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Posts per account in a moving 24 hours.",
+            "title": "Daily Cap"
+          },
+          "deletes": {
+            "title": "Deletes",
+            "type": "boolean"
+          },
+          "edits": {
+            "title": "Edits",
+            "type": "boolean"
+          },
+          "formats": {
+            "items": {
+              "$ref": "#/components/schemas/PublishFormatOut"
+            },
+            "title": "Formats",
+            "type": "array"
+          },
+          "platform_scheduling": {
+            "description": "The platform offers its own scheduling. Never used: posts go out on our schedule through the Action Gateway.",
+            "title": "Platform Scheduling",
+            "type": "boolean"
+          },
+          "post_cost_nanos": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "USD nanos per post (pay-per-use APIs).",
+            "title": "Post Cost Nanos"
+          },
+          "post_with_link_cost_nanos": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post With Link Cost Nanos"
+          },
+          "project_daily_cap": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Uploads per day for the API project.",
+            "title": "Project Daily Cap"
+          },
+          "scopes": {
+            "description": "Scopes a sign-in must grant to publish by API.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Scopes",
+            "type": "array"
+          },
+          "verified_by": {
+            "title": "Verified By",
+            "type": "string"
+          }
+        },
+        "required": [
+          "formats",
+          "scopes",
+          "platform_scheduling",
+          "edits",
+          "deletes",
+          "verified_by",
+          "daily_cap",
+          "project_daily_cap",
+          "post_cost_nanos",
+          "post_with_link_cost_nanos"
+        ],
+        "title": "PublishingOut",
         "type": "object"
       },
       "QaCheckInfo": {
@@ -30577,6 +30867,68 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/publishing/accounts": {
+      "get": {
+        "operationId": "list_account_modes_api_v1_orgs__org_id__brands__brand_id__publishing_accounts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AccountPublishingOut"
+                  },
+                  "title": "Response List Account Modes Api V1 Orgs  Org Id  Brands  Brand Id  Publishing Accounts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Account Modes",
+        "tags": [
+          "publishing"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/qa-checks": {
       "get": {
         "description": "The deterministic checks and their versions, in the order they run.",
@@ -35069,6 +35421,110 @@
         "summary": "Set Quota",
         "tags": [
           "models"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/publishing/placements": {
+      "get": {
+        "operationId": "list_placements_api_v1_orgs__org_id__publishing_placements_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PlacementOut"
+                  },
+                  "title": "Response List Placements Api V1 Orgs  Org Id  Publishing Placements Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Placements",
+        "tags": [
+          "publishing"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/publishing/platforms": {
+      "get": {
+        "operationId": "list_platforms_api_v1_orgs__org_id__publishing_platforms_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PlatformPublishingOut"
+                  },
+                  "title": "Response List Platforms Api V1 Orgs  Org Id  Publishing Platforms Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Platforms",
+        "tags": [
+          "publishing"
         ]
       }
     },

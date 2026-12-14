@@ -8,6 +8,7 @@ from mos.connectors.instagram import Instagram
 from mos.connectors.sdk import Connector, PermanentError
 from mos.connectors.search_console import SearchConsole
 from mos.connectors.simulated import SimulatedSocial
+from mos.connectors.simulated.publishing import TWINS, SimulatedPublisher
 
 
 @cache
@@ -18,6 +19,7 @@ def connectors() -> dict[str, Connector]:
         SearchConsole(),
         FacebookPages(),
         Instagram(),
+        *(SimulatedPublisher(channel) for channel in TWINS),
     ]
     return {c.profile.platform: c for c in available}
 

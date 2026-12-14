@@ -7,6 +7,7 @@ one platform.
 
 import json
 from datetime import date, timedelta
+from typing import cast
 from uuid import uuid4
 
 from mos.connectors.sdk import (
@@ -14,6 +15,7 @@ from mos.connectors.sdk import (
     ApprovedAction,
     Connector,
     ExecutionResult,
+    Publisher,
     SyncResult,
     SyncWindow,
 )
@@ -73,7 +75,49 @@ def approved(action_type: str, key: str = "idem-1", **payload: object) -> Approv
     )
 
 
+async def check_publish(connector: Publisher, account: Account) -> None:
+    """Publishers (``profile.publishing`` set). Platforms take no client idempotency key, so
+    a second send may make a second post; the contract is instead that ``find_published``
+    finds what a send made, so the engine can reconcile before any retry."""
+    publishing = connector.profile.publishing
+    assert publishing is not None
+    assert "content.publish" in connector.profile.actions
+    fmt = next(f.format for f in publishing.formats if f.mode == "api")
+    assert all(f.reason for f in publishing.formats if f.mode == "assisted")
+    copy = {"text": "Conformance"}
+    publish = approved("content.publish", key="conformance-publish", format=fmt, copy=copy)
+    assert await connector.find_published(account, publish) is None
+    first = await connector.execute(account, publish)
+    assert first.status == "succeeded", first
+    assert first.platform_ref is not None
+    verified = await connector.verify_execution(account, publish, first)
+    assert verified.verified, verified.detail
+    found = await connector.find_published(account, publish)
+    assert found is not None
+    assert found.platform_ref == first.platform_ref
+    assert (await connector.read_post(account, first.platform_ref)).exists
+    if "content.edit_published" in connector.profile.actions:
+        edit = approved(
+            "content.edit_published",
+            key="conformance-edit",
+            platform_ref=first.platform_ref,
+            copy={"text": "Conformance, edited"},
+        )
+        edited = await connector.execute(account, edit)
+        assert (await connector.verify_execution(account, edit, edited)).verified
+    if "content.delete" in connector.profile.actions:
+        delete = approved(
+            "content.delete", key="conformance-delete", platform_ref=first.platform_ref
+        )
+        deleted = await connector.execute(account, delete)
+        assert (await connector.verify_execution(account, delete, deleted)).verified
+        assert not (await connector.read_post(account, first.platform_ref)).exists
+
+
 async def check_execute(connector: Connector, account: Account) -> None:
+    if connector.profile.publishing is not None:
+        await check_publish(cast("Publisher", connector), account)
+        return
     for action_type in connector.profile.actions:
         action = approved(action_type, key=f"conformance-{action_type}")
         first = await connector.execute(account, action)

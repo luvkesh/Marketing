@@ -23,6 +23,48 @@ Grain = Literal["day", "week", "month", "quarter", "year", "lifetime"]
 DEFAULT_RATE_LIMIT = BucketSpec(capacity=60, refill_per_second=1.0)
 
 
+PublishMode = Literal["api", "assisted"]
+
+
+@dataclass(frozen=True)
+class PublishFormat:
+    """One calendar format (``mos.planning.calendar.CHANNEL_FORMATS``) and how it is
+    published: by API, or by a person (assisted) for the reason given."""
+
+    format: str
+    mode: PublishMode
+    reason: str = ""
+
+
+@dataclass(frozen=True)
+class Publishing:
+    """What a connector publishes (backlog 5.1.1).
+
+    Posts always go out on our own schedule through the Action Gateway: a platform's own
+    scheduling is never used, so a pause or a QA failure on the day still stops a post.
+    """
+
+    formats: tuple[PublishFormat, ...]
+    # Scopes the account's sign-in must have granted to publish by API.
+    scopes: tuple[str, ...] = ()
+    # The platform offers its own scheduling (shown for reference; not used).
+    platform_scheduling: bool = False
+    edits: bool = False
+    deletes: bool = False
+    # The platform read that confirms a post exists ("published means verified").
+    verified_by: str = ""
+    # Documented cap on posts per account in a moving 24 hours, and on uploads per day for
+    # the whole API project (YouTube).
+    daily_cap: int | None = None
+    project_daily_cap: int | None = None
+    # Documented price per post for pay-per-use APIs, in USD nanos (as model costs are).
+    post_cost_nanos: int | None = None
+    post_with_link_cost_nanos: int | None = None
+
+    def format(self, key: str) -> PublishFormat | None:
+        return next((f for f in self.formats if f.format == key), None)
+
+
 @dataclass(frozen=True)
 class CapabilityProfile:
     platform: str
@@ -57,6 +99,8 @@ class CapabilityProfile:
     # The measurement source kind its accounts fill (data_source.kind), when it is not the
     # platform key: several Meta platforms fill "meta_insights" sources.
     source_kind: str | None = None
+    # What it publishes, and how (backlog 5.1.1); None for read-only connectors.
+    publishing: Publishing | None = None
 
 
 # Makes the proof a provider wants with each call made with an access token (Meta's
@@ -154,6 +198,8 @@ class Verification:
 
     verified: bool
     detail: str
+    # The post's public address, when the platform gives one.
+    url: str | None = None
 
 
 class ConnectorError(Exception):
@@ -201,6 +247,28 @@ class Connector(Protocol):
     async def verify_execution(
         self, account: Account, action: ApprovedAction, result: ExecutionResult
     ) -> Verification: ...
+
+
+@dataclass(frozen=True)
+class PostRead:
+    """A post as the platform returns it when read back."""
+
+    platform_ref: str
+    url: str | None
+    exists: bool
+    raw: bytes
+
+
+class Publisher(Connector, Protocol):
+    """A connector that publishes (``profile.publishing`` is set). Platforms take no client
+    idempotency key, so before any retry of an ``unknown`` outcome the engine asks
+    ``find_published`` whether the first send made a post."""
+
+    async def find_published(
+        self, account: Account, action: ApprovedAction
+    ) -> ExecutionResult | None: ...
+
+    async def read_post(self, account: Account, platform_ref: str) -> PostRead: ...
 
 
 class SignInConnector(Connector, Protocol):

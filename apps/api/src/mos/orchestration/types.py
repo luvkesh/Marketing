@@ -364,3 +364,30 @@ class MonthlyPlanReport(BaseModel):
     status: str
     attempts: int
     reason: str | None = None
+
+
+class ResearchQuestionRunRequest(BaseModel):
+    """Research one question a person asked (``ResearchQuestion``, backlog 3.1.5)."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    question_id: UUID
+
+    @property
+    def workflow_id(self) -> str:
+        return f"research-question:{self.question_id}"
+
+
+class ResearchQuestionStep(BaseModel):
+    """What runs next: the research agent's task, or nothing."""
+
+    next: Literal["research", "done"]
+    task_id: UUID | None = None
+    status: str
+    reason: str | None = None
+
+
+class ResearchQuestionReport(BaseModel):
+    question_id: UUID
+    status: str
+    reason: str | None = None

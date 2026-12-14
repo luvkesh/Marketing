@@ -10,11 +10,13 @@ deleted.
 
 from datetime import datetime
 from decimal import Decimal
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import (
     CheckConstraint,
     DateTime,
+    ForeignKey,
     ForeignKeyConstraint,
     Index,
     Integer,
@@ -22,9 +24,11 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    Uuid,
     func,
     text,
 )
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
@@ -44,6 +48,12 @@ CREATORS = ("user", "agent")
 # cannot be captured (robots.txt, a private address, too large...). failed: it could not be
 # reached after retries.
 CAPTURE_STATUSES = ("requested", "captured", "refused", "failed")
+# A question for the research agent: requested (waiting for the workflow), researching,
+# answered (its findings are proposals people accept or reject one by one), failed (with
+# the reason; ask again).
+QUESTION_STATUSES = ("requested", "researching", "answered", "failed")
+OPEN_QUESTION = ("requested", "researching")
+PROPOSAL_STATUSES = ("pending", "accepted", "rejected")
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -128,6 +138,10 @@ class ResearchFinding(IdMixin, TimestampMixin, Base):
             name="archived_has_reason",
         ),
         Index("ix_research_finding_brand", "brand_id", "status", "created_at"),
+        ForeignKeyConstraint(
+            ["organization_id", "proposed_by_execution_id"],
+            ["agent_execution.organization_id", "agent_execution.id"],
+        ),
     )
 
     organization_id: Mapped[UUID] = mapped_column(index=True)
@@ -144,6 +158,9 @@ class ResearchFinding(IdMixin, TimestampMixin, Base):
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     archived_by: Mapped[UUID | None]
     archive_reason: Mapped[str | None] = mapped_column(String(500))
+    # The research agent's run that proposed it, when a person accepted an agent's proposal
+    # (created_by_* then name that person).
+    proposed_by_execution_id: Mapped[UUID | None]
 
 
 class ResearchFindingSource(IdMixin, Base):
@@ -222,4 +239,51 @@ class ResearchCapture(IdMixin, Base):
     source_id: Mapped[UUID | None]
     requested_by: Mapped[UUID | None]
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class ResearchQuestion(IdMixin, TimestampMixin, Base):
+    """A person's question for the research agent (backlog 3.1.5). The agent reads the
+    listed sources and answers with findings, kept here as proposals: each becomes a
+    finding only when a person accepts it (``research.questions``)."""
+
+    __tablename__ = "research_question"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "agent_execution_id"],
+            ["agent_execution.organization_id", "agent_execution.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "workflow_instance_id"],
+            ["workflow_instance.organization_id", "workflow_instance.id"],
+        ),
+        CheckConstraint(_in("status", QUESTION_STATUSES), name="status_valid"),
+        CheckConstraint(_in("data_realm", REALMS), name="realm_valid"),
+        CheckConstraint(
+            "status <> 'answered' OR agent_execution_id IS NOT NULL", name="answered_has_run"
+        ),
+        CheckConstraint("status <> 'failed' OR reason IS NOT NULL", name="failed_has_reason"),
+        CheckConstraint("cardinality(source_ids) BETWEEN 1 AND 30", name="sources_range"),
+        Index("ix_research_question_brand", "brand_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    question: Mapped[str] = mapped_column(String(500))
+    status: Mapped[str] = mapped_column(String(12), default="requested")
+    requested_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    # The sources the agent was given (at most 30), chosen when the question was asked.
+    source_ids: Mapped[list[UUID]] = mapped_column(ARRAY(Uuid()))
+    workflow_instance_id: Mapped[UUID | None]
+    agent_execution_id: Mapped[UUID | None]
+    summary: Mapped[str | None] = mapped_column(Text)
+    gaps: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    confidence: Mapped[str | None] = mapped_column(String(6))
+    # The agent's findings, each with "status" (pending, accepted, rejected) and, once a
+    # person decided, "finding_id", "decided_by", "decided_at" and "note".
+    proposals: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    reason: Mapped[str | None] = mapped_column(String(1000))
+    data_realm: Mapped[str] = mapped_column(String(10))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

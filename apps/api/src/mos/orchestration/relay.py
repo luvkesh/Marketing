@@ -19,6 +19,8 @@ turned into Temporal calls:
   into research once (or records why it could not);
 - ``planning.monthly_plan_requested`` starts ``MonthlyPlan``, which has the CMO monthly
   planner draft the plan once (it ends proposed, applied, escalated, refused or failed);
+- ``research.question_asked`` starts ``ResearchQuestion``, which has the research agent
+  answer the question once (its findings then wait for people, or the question fails);
 - ``org.deletion_scheduled`` starts ``OrgDeletion``, which purges the organization when the
   deletion is due, and ``org.deletion_cancelled`` signals it to read the deletion again;
 - events about a workflow run that a ``TaskGraph`` drives (the event names it as the run's
@@ -60,6 +62,7 @@ from mos.orchestration.types import (
     GraphRequest,
     MonthlyPlanRunRequest,
     OrgDeletionRequest,
+    ResearchQuestionRunRequest,
     SignInReleaseRequest,
     WebCaptureRequest,
 )
@@ -69,6 +72,7 @@ from mos.orchestration.workflows import (
     DataExportWorkflow,
     MonthlyPlanWorkflow,
     OrgDeletionWorkflow,
+    ResearchQuestionWorkflow,
     SignInReleaseWorkflow,
     TaskGraphWorkflow,
     WebCaptureWorkflow,
@@ -107,6 +111,7 @@ class Relay:
             "integration.sign_in_released": self._start_sign_in_release,
             "research.capture_requested": self._start_web_capture,
             "planning.monthly_plan_requested": self._start_monthly_plan,
+            "research.question_asked": self._start_research_question,
         }
 
     async def deliver(self, event: OutboxEvent) -> None:
@@ -185,6 +190,20 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # drafted once already
             await self._client.start_workflow(
                 MonthlyPlanWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_research_question(self, event: OutboxEvent) -> None:
+        request = ResearchQuestionRunRequest(
+            org_id=event.organization_id, question_id=event.entity_id
+        )
+        with suppress(WorkflowAlreadyStartedError):  # researched once already
+            await self._client.start_workflow(
+                ResearchQuestionWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

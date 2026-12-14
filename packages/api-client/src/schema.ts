@@ -1679,6 +1679,82 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/research/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Questions */
+        get: operations["list_questions_api_v1_orgs__org_id__brands__brand_id__research_questions_get"];
+        put?: never;
+        /**
+         * Ask Question
+         * @description Queues the question for the research agent. Poll it until it leaves ``requested``
+         *     and ``researching``.
+         */
+        post: operations["ask_question_api_v1_orgs__org_id__brands__brand_id__research_questions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/research/questions/{question_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Question */
+        get: operations["get_question_api_v1_orgs__org_id__brands__brand_id__research_questions__question_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/research/questions/{question_id}/proposals/{index}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept Proposal
+         * @description Records the proposal as a finding in your name; the finding names the agent's run.
+         */
+        post: operations["accept_proposal_api_v1_orgs__org_id__brands__brand_id__research_questions__question_id__proposals__index__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/research/questions/{question_id}/proposals/{index}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Proposal */
+        post: operations["reject_proposal_api_v1_orgs__org_id__brands__brand_id__research_questions__question_id__proposals__index__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/research/sources": {
         parameters: {
             query?: never;
@@ -6009,6 +6085,11 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /**
+             * Proposed By Execution Id
+             * @description The research agent's run that proposed it, when a person accepted it.
+             */
+            proposed_by_execution_id: string | null;
             /** Relevance */
             relevance: string;
             /** Sources */
@@ -6040,6 +6121,119 @@ export interface components {
              * @enum {string}
              */
             kind: "metric_calculation";
+        };
+        /** ResearchProposalCitationOut */
+        ResearchProposalCitationOut: {
+            /** Locator */
+            locator: string | null;
+            /** Quote */
+            quote: string | null;
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+        };
+        /**
+         * ResearchProposalOut
+         * @description One finding the agent proposed. It becomes a finding only when a person accepts it.
+         */
+        ResearchProposalOut: {
+            /** Citations */
+            citations: components["schemas"]["ResearchProposalCitationOut"][];
+            /** Decided At */
+            decided_at: string | null;
+            /** Decided By */
+            decided_by: string | null;
+            /**
+             * Evidence Grade
+             * @enum {string}
+             */
+            evidence_grade: "A" | "B" | "C" | "D";
+            /** Finding Id */
+            finding_id: string | null;
+            /** Index */
+            index: number;
+            /** Issues */
+            issues: string[];
+            /** Note */
+            note: string | null;
+            /**
+             * Relevance
+             * @description 0 to 100, as the agent rated it for the question.
+             */
+            relevance: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "accepted" | "rejected";
+            /** Summary */
+            summary: string;
+            /** Topic */
+            topic: string;
+        };
+        /** ResearchProposalRejectIn */
+        ResearchProposalRejectIn: {
+            /** Note */
+            note?: string | null;
+        };
+        /** ResearchQuestionIn */
+        ResearchQuestionIn: {
+            /** Question */
+            question: string;
+            /**
+             * Source Ids
+             * @description The sources the agent may read; the brand's 30 most recent when left out.
+             */
+            source_ids?: string[] | null;
+        };
+        /**
+         * ResearchQuestionOut
+         * @description ``reason`` says why a question failed (for example: the research agent has no active
+         *     version yet).
+         */
+        ResearchQuestionOut: {
+            /** Agent Execution Id */
+            agent_execution_id: string | null;
+            /** Confidence */
+            confidence: ("low" | "medium" | "high") | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Finished At */
+            finished_at: string | null;
+            /** Gaps */
+            gaps: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Proposals */
+            proposals: components["schemas"]["ResearchProposalOut"][];
+            /** Question */
+            question: string;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /** Source Ids */
+            source_ids: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "requested" | "researching" | "answered" | "failed";
+            /** Summary */
+            summary: string | null;
         };
         /**
          * ResearchReferenceIn
@@ -11354,6 +11548,181 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResearchFindingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_questions_api_v1_orgs__org_id__brands__brand_id__research_questions_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchQuestionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_question_api_v1_orgs__org_id__brands__brand_id__research_questions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResearchQuestionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchQuestionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_question_api_v1_orgs__org_id__brands__brand_id__research_questions__question_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                question_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchQuestionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_proposal_api_v1_orgs__org_id__brands__brand_id__research_questions__question_id__proposals__index__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                question_id: string;
+                index: number;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchQuestionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_proposal_api_v1_orgs__org_id__brands__brand_id__research_questions__question_id__proposals__index__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                question_id: string;
+                index: number;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResearchProposalRejectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchQuestionOut"];
                 };
             };
             /** @description Validation Error */

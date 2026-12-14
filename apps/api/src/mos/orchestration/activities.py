@@ -29,7 +29,13 @@ from mos.integrations import credentials as sign_ins
 from mos.integrations import service as integrations
 from mos.integrations.credentials import CredentialAccess
 from mos.measurement import service as measurement
-from mos.orchestration import agent_tasks, monthly_plan, task_graph, weekly_review
+from mos.orchestration import (
+    agent_tasks,
+    monthly_plan,
+    research_question,
+    task_graph,
+    weekly_review,
+)
 from mos.orchestration.agent_tasks import AgentServices
 from mos.orchestration.types import (
     AccountSyncRequest,
@@ -48,6 +54,8 @@ from mos.orchestration.types import (
     OrgDeletionCheck,
     OrgDeletionReport,
     OrgDeletionRequest,
+    ResearchQuestionRunRequest,
+    ResearchQuestionStep,
     RetentionReport,
     ReviewPlan,
     ReviewRequest,
@@ -290,6 +298,43 @@ class MonthlyPlanActivities:
         ctx = _system(request.org_id)
         async with tenant_session(ctx, self.maker) as session:
             return await monthly_plan.fail(session, ctx, request, reason)
+
+
+@dataclass
+class ResearchQuestionActivities:
+    """The research question's database steps (research_question.py), each its own
+    transaction."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="research_question_prepare")
+    async def prepare(self, request: ResearchQuestionRunRequest) -> ResearchQuestionStep:
+        info = activity.info()
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await research_question.prepare(
+                    session, ctx, request, f"{info.workflow_id}/{info.workflow_run_id}"
+                )
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="research_question_record")
+    async def record(
+        self, request: ResearchQuestionRunRequest, task_id: UUID
+    ) -> ResearchQuestionStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await research_question.record(session, ctx, request, task_id)
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="research_question_fail")
+    async def fail(self, request: ResearchQuestionRunRequest, reason: str) -> ResearchQuestionStep:
+        ctx = _system(request.org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            return await research_question.fail(session, ctx, request, reason)
 
 
 @dataclass

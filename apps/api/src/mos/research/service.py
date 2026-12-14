@@ -242,9 +242,11 @@ async def create_finding(
     relevance: Decimal,
     evidence_grade: str,
     citations: Sequence[Citation],
+    proposed_by_execution_id: UUID | None = None,
 ) -> tuple[ResearchFinding, list[Cited]]:
     """Records a finding citing sources of the same brand. Refused without a source (P3 exit
-    criterion 1), or graded above what its sources support."""
+    criterion 1), or graded above what its sources support. ``proposed_by_execution_id``
+    names the research agent's run when a person accepts its proposal."""
     if not citations:
         raise ProblemError(422, "finding_needs_source", "a finding must cite at least one source")
     if len(citations) > MAX_CITATIONS:
@@ -283,6 +285,7 @@ async def create_finding(
         data_realm=realm_of(sources),
         created_by_type="user" if ctx.actor_type == "user" else "agent",
         created_by_id=ctx.actor_id,
+        proposed_by_execution_id=proposed_by_execution_id,
     )
     session.add(finding)
     await session.flush()
@@ -311,6 +314,9 @@ async def create_finding(
             "evidence_grade": evidence_grade,
             "sources": len(sources),
             "realm": finding.data_realm,
+            "proposed_by_execution_id": (
+                str(proposed_by_execution_id) if proposed_by_execution_id else None
+            ),
         },
     )
     return finding, cited

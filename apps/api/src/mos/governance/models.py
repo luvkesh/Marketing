@@ -191,7 +191,9 @@ class ActionExecution(IdMixin, Base):
             ["organization_id", "action_request_id"],
             ["action_request.organization_id", "action_request.id"],
         ),
-        UniqueConstraint("action_request_id"),
+        # One execution per request, or one per batch of a batched action type.
+        UniqueConstraint("action_request_id", "batch"),
+        CheckConstraint("batch >= 0", name="batch_valid"),
         CheckConstraint(_in("status", EXECUTION_STATUSES), name="status_valid"),
         CheckConstraint(
             "(status = 'executing') = (finished_at IS NULL)", name="finished_when_done"
@@ -201,6 +203,8 @@ class ActionExecution(IdMixin, Base):
 
     organization_id: Mapped[UUID] = mapped_column(index=True)
     action_request_id: Mapped[UUID]
+    # 0, or the batch number (from 1) of a batched action type.
+    batch: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     status: Mapped[str] = mapped_column(String(20))
     platform_ref: Mapped[str | None] = mapped_column(String(300))
     verified: Mapped[bool | None] = mapped_column(Boolean)

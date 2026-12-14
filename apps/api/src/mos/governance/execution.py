@@ -6,6 +6,11 @@ a signed token bound to the organization, the action request and its payload has
 a few minutes. The connector worker redeems it: the signature, expiry, decision, approval and
 pause state are checked again, and a row in ``action_execution`` makes the token single-use.
 Only ``redeem`` builds an ``ApprovedAction`` (a Semgrep rule enforces this).
+
+A batched action type (``catalog.ActionType.batched``: email.send, whatsapp.broadcast) is
+decided once and executed in batches: each batch has its own token (``v2``, bound to the
+batch number too) and its own ``action_execution`` row, so each is single-use, and the
+decision, approval, suspension and pauses are checked again before every batch.
 """
 
 import base64
@@ -24,20 +29,34 @@ from mos.core.db import OrgContext
 from mos.core.errors import ProblemError
 from mos.core.storage import ObjectStore
 from mos.governance import approvals
+from mos.governance.catalog import ACTION_TYPES
 from mos.governance.models import ActionExecution, ActionRequest, Approval
 from mos.governance.service import covering_pause, suspended
 
 VERSION = "v1"
+BATCH_VERSION = "v2"
 
 
 def _now() -> int:
     return int(datetime.now(UTC).timestamp())
 
 
-def _signature(key: bytes, org_id: UUID, request: ActionRequest, expires: int) -> str:
-    message = f"{VERSION}|{org_id}|{request.id}|{request.payload_hash}|{expires}".encode()
+def _signature(
+    key: bytes, org_id: UUID, request: ActionRequest, expires: int, batch: int = 0
+) -> str:
+    if batch:
+        message = (
+            f"{BATCH_VERSION}|{org_id}|{request.id}|{request.payload_hash}|{batch}|{expires}"
+        ).encode()
+    else:
+        message = f"{VERSION}|{org_id}|{request.id}|{request.payload_hash}|{expires}".encode()
     digest = hmac.new(key, message, hashlib.sha256).digest()
     return base64.urlsafe_b64encode(digest).rstrip(b"=").decode()
+
+
+def _batched(request: ActionRequest) -> bool:
+    action = ACTION_TYPES.get(request.action_type)
+    return action is not None and action.batched
 
 
 def issue(
@@ -46,14 +65,37 @@ def issue(
     request: ActionRequest,
     ttl_seconds: int,
     approval: Approval | None = None,
+    *,
+    batch: int = 0,
 ) -> str:
     """A token for an ``allow`` decision, or for ``needs_approval`` with its approved
-    approval (``approvals.authorize`` returns both after checking the content)."""
+    approval (``approvals.authorize`` returns both after checking the content). ``batch``
+    (from 1) only for a batched action type."""
     problem = approvals.refusal(request, approval)
     if problem is not None:
         raise problem
+    if batch < 0 or (batch > 0) != _batched(request):
+        raise ProblemError(
+            409, "batch_mismatch", f"{request.action_type} is not sent in batches like this"
+        )
     expires = _now() + ttl_seconds
-    return f"{VERSION}.{request.id}.{expires}.{_signature(key, ctx.org_id, request, expires)}"
+    signature = _signature(key, ctx.org_id, request, expires, batch)
+    if batch:
+        return f"{BATCH_VERSION}.{request.id}.{batch}.{expires}.{signature}"
+    return f"{VERSION}.{request.id}.{expires}.{signature}"
+
+
+def request_id_of(token: str) -> UUID | None:
+    """The action request a token names, without checking it (to find its account)."""
+    parts = token.split(".")
+    try:
+        if parts[0] == VERSION and len(parts) == 4:
+            return UUID(parts[1])
+        if parts[0] == BATCH_VERSION and len(parts) == 5:
+            return UUID(parts[1])
+    except ValueError:
+        return None
+    return None
 
 
 def _invalid() -> ProblemError:
@@ -70,19 +112,29 @@ class Redeemed:
 async def redeem(
     session: AsyncSession, ctx: OrgContext, key: bytes, token: str, *, now: int | None = None
 ) -> Redeemed:
+    parts = token.split(".")
     try:
-        version, request_id, expires_text, signature = token.split(".")
+        if parts[0] == VERSION and len(parts) == 4:
+            batch = 0
+            _, request_id, expires_text, signature = parts
+        elif parts[0] == BATCH_VERSION and len(parts) == 5:
+            _, request_id, batch_text, expires_text, signature = parts
+            batch = int(batch_text)
+            if batch < 1:
+                raise ValueError
+        else:
+            raise ValueError
         request_uuid, expires = UUID(request_id), int(expires_text)
     except ValueError:
         raise _invalid() from None
-    if version != VERSION:
-        raise _invalid()
     request = await session.get(ActionRequest, request_uuid)
     # Another organization's request is invisible here (RLS), so it fails like a bad token.
     if request is None:
         raise _invalid()
-    expected = _signature(key, ctx.org_id, request, expires)
+    expected = _signature(key, ctx.org_id, request, expires, batch)
     if not hmac.compare_digest(expected, signature):
+        raise _invalid()
+    if (batch > 0) != _batched(request):
         raise _invalid()
     if expires < (now if now is not None else _now()):
         raise ProblemError(403, "token_expired", "execution token has expired")
@@ -114,11 +166,12 @@ async def redeem(
         .values(
             organization_id=ctx.org_id,
             action_request_id=request.id,
+            batch=batch,
             status="executing",
             started_by_type=ctx.actor_type,
             started_by_ref=str(ctx.actor_id) if ctx.actor_id else None,
         )
-        .on_conflict_do_nothing(index_elements=["action_request_id"])
+        .on_conflict_do_nothing(index_elements=["action_request_id", "batch"])
         .returning(ActionExecution.id)
     )
     if execution_id is None:
@@ -130,7 +183,10 @@ async def redeem(
         action_type=request.action_type,
         payload=dict(request.payload),
         payload_hash=request.payload_hash,
-        idempotency_key=request.idempotency_key,
+        idempotency_key=(
+            f"{request.idempotency_key}:batch:{batch}" if batch else request.idempotency_key
+        ),
+        batch=batch,
     )
     return Redeemed(action, execution, request)
 
@@ -176,6 +232,7 @@ async def record(
             "status": execution.status,
             "verified": execution.verified,
             "platform_ref": execution.platform_ref,
+            **({"batch": execution.batch} if execution.batch else {}),
         },
     )
     return execution

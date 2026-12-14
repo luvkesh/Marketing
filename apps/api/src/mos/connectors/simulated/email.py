@@ -1,0 +1,219 @@
+"""A simulated email provider (backlog 6.5.5).
+
+The twin stands in for the provider the owner chooses (OD-12; Amazon SES v2 is
+recommended), under the platform key ``simulated_email`` and the channel ``email``, so a
+campaign can be sent end to end before a sending domain is verified. It serves only the
+demo realm, makes no network calls and sends nothing anywhere: messages are kept in this
+process's memory (``sent`` reads them in tests).
+
+As with SES (read 2026-12-14, docs/ENGINEERING_BACKLOG.md Phase 6): a message goes to one
+recipient, so the provider can keep its one-click unsubscribe headers; the provider takes
+no idempotency key, so sending the same message twice sends it twice, and the engine must
+never send again a message whose outcome is unknown; delivery, bounces and complaints
+arrive later as events, tagged with the message's key.
+
+The account's sending domain is ``<account>.mail.simulated.invalid`` (RFC 2606: it never
+resolves). The twin refuses a whole batch, before sending anything, when a message lacks
+``List-Unsubscribe`` (an HTTPS link) or ``List-Unsubscribe-Post: List-Unsubscribe=One-Click``
+(RFC 8058), is from another domain, or carries content other than what the gateway
+decided on (``content_hash``), or when the batch is larger than ``max_batch``.
+
+Failure injection, for tests and demos:
+
+- the account reference's last ``:`` part: ``auth_expired`` and ``rate_limited`` refuse
+  every batch; ``no_spf``, ``no_dkim`` and ``no_dmarc`` leave that record missing, so the
+  domain is not ready;
+- the recipient's local part: ``fail+…`` is refused (an unknown mailbox); ``lost+…`` is
+  sent but its answer is lost (``unknown``);
+- the payload's ``"simulate": "transient"``: the batch raises a transient error after
+  sending its first message, so the engine sees nothing and must treat it as unknown.
+"""
+
+import hashlib
+from collections import Counter
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from typing import Final
+
+from mos.connectors.ratelimit import BucketSpec
+from mos.connectors.sdk import (
+    Account,
+    ApprovedAction,
+    AuthExpiredError,
+    CapabilityProfile,
+    Email,
+    EmailMessage,
+    ExecutionResult,
+    Health,
+    MessageResult,
+    PermanentError,
+    RateLimitedError,
+    SendingDomain,
+    SyncResult,
+    SyncWindow,
+    TransientError,
+    Verification,
+)
+
+PLATFORM: Final = "simulated_email"
+DOMAIN: Final = "mail.simulated.invalid"
+ONE_CLICK: Final = "List-Unsubscribe=One-Click"
+MAX_BATCH: Final = 50
+PROFILE_EMAIL: Final = Email(
+    name="Simulated email provider",
+    max_batch=MAX_BATCH,
+    events=("delivery", "bounce", "complaint"),
+)
+
+
+@dataclass(frozen=True)
+class Sent:
+    """A message the twin took, as a provider would log it."""
+
+    account_ref: str
+    key: str
+    to: str
+    subject: str
+    provider_ref: str
+    action_request_id: str
+    batch: int
+    at: datetime
+
+
+@dataclass
+class _Provider:
+    sent: list[Sent] = field(default_factory=list)
+    sends: Counter[tuple[str, str]] = field(default_factory=Counter)
+
+
+def _flag(account_ref: str) -> str:
+    return account_ref.rsplit(":", 1)[1] if ":" in account_ref else ""
+
+
+def _label(account_ref: str) -> str:
+    base = account_ref.split(":", 1)[0].lower()
+    cleaned = "".join(c if c.isalnum() else "-" for c in base).strip("-")
+    return cleaned[:40] or "demo"
+
+
+class SimulatedEmail:
+    def __init__(self) -> None:
+        self._provider = _Provider()
+        self.profile = CapabilityProfile(
+            platform=PLATFORM,
+            version="1",
+            channel="email",
+            simulated=True,
+            sync_resources=(),
+            metrics=(),
+            actions=("email.send",),
+            # As SES's default sending rate (14 a second once out of the sandbox) allows.
+            rate_limit=BucketSpec(capacity=20, refill_per_second=2.0),
+            email=PROFILE_EMAIL,
+        )
+
+    # What the simulated provider holds, for tests.
+
+    def sent(self, account_ref: str | None = None) -> list[Sent]:
+        return [s for s in self._provider.sent if account_ref in (None, s.account_ref)]
+
+    def times_sent(self, account_ref: str, key: str) -> int:
+        return self._provider.sends[(account_ref, key)]
+
+    def reset(self) -> None:
+        self._provider = _Provider()
+
+    def domain_of(self, account_ref: str) -> str:
+        return f"{_label(account_ref)}.{DOMAIN}"
+
+    def _demo_only(self, account: Account) -> None:
+        if account.realm != "demo":
+            raise PermanentError("simulated connectors serve only the demo realm")
+
+    # The connector contract.
+
+    async def verify_connection(self, account: Account) -> Health:
+        if account.realm != "demo":
+            return Health(False, "simulated connectors serve only the demo realm")
+        if _flag(account.account_ref) == "auth_expired":
+            return Health(False, "simulated sign-in expired")
+        return Health(True, "simulated email provider reachable")
+
+    async def sync(self, account: Account, resource: str, window: SyncWindow) -> SyncResult:
+        self._demo_only(account)
+        raise PermanentError(f"unknown resource {resource!r}")
+
+    async def execute(self, account: Account, action: ApprovedAction) -> ExecutionResult:
+        raise PermanentError("email goes out in batches of messages, through send")
+
+    async def verify_execution(
+        self, account: Account, action: ApprovedAction, result: ExecutionResult
+    ) -> Verification:
+        return Verification(result.status == "succeeded", "the provider took the batch")
+
+    async def domain(self, account: Account) -> SendingDomain:
+        self._demo_only(account)
+        flag = _flag(account.account_ref)
+        spf, dkim, dmarc = flag != "no_spf", flag != "no_dkim", flag != "no_dmarc"
+        missing = [n for n, ok in (("SPF", spf), ("DKIM", dkim), ("DMARC", dmarc)) if not ok]
+        detail = f"{', '.join(missing)} not found for the domain" if missing else "SPF, DKIM, DMARC"
+        return SendingDomain(self.domain_of(account.account_ref), spf, dkim, dmarc, detail)
+
+    def _check(self, account: Account, action: ApprovedAction, message: EmailMessage) -> None:
+        domain = self.domain_of(account.account_ref)
+        if message.content_hash != action.payload.get("content_hash"):
+            raise PermanentError("a message's content is not what was approved")
+        if message.from_address.rpartition("@")[2] != domain:
+            raise PermanentError(f"messages are sent from {domain} only")
+        link = message.headers.get("List-Unsubscribe", "")
+        if not (link.startswith("<https://") and link.endswith(">")):
+            raise PermanentError("every message needs a List-Unsubscribe HTTPS link")
+        if message.headers.get("List-Unsubscribe-Post") != ONE_CLICK:
+            raise PermanentError("every message needs one-click unsubscribe (RFC 8058)")
+
+    async def send(
+        self, account: Account, action: ApprovedAction, messages: tuple[EmailMessage, ...]
+    ) -> tuple[MessageResult, ...]:
+        self._demo_only(account)
+        flag = _flag(account.account_ref)
+        if flag == "auth_expired":
+            raise AuthExpiredError("simulated sign-in expired")
+        if flag == "rate_limited":
+            raise RateLimitedError(30.0)
+        if action.action_type != "email.send" or action.batch < 1:
+            raise PermanentError("only batches of an allowed email.send are sent")
+        if not 0 < len(messages) <= MAX_BATCH:
+            raise PermanentError(f"a batch has 1 to {MAX_BATCH} messages")
+        for message in messages:
+            self._check(account, action, message)
+        results: list[MessageResult] = []
+        for index, message in enumerate(messages):
+            local = message.to.partition("@")[0]
+            if local.startswith("fail+"):
+                results.append(MessageResult(message.key, "failed", None, "mailbox not found"))
+                continue
+            self._provider.sends[(account.account_ref, message.key)] += 1
+            count = self._provider.sends[(account.account_ref, message.key)]
+            digest = hashlib.sha256(
+                f"{account.account_ref}|{message.key}|{count}".encode()
+            ).hexdigest()
+            ref = f"simmail_{digest[:20]}"
+            self._provider.sent.append(
+                Sent(
+                    account.account_ref,
+                    message.key,
+                    message.to,
+                    message.subject,
+                    ref,
+                    str(action.action_request_id),
+                    action.batch,
+                    datetime.now(UTC),
+                )
+            )
+            if action.payload.get("simulate") == "transient" and index == 0:
+                raise TransientError("the connection dropped after the first message")
+            if local.startswith("lost+"):
+                results.append(MessageResult(message.key, "unknown", None, "no answer"))
+                continue
+            results.append(MessageResult(message.key, "sent", ref))
+        return tuple(results)

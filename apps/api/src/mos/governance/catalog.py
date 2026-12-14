@@ -46,6 +46,11 @@ class ActionType:
     # Runs without a person only when routine, at L5 too (calendar.revise_future: nothing
     # within 48 hours changes without a person).
     routine_only: bool = False
+    # One decision covers several executions, one per batch (email.send, whatsapp.broadcast:
+    # one request per campaign with its recipient count, sent in batches). Each batch
+    # redeems its own single-use token, and the pause and approval are checked again each
+    # time; the sending module chooses each batch's recipients again at send time.
+    batched: bool = False
 
     @property
     def sensitive(self) -> bool:
@@ -67,7 +72,9 @@ ACTION_TYPES: Final[dict[str, ActionType]] = {
         ActionType(
             "community.hide_comment", frozenset({"community"}), _PUBLISH, public_facing=True
         ),
-        ActionType("email.send", frozenset({"website_seo"}), _PUBLISH, public_facing=True),
+        ActionType(
+            "email.send", frozenset({"website_seo"}), _PUBLISH, public_facing=True, batched=True
+        ),
         ActionType(
             "whatsapp.broadcast",
             frozenset({"organic_social"}),
@@ -75,6 +82,7 @@ ACTION_TYPES: Final[dict[str, ActionType]] = {
             public_facing=True,
             financial=True,
             spends=True,
+            batched=True,
         ),
         ActionType(
             "whatsapp.reply",

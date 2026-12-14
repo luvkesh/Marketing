@@ -67,7 +67,7 @@ The catalogue above is code in `apps/api/src/mos/governance/catalog.py`; the dec
 |---|---|---|
 | content.publish, content.edit_published, content.delete | organic_social, website_seo | actions.execute |
 | community.reply, community.hide_comment | community | actions.execute |
-| email.send, website.content_update, website.publish_new_page | website_seo | actions.execute |
+| email.send (batched: one decision per campaign, one execution per batch), website.content_update, website.publish_new_page | website_seo | actions.execute |
 | whatsapp.broadcast | organic_social | actions.execute |
 | whatsapp.reply | community, organic_social | actions.execute |
 | ads.* | paid_media | ads.manage |

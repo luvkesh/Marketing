@@ -7,6 +7,7 @@ one platform.
 
 import json
 from collections.abc import Mapping
+from dataclasses import replace
 from datetime import date, timedelta
 from typing import cast
 from uuid import uuid4
@@ -17,6 +18,8 @@ from mos.connectors.sdk import (
     Account,
     ApprovedAction,
     Connector,
+    EmailMessage,
+    EmailSender,
     ExecutionResult,
     PermanentError,
     Publisher,
@@ -79,6 +82,90 @@ def approved(action_type: str, key: str = "idem-1", **payload: object) -> Approv
         payload_hash="0" * 64,
         idempotency_key=key,
     )
+
+
+def approved_batch(key: str, batch: int, **payload: object) -> ApprovedAction:
+    """One batch of an allowed email.send (test-only)."""
+    return replace(approved("email.send", key, **payload), batch=batch)
+
+
+def email_message(
+    key: str, to: str, domain: str, content_hash: str = "c" * 64, **changes: object
+) -> EmailMessage:
+    """A well-formed message, as the email engine builds one (test-only)."""
+    fields: dict[str, object] = {
+        "key": key,
+        "to": to,
+        "from_address": f"news@{domain}",
+        "from_name": "Conformance",
+        "subject": "Monsoon fares",
+        "text": "Fares to Goa from 2,999.",
+        "content_hash": content_hash,
+        "headers": {
+            "List-Unsubscribe": "<https://app.example.test/u/token>",
+            "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+        },
+        **changes,
+    }
+    return EmailMessage(**fields)  # type: ignore[arg-type]
+
+
+async def check_email(connector: EmailSender, account: Account) -> None:
+    """Email providers (``profile.email`` set): the sending domain is readable; a batch of
+    an allowed ``email.send`` gets one result per message; a message without one-click
+    unsubscribe headers, from another domain, with other content than was decided, or a
+    batch over ``max_batch`` is refused before anything is sent."""
+    email = connector.profile.email
+    assert email is not None
+    assert connector.profile.actions == ("email.send",)
+    assert ACTION_TYPES["email.send"].batched
+    assert email.name
+    assert email.max_batch > 0
+    domain = await connector.domain(account)
+    assert domain.ready, domain.detail
+    action = approved_batch("conformance-mail", 1, content_hash="c" * 64)
+    good = tuple(
+        email_message(f"conformance:{n}", f"reader{n}@example.test", domain.domain)
+        for n in range(2)
+    )
+    results = await connector.send(account, action, good)
+    assert [r.key for r in results] == [m.key for m in good]
+    assert all(r.status == "sent" and r.provider_ref for r in results), results
+    assert len({r.provider_ref for r in results}) == len(results)
+    refused = [
+        email_message("bad:1", "a@example.test", domain.domain, headers={}),
+        email_message(
+            "bad:2",
+            "a@example.test",
+            domain.domain,
+            headers={"List-Unsubscribe": "<https://app.example.test/u/t>"},
+        ),
+        email_message("bad:3", "a@example.test", "elsewhere.example.test"),
+        email_message("bad:4", "a@example.test", domain.domain, content_hash="d" * 64),
+    ]
+    for message in refused:
+        try:
+            await connector.send(account, action, (message,))
+        except PermanentError:
+            continue
+        raise AssertionError(f"{message.key} was sent")
+    too_many = tuple(
+        email_message(f"many:{n}", f"r{n}@example.test", domain.domain)
+        for n in range(email.max_batch + 1)
+    )
+    try:
+        await connector.send(account, action, too_many)
+    except PermanentError:
+        pass
+    else:
+        raise AssertionError("a batch over max_batch was sent")
+    unbatched = approved("email.send", key="conformance-mail", content_hash="c" * 64)
+    try:
+        await connector.send(account, unbatched, good)
+    except PermanentError:
+        pass
+    else:
+        raise AssertionError("an email.send without a batch was sent")
 
 
 async def check_publish(connector: Publisher, account: Account) -> None:
@@ -247,6 +334,9 @@ async def check_execute(connector: Connector, account: Account) -> None:
         return
     if connector.profile.website is not None:
         await check_site(cast("SiteConnector", connector), account)
+        return
+    if connector.profile.email is not None:
+        await check_email(cast("EmailSender", connector), account)
         return
     for action_type in connector.profile.actions:
         action = approved(action_type, key=f"conformance-{action_type}")

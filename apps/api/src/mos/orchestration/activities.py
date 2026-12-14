@@ -30,6 +30,7 @@ from mos.integrations import service as integrations
 from mos.integrations.credentials import CredentialAccess
 from mos.measurement import service as measurement
 from mos.orchestration import (
+    adaptation_production,
     agent_tasks,
     content_production,
     monthly_plan,
@@ -42,6 +43,8 @@ from mos.orchestration import (
 from mos.orchestration.agent_tasks import AgentServices
 from mos.orchestration.types import (
     AccountSyncRequest,
+    AdaptationProductionRunRequest,
+    AdaptationProductionStep,
     AgentTaskReport,
     AgentTaskRequest,
     ApprovalOutcome,
@@ -361,6 +364,56 @@ class ContentProductionActivities:
         ctx = _system(request.org_id)
         async with tenant_session(ctx, self.maker) as session:
             return await content_production.fail(session, ctx, request, reason)
+
+
+@dataclass
+class AdaptationProductionActivities:
+    """The adaptation production's database steps (adaptation_production.py), each its own
+    transaction."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="adaptation_production_prepare")
+    async def prepare(self, request: AdaptationProductionRunRequest) -> AdaptationProductionStep:
+        info = activity.info()
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await adaptation_production.prepare(
+                    session, ctx, request, f"{info.workflow_id}/{info.workflow_run_id}"
+                )
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="adaptation_production_written")
+    async def written(
+        self, request: AdaptationProductionRunRequest, task_id: UUID
+    ) -> AdaptationProductionStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await adaptation_production.written(session, ctx, request, task_id)
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="adaptation_production_reviewed")
+    async def reviewed(
+        self, request: AdaptationProductionRunRequest, task_id: UUID
+    ) -> AdaptationProductionStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await adaptation_production.reviewed(session, ctx, request, task_id)
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="adaptation_production_fail")
+    async def fail(
+        self, request: AdaptationProductionRunRequest, reason: str
+    ) -> AdaptationProductionStep:
+        ctx = _system(request.org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            return await adaptation_production.fail(session, ctx, request, reason)
 
 
 @dataclass

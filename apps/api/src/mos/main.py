@@ -14,6 +14,7 @@ from mos.api.agent_routes import router as agent_router
 from mos.api.bi_routes import router as bi_router
 from mos.api.calendar_routes import router as calendar_router
 from mos.api.campaign_routes import router as campaign_router
+from mos.api.creative_routes import router as creative_router
 from mos.api.data_rights_routes import router as data_rights_router
 from mos.api.governance_routes import router as governance_router
 from mos.api.integration_routes import router as integration_router
@@ -115,6 +116,7 @@ def create_app(
     app.include_router(bi_router)
     app.include_router(objective_router)
     app.include_router(knowledge_router)
+    app.include_router(creative_router)
     app.include_router(research_router)
     app.include_router(opportunity_router)
     app.include_router(strategy_router)

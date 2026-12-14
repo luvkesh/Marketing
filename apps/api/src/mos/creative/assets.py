@@ -1,0 +1,468 @@
+"""The asset library's uploads (backlog 4.3.1), on the knowledge documents' secure upload.
+
+``start_upload`` creates an asset and its first version, or ``start_version`` a new version
+of an asset, and issues a presigned POST limited to one key, one image type and a size.
+The browser uploads straight to object storage. ``complete_upload`` confirms the object
+exists; ``verify`` (run after the response) re-checks the size, detects the type from the
+bytes, scans for malware, hashes, and decodes the image in a sandboxed child process for
+its size and perceptual hash. Bytes the brand already keeps end the version as
+``duplicate`` naming the version that has them; images that look almost the same as kept
+ones are listed in ``similar_to`` for a person to see. A version that fails a check is
+deleted from storage and records why. Every step is audited.
+"""
+
+import hashlib
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from typing import Final
+from uuid import UUID
+
+from sqlalchemy import func, or_, select, text
+from sqlalchemy.dialects.postgresql import distinct_on
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from mos.audit import service as audit
+from mos.core.db import OrgContext, tenant_session
+from mos.core.errors import ProblemError, not_found
+from mos.core.ids import uuid7
+from mos.core.malware import ScanError, Scanner, ScanResult
+from mos.core.storage import ObjectStore, PresignedUpload
+from mos.creative import inspect as images
+from mos.creative.models import AssetVersion, CreativeAsset
+from mos.knowledge.documents import UploadLimits
+
+# Kinds a person can upload now; video arrives with the media provider (backlog 4.2.4) and
+# templates with rendering (4.2.3).
+UPLOADABLE: Final = ("image", "logo")
+MAX_SIMILAR: Final = 10
+
+
+def storage_key(org_id: UUID, brand_id: UUID, asset_id: UUID, version_id: UUID) -> str:
+    return f"org/{org_id}/brand/{brand_id}/assets/{asset_id}/{version_id}/original"
+
+
+def _actor(ctx: OrgContext) -> tuple[str, UUID | None]:
+    return ctx.actor_type, ctx.actor_id
+
+
+def _tags(tags: list[str]) -> list[str]:
+    """Lower case, trimmed, each once, in the order given."""
+    seen: list[str] = []
+    for tag in tags:
+        clean = " ".join(tag.split()).lower()
+        if clean and clean not in seen:
+            seen.append(clean)
+    return seen
+
+
+def _check_file(limits: UploadLimits, content_type: str, size_bytes: int) -> None:
+    if content_type not in images.IMAGE_TYPES:
+        raise ProblemError(
+            415,
+            "unsupported_type",
+            "only PNG, JPEG and WebP images can be uploaded",
+            {"allowed": list(images.IMAGE_TYPES)},
+        )
+    if size_bytes > limits.max_bytes:
+        raise ProblemError(
+            413, "file_too_large", "file exceeds the upload limit", {"max_bytes": limits.max_bytes}
+        )
+
+
+async def get_asset(session: AsyncSession, brand_id: UUID, asset_id: UUID) -> CreativeAsset:
+    asset = await session.get(CreativeAsset, asset_id)
+    if asset is None or asset.brand_id != brand_id:
+        raise not_found("asset")
+    return asset
+
+
+async def get_version(session: AsyncSession, brand_id: UUID, version_id: UUID) -> AssetVersion:
+    version = await session.get(AssetVersion, version_id)
+    if version is None or version.brand_id != brand_id:
+        raise not_found("asset version")
+    return version
+
+
+async def versions(session: AsyncSession, asset_id: UUID) -> list[AssetVersion]:
+    """Newest first."""
+    rows = await session.scalars(
+        select(AssetVersion)
+        .where(AssetVersion.asset_id == asset_id)
+        .order_by(AssetVersion.version.desc())
+    )
+    return list(rows)
+
+
+async def current_versions(
+    session: AsyncSession, asset_ids: list[UUID]
+) -> dict[UUID, AssetVersion]:
+    """Each asset's newest stored version."""
+    if not asset_ids:
+        return {}
+    rows = await session.scalars(
+        select(AssetVersion)
+        .where(AssetVersion.asset_id.in_(asset_ids), AssetVersion.status == "stored")
+        .order_by(AssetVersion.asset_id, AssetVersion.version.desc())
+        .ext(distinct_on(AssetVersion.asset_id))
+    )
+    return {v.asset_id: v for v in rows}
+
+
+async def list_assets(
+    session: AsyncSession,
+    brand_id: UUID,
+    *,
+    status: str = "active",
+    kind: str | None = None,
+    q: str | None = None,
+    tag: str | None = None,
+    limit: int = 50,
+) -> list[CreativeAsset]:
+    """Newest first. ``q`` matches the title or a tag, in any case."""
+    query = select(CreativeAsset).where(
+        CreativeAsset.brand_id == brand_id, CreativeAsset.status == status
+    )
+    if kind is not None:
+        query = query.where(CreativeAsset.kind == kind)
+    if tag is not None:
+        query = query.where(CreativeAsset.tags.contains([tag.strip().lower()]))
+    if q:
+        words = " ".join(q.split()).lower()
+        pattern = "%" + words.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        query = query.where(
+            or_(
+                func.lower(CreativeAsset.title).like(pattern, escape="\\"),
+                CreativeAsset.tags.contains([words]),
+            )
+        )
+    rows = await session.scalars(
+        query.order_by(CreativeAsset.created_at.desc(), CreativeAsset.id.desc()).limit(limit)
+    )
+    return list(rows)
+
+
+async def _new_version(
+    session: AsyncSession,
+    ctx: OrgContext,
+    store: ObjectStore,
+    limits: UploadLimits,
+    asset: CreativeAsset,
+    number: int,
+    *,
+    filename: str,
+    content_type: str,
+    size_bytes: int,
+) -> tuple[AssetVersion, PresignedUpload]:
+    actor_type, actor_id = _actor(ctx)
+    version_id = uuid7()
+    version = AssetVersion(
+        id=version_id,
+        organization_id=ctx.org_id,
+        brand_id=asset.brand_id,
+        asset_id=asset.id,
+        version=number,
+        origin="uploaded",
+        status="awaiting_upload",
+        filename=filename,
+        declared_type=content_type,
+        size_bytes=size_bytes,
+        storage_key=storage_key(ctx.org_id, asset.brand_id, asset.id, version_id),
+        similar_to=[],
+        scan_status="pending",
+        created_by_type=actor_type,
+        created_by_id=actor_id,
+        created_at=datetime.now(UTC),
+    )
+    session.add(version)
+    await session.flush()
+    upload = await store.presign_upload(
+        version.storage_key, content_type, limits.max_bytes, limits.url_ttl_seconds
+    )
+    await audit.record(
+        session,
+        ctx,
+        "asset_version.upload_started",
+        "asset_version",
+        version.id,
+        {
+            "brand_id": str(asset.brand_id),
+            "asset_id": str(asset.id),
+            "version": number,
+            "declared_type": content_type,
+            "size_bytes": size_bytes,
+        },
+    )
+    return version, upload
+
+
+async def start_upload(
+    session: AsyncSession,
+    ctx: OrgContext,
+    store: ObjectStore,
+    limits: UploadLimits,
+    brand_id: UUID,
+    *,
+    title: str,
+    kind: str,
+    tags: list[str],
+    filename: str,
+    content_type: str,
+    size_bytes: int,
+) -> tuple[CreativeAsset, AssetVersion, PresignedUpload]:
+    """A new asset with its first version waiting for the upload."""
+    if kind not in UPLOADABLE:
+        raise ProblemError(
+            422,
+            "kind_not_uploadable",
+            "only images and logos can be uploaded for now",
+            {"allowed": list(UPLOADABLE)},
+        )
+    _check_file(limits, content_type, size_bytes)
+    actor_type, actor_id = _actor(ctx)
+    asset = CreativeAsset(
+        organization_id=ctx.org_id,
+        brand_id=brand_id,
+        kind=kind,
+        title=" ".join(title.split()),
+        tags=_tags(tags),
+        status="active",
+        data_realm="live",
+        created_by_type=actor_type,
+        created_by_id=actor_id,
+    )
+    session.add(asset)
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        "creative_asset.created",
+        "creative_asset",
+        asset.id,
+        {"brand_id": str(brand_id), "kind": kind, "title": asset.title, "tags": asset.tags},
+    )
+    version, upload = await _new_version(
+        session,
+        ctx,
+        store,
+        limits,
+        asset,
+        1,
+        filename=filename,
+        content_type=content_type,
+        size_bytes=size_bytes,
+    )
+    return asset, version, upload
+
+
+async def start_version(
+    session: AsyncSession,
+    ctx: OrgContext,
+    store: ObjectStore,
+    limits: UploadLimits,
+    brand_id: UUID,
+    asset_id: UUID,
+    *,
+    filename: str,
+    content_type: str,
+    size_bytes: int,
+) -> tuple[AssetVersion, PresignedUpload]:
+    """The asset's next version, waiting for the upload."""
+    _check_file(limits, content_type, size_bytes)
+    asset = await session.get(CreativeAsset, asset_id, with_for_update=True)
+    if asset is None or asset.brand_id != brand_id:
+        raise not_found("asset")
+    if asset.status != "active":
+        raise ProblemError(409, "asset_archived", "restore the asset before adding a version")
+    if asset.kind not in UPLOADABLE:
+        raise ProblemError(422, "kind_not_uploadable", "this asset's versions are not uploaded")
+    last = await session.scalar(
+        select(func.max(AssetVersion.version)).where(AssetVersion.asset_id == asset.id)
+    )
+    return await _new_version(
+        session,
+        ctx,
+        store,
+        limits,
+        asset,
+        (last or 0) + 1,
+        filename=filename,
+        content_type=content_type,
+        size_bytes=size_bytes,
+    )
+
+
+async def complete_upload(
+    session: AsyncSession, ctx: OrgContext, store: ObjectStore, brand_id: UUID, version_id: UUID
+) -> AssetVersion:
+    version = await get_version(session, brand_id, version_id)
+    if version.status not in {"awaiting_upload", "failed"}:
+        raise ProblemError(409, "invalid_state", f"version is {version.status}")
+    if await store.head(version.storage_key) is None:
+        raise ProblemError(409, "upload_missing", "no uploaded file found for this version")
+    version.status, version.status_reason = "verifying", None
+    await session.flush()
+    await audit.record(
+        session, ctx, "asset_version.upload_completed", "asset_version", version.id, {}
+    )
+    return version
+
+
+@dataclass(frozen=True)
+class _Outcome:
+    status: str
+    reason: str | None = None
+    detected_type: str | None = None
+    sha256: str | None = None
+    facts: images.ImageFacts | None = None
+    scan: ScanResult | None = None
+
+
+async def _check(
+    store: ObjectStore, scanner: Scanner, limits: UploadLimits, version: AssetVersion
+) -> _Outcome:
+    info = await store.head(version.storage_key)
+    if info is None:
+        return _Outcome("failed", "upload_missing")
+    if info.size > limits.max_bytes:
+        return _Outcome("rejected", "file_too_large")
+    if info.size != version.size_bytes:
+        return _Outcome("rejected", "size_mismatch")
+    data = await store.read(version.storage_key, limits.max_bytes)
+    try:
+        detected = images.resolve(version.declared_type, data)
+    except images.InspectError as exc:
+        return _Outcome("rejected", exc.code)
+    try:
+        scan = await scanner.scan(data)
+    except ScanError:
+        return _Outcome("failed", "scan_unavailable")
+    if scan.verdict == "infected":
+        return _Outcome("quarantined", "malware_detected", scan=scan)
+    try:
+        facts = await images.inspect(data, detected)
+    except images.InspectError as exc:
+        return _Outcome("rejected", exc.code, scan=scan)
+    digest = hashlib.sha256(data).hexdigest()
+    return _Outcome("stored", None, detected, digest, facts, scan)
+
+
+async def _similar(
+    session: AsyncSession, brand_id: UUID, version_id: UUID, phash: str
+) -> list[str]:
+    rows = await session.scalars(
+        text(
+            "SELECT id FROM asset_version WHERE brand_id = :brand AND status = 'stored' "
+            "AND phash IS NOT NULL AND id <> :id AND bit_count(('x' || phash)::bit(64) "
+            "# ('x' || :phash)::bit(64)) <= :bits ORDER BY created_at DESC LIMIT :limit"
+        ),
+        {
+            "brand": brand_id,
+            "id": version_id,
+            "phash": phash,
+            "bits": images.SIMILAR_BITS,
+            "limit": MAX_SIMILAR,
+        },
+    )
+    return [str(r) for r in rows]
+
+
+async def verify(
+    maker: async_sessionmaker[AsyncSession],
+    ctx: OrgContext,
+    store: ObjectStore,
+    scanner: Scanner,
+    limits: UploadLimits,
+    brand_id: UUID,
+    version_id: UUID,
+) -> None:
+    """Idempotent: does nothing unless the version is ``verifying``."""
+    async with tenant_session(ctx, maker) as session:
+        version = await get_version(session, brand_id, version_id)
+        if version.status != "verifying":
+            return
+        key = version.storage_key
+        session.expunge(version)
+
+    outcome = await _check(store, scanner, limits, version)
+
+    async with tenant_session(ctx, maker) as session:
+        # One verification per brand at a time, so two uploads of the same bytes cannot
+        # both be kept.
+        await session.execute(
+            text("SELECT id FROM brand WHERE id = :b FOR UPDATE"), {"b": brand_id}
+        )
+        version = await get_version(session, brand_id, version_id)
+        if version.status != "verifying":
+            return
+        status, reason = outcome.status, outcome.reason
+        if status == "stored" and outcome.sha256 is not None:
+            kept = await session.scalar(
+                select(AssetVersion.id).where(
+                    AssetVersion.brand_id == brand_id,
+                    AssetVersion.sha256 == outcome.sha256,
+                    AssetVersion.status == "stored",
+                )
+            )
+            if kept is not None:
+                status, reason = "duplicate", None
+                version.duplicate_of_id = kept
+        version.status, version.status_reason = status, reason
+        if outcome.scan is not None:
+            version.scan_status = outcome.scan.verdict
+            version.scan_engine, version.scan_signature = (
+                outcome.scan.engine,
+                outcome.scan.signature,
+            )
+        if status == "stored" and outcome.facts is not None:
+            version.detected_type, version.sha256 = outcome.detected_type, outcome.sha256
+            version.width, version.height = outcome.facts.width, outcome.facts.height
+            version.phash = outcome.facts.phash
+            version.similar_to = await _similar(session, brand_id, version.id, outcome.facts.phash)
+            version.verified_at = datetime.now(UTC)
+        await session.flush()
+        await audit.record(
+            session,
+            ctx,
+            f"asset_version.{status}",
+            "asset_version",
+            version.id,
+            {
+                "brand_id": str(brand_id),
+                "asset_id": str(version.asset_id),
+                "reason": reason,
+                "scan": version.scan_status,
+                "duplicate_of": str(version.duplicate_of_id) if version.duplicate_of_id else None,
+                "similar_to": version.similar_to,
+            },
+        )
+    if status in {"rejected", "quarantined", "duplicate"}:
+        await store.delete(key)
+
+
+async def set_status(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, asset_id: UUID, status: str
+) -> CreativeAsset:
+    """Archive an asset (it leaves the library's default view) or restore it."""
+    asset = await get_asset(session, brand_id, asset_id)
+    if status not in {"active", "archived"}:
+        raise ProblemError(422, "validation_failed", "status is active or archived")
+    if asset.status == status:
+        return asset
+    asset.status = status
+    await session.flush()
+    action = "creative_asset.archived" if status == "archived" else "creative_asset.restored"
+    await audit.record(
+        session, ctx, action, "creative_asset", asset.id, {"brand_id": str(brand_id)}
+    )
+    return asset
+
+
+async def download_url(
+    session: AsyncSession, store: ObjectStore, brand_id: UUID, version_id: UUID, ttl_seconds: int
+) -> str:
+    version = await get_version(session, brand_id, version_id)
+    if version.status != "stored" or version.detected_type is None:
+        raise ProblemError(409, "not_downloadable", f"version is {version.status}")
+    return await store.presign_download(
+        version.storage_key, version.filename, version.detected_type, ttl_seconds
+    )

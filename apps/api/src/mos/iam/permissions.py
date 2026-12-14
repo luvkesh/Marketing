@@ -20,6 +20,7 @@ PERMISSIONS: Final[frozenset[str]] = frozenset(
         "company.read",
         "company.write",
         "guidelines.write",
+        "creative.write",
         "claims.approve",
         "strategy.approve",
         "catalog.write",
@@ -55,6 +56,8 @@ _WRITE_CONTENT: Final = frozenset(
         "knowledge.write",
         # Opportunities now; strategy drafts, campaigns and the calendar later in P3.
         "planning.write",
+        # The asset library now; briefs, master content and adaptations later in P4.
+        "creative.write",
     }
 )
 

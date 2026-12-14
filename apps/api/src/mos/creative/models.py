@@ -1,0 +1,160 @@
+"""The asset library (backlog 4.3.1): a brand's creative assets and their versions.
+
+An asset (``creative_asset``) is what people name and search: a product photo, the logo, a
+template. Each upload, render or generation is an immutable version (``asset_version``)
+with the bytes' SHA-256, a perceptual hash for images, dimensions, origin and, for
+generated versions, the provider, model, inputs hash and cost. A brand never stores the
+same bytes twice: a second upload of them ends as ``duplicate`` naming the version that has
+them.
+"""
+
+from datetime import datetime
+from typing import Any
+from uuid import UUID
+
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    DateTime,
+    ForeignKeyConstraint,
+    Index,
+    Integer,
+    String,
+    UniqueConstraint,
+    text,
+)
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
+from sqlalchemy.orm import Mapped, mapped_column
+
+from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
+
+ASSET_KINDS = ("image", "logo", "video", "template")
+ASSET_STATUSES = ("active", "archived")
+VERSION_ORIGINS = ("uploaded", "generated", "rendered")
+VERSION_STATUSES = (
+    "awaiting_upload",  # presigned upload issued, bytes not confirmed yet
+    "verifying",  # size, type, malware, hash and image checks running
+    "stored",  # verified bytes kept in object storage
+    "duplicate",  # the brand already has these bytes (duplicate_of_id); object deleted
+    "rejected",  # failed a check (reason in status_reason); object deleted
+    "quarantined",  # malware found; object deleted
+    "failed",  # a check could not run (scanner down); retry with /complete
+)
+KEPT_VERSION = ("stored",)
+SCAN_STATUSES = ("pending", "clean", "infected", "not_scanned")
+ACTOR_TYPES = ("user", "agent", "system")
+MAX_TAGS = 20
+
+
+def _in(column: str, values: tuple[str, ...]) -> str:
+    return f"{column} IN ({', '.join(repr(v) for v in values)})"
+
+
+class CreativeAsset(IdMixin, TimestampMixin, Base):
+    __tablename__ = "creative_asset"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        CheckConstraint(_in("kind", ASSET_KINDS), name="kind_valid"),
+        CheckConstraint(_in("status", ASSET_STATUSES), name="status_valid"),
+        CheckConstraint(_in("created_by_type", ACTOR_TYPES), name="actor_valid"),
+        CheckConstraint(f"cardinality(tags) <= {MAX_TAGS}", name="tags_limited"),
+        CheckConstraint("data_realm IN ('live', 'demo')", name="realm_valid"),
+        Index("ix_creative_asset_brand", "brand_id", "created_at"),
+        Index("ix_creative_asset_tags", "tags", postgresql_using="gin"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    kind: Mapped[str] = mapped_column(String(10))
+    title: Mapped[str] = mapped_column(String(200))
+    tags: Mapped[list[str]] = mapped_column(ARRAY(String(50)), default=list)
+    status: Mapped[str] = mapped_column(String(10), default="active")
+    data_realm: Mapped[str] = mapped_column(String(10), default="live")
+    created_by_type: Mapped[str] = mapped_column(String(10))
+    created_by_id: Mapped[UUID | None]
+
+
+class AssetVersion(IdMixin, Base):
+    """One version's bytes and what is known about them. Versions are never deleted by the
+    app; only verification moves their status."""
+
+    __tablename__ = "asset_version"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        UniqueConstraint("asset_id", "version"),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "asset_id"],
+            ["creative_asset.organization_id", "creative_asset.brand_id", "creative_asset.id"],
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "duplicate_of_id"],
+            ["asset_version.organization_id", "asset_version.brand_id", "asset_version.id"],
+        ),
+        CheckConstraint(_in("status", VERSION_STATUSES), name="status_valid"),
+        CheckConstraint(_in("origin", VERSION_ORIGINS), name="origin_valid"),
+        CheckConstraint(_in("scan_status", SCAN_STATUSES), name="scan_valid"),
+        CheckConstraint(_in("created_by_type", ACTOR_TYPES), name="actor_valid"),
+        CheckConstraint("version >= 1", name="version_positive"),
+        CheckConstraint("size_bytes > 0", name="size_positive"),
+        CheckConstraint(
+            "status <> 'stored' OR (sha256 IS NOT NULL AND detected_type IS NOT NULL)",
+            name="stored_is_hashed",
+        ),
+        CheckConstraint(
+            "(status = 'duplicate') = (duplicate_of_id IS NOT NULL)", name="duplicate_names_it"
+        ),
+        CheckConstraint(
+            "status NOT IN ('rejected', 'quarantined', 'failed') OR status_reason IS NOT NULL",
+            name="refusal_has_reason",
+        ),
+        CheckConstraint("cost_nanos IS NULL OR cost_nanos >= 0", name="cost_not_negative"),
+        CheckConstraint(
+            "origin <> 'generated' OR generation IS NOT NULL", name="generated_says_how"
+        ),
+        # The same bytes are kept once per brand.
+        Index(
+            "uq_asset_version_brand_sha256",
+            "brand_id",
+            "sha256",
+            unique=True,
+            postgresql_where=text("status = 'stored'"),
+        ),
+        Index("ix_asset_version_brand_phash", "brand_id", "phash"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    asset_id: Mapped[UUID]
+    version: Mapped[int] = mapped_column(Integer)
+    origin: Mapped[str] = mapped_column(String(10))
+    status: Mapped[str] = mapped_column(String(20))
+    status_reason: Mapped[str | None] = mapped_column(String(200))
+    filename: Mapped[str] = mapped_column(String(255))
+    declared_type: Mapped[str] = mapped_column(String(100))
+    detected_type: Mapped[str | None] = mapped_column(String(100))
+    size_bytes: Mapped[int] = mapped_column(BigInteger)
+    storage_key: Mapped[str] = mapped_column(String(300))
+    editable_source_storage_key: Mapped[str | None] = mapped_column(String(300))
+    sha256: Mapped[str | None] = mapped_column(String(64))
+    # A 64-bit difference hash of the image (16 hex digits): near-identical images differ
+    # in a few bits.
+    phash: Mapped[str | None] = mapped_column(String(16))
+    width: Mapped[int | None] = mapped_column(Integer)
+    height: Mapped[int | None] = mapped_column(Integer)
+    duration_ms: Mapped[int | None] = mapped_column(Integer)
+    duplicate_of_id: Mapped[UUID | None]
+    # Versions of the brand whose images look almost the same (stored ones only).
+    similar_to: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    generation: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    cost_nanos: Mapped[int | None] = mapped_column(BigInteger)
+    scan_status: Mapped[str] = mapped_column(String(20), default="pending")
+    scan_engine: Mapped[str | None] = mapped_column(String(50))
+    scan_signature: Mapped[str | None] = mapped_column(String(200))
+    created_by_type: Mapped[str] = mapped_column(String(10))
+    created_by_id: Mapped[UUID | None]
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=text("now()")
+    )
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

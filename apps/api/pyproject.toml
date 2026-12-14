@@ -27,6 +27,7 @@ dependencies = [
   "httpx>=0.27",
   "cryptography>=51.0.1",
   "protego>=0.7",
+  "pillow>=13.0.0",
 ]
 
 [dependency-groups]
@@ -92,6 +93,7 @@ layers = [
   "mos.api | mos.orchestration",
   "mos.platform_admin",
   "mos.agent_context | mos.search",
+  "mos.creative",
   "mos.planning",
   "mos.opportunities",
   "mos.research",

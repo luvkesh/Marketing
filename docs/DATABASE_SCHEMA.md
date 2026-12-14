@@ -80,8 +80,8 @@ Status: Phase 0 draft v0.1. ERD: `diagrams/02-erd.md`. Physical DDL is produced 
 | Table | Key columns |
 |---|---|
 | master_content | brand, campaign, concept, core_message, claims[], cta, audience, status, version |
-| creative_asset | brand, kind (image/video/audio/doc/template/font/logo), title, license_id?, origin (uploaded/generated/derived) |
-| asset_version | asset, version, storage_key, editable_source_key?, mime, width, height, duration, sha256, phash, generation_meta jsonb, cost_minor |
+| creative_asset | Built in P4 4.3.1 (migration 0052): brand, kind (image, logo, video, template; images and logos are uploaded for now), title, tags (lower case, at most 20, GIN index), status active or archived (never deleted), data_realm, created_by type and id |
+| asset_version | Built in P4 4.3.1 (migration 0052): asset (same brand, composite FK), version (unique per asset), origin uploaded, generated (needs `generation`) or rendered, status awaiting_upload → verifying → stored, duplicate (names `duplicate_of_id`, same brand), rejected, quarantined or failed (these need a reason), filename, declared and detected type, size, storage_key, editable_source_storage_key, sha256 (required when stored; unique per brand among stored versions), phash (64-bit dHash, hex), width, height, duration_ms, similar_to (kept versions within 6 bits), generation (provider, model, inputs hash), cost_nanos (USD, ≥ 0), scan status, engine and signature, created_by, created_at, verified_at. Never deleted by the app |
 | asset_license | asset, licensor, terms, scope, expires_at, proof_storage_key |
 | channel_adaptation | master_content, channel, format, mode (reuse/minor/convert/redevelop/original), copy, asset_version_ids[], status, version |
 | qa_review | subject_type/id, subject_version, stage, reviewer_type/id, checks jsonb, result (pass/fail/warn), blocking |

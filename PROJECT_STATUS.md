@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #26 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #27 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,12 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "model spend quotas" (stacked on structured output): backlog 2.1.3 (acceptance: quota exceeded → typed error). Routing by task type already exists (#25).
+  - Each organization has a daily and a monthly model spend limit in US cents: its newest `model_quota` row per period, or the platform default ($25 a day, $500 a month; `MOS_MODEL_DAILY_QUOTA_MINOR`, `MOS_MODEL_MONTHLY_QUOTA_MINOR`; placeholders until plan pricing, OD-03).
+  - `Gateway.generate` raises `QuotaExceededError` (period, limit, spend, reset time) before calling any provider once spend since the UTC day or month start has reached a limit. Nothing is written for a refused call. 0 turns model calls off.
+  - API: `GET /orgs/{o}/model-quotas` (everyone with `analytics.read`), `PUT /orgs/{o}/model-quotas/{day|month}` (owners via `budget.manage`, organization-wide members only, people only, audited with the previous limit). Migration 0012 (RLS, append-only). ADR-018 addendum, COST_MODEL, API_SPECIFICATION, DATABASE_SCHEMA.
+  - Verified locally: 18 quota tests (UTC periods incl. year end, exact conversion, refusal after spend reaches the limit with no provider call or ledger row, zero limit, newest limit applies, earlier periods ignored, per-organization spend and limits, append-only, agents cannot change limits, API defaults, audit history, validation, every non-owner role refused, brand-limited owner refused). API suite 724 passed.
+  - Not yet: reservations (quotas check spend, so calls already running can pass the limit by their own cost; budget ledger P7), a settings page in the web app, alerts before a limit is reached.
 - P2 PR "structured output" (stacked on the model gateway): backlog 2.1.2 (structured output enforcement and repair loop; acceptance: invalid JSON never reaches the caller).
   - `Gateway.generate(..., output=SomeModel)` sends the model's JSON Schema to the provider (Claude API `output_config.format`) and validates every answer with Pydantic. An invalid answer is sent back once on the same route with the problems by field path; if it is still invalid the call ends as `invalid` with no answer. Refusals are not repaired; a repair outage starts over on the next route. ADR-018 addendum.
   - `model_usage` status `invalid` with error kind `schema_mismatch` (migration 0011; downgrade stops while invalid rows exist). Problems never include the offending values.
@@ -23,7 +29,7 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
   - Providers: Claude API through the official `anthropic` SDK (Claude Opus 5.5, medium effort, automatic prompt caching, no sampling parameters) and a deterministic fake for local/CI (refused in staging and production).
   - `model_usage` ledger: one append-only, RLS row per attempt with tokens by kind and an exact `cost_nanos` from the versioned price table (`prices.v1.yaml`, Claude pricing page read 2026-12-13). One audit event per call. No prompt text stored. ADR-018.
   - Verified locally: 25 gateway tests (pricing page worked examples reproduced exactly, Haiku 5.5 long-prompt tier, SDK error mapping against a mocked transport, fallback, no fallback after a refusal or invalid request, ledger append-only and isolated). API suite 694 passed; pip-audit clean.
-  - Not yet: Claude on Amazon Bedrock as the second route (needs AWS access and Bedrock pricing for ap-south-1), per-org quotas (2.1.3), logging with redaction (2.1.5), eval harness (2.1.6), the hosted secret for the API key (added when the first hosted worker calls the gateway).
+  - Not yet: Claude on Amazon Bedrock as the second route (needs AWS access and Bedrock pricing for ap-south-1), logging with redaction (2.1.5), eval harness (2.1.6), the hosted secret for the API key (added when the first hosted worker calls the gateway).
 - P2 PR "analytics page, MetricValue and inspector" (stacked on the integrations page): backlog 2.6.6.
   - `MetricValue` component renders all six classifications per UI_UX_DESIGN_SYSTEM.md §5 (unavailable is "—" with its reason, never 0; estimated, forecast and proxy carry a text chip) plus Provisional and Demo data badges. Values are formatted from exact decimal strings; money inputs from minor units without floats.
   - `/o/{org}/b/{brand}/analytics`: calculate any registry KPI for a period, realm (live or demo), optional channel and source. The result is stored and linked as `?calculation={id}`.

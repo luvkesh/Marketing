@@ -62,6 +62,11 @@ class Settings(BaseSettings):
     model_timeout_seconds: float = Field(default=120.0, gt=0, le=600)
     # SDK retries per route before the gateway moves to the next route.
     model_max_retries: int = Field(default=1, ge=0, le=5)
+    # Model spend limits per organization in US cents, used until an owner sets its own
+    # (backlog 2.1.3; placeholders until plan pricing, OD-03). Same values as
+    # mos.model_gateway.quota.QuotaDefaults.
+    model_daily_quota_minor: int = Field(default=2_500, ge=0)
+    model_monthly_quota_minor: int = Field(default=50_000, ge=0)
 
     @property
     def execution_token_key(self) -> bytes:

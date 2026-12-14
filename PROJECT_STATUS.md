@@ -17,7 +17,7 @@ Last updated: 2026-12-14 · Current phase: **P4 Creative production & QA (starte
   - `/assets/:id`: every version with its origin, file facts, check results and download; the licence card with the current and earlier licences and a form to record one (an expired or missing licence is shown in red, and QA refuses content that shows the asset); a new version upload; archive and restore.
   - Generated versions now record the price's currency in `generation`.
   - Verified: e2e `assets.spec.ts` (upload checked, no licence shown, an expired stock licence recorded and filtered, a generation made, licensed and costed, and the same request reused), unit tests for the helpers, web lint, types and build; the generated assets suite.
-- P4 PR "Brand templates, part 3": backlog 4.2.3 part 3 and 4.4.1.
+- P4 PR "Brand templates, part 3" (merged): backlog 4.2.3 part 3 and 4.4.1.
   - QA reads what the renderer measured on each rendered image an adaptation shows: `text_contrast@1` fails for every text slot whose contrast was below WCAG's threshold (field `asset_version_ids[i].<slot>`), and `logo_present@1` fails when the render drew no brand logo. Uploaded and generated images are not affected.
   - The text drawn on renders is checked with the copy by the prohibited terms, claims, figures and disclosure checks, as `asset_version_ids[i].<slot>`.
   - Verified: 2 tests (findings name the image and slot; a good render passes, a pale one without a logo fails both checks, a prohibited word on the image fails `prohibited_terms`), and the QA, adaptation, AI review, production and template suites (40 passed).

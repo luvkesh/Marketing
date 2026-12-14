@@ -39,6 +39,8 @@ turned into Temporal calls:
   publication again (signal-with-start, so a rescheduled hold starts a new run);
 - ``community.reply.requested`` starts ``Reply``, which sends a person's reply to a comment
   through the gateway and the connector worker (once, verified);
+- ``publishing.change.requested`` starts ``PublicationChange``, which edits or deletes a
+  published post through the gateway and the connector worker (once, verified);
 - ``community.triage_requested`` starts ``CommunityTriage``, which has the community manager
   sort the new comments and suggest replies once (people then send them, or it fails);
 - ``org.deletion_scheduled`` starts ``OrgDeletion``, which purges the organization when the
@@ -88,6 +90,7 @@ from mos.orchestration.types import (
     OpportunitySuggestionRunRequest,
     OrgDeletionRequest,
     ProfileDraftRunRequest,
+    PublicationChangeRequest,
     PublishRequest,
     ReplyRequest,
     ResearchQuestionRunRequest,
@@ -106,6 +109,7 @@ from mos.orchestration.workflows import (
     OpportunitySuggestionWorkflow,
     OrgDeletionWorkflow,
     ProfileDraftWorkflow,
+    PublicationChangeWorkflow,
     PublishWorkflow,
     ReplyWorkflow,
     ResearchQuestionWorkflow,
@@ -158,6 +162,7 @@ class Relay:
             "publishing.publication.rescheduled": self._start_publish,
             "publishing.publication.cancelled": self._signal_publish,
             "community.reply.requested": self._start_reply,
+            "publishing.change.requested": self._start_publication_change,
             "community.triage_requested": self._start_community_triage,
         }
 
@@ -357,6 +362,18 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # it ran already: the reply is settled
             await self._client.start_workflow(
                 ReplyWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_publication_change(self, event: OutboxEvent) -> None:
+        request = PublicationChangeRequest(org_id=event.organization_id, change_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # it ran already: the change is settled
+            await self._client.start_workflow(
+                PublicationChangeWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

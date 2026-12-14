@@ -157,3 +157,90 @@ class Publication(IdMixin, TimestampMixin, Base):
     posted_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
     cancelled_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
     cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+# A change to a published post (backlog 5.3.3): take it down, or update its text to a newer
+# approved version of the same adaptation. queued: the change workflow has it.
+# awaiting_approval: the gateway asked for an approval. unknown: the platform did not say
+# and its read did not settle it; tried again (an edit or a delete can be sent twice).
+# done: the platform's read shows the change. failed: stopped, with the reason.
+CHANGE_KINDS = ("edit", "delete")
+CHANGE_STATUSES = ("queued", "awaiting_approval", "unknown", "done", "failed")
+CHANGE_OPEN = ("queued", "awaiting_approval", "unknown")
+CHANGE_FINAL = ("done", "failed")
+MAX_CHANGE_ATTEMPTS = 5
+
+
+class PublicationChange(IdMixin, TimestampMixin, Base):
+    """A person's request to edit or delete a post published by API, sent as
+    ``content.edit_published`` or ``content.delete`` through the Action Gateway as that
+    person. Its id is the idempotency key of every attempt. An edit only sends the copy of a
+    newer approved version of the post's adaptation, so what is live is always approved."""
+
+    __tablename__ = "publication_change"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "idempotency_key"),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "publication_id"],
+            ["publication.organization_id", "publication.brand_id", "publication.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "integration_account_id"],
+            [
+                "integration_account.organization_id",
+                "integration_account.brand_id",
+                "integration_account.id",
+            ],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "adaptation_id"],
+            [
+                "channel_adaptation.organization_id",
+                "channel_adaptation.brand_id",
+                "channel_adaptation.id",
+            ],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "action_request_id"],
+            ["action_request.organization_id", "action_request.id"],
+        ),
+        CheckConstraint(_in("kind", CHANGE_KINDS), name="kind_valid"),
+        CheckConstraint(_in("status", CHANGE_STATUSES), name="status_valid"),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        CheckConstraint(
+            "(kind = 'edit') = (adaptation_id IS NOT NULL AND copy IS NOT NULL)",
+            name="edit_has_version",
+        ),
+        CheckConstraint("status <> 'done' OR verified_at IS NOT NULL", name="done_is_verified"),
+        CheckConstraint(
+            "status NOT IN ('failed', 'unknown') OR reason IS NOT NULL", name="says_why"
+        ),
+        CheckConstraint(f"attempts BETWEEN 0 AND {MAX_CHANGE_ATTEMPTS}", name="attempts_range"),
+        # One change at a time per post.
+        Index(
+            "uq_publication_change_open",
+            "publication_id",
+            unique=True,
+            postgresql_where=text(_in("status", CHANGE_OPEN)),
+        ),
+        Index("ix_publication_change_publication", "publication_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    publication_id: Mapped[UUID]
+    integration_account_id: Mapped[UUID]
+    channel: Mapped[str] = mapped_column(String(30))
+    kind: Mapped[str] = mapped_column(String(10))
+    # An edit: the newer approved adaptation version, and its copy as sent.
+    adaptation_id: Mapped[UUID | None]
+    copy: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    status: Mapped[str] = mapped_column(String(20))
+    idempotency_key: Mapped[str] = mapped_column(String(200))
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    action_request_id: Mapped[UUID | None]
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reason: Mapped[str | None] = mapped_column(String(1000))
+    data_realm: Mapped[str] = mapped_column(String(10))
+    requested_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))

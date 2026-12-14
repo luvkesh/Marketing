@@ -1,7 +1,21 @@
-import { expect, test } from "@playwright/test";
+import { execFileSync } from "node:child_process";
+import path from "node:path";
+
+import { expect, test, type Page } from "@playwright/test";
 
 import { onboard } from "./helpers";
 import { approvedAdaptation, dayFromNow, marketer, planEntry } from "./studio-helpers";
+
+/** Browser tests run no worker: publish the brand's scheduled posts as the workflow would. */
+function publishDue(page: Page): Record<string, string> {
+  const match = /\/o\/([^/]+)\/b\/([^/]+)\//.exec(new URL(page.url()).pathname);
+  if (!match) throw new Error(`not on a brand page: ${page.url()}`);
+  const out = execFileSync("uv", ["run", "python", "-m", "tests.e2e_publish", match[1]!, match[2]!], {
+    cwd: path.join(__dirname, "..", "..", "api"),
+    encoding: "utf8",
+  });
+  return JSON.parse(out.trim().split("\n").at(-1)!) as Record<string, string>;
+}
 
 test("studio publishing: schedule to a simulated account, post one by hand, move and cancel", async ({ browser }) => {
   test.setTimeout(150_000);
@@ -78,4 +92,23 @@ test("studio publishing: schedule to a simulated account, post one by hand, move
   await writer.goto(`${brandBase}/calendar?view=list&date=${dayFromNow(30)}`);
   const entryRow = writer.getByRole("row").filter({ hasText: "Monsoon getaways" });
   await expect(entryRow.getByTestId("post-mark")).toHaveText("Posted");
+
+  // Scheduled again and published (as the workflow would), the post can be taken down. An
+  // edit needs a newer approved version first.
+  await writer.goto(adaptationUrl);
+  await panel.getByLabel("Where").selectOption({ label: "Company page (demo): publish automatically" });
+  await panel.getByRole("button", { name: "Schedule" }).click();
+  await expect(panel.getByText("Scheduled.", { exact: true })).toBeVisible();
+  expect(Object.values(publishDue(writer))).toEqual(["published"]);
+  await writer.reload();
+  const live = panel.getByTestId("publication").filter({ hasText: "published" });
+  await expect(live.getByTestId("edit-reason")).toHaveText(
+    "Approve a new version of the adaptation first; an edit sends its text.",
+  );
+  await live.getByRole("button", { name: "Delete the post" }).click();
+  await expect(live.getByTestId("post-change")).toHaveCount(0);
+  await live.getByLabel(/Take this post down from the platform/).check();
+  await live.getByRole("button", { name: "Delete the post" }).click();
+  await expect(live.getByTestId("post-change")).toHaveText(/Delete the post: on its way through the Action Gateway\./);
+  await expect(live.getByRole("button", { name: "Delete the post" })).toHaveCount(0);
 });

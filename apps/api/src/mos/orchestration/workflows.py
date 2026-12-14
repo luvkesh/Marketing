@@ -19,6 +19,8 @@ with workflow.unsafe.imports_passed_through():
         ApprovalActivities,
         AuditActivities,
         CaptureActivities,
+        ChangeActivities,
+        ChangeCheckActivities,
         CommunityTriageActivities,
         ContentProductionActivities,
         DeletionActivities,
@@ -41,6 +43,7 @@ with workflow.unsafe.imports_passed_through():
     from mos.orchestration.types import (
         ACCOUNT_CHANGED,
         APPROVAL_DECIDED,
+        CHANGE_CHANGED,
         DELETION_CHANGED,
         GRAPH_CHANGED,
         PUBLICATION_CHANGED,
@@ -55,6 +58,8 @@ with workflow.unsafe.imports_passed_through():
         ApprovalOutcome,
         ApprovalWaitRequest,
         AuditVerifyReport,
+        ChangeReport,
+        ChangeState,
         CommunityTriageReport,
         CommunityTriageRequest,
         CommunityTriageStep,
@@ -79,6 +84,7 @@ with workflow.unsafe.imports_passed_through():
         ProfileDraftReport,
         ProfileDraftRunRequest,
         ProfileDraftStep,
+        PublicationChangeRequest,
         PublicationState,
         PublishReport,
         PublishRequest,
@@ -1167,6 +1173,53 @@ class ReplyWorkflow:
             )
             if state.final:
                 return ReplyReport(status=state.status, attempts=done + 1)
+            if state.retry_after_seconds is not None:
+                await self._wait(state.retry_after_seconds * request.retry_scale)
+            elif state.status == "awaiting_approval":
+                await self._wait(request.approval_poll_seconds)
+        workflow.continue_as_new(request)
+
+
+@workflow.defn(name="PublicationChange")
+class PublicationChangeWorkflow:
+    """Edits or deletes one published post (backlog 5.3.3). The outbox relay starts it under
+    ``request.workflow_id`` when a person asks for the change. Postgres holds the state; the
+    engine checks it again under a row lock before each attempt (``mos.publishing.changes``).
+    It ends when the change is done or failed."""
+
+    def __init__(self) -> None:
+        self._nudged = False
+
+    @workflow.signal(name=CHANGE_CHANGED)
+    def changed(self) -> None:
+        self._nudged = True
+
+    async def _wait(self, seconds: float) -> None:
+        with contextlib.suppress(asyncio.TimeoutError):
+            await workflow.wait_condition(lambda: self._nudged, timeout=max(seconds, 1.0))
+
+    @workflow.run
+    async def run(self, request: PublicationChangeRequest) -> ChangeReport:
+        connectors = sibling(workflow.info().task_queue, "connectors")
+        for done in range(request.rounds_per_run):
+            self._nudged = False
+            state: ChangeState = await workflow.execute_activity_method(
+                ChangeCheckActivities.check,
+                args=[request.org_id, request.change_id],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            if state.final:
+                return ChangeReport(status=state.status, attempts=done)
+            state = await workflow.execute_activity_method(
+                ChangeActivities.attempt,
+                args=[request.org_id, request.change_id],
+                task_queue=connectors,
+                start_to_close_timeout=PUBLISH_TIMEOUT,
+                retry_policy=PUBLISH_RETRY,
+            )
+            if state.final:
+                return ChangeReport(status=state.status, attempts=done + 1)
             if state.retry_after_seconds is not None:
                 await self._wait(state.retry_after_seconds * request.retry_scale)
             elif state.status == "awaiting_approval":

@@ -62,8 +62,48 @@ export default async function AdaptationPage({
         ]),
     ),
   );
+  // Posts published by API can be edited or deleted (backlog 5.3.3): what can be asked now,
+  // and the newest change.
+  const changes = Object.fromEntries(
+    await Promise.all(
+      publications
+        .filter((p) => p.mode === "api" && (p.status === "published" || p.status === "deleted"))
+        .map(async (p) => {
+          const at = { params: { path: { ...path, publication_id: p.id } } };
+          const [can, listed] = await Promise.all([
+            p.status === "published"
+              ? client
+                  .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}/changeable", at)
+                  .then(data)
+              : Promise.resolve(null),
+            client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}/changes", at).then(data),
+          ]);
+          return [p.id, { can, latest: listed[0] ?? null }] as const;
+        }),
+    ),
+  );
   const versions = siblings.filter((a) => a.channel === adaptation.channel && a.format === adaptation.format);
   const open = versions.find((v) => v.status === "draft" || v.status === "in_qa");
+  const versionOf = Object.fromEntries(versions.map((v) => [v.id, v.version]));
+  // Posts still showing an older version: this version can be sent to them as an edit.
+  const olderLive =
+    adaptation.status === "approved"
+      ? (
+          await Promise.all(
+            versions
+              .filter((v) => v.version < adaptation.version && v.status === "superseded")
+              .map(async (v) =>
+                (
+                  await client
+                    .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", {
+                      params: { path, query: { adaptation_id: v.id, status: "published" } },
+                    })
+                    .then(data)
+                ).map((p) => ({ id: p.id, adaptation_id: v.id, version: v.version })),
+              ),
+          )
+        ).flat()
+      : [];
   const move = (status: "draft" | "in_qa" | "approved" | "rejected") =>
     moveAdaptation.bind(null, org, brand, adaptation.id, status);
   const revise = `${base}/content/${adaptation.master_content_id}/adapt?from=${adaptation.id}`;
@@ -184,7 +224,7 @@ export default async function AdaptationPage({
               </Link>
             ) : null}
           </Card>
-          {adaptation.status === "approved" || publications.length ? (
+          {adaptation.status === "approved" || publications.length || olderLive.length ? (
             <PublishingPanel
               org={org}
               brand={brand}
@@ -192,6 +232,9 @@ export default async function AdaptationPage({
               publications={publications}
               accounts={accounts}
               metrics={metrics}
+              changes={changes}
+              versionOf={versionOf}
+              olderLive={olderLive}
               timeZone={brandRow.timezone}
               canPublish={PUBLISHING_ROLES.includes(role)}
             />

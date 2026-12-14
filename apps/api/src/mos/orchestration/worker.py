@@ -31,6 +31,8 @@ from mos.orchestration.activities import (
     ApprovalActivities,
     AuditActivities,
     CaptureActivities,
+    ChangeActivities,
+    ChangeCheckActivities,
     CommunityTriageActivities,
     ContentProductionActivities,
     DeletionActivities,
@@ -66,6 +68,7 @@ from mos.orchestration.workflows import (
     OpportunitySuggestionWorkflow,
     OrgDeletionWorkflow,
     ProfileDraftWorkflow,
+    PublicationChangeWorkflow,
     PublishWorkflow,
     ReplyWorkflow,
     ResearchQuestionWorkflow,
@@ -125,6 +128,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         drafts = ProfileDraftActivities(deps.maker)
         publish_checks = PublishCheckActivities(deps.maker)
         reply_checks = ReplyCheckActivities(deps.maker)
+        change_checks = ChangeCheckActivities(deps.maker)
         triages = CommunityTriageActivities(deps.maker)
         workflows: list[type] = [
             AccountSyncWorkflow,
@@ -148,6 +152,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             ProfileDraftWorkflow,
             PublishWorkflow,
             ReplyWorkflow,
+            PublicationChangeWorkflow,
             CommunityTriageWorkflow,
         ]
         return workflows, [
@@ -195,6 +200,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             drafts.fail,
             publish_checks.check,
             reply_checks.check,
+            change_checks.check,
         ]
     if pool == "agents":
         if deps.agents is None:
@@ -209,6 +215,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
     sites = SiteReadActivities(deps.maker, deps.fetcher)
     publish = PublishActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     reply = ReplyActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
+    change = ChangeActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     return [], [
         sync.sync,
         release.release,
@@ -216,6 +223,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         sites.discover,
         publish.attempt,
         reply.attempt,
+        change.attempt,
     ]
 
 

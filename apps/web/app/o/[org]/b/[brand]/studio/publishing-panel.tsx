@@ -8,9 +8,11 @@ import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessOf } from "@/lib/freshness";
 import { formatMetric } from "@/lib/metrics";
 import {
   CANCELLABLE,
+  CHANGE_OPEN,
   POST_KPI_LABEL,
   RESCHEDULABLE,
   attemptsText,
+  changeText,
   destinations,
   inZone,
   localInput,
@@ -19,11 +21,16 @@ import {
   publicationStatus,
 } from "@/lib/publishing";
 
-import { cancelPublication, markPosted, reschedulePublication, schedulePublication } from "./actions";
+import { cancelPublication, changePost, markPosted, reschedulePublication, schedulePublication } from "./actions";
 
 type Publication = components["schemas"]["PublicationOut"];
 type AccountPublishing = components["schemas"]["AccountPublishingOut"];
 type PostMetrics = components["schemas"]["PostMetricsOut"];
+type Changeable = components["schemas"]["ChangeableOut"];
+type PostChange = components["schemas"]["PublicationChangeOut"];
+
+/** A published post's changes: the newest one and what can be asked now (backlog 5.3.3). */
+export type PostChanges = { can: Changeable | null; latest: PostChange | null };
 
 /** A published post's numbers, each with its classification, and where they came from. */
 function PostNumbers({ metrics, timeZone }: { metrics: PostMetrics; timeZone: string }) {
@@ -115,6 +122,76 @@ function PostByHand({
   );
 }
 
+/** Editing or deleting a post published by API: the newest change and, when none is on its
+ * way, the changes that can be asked for. Both go through the Action Gateway. */
+function ChangePost({
+  org,
+  brand,
+  adaptationId,
+  publication,
+  changes,
+  versionOf,
+  canPublish,
+}: {
+  org: string;
+  brand: string;
+  adaptationId: string;
+  publication: Publication;
+  changes: PostChanges;
+  versionOf: Record<string, number>;
+  canPublish: boolean;
+}) {
+  const { can, latest } = changes;
+  const open = latest !== null && CHANGE_OPEN.has(latest.status);
+  const line = latest ? changeText(latest, latest.adaptation_id ? (versionOf[latest.adaptation_id] ?? null) : null) : null;
+  const showLatest = line !== null && (open || latest?.status === "failed" || publication.status === "deleted" || latest?.kind === "edit");
+  const asking = canPublish && can !== null && !open && publication.status === "published";
+  if (!showLatest && !asking) return null;
+  return (
+    <section className="flex flex-col gap-2" data-testid="post-changes">
+      {showLatest && line ? (
+        <span className="flex items-center gap-1" data-testid="post-change">
+          <Badge tone={line.tone}>{latest?.kind === "delete" ? "delete" : "edit"}</Badge>
+          <span>{line.text}</span>
+        </span>
+      ) : null}
+      {asking && can ? (
+        <>
+          {can.edit && can.edit_version ? (
+            <ActionForm
+              action={changePost.bind(null, org, brand, adaptationId, publication.id, "edit")}
+              submitLabel={`Update the post to v${can.edit_version.version}`}
+              variant="secondary"
+            >
+              <p className="text-[12px] text-fg-muted">
+                Sends v{can.edit_version.version}&apos;s approved text to the live post; the media stay as they are.
+              </p>
+            </ActionForm>
+          ) : can.edit_reason ? (
+            <span className="text-[12px] text-fg-muted" data-testid="edit-reason">
+              {can.edit_reason}
+            </span>
+          ) : null}
+          {can.delete ? (
+            <ActionForm
+              action={changePost.bind(null, org, brand, adaptationId, publication.id, "delete")}
+              submitLabel="Delete the post"
+              variant="danger"
+            >
+              <label className="flex items-start gap-2 text-[13px]">
+                <input type="checkbox" name="confirm" className="mt-1" required />
+                <span>Take this post down from the platform. Its comments and numbers stay here.</span>
+              </label>
+            </ActionForm>
+          ) : (
+            <span className="text-[12px] text-fg-muted">{can.delete_reason}</span>
+          )}
+        </>
+      ) : null}
+    </section>
+  );
+}
+
 function fieldName(field: string): string {
   const name = field.replaceAll("_", " ");
   return name.charAt(0).toUpperCase() + name.slice(1);
@@ -128,6 +205,9 @@ export function PublishingPanel({
   publications,
   accounts,
   metrics,
+  changes,
+  versionOf,
+  olderLive = [],
   timeZone,
   canPublish,
 }: {
@@ -138,6 +218,12 @@ export function PublishingPanel({
   accounts: AccountPublishing[];
   /** Numbers of the published ones, by publication id. */
   metrics: Record<string, PostMetrics>;
+  /** Changes of the posts published by API, by publication id. */
+  changes: Record<string, PostChanges>;
+  /** Version numbers of this adaptation's versions, by id. */
+  versionOf: Record<string, number>;
+  /** Published posts that still show an older version of this adaptation. */
+  olderLive?: { id: string; adaptation_id: string; version: number }[];
   timeZone: string;
   canPublish: boolean;
 }) {
@@ -147,6 +233,15 @@ export function PublishingPanel({
     <Card className="flex flex-col gap-3" data-testid="publishing">
       <h2 className="font-medium">Publishing</h2>
       {publications.length === 0 ? <p className="text-[13px] text-fg-muted">Not scheduled anywhere yet.</p> : null}
+      {olderLive.map((o) => (
+        <p key={o.id} className="text-[13px]" data-testid="older-live">
+          A post still shows v{o.version}.{" "}
+          <a className="text-accent hover:underline" href={`/o/${org}/b/${brand}/studio/adaptations/${o.adaptation_id}`}>
+            Open v{o.version} to update it to this version or delete it
+          </a>
+          .
+        </p>
+      ))}
       <ul className="flex flex-col gap-3">
         {publications.map((p) => {
           const status = publicationStatus(p.status);
@@ -178,10 +273,21 @@ export function PublishingPanel({
               ) : null}
               {metrics[p.id] ? <PostNumbers metrics={metrics[p.id]!} timeZone={timeZone} /> : null}
               {p.reason ? <span data-testid="publication-reason">{p.reason}</span> : null}
-              {p.url ? (
+              {p.url && p.status !== "deleted" ? (
                 <a className="text-accent hover:underline" href={p.url} target="_blank" rel="noreferrer">
                   {p.status === "posted_by_person" ? "Open the post (not verified)" : "Open the post"}
                 </a>
+              ) : null}
+              {changes[p.id] ? (
+                <ChangePost
+                  org={org}
+                  brand={brand}
+                  adaptationId={adaptation.id}
+                  publication={p}
+                  changes={changes[p.id]!}
+                  versionOf={versionOf}
+                  canPublish={canPublish}
+                />
               ) : null}
               {canPublish && p.status === "awaiting_person" ? (
                 <ActionForm

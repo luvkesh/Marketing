@@ -2504,6 +2504,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}/changeable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Publication Changeable */
+        get: operations["publication_changeable_api_v1_orgs__org_id__brands__brand_id__publications__publication_id__changeable_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Publication Changes
+         * @description Newest first.
+         */
+        get: operations["list_publication_changes_api_v1_orgs__org_id__brands__brand_id__publications__publication_id__changes_get"];
+        put?: never;
+        /**
+         * Request Publication Change
+         * @description Backlog 5.3.3: a person asks to edit or delete a post published by API. It is sent as
+         *     ``content.edit_published`` or ``content.delete`` through the Action Gateway, as that
+         *     person, by the change workflow; ``done`` once the platform's read shows it.
+         */
+        post: operations["request_publication_change_api_v1_orgs__org_id__brands__brand_id__publications__publication_id__changes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}/metrics": {
         parameters: {
             query?: never;
@@ -5502,6 +5545,33 @@ export interface components {
             /** Ok */
             ok: boolean;
         };
+        /** ChangeIn */
+        ChangeIn: {
+            /** Idempotency Key */
+            idempotency_key: string;
+            /**
+             * Kind
+             * @description delete: take the post down. edit: send the text of the newer approved version of its adaptation (same media).
+             * @enum {string}
+             */
+            kind: "edit" | "delete";
+        };
+        /**
+         * ChangeableOut
+         * @description What can be done to a published post now; each ``*_reason`` says why not.
+         */
+        ChangeableOut: {
+            /** Delete */
+            delete: boolean;
+            /** Delete Reason */
+            delete_reason: string;
+            /** Edit */
+            edit: boolean;
+            /** Edit Reason */
+            edit_reason: string;
+            /** @description The newer approved version an edit would send. */
+            edit_version: components["schemas"]["VersionRef"] | null;
+        };
         /** ClaimAction */
         ClaimAction: {
             /**
@@ -8477,6 +8547,79 @@ export interface components {
             source_ref?: string | null;
             value: components["schemas"]["JsonValue"];
         };
+        /** PublicationChangeOut */
+        PublicationChangeOut: {
+            /**
+             * Action Request Id
+             * @description The newest attempt's gateway request.
+             */
+            action_request_id: string | null;
+            /**
+             * Adaptation Id
+             * @description An edit: the version whose text it sends.
+             */
+            adaptation_id: string | null;
+            /** Attempts */
+            attempts: number;
+            /** Channel */
+            channel: string;
+            /**
+             * Copy
+             * @description An edit: the text sent, by field.
+             */
+            copy: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Integration Account Id
+             * Format: uuid
+             */
+            integration_account_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "edit" | "delete";
+            /**
+             * Publication Id
+             * Format: uuid
+             */
+            publication_id: string;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "awaiting_approval" | "unknown" | "done" | "failed";
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * Verified At
+             * @description When the platform's read showed it.
+             */
+            verified_at: string | null;
+        };
         /** PublicationIn */
         PublicationIn: {
             /**
@@ -10865,6 +11008,16 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** VersionRef */
+        VersionRef: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Version */
+            version: number;
         };
         /** VideoLimits */
         VideoLimits: {
@@ -17080,6 +17233,118 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publication_changeable_api_v1_orgs__org_id__brands__brand_id__publications__publication_id__changeable_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publication_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeableOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_publication_changes_api_v1_orgs__org_id__brands__brand_id__publications__publication_id__changes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publication_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationChangeOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_publication_change_api_v1_orgs__org_id__brands__brand_id__publications__publication_id__changes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publication_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeIn"];
+            };
+        };
+        responses: {
+            /** @description Replay of the same request. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationChangeOut"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationChangeOut"];
                 };
             };
             /** @description Validation Error */

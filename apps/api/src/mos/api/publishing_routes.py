@@ -1,8 +1,10 @@
-"""Publishing (backlog 5.1.1, 5.1.2, 5.3.1): how each calendar placement is published, how
-each of a brand's accounts publishes each format of its channel, and publications.
-Reading needs ``org.read`` or ``brand.read``; scheduling, rescheduling and cancelling need
-``actions.execute``, the permission the Action Gateway checks for ``content.publish``; a
-post's numbers (5.5.1) need ``analytics.read``."""
+"""Publishing (backlog 5.1.1, 5.1.2, 5.3.1, 5.3.3): how each calendar placement is
+published, how each of a brand's accounts publishes each format of its channel,
+publications, and changes to published posts. Reading needs ``org.read`` or
+``brand.read``; scheduling, rescheduling, cancelling and asking to edit or delete a post
+need ``actions.execute``, the permission the Action Gateway checks for ``content.publish``,
+``content.edit_published`` and ``content.delete``; a post's numbers (5.5.1) need
+``analytics.read``."""
 
 from datetime import UTC, date, datetime
 from typing import Annotated, Any, Literal
@@ -18,8 +20,9 @@ from mos.connectors.sdk import Publishing
 from mos.core.db import OrgContext, tenant_session
 from mos.measurement.values import MetricValue
 from mos.publishing import capabilities
+from mos.publishing import changes as post_changes
 from mos.publishing import service as publications
-from mos.publishing.models import STATUSES
+from mos.publishing.models import CHANGE_KINDS, CHANGE_STATUSES, STATUSES
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["publishing"])
 OrgRead = Annotated[OrgContext, Depends(require("org.read"))]
@@ -28,6 +31,8 @@ Analytics = Annotated[BrandScope, Depends(brand_scope("analytics.read"))]
 Publish = Annotated[BrandScope, Depends(brand_scope("actions.execute"))]
 IdemKey = Annotated[str, Field(min_length=8, max_length=200, pattern=r"^[A-Za-z0-9._:-]+$")]
 Status = Literal[STATUSES]  # type: ignore[valid-type]
+ChangeKind = Literal[CHANGE_KINDS]  # type: ignore[valid-type]
+ChangeStatus = Literal[CHANGE_STATUSES]  # type: ignore[valid-type]
 Mode = Literal["api", "assisted"]
 
 
@@ -297,6 +302,109 @@ async def mark_posted(publication_id: UUID, body: PostedIn, s: Publish, maker: M
         return await publications.posted(
             session, s.ctx, s.brand_id, publication_id, body.url, body.posted_at
         )
+
+
+class ChangeIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: ChangeKind = Field(
+        description="delete: take the post down. edit: send the text of the newer approved "
+        "version of its adaptation (same media)."
+    )
+    idempotency_key: IdemKey
+
+
+class PublicationChangeOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    publication_id: UUID
+    integration_account_id: UUID
+    channel: str
+    kind: ChangeKind
+    adaptation_id: UUID | None = Field(description="An edit: the version whose text it sends.")
+    copy_: dict[str, Any] | None = Field(
+        alias="copy", serialization_alias="copy", description="An edit: the text sent, by field."
+    )
+    status: ChangeStatus
+    attempts: int
+    action_request_id: UUID | None = Field(description="The newest attempt's gateway request.")
+    verified_at: datetime | None = Field(description="When the platform's read showed it.")
+    reason: str | None
+    data_realm: str
+    requested_by: UUID
+    created_at: datetime
+    updated_at: datetime
+
+
+class VersionRef(BaseModel):
+    id: UUID
+    version: int
+
+
+class ChangeableOut(BaseModel):
+    """What can be done to a published post now; each ``*_reason`` says why not."""
+
+    delete: bool
+    delete_reason: str
+    edit: bool
+    edit_reason: str
+    edit_version: VersionRef | None = Field(
+        description="The newer approved version an edit would send."
+    )
+
+
+@router.get(
+    "/brands/{brand_id}/publications/{publication_id}/changeable", response_model=ChangeableOut
+)
+async def publication_changeable(publication_id: UUID, s: Read, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        row = await publications.get(session, s.brand_id, publication_id)
+        can = await post_changes.changeable(session, row)
+        version = can.edit_version
+        return ChangeableOut(
+            delete=can.delete,
+            delete_reason=can.delete_reason,
+            edit=can.edit,
+            edit_reason=can.edit_reason,
+            edit_version=VersionRef(id=version.id, version=version.version)
+            if version is not None
+            else None,
+        )
+
+
+@router.get(
+    "/brands/{brand_id}/publications/{publication_id}/changes",
+    response_model=list[PublicationChangeOut],
+)
+async def list_publication_changes(publication_id: UUID, s: Read, maker: Maker) -> Any:
+    """Newest first."""
+    async with tenant_session(s.ctx, maker) as session:
+        await publications.get(session, s.brand_id, publication_id)
+        return await post_changes.listed(session, s.brand_id, publication_id=publication_id)
+
+
+@router.post(
+    "/brands/{brand_id}/publications/{publication_id}/changes",
+    response_model=PublicationChangeOut,
+    status_code=201,
+    responses={200: {"model": PublicationChangeOut, "description": "Replay of the same request."}},
+)
+async def request_publication_change(
+    publication_id: UUID, body: ChangeIn, s: Publish, maker: Maker, response: Response
+) -> Any:
+    """Backlog 5.3.3: a person asks to edit or delete a post published by API. It is sent as
+    ``content.edit_published`` or ``content.delete`` through the Action Gateway, as that
+    person, by the change workflow; ``done`` once the platform's read shows it."""
+    async with tenant_session(s.ctx, maker) as session:
+        done = await post_changes.request(
+            session,
+            s.ctx,
+            s.brand_id,
+            publication_id,
+            post_changes.ChangeIn(body.kind, body.idempotency_key),
+        )
+    if not done.created:
+        response.status_code = 200
+    return done.change
 
 
 class PostMetricsOut(BaseModel):

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  CHANGE_OPEN,
+  changeText,
   attemptsText,
   byUrgency,
   destinations,
@@ -98,5 +100,27 @@ describe("byUrgency", () => {
     ]);
     expect(postMedia(content)).toEqual([{ id: "v1", mime: "image/jpeg" }]);
     expect(postCopy({})).toEqual([]);
+  });
+});
+
+describe("changeText", () => {
+  const change = (kind: string, status: string, reason: string | null = null) => ({ kind, status, reason, attempts: 0 });
+  it("says what a change to a published post does and where it is", () => {
+    expect(changeText(change("delete", "queued"), null)).toEqual({
+      text: "Delete the post: on its way through the Action Gateway.",
+      tone: "info",
+    });
+    expect(changeText(change("edit", "awaiting_approval"), 3).text).toBe("Update the post to v3: waiting for an approval.");
+    expect(changeText(change("delete", "unknown", "Outcome unknown: no answer."), null)).toEqual({
+      text: "Delete the post: Outcome unknown: no answer. Trying again.",
+      tone: "warning",
+    });
+    expect(changeText(change("edit", "done"), 3)).toEqual({ text: "Updated to v3 (checked).", tone: "success" });
+    expect(changeText(change("delete", "done"), null).text).toBe("Deleted from the platform (checked).");
+    expect(changeText(change("delete", "failed", "The Action Gateway refused it: paused"), null)).toEqual({
+      text: "Delete the post failed: The Action Gateway refused it: paused",
+      tone: "danger",
+    });
+    expect([...CHANGE_OPEN].sort()).toEqual(["awaiting_approval", "queued", "unknown"]);
   });
 });

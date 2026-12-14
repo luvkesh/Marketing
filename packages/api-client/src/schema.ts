@@ -484,6 +484,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/asset-versions/{version_id}/layout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Template Layout
+         * @description A template version's layout, to edit and save as the next version.
+         */
+        get: operations["template_layout_api_v1_orgs__org_id__brands__brand_id__asset_versions__version_id__layout_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/assets": {
         parameters: {
             query?: never;
@@ -527,6 +547,53 @@ export interface paths {
          *     ``generation_rejected``, 503 ``generation_unavailable``.
          */
         post: operations["generate_image_api_v1_orgs__org_id__brands__brand_id__assets_generations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/assets/renders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Render Template
+         * @description Draws a template version with the inputs as a new image asset (201; ``verifying``
+         *     until the upload checks finish) or returns the render of the same inputs (``reused``).
+         *     422 ``inputs_invalid`` (slots unknown or required ones empty), ``inputs_unusable``
+         *     (an image not stored, archived, of the wrong kind or without a licence valid today),
+         *     ``text_overflow``, ``unreadable_image``; 404 when the template version is not the
+         *     brand's.
+         */
+        post: operations["render_template_api_v1_orgs__org_id__brands__brand_id__assets_renders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/assets/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save Template
+         * @description Keeps a layout as a template version (201, ``stored``) or returns the brand's version
+         *     with the same layout (``reused``). 422 ``title_required``, ``not_a_template``; 409
+         *     ``asset_archived``.
+         */
+        post: operations["save_template_api_v1_orgs__org_id__brands__brand_id__assets_templates_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5119,6 +5186,24 @@ export interface components {
             /** Valid To */
             valid_to?: string | null;
         };
+        /** ColourSlot */
+        ColourSlot: {
+            /** Colour */
+            colour: string;
+            /** H */
+            h: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "colour";
+            /** W */
+            w: number;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+        };
         /**
          * CompanyProfileContent
          * @description PRD §3.1. Structured where it feeds decisions; free text where it is context.
@@ -6048,6 +6133,35 @@ export interface components {
              */
             types: string[];
         };
+        /** ImageSlot */
+        ImageSlot: {
+            /**
+             * Fit
+             * @default cover
+             * @enum {string}
+             */
+            fit: "cover" | "contain";
+            /** H */
+            h: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "image";
+            /** Name */
+            name: string;
+            /**
+             * Required
+             * @default true
+             */
+            required: boolean;
+            /** W */
+            w: number;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+        };
         /** ImportOut */
         ImportOut: {
             /** Created */
@@ -6184,6 +6298,46 @@ export interface components {
             unit: string;
             /** Version */
             version: number;
+        };
+        /**
+         * Layout
+         * @description A template's canvas and slots, drawn in order (later slots on top).
+         */
+        Layout: {
+            /** Background */
+            background: string;
+            /** Height */
+            height: number;
+            /** Slots */
+            slots: (components["schemas"]["TextSlot"] | components["schemas"]["ImageSlot"] | components["schemas"]["LogoSlot"] | components["schemas"]["ColourSlot"])[];
+            /** Width */
+            width: number;
+        };
+        /** LogoSlot */
+        LogoSlot: {
+            /** H */
+            h: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "logo";
+            /**
+             * Name
+             * @default logo
+             */
+            name: string;
+            /**
+             * Required
+             * @default true
+             */
+            required: boolean;
+            /** W */
+            w: number;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
         };
         /** MarginOut */
         MarginOut: {
@@ -7948,6 +8102,52 @@ export interface components {
             /** Reason */
             reason?: string | null;
         };
+        /** RenderFindingOut */
+        RenderFindingOut: {
+            /** Rule */
+            rule: string;
+            /** Slot */
+            slot: string;
+        };
+        /**
+         * RenderIn
+         * @description Fills a template version's slots: texts by text slot, the brand's stored image and
+         *     logo versions by image and logo slot. The same inputs return the render already made.
+         */
+        RenderIn: {
+            /** Images */
+            images?: {
+                [key: string]: string;
+            };
+            /** Tags */
+            tags?: string[];
+            /**
+             * Template Version Id
+             * Format: uuid
+             */
+            template_version_id: string;
+            /** Texts */
+            texts?: {
+                [key: string]: string;
+            };
+            /** Title */
+            title: string;
+        };
+        /** RenderOut */
+        RenderOut: {
+            asset: components["schemas"]["AssetOut"];
+            /**
+             * Findings
+             * @description Text whose contrast with what is behind it is too low; QA reads these.
+             */
+            findings: components["schemas"]["RenderFindingOut"][];
+            /**
+             * Reused
+             * @description An earlier render of the same inputs.
+             */
+            reused: boolean;
+            version: components["schemas"]["AssetVersionOut"];
+        };
         /** RescoreOut */
         RescoreOut: {
             /** Rescored */
@@ -9555,6 +9755,30 @@ export interface components {
              */
             updated_at: string;
         };
+        /**
+         * TemplateIn
+         * @description The next version of the template ``asset_id``, or the first of a new template named
+         *     ``title``. The layout the brand already keeps returns that version.
+         */
+        TemplateIn: {
+            /** Asset Id */
+            asset_id?: string | null;
+            layout: components["schemas"]["Layout"];
+            /** Tags */
+            tags?: string[];
+            /** Title */
+            title?: string | null;
+        };
+        /** TemplateOut */
+        TemplateOut: {
+            asset: components["schemas"]["AssetOut"];
+            /**
+             * Reused
+             * @description The brand already kept this layout.
+             */
+            reused: boolean;
+            version: components["schemas"]["AssetVersionOut"];
+        };
         /** TenantOut */
         TenantOut: {
             /** Brands */
@@ -9611,6 +9835,52 @@ export interface components {
             max_items?: number | null;
             /** Max Length */
             max_length: number;
+        };
+        /** TextSlot */
+        TextSlot: {
+            /**
+             * Align
+             * @default left
+             * @enum {string}
+             */
+            align: "left" | "center" | "right";
+            /** Colour */
+            colour: string;
+            /** H */
+            h: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "text";
+            /**
+             * Line Height
+             * @default 1.2
+             */
+            line_height: number;
+            /**
+             * Max Lines
+             * @default 3
+             */
+            max_lines: number;
+            /** Name */
+            name: string;
+            /**
+             * Required
+             * @default true
+             */
+            required: boolean;
+            /**
+             * Size
+             * @description Font size in pixels.
+             */
+            size: number;
+            /** W */
+            w: number;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
         };
         /** TranscriptMessageOut */
         TranscriptMessageOut: {
@@ -10912,6 +11182,39 @@ export interface operations {
             };
         };
     };
+    template_layout_api_v1_orgs__org_id__brands__brand_id__asset_versions__version_id__layout_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Layout"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_assets_api_v1_orgs__org_id__brands__brand_id__assets_get: {
         parameters: {
             query?: {
@@ -11010,6 +11313,78 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ImageGenerationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    render_template_api_v1_orgs__org_id__brands__brand_id__assets_renders_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RenderIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RenderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_template_api_v1_orgs__org_id__brands__brand_id__assets_templates_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateOut"];
                 };
             };
             /** @description Validation Error */

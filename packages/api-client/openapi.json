@@ -5433,6 +5433,55 @@
         "title": "ClaimPatch",
         "type": "object"
       },
+      "ColourSlot": {
+        "additionalProperties": false,
+        "properties": {
+          "colour": {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "title": "Colour",
+            "type": "string"
+          },
+          "h": {
+            "maximum": 4096.0,
+            "minimum": 1.0,
+            "title": "H",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "colour",
+            "default": "colour",
+            "title": "Kind",
+            "type": "string"
+          },
+          "w": {
+            "maximum": 4096.0,
+            "minimum": 1.0,
+            "title": "W",
+            "type": "integer"
+          },
+          "x": {
+            "maximum": 4096.0,
+            "minimum": 0.0,
+            "title": "X",
+            "type": "integer"
+          },
+          "y": {
+            "maximum": 4096.0,
+            "minimum": 0.0,
+            "title": "Y",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "w",
+          "h",
+          "colour"
+        ],
+        "title": "ColourSlot",
+        "type": "object"
+      },
       "CompanyProfileContent": {
         "additionalProperties": false,
         "description": "PRD \u00a73.1. Structured where it feeds decisions; free text where it is context.",
@@ -7943,6 +7992,69 @@
         "title": "ImageLimits",
         "type": "object"
       },
+      "ImageSlot": {
+        "additionalProperties": false,
+        "properties": {
+          "fit": {
+            "default": "cover",
+            "enum": [
+              "cover",
+              "contain"
+            ],
+            "title": "Fit",
+            "type": "string"
+          },
+          "h": {
+            "maximum": 4096.0,
+            "minimum": 1.0,
+            "title": "H",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "image",
+            "default": "image",
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "pattern": "^[a-z][a-z0-9_]{0,29}$",
+            "title": "Name",
+            "type": "string"
+          },
+          "required": {
+            "default": true,
+            "title": "Required",
+            "type": "boolean"
+          },
+          "w": {
+            "maximum": 4096.0,
+            "minimum": 1.0,
+            "title": "W",
+            "type": "integer"
+          },
+          "x": {
+            "maximum": 4096.0,
+            "minimum": 0.0,
+            "title": "X",
+            "type": "integer"
+          },
+          "y": {
+            "maximum": 4096.0,
+            "minimum": 0.0,
+            "title": "Y",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "w",
+          "h",
+          "name"
+        ],
+        "title": "ImageSlot",
+        "type": "object"
+      },
       "ImportOut": {
         "properties": {
           "created": {
@@ -8289,6 +8401,122 @@
           "notes"
         ],
         "title": "KpiOut",
+        "type": "object"
+      },
+      "Layout": {
+        "additionalProperties": false,
+        "description": "A template's canvas and slots, drawn in order (later slots on top).",
+        "properties": {
+          "background": {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "title": "Background",
+            "type": "string"
+          },
+          "height": {
+            "maximum": 4096.0,
+            "minimum": 64.0,
+            "title": "Height",
+            "type": "integer"
+          },
+          "slots": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "colour": "#/components/schemas/ColourSlot",
+                  "image": "#/components/schemas/ImageSlot",
+                  "logo": "#/components/schemas/LogoSlot",
+                  "text": "#/components/schemas/TextSlot"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/TextSlot"
+                },
+                {
+                  "$ref": "#/components/schemas/ImageSlot"
+                },
+                {
+                  "$ref": "#/components/schemas/LogoSlot"
+                },
+                {
+                  "$ref": "#/components/schemas/ColourSlot"
+                }
+              ]
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Slots",
+            "type": "array"
+          },
+          "width": {
+            "maximum": 4096.0,
+            "minimum": 64.0,
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "width",
+          "height",
+          "background",
+          "slots"
+        ],
+        "title": "Layout",
+        "type": "object"
+      },
+      "LogoSlot": {
+        "additionalProperties": false,
+        "properties": {
+          "h": {
+            "maximum": 4096.0,
+            "minimum": 1.0,
+            "title": "H",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "logo",
+            "default": "logo",
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "default": "logo",
+            "pattern": "^[a-z][a-z0-9_]{0,29}$",
+            "title": "Name",
+            "type": "string"
+          },
+          "required": {
+            "default": true,
+            "title": "Required",
+            "type": "boolean"
+          },
+          "w": {
+            "maximum": 4096.0,
+            "minimum": 1.0,
+            "title": "W",
+            "type": "integer"
+          },
+          "x": {
+            "maximum": 4096.0,
+            "minimum": 0.0,
+            "title": "X",
+            "type": "integer"
+          },
+          "y": {
+            "maximum": 4096.0,
+            "minimum": 0.0,
+            "title": "Y",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "w",
+          "h"
+        ],
+        "title": "LogoSlot",
         "type": "object"
       },
       "MarginOut": {
@@ -13144,6 +13372,106 @@
         "title": "ReleaseIn",
         "type": "object"
       },
+      "RenderFindingOut": {
+        "properties": {
+          "rule": {
+            "title": "Rule",
+            "type": "string"
+          },
+          "slot": {
+            "title": "Slot",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slot",
+          "rule"
+        ],
+        "title": "RenderFindingOut",
+        "type": "object"
+      },
+      "RenderIn": {
+        "additionalProperties": false,
+        "description": "Fills a template version's slots: texts by text slot, the brand's stored image and\nlogo versions by image and logo slot. The same inputs return the render already made.",
+        "properties": {
+          "images": {
+            "additionalProperties": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxProperties": 30,
+            "title": "Images",
+            "type": "object"
+          },
+          "tags": {
+            "items": {
+              "maxLength": 50,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Tags",
+            "type": "array"
+          },
+          "template_version_id": {
+            "format": "uuid",
+            "title": "Template Version Id",
+            "type": "string"
+          },
+          "texts": {
+            "additionalProperties": {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            "maxProperties": 30,
+            "title": "Texts",
+            "type": "object"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "template_version_id",
+          "title"
+        ],
+        "title": "RenderIn",
+        "type": "object"
+      },
+      "RenderOut": {
+        "properties": {
+          "asset": {
+            "$ref": "#/components/schemas/AssetOut"
+          },
+          "findings": {
+            "description": "Text whose contrast with what is behind it is too low; QA reads these.",
+            "items": {
+              "$ref": "#/components/schemas/RenderFindingOut"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "reused": {
+            "description": "An earlier render of the same inputs.",
+            "title": "Reused",
+            "type": "boolean"
+          },
+          "version": {
+            "$ref": "#/components/schemas/AssetVersionOut"
+          }
+        },
+        "required": [
+          "asset",
+          "version",
+          "reused",
+          "findings"
+        ],
+        "title": "RenderOut",
+        "type": "object"
+      },
       "RescoreOut": {
         "properties": {
           "rescored": {
@@ -17233,6 +17561,76 @@
         "title": "TaskOut",
         "type": "object"
       },
+      "TemplateIn": {
+        "additionalProperties": false,
+        "description": "The next version of the template ``asset_id``, or the first of a new template named\n``title``. The layout the brand already keeps returns that version.",
+        "properties": {
+          "asset_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset Id"
+          },
+          "layout": {
+            "$ref": "#/components/schemas/Layout"
+          },
+          "tags": {
+            "items": {
+              "maxLength": 50,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Tags",
+            "type": "array"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "layout"
+        ],
+        "title": "TemplateIn",
+        "type": "object"
+      },
+      "TemplateOut": {
+        "properties": {
+          "asset": {
+            "$ref": "#/components/schemas/AssetOut"
+          },
+          "reused": {
+            "description": "The brand already kept this layout.",
+            "title": "Reused",
+            "type": "boolean"
+          },
+          "version": {
+            "$ref": "#/components/schemas/AssetVersionOut"
+          }
+        },
+        "required": [
+          "asset",
+          "version",
+          "reused"
+        ],
+        "title": "TemplateOut",
+        "type": "object"
+      },
       "TenantOut": {
         "properties": {
           "brands": {
@@ -17344,6 +17742,98 @@
           "max_length"
         ],
         "title": "TextLimit",
+        "type": "object"
+      },
+      "TextSlot": {
+        "additionalProperties": false,
+        "properties": {
+          "align": {
+            "default": "left",
+            "enum": [
+              "left",
+              "center",
+              "right"
+            ],
+            "title": "Align",
+            "type": "string"
+          },
+          "colour": {
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "title": "Colour",
+            "type": "string"
+          },
+          "h": {
+            "maximum": 4096.0,
+            "minimum": 1.0,
+            "title": "H",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "text",
+            "default": "text",
+            "title": "Kind",
+            "type": "string"
+          },
+          "line_height": {
+            "default": 1.2,
+            "maximum": 2.0,
+            "minimum": 1.0,
+            "title": "Line Height",
+            "type": "number"
+          },
+          "max_lines": {
+            "default": 3,
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Max Lines",
+            "type": "integer"
+          },
+          "name": {
+            "pattern": "^[a-z][a-z0-9_]{0,29}$",
+            "title": "Name",
+            "type": "string"
+          },
+          "required": {
+            "default": true,
+            "title": "Required",
+            "type": "boolean"
+          },
+          "size": {
+            "description": "Font size in pixels.",
+            "maximum": 400.0,
+            "minimum": 8.0,
+            "title": "Size",
+            "type": "integer"
+          },
+          "w": {
+            "maximum": 4096.0,
+            "minimum": 1.0,
+            "title": "W",
+            "type": "integer"
+          },
+          "x": {
+            "maximum": 4096.0,
+            "minimum": 0.0,
+            "title": "X",
+            "type": "integer"
+          },
+          "y": {
+            "maximum": 4096.0,
+            "minimum": 0.0,
+            "title": "Y",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "w",
+          "h",
+          "name",
+          "size",
+          "colour"
+        ],
+        "title": "TextSlot",
         "type": "object"
       },
       "TranscriptMessageOut": {
@@ -20271,6 +20761,75 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/asset-versions/{version_id}/layout": {
+      "get": {
+        "description": "A template version's layout, to edit and save as the next version.",
+        "operationId": "template_layout_api_v1_orgs__org_id__brands__brand_id__asset_versions__version_id__layout_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Version Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Layout"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Template Layout",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/assets": {
       "get": {
         "description": "Newest first; ``q`` matches the title or a tag; ``licence`` keeps assets whose\nlicence is in that state today.",
@@ -20572,6 +21131,144 @@
           }
         ],
         "summary": "Generate Image",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/assets/renders": {
+      "post": {
+        "description": "Draws a template version with the inputs as a new image asset (201; ``verifying``\nuntil the upload checks finish) or returns the render of the same inputs (``reused``).\n422 ``inputs_invalid`` (slots unknown or required ones empty), ``inputs_unusable``\n(an image not stored, archived, of the wrong kind or without a licence valid today),\n``text_overflow``, ``unreadable_image``; 404 when the template version is not the\nbrand's.",
+        "operationId": "render_template_api_v1_orgs__org_id__brands__brand_id__assets_renders_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenderIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RenderOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Render Template",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/assets/templates": {
+      "post": {
+        "description": "Keeps a layout as a template version (201, ``stored``) or returns the brand's version\nwith the same layout (``reused``). 422 ``title_required``, ``not_a_template``; 409\n``asset_archived``.",
+        "operationId": "save_template_api_v1_orgs__org_id__brands__brand_id__assets_templates_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Template",
         "tags": [
           "assets"
         ]

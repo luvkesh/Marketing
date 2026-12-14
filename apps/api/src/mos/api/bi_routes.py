@@ -154,20 +154,28 @@ async def list_claims(s: Read, maker: Maker) -> Any:
         return await crud.list_rows(session, ApprovedClaim, s.brand_id, ApprovedClaim.created_at)
 
 
+def _claim_fields(body: ClaimIn | ClaimPatch, *, exclude_unset: bool = False) -> dict[str, Any]:
+    """JSON for the evidence column; validity dates stay dates (the date columns refuse
+    strings)."""
+    fields = body.model_dump(mode="json", exclude_unset=exclude_unset)
+    for key in ("valid_from", "valid_to"):
+        if key in fields:
+            fields[key] = getattr(body, key)
+    return fields
+
+
 @router.post("/claims", response_model=ClaimOut, status_code=201, tags=["claims"])
 async def create_claim(body: ClaimIn, s: WriteGuidelines, maker: Maker) -> Any:
     async with tenant_session(s.ctx, maker) as session:
         await _brand_exists(session, s.brand_id)
-        return await brand_svc.create_claim(
-            session, s.ctx, s.brand_id, body.model_dump(mode="json")
-        )
+        return await brand_svc.create_claim(session, s.ctx, s.brand_id, _claim_fields(body))
 
 
 @router.patch("/claims/{claim_id}", response_model=ClaimOut, tags=["claims"])
 async def patch_claim(claim_id: UUID, body: ClaimPatch, s: WriteGuidelines, maker: Maker) -> Any:
     async with tenant_session(s.ctx, maker) as session:
         return await brand_svc.update_claim(
-            session, s.ctx, s.brand_id, claim_id, body.model_dump(mode="json", exclude_unset=True)
+            session, s.ctx, s.brand_id, claim_id, _claim_fields(body, exclude_unset=True)
         )
 
 

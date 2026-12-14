@@ -516,6 +516,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/briefs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Briefs
+         * @description Newest first.
+         */
+        get: operations["list_briefs_api_v1_orgs__org_id__brands__brand_id__briefs_get"];
+        put?: never;
+        /**
+         * Draft Brief
+         * @description A new draft version of a calendar entry's brief; 409 ``brief_in_progress`` while
+         *     another version is being written or reviewed.
+         */
+        post: operations["draft_brief_api_v1_orgs__org_id__brands__brand_id__briefs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/briefs/{brief_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Brief */
+        get: operations["get_brief_api_v1_orgs__org_id__brands__brand_id__briefs__brief_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edit Brief
+         * @description Drafts only (409 ``brief_not_draft``).
+         */
+        patch: operations["edit_brief_api_v1_orgs__org_id__brands__brand_id__briefs__brief_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/briefs/{brief_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move Brief
+         * @description Send for review (``creative.write``; needs a key message and usable claims), take
+         *     back to draft, approve or reject (``content.approve``, a person other than the author
+         *     and the submitter; rejecting needs a note). Approving supersedes the entry's earlier
+         *     approved brief.
+         */
+        post: operations["move_brief_api_v1_orgs__org_id__brands__brand_id__briefs__brief_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-channels": {
         parameters: {
             query?: never;
@@ -3746,6 +3815,175 @@ export interface components {
         BreakGlassIn: {
             /** Reason */
             reason: string;
+        };
+        /** BriefClaimOut */
+        BriefClaimOut: {
+            /** Claim Text */
+            claim_text: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Valid To */
+            valid_to: string | null;
+        };
+        /**
+         * BriefIn
+         * @description Fields left out come from ``based_on_id`` or else from the calendar entry.
+         */
+        BriefIn: {
+            /** Audience Segment Id */
+            audience_segment_id?: string | null;
+            /** Based On Id */
+            based_on_id?: string | null;
+            /**
+             * Calendar Entry Id
+             * Format: uuid
+             */
+            calendar_entry_id: string;
+            /**
+             * Claim Ids
+             * @description Approved claims of the brand, valid on the planned day and not expired.
+             */
+            claim_ids?: string[];
+            /** Cta */
+            cta?: string | null;
+            /**
+             * Due On
+             * @description On or before the planned day.
+             */
+            due_on?: string | null;
+            /** Key Messages */
+            key_messages?: string[];
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Topic
+             * @default
+             */
+            topic: string;
+        };
+        /** BriefMoveIn */
+        BriefMoveIn: {
+            /**
+             * Note
+             * @description Needed to reject, and to send someone else's version back to draft.
+             */
+            note?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "in_review" | "approved" | "rejected";
+        };
+        /** BriefOut */
+        BriefOut: {
+            /** Audience Segment Id */
+            audience_segment_id: string | null;
+            /** Based On Id */
+            based_on_id: string | null;
+            /**
+             * Calendar Entry Id
+             * Format: uuid
+             */
+            calendar_entry_id: string;
+            /** Channel */
+            channel: string;
+            /** Claim Ids */
+            claim_ids: string[];
+            /**
+             * Claims
+             * @description The named claims, in the brief's order.
+             */
+            claims: components["schemas"]["BriefClaimOut"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By Id */
+            created_by_id: string | null;
+            /** Created By Type */
+            created_by_type: string;
+            /** Cta */
+            cta: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decided By Id */
+            decided_by_id: string | null;
+            /** Decision Note */
+            decision_note: string | null;
+            /** Due On */
+            due_on: string | null;
+            /** Format */
+            format: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Key Messages */
+            key_messages: string[];
+            /** Kpi Key */
+            kpi_key: string;
+            /** Notes */
+            notes: string | null;
+            /**
+             * Objective Id
+             * Format: uuid
+             */
+            objective_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "in_review" | "approved" | "rejected" | "superseded";
+            /** Submitted At */
+            submitted_at: string | null;
+            /** Submitted By Id */
+            submitted_by_id: string | null;
+            /** Superseded At */
+            superseded_at: string | null;
+            /** Superseded By Id */
+            superseded_by_id: string | null;
+            /** Topic */
+            topic: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version */
+            version: number;
+        };
+        /** BriefPatch */
+        BriefPatch: {
+            /** Audience Segment Id */
+            audience_segment_id?: string | null;
+            /**
+             * Claim Ids
+             * @description Approved claims of the brand, valid on the planned day and not expired.
+             */
+            claim_ids?: string[];
+            /** Cta */
+            cta?: string | null;
+            /**
+             * Due On
+             * @description On or before the planned day.
+             */
+            due_on?: string | null;
+            /** Key Messages */
+            key_messages?: string[];
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Topic
+             * @default
+             */
+            topic: string;
         };
         /** CalculationIn */
         CalculationIn: {
@@ -9733,6 +9971,185 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_briefs_api_v1_orgs__org_id__brands__brand_id__briefs_get: {
+        parameters: {
+            query?: {
+                calendar_entry_id?: string | null;
+                status?: ("draft" | "in_review" | "approved" | "rejected" | "superseded") | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BriefOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_brief_api_v1_orgs__org_id__brands__brand_id__briefs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BriefIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BriefOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_brief_api_v1_orgs__org_id__brands__brand_id__briefs__brief_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brief_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BriefOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_brief_api_v1_orgs__org_id__brands__brand_id__briefs__brief_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brief_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BriefPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BriefOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    move_brief_api_v1_orgs__org_id__brands__brand_id__briefs__brief_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brief_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BriefMoveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BriefOut"];
+                };
             };
             /** @description Validation Error */
             422: {

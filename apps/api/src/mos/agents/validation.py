@@ -651,11 +651,13 @@ def _seo(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issu
         "duplicate_page",
     )
     site = {e.ref: e for e in given.site_evidence}
+    answered: set[str] = set()
     for i, proposal in enumerate(output.proposals):
         at = f"proposals[{i}]"
         page = pages.get(proposal.page_ref)
-        if page is None or output.proposals.index(proposal) != i:
+        if page is None or proposal.page_ref in answered:
             continue  # reported above
+        answered.add(proposal.page_ref)
         evidence = {**site, **{e.ref: e for e in page.evidence}}
         issues += _links(
             proposal.evidence,

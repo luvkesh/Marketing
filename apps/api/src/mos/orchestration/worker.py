@@ -51,6 +51,7 @@ from mos.orchestration.activities import (
     ReplyCheckActivities,
     ResearchQuestionActivities,
     ReviewActivities,
+    SeoSuggestionActivities,
     SiteAuditActivities,
     SiteChangeActivities,
     SiteChangeCheckActivities,
@@ -79,6 +80,7 @@ from mos.orchestration.workflows import (
     PublishWorkflow,
     ReplyWorkflow,
     ResearchQuestionWorkflow,
+    SeoSuggestionWorkflow,
     SignInReleaseWorkflow,
     SiteAuditWorkflow,
     SiteChangeWorkflow,
@@ -144,6 +146,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         site_change_checks = SiteChangeCheckActivities(deps.maker)
         campaign_checks = EmailCampaignCheckActivities(deps.maker)
         triages = CommunityTriageActivities(deps.maker)
+        seo_runs = SeoSuggestionActivities(deps.maker)
         workflows: list[type] = [
             AccountSyncWorkflow,
             IntegrationSyncWorkflow,
@@ -171,6 +174,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             SiteChangeWorkflow,
             EmailCampaignWorkflow,
             CommunityTriageWorkflow,
+            SeoSuggestionWorkflow,
         ]
         return workflows, [
             review.prepare,
@@ -213,6 +217,9 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             triages.prepare,
             triages.record,
             triages.fail,
+            seo_runs.prepare,
+            seo_runs.record,
+            seo_runs.fail,
             drafts.prepare,
             drafts.record,
             drafts.fail,

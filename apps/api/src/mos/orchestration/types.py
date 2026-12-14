@@ -587,6 +587,33 @@ class CommunityTriageReport(BaseModel):
     reason: str | None = None
 
 
+class SeoSuggestionRequest(BaseModel):
+    """Propose titles and descriptions for a site's pages (``SeoSuggestion``, 6.3.4)."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    suggestion_id: UUID
+
+    @property
+    def workflow_id(self) -> str:
+        return f"seo-suggestion:{self.suggestion_id}"
+
+
+class SeoSuggestionStep(BaseModel):
+    """What runs next: the SEO strategist's task, or nothing."""
+
+    next: Literal["propose", "done"]
+    task_id: UUID | None = None
+    status: str
+    reason: str | None = None
+
+
+class SeoSuggestionReport(BaseModel):
+    suggestion_id: UUID
+    status: str
+    reason: str | None = None
+
+
 PUBLICATION_CHANGED = "publication_changed"
 
 

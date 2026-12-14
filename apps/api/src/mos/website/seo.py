@@ -42,7 +42,14 @@ from mos.outbox import service as outbox
 from mos.tenancy.models import Brand
 from mos.website import changes, page_numbers, sites, vitals
 from mos.website.audit import issues as audit_issues
-from mos.website.models import MAX_SEO_PAGES, OPEN_SEO, SeoSuggestion, Site, SiteAuditIssue, SiteChange
+from mos.website.models import (
+    MAX_SEO_PAGES,
+    OPEN_SEO,
+    SeoSuggestion,
+    Site,
+    SiteAuditIssue,
+    SiteChange,
+)
 
 AGENT: Final = "d7.seo_strategist"
 CONTRACT: Final = "website.seo_proposals@1"
@@ -154,7 +161,7 @@ async def _search(
             )
             shown = "; ".join(_value(v.value) for v in values[0])
             text = (
-                f"{row.display_name}, {WINDOW_DAYS} days from {window[0].isoformat()} to "
+                f"Numbers from {row.display_name}, {WINDOW_DAYS} days from {window[0].isoformat()} to "
                 f"{window[1].isoformat()}: {shown}."
             )
             found.setdefault(_path(page.path), []).append(
@@ -214,9 +221,10 @@ async def _queries(session: AsyncSession, site: Site) -> list[SeoEvidence]:
             rates.append(f"click-through rate {row['ctr']}%")
         if row.get("position") is not None:
             rates.append(f"average position {row['position']}")
-        branded = {True: " (branded)", False: " (not branded)"}.get(row.get("branded"), "")
+        mark = row.get("branded")
+        branded = "" if mark is None else (" (branded)" if mark else " (not branded)")
         text = (
-            f"Search query \"{row['query']}\", {period}: {row['impressions']} impressions, "
+            f'Search query "{row["query"]}", {period}: {row["impressions"]} impressions, '
             f"{row['clicks']} clicks" + "".join(f", {r}" for r in rates) + f"{branded}."
         )
         out.append(SeoEvidence(ref=f"query:{n}", kind="query", text=text[:600]))
@@ -231,7 +239,10 @@ async def _evidence(
         by_path.setdefault(_path(urlsplit(issue.url).path or "/"), []).append(issue)
     speed, origin = await _speed(session, site, today)
     return _Evidence(
-        by_path, await _search(session, site, pages, today), speed, await _queries(session, site) + origin
+        by_path,
+        await _search(session, site, pages, today),
+        speed,
+        await _queries(session, site) + origin,
     )
 
 
@@ -501,7 +512,9 @@ async def _pending(
         raise not_found("proposal")
     proposal = row.proposals[index]
     if proposal["status"] != "pending":
-        raise ProblemError(409, "already_decided", f"this proposal was already {proposal['status']}")
+        raise ProblemError(
+            409, "already_decided", f"this proposal was already {proposal['status']}"
+        )
     return row, proposal
 
 
@@ -516,7 +529,12 @@ def _decided(
 
 
 async def accept(
-    session: AsyncSession, ctx: OrgContext, site: Site, suggestion_id: UUID, index: int, now: datetime
+    session: AsyncSession,
+    ctx: OrgContext,
+    site: Site,
+    suggestion_id: UUID,
+    index: int,
+    now: datetime,
 ) -> tuple[SeoSuggestion, SiteChange]:
     """Drafts the proposal as a site change in the person's name. Refused when the page's
     proposed fields read differently now than when the agent was asked (409 page_changed):

@@ -12,6 +12,32 @@ Last updated: 2026-12-14 · Current phase: **P6 Website, SEO and owned channels 
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P6 PR "Draft SEO agent": backlog 6.3.4 in part, built on the twins.
+  - `d7.seo_strategist` v1 is a draft (department `website_seo`; its one tool is `guidelines.read`). It proposes new titles, meta titles, descriptions and excerpts for a site's pages. Contracts: `website.seo_request@1` and `website.seo_proposals@1`.
+  - Its guard checks that each proposal is for a page and fields it was given, once each, and that each value changed, is not empty and fits its limit (70, 60, 160 and 300 characters). Each proposal must cite evidence it was given. A percentage or price that the page does not already state blocks the proposal; any other number nothing given contains is flagged.
+  - Eval set: 6 cases (2 golden, 3 edge, 1 adversarial). The cases write a missing description, answer few clicks for many impressions, leave slow pages and broken links alone, separate duplicate titles, invent no offer, and ignore instructions written in page text.
+  - A person with `creative.write` asks for proposals for a CMS site. The pages are chosen then: the person's own choice, or else first the pages with title or description issues from the audit, then the pages Search Console reads. At most 10, never a protected page.
+  - The pages' fields, as the CMS returns them, are kept with the evidence (`seo_suggestion`, migration 0078):
+    - the audit's open issues;
+    - each page's numbers over the last 28 final days, from the accounts linked to the site;
+    - field Core Web Vitals;
+    - the brand's latest top search queries.
+  - The `SeoSuggestion` workflow (relay event `website.seo_suggestions_requested`) runs the agent and keeps its proposals, each with the flags of its checks.
+  - Accepting a proposal drafts a site change in the person's name, which is then checked, reviewed and published like any other. It is refused with 409 `page_changed` when the page reads differently than when the agent was asked. Rejecting takes a note. Nothing reaches the site without that review.
+  - Verified: `tests/test_seo_suggestions.py` (7 tests):
+    - the guard;
+    - the definition is a draft with its eval set;
+    - a twin WordPress site, read and audited, with a Search Console twin linked to it gives four pages in order with their evidence;
+    - the scripted agent's three proposals are kept with a warning for a year nothing stated;
+    - accepting drafts the change, accepting again gives 409, rejecting keeps its note, and a moved page gives `page_changed`;
+    - the person's choice of pages is kept and a protected page is refused;
+    - at most 2 requests are open at once;
+    - without evidence (422) or an active agent the request fails, saying so;
+    - other organizations see nothing;
+    - the relay starts the workflow in Temporal.
+  - Not done:
+    - a live evaluation: the agent stays a draft, so requests fail until one passes (the evals thread runs it);
+    - the Studio page.
 - P6 PR "Studio technical audit": backlog 6.3.3, the rest.
   - A "Technical audit" card on each site's page: the latest audit (from the read of when, pages checked and not checked, issues found, new and fixed), its open issues most severe first (High, Medium, Low badges with words; the issue, the page, what was found), and what the latest read found fixed. Without an audit it says that one is made each time the site is read in Research, and links there; "Read the site again" checks fixes.
   - An issue a page change can fix (titles, descriptions, canonicals, broken links) on a page the product may change links to "Draft a change" of that page; status, noindex and sitemap issues do not (they are fixed in the CMS's settings or on the server).

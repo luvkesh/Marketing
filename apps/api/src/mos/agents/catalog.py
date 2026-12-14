@@ -15,6 +15,9 @@ MEMORY_SCOPES: Final[frozenset[str]] = frozenset(
         "performance_history",
         # Uploaded documents: company documents (not confirmed) and untrusted external ones.
         "company_documents",
+        # Research sources (references, documents, KPI calculations, captured pages) and the
+        # findings that cite them (mos.research).
+        "research",
     }
 )
 
@@ -27,6 +30,11 @@ TOOLS: Final[dict[str, str]] = {
     "claims.read": "Read the brand's approved claims that are valid today.",
     "kpis.read": "Read KPI definitions (formula, unit, direction) from the registry.",
     "measurement.explain": "Explain a stored KPI calculation down to its observations and sources.",
+    "research.source.read": (
+        "Read one research source of the brand by id: what it is, when it was retrieved, the"
+        " strongest grade it supports, and its content (long texts in parts)."
+    ),
+    "research.findings.read": "Read the brand's active research findings, optionally by topic.",
 }
 TOOL_SCOPES: Final[dict[str, str | None]] = {
     "knowledge.search": "company_documents",
@@ -35,4 +43,6 @@ TOOL_SCOPES: Final[dict[str, str | None]] = {
     "claims.read": "approved_claims",
     "kpis.read": None,
     "measurement.explain": "performance_history",
+    "research.source.read": "research",
+    "research.findings.read": "research",
 }

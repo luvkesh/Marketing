@@ -39,6 +39,7 @@ from mos.agents.runtime import AgentNotRunnableError, Execution, InputContractEr
 from mos.agents.tools import AgentTool
 from mos.core.db import OrgContext
 from mos.core.errors import not_found
+from mos.core.storage import ObjectStore
 from mos.knowledge.embeddings import Embedder
 from mos.model_gateway.service import Gateway
 from mos.workflow import service as workflow
@@ -53,9 +54,11 @@ UNAVAILABLE: Final = "The model stayed unavailable on every attempt; resume to t
 class AgentServices:
     gateway: Gateway
     embedder: Embedder
+    # Object storage, for tools that read stored text (captured pages).
+    store: ObjectStore | None = None
 
     def tools(self) -> Mapping[str, AgentTool]:
-        return catalogue(self.embedder)
+        return catalogue(self.embedder, self.store)
 
 
 @dataclass(frozen=True)

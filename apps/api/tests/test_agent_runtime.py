@@ -13,6 +13,7 @@ from httpx import AsyncClient
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
+from mos.agent_context.tools import catalogue
 from mos.agents import runtime
 from mos.agents.contracts import (
     CONTRACTS,
@@ -29,6 +30,7 @@ from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError
 from mos.core.ids import uuid7
+from mos.knowledge.embeddings import LocalHashingEmbedder
 from mos.model_gateway import quota
 from mos.model_gateway.models import ModelUsage
 from mos.model_gateway.providers.fake import example
@@ -379,6 +381,7 @@ async def test_every_runnable_definition_runs_on_the_fake_gateway(
                 payload,
                 brand_id=org.brand_id,
                 allow_draft=definition.status == "draft",
+                tools=catalogue(LocalHashingEmbedder()),
             )
         # The fake answer is schema-valid but meaningless, so deterministic checks may block
         # it (a task graph naming no real agent); either way a valid output came back.

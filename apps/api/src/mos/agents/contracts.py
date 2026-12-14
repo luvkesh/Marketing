@@ -1,7 +1,7 @@
 """Typed agent inputs and outputs, by ``<name>@<version>``. A contract never changes once an
 agent version uses it; a new shape is a new contract version."""
 
-from datetime import date
+from datetime import date, datetime
 from typing import Literal
 from uuid import UUID
 
@@ -197,6 +197,57 @@ class MonthlyPlan(_Contract):
     items: list[PlannedItem] = Field(min_length=1, max_length=60)
 
 
+# --- d2.market_researcher -------------------------------------------------------------------
+
+Grade = Literal["A", "B", "C", "D"]
+
+
+class ResearchSourceRef(_Contract):
+    """A source the agent may read (``research.source.read``) and cite. Only its description
+    is in the input: the content is read through the tool, so a citation shows the source
+    was read in the same execution."""
+
+    source_id: UUID
+    kind: str = Field(max_length=30)
+    title: str = Field(max_length=300)
+    publisher: str | None = Field(default=None, max_length=200)
+    retrieved_at: datetime
+    # The strongest evidence grade a finding may claim from this source.
+    max_grade: Grade
+
+
+class ResearchRequest(_Contract):
+    question: str = Field(min_length=3, max_length=500)
+    brand_name: str = Field(max_length=200)
+    sources: list[ResearchSourceRef] = Field(min_length=1, max_length=30)
+
+
+class SourceCitation(_Contract):
+    source_id: UUID
+    # Where in the source: a page, a section, a part of a long text.
+    locator: str | None = Field(default=None, max_length=200)
+    # The passage the finding relies on, copied from the source.
+    quote: str | None = Field(default=None, max_length=500)
+
+
+class ProposedFinding(_Contract):
+    topic: str = Field(min_length=3, max_length=200)
+    summary: str = Field(min_length=3, max_length=1_000)
+    evidence_grade: Grade
+    # How much the finding matters for the question, 0 to 100.
+    relevance: int = Field(ge=0, le=100)
+    citations: list[SourceCitation] = Field(min_length=1, max_length=10)
+
+
+class ResearchFindings(_Contract):
+    summary: str = Field(min_length=3, max_length=1_500)
+    # Empty when the sources do not answer the question: that is said in gaps, not invented.
+    findings: list[ProposedFinding] = Field(default_factory=list, max_length=20)
+    # What the sources could not answer.
+    gaps: list[str] = Field(default_factory=list, max_length=10)
+    confidence: Confidence
+
+
 CONTRACTS: dict[str, type[BaseModel]] = {
     "data_analyst.request@1": AnalysisRequest,
     "data_analyst.narrative@1": AnalysisNarrative,
@@ -206,4 +257,6 @@ CONTRACTS: dict[str, type[BaseModel]] = {
     "cmo.task_graph@1": TaskGraphProposal,
     "cmo.monthly_plan_request@1": MonthlyPlanRequest,
     "cmo.monthly_plan@1": MonthlyPlan,
+    "research.request@1": ResearchRequest,
+    "research.findings@1": ResearchFindings,
 }

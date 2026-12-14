@@ -166,12 +166,13 @@ def build_worker(
 async def run(settings: Settings, pool: Pool) -> None:
     """Runs until SIGTERM or SIGINT, then drains in-flight work."""
     maker = get_sessionmaker()
+    store = S3ObjectStore.from_settings(settings)
     agents = None
     if pool == "agents":
         embedder = embedder_from_settings(
             settings.embedding_provider, settings.bedrock_region, settings.embedding_model_id
         )
-        agents = AgentServices(build_gateway(settings, ledger=maker), embedder)
+        agents = AgentServices(build_gateway(settings, ledger=maker), embedder, store)
     redis = Redis.from_url(str(settings.redis_url))
     purge_maker = auditor_maker = None
     if pool == "orchestration":
@@ -181,7 +182,7 @@ async def run(settings: Settings, pool: Pool) -> None:
         auditor_maker = async_sessionmaker(auditor_engine, expire_on_commit=False)
     deps = Dependencies(
         maker=maker,
-        store=S3ObjectStore.from_settings(settings),
+        store=store,
         limiter=RateLimiter(redis),
         agents=agents,
         purge_maker=purge_maker,

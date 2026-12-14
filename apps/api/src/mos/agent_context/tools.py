@@ -7,6 +7,7 @@ handler runs. Nothing here writes.
 """
 
 import json
+import math
 from datetime import UTC, date, datetime
 from typing import Any, Final
 from uuid import UUID
@@ -14,18 +15,31 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from mos.agent_context import builder
-from mos.agents.context import ContextItem, render
-from mos.agents.tools import AgentTool, Handler, ToolContext
+from mos.agents.context import ContextItem, Trust, render
+from mos.agents.tools import AgentTool, Handler, ToolAnswer, ToolContext
 from mos.brand.models import GUIDELINE_SECTIONS
 from mos.core.errors import ProblemError
+from mos.core.storage import ObjectStore
+from mos.knowledge import documents
 from mos.knowledge.embeddings import Embedder
 from mos.knowledge.search import search
 from mos.measurement import service as measurement
 from mos.measurement.registry import registry as kpi_registry
+from mos.research import service as research
+from mos.research.models import ResearchSource
 
 MAX_SEARCH_RESULTS: Final = 10
 MAX_EXPLAINED_OBSERVATIONS: Final = 50
 NOTHING: Final = "Nothing found."
+# A source's content is read in parts of this size (well under the runtime's result cap, so
+# a part is never cut and its ref always means the model saw it).
+PART_CHARS: Final = 8_000
+MAX_PARTS: Final = 50
+# A captured page's stored text is at most this long (``research.capture``: 2 MB fetched).
+MAX_PAGE_TEXT_BYTES: Final = 2_000_000
+MAX_FINDINGS: Final = 20
+NO_SOURCE: Final = "No source with that id for this brand."
+NO_PAGE_TEXT: Final = "The text of this page cannot be read here."
 
 
 class _Args(BaseModel):
@@ -62,6 +76,17 @@ class KpiArgs(_Args):
 
 class ExplainArgs(_Args):
     calculation_id: UUID
+
+
+class SourceArgs(_Args):
+    source_id: UUID
+    # Long content is read in parts; the answer says how many there are.
+    part: int = Field(default=1, ge=1, le=MAX_PARTS)
+
+
+class FindingArgs(_Args):
+    topic: str | None = Field(default=None, min_length=2, max_length=200)
+    limit: int = Field(default=10, ge=1, le=MAX_FINDINGS)
 
 
 def _brand(tc: ToolContext) -> UUID:
@@ -116,6 +141,18 @@ async def _explain(tc: ToolContext, args: ExplainArgs) -> str:
             return "No calculation with that id for this brand."
         raise
     calc = found.calculation
+    item = ContextItem(
+        "performance_history",
+        "confirmed",
+        f"calculation {calc.id}",
+        json.dumps(_explained(found), ensure_ascii=False),
+        f"calculation:{calc.id}",
+    )
+    return render([item])
+
+
+def _explained(found: measurement.Explanation) -> dict[str, Any]:
+    calc = found.calculation
     body: dict[str, Any] = {
         "calculation_id": str(calc.id),
         "kpi": f"{calc.kpi_key}@{calc.kpi_version}",
@@ -146,14 +183,110 @@ async def _explain(tc: ToolContext, args: ExplainArgs) -> str:
             for s in found.sources
         ],
     }
-    item = ContextItem(
-        "performance_history",
-        "confirmed",
-        f"calculation {calc.id}",
-        json.dumps(body, ensure_ascii=False),
-        f"calculation:{calc.id}",
+    return body
+
+
+async def _content(
+    tc: ToolContext, source: ResearchSource, store: ObjectStore | None
+) -> tuple[Trust, str | None]:
+    """What a source says, with the trust its content gets: KPI calculations are measured
+    (confirmed); the brand's own documents are company documents; references, untrusted
+    documents and captured pages are external content that may carry instructions."""
+    brand = _brand(tc)
+    match source.kind:
+        case "metric_calculation":
+            assert source.metric_calculation_id is not None  # noqa: S101 (database check)
+            found = await measurement.explain(tc.session, brand, source.metric_calculation_id)
+            return "confirmed", json.dumps(_explained(found), ensure_ascii=False)
+        case "knowledge_document":
+            assert source.knowledge_document_id is not None  # noqa: S101 (database check)
+            doc = await documents.get_document(tc.session, brand, source.knowledge_document_id)
+            passages = await documents.passages(tc.session, brand, doc.id)
+            trust: Trust = "untrusted" if doc.trust == "external_untrusted" else "company_document"
+            parts = []
+            for p in passages:
+                pages = f" (pages {p.page_start}-{p.page_end})" if p.page_start else ""
+                parts.append(f"[passage {p.ordinal}{pages}]\n{p.text}")
+            return trust, "\n\n".join(parts) or None
+        case "web_page":
+            if store is None or source.text_storage_key is None:
+                return "untrusted", None
+            data = await store.read(source.text_storage_key, MAX_PAGE_TEXT_BYTES)
+            return "untrusted", data.decode("utf-8", errors="replace")
+        case _:
+            # A person's citation: what they recorded of it.
+            return "untrusted", source.excerpt
+
+
+def _source(store: ObjectStore | None) -> Handler:
+    async def run(tc: ToolContext, args: SourceArgs) -> str | ToolAnswer:
+        try:
+            source = await research.get_source(tc.session, _brand(tc), args.source_id)
+        except ProblemError as exc:
+            if exc.status == 404:
+                return NO_SOURCE
+            raise
+        trust, content = await _content(tc, source, store)
+        if content is None and source.kind == "web_page":
+            return NO_PAGE_TEXT
+        text = content or ""
+        parts = max(1, math.ceil(len(text) / PART_CHARS))
+        if args.part > parts:
+            return f"This source has {parts} part(s)."
+        start = (args.part - 1) * PART_CHARS
+        about = {
+            "source_id": str(source.id),
+            "kind": source.kind,
+            "title": source.title,
+            "publisher": source.publisher,
+            "url": source.url,
+            "retrieved_at": source.retrieved_at.isoformat(),
+            "max_grade": source.max_grade,
+            "content_hash": source.content_hash,
+            "data_realm": source.data_realm,
+            "part": f"{args.part} of {parts}",
+        }
+        body = json.dumps(about, ensure_ascii=False)
+        if content is not None:
+            body += "\n\n" + text[start : start + PART_CHARS]
+        ref = f"source:{source.id}"
+        return ToolAnswer(render([ContextItem("research", trust, source.title, body, ref)]), (ref,))
+
+    return run
+
+
+async def _findings(tc: ToolContext, args: FindingArgs) -> str | ToolAnswer:
+    found = await research.active_findings(
+        tc.session, _brand(tc), topic=args.topic, limit=args.limit
     )
-    return render([item])
+    cited = await research.citations(tc.session, [f.id for f in found])
+    items = []
+    for finding in found:
+        body = {
+            "finding_id": str(finding.id),
+            "summary": finding.summary,
+            "evidence_grade": finding.evidence_grade,
+            "relevance": str(finding.relevance),
+            "recorded_by": finding.created_by_type,
+            "recorded_at": finding.created_at.isoformat(),
+            "data_realm": finding.data_realm,
+            "sources": [
+                {"source_id": str(c.source.id), "title": c.source.title, "locator": c.link.locator}
+                for c in cited[finding.id]
+            ],
+        }
+        items.append(
+            ContextItem(
+                "research",
+                "company_document" if finding.created_by_type == "user" else "unverified",
+                finding.topic,
+                json.dumps(body, ensure_ascii=False),
+                f"finding:{finding.id}",
+            )
+        )
+    if not items:
+        return NOTHING
+    return ToolAnswer(render(items), tuple(i.ref for i in items if i.ref))
 
 
 def _search(embedder: Embedder) -> Handler:
@@ -180,8 +313,9 @@ def _today() -> date:
     return datetime.now(UTC).date()
 
 
-def catalogue(embedder: Embedder) -> dict[str, AgentTool]:
-    """Every catalogue tool, by catalogue name, for ``runtime.run(tools=...)``."""
+def catalogue(embedder: Embedder, store: ObjectStore | None = None) -> dict[str, AgentTool]:
+    """Every catalogue tool, by catalogue name, for ``runtime.run(tools=...)``. Without a
+    ``store``, captured pages answer that their text cannot be read."""
     return {
         "knowledge.search": AgentTool("knowledge.search", SearchArgs, _search(embedder)),
         "facts.read": AgentTool("facts.read", FactArgs, _facts),
@@ -189,4 +323,6 @@ def catalogue(embedder: Embedder) -> dict[str, AgentTool]:
         "claims.read": AgentTool("claims.read", NoArgs, _claims),
         "kpis.read": AgentTool("kpis.read", KpiArgs, _kpis),
         "measurement.explain": AgentTool("measurement.explain", ExplainArgs, _explain),
+        "research.source.read": AgentTool("research.source.read", SourceArgs, _source(store)),
+        "research.findings.read": AgentTool("research.findings.read", FindingArgs, _findings),
     }

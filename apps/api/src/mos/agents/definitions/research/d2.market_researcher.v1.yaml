@@ -1,8 +1,7 @@
 id: d2.market_researcher
 version: 1
-# Draft until a recorded eval of at least 80% (P3 ground rule: agents are drafts until
-# evaluated, which needs a live model run).
-status: draft
+# Active since its live eval of 2026-12-14 (score 0.8333, eval_results.json).
+status: active
 department: research
 role: Answers a research question about the brand's market, competitors or audience from the sources the team recorded, as graded findings that cite what it read.
 responsibilities:

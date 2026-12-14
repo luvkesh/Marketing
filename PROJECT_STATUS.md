@@ -12,7 +12,10 @@ Last updated: 2026-12-14 · Current phase: **P3 Research & planning (started 202
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
-- P3 PR "Search queries page": backlog 3.1.6, part 4 (3.1.6 complete).
+- P3 PR "Brand profiler": backlog 3.2.1, part 2 (its workflow and the page come next; part 1, reading the site, is its own PR).
+  - `d2.brand_profiler@1` (draft until a live eval with model credentials; `llm_tool_loop` with `research.source.read` and `guidelines.read`): reads the pages of the brand's own site and proposes guideline sections (positioning, personality, values, tone of voice, terminology, calls to action, differentiation, content examples), each quoting the pages it rests on. Guard: sections asked for, once each; only listed pages read in the same run (blocking); numbers its quotes do not contain and proposals that would replace a confirmed section are flagged. Eval set of 5 cases, one adversarial (instructions inside a page).
+  - Verified: 3 tests (guard codes; sections a site cannot show are not in the contract; the definition is a read-only draft and every eval case fits the contract and stubs each page). Agent, evaluation, validation, context and tool suites pass (223 tests).
+- P3 PR "Search queries page" (merged): backlog 3.1.6, part 4 (3.1.6 complete).
   - `/research/search-queries` (linked from Research as "Search queries"): the brand's search terms (add, remove; what whole-word matching means), "Make a report" (period, live or demo data, the property when there are two) and the reports newest first with their totals and badges for provisional and demo data.
   - `/research/search-queries/{report}`: totals for all, branded and non-branded queries (or why the split is unavailable), the terms used, notes, and the top queries with clicks, impressions, CTR, position, days listed and branded or not. "Cite in research" makes the report a source; once cited, "Ask the keyword analyst" appears only while the analyst has an active version (until its live evaluation the page says so), and questions about the report are listed with their status.
   - Research questions show which agent answers them; a keyword analyst's proposal shows its search intent and queries.

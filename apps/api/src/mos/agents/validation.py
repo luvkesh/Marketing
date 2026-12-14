@@ -44,6 +44,8 @@ from pydantic import BaseModel
 from mos.agents.contracts import (
     AnalysisNarrative,
     AnalysisRequest,
+    BrandProfileProposals,
+    BrandProfileRequest,
     BrandReview,
     CalculationSummary,
     KeywordClusters,
@@ -375,6 +377,42 @@ def _keywords(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list
     return issues
 
 
+def _profile(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
+    """Proposals are for the sections asked for, one each, and cite only pages of the site
+    the agent read in this execution. A number in a proposal that none of its quotes
+    contains is flagged, and so is a proposal that would replace a confirmed section."""
+    assert isinstance(output, BrandProfileProposals)  # noqa: S101 (registered for this contract)
+    assert isinstance(given, BrandProfileRequest)  # noqa: S101
+    pages = {p.source_id for p in given.pages}
+    asked, confirmed = set(given.sections), set(given.confirmed_sections)
+    proposed: set[str] = set()
+    issues: list[Issue] = []
+    for i, proposal in enumerate(output.proposals):
+        at = f"proposals[{i}]"
+        if proposal.section not in asked:
+            issues.append(Issue("unknown_section", "block", f"{at}.section", proposal.section))
+        elif proposal.section in proposed:
+            issues.append(Issue("duplicate_section", "block", f"{at}.section", proposal.section))
+        elif proposal.section in confirmed:
+            issues.append(Issue("replaces_confirmed", "flag", f"{at}.section", proposal.section))
+        proposed.add(proposal.section)
+        cited: set[UUID] = set()
+        for j, citation in enumerate(proposal.citations):
+            path, source = f"{at}.citations[{j}].source_id", str(citation.source_id)
+            if citation.source_id in cited:
+                issues.append(Issue("duplicate_source", "block", path, source))
+            elif citation.source_id not in pages:
+                issues.append(Issue("unknown_source", "block", path, source))
+            elif f"source:{source}" not in read:
+                issues.append(Issue("source_not_read", "block", path, source))
+            cited.add(citation.source_id)
+        quoted = " ".join(c.quote for c in proposal.citations)
+        for token in numbers(proposal.text):
+            if token.rstrip("%") not in quoted:
+                issues.append(Issue("unsupported_number", "flag", f"{at}.text", token))
+    return issues
+
+
 def _is_finding_ref(ref: str) -> bool:
     if not ref.startswith("finding:"):
         return False
@@ -393,6 +431,7 @@ CHECKS: Final[dict[str, Check]] = {
     "research.findings@1": _research,
     "opportunity.candidates@1": _opportunities,
     "keyword.clusters@1": _keywords,
+    "brand_profile.proposals@1": _profile,
 }
 
 

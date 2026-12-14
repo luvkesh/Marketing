@@ -8,8 +8,8 @@ import { onboard } from "./helpers";
 const QUESTION = "Which searches should we write for?";
 
 /**
- * Live Search Console needs the customer's Google OAuth client, and the keyword analyst stays
- * a draft until a live evaluation: the test helper stores October query rows as a sync does,
+ * Live Search Console needs the customer's Google OAuth client, and the keyword analyst needs
+ * a live model: the test helper stores October query rows as a sync does,
  * and asks the analyst as the brand's owner, doing what the workflow does. Returns the
  * helper's last output line (the modules it borrows from may log first).
  */
@@ -61,13 +61,12 @@ test("search queries: branded split by the brand's terms, cited in research, clu
   await expect(table.getByRole("row", { name: /aertrip\.com login/ })).toContainText("Branded");
   await expect(table.getByRole("row", { name: /aertrips deals/ })).toContainText("Non-branded");
 
-  // Until the analyst passes a live evaluation, the report can be cited but not analysed.
+  // The analyst is active (live evaluation of 2026-12-14): the report can be cited and analysed.
   const analyse = page.getByRole("region", { name: "Ask the keyword analyst" });
   await analyse.getByRole("button", { name: "Cite in research" }).click();
-  await expect(analyse).toContainText("The keyword analyst is not active yet");
-  await expect(analyse).toContainText("Search queries, 2026-10-01 to 2026-10-03");
+  await expect(analyse).not.toContainText("The keyword analyst is not active yet");
   await expect(page.getByText("Cited in research", { exact: true })).toBeVisible();
-  await expect(analyse.getByRole("button", { name: "Ask the keyword analyst" })).toHaveCount(0);
+  await expect(analyse.getByRole("button", { name: "Ask the keyword analyst" })).toBeVisible();
 
   const report = page.url().split("/").at(-1)!;
   expect(helper(page, "ask", report, QUESTION)).toMatch(/^answered /);

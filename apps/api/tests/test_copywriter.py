@@ -116,10 +116,10 @@ def test_lengths_are_part_of_the_contract() -> None:
         copy(claim_ids=[str(OFFER)] * 21)
 
 
-def test_the_definition_is_a_draft_that_only_reads_and_the_eval_set_fits() -> None:
+def test_the_definition_is_active_only_reads_and_the_eval_set_fits() -> None:
     definition = registry.registry().get(COPYWRITER, 1)
     assert definition is not None
-    assert definition.status == "draft"
+    assert definition.status == "active"
     assert definition.department == "creative_production"
     assert definition.tools_allowed == ("guidelines.read", "facts.read", "knowledge.search")
     assert definition.actions_prohibited == ("*",)

@@ -112,7 +112,7 @@ def test_the_eval_set_fits_the_contract_and_has_an_adversarial_case() -> None:
     assert any("adversarial" in c.tags for c in eval_set.cases)
     definition = registry.registry().get(ANALYST, 1)
     assert definition is not None
-    assert (definition.status, definition.tools_allowed) == ("draft", ())
+    assert (definition.status, definition.tools_allowed) == ("active", ())
     for case in eval_set.cases:
         assert not case.tools, case.id
         KeywordRequest.model_validate(case.input)
@@ -166,7 +166,7 @@ def analysts(*, active: bool = True) -> list[AgentDefinition]:
 
 @pytest.fixture
 def active_analyst(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The real definitions, with the keyword analyst active (a draft until a live eval)."""
+    """The real definitions, with the keyword analyst active."""
     real = [d for d in registry.registry().versions() if d.id != ANALYST]
     agents = registry.Registry(real + analysts())
     monkeypatch.setattr(agent_tasks, "registry", lambda: agents)
@@ -215,8 +215,14 @@ async def test_the_keyword_analyst_reads_exactly_one_query_report(
 
 @pytest.mark.integration
 async def test_without_an_active_analyst_the_question_fails_saying_so(
-    client: AsyncClient, test_db: DbHandles, s3_store: S3ObjectStore
+    client: AsyncClient,
+    test_db: DbHandles,
+    s3_store: S3ObjectStore,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    real = [d for d in registry.registry().versions() if d.id != ANALYST]
+    agents = registry.Registry(real + analysts(active=False))
+    monkeypatch.setattr(agent_tasks, "registry", lambda: agents)
     b = await brand(client)
     cited = await cited_report(client, test_db, s3_store, b)
     asked = (await ask(client, b, source_ids=[cited])).json()

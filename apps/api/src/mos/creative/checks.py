@@ -26,12 +26,20 @@ Part 2 (backlog 4.4.1) adds:
 - ``disclosures_present@1`` (master content and adaptations): the disclosure of every
   claim the version names that has one (``approved_claim.disclosure``, such as "T&Cs
   apply") appears in one of its text fields, in any case and spacing, a final full stop
-  optional. Text on images comes with templates (4.2.3).
+  optional. Text drawn on rendered images counts.
 - ``licences_valid@1`` (adaptations): every brand asset shown has a current licence that
   has started and not expired on the day it goes out (the planned day, or today when that
   has passed).
 
-Text contrast and logo use are measured on templates and come with them (4.2.3).
+Templates part 3 (backlog 4.2.3) adds, for adaptations showing images rendered from a
+brand template (``origin`` rendered):
+
+- ``text_contrast@1``: no text slot of the render had a contrast below WCAG 2's 4.5:1
+  (3:1 for text of 24 px and more) with the pixels behind it, as the renderer measured.
+- ``logo_present@1``: the render drew the brand's logo in a logo slot.
+
+The texts drawn on renders are checked with the copy (prohibited terms, claims, figures,
+disclosures) as ``asset_version_ids[i].<slot>``.
 """
 
 from collections.abc import Callable, Mapping, Sequence
@@ -63,6 +71,16 @@ class Finding:
 
 
 @dataclass(frozen=True)
+class RenderFacts:
+    """An image rendered from a template, shown at ``position`` of an adaptation: the
+    renderer's contrast findings as ``(slot, rule)`` and whether it drew a logo."""
+
+    position: int
+    findings: Sequence[tuple[str, str]]
+    logo: bool
+
+
+@dataclass(frozen=True)
 class Material:
     """What the checks read. ``texts`` are ``(field, text)`` pairs such as
     ``("key_messages[1]", "...")``."""
@@ -83,6 +101,8 @@ class Material:
     licences: Sequence[Shown] = ()
     # The named claims' required disclosures, by claim.
     disclosures: Mapping[UUID, str] = field(default_factory=dict)
+    # Rendered images shown (adaptations).
+    renders: Sequence[RenderFacts] = ()
 
 
 @dataclass(frozen=True)
@@ -181,6 +201,22 @@ def _licences(m: Material) -> list[Finding]:
     return found
 
 
+def _text_contrast(m: Material) -> list[Finding]:
+    return [
+        Finding(f"asset_version_ids[{r.position}].{slot}", rule)
+        for r in m.renders
+        for slot, rule in r.findings
+    ]
+
+
+def _logo_present(m: Material) -> list[Finding]:
+    return [
+        Finding(f"asset_version_ids[{r.position}]", "Rendered without the brand's logo")
+        for r in m.renders
+        if not r.logo
+    ]
+
+
 _ALL: Final = frozenset({"content_brief", "master_content", "channel_adaptation"})
 _ADAPTATION: Final = frozenset({"channel_adaptation"})
 _COPY: Final = frozenset({"master_content", "channel_adaptation"})
@@ -192,6 +228,8 @@ REGISTRY: Final[tuple[Check, ...]] = (
     Check("assets_usable", 1, _ADAPTATION, _assets_usable),
     Check("disclosures_present", 1, _COPY, _disclosures),
     Check("licences_valid", 1, _ADAPTATION, _licences),
+    Check("text_contrast", 1, _ADAPTATION, _text_contrast),
+    Check("logo_present", 1, _ADAPTATION, _logo_present),
 )
 
 

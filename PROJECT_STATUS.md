@@ -12,6 +12,10 @@ Last updated: 2026-12-14 · Current phase: **P4 Creative production & QA (starte
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P4 PR "Brand templates, part 3": backlog 4.2.3 part 3 and 4.4.1.
+  - QA reads what the renderer measured on each rendered image an adaptation shows: `text_contrast@1` fails for every text slot whose contrast was below WCAG's threshold (field `asset_version_ids[i].<slot>`), and `logo_present@1` fails when the render drew no brand logo. Uploaded and generated images are not affected.
+  - The text drawn on renders is checked with the copy by the prohibited terms, claims, figures and disclosure checks, as `asset_version_ids[i].<slot>`.
+  - Verified: 2 tests (findings name the image and slot; a good render passes, a pale one without a logo fails both checks, a prohibited word on the image fails `prohibited_terms`), and the QA, adaptation, AI review, production and template suites (40 passed).
 - P4 PR "Brand templates, part 2": backlog 4.2.3 part 2 and 4.3.2 for renders.
   - `POST /assets/templates` keeps a layout as a version of a `template` asset (canonical JSON in object storage, stored at once since the app wrote the bytes); the brand's version with the same layout is returned instead; `GET /asset-versions/{id}/layout` reads it back to edit.
   - `POST /assets/renders` fills a template version's slots with texts and the brand's stored images and logo, and draws it in the sandboxed renderer as a PNG or JPEG (Instagram takes only JPEG) in a new image asset with origin `rendered`, which goes through the upload checks. Each input must be a stored version of the brand's active asset of the slot's kind (a logo in the logo slot) with a licence valid today; the render's asset gets an `owned` licence that starts and ends with its inputs'. `generation` records the template, texts, inputs, whether a logo was used, the key and the contrast findings; the editable source (layout, texts, inputs) is kept next to the PNG.

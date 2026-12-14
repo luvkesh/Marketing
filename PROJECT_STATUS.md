@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → #3 → #4 → #5 → #6 → #7 → #8 → #9); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #10); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,11 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P1 PR "objectives, company and guideline pages" (stacked on the web shell): backlog 1.4.6 (part), 1.6.4 (WeightAllocator UI).
+  - Objectives: list with completeness badges, create form, per-objective KPI target editor (baseline or reason, floor, currency, primary), WeightAllocator with live normalized preview (same largest-remainder rounding as the API) and versioned save.
+  - Company profile form with version list, compare-with-current diff and restore. Brand guidelines: 17 sections, confirm a section, accept or reject AI proposals.
+  - Forms keep what the person typed when a save fails.
+  - Verified locally: 17 web unit tests; 5 Playwright e2e tests, including the 280% reference mock saved through the UI as 1.8/1.8/35.7/35.7/25.0 and profile versioning (save, compare, restore).
 - P1 PR "web app shell" (stacked on knowledge part 2): backlog 1.3.1 (shell), 1.3.2 (design tokens and base components), 1.3.4 (generated API client), part of 1.4.6.
   - Sign-in with any OIDC provider (authorization code + PKCE, state and nonce) so OD-06 does not block; a local/CI-only developer sign-in that signs tokens with the shared dev secret. Access tokens stay server-side in an encrypted httpOnly cookie; the browser never holds them.
   - Typed API client generated from the API's OpenAPI document; CI fails when it is stale.
@@ -60,7 +65,7 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress
 - Aertrip review of Phase 0 documents and the open decisions below.
 
 ## Outstanding
-- P1 still to build: onboarding and module pages for company, guidelines, claims, catalog, objectives (WeightAllocator), knowledge (1.4.6), invitations (1.2.5), MFA step-up (1.2.8), admin/export/delete (1.7.x), SAST and container images (1.1.3), staging IaC (1.1.4), observability (1.1.5).
+- P1 still to build: pages for knowledge (upload, facts, search), claims and catalog (1.4.6), invitations (1.2.5), MFA step-up (1.2.8), admin/export/delete (1.7.x), SAST and container images (1.1.3), staging IaC (1.1.4), observability (1.1.5).
 - P0-05 register developer apps and start business verification with Meta, Google (Ads developer token, OAuth consent), LinkedIn and X. These reviews are the longest external lead time.
 - Each ADR moves from Proposed to Accepted after review.
 

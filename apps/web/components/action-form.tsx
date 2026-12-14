@@ -1,0 +1,64 @@
+"use client";
+
+import { Button, InlineAlert } from "@mos/ui";
+import { useActionState, useEffect, useRef, useTransition, type ReactNode } from "react";
+
+import type { FormState } from "@/lib/form";
+
+/**
+ * A form bound to a server action, with pending state and the action's message.
+ * Submits through a transition instead of `<form action>`, so a failed save keeps what the
+ * person typed (React resets uncontrolled forms after an action by default).
+ */
+export function ActionForm({
+  action,
+  submitLabel,
+  children,
+  className,
+  variant = "primary",
+  resetOnSuccess = false,
+}: {
+  action: (state: FormState, formData: FormData) => Promise<FormState>;
+  submitLabel: string;
+  children?: ReactNode;
+  className?: string;
+  variant?: "primary" | "secondary" | "danger";
+  resetOnSuccess?: boolean;
+}) {
+  const [state, formAction, pending] = useActionState(action, {});
+  const [, startTransition] = useTransition();
+  const ref = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (resetOnSuccess && state.ok) ref.current?.reset();
+  }, [state, resetOnSuccess]);
+  return (
+    <form
+      ref={ref}
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        startTransition(() => formAction(data));
+      }}
+      className={className ?? "flex flex-col gap-4"}
+    >
+      {state.error ? (
+        <InlineAlert tone="danger" title={state.error}>
+          {state.details?.length ? (
+            <ul className="list-disc pl-5">
+              {state.details.map((d) => (
+                <li key={d}>{d}</li>
+              ))}
+            </ul>
+          ) : null}
+        </InlineAlert>
+      ) : null}
+      {state.ok ? <InlineAlert tone="success" title={state.ok} /> : null}
+      {children}
+      <div>
+        <Button type="submit" variant={variant} disabled={pending}>
+          {pending ? "Saving…" : submitLabel}
+        </Button>
+      </div>
+    </form>
+  );
+}

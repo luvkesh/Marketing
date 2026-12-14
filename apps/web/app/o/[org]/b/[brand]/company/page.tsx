@@ -1,0 +1,168 @@
+import { Badge, Card, Field, Input, PageHeader, Textarea } from "@mos/ui";
+import Link from "next/link";
+
+import { ActionForm } from "@/components/action-form";
+import { api, data } from "@/lib/api";
+import { human } from "@/lib/objectives";
+
+import { restoreVersion, saveProfile } from "./actions";
+
+const MODELS = ["b2b", "b2c", "d2c", "saas", "marketplace", "services", "other"] as const;
+
+function show(value: unknown): string {
+  if (value === null || value === undefined || value === "") return "—";
+  if (Array.isArray(value)) return value.length ? value.map((v) => (typeof v === "string" ? v : JSON.stringify(v))).join(", ") : "—";
+  return typeof value === "string" ? value : JSON.stringify(value);
+}
+
+export default async function CompanyProfile({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ org: string; brand: string }>;
+  searchParams: Promise<{ compare?: string }>;
+}) {
+  const { org, brand } = await params;
+  const { compare } = await searchParams;
+  const base = `/o/${org}/b/${brand}/company`;
+  const client = await api(base);
+  const path = { params: { path: { org_id: org, brand_id: brand } } };
+  const [current, versions] = await Promise.all([
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", path).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile/versions", path).then((r) => data(r)),
+  ]);
+  const p = current?.content;
+  const compareVersion = Number(compare);
+  const diff =
+    current && compareVersion && compareVersion !== current.version
+      ? data(
+          await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile/diff", {
+            params: {
+              path: { org_id: org, brand_id: brand },
+              query: { from_version: compareVersion, to_version: current.version },
+            },
+          }),
+        )
+      : null;
+
+  return (
+    <>
+      <PageHeader
+        title="Company profile"
+        description="Who the company is and how it sells. Every save is a new version you can compare or restore."
+      />
+      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+        <Card>
+          <ActionForm action={saveProfile.bind(null, org, brand)} submitLabel="Save profile">
+            <div className="grid gap-4 md:grid-cols-2">
+              <Field id="legal_identity" label="Legal identity">
+                <Input id="legal_identity" name="legal_identity" defaultValue={p?.legal_identity ?? ""} maxLength={300} />
+              </Field>
+              <Field id="industry" label="Industry">
+                <Input id="industry" name="industry" defaultValue={p?.industry ?? ""} maxLength={200} />
+              </Field>
+              <Field id="business_category" label="Business category">
+                <Input id="business_category" name="business_category" defaultValue={p?.business_category ?? ""} maxLength={200} />
+              </Field>
+              <Field id="languages" label="Languages" hint="Comma separated, e.g. English, Hindi">
+                <Input id="languages" name="languages" defaultValue={(p?.languages ?? []).join(", ")} />
+              </Field>
+            </div>
+            <fieldset>
+              <legend className="mb-1.5 text-[13px] font-medium">Business models</legend>
+              <div className="flex flex-wrap gap-4">
+                {MODELS.map((m) => (
+                  <label key={m} className="flex items-center gap-1.5 text-sm">
+                    <input type="checkbox" name="business_models" value={m} defaultChecked={p?.business_models?.includes(m)} />
+                    {m.toUpperCase()}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <Field id="sales_channels" label="Sales channels" hint="Comma separated, e.g. website, app, agents">
+              <Input id="sales_channels" name="sales_channels" defaultValue={(p?.sales_channels ?? []).join(", ")} />
+            </Field>
+            <Field id="products_and_services_summary" label="Products and services">
+              <Textarea id="products_and_services_summary" name="products_and_services_summary" defaultValue={p?.products_and_services_summary ?? ""} maxLength={4000} />
+            </Field>
+            <div className="grid gap-4 md:grid-cols-3">
+              <Field id="unique_selling_propositions" label="Unique selling points" hint="One per line">
+                <Textarea id="unique_selling_propositions" name="unique_selling_propositions" defaultValue={(p?.unique_selling_propositions ?? []).join("\n")} />
+              </Field>
+              <Field id="strengths" label="Strengths" hint="One per line">
+                <Textarea id="strengths" name="strengths" defaultValue={(p?.strengths ?? []).join("\n")} />
+              </Field>
+              <Field id="weaknesses" label="Weaknesses" hint="One per line">
+                <Textarea id="weaknesses" name="weaknesses" defaultValue={(p?.weaknesses ?? []).join("\n")} />
+              </Field>
+            </div>
+            <Field id="business_objectives_summary" label="Business objectives (summary)">
+              <Textarea id="business_objectives_summary" name="business_objectives_summary" defaultValue={p?.business_objectives_summary ?? ""} maxLength={4000} />
+            </Field>
+            <Field id="marketing_history" label="Marketing history">
+              <Textarea id="marketing_history" name="marketing_history" defaultValue={p?.marketing_history ?? ""} maxLength={8000} />
+            </Field>
+            <Field id="marketing_budget_summary" label="Marketing budget (narrative)" hint="Enforced budgets are set separately.">
+              <Textarea id="marketing_budget_summary" name="marketing_budget_summary" defaultValue={p?.marketing_budget_summary ?? ""} maxLength={1000} />
+            </Field>
+          </ActionForm>
+        </Card>
+        <div className="flex flex-col gap-6">
+          <Card>
+            <h2 className="mb-3 font-medium">Versions</h2>
+            {versions.length === 0 ? (
+              <p className="text-sm text-fg-muted">No saved versions yet.</p>
+            ) : (
+              <ul className="flex flex-col gap-3">
+                {versions.map((v) => (
+                  <li key={v.version} className="flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="font-medium">Version {v.version}</span>
+                      {v.is_current ? <Badge tone="success">Current</Badge> : null}
+                    </div>
+                    <p className="text-[12px] text-fg-muted">
+                      {new Date(v.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} · {v.created_by_type}
+                    </p>
+                    {!v.is_current ? (
+                      <div className="flex items-center gap-3">
+                        <Link className="text-[13px] text-accent hover:underline" href={`${base}?compare=${v.version}`}>
+                          Compare with current
+                        </Link>
+                        <ActionForm
+                          action={restoreVersion.bind(null, org, brand, v.version)}
+                          submitLabel="Restore"
+                          variant="secondary"
+                          className="flex items-center gap-2"
+                        />
+                      </div>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+          {diff ? (
+            <Card>
+              <h2 className="mb-3 font-medium">
+                Version {diff.from_version} → {diff.to_version}
+              </h2>
+              {Object.keys(diff.changes).length === 0 ? (
+                <p className="text-sm text-fg-muted">No differences.</p>
+              ) : (
+                <dl className="flex flex-col gap-3 text-sm">
+                  {Object.entries(diff.changes).map(([field, change]) => (
+                    <div key={field}>
+                      <dt className="font-medium">{human(field)}</dt>
+                      <dd className="text-fg-muted line-through">{show(change.before)}</dd>
+                      <dd>{show(change.after)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </Card>
+          ) : null}
+        </div>
+      </div>
+    </>
+  );
+}

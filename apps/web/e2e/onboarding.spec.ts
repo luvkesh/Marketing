@@ -1,18 +1,6 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-async function onboard(browser: Browser, email: string, org: string, brand: string): Promise<Page> {
-  const page = await (await browser.newContext()).newPage();
-  await page.goto("/");
-  await page.getByRole("link", { name: "Sign in" }).click();
-  await page.getByLabel("Email").fill(email);
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL("**/o");
-  await page.getByLabel("Company name").fill(org);
-  await page.getByLabel("First brand").fill(brand);
-  await page.getByRole("button", { name: "Create organization" }).click();
-  await page.waitForURL("**/home");
-  return page;
-}
+import { onboard } from "./helpers";
 
 test("two organizations onboard through the UI and stay isolated", async ({ browser }) => {
   const run = Date.now();

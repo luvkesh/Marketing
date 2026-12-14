@@ -1,0 +1,79 @@
+import { Badge, Card, PageHeader, Textarea } from "@mos/ui";
+
+import { ActionForm } from "@/components/action-form";
+import { api, data } from "@/lib/api";
+import { human } from "@/lib/objectives";
+
+import { confirmSection, decideProposal } from "./actions";
+
+function body(content: Record<string, unknown>): string {
+  return typeof content.text === "string" ? content.text : JSON.stringify(content, null, 2);
+}
+
+export default async function Guidelines({
+  params,
+}: {
+  params: Promise<{ org: string; brand: string }>;
+}) {
+  const { org, brand } = await params;
+  const client = await api(`/o/${org}/b/${brand}/guidelines`);
+  const overview = data(
+    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/guidelines", {
+      params: { path: { org_id: org, brand_id: brand } },
+    }),
+  );
+  const confirmed = new Map(overview.confirmed.map((g) => [g.section, g]));
+  const sections = [...overview.confirmed.map((g) => g.section), ...overview.missing_sections].sort();
+  const proposals = new Map<string, typeof overview.pending_proposals>();
+  for (const p of overview.pending_proposals) proposals.set(p.section, [...(proposals.get(p.section) ?? []), p]);
+
+  return (
+    <>
+      <PageHeader
+        title="Brand guidelines"
+        description={`${overview.confirmed.length} of ${sections.length} sections confirmed. Only confirmed sections are used as brand knowledge; AI proposals wait for a person.`}
+      />
+      <div className="flex flex-col gap-4">
+        {sections.map((section) => {
+          const current = confirmed.get(section);
+          return (
+            <Card key={section}>
+              <details>
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
+                  <span className="font-medium">{human(section)}</span>
+                  <span className="flex gap-1">
+                    {proposals.get(section)?.length ? (
+                      <Badge tone="warning">{proposals.get(section)?.length} AI proposal(s)</Badge>
+                    ) : null}
+                    {current ? <Badge tone="success">Confirmed v{current.version}</Badge> : <Badge>Missing</Badge>}
+                  </span>
+                </summary>
+                <div className="mt-4 flex flex-col gap-4">
+                  {(proposals.get(section) ?? []).map((p) => (
+                    <div key={p.id} className="rounded-md border border-warning/40 p-3">
+                      <p className="mb-1 text-[13px] font-medium text-warning">AI proposal (not confirmed)</p>
+                      <pre className="whitespace-pre-wrap text-sm">{body(p.content)}</pre>
+                      {p.rationale ? <p className="mt-2 text-[13px] text-fg-muted">Why: {p.rationale}</p> : null}
+                      <div className="mt-3 flex gap-2">
+                        <ActionForm action={decideProposal.bind(null, org, brand, p.id, true)} submitLabel="Accept" className="flex" />
+                        <ActionForm action={decideProposal.bind(null, org, brand, p.id, false)} submitLabel="Reject" variant="secondary" className="flex" />
+                      </div>
+                    </div>
+                  ))}
+                  <ActionForm action={confirmSection.bind(null, org, brand, section)} submitLabel="Confirm section">
+                    <Textarea
+                      aria-label={`${human(section)} guideline`}
+                      name="text"
+                      defaultValue={current ? body(current.content) : ""}
+                      className="min-h-32"
+                    />
+                  </ActionForm>
+                </div>
+              </details>
+            </Card>
+          );
+        })}
+      </div>
+    </>
+  );
+}

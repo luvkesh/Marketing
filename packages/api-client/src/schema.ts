@@ -7461,8 +7461,16 @@ export interface components {
         };
         /** QaCheckOut */
         QaCheckOut: {
-            /** Check */
+            /**
+             * Check
+             * @description A check's key, or the reviewing agent's id (AI review).
+             */
             check: string;
+            /**
+             * Confidence
+             * @description AI review only.
+             */
+            confidence?: ("low" | "medium" | "high") | null;
             /** Findings */
             findings: components["schemas"]["QaFindingOut"][];
             /**
@@ -7470,6 +7478,11 @@ export interface components {
              * @enum {string}
              */
             outcome: "passed" | "failed";
+            /**
+             * Verdict
+             * @description AI review only.
+             */
+            verdict?: ("pass" | "revise" | "reject") | null;
             /** Version */
             version: number;
         };
@@ -7484,6 +7497,16 @@ export interface components {
             field: string;
             /** Rule */
             rule: string;
+            /**
+             * Severity
+             * @description AI review issues only.
+             */
+            severity?: ("blocking" | "major" | "minor") | null;
+            /**
+             * Suggestion
+             * @description AI review issues only.
+             */
+            suggestion?: string | null;
         };
         /** QaReviewIn */
         QaReviewIn: {
@@ -7500,6 +7523,11 @@ export interface components {
         };
         /** QaReviewOut */
         QaReviewOut: {
+            /**
+             * Agent Execution Id
+             * @description The reviewing agent's run (AI review).
+             */
+            agent_execution_id: string | null;
             /** Channel Adaptation Id */
             channel_adaptation_id: string | null;
             /** Check Versions */

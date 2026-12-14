@@ -234,7 +234,7 @@ Started 2026-12-14, after the P3 exit criteria passed in tests (3.6.1) and the P
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
 | 4.4.1 | (built 2026-12-14: part 1 `qa_review`, registry with `prohibited_terms@1`, `claims_usable@1`, `figures_from_claims@1`; format, image and file checks are `format_limits@1` with adaptations (4.2.2); part 2 `disclosures_present@1` from `approved_claim.disclosure` and `licences_valid@1`; text contrast and logo slot are measured on templates and move to 4.2.3) `qa_review` per subject version and stage (brief, draft, final, pre-publish) with check results; deterministic check registry (format limits, prohibited terms, unapproved or expired claims, required disclosure, image size and aspect ratio, file size, text contrast, logo slot used, licence valid) | M | 4.1.2, 4.2.1, 4.3.1 | a failing check names the field and the rule; checks are code, versioned |
-| 4.4.2 | AI review after a deterministic pass (`brand_guardian.review@1`); failures create revision tasks; three failed cycles escalate to a person | M | 4.4.1, 2.3.5 | the AI reviewer never runs on a subject that failed a deterministic check |
+| 4.4.2 | (part 1 built 2026-12-14: `qa.ai_request` refuses until the checks passed, `qa.record_ai` keeps the Brand Guardian's verdict from its run as a `final` review, approval needs it passed; revision tasks and the three-cycle escalation are the content production workflow's, 4.1.4) AI review after a deterministic pass (`brand_guardian.review@1`); failures create revision tasks; three failed cycles escalate to a person | M | 4.4.1, 2.3.5 | the AI reviewer never runs on a subject that failed a deterministic check |
 
 ### E4.5 Creative Studio
 | ID | Task | Size | → | AC |

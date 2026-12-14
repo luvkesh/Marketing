@@ -1,7 +1,7 @@
 """QA reviews (backlog 4.4.1): the deterministic checks' results for a version of a brief, of
-master content or of a channel adaptation. Reading needs ``brand.read``; running the checks
-again needs ``creative.write``. Sending a brief for review, or master content or an
-adaptation to QA, runs them too."""
+master content or of a channel adaptation, and AI reviews (stage ``final``, 4.4.2). Reading
+needs ``brand.read``; running the checks again needs ``creative.write``. Sending a brief for
+review, or master content or an adaptation to QA, runs them too."""
 
 from datetime import datetime
 from typing import Annotated, Literal
@@ -25,13 +25,23 @@ class QaFindingOut(BaseModel):
     field: str = Field(description='The field, e.g. "body" or "claim_ids[0]".')
     rule: str
     excerpt: str | None
+    severity: Literal["blocking", "major", "minor"] | None = Field(
+        default=None, description="AI review issues only."
+    )
+    suggestion: str | None = Field(default=None, description="AI review issues only.")
 
 
 class QaCheckOut(BaseModel):
-    check: str
+    check: str = Field(description="A check's key, or the reviewing agent's id (AI review).")
     version: int
     outcome: Literal["passed", "failed"]
     findings: list[QaFindingOut]
+    verdict: Literal["pass", "revise", "reject"] | None = Field(
+        default=None, description="AI review only."
+    )
+    confidence: Literal["low", "medium", "high"] | None = Field(
+        default=None, description="AI review only."
+    )
 
 
 class QaReviewOut(BaseModel):
@@ -47,6 +57,7 @@ class QaReviewOut(BaseModel):
     check_versions: list[str]
     requested_by_type: str
     requested_by_id: UUID | None
+    agent_execution_id: UUID | None = Field(description="The reviewing agent's run (AI review).")
     created_at: datetime
 
 

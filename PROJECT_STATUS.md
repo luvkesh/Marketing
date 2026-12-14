@@ -12,7 +12,13 @@ Last updated: 2026-12-14 · Current phase: **P4 Creative production & QA (starte
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
-- P4 PR "QA checks, part 2": backlog 4.4.1, part 2.
+- P4 PR "AI review": backlog 4.4.2, part 1.
+  - `qa.ai_request` builds the Brand Guardian's input for master content or a channel adaptation: its text by field, the channel format, the confirmed guidelines, the usable claims it names with their required disclosures, and the prohibited terms. It refuses (409 `checks_not_passed`) unless the version's newest deterministic review passed, so the reviewer never reads a version that failed a check; briefs get none (422).
+  - `qa.record_ai` keeps the verdict from the guardian's own stored run as a QA review with stage `final` (migration 0059, `qa_review.agent_execution_id`: set exactly for AI reviews, one per run), each issue placed on the field it quotes, with severity and suggestion. Recording the same run again finds its review.
+  - Approving master content or an adaptation now needs its newest deterministic review passed and, once it has one, its newest AI review passed; running the checks again does not clear a failed AI review.
+  - The `ContentProduction` workflow (4.1.4) will run the guardian, turn failures into revisions and escalate the third failed cycle to a person.
+  - Verified: 2 tests (refused before the checks pass and for briefs; the request's content, claims with disclosures, channel format and terms; a revise verdict recorded with its field, blocking approval even after the checks run again; a run that is not a review refused; a passing review lets a person approve; the database requires the run on AI reviews only), and the QA, master content, adaptation, migration, isolation, purge and plan workflow suites (252 passed).
+- P4 PR "QA checks, part 2" (merged): backlog 4.4.1, part 2.
   - Claims gain an optional required disclosure (migration 0058, `approved_claim.disclosure`; one line, up to 500 characters), approved with the claim and fixed with it; the claims page has a field for it.
   - `disclosures_present@1` (master content and channel adaptations): the disclosure of every named claim appears in one text field, in any case and spacing. `licences_valid@1` (adaptations): every brand asset shown has a current licence that has started and not expired on the day it goes out (the planned day, or today once that has passed). Both name the field and the rule, and a failure blocks approval.
   - Text contrast and logo use need the template's layout, so they are built with templates (4.2.3). The copywriter and social writer do not see disclosures yet: the content production workflow (4.1.4) will pass them, and QA catches any that are missing meanwhile.

@@ -3,9 +3,15 @@ master content or of a channel adaptation, recorded with every check's result.
 
 A brief is reviewed when it is sent for review (stage ``brief``), master content and
 adaptations when they are sent to QA (stage ``draft``); any can be reviewed again, for
-example after the prohibited terms change. Approving needs the version's newest review to
-have passed. Later stages (``final`` after the AI review, ``pre_publish``) come with the AI
-review (4.4.2) and publishing (P5).
+example after the prohibited terms change.
+
+The AI review (backlog 4.4.2, stage ``final``) comes after: the Brand Guardian reads master
+content or an adaptation whose newest deterministic review passed, and never one whose did
+not (``ai_request`` refuses, so the reviewer is not asked). ``record_ai`` keeps its verdict
+from the agent's own stored run, issues placed on the field they quote. Approving needs the
+version's newest deterministic review passed and, once it has one, its newest AI review
+passed too. The ``ContentProduction`` workflow (4.1.4) runs the reviewer and turns failures
+into revisions. ``pre_publish`` comes with publishing (P5).
 """
 
 from typing import Any, Final
@@ -14,15 +20,21 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from mos.agents.contracts import BrandReview, BrandReviewRequest
+from mos.agents.hybrid import normal
+from mos.agents.models import AgentExecution
 from mos.audit import service as audit
 from mos.brand.service import brand_rules
 from mos.core.db import OrgContext
-from mos.core.errors import not_found
+from mos.core.errors import ProblemError, not_found
 from mos.creative import checks, claims, formats, licences, media
 from mos.creative.models import ChannelAdaptation, ContentBrief, MasterContent, QaReview
 from mos.planning.calendar import local_of
 from mos.planning.models import CalendarEntry
 
+AI_STAGE: Final = "final"
+AI_SUBJECTS: Final = ("master_content", "channel_adaptation")
+REVIEW_CONTRACT: Final = "brand_guardian.review@1"
 STAGE_OF: Final = {
     "content_brief": "brief",
     "master_content": "draft",
@@ -184,13 +196,147 @@ async def reviews(
     return list(rows)
 
 
-async def passed(session: AsyncSession, subject_type: str, subject_id: UUID) -> bool:
-    """Whether the version's newest QA review passed."""
+async def _newest(
+    session: AsyncSession, subject_type: str, subject_id: UUID, *, ai: bool
+) -> str | None:
+    """The outcome of the version's newest AI review, or of its newest deterministic one."""
     column = getattr(QaReview, _SUBJECT_COLUMN[subject_type])
-    outcome = await session.scalar(
+    stage = QaReview.stage == AI_STAGE if ai else QaReview.stage != AI_STAGE
+    outcome: str | None = await session.scalar(
         select(QaReview.outcome)
-        .where(column == subject_id)
+        .where(column == subject_id, stage)
         .order_by(QaReview.created_at.desc(), QaReview.id.desc())
         .limit(1)
     )
-    return outcome == "passed"
+    return outcome
+
+
+async def passed(session: AsyncSession, subject_type: str, subject_id: UUID) -> bool:
+    """Whether the version's newest deterministic review passed and, when it has been
+    reviewed by AI, its newest AI review too."""
+    if await _newest(session, subject_type, subject_id, ai=False) != "passed":
+        return False
+    return await _newest(session, subject_type, subject_id, ai=True) in (None, "passed")
+
+
+async def _checks_passed(session: AsyncSession, subject_type: str, subject_id: UUID) -> None:
+    if subject_type not in AI_SUBJECTS:
+        raise ProblemError(422, "no_ai_review", "only master content and adaptations get one")
+    if await _newest(session, subject_type, subject_id, ai=False) != "passed":
+        raise ProblemError(
+            409, "checks_not_passed", "the QA checks have not passed for this version"
+        )
+
+
+async def ai_request(
+    session: AsyncSession, brand_id: UUID, subject_type: str, subject_id: UUID
+) -> BrandReviewRequest:
+    """What the Brand Guardian reads for the version: its text by field, the channel format
+    (adaptations), the confirmed guidelines, the usable claims it names with their required
+    disclosures, and the prohibited terms. Refused unless its QA checks passed."""
+    subject = await _subject(session, brand_id, subject_type, subject_id)
+    await _checks_passed(session, subject_type, subject.id)
+    m = await material(session, subject)
+    guidelines, banned = await brand_rules(session, brand_id)
+    refused = {u.claim_id for u in m.unusable}
+    claims_used = [
+        m.claim_texts[c]
+        + (f" (required disclosure: {m.disclosures[c]})" if c in m.disclosures else "")
+        for c in m.claim_ids
+        if c in m.claim_texts and c not in refused
+    ]
+    channel = None
+    if isinstance(subject, ChannelAdaptation):
+        channel = f"{subject.channel} {subject.format}"
+    return BrandReviewRequest(
+        content="\n\n".join(f"{name}: {text}" for name, text in m.texts)[:20_000] or "(no text)",
+        channel=channel,
+        guidelines=guidelines,
+        approved_claims=claims_used[:200],
+        banned_terms=banned,
+    )
+
+
+def _field_of(quoted: str, texts: list[tuple[str, str]]) -> str:
+    """The field whose text holds the quoted excerpt, else ``content``."""
+    needle = " ".join(normal(quoted).casefold().split())
+    for name, value in texts:
+        if needle and needle in " ".join(normal(value).casefold().split()):
+            return name
+    return "content"
+
+
+async def record_ai(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    subject_type: str,
+    subject_id: UUID,
+    execution_id: UUID,
+) -> QaReview:
+    """Keeps the Brand Guardian's review of the version, read from its stored run; the same
+    run again finds the review it made."""
+    existing = await session.scalar(
+        select(QaReview).where(QaReview.agent_execution_id == execution_id)
+    )
+    if existing is not None:
+        return existing
+    subject = await _subject(session, brand_id, subject_type, subject_id)
+    run = await session.get(AgentExecution, execution_id)
+    if run is None or run.brand_id != brand_id:
+        raise not_found("agent execution")
+    if run.status != "succeeded" or run.output_contract != REVIEW_CONTRACT or run.output is None:
+        raise ProblemError(422, "not_a_review", "the run gave no brand review")
+    await _checks_passed(session, subject_type, subject.id)
+    review = BrandReview.model_validate(run.output)
+    texts = _texts(subject)
+    outcome = "passed" if review.verdict == "pass" else "failed"
+    check = {
+        "check": run.agent_id,
+        "version": run.agent_version,
+        "outcome": outcome,
+        "verdict": review.verdict,
+        "confidence": review.confidence,
+        "findings": [
+            {
+                "field": _field_of(issue.excerpt, texts),
+                "rule": issue.rule,
+                "excerpt": issue.excerpt,
+                "severity": issue.severity,
+                "suggestion": issue.suggestion,
+            }
+            for issue in review.issues
+        ],
+    }
+    row = QaReview(
+        organization_id=ctx.org_id,
+        brand_id=brand_id,
+        subject_type=subject_type,
+        stage=AI_STAGE,
+        outcome=outcome,
+        checks=[check],
+        check_versions=[f"{run.agent_id}@{run.agent_version}"],
+        requested_by_type="agent",
+        requested_by_id=run.id,
+        agent_execution_id=run.id,
+        **{_SUBJECT_COLUMN[subject_type]: subject.id},
+    )
+    session.add(row)
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        f"qa_review.{outcome}",
+        "qa_review",
+        row.id,
+        {
+            "brand_id": str(brand_id),
+            "subject_type": subject_type,
+            "subject_id": str(subject.id),
+            "version": subject.version,
+            "stage": AI_STAGE,
+            "verdict": review.verdict,
+            "agent_execution_id": str(run.id),
+        },
+    )
+    return row

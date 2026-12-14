@@ -109,6 +109,26 @@ class AccountPublishing:
     formats: tuple[AccountFormat, ...]
 
 
+async def _granted(session: AsyncSession, row: IntegrationAccount) -> tuple[str, ...] | None:
+    """The scopes the account's sign-in granted; None for simulated accounts."""
+    if row.credential_id is not None:
+        status = await vault.status(session, row.credential_id)
+        return status.scopes if status is not None else ()
+    return None if registry.get(row.platform).profile.simulated else ()
+
+
+async def account_mode(
+    session: AsyncSession, row: IntegrationAccount, fmt: str
+) -> tuple[PublishMode, str]:
+    """How this account publishes a format now."""
+    if row.status != "connected":
+        return "assisted", (
+            f"The account is {row.status}: reconnect it to publish by API; until then a "
+            "person posts it."
+        )
+    return mode_for(registry.get(row.platform).profile, fmt, await _granted(session, row))
+
+
 async def account_modes(session: AsyncSession, brand_id: UUID) -> list[AccountPublishing]:
     """How each of the brand's accounts (not revoked) publishes each format of its channel
     (backlog 5.1.2)."""
@@ -122,24 +142,6 @@ async def account_modes(session: AsyncSession, brand_id: UUID) -> list[AccountPu
         formats = CHANNEL_FORMATS.get(row.channel)
         if not formats:
             continue
-        profile = registry.get(row.platform).profile
-        granted: tuple[str, ...] | None = None
-        if row.credential_id is not None:
-            status = await vault.status(session, row.credential_id)
-            granted = status.scopes if status is not None else ()
-        elif not profile.simulated:
-            granted = ()
-        listed: list[AccountFormat] = []
-        for fmt in formats:
-            mode, reason = mode_for(profile, fmt, granted)
-            if row.status != "connected":
-                mode, reason = (
-                    "assisted",
-                    (
-                        f"The account is {row.status}: reconnect it to publish by API; until "
-                        "then a person posts it."
-                    ),
-                )
-            listed.append(AccountFormat(fmt, mode, reason))
+        listed = [AccountFormat(f, *(await account_mode(session, row, f))) for f in formats]
         out.append(AccountPublishing(row, tuple(listed)))
     return out

@@ -52,6 +52,10 @@ notes: Impressions definition differs by platform; compare within channel+format
 | search_query_clicks, search_query_impressions | Σ query_clicks, Σ query_impressions | per-query Search Console rows (3.1.6): only the queries Google lists (top 1,000 a day by clicks, no anonymized queries), so lower than clicks and impressions; separate metric keys, never added to them |
 | search_query_ctr | query_clicks / query_impressions × 100 | over the listed queries; one query's own rate when read for one query |
 | search_query_position | query_position_impressions / query_impressions | impression-weighted, as avg_search_position |
+| email_delivery_rate | emails_delivered / emails_sent × 100 | per email campaign (6.5.6), from the provider's daily counts; delivered to the receiving server, not opened |
+| email_bounce_rate | emails_bounced / emails_sent × 100 | hard bounces only (the address is suppressed) |
+| email_soft_bounce_rate | emails_soft_bounced / emails_sent × 100 | transient bounces; the address is not suppressed |
+| email_complaint_rate | emails_complained / emails_delivered × 100 | spam complaints the provider's feedback loops report; a lower bound, since not every mailbox provider reports them |
 
 Full list of PRD §12 metrics is loaded as metric keys (observations) even where no derived KPI exists; brand-survey metrics (aided/unaided awareness, consideration, NPS) are `measured` only when from a configured survey source with sample size stored.
 

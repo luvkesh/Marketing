@@ -1,0 +1,17 @@
+key: email_bounce_rate
+version: 1
+name: Email bounce rate
+category: operations
+unit: percent
+direction: lower_is_better
+formula: emails_bounced / emails_sent * 100
+inputs:
+  emails_bounced: count
+  emails_sent: count
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: false
+classification: calculated
+decimals: 2
+notes: >-
+  Permanent (hard) bounces only, the addresses that cannot receive mail and are suppressed; transient
+  bounces are the separate metric emails_soft_bounced.

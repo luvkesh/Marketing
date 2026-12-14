@@ -93,6 +93,10 @@ test("email: consented contacts get a campaign in batches, and an unsubscribe li
   await expect(writer.getByTestId("campaign-status")).toHaveText("Sent");
   await expect(writer.getByTestId("campaign-counts")).toHaveText("3: 3 sent");
   await expect(writer.getByTestId("recipients").getByRole("row")).toHaveCount(4);
+  // The provider's events, read with the account's sync: every message delivered.
+  await expect(writer.getByTestId("campaign-email_delivery_rate")).toContainText("100.00");
+  await expect(writer.getByTestId("campaign-email_delivery_rate")).toContainText("calculated");
+  await expect(writer.getByTestId("campaign-email_complaint_rate")).toContainText("0.000");
 
   // The first recipient follows the link in the email: no sign-in, and opening it changes nothing.
   const reader = await (await browser.newContext()).newPage();

@@ -7,11 +7,67 @@ import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
 import { CONTACT_ROLES } from "@/lib/contacts";
-import { campaignStatus, countsLine, domainLine, IN_FLIGHT, messageStatus, SENDER_ROLES } from "@/lib/email";
+import {
+  campaignStatus,
+  countsLine,
+  domainLine,
+  EMAIL_KPI_LABEL,
+  IN_FLIGHT,
+  messageStatus,
+  SENDER_ROLES,
+  type CampaignNumbers,
+} from "@/lib/email";
+import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessOf } from "@/lib/freshness";
+import { formatMetric } from "@/lib/metrics";
 
 import { cancelCampaign, sendCampaign } from "../actions";
 
 export const dynamic = "force-dynamic";
+
+/** The rates, each with its classification, the counts it used and where they came from. */
+function Numbers({ found }: { found: CampaignNumbers }) {
+  const run = found.runs[found.runs.length - 1];
+  const freshness = found.source ? freshnessOf(found.source.freshness) : null;
+  return (
+    <Card role="region" aria-labelledby="campaign-numbers" className="mb-4 flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 id="campaign-numbers" className="font-medium">
+          {found.as_of ? `Numbers as of ${found.as_of}` : "Numbers"}
+        </h2>
+        {freshness ? <Badge tone={FRESHNESS_TONE[freshness]}>{FRESHNESS_LABEL[freshness]}</Badge> : null}
+        {found.source?.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+      </div>
+      <dl className="grid max-w-xl grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
+        {found.values.map((v) => (
+          <div key={v.kpi} className="contents" data-testid={`campaign-${v.kpi}`}>
+            <dt className="text-fg-muted">{EMAIL_KPI_LABEL[v.kpi] ?? v.kpi}</dt>
+            <dd className="text-right tabular-nums">
+              {v.status === "ok" && v.value !== null ? (
+                <>
+                  {formatMetric(v.value, v.unit, v.currency ?? null)}{" "}
+                  <span className="text-fg-muted">
+                    ({v.classification}
+                    {v.provisional ? ", may still change" : ""})
+                  </span>
+                </>
+              ) : (
+                <span className="text-fg-muted">unavailable</span>
+              )}
+            </dd>
+            {v.status !== "ok" && v.reason ? (
+              <dd className="col-span-2 text-[12px] text-fg-muted">{v.reason}</dd>
+            ) : null}
+          </div>
+        ))}
+      </dl>
+      <p className="text-[12px] text-fg-muted">
+        Rates over the messages the provider took (spam complaints over those delivered). Opens and clicks are not
+        measured: the emails carry no tracking pixel or tracked links.
+        {run ? ` From the provider's report read ${when(run.started_at)}, stored unchanged.` : ""}
+      </p>
+    </Card>
+  );
+}
 
 const when = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : "";
@@ -23,9 +79,10 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
   const here = `${base}/email/${campaign}`;
   const client = await api(here);
   const path = { org_id: org, brand_id: brand, campaign_id: campaign };
-  const [me, row] = await Promise.all([
+  const [me, row, numbers] = await Promise.all([
     client.GET("/api/v1/me").then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}", { params: { path } }).then((r) => data(r, here)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}/metrics", { params: { path } }).then(data),
   ]);
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const people = CONTACT_ROLES.includes(role);
@@ -89,6 +146,8 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
           ) : null}
         </dl>
       </Card>
+
+      {row.batches > 0 ? <Numbers found={numbers} /> : null}
 
       {row.status === "draft" && preflight && domain ? (
         <Card role="region" aria-labelledby="send-campaign" className="mb-4 flex flex-col gap-3">

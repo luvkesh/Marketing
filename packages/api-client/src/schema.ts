@@ -1491,6 +1491,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Email Campaign Metrics
+         * @description Opens and clicks are not measured: messages carry no tracking pixel or tracked
+         *     links.
+         */
+        get: operations["email_campaign_metrics_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__metrics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}/preflight": {
         parameters: {
             query?: never;
@@ -7209,6 +7230,29 @@ export interface components {
              * @description Sent without an answer; never sent again.
              */
             unknown: number;
+        };
+        /**
+         * EmailMetricsOut
+         * @description A campaign's numbers (backlog 6.5.6): delivery, bounce and complaint rates, each a
+         *     ``MetricValue`` computed in code from the registry over the provider's daily counts,
+         *     with the observations it used and the stored provider responses they came from.
+         */
+        EmailMetricsOut: {
+            /**
+             * As Of
+             * @description The last day the provider reported on.
+             */
+            as_of: string | null;
+            /** Observations */
+            observations: components["schemas"]["ObservationOut"][];
+            /**
+             * Runs
+             * @description The provider responses, stored unchanged.
+             */
+            runs: components["schemas"]["SyncRunOut"][];
+            source: components["schemas"]["SourceOut"] | null;
+            /** Values */
+            values: components["schemas"]["MetricValue"][];
         };
         /** EmailPreflightOut */
         EmailPreflightOut: {
@@ -16200,6 +16244,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CampaignMessageOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    email_campaign_metrics_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__metrics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailMetricsOut"];
                 };
             };
             /** @description Validation Error */

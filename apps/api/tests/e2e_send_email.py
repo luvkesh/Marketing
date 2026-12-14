@@ -4,10 +4,13 @@ workflow would, for the browser tests (apps/web/e2e).
 Browser tests run no Temporal worker, so nothing is sent there. This runs the campaign's
 batches (``mos.email.sending.attempt``: consent and suppression read again, the Action
 Gateway's execution per batch, the connector worker's send) in this process until each
-queued campaign is settled. The twin's messages live in this process's memory only; the
-campaign and its messages say what happened, which is what the Studio reads. It prints,
-per campaign, its status and the unsubscribe page of its first message sent (by address),
-signed as in the email. Test data only; not part of the product.
+queued campaign is settled. The twin's messages live in this process's memory only, so it
+then reads the provider's events for them through the real sync path, as the scheduled
+account sync would (``integrations.sync`` stores the payload and its daily counts,
+``email.events.ingest`` keeps the events). The campaign, its messages and its numbers say
+what happened, which is what the Studio reads. It prints, per campaign, its status and
+the unsubscribe page of its first message sent (by address), signed as in the email. Test
+data only; not part of the product.
 
     uv run python -m tests.e2e_send_email <org id> <brand id>
 """
@@ -15,17 +18,22 @@ signed as in the email. Test data only; not part of the product.
 import asyncio
 import json
 import sys
+from datetime import UTC, datetime
 from uuid import UUID
 
 from sqlalchemy import select
 
 import mos.registry  # noqa: F401 (every model, so foreign keys resolve)
+from mos.connectors.sdk import SyncWindow
+from mos.connectors.simulated.email import EVENTS
 from mos.contacts.models import Contact
 from mos.core.config import get_settings
 from mos.core.db import OrgContext, get_sessionmaker, tenant_session
 from mos.core.storage import S3ObjectStore
-from mos.email import sending, unsubscribe
+from mos.email import events, sending, unsubscribe
 from mos.email.models import CampaignMessage, EmailCampaign
+from mos.integrations import service as integrations
+from mos.integrations.models import IntegrationAccount
 from mos.integrations.service import TokenConfig
 
 ROUNDS = 50
@@ -57,6 +65,20 @@ async def send(org_id: UUID, brand_id: UUID) -> dict[str, dict[str, str | None]]
             status = done.status
             if done.final or status not in ("queued", "sending"):
                 break
+        async with tenant_session(ctx, maker) as session:
+            row = await session.get(EmailCampaign, campaign_id)
+            account = (
+                await session.get(IntegrationAccount, row.integration_account_id) if row else None
+            )
+            if account is None:
+                raise SystemExit("the campaign's account is gone")
+            today = datetime.now(UTC).date()
+            outcome = await integrations.sync(
+                session, ctx, store, account, resource=EVENTS, window=SyncWindow(today, today)
+            )
+            if outcome.problem is not None:
+                raise SystemExit(f"sync failed: {outcome.problem}")
+            await events.ingest(session, ctx, account, outcome.email_events)
         async with tenant_session(ctx, maker) as session:
             first = await session.scalar(
                 select(CampaignMessage.id)

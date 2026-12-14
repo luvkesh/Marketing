@@ -7,7 +7,7 @@ one ``email.send`` request to the Action Gateway decides the whole campaign, as 
 person, and the EmailCampaign workflow sends it in batches.
 """
 
-from datetime import datetime
+from datetime import UTC, date, datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, Field
 
 from mos.api.deps import BrandScope, Maker, brand_scope
+from mos.api.measurement_routes import ObservationOut, SourceOut, SyncRunOut, source_out
 from mos.contacts.models import MAX_TAG
 from mos.core.db import tenant_session
 from mos.core.errors import ProblemError
@@ -27,12 +28,14 @@ from mos.email.models import (
 )
 from mos.integrations import service as integrations
 from mos.integrations.models import IntegrationAccount
+from mos.measurement.values import MetricValue
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["email"])
 Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
 People = Annotated[BrandScope, Depends(brand_scope("contacts.read"))]
 Write = Annotated[BrandScope, Depends(brand_scope("creative.write"))]
 Execute = Annotated[BrandScope, Depends(brand_scope("actions.execute"))]
+Analytics = Annotated[BrandScope, Depends(brand_scope("analytics.read"))]
 IdemKey = Annotated[str, Field(min_length=8, max_length=200, pattern=r"^[A-Za-z0-9._:-]+$")]
 Tag = Annotated[str, Field(min_length=1, max_length=MAX_TAG)]
 CampaignStatus = Literal[CAMPAIGN_STATUSES]  # type: ignore[valid-type]
@@ -323,3 +326,33 @@ async def list_campaign_messages(
             }
             for m in found
         ]
+
+
+class EmailMetricsOut(BaseModel):
+    """A campaign's numbers (backlog 6.5.6): delivery, bounce and complaint rates, each a
+    ``MetricValue`` computed in code from the registry over the provider's daily counts,
+    with the observations it used and the stored provider responses they came from."""
+
+    as_of: date | None = Field(description="The last day the provider reported on.")
+    values: list[MetricValue]
+    observations: list[ObservationOut]
+    runs: list[SyncRunOut] = Field(description="The provider responses, stored unchanged.")
+    source: SourceOut | None
+
+
+@router.get(
+    "/brands/{brand_id}/email-campaigns/{campaign_id}/metrics", response_model=EmailMetricsOut
+)
+async def email_campaign_metrics(campaign_id: UUID, s: Analytics, maker: Maker) -> Any:
+    """Opens and clicks are not measured: messages carry no tracking pixel or tracked
+    links."""
+    now = datetime.now(UTC)
+    async with tenant_session(s.ctx, maker) as session:
+        found = await campaigns.numbers(session, s.brand_id, campaign_id, today=now.date())
+        return EmailMetricsOut(
+            as_of=found.as_of,
+            values=found.values,
+            observations=[ObservationOut.model_validate(o) for o in found.observations],
+            runs=[SyncRunOut.model_validate(r) for r in found.runs],
+            source=source_out(found.source, now) if found.source is not None else None,
+        )

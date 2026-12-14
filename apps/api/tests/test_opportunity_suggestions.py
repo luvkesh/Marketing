@@ -133,9 +133,7 @@ async def analyse(test_db: DbHandles, b: Brand, suggestion_id: str, provider: An
     """What the workflow does, step by step in one process: prepare, the agent's task,
     record. Returns the request's status."""
     ctx = system(b)
-    request = OpportunitySuggestionRunRequest(
-        org_id=UUID(b.org), suggestion_id=UUID(suggestion_id)
-    )
+    request = OpportunitySuggestionRunRequest(org_id=UUID(b.org), suggestion_id=UUID(suggestion_id))
     async with tenant_session(ctx, test_db.app_maker) as session:
         step = await opportunity_suggestion.prepare(session, ctx, request, f"test/{uuid7()}")
     if step.next == "done":
@@ -194,7 +192,11 @@ async def test_a_request_takes_the_brand_s_most_relevant_active_findings(
     asked = await ask(client, b, focus="  the   monsoon ")
     assert asked.status_code == 202, asked.text
     body = asked.json()
-    assert (body["focus"], body["status"], body["data_realm"]) == ("the monsoon", "requested", "live")
+    assert (body["focus"], body["status"], body["data_realm"]) == (
+        "the monsoon",
+        "requested",
+        "live",
+    )
     assert body["finding_ids"] == [high, low]
     assert (body["candidates"], body["gaps"], body["summary"]) == ([], [], None)
     async with tenant_session(system(b), test_db.app_maker) as session:
@@ -233,9 +235,7 @@ async def test_viewers_read_suggestions_but_do_not_ask(
     viewer, _ = await add_member(test_db, UUID(b.org), owner_id, "viewer")
     assert (await ask(client, b, viewer)).status_code == 403
     asked = (await ask(client, b)).json()
-    read = await client.get(
-        f"{b.base}/opportunity-suggestions/{asked['id']}", headers=auth(viewer)
-    )
+    read = await client.get(f"{b.base}/opportunity-suggestions/{asked['id']}", headers=auth(viewer))
     assert (read.status_code, read.json()["id"]) == (200, asked["id"])
 
 
@@ -347,10 +347,11 @@ async def test_people_accept_or_reject_each_candidate_and_code_scores_it(
     ) == ("rejected", "Already planned")
     missing = await client.post(f"{base}/candidates/2/accept", headers=auth(b.owner))
     assert missing.status_code == 404
-    listed = (
-        await client.get(f"{b.base}/opportunities?status=all", headers=auth(b.owner))
-    ).json()
-    assert sorted(o["topic"] for o in listed) == ["Guide to Hill stations", "Guide to weekend trips"]
+    listed = (await client.get(f"{b.base}/opportunities?status=all", headers=auth(b.owner))).json()
+    assert sorted(o["topic"] for o in listed) == [
+        "Guide to Hill stations",
+        "Guide to weekend trips",
+    ]
 
     async with tenant_session(system(b), test_db.app_maker) as session:
         row = await session.get(OpportunitySuggestion, UUID(asked["id"]))
@@ -463,9 +464,7 @@ async def test_the_relay_starts_the_analysis_and_the_candidates_wait_for_people(
     b = await brand(client)
     hills = await finding(b, "Hill stations")
     asked = (await ask(client, b)).json()
-    request = OpportunitySuggestionRunRequest(
-        org_id=UUID(b.org), suggestion_id=UUID(asked["id"])
-    )
+    request = OpportunitySuggestionRunRequest(org_id=UUID(b.org), suggestion_id=UUID(asked["id"]))
     deps = Dependencies(
         maker=test_db.app_maker,
         store=s3_store,

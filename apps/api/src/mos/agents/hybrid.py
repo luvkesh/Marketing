@@ -109,7 +109,7 @@ def _figures(text: str) -> list[tuple[str, Decimal, int, int]]:
     )
 
 
-def _excerpt(text: str, start: int, end: int) -> str:
+def excerpt(text: str, start: int, end: int) -> str:
     """The matched text with some context, cut at sentence ends."""
     left = max(0, start - _EXCERPT_CHARS)
     right = min(len(text), end + _EXCERPT_CHARS)
@@ -120,47 +120,64 @@ def _excerpt(text: str, start: int, end: int) -> str:
     return " ".join(text[left:right].split())[:500]
 
 
-def _banned(text: str, terms: Sequence[str]) -> list[Issue]:
-    issues: list[Issue] = []
+def banned_matches(text: str, terms: Sequence[str]) -> list[tuple[str, int, int]]:
+    """``(term, start, end)`` for the first match of each banned term in ``text``, which
+    should be :func:`normal`. Whole words or phrases, in any case, with any spaces or
+    hyphens between words; each term once."""
+    found: list[tuple[str, int, int]] = []
     seen: set[str] = set()
+    gap = f"[\\s{_DASHES}]+"
     for term in terms:
-        words = [w for w in re.split(f"[\\s{_DASHES}]+", normal(term).strip()) if w]
+        words = [w for w in re.split(gap, normal(term).strip()) if w]
         key = " ".join(words).casefold()
         if not words or key in seen:
             continue
         seen.add(key)
-        gap = f"[\\s{_DASHES}]+"
         pattern = re.compile(
             r"(?<!\w)" + gap.join(map(re.escape, words)) + r"(?!\w)", re.IGNORECASE
         )
         match = pattern.search(text)
         if match:
-            issues.append(
-                Issue(
-                    severity="blocking",
-                    rule=f"Banned term: {term.strip()}"[:200],
-                    excerpt=_excerpt(text, match.start(), match.end()),
-                    suggestion=f'Remove "{match[0]}" or reword without it.'[:500],
-                )
-            )
-    return issues
+            found.append((term.strip(), match.start(), match.end()))
+    return found
 
 
-def _unapproved_figures(text: str, claims: Sequence[str]) -> list[Issue]:
+def _banned(text: str, terms: Sequence[str]) -> list[Issue]:
+    return [
+        Issue(
+            severity="blocking",
+            rule=f"Banned term: {term}"[:200],
+            excerpt=excerpt(text, start, end),
+            suggestion=f'Remove "{text[start:end]}" or reword without it.'[:500],
+        )
+        for term, start, end in banned_matches(text, terms)
+    ]
+
+
+def unapproved_figures(text: str, claims: Sequence[str]) -> list[tuple[str, int, int]]:
+    """``(kind, start, end)`` for each figure in ``text`` (percent, multiplier or
+    ``money:<currency>``) that no claim contains, formatting aside; each figure once."""
     approved = {(kind, value) for claim in claims for kind, value, _, _ in _figures(normal(claim))}
-    issues: list[Issue] = []
+    found: list[tuple[str, int, int]] = []
     seen: set[tuple[str, Decimal]] = set()
     for kind, value, start, end in _figures(text):
         if (kind, value) in approved or (kind, value) in seen:
             continue
         seen.add((kind, value))
+        found.append((kind, start, end))
+    return found
+
+
+def _unapproved_figures(text: str, claims: Sequence[str]) -> list[Issue]:
+    issues: list[Issue] = []
+    for kind, start, end in unapproved_figures(text, claims):
         figure = text[start:end]
         if kind.startswith("money:"):
             issues.append(
                 Issue(
                     severity="major",
                     rule="Price not in approved claims",
-                    excerpt=_excerpt(text, start, end),
+                    excerpt=excerpt(text, start, end),
                     suggestion=(
                         f'Check "{figure}" against the current offer, or add it to the approved '
                         "claims."
@@ -172,7 +189,7 @@ def _unapproved_figures(text: str, claims: Sequence[str]) -> list[Issue]:
                 Issue(
                     severity="blocking",
                     rule="Figure not in approved claims",
-                    excerpt=_excerpt(text, start, end),
+                    excerpt=excerpt(text, start, end),
                     suggestion=(
                         f'Use a figure from the approved claims instead of "{figure}", or get '
                         "it approved."

@@ -1,5 +1,6 @@
 """Master content (backlog 4.1.2): fixed versions for an approved brief, each naming its
-author, approved by someone else only after a QA pass, using only the brief's claims."""
+author, approved by someone else only after a QA pass (tests/test_qa_reviews.py covers a
+failing review), using only the brief's claims."""
 
 from collections.abc import AsyncIterator
 from typing import Any
@@ -15,7 +16,6 @@ from mos.audit.models import AuditEvent
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError
 from mos.creative import master as svc
-from mos.creative import qa
 from tests.conftest import DbHandles
 from tests.helpers import auth, make_client, new_org, new_sub
 from tests.test_calendar import Team, problem, team
@@ -34,16 +34,6 @@ async def client(test_db: DbHandles) -> AsyncIterator[AsyncClient]:
 @pytest.fixture
 async def t(client: AsyncClient, test_db: DbHandles) -> Team:
     return await team(client, test_db)
-
-
-@pytest.fixture
-def qa_passes(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Stands in for a passing QA review of every version (QA reviews are 4.4.1)."""
-
-    async def passed(*_: object) -> bool:
-        return True
-
-    monkeypatch.setattr(qa, "passed", passed)
 
 
 async def approved_brief(t: Team, **fields: Any) -> dict[str, Any]:
@@ -134,18 +124,10 @@ async def test_versions_are_written_for_an_approved_brief_and_never_change(
                 await s.execute(text(statement), {"id": second["id"], "old": first["id"]})
 
 
-async def test_approval_needs_a_qa_pass_and_someone_else(
-    t: Team, test_db: DbHandles, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_approval_needs_a_qa_pass_and_someone_else(t: Team, test_db: DbHandles) -> None:
     brief = await approved_brief(t)
     first = await written(t, brief)
     await move(t, "owner", first, "in_qa")  # the owner sends the marketer's version to QA
-    assert problem(await move(t, "approver", first, "approved")) == (409, "qa_not_passed")
-
-    async def passed(*_: object) -> bool:
-        return True
-
-    monkeypatch.setattr(qa, "passed", passed)
     assert problem(await move(t, "marketer", first, "approved")) == (403, "forbidden")
     assert problem(await move(t, "owner", first, "approved")) == (403, "creator_cannot_approve")
     assert problem(await move(t, "approver", first, "rejected")) == (422, "note_required")
@@ -182,7 +164,7 @@ async def test_approval_needs_a_qa_pass_and_someone_else(
     ]
 
 
-async def test_only_the_briefs_usable_claims(t: Team, qa_passes: None) -> None:
+async def test_only_the_briefs_usable_claims(t: Team) -> None:
     kept = await claim(t, "No hidden fees")
     extra = await claim(t, "Free date changes")
     brief = await approved_brief(t, claim_ids=[kept])

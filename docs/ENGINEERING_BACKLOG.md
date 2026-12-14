@@ -211,7 +211,7 @@ Started 2026-12-14, after the P3 exit criteria passed in tests (3.6.1) and the P
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
 | 4.1.1 | (built 2026-12-14; permission `content.approve` for owners, admins and approvers) `content_brief` versions from a calendar entry (objective, KPI, audience, channel and format, topic, key messages, approved claims to use, CTA, due date); draft → in review → approved or rejected, creator ≠ approver; API, audit, isolation | M | 3.5.1, 1.4.3 | a brief can name only approved, unexpired claims of its brand; an approved brief is read-only |
-| 4.1.2 | (built 2026-12-14; approval waits on QA reviews, 4.4.1) `master_content` versions for an approved brief (concept, headline, core message, body, claims, CTA, audience); immutable versions, status draft → in QA → approved or rejected; API, audit, isolation | M | 4.1.1 | every version names its author (person or agent run); approving needs a QA pass on that version |
+| 4.1.2 | (built 2026-12-14) `master_content` versions for an approved brief (concept, headline, core message, body, claims, CTA, audience); immutable versions, status draft → in QA → approved or rejected; API, audit, isolation | M | 4.1.1 | every version names its author (person or agent run); approving needs a QA pass on that version |
 | 4.1.3 | Copywriter agent `d4.copywriter@1` (draft, `llm_tool_loop` with guideline, claim and knowledge read tools) emitting `creative.master_copy@1`; guards: claims only from the brief, no figures absent from facts or claims, length limits; eval set with an adversarial case | M | 4.1.2, 2.3.3 | an invented claim or figure blocks the output |
 | 4.1.4 | `ContentProduction` workflow: approved brief → copywriter → deterministic checks → Brand Guardian review → people approve the master; revision loop, the third failed cycle escalates to a person | L | 4.1.3, 4.4.2 | a QA failure creates a revision task with the failed checks |
 
@@ -233,7 +233,7 @@ Started 2026-12-14, after the P3 exit criteria passed in tests (3.6.1) and the P
 ### E4.4 QA pipeline
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| 4.4.1 | `qa_review` per subject version and stage (brief, draft, final, pre-publish) with check results; deterministic check registry (format limits, prohibited terms, unapproved or expired claims, required disclosure, image size and aspect ratio, file size, text contrast, logo slot used, licence valid) | M | 4.1.2, 4.2.1, 4.3.1 | a failing check names the field and the rule; checks are code, versioned |
+| 4.4.1 | (part 1 built 2026-12-14: `qa_review`, registry with `prohibited_terms@1`, `claims_usable@1`, `figures_from_claims@1` for briefs and master content; format, disclosure, image, file, contrast, logo and licence checks come with adaptations, 4.2.1 and 4.2.2) `qa_review` per subject version and stage (brief, draft, final, pre-publish) with check results; deterministic check registry (format limits, prohibited terms, unapproved or expired claims, required disclosure, image size and aspect ratio, file size, text contrast, logo slot used, licence valid) | M | 4.1.2, 4.2.1, 4.3.1 | a failing check names the field and the rule; checks are code, versioned |
 | 4.4.2 | AI review after a deterministic pass (`brand_guardian.review@1`); failures create revision tasks; three failed cycles escalate to a person | M | 4.4.1, 2.3.5 | the AI reviewer never runs on a subject that failed a deterministic check |
 
 ### E4.5 Creative Studio

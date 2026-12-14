@@ -14,7 +14,7 @@ from mos.api.brief_routes import BriefClaimOut
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.brand.models import ApprovedClaim
 from mos.core.db import tenant_session
-from mos.creative import briefs
+from mos.creative import claims
 from mos.creative import master as svc
 from mos.creative.models import MAX_MASTER_CLAIMS, MasterContent
 
@@ -113,8 +113,8 @@ async def list_master_content(
             status=status,
             limit=limit,
         )
-        claims = await briefs.claims_by_id(session, {i for m in rows for i in m.claim_ids})
-        return [_out(m, claims) for m in rows]
+        named = await claims.by_id(session, {i for m in rows for i in m.claim_ids})
+        return [_out(m, named) for m in rows]
 
 
 @router.post("/master-content", response_model=MasterContentOut, status_code=201)
@@ -138,14 +138,14 @@ async def write_master_content(body: MasterContentIn, s: Write, maker: Maker) ->
             based_on_id=body.based_on_id,
         )
         await session.refresh(master)
-        return _out(master, await briefs.claims_by_id(session, set(master.claim_ids)))
+        return _out(master, await claims.by_id(session, set(master.claim_ids)))
 
 
 @router.get("/master-content/{master_id}", response_model=MasterContentOut)
 async def get_master_content(master_id: UUID, s: Read, maker: Maker) -> MasterContentOut:
     async with tenant_session(s.ctx, maker) as session:
         master = await svc.get(session, s.brand_id, master_id)
-        return _out(master, await briefs.claims_by_id(session, set(master.claim_ids)))
+        return _out(master, await claims.by_id(session, set(master.claim_ids)))
 
 
 @router.post("/master-content/{master_id}/status", response_model=MasterContentOut)
@@ -166,4 +166,4 @@ async def move_master_content(
             now=datetime.now(UTC),
         )
         await session.refresh(master)
-        return _out(master, await briefs.claims_by_id(session, set(master.claim_ids)))
+        return _out(master, await claims.by_id(session, set(master.claim_ids)))

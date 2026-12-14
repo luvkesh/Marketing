@@ -18,11 +18,9 @@ Each step is idempotent, because Temporal may run an activity again after it com
 instance is found by its Temporal run, and tasks by their keys.
 """
 
-import json
-import re
 from dataclasses import dataclass
 from datetime import date
-from typing import Any, Final
+from typing import Final
 from uuid import UUID
 
 from pydantic import BaseModel
@@ -39,8 +37,8 @@ from mos.agents.contracts import (
     PlanningRequest,
 )
 from mos.agents.models import AgentExecution
-from mos.brand import service as brand_service
 from mos.brand.models import ApprovedClaim
+from mos.brand.service import brand_rules
 from mos.core.db import OrgContext
 from mos.core.errors import not_found
 from mos.measurement import service as measurement
@@ -59,8 +57,6 @@ ANALYSE: Final = "analyse-performance"
 PLAN: Final = "plan-next-week"
 REVIEW: Final = "brand-review"
 NO_WEIGHTS: Final = "planner: the brand has no objective weights yet"
-# Parts of the prohibited terminology section with more words than this are rules, not terms.
-MAX_TERM_WORDS: Final = 4
 
 
 @dataclass(frozen=True)
@@ -246,36 +242,6 @@ async def _objective_kpis(session: AsyncSession, brand_id: UUID) -> list[str]:
     )
     targets = await objectives.targets_for(session, ids)
     return sorted({t.kpi_key for found in targets.values() for t in found})
-
-
-def _section_text(content: dict[str, Any]) -> str:
-    text = content.get("text")
-    return text if isinstance(text, str) and len(content) == 1 else json.dumps(content)
-
-
-async def brand_rules(session: AsyncSession, brand_id: UUID) -> tuple[list[str], list[str]]:
-    """Confirmed sections as ``section: text``, and the terms of the prohibited
-    terminology section (the Brand Guardian's input; the monthly plan uses it too)."""
-    confirmed, _ = await brand_service.guidelines_overview(session, brand_id)
-    guidelines = [f"{s.section}: {_section_text(s.content)}" for s in confirmed][:100]
-    banned = [
-        term
-        for section in confirmed
-        if section.section == "prohibited_terminology"
-        for term in prohibited_terms(_section_text(section.content))
-    ]
-    return guidelines, banned[:200]
-
-
-def prohibited_terms(text: str) -> list[str]:
-    """Lines or comma-separated parts, without bullets or quotes; longer parts are rules
-    (left to the guidelines), not terms."""
-    terms = []
-    for part in re.split(r"[\n,;]+", text):
-        term = part.strip().lstrip("-*\u2022").strip().strip("\"'\u201c\u201d")
-        if term and len(term.split()) <= MAX_TERM_WORDS:
-            terms.append(term)
-    return terms
 
 
 async def claims_valid_on(session: AsyncSession, brand_id: UUID, today: date) -> list[str]:

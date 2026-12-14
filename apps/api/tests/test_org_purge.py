@@ -272,6 +272,7 @@ async def test_the_plan_deletes_children_before_parents(purge_maker: Maker) -> N
         ("asset_license", "creative_asset"),
         ("content_brief", "calendar_entry"),
         ("master_content", "content_brief"),
+        ("qa_review", "master_content"),
         ("task_dependency", "task"),
         ("integration_account", "integration_credential"),
         ("membership", "organization"),

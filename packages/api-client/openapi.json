@@ -13403,6 +13403,16 @@
             "title": "Images",
             "type": "object"
           },
+          "output_format": {
+            "default": "png",
+            "description": "JPEG for channels that take only JPEG (Instagram).",
+            "enum": [
+              "png",
+              "jpeg"
+            ],
+            "title": "Output Format",
+            "type": "string"
+          },
           "tags": {
             "items": {
               "maxLength": 50,

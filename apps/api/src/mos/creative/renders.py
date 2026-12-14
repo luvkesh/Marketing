@@ -8,11 +8,12 @@ version (``reused``).
 A render fills a template version's slots with texts and the brand's stored image and logo
 versions. The request is keyed by the template version's bytes, the texts and the input
 versions' bytes (``inputs_hash``): when the brand keeps a render with that key (stored or
-being checked) it is returned and nothing is drawn. Otherwise the PNG is drawn in the
-sandboxed renderer (``templates.render``), stored as version 1 of a new image asset with
-origin ``rendered``, and goes through the upload checks (``assets.verify``). Its editable
-source (layout, texts and input versions) is kept next to it, and ``generation`` records the
-template, inputs, key and the contrast findings that QA reads.
+being checked) it is returned and nothing is drawn. Otherwise it is drawn as a PNG or JPEG
+(Instagram takes only JPEG) in the sandboxed renderer (``templates.render``), stored as
+version 1 of a new image asset with origin ``rendered``, and goes through the upload checks
+(``assets.verify``). Its editable source (layout, texts and input versions) is kept next to
+it, and ``generation`` records the template, inputs, key and the contrast findings that QA
+reads.
 
 Inputs must be usable on the day: stored versions of the brand's active assets, a logo
 asset in a logo slot and an image in an image slot, each with a licence valid today. The
@@ -43,6 +44,7 @@ MAX_LAYOUT_BYTES: Final = 256 * 1024
 RENDERER: Final = "mos.creative.render@1"
 USABLE_LICENCES: Final = ("valid", "expiring")
 NOT_STORED: Final = "Asset version not stored, or its asset archived"
+EXTENSIONS: Final = {"image/png": "png", "image/jpeg": "jpg"}
 ARTICLE: Final = {"image": "an image", "logo": "a logo"}
 
 
@@ -203,10 +205,22 @@ async def layout_of(
         raise ProblemError(500, "template_unreadable", "the stored layout is invalid") from None
 
 
-def inputs_hash(template_sha256: str, texts: dict[str, str], images: dict[str, str]) -> str:
-    """The key of a render: the template's bytes, the texts and each slot's image bytes."""
+def inputs_hash(
+    template_sha256: str,
+    texts: dict[str, str],
+    images: dict[str, str],
+    output_format: templates.OutputFormat = "png",
+) -> str:
+    """The key of a render: the template's bytes, the texts, each slot's image bytes and
+    the output format."""
     canonical_inputs = json.dumps(
-        {"renderer": RENDERER, "template": template_sha256, "texts": texts, "images": images},
+        {
+            "renderer": RENDERER,
+            "template": template_sha256,
+            "texts": texts,
+            "images": images,
+            "output_format": output_format,
+        },
         sort_keys=True,
         separators=(",", ":"),
     )
@@ -283,6 +297,7 @@ async def render(
     title: str | None,
     tags: list[str] | None = None,
     max_image_bytes: int,
+    output_format: templates.OutputFormat = "png",
 ) -> Made:
     """Draws the template with the inputs as a new image asset, or returns the brand's
     render of the same inputs. The new version is ``verifying``: run ``assets.verify``
@@ -302,7 +317,10 @@ async def render(
     if problems:
         raise ProblemError(422, "inputs_unusable", "an image cannot be used", problems)
     key = inputs_hash(
-        template.sha256 or "", texts, {s: v.sha256 or "" for s, v in sorted(usable.items())}
+        template.sha256 or "",
+        texts,
+        {s: v.sha256 or "" for s, v in sorted(usable.items())},
+        output_format,
     )
     kept = await _kept_render(session, brand_id, key)
     if kept is not None:
@@ -324,7 +342,7 @@ async def render(
         for slot, version in usable.items()
     }
     try:
-        drawn = await templates.render(layout, texts, data)
+        drawn = await templates.render(layout, texts, data, output_format=output_format)
     except templates.RenderError as exc:
         raise ProblemError(422, exc.code, "the template could not be drawn", exc.detail) from None
     findings = [{"slot": f.slot, "rule": f.rule} for f in drawn.findings]
@@ -344,9 +362,9 @@ async def render(
         version=1,
         origin="rendered",
         status="verifying",
-        filename=f"rendered-{version_id.hex[-8:]}.png",
-        declared_type="image/png",
-        size_bytes=len(drawn.png),
+        filename=f"rendered-{version_id.hex[-8:]}.{EXTENSIONS[drawn.mime]}",
+        declared_type=drawn.mime,
+        size_bytes=len(drawn.content),
         storage_key=storage_key,
         editable_source_storage_key=source_key,
         similar_to=[],
@@ -358,6 +376,7 @@ async def render(
             "texts": texts,
             "images": input_ids,
             "logo": any(slot in usable for slot in logo_slots),
+            "output_format": output_format,
             "inputs_hash": key,
             "findings": findings,
         },
@@ -375,7 +394,7 @@ async def render(
         "images": input_ids,
     }
     await store.put_once(source_key, json.dumps(source, sort_keys=True).encode(), TEMPLATE_TYPE)
-    await store.put_once(storage_key, drawn.png, "image/png")
+    await store.put_once(storage_key, drawn.content, drawn.mime)
     await audit.record(
         session,
         ctx,

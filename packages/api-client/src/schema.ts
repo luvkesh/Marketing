@@ -8119,6 +8119,13 @@ export interface components {
             images?: {
                 [key: string]: string;
             };
+            /**
+             * Output Format
+             * @description JPEG for channels that take only JPEG (Instagram).
+             * @default png
+             * @enum {string}
+             */
+            output_format: "png" | "jpeg";
             /** Tags */
             tags?: string[];
             /**

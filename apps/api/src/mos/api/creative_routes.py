@@ -248,6 +248,9 @@ class RenderIn(BaseModel):
         default_factory=dict, max_length=templates.MAX_SLOTS
     )
     images: dict[str, UUID] = Field(default_factory=dict, max_length=templates.MAX_SLOTS)
+    output_format: templates.OutputFormat = Field(
+        default="png", description="JPEG for channels that take only JPEG (Instagram)."
+    )
 
 
 class RenderFindingOut(BaseModel):
@@ -553,6 +556,7 @@ async def render_template(
             title=body.title,
             tags=body.tags,
             max_image_bytes=limits.max_bytes,
+            output_format=body.output_format,
         )
         out = RenderOut(
             asset=await _one(session, made.asset),

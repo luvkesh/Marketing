@@ -233,6 +233,14 @@ async def test_a_render_is_drawn_once_checked_and_licensed_from_its_inputs(
     again = await render(t, template, photo, logo, title="Another title")
     assert again.status_code == 201, again.text
     assert (again.json()["reused"], again.json()["version"]["id"]) == (True, version["id"])
+    jpeg = await render(t, template, photo, logo, output_format="jpeg")
+    assert jpeg.status_code == 201, jpeg.text
+    assert jpeg.json()["reused"] is False
+    assert jpeg.json()["version"]["declared_type"] == "image/jpeg"
+    jpeg_id = jpeg.json()["version"]["id"]
+    assert (await t.call("viewer", "GET", f"/asset-versions/{jpeg_id}")).json()[
+        "detected_type"
+    ] == "image/jpeg"
     other = await render(t, template, photo, logo, texts={"headline": "Winter fares to Goa"})
     assert (other.json()["reused"], other.json()["asset"]["id"] != made["asset"]["id"]) == (
         False,

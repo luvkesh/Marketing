@@ -28,6 +28,7 @@ Status: Phase 0 draft v0.1. ERD: `diagrams/02-erd.md`. Physical DDL is produced 
 | action_request | org, brand, requester_type (user/agent), requester_ref, department, channel?, action_type, target_ref, payload jsonb, payload_hash, estimated_cost_minor? + currency, idempotency_key UNIQUE per org, decision, reasons jsonb (step, code, message), autonomy_level, policy_version, workflow_id, task_id. Append-only in v1; execution status and outcome arrive with execution tokens (2.5.1) |
 | action_execution | org, action_request (UNIQUE: each execution token is single-use), status (executing/succeeded/failed/unknown), platform_ref, verified (required once succeeded), verification_detail, error, raw_storage_key + raw_sha256 (platform answer kept unchanged), started_by, started/finished_at. No DELETE grant |
 | audit_event | org, actor, action, entity_type/id, before/after hash, prev_hash, hash (chain), trace_id. Append-only, partitioned monthly |
+| integration_account | org, brand, platform, channel, account_ref (UNIQUE per brand and platform), display_name, data_realm (demo for simulated connectors), status (connected/expired/error/revoked), data_source_id (the measurement source its syncs fill), connected_by/at + connect_action_id, revoked_by/at + revoke_action_id, last_error. No credentials; revoked, never deleted |
 | credential | org, integration_account_id, vault_ref (never secret itself), scopes, expires_at |
 
 ### 2.2 Business intelligence
@@ -104,7 +105,7 @@ Status: Phase 0 draft v0.1. ERD: `diagrams/02-erd.md`. Physical DDL is produced 
 ### 2.7 Measurement & learning
 | Table | Key columns |
 |---|---|
-| data_source | org, brand, kind (manual/simulated/ga4/search_console/meta_insights), name, channel, account_ref, status, data_realm (simulated ⇒ demo), settlement_days, freshness_sla_hours |
+| data_source | org, brand, kind (manual/simulated/ga4/search_console/meta_insights), name, channel, account_ref, connector (platform key when a connector fills it; uploads refused), status, data_realm (simulated ⇒ demo), settlement_days, freshness_sla_hours |
 | sync_run | data_source, window_start/end, status, idempotency_key (unique per source), records, raw_storage_key + raw_sha256 + raw_size_bytes (required when succeeded; raw payload written once), started/finished |
 | metric_observation | org, brand, data_source, sync_run, metric_key, channel, entity_type/id, period_start/end, grain, value numeric? (money in minor units with currency), value_status (present/missing/withheld; value present exactly when status is present), dimensions, data_realm, supersedes_id (unique: a row is corrected once). Append-only (app role has INSERT/SELECT only). Composite FK `(org, data_source, data_realm)` pins every row to its source's realm |
 | metric_calculation | org, brand, kpi_key+version, scope jsonb, period, status (ok/unavailable), value?, unit, currency, classification, reason (required when unavailable), notes, inputs jsonb (observation ids, summed inputs, context), provisional, data_realm, computed_by, computed_at. Append-only |

@@ -437,6 +437,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/integrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Integrations */
+        get: operations["list_integrations_api_v1_orgs__org_id__brands__brand_id__integrations_get"];
+        put?: never;
+        /** Connect */
+        post: operations["connect_api_v1_orgs__org_id__brands__brand_id__integrations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/{account_id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revoke */
+        post: operations["revoke_api_v1_orgs__org_id__brands__brand_id__integrations__account_id__revoke_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/knowledge/documents": {
         parameters: {
             query?: never;
@@ -857,6 +892,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/connectors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Connectors */
+        get: operations["list_connectors_api_v1_orgs__org_id__connectors_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/governance/action-types": {
         parameters: {
             query?: never;
@@ -998,6 +1050,51 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AccountOut */
+        AccountOut: {
+            /** Account Ref */
+            account_ref: string;
+            /** Channel */
+            channel: string;
+            /**
+             * Connect Action Id
+             * Format: uuid
+             */
+            connect_action_id: string;
+            /**
+             * Connected At
+             * Format: date-time
+             */
+            connected_at: string;
+            /**
+             * Connected By
+             * Format: uuid
+             */
+            connected_by: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Data Source Id */
+            data_source_id: string | null;
+            /** Display Name */
+            display_name: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Error */
+            last_error: string | null;
+            /** Platform */
+            platform: string;
+            /** Revoke Action Id */
+            revoke_action_id: string | null;
+            /** Revoked At */
+            revoked_at: string | null;
+            /** Revoked By */
+            revoked_by: string | null;
+            /** Status */
+            status: string;
+        };
         /** ActionRequestOut */
         ActionRequestOut: {
             /** Action Type */
@@ -1498,6 +1595,41 @@ export interface components {
             social_handles: {
                 [key: string]: string;
             };
+        };
+        /** ConnectIn */
+        ConnectIn: {
+            /** Account Ref */
+            account_ref: string;
+            /** Display Name */
+            display_name: string;
+            /** Idempotency Key */
+            idempotency_key?: string | null;
+            /** Platform */
+            platform: string;
+        };
+        /** ConnectorOut */
+        ConnectorOut: {
+            /** Actions */
+            actions: string[];
+            /** Channel */
+            channel: string;
+            /**
+             * Connectable
+             * @description False until the platform's sign-in flow is built.
+             */
+            connectable: boolean;
+            /** Metrics */
+            metrics: string[];
+            /** Platform */
+            platform: string;
+            /** Simulated */
+            simulated: boolean;
+            /** Sync Resources */
+            sync_resources: string[];
+            /** Unavailable Markets */
+            unavailable_markets: string[];
+            /** Version */
+            version: string;
         };
         /** Constraint */
         Constraint: {
@@ -2354,6 +2486,11 @@ export interface components {
             /** Reason */
             reason?: string | null;
         };
+        /** RevokeIn */
+        RevokeIn: {
+            /** Idempotency Key */
+            idempotency_key?: string | null;
+        };
         /** SearchHit */
         SearchHit: {
             /**
@@ -2443,6 +2580,8 @@ export interface components {
             account_ref: string | null;
             /** Channel */
             channel: string | null;
+            /** Connector */
+            connector: string | null;
             /**
              * Created At
              * Format: date-time
@@ -3772,6 +3911,118 @@ export interface operations {
             };
         };
     };
+    list_integrations_api_v1_orgs__org_id__brands__brand_id__integrations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    connect_api_v1_orgs__org_id__brands__brand_id__integrations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectIn"];
+            };
+        };
+        responses: {
+            /** @description The account was already connected. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_api_v1_orgs__org_id__brands__brand_id__integrations__account_id__revoke_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevokeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_documents_api_v1_orgs__org_id__brands__brand_id__knowledge_documents_get: {
         parameters: {
             query?: never;
@@ -4897,6 +5148,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProfileVersionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_connectors_api_v1_orgs__org_id__connectors_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectorOut"][];
                 };
             };
             /** @description Validation Error */

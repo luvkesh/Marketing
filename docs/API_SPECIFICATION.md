@@ -43,7 +43,8 @@ Status: Phase 0 draft v0.1. The OpenAPI 3.1 file is generated from FastAPI model
 | Calendar | `GET /calendar?view=month&from=`, `CRUD /calendar/entries`, `GET /calendar/entries/{id}/history` |
 | Content & assets | `CRUD /master-content`, `POST /master-content/{id}/adaptations:generate`, `CRUD /assets`, `POST /assets:upload-url`, `GET /assets/{id}/versions` |
 | QA | `GET /qa/reviews?subject=`, `POST /qa/reviews/{id}:override` (role-gated) |
-| Publishing | `GET /channel-accounts`, `POST /integrations/{platform}/connect` (OAuth start), `GET /publications`, `POST /publications/{id}:retry|cancel` |
+| Integrations | Built: `GET /orgs/{o}/connectors` (capability profiles; `connectable` is false until a platform's sign-in flow exists), `GET/POST /orgs/{o}/brands/{b}/integrations` (connect = gateway action `integration.connect`, `integrations.manage`; connecting a connected account returns it), `POST …/integrations/{id}/revoke` (gateway action `integration.revoke`). A gateway refusal is returned as 403/409 `action_not_allowed` with the reasons, and the decision is kept. Planned: OAuth start/callback per platform (2.5.3) |
+| Publishing | `GET /channel-accounts`, `GET /publications`, `POST /publications/{id}:retry|cancel` |
 | Website | `GET /sites`, `POST /sites/{id}/changes` (draft), `POST /changes/{id}:preview|stage|publish|rollback` |
 | Ads | `GET /ad-accounts`, `GET /ad-campaigns`, `GET /hero-candidates`, `POST /ad-proposals/{id}:approve` |
 | Budgets | `CRUD /budgets`, `GET /budgets/{id}/ledger` |

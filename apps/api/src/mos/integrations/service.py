@@ -1,0 +1,321 @@
+"""Connect and revoke integration accounts through the Action Gateway.
+
+Both are always-human gateway actions: a person with ``integrations.manage`` asks, the
+gateway decides (pauses apply), an execution token is redeemed, and the outcome is stored
+with the decision. Nothing here can be reached by an agent.
+"""
+
+import json
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from mos.audit import service as audit
+from mos.connectors import registry as connectors
+from mos.connectors.sdk import (
+    Account,
+    Connector,
+    ExecutionResult,
+    PermanentError,
+    Realm,
+    Verification,
+)
+from mos.core.db import OrgContext
+from mos.core.errors import ProblemError, not_found
+from mos.core.ids import uuid7
+from mos.core.storage import ObjectStore
+from mos.governance import execution
+from mos.governance import service as gateway
+from mos.governance.gateway import IntegrationState
+from mos.governance.models import ActionRequest
+from mos.integrations.models import IntegrationAccount
+from mos.measurement import service as measurement
+
+
+@dataclass(frozen=True)
+class TokenConfig:
+    key: bytes
+    ttl_seconds: int
+
+
+@dataclass(frozen=True)
+class Outcome:
+    """What connect or revoke did. A refusal is returned, not raised, so the caller commits
+    the gateway decision (and any failed execution) before reporting the problem."""
+
+    account: IntegrationAccount | None
+    created: bool = False
+    problem: ProblemError | None = None
+
+
+class AccountIntegrations:
+    """The gateway's integration port, read from connected accounts."""
+
+    async def state(
+        self, session: AsyncSession, brand_id: UUID, channel: str | None, action_type: str
+    ) -> IntegrationState:
+        if channel is None:
+            return "not_connected"
+        accounts = list(
+            await session.scalars(
+                select(IntegrationAccount).where(
+                    IntegrationAccount.brand_id == brand_id,
+                    IntegrationAccount.channel == channel,
+                    IntegrationAccount.status != "revoked",
+                )
+            )
+        )
+        connected = [a for a in accounts if a.status == "connected"]
+        if any(action_type in connector_for(a.platform).profile.actions for a in connected):
+            return "connected"
+        if connected:
+            return "scope_missing"
+        if any(a.status == "expired" for a in accounts):
+            return "token_expired"
+        return "not_connected"
+
+
+def connector_for(platform: str) -> Connector:
+    try:
+        return connectors.get(platform)
+    except PermanentError:
+        raise ProblemError(422, "unknown_platform", f"no connector for {platform!r}") from None
+
+
+def _realm(value: str) -> Realm:
+    if value == "live":
+        return "live"
+    if value == "demo":
+        return "demo"
+    if value == "test":
+        return "test"
+    raise ValueError(f"unknown realm {value!r}")
+
+
+def account_for(row: IntegrationAccount) -> Account:
+    return Account(row.organization_id, row.brand_id, row.account_ref, _realm(row.data_realm))
+
+
+def _refused(request: ActionRequest) -> ProblemError:
+    status = 403 if request.decision == "deny" else 409
+    return ProblemError(
+        status,
+        "action_not_allowed",
+        f"the Action Gateway decided {request.decision}",
+        {"action_request_id": str(request.id), "reasons": request.reasons},
+    )
+
+
+async def _decide_and_redeem(
+    session: AsyncSession,
+    ctx: OrgContext,
+    tokens: TokenConfig,
+    req: gateway.ActionRequestIn,
+) -> execution.Redeemed | ProblemError:
+    submitted = await gateway.submit(
+        session, ctx, req, gateway.user_requester(ctx), integrations=AccountIntegrations()
+    )
+    if submitted.request.decision != "allow":
+        return _refused(submitted.request)
+    token = execution.issue(tokens.key, ctx, submitted.request, tokens.ttl_seconds)
+    return await execution.redeem(session, ctx, tokens.key, token)
+
+
+async def list_accounts(session: AsyncSession, brand_id: UUID) -> list[IntegrationAccount]:
+    return list(
+        await session.scalars(
+            select(IntegrationAccount)
+            .where(IntegrationAccount.brand_id == brand_id)
+            .order_by(IntegrationAccount.created_at, IntegrationAccount.id)
+        )
+    )
+
+
+async def get_account(
+    session: AsyncSession, brand_id: UUID, account_id: UUID
+) -> IntegrationAccount:
+    row = await session.get(IntegrationAccount, account_id)
+    if row is None or row.brand_id != brand_id:
+        raise not_found("integration")
+    return row
+
+
+async def connect(
+    session: AsyncSession,
+    ctx: OrgContext,
+    store: ObjectStore,
+    tokens: TokenConfig,
+    brand_id: UUID,
+    *,
+    platform: str,
+    account_ref: str,
+    display_name: str,
+    idempotency_key: str | None = None,
+) -> Outcome:
+    """Connect an account. Connecting one that is already connected returns it."""
+    connector = connector_for(platform)
+    profile = connector.profile
+    if not profile.simulated:
+        # Real platforms connect through their OAuth flow and the credential vault (2.5.3).
+        raise ProblemError(
+            422, "oauth_required", f"{platform} connects through its sign-in flow (not built yet)"
+        )
+    existing = await session.scalar(
+        select(IntegrationAccount).where(
+            IntegrationAccount.brand_id == brand_id,
+            IntegrationAccount.platform == platform,
+            IntegrationAccount.account_ref == account_ref,
+        )
+    )
+    if existing is not None and existing.status == "connected":
+        return Outcome(existing)
+
+    realm = "demo" if profile.simulated else "live"
+    redeemed = await _decide_and_redeem(
+        session,
+        ctx,
+        tokens,
+        gateway.ActionRequestIn(
+            brand_id=brand_id,
+            action_type="integration.connect",
+            department="governance",
+            channel=profile.channel,
+            idempotency_key=idempotency_key or f"integration.connect:{uuid7()}",
+            target_ref={"platform": platform, "account_ref": account_ref},
+            payload={
+                "platform": platform,
+                "account_ref": account_ref,
+                "realm": realm,
+                "display_name": display_name,
+            },
+        ),
+    )
+    if isinstance(redeemed, ProblemError):
+        return Outcome(existing, problem=redeemed)
+    account = Account(ctx.org_id, brand_id, account_ref, _realm(realm))
+    health = await connector.verify_connection(account)
+    raw = json.dumps({"ok": health.ok, "detail": health.detail}).encode()
+    await execution.record(
+        session,
+        ctx,
+        store,
+        redeemed,
+        ExecutionResult(
+            "succeeded" if health.ok else "failed",
+            account_ref,
+            raw,
+            None if health.ok else health.detail,
+        ),
+        Verification(health.ok, health.detail),
+    )
+    if not health.ok:
+        # The decision and the failed execution are kept; no account is connected.
+        if existing is not None:
+            existing.status = "error"
+            existing.last_error = health.detail[:500]
+            await session.flush()
+        return Outcome(existing, problem=ProblemError(422, "connection_failed", health.detail))
+
+    source_id = existing.data_source_id if existing is not None else None
+    if source_id is None and profile.sync_resources:
+        source = await measurement.create_connector_source(
+            session,
+            ctx,
+            brand_id,
+            kind="simulated" if profile.simulated else platform,
+            connector=platform,
+            name=f"{display_name} ({platform})",
+            channel=profile.channel,
+            account_ref=account_ref,
+            realm=realm,
+        )
+        source_id = source.id
+    elif source_id is not None:
+        await measurement.set_source_status(session, ctx, source_id, "active")
+
+    now = datetime.now(UTC)
+    assert ctx.user_id is not None  # noqa: S101 (gateway allows only people to connect)
+    row = existing or IntegrationAccount(
+        organization_id=ctx.org_id, brand_id=brand_id, platform=platform, account_ref=account_ref
+    )
+    row.channel = profile.channel
+    row.display_name = display_name
+    row.data_realm = realm
+    row.status = "connected"
+    row.data_source_id = source_id
+    row.connected_by = ctx.user_id
+    row.connected_at = now
+    row.connect_action_id = redeemed.request.id
+    row.revoked_by = row.revoked_at = row.revoke_action_id = None
+    row.last_error = None
+    session.add(row)
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        "integration.connected",
+        "integration_account",
+        row.id,
+        {"platform": platform, "realm": realm, "action_request_id": str(redeemed.request.id)},
+    )
+    return Outcome(row, created=True)
+
+
+async def revoke(
+    session: AsyncSession,
+    ctx: OrgContext,
+    store: ObjectStore,
+    tokens: TokenConfig,
+    row: IntegrationAccount,
+    *,
+    idempotency_key: str | None = None,
+) -> Outcome:
+    if row.status == "revoked":
+        raise ProblemError(409, "already_revoked", "this integration is already revoked")
+    connector = connector_for(row.platform)
+    redeemed = await _decide_and_redeem(
+        session,
+        ctx,
+        tokens,
+        gateway.ActionRequestIn(
+            brand_id=row.brand_id,
+            action_type="integration.revoke",
+            department="governance",
+            channel=row.channel,
+            idempotency_key=idempotency_key or f"integration.revoke:{uuid7()}",
+            target_ref={"integration_account_id": str(row.id), "platform": row.platform},
+            payload={"platform": row.platform, "account_ref": row.account_ref},
+        ),
+    )
+    if isinstance(redeemed, ProblemError):
+        return Outcome(row, problem=redeemed)
+    # Real connectors also revoke at the platform where its API allows (2.5.3); the
+    # simulated platform holds no grant to revoke.
+    detail = "no platform grant held" if connector.profile.simulated else "revoked locally"
+    await execution.record(
+        session,
+        ctx,
+        store,
+        redeemed,
+        ExecutionResult("succeeded", row.account_ref, json.dumps({"revoked": True}).encode()),
+        Verification(True, detail),
+    )
+    row.status = "revoked"
+    row.revoked_by = ctx.user_id
+    row.revoked_at = datetime.now(UTC)
+    row.revoke_action_id = redeemed.request.id
+    if row.data_source_id is not None:
+        await measurement.set_source_status(session, ctx, row.data_source_id, "revoked")
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        "integration.revoked",
+        "integration_account",
+        row.id,
+        {"platform": row.platform, "action_request_id": str(redeemed.request.id)},
+    )
+    return Outcome(row)

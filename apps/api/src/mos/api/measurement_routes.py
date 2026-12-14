@@ -53,6 +53,7 @@ class SourceOut(BaseModel):
     name: str
     channel: str | None
     account_ref: str | None
+    connector: str | None
     status: str
     data_realm: str
     settlement_days: int

@@ -65,6 +65,55 @@ async def create_source(
     return source
 
 
+async def create_connector_source(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    *,
+    kind: str,
+    connector: str,
+    name: str,
+    channel: str,
+    account_ref: str,
+    realm: str,
+) -> DataSource:
+    """The source a connected account's synced numbers are stored under. Created by the
+    integrations module when an account is connected."""
+    return await create_source(
+        session,
+        ctx,
+        brand_id,
+        {
+            "kind": kind,
+            "name": name,
+            "channel": channel,
+            "account_ref": account_ref,
+            "data_realm": realm,
+            "connector": connector,
+        },
+    )
+
+
+async def set_source_status(
+    session: AsyncSession, ctx: OrgContext, source_id: UUID, status: str
+) -> DataSource:
+    source = await session.get(DataSource, source_id)
+    if source is None:
+        raise not_found("data source")
+    if source.status != status:
+        previous, source.status = source.status, status
+        await session.flush()
+        await audit.record(
+            session,
+            ctx,
+            "measurement.source.status_changed",
+            "data_source",
+            source.id,
+            {"from": previous, "to": status},
+        )
+    return source
+
+
 async def get_source(session: AsyncSession, brand_id: UUID, source_id: UUID) -> DataSource:
     source = await session.get(DataSource, source_id)
     if source is None or source.brand_id != brand_id:
@@ -135,7 +184,7 @@ async def ingest(
     )
     if existing is not None:
         return IngestResult(existing, created=False)
-    if source.kind not in MANUAL_KINDS:
+    if source.kind not in MANUAL_KINDS or source.connector is not None:
         raise ProblemError(
             409, "source_not_manual", "connector sources are filled by their sync, not by upload"
         )

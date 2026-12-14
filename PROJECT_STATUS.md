@@ -12,7 +12,11 @@ Last updated: 2026-12-14 · Current phase: **P4 Creative production & QA (starte
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
-- P4 PR "Asset library page": backlog 4.3.3.
+- P4 PR "Studio, part 1: briefs": backlog 4.5.1.
+  - `/studio` (navigation "Studio"): the brand's briefs, those waiting for review first, and "Start a brief" from a calendar entry (last week to six months ahead) that has none yet; the brief takes topic, objective, KPI, channel and format from the entry.
+  - `/studio/briefs/:id`: the brief, an edit form while it is a draft (approved claims as tick boxes), Send for review, then Approve, Reject with a reason or Back to draft; approved and rejected briefs can start a new version; the entry's brief versions are listed. The API keeps refusing approval by the brief's writer or submitter and by roles without `content.approve`.
+  - Verified: e2e `studio.spec.ts` (an invited marketer starts, edits and submits a brief, cannot approve it, and the owner approves it with a note), web lint, types and build.
+- P4 PR "Asset library page" (merged): backlog 4.3.3.
   - `/assets` (navigation "Assets"): a grid of the brand's assets with a thumbnail of the newest checked version (through a short-lived signed link), kind, licence state with its last day, demo and archived badges, tags and how the version was made (uploaded; generated with provider, model, seed and cost; rendered with its template, logo and contrast findings). Filters: title or tag, kind, licence state, archived. Side panels: upload an image or logo straight to storage and wait for the checks; generate an image, where the same request answers that the image was already made at no cost.
   - `/assets/:id`: every version with its origin, file facts, check results and download; the licence card with the current and earlier licences and a form to record one (an expired or missing licence is shown in red, and QA refuses content that shows the asset); a new version upload; archive and restore.
   - Generated versions now record the price's currency in `generation`.

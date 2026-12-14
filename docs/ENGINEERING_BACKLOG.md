@@ -239,7 +239,7 @@ Started 2026-12-14, after the P3 exit criteria passed in tests (3.6.1) and the P
 ### E4.5 Creative Studio
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| 4.5.1 | Briefs pages: start a brief from a calendar entry, review and approve | M | 4.1.1 | the creator cannot approve their own brief |
+| 4.5.1 | (built 2026-12-14: `/studio` brief list and start from a calendar entry; `/studio/briefs/:id` edit, send for review, approve, reject, back to draft, new version) Briefs pages: start a brief from a calendar entry, review and approve | M | 4.1.1 | the creator cannot approve their own brief |
 | 4.5.2 | Studio: master content editor with versions, adaptations per channel with previews and limit counters, QA panel with each check, asset picker | L | 4.1.4, 4.2.2, 4.3.3, 4.4.2 | keyboard accessible; demo content badged |
 
 ### E4.6 Exit

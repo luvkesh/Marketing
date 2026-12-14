@@ -36,6 +36,7 @@ export function formatMetric(value: string, unit: string, currency: string | nul
   if (unit === "percent") return `${n}%`;
   if (unit === "ratio") return `${n}×`;
   if (unit === "days") return `${n} ${value === "1" ? "day" : "days"}`;
+  if (unit === "milliseconds") return `${n} ms`;
   return n;
 }
 

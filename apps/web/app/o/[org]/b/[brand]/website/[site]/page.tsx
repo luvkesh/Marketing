@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { problemState } from "@/lib/form";
+import { platformLabel } from "@/lib/integrations";
 import { inZone } from "@/lib/publishing";
 import {
   CHANGE_STATUS,
@@ -15,6 +16,7 @@ import {
 } from "@/lib/sites";
 
 import { addZone, removeZone } from "../actions";
+import { Vitals } from "./vitals";
 
 /** One site: its pages (protected ones say why), the changes to them and its protected zones. */
 export default async function SitePage({ params }: { params: Promise<{ org: string; brand: string; site: string }> }) {
@@ -22,12 +24,17 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
   const base = `/o/${org}/b/${brand}/website`;
   const client = await api(`${base}/${siteId}`);
   const path = { org_id: org, brand_id: brand, site_id: siteId };
-  const [brandRow, me, site, changes] = await Promise.all([
+  const [brandRow, me, site, changes, vitals, connectors] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path: { org_id: org, brand_id: brand } } }).then(data),
     client.GET("/api/v1/me").then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes", { params: { path } }).then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/vitals", { params: { path } }).then(data),
+    client.GET("/api/v1/orgs/{org_id}/connectors", { params: { path: { org_id: org } } }).then(data),
   ]);
+  const vitalsPlatforms = connectors
+    .filter((c) => c.web_vitals && c.connectable)
+    .map((c) => ({ platform: c.platform, label: platformLabel(c.platform) }));
   const pages =
     site.mode === "cms"
       ? await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/pages", { params: { path } })
@@ -118,6 +125,17 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
           )}
         </Card>
       ) : null}
+
+      <Vitals
+        org={org}
+        brand={brand}
+        siteId={siteId}
+        found={vitals}
+        platforms={vitalsPlatforms}
+        role={role}
+        zone={zone}
+        active={site.status === "active"}
+      />
 
       <Card className="mb-4 flex flex-col gap-3">
         <h2 className="font-medium">Changes</h2>

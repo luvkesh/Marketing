@@ -64,5 +64,16 @@
     "route": "anthropic/claude-opus-5-5 (routing v2)",
     "run_on": "2026-12-14",
     "score": 1.0
+  },
+  "d9.community_manager@1": {
+    "baseline": null,
+    "baseline_score": null,
+    "cases": 7,
+    "cost_nanos": 111888200,
+    "definition_hash": "ab163848c5a01e5cc44e03de0cdcf11d955c0c0db7b13b40cb1b1dc7f53d48bd",
+    "eval_set_digest": "917782907e95b4338619cce2f30e6e08f96f343f55d2c8d045e85410bf11d72a",
+    "route": "anthropic/claude-opus-5-5 (routing v2)",
+    "run_on": "2026-12-14",
+    "score": 1.0
   }
 }

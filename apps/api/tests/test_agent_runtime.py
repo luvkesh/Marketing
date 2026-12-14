@@ -374,4 +374,7 @@ async def test_every_runnable_definition_runs_on_the_fake_gateway(
             execution = await runtime.run(
                 session, ctx, gateway, definition, payload, brand_id=org.brand_id
             )
-        assert execution.status == "succeeded", definition.ref
+        # The fake answer is schema-valid but meaningless, so deterministic checks may block
+        # it (a task graph naming no real agent); either way a valid output came back.
+        assert execution.output is not None, definition.ref
+        assert execution.status == "succeeded" or execution.reason == "validation_failed"

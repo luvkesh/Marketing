@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #37 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #38 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,11 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "output validation" (stacked on agent tools): backlog 2.3.4 (acceptance: uncited numbers flagged).
+  - `mos.agents.validation`: per-contract deterministic checks after schema validation; `block` issues escalate with reason `validation_failed` (output kept for the reviewer), `flag` issues are recorded on a succeeded execution.
+  - Numeric-claim guard for the data analyst: every number must be the value of a calculation the finding cites, or a plain year/month/day of a cited period; derived, rounded and zero-for-missing numbers are flagged; citing an unknown calculation blocks. Task graph and review consistency checks.
+  - `agent_execution.validation` and reason `validation_failed` (migration 0018).
+  - Verified locally: 11 tests. API suite 886 passed.
 - P2 PR "agent tools" (stacked on agent context): handlers for the read-only tool catalogue.
   - `mos.agent_context.tools.catalogue(embedder)`: `facts.read`, `guidelines.read`, `claims.read`, `knowledge.search`, `kpis.read`, `measurement.explain`, each with a strict arguments model, one brand, row-level security and trust-labelled results.
   - New memory scope `company_documents`; `catalog.TOOL_SCOPES` maps each tool to the scope it reads, and a definition allowing a tool must declare that scope.

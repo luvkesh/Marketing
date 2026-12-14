@@ -15,10 +15,11 @@ Templates:
 Agents get no side effects here: the output is a proposal the calling workflow acts on.
 Outcomes:
 
-- succeeded: the output validated against the output contract;
-- escalated: the output stayed invalid after the gateway's repair, the model refused, the
-  cost limit left no room, or the tool loop ran out of steps; ``escalated_to`` comes from the
-  definition;
+- succeeded: the output validated against the output contract and passed the contract's
+  deterministic checks (``validation``), possibly with flags for a person to see;
+- escalated: the output stayed invalid after the gateway's repair, a deterministic check
+  blocked it (the output is kept for the reviewer), the model refused, the cost limit left
+  no room, or the tool loop ran out of steps; ``escalated_to`` comes from the definition;
 - failed: no answer (model unavailable, which the caller may retry, or request rejected);
 - blocked: the organization's model spend quota is used up.
 
@@ -43,6 +44,7 @@ from mos.agents.definition import AgentDefinition
 from mos.agents.models import AgentExecution
 from mos.agents.registry import fingerprint
 from mos.agents.tools import AgentTool, ToolContext
+from mos.agents.validation import Issue, as_record, blocking, validate
 from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
@@ -94,6 +96,8 @@ class Execution:
     cost_nanos: int
     steps: int = 1
     tool_log: tuple[dict[str, Any], ...] = ()
+    # Deterministic output checks: flags on a succeeded output, or what blocked it.
+    issues: tuple[Issue, ...] = ()
 
     @property
     def retryable(self) -> bool:
@@ -202,6 +206,9 @@ async def run(
         ]
     if status == "succeeded" and output is None:
         status, reason = "escalated", "invalid_output"
+    issues = validate(definition.output_contract, output, data) if output is not None else []
+    if status == "succeeded" and blocking(issues):
+        status, reason = "escalated", "validation_failed"
 
     escalated_to = _target(definition, reason) if status == "escalated" else None
     last = state.generations[-1] if state.generations else None
@@ -222,6 +229,7 @@ async def run(
         reason=reason,
         escalated_to=escalated_to,
         output=output.model_dump(mode="json") if output is not None else None,
+        validation=as_record(issues),
         generation_id=last.generation_id if last is not None else None,
         generation_ids=[g.generation_id for g in state.generations],
         steps=len(state.generations),
@@ -246,6 +254,7 @@ async def run(
         "steps": row.steps,
         "tool_calls": len(state.tool_log),
         "context": agent_context.summary(context),
+        "issues": sorted({i.code for i in issues}),
         "cost_nanos": row.cost_nanos,
         "over_limit": row.over_limit,
     }
@@ -269,6 +278,7 @@ async def run(
         row.cost_nanos,
         row.steps,
         tuple(state.tool_log),
+        tuple(issues),
     )
 
 

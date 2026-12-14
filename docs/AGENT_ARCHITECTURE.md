@@ -91,6 +91,8 @@ Tool handlers (`mos.agent_context.tools.catalogue`) read the same way and label 
 4. Prompt-injection guard on outputs that came from untrusted inputs (tool-call requests outside whitelist are dropped and logged).
 5. Persist `agent_execution` with inputs hash, output, model, tokens, cost, latency, trace id.
 
+Built in P2 (backlog 2.3.4): `mos.agents.validation` runs per-contract checks after schema validation. Issues are `block` (the execution is escalated with reason `validation_failed`, and the output is kept for the reviewer) or `flag` (the execution succeeds and the flags are recorded). The numeric-claim guard flags `unsupported_number` for any number in a data analyst's narrative that is not the value of a calculation the same finding cites (formatting aside), or a plain year, month or day of a cited period; summary and caveats may use any cited calculation; citing a calculation that was not in the input blocks. Task graphs block on duplicate keys, unknown agents, unknown or self dependencies and cycles; a review cannot pass with a blocking issue. Results are stored in `agent_execution.validation` (versioned) and the issue codes in the audit event.
+
 ## 7. Agent evaluation
 - Offline eval sets per agent (golden briefs, adversarial inputs). Run in CI on prompt/version change.
 - Online signals: QA first-pass rate, revision count, human override rate, cost per approved output.

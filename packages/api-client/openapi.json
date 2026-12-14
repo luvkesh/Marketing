@@ -5373,6 +5373,74 @@
         "title": "ChainReportOut",
         "type": "object"
       },
+      "ChangeAccountNumbersOut": {
+        "properties": {
+          "account_id": {
+            "format": "uuid",
+            "title": "Account Id",
+            "type": "string"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The page as this account reads it.",
+            "title": "Page"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why this account has no numbers for the page.",
+            "title": "Reason"
+          },
+          "values": {
+            "items": {
+              "$ref": "#/components/schemas/PageNumberOut"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "account_id",
+          "platform",
+          "display_name",
+          "channel",
+          "data_realm",
+          "page",
+          "reason",
+          "values"
+        ],
+        "title": "ChangeAccountNumbersOut",
+        "type": "object"
+      },
       "ChangeIn": {
         "additionalProperties": false,
         "properties": {
@@ -5398,6 +5466,100 @@
           "idempotency_key"
         ],
         "title": "ChangeIn",
+        "type": "object"
+      },
+      "ChangeNumbersOut": {
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/ChangeAccountNumbersOut"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
+          "after": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageWindowOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "before": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageWindowOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "change_id": {
+            "format": "uuid",
+            "title": "Change Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why there is nothing to compare, when there is not.",
+            "title": "Reason"
+          },
+          "statement": {
+            "description": "What the comparison does and does not say.",
+            "title": "Statement",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "went_live_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The day it went live, left out of both.",
+            "title": "Went Live On"
+          },
+          "window_days": {
+            "title": "Window Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "change_id",
+          "url",
+          "window_days",
+          "went_live_on",
+          "before",
+          "after",
+          "statement",
+          "reason",
+          "accounts"
+        ],
+        "title": "ChangeNumbersOut",
         "type": "object"
       },
       "ChangeableOut": {
@@ -13484,6 +13646,77 @@
         "title": "OutsideHours",
         "type": "object"
       },
+      "PageAccountOut": {
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "max_tracked": {
+            "description": "Pages it reads at most.",
+            "title": "Max Tracked",
+            "type": "integer"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "tracked_urls": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tracked Urls",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "platform",
+          "display_name",
+          "channel",
+          "status",
+          "data_realm",
+          "tracked_urls",
+          "max_tracked"
+        ],
+        "title": "PageAccountOut",
+        "type": "object"
+      },
+      "PageAccountsIn": {
+        "properties": {
+          "account_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Account Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "account_ids"
+        ],
+        "title": "PageAccountsIn",
+        "type": "object"
+      },
       "PageDetailOut": {
         "properties": {
           "fields": {
@@ -13563,6 +13796,44 @@
         "title": "PageDetailOut",
         "type": "object"
       },
+      "PageNumberOut": {
+        "properties": {
+          "after": {
+            "$ref": "#/components/schemas/MetricValue"
+          },
+          "after_days_read": {
+            "description": "Days of the window after read so far.",
+            "title": "After Days Read",
+            "type": "integer"
+          },
+          "before": {
+            "$ref": "#/components/schemas/MetricValue"
+          },
+          "before_days_read": {
+            "description": "Days of the window before read so far.",
+            "title": "Before Days Read",
+            "type": "integer"
+          },
+          "kpi": {
+            "title": "Kpi",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kpi",
+          "name",
+          "before",
+          "after",
+          "before_days_read",
+          "after_days_read"
+        ],
+        "title": "PageNumberOut",
+        "type": "object"
+      },
       "PageOut": {
         "properties": {
           "kind": {
@@ -13631,6 +13902,26 @@
           "zone"
         ],
         "title": "PageOut",
+        "type": "object"
+      },
+      "PageWindowOut": {
+        "properties": {
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "PageWindowOut",
         "type": "object"
       },
       "PagesIn": {
@@ -20255,6 +20546,43 @@
           "archived_at"
         ],
         "title": "SiteOut",
+        "type": "object"
+      },
+      "SitePageAccountsOut": {
+        "properties": {
+          "accounts": {
+            "description": "The accounts that read the site's pages.",
+            "items": {
+              "$ref": "#/components/schemas/PageAccountOut"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
+          "choices": {
+            "description": "The brand's accounts that could: page numbers services in the site's realm whose rule accepts the site's address.",
+            "items": {
+              "$ref": "#/components/schemas/PageAccountOut"
+            },
+            "title": "Choices",
+            "type": "array"
+          },
+          "max_accounts": {
+            "title": "Max Accounts",
+            "type": "integer"
+          },
+          "site_id": {
+            "format": "uuid",
+            "title": "Site Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "site_id",
+          "accounts",
+          "choices",
+          "max_accounts"
+        ],
+        "title": "SitePageAccountsOut",
         "type": "object"
       },
       "SiteVitalsOut": {
@@ -40556,6 +40884,85 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/numbers": {
+      "get": {
+        "description": "The change's page before and after it went live: two windows of 28 days, the day it\nwent live left out, from each account that reads the site's pages, side by side. A\nwindow has a value only once all its days are read. Never presented as a cause.",
+        "operationId": "get_change_numbers_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__numbers_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Site Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "change_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Change Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeNumbersOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Change Numbers",
+        "tags": [
+          "website"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/publish": {
       "post": {
         "description": "Queues an approved change. The SiteChange workflow sends it as\n``website.content_update`` or ``website.publish_new_page`` through the Action Gateway, as\nthis person; ``published`` once the CMS's read and the public address show it. A change\nthe CMS took that does not verify is ``failed`` and rolled back at once. The same key\nreturns the change again (200).",
@@ -40808,6 +41215,152 @@
           }
         ],
         "summary": "Submit Site Change",
+        "tags": [
+          "website"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/page-accounts": {
+      "get": {
+        "description": "The Search Console and Analytics accounts that read the site's pages, and those that\ncould.",
+        "operationId": "get_page_accounts_api_v1_orgs__org_id__brands__brand_id__sites__site_id__page_accounts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Site Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitePageAccountsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Page Accounts",
+        "tags": [
+          "website"
+        ]
+      },
+      "put": {
+        "description": "Sets the accounts that read the site's pages (at most four). A newly linked account\nstarts reading the pages of the changes that went live in the last 90 days, and the\ndays before them are asked for. Reading is not an external write: no gateway action.",
+        "operationId": "set_page_accounts_api_v1_orgs__org_id__brands__brand_id__sites__site_id__page_accounts_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Site Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageAccountsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitePageAccountsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Page Accounts",
         "tags": [
           "website"
         ]

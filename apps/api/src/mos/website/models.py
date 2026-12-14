@@ -88,6 +88,11 @@ class Site(IdMixin, TimestampMixin, Base):
         CheckConstraint(
             "(status = 'archived') = (archived_at IS NOT NULL)", name="archived_has_time"
         ),
+        CheckConstraint(
+            "jsonb_typeof(page_account_ids) = 'array'"
+            " AND jsonb_array_length(page_account_ids) <= 4",
+            name="page_accounts_list",
+        ),
         # One active site per domain per brand, and a CMS account backs one active site.
         Index(
             "uq_site_domain_active",
@@ -118,6 +123,11 @@ class Site(IdMixin, TimestampMixin, Base):
     created_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     archived_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+    # Accounts that read single pages of the site (Search Console, Google Analytics; backlog
+    # 6.3.2), as account ids in the brand. A change's page is tracked by them once live.
+    page_account_ids: Mapped[list[str]] = mapped_column(
+        JSONB, default=list, server_default=text("'[]'::jsonb")
+    )
 
 
 class SiteZone(IdMixin, TimestampMixin, Base):

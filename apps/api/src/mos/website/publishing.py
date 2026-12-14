@@ -51,7 +51,7 @@ from mos.integrations.credentials import CredentialAccess
 from mos.integrations.models import IntegrationAccount
 from mos.integrations.service import TokenConfig
 from mos.outbox import service as outbox
-from mos.website import changes, checks, sites, zones
+from mos.website import changes, checks, page_numbers, sites, zones
 from mos.website.models import IN_FLIGHT, MAX_PUBLISH_ATTEMPTS, Site, SiteChange
 
 DEPARTMENT: Final = "website_seo"
@@ -432,6 +432,10 @@ async def _published(
     row.published_version = page.version if page is not None else None
     row.url = url or (page.url if page is not None and page.status == "live" else None)
     await _set(session, ctx, row, "published", None)
+    site = await session.get(Site, row.site_id)
+    if site is not None:
+        # Its page is read from now on, and the days before it are asked for (6.3.2).
+        await page_numbers.track_change(session, ctx, site, row)
     if original is not None:
         original.status = "rolled_back"
         if original.reason is None:

@@ -3430,6 +3430,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Change Numbers
+         * @description The change's page before and after it went live: two windows of 28 days, the day it
+         *     went live left out, from each account that reads the site's pages, side by side. A
+         *     window has a value only once all its days are read. Never presented as a cause.
+         */
+        get: operations["get_change_numbers_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__numbers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/publish": {
         parameters: {
             query?: never;
@@ -3491,6 +3513,33 @@ export interface paths {
          * @description Sends a draft for review: its checks run and are kept with it.
          */
         post: operations["submit_site_change_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/page-accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Page Accounts
+         * @description The Search Console and Analytics accounts that read the site's pages, and those that
+         *     could.
+         */
+        get: operations["get_page_accounts_api_v1_orgs__org_id__brands__brand_id__sites__site_id__page_accounts_get"];
+        /**
+         * Set Page Accounts
+         * @description Sets the accounts that read the site's pages (at most four). A newly linked account
+         *     starts reading the pages of the changes that went live in the last 90 days, and the
+         *     days before them are asked for. Reading is not an external write: no gateway action.
+         */
+        put: operations["set_page_accounts_api_v1_orgs__org_id__brands__brand_id__sites__site_id__page_accounts_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6315,6 +6364,34 @@ export interface components {
             /** Ok */
             ok: boolean;
         };
+        /** ChangeAccountNumbersOut */
+        ChangeAccountNumbersOut: {
+            /**
+             * Account Id
+             * Format: uuid
+             */
+            account_id: string;
+            /** Channel */
+            channel: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Display Name */
+            display_name: string;
+            /**
+             * Page
+             * @description The page as this account reads it.
+             */
+            page: string | null;
+            /** Platform */
+            platform: string;
+            /**
+             * Reason
+             * @description Why this account has no numbers for the page.
+             */
+            reason: string | null;
+            /** Values */
+            values: components["schemas"]["PageNumberOut"][];
+        };
         /** ChangeIn */
         ChangeIn: {
             /** Idempotency Key */
@@ -6325,6 +6402,37 @@ export interface components {
              * @enum {string}
              */
             kind: "edit" | "delete";
+        };
+        /** ChangeNumbersOut */
+        ChangeNumbersOut: {
+            /** Accounts */
+            accounts: components["schemas"]["ChangeAccountNumbersOut"][];
+            after: components["schemas"]["PageWindowOut"] | null;
+            before: components["schemas"]["PageWindowOut"] | null;
+            /**
+             * Change Id
+             * Format: uuid
+             */
+            change_id: string;
+            /**
+             * Reason
+             * @description Why there is nothing to compare, when there is not.
+             */
+            reason: string | null;
+            /**
+             * Statement
+             * @description What the comparison does and does not say.
+             */
+            statement: string;
+            /** Url */
+            url: string | null;
+            /**
+             * Went Live On
+             * @description The day it went live, left out of both.
+             */
+            went_live_on: string | null;
+            /** Window Days */
+            window_days: number;
         };
         /**
          * ChangeableOut
@@ -9331,6 +9439,36 @@ export interface components {
             /** Timezone */
             timezone: string;
         };
+        /** PageAccountOut */
+        PageAccountOut: {
+            /** Channel */
+            channel: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Display Name */
+            display_name: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Max Tracked
+             * @description Pages it reads at most.
+             */
+            max_tracked: number;
+            /** Platform */
+            platform: string;
+            /** Status */
+            status: string;
+            /** Tracked Urls */
+            tracked_urls: string[];
+        };
+        /** PageAccountsIn */
+        PageAccountsIn: {
+            /** Account Ids */
+            account_ids: string[];
+        };
         /** PageDetailOut */
         PageDetailOut: {
             /**
@@ -9361,6 +9499,25 @@ export interface components {
             version: string;
             zone: components["schemas"]["ZoneOut"] | null;
         };
+        /** PageNumberOut */
+        PageNumberOut: {
+            after: components["schemas"]["MetricValue"];
+            /**
+             * After Days Read
+             * @description Days of the window after read so far.
+             */
+            after_days_read: number;
+            before: components["schemas"]["MetricValue"];
+            /**
+             * Before Days Read
+             * @description Days of the window before read so far.
+             */
+            before_days_read: number;
+            /** Kpi */
+            kpi: string;
+            /** Name */
+            name: string;
+        };
         /** PageOut */
         PageOut: {
             /** Kind */
@@ -9383,6 +9540,19 @@ export interface components {
             /** Version */
             version: string;
             zone: components["schemas"]["ZoneOut"] | null;
+        };
+        /** PageWindowOut */
+        PageWindowOut: {
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
         };
         /** PagesIn */
         PagesIn: {
@@ -11913,6 +12083,26 @@ export interface components {
              * @description Defaults first, then the CMS's, then the brand's.
              */
             zones: components["schemas"]["ZoneOut"][];
+        };
+        /** SitePageAccountsOut */
+        SitePageAccountsOut: {
+            /**
+             * Accounts
+             * @description The accounts that read the site's pages.
+             */
+            accounts: components["schemas"]["PageAccountOut"][];
+            /**
+             * Choices
+             * @description The brand's accounts that could: page numbers services in the site's realm whose rule accepts the site's address.
+             */
+            choices: components["schemas"]["PageAccountOut"][];
+            /** Max Accounts */
+            max_accounts: number;
+            /**
+             * Site Id
+             * Format: uuid
+             */
+            site_id: string;
         };
         /** SiteVitalsOut */
         SiteVitalsOut: {
@@ -21185,6 +21375,40 @@ export interface operations {
             };
         };
     };
+    get_change_numbers_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__numbers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                change_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeNumbersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     publish_site_change_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__publish_post: {
         parameters: {
             query?: never;
@@ -21282,6 +21506,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SiteChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_page_accounts_api_v1_orgs__org_id__brands__brand_id__sites__site_id__page_accounts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SitePageAccountsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_page_accounts_api_v1_orgs__org_id__brands__brand_id__sites__site_id__page_accounts_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PageAccountsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SitePageAccountsOut"];
                 };
             };
             /** @description Validation Error */

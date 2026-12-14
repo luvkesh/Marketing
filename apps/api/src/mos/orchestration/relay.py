@@ -64,6 +64,7 @@ import logging
 import signal
 from collections.abc import Awaitable, Callable
 from contextlib import suppress
+from datetime import date
 from uuid import UUID
 
 from redis.asyncio import Redis
@@ -104,6 +105,7 @@ from mos.orchestration.types import (
     SignInReleaseRequest,
     SiteChangeRequest,
     SiteReadRequest,
+    SyncRequest,
     WebCaptureRequest,
 )
 from mos.orchestration.workflows import (
@@ -114,6 +116,7 @@ from mos.orchestration.workflows import (
     ContentProductionWorkflow,
     DataExportWorkflow,
     EmailCampaignWorkflow,
+    IntegrationSyncWorkflow,
     MonthlyPlanWorkflow,
     OpportunitySuggestionWorkflow,
     OrgDeletionWorkflow,
@@ -153,6 +156,7 @@ class Relay:
             "integration.connected": self._start_account_sync,
             "integration.revoked": self._signal_account_sync,
             "integration.expired": self._signal_account_sync,
+            "integration.backfill_requested": self._start_backfill,
             "workflow.state_changed": self._wake_graph,
             "task.state_changed": self._wake_graph,
             "task.created": self._wake_graph,
@@ -453,6 +457,29 @@ class Relay:
             id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
             start_signal=ACCOUNT_CHANGED,
         )
+
+    async def _start_backfill(self, event: OutboxEvent) -> None:
+        """One sync of the window the event names (pages just tracked, backlog 6.3.2), run
+        by the connector worker as the scheduled ones are. One run per event: the same
+        window asked again later reads the pages tracked by then."""
+        if event.brand_id is None:
+            raise ValueError(f"integration event {event.id} has no brand")
+        request = SyncRequest(
+            org_id=event.organization_id,
+            brand_id=event.brand_id,
+            account_id=event.entity_id,
+            resource=str(event.data["resource"]),
+            window_start=date.fromisoformat(str(event.data["window_start"])),
+            window_end=date.fromisoformat(str(event.data["window_end"])),
+        )
+        with suppress(WorkflowAlreadyStartedError):  # this event started it already
+            await self._client.start_workflow(
+                IntegrationSyncWorkflow.run,
+                request,
+                id=f"{request.workflow_id}:backfill:{event.id}",
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+            )
 
     async def _signal_account_sync(self, event: OutboxEvent) -> None:
         await self._signal(self._account_sync(event).workflow_id, ACCOUNT_CHANGED)

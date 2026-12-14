@@ -215,3 +215,41 @@ export async function runLab(org: string, brand: string, site: string, _prev: Fo
   revalidatePath(`${root(org, brand)}/${site}`);
   return { ok: `Lab run stored (${device}).` };
 }
+
+// Codes said here for the accounts that read a site's pages; others keep the API's words.
+const PAGE_MESSAGES: Record<string, string> = {
+  account_does_not_cover_site: "That account does not read this site's pages.",
+  no_page_reads: "That account does not read single pages.",
+  realm_mismatch: "Demo accounts read demo sites, and live accounts live ones.",
+  too_many_accounts: "At most four accounts read a site's pages.",
+  site_archived: "This site is archived.",
+};
+
+/** Sets the Search Console and Analytics accounts that read the site's pages. */
+export async function setPageAccounts(
+  org: string,
+  brand: string,
+  site: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const ids = form.getAll("account_ids").map(String);
+  const client = await api(`${root(org, brand)}/${site}`);
+  const result = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/page-accounts", {
+    params: { path: { org_id: org, brand_id: brand, site_id: site } },
+    body: { account_ids: ids },
+  });
+  if (result.error) {
+    const state = problemState(result.error);
+    const code = isProblem(result.error) ? result.error.code : "";
+    return PAGE_MESSAGES[code] ? { ...state, error: PAGE_MESSAGES[code] } : state;
+  }
+  revalidatePath(`${root(org, brand)}/${site}`);
+  const n = result.data.accounts.length;
+  return {
+    ok:
+      n === 0
+        ? "No account reads this site's pages now."
+        : `${n} account${n === 1 ? " reads" : "s read"} this site's pages. A change's page is read once it is live.`,
+  };
+}

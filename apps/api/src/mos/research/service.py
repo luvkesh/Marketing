@@ -1,6 +1,8 @@
 """Recording sources and findings (backlog 3.1.1). Every write is audited; nothing here
 calls a model. Sources are immutable once recorded; findings are archived, never deleted."""
 
+import hashlib
+import json
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -14,13 +16,25 @@ from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.knowledge.models import VERIFIED_STATUSES, KnowledgeDocument
+from mos.measurement.models import MetricCalculation
+from mos.measurement.registry import registry
 from mos.research.models import GRADES, ResearchFinding, ResearchFindingSource, ResearchSource
 from mos.tenancy.models import Organization
 
 # The best grade a finding may claim from a source of each kind: a person's citation of
-# something they read is secondary evidence at best (C); the brand's own documents are B.
-# Measured data (A) arrives with metric sources (3.1.2).
+# something they read is secondary evidence at best (C); the brand's own documents are B;
+# a KPI calculation depends on how its value was obtained (``metric_grade``).
 GRADE_CAPS: dict[str, str] = {"reference": "C", "knowledge_document": "B"}
+# Measured or calculated from measured inputs: primary evidence (A). Estimates and proxies
+# are weaker (C), forecasts weakest (D). A provisional value (the platform may still revise
+# it) is at most B.
+CLASSIFICATION_GRADES: dict[str, str] = {
+    "measured": "A",
+    "calculated": "A",
+    "estimated": "C",
+    "proxy": "C",
+    "forecast": "D",
+}
 MAX_CITATIONS = 20
 # Clocks drift; a retrieval date a little ahead is accepted, a future one is not.
 CLOCK_SKEW = timedelta(minutes=5)
@@ -41,7 +55,32 @@ class Cited:
 
 def best_grade(sources: Sequence[ResearchSource]) -> str:
     """The strongest grade these sources can support."""
-    return min((GRADE_CAPS[s.kind] for s in sources), key=GRADES.index)
+    return min((s.max_grade for s in sources), key=GRADES.index)
+
+
+def metric_grade(calculation: MetricCalculation) -> str:
+    grade = CLASSIFICATION_GRADES[calculation.classification]
+    if calculation.provisional:
+        grade = max(grade, "B", key=GRADES.index)
+    return grade
+
+
+def calculation_hash(calculation: MetricCalculation) -> str:
+    """SHA-256 of what the calculation states and what it used, in a stable form."""
+    content = {
+        "kpi": [calculation.kpi_key, calculation.kpi_version],
+        "scope": calculation.scope,
+        "period": [calculation.period_start.isoformat(), calculation.period_end.isoformat()],
+        "value": None if calculation.value is None else str(calculation.value),
+        "unit": calculation.unit,
+        "currency": calculation.currency,
+        "classification": calculation.classification,
+        "provisional": calculation.provisional,
+        "inputs": calculation.inputs,
+        "realm": calculation.data_realm,
+    }
+    encoded = json.dumps(content, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(encoded.encode()).hexdigest()
 
 
 def realm_of(sources: Sequence[ResearchSource]) -> str:
@@ -99,6 +138,7 @@ async def add_reference(
             organization_id=ctx.org_id,
             brand_id=brand_id,
             kind="reference",
+            max_grade=GRADE_CAPS["reference"],
             title=title,
             url=url,
             publisher=publisher,
@@ -134,6 +174,7 @@ async def add_document(
             organization_id=ctx.org_id,
             brand_id=brand_id,
             kind="knowledge_document",
+            max_grade=GRADE_CAPS["knowledge_document"],
             title=document.title,
             retrieved_at=document.created_at,
             content_hash=document.sha256,
@@ -142,6 +183,50 @@ async def add_document(
             data_realm=await _org_realm(session, ctx),
             created_by_type="user",
             created_by_id=ctx.user_id,
+        ),
+    )
+
+
+async def add_metric(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    *,
+    calculation_id: UUID,
+    excerpt: str | None,
+) -> ResearchSource:
+    """A stored KPI calculation of the brand, as it was computed (its value, period and the
+    observations it used). An unavailable value is no evidence and cannot be cited."""
+    calculation = await session.get(MetricCalculation, calculation_id)
+    if calculation is None or calculation.brand_id != brand_id:
+        raise not_found("calculation")
+    if calculation.status != "ok":
+        raise ProblemError(
+            409,
+            "calculation_unavailable",
+            "an unavailable value cannot be cited",
+            calculation.reason,
+        )
+    kpi = registry().get(calculation.kpi_key, calculation.kpi_version)
+    name = kpi.name if kpi is not None else calculation.kpi_key
+    period = f"{calculation.period_start.isoformat()} to {calculation.period_end.isoformat()}"
+    return await _record_source(
+        session,
+        ctx,
+        ResearchSource(
+            organization_id=ctx.org_id,
+            brand_id=brand_id,
+            kind="metric_calculation",
+            max_grade=metric_grade(calculation),
+            title=f"{name}, {period}",
+            publisher="Measurement",
+            retrieved_at=calculation.computed_at,
+            content_hash=calculation_hash(calculation),
+            excerpt=excerpt,
+            metric_calculation_id=calculation.id,
+            data_realm=calculation.data_realm,
+            created_by_type="user" if ctx.actor_type == "user" else "agent",
+            created_by_id=ctx.actor_id,
         ),
     )
 

@@ -1,10 +1,10 @@
-"""Research sources and findings (backlog 3.1.1, PRD RES-01, P3 exit criterion 1): every
+"""Research sources and findings (backlog 3.1.1–3.1.2, PRD RES-01, P3 exit criterion 1): every
 finding cites at least one source with a retrieval date, is graded no stronger than its
 sources allow, inherits demo from its sources, is archived rather than deleted, and stays
 inside its organization and brand."""
 
 from collections.abc import AsyncIterator
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
@@ -27,6 +27,8 @@ from tests.helpers import (
     upload_document,
     user_id_of,
 )
+from tests.test_api_measurement import D2, calc, inr, obs, upload
+from tests.test_api_measurement import source as measurement_source
 
 pytestmark = pytest.mark.integration
 
@@ -308,3 +310,119 @@ async def test_only_a_verified_document_of_the_brand_can_be_cited(client: AsyncC
         headers=auth(a["owner"]),
     )
     assert (unverified.status_code, unverified.json()["code"]) == (409, "document_not_verified")
+
+
+# --- KPI calculations as sources (backlog 3.1.2) ------------------------------------------
+
+
+async def calculation(client: AsyncClient, b: dict[str, str], **body: Any) -> dict[str, Any]:
+    base = f"/api/v1/orgs/{b['org']}/brands/{b['brand']}"
+    return await calc(client, base, b["owner"], **body)
+
+
+async def measured(client: AsyncClient, b: dict[str, str], **source_fields: Any) -> str:
+    """A data source with two days of spend and clicks; returns its id."""
+    base = f"/api/v1/orgs/{b['org']}/brands/{b['brand']}"
+    src = await measurement_source(client, base, b["owner"], **source_fields)
+    days = [
+        inr("spend", 150_000),
+        obs("clicks", 100),
+        inr("spend", 50_000, D2),
+        obs("clicks", 300, D2),
+    ]
+    made = await upload(client, base, b["owner"], src["id"], days)
+    assert made.status_code == 201, made.text
+    return str(src["id"])
+
+
+async def test_a_measured_kpi_is_primary_evidence(client: AsyncClient) -> None:
+    b = await brand(client)
+    await measured(client, b)
+    value = await calculation(client, b, kpi="cpc")
+    assert (value["status"], value["classification"]) == ("ok", "calculated")
+    made = await client.post(
+        f"{b['base']}/sources",
+        json={"kind": "metric_calculation", "calculation_id": value["calculation_id"]},
+        headers=auth(b["owner"]),
+    )
+    assert made.status_code == 201, made.text
+    src = made.json()
+    assert (src["kind"], src["max_grade"], src["data_realm"], src["publisher"]) == (
+        "metric_calculation",
+        "A",
+        "live",
+        "Measurement",
+    )
+    assert src["metric_calculation_id"] == value["calculation_id"]
+    assert src["title"].endswith("2026-11-01 to 2026-11-02")
+    assert len(src["content_hash"]) == 64
+    graded = await client.post(
+        f"{b['base']}/findings", json=finding(src["id"], grade="A"), headers=auth(b["owner"])
+    )
+    assert graded.status_code == 201, graded.text
+
+
+async def test_an_unavailable_value_is_no_evidence(client: AsyncClient) -> None:
+    b = await brand(client)
+    value = await calculation(client, b, kpi="cpc")  # no data at all
+    assert value["status"] == "unavailable"
+    refused = await client.post(
+        f"{b['base']}/sources",
+        json={"kind": "metric_calculation", "calculation_id": value["calculation_id"]},
+        headers=auth(b["owner"]),
+    )
+    assert (refused.status_code, refused.json()["code"]) == (409, "calculation_unavailable")
+
+
+async def test_a_provisional_value_supports_at_most_b(client: AsyncClient) -> None:
+    b = await brand(client)
+    base = f"/api/v1/orgs/{b['org']}/brands/{b['brand']}"
+    src = await measurement_source(client, base, b["owner"], settlement_days=3)
+    yesterday = date.today() - timedelta(days=1)
+    await upload(client, base, b["owner"], src["id"], [obs("sessions", 10, yesterday)])
+    value = await calculation(
+        client, b, kpi="sessions", period_start=str(yesterday), period_end=str(yesterday)
+    )
+    assert value["provisional"] is True
+    made = await client.post(
+        f"{b['base']}/sources",
+        json={"kind": "metric_calculation", "calculation_id": value["calculation_id"]},
+        headers=auth(b["owner"]),
+    )
+    assert made.json()["max_grade"] == "B"
+    too_strong = await client.post(
+        f"{b['base']}/findings",
+        json=finding(made.json()["id"], grade="A"),
+        headers=auth(b["owner"]),
+    )
+    assert too_strong.json()["detail"] == {"best_allowed": "B"}
+
+
+async def test_a_demo_metric_makes_the_finding_demo(client: AsyncClient) -> None:
+    b = await brand(client)
+    await measured(client, b, kind="simulated", name="Simulator")
+    value = await calculation(client, b, kpi="cpc", realm="demo")
+    assert value["data_realm"] == "demo"
+    metric = await add_source(
+        client, b, {"kind": "metric_calculation", "calculation_id": value["calculation_id"]}
+    )
+    ref = await add_source(client, b, reference())
+    made = await client.post(
+        f"{b['base']}/findings", json=finding(ref, metric, grade="A"), headers=auth(b["owner"])
+    )
+    assert made.status_code == 201, made.text
+    assert made.json()["data_realm"] == "demo"
+    assert [s["source"]["data_realm"] for s in made.json()["sources"]] == ["live", "demo"]
+
+
+async def test_another_brands_calculation_cannot_be_cited(client: AsyncClient) -> None:
+    a = await brand(client)
+    b = await brand(client)
+    await measured(client, b)
+    value = await calculation(client, b, kpi="cpc")
+    refused = await client.post(
+        f"{a['base']}/sources",
+        json={"kind": "metric_calculation", "calculation_id": value["calculation_id"]},
+        headers=auth(a["owner"]),
+    )
+    assert refused.status_code == 404

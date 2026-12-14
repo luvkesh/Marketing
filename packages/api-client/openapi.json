@@ -7099,6 +7099,40 @@
         "title": "ResearchFindingOut",
         "type": "object"
       },
+      "ResearchMetricIn": {
+        "additionalProperties": false,
+        "description": "A stored KPI calculation of the brand (``POST \u2026/measurement/calculations``).",
+        "properties": {
+          "calculation_id": {
+            "format": "uuid",
+            "title": "Calculation Id",
+            "type": "string"
+          },
+          "excerpt": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excerpt"
+          },
+          "kind": {
+            "const": "metric_calculation",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "calculation_id"
+        ],
+        "title": "ResearchMetricIn",
+        "type": "object"
+      },
       "ResearchReferenceIn": {
         "additionalProperties": false,
         "description": "Something a person read: a report, an article, a published statistic.",
@@ -7232,6 +7266,18 @@
             "title": "Max Grade",
             "type": "string"
           },
+          "metric_calculation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metric Calculation Id"
+          },
           "publisher": {
             "anyOf": [
               {
@@ -7274,6 +7320,7 @@
           "content_hash",
           "excerpt",
           "knowledge_document_id",
+          "metric_calculation_id",
           "data_realm",
           "created_at",
           "max_grade"
@@ -15855,7 +15902,8 @@
                 {
                   "enum": [
                     "reference",
-                    "knowledge_document"
+                    "knowledge_document",
+                    "metric_calculation"
                   ],
                   "type": "string"
                 },
@@ -15946,6 +15994,7 @@
                 "discriminator": {
                   "mapping": {
                     "knowledge_document": "#/components/schemas/ResearchDocumentIn",
+                    "metric_calculation": "#/components/schemas/ResearchMetricIn",
                     "reference": "#/components/schemas/ResearchReferenceIn"
                   },
                   "propertyName": "kind"
@@ -15956,6 +16005,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/ResearchDocumentIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ResearchMetricIn"
                   }
                 ],
                 "title": "Body"

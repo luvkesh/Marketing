@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
+import { monthLabel, WAITING } from "@/lib/monthly-plans";
 import {
   anchorDay,
   CALENDAR_VIEW_LABEL,
@@ -46,7 +47,7 @@ export default async function Calendar({
   const today = todayIn(brandRow.timezone);
   const anchor = anchorDay(query.date, today);
   const p = period(view, anchor);
-  const [entries, waiting, campaigns, { choices, names }] = await Promise.all([
+  const [entries, waiting, plans, campaigns, { choices, names }] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries", {
         params: { path, query: { from: p.start, to: p.end } },
@@ -55,6 +56,11 @@ export default async function Calendar({
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-proposals", {
         params: { path, query: { status: ["pending"] } },
+      })
+      .then((r) => data(r, returnTo)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/monthly-plans", {
+        params: { path, query: { status: [...WAITING] } },
       })
       .then((r) => data(r, returnTo)),
     view === "timeline"
@@ -130,6 +136,28 @@ export default async function Calendar({
               </ul>
             </Card>
           ) : null}
+          <Card role="region" aria-labelledby="monthly-plans">
+            <h2 id="monthly-plans" className="mb-2 font-medium">
+              Monthly plans
+            </h2>
+            <p className="mb-2 text-[13px] text-fg-muted">
+              {plans.length === 0
+                ? "The AI planner drafts a month of entries for a person to approve."
+                : `${plans.length === 1 ? "One plan waits" : `${plans.length} plans wait`} for a person to approve or reject.`}
+            </p>
+            <ul className="mb-2 flex flex-col gap-1.5 text-sm">
+              {plans.map((pl) => (
+                <li key={pl.id}>
+                  <Link href={`${base}/calendar/plans/${pl.id}`} className="text-accent hover:underline">
+                    Plan for {monthLabel(pl.month)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Link href={`${base}/calendar/plans`} className="text-sm text-accent hover:underline">
+              All monthly plans
+            </Link>
+          </Card>
           <Card role="region" aria-labelledby="plan-entry">
             <h2 id="plan-entry" className="mb-4 font-medium">
               Plan an entry

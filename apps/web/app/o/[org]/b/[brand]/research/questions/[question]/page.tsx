@@ -6,7 +6,9 @@ import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
 import { day, GRADE_TONE, KIND_LABEL, type Source } from "@/lib/research";
 import {
+  AGENT_LABEL,
   CONFIDENCE_LABEL,
+  INTENT_LABEL,
   OPEN,
   type Proposal,
   PROPOSAL_STATUS,
@@ -50,6 +52,7 @@ export default async function ResearchQuestion({
       <PageHeader title={q.question} description={`Asked ${day(q.created_at)}. ${proposalSummary(q)}`} />
       <div className="mb-4 flex flex-wrap gap-2">
         <Badge tone={status.tone}>{status.label}</Badge>
+        <Badge>{AGENT_LABEL[q.agent_key]}</Badge>
         {q.confidence ? <Badge>{CONFIDENCE_LABEL[q.confidence]}</Badge> : null}
         {q.data_realm !== "live" ? <Badge tone="warning">{q.data_realm === "demo" ? "Demo data" : "Test data"}</Badge> : null}
       </div>
@@ -138,10 +141,23 @@ function ProposalCard({
         </div>
         <div className="flex flex-wrap gap-1.5">
           <Badge tone={GRADE_TONE[p.evidence_grade]}>Grade {p.evidence_grade}</Badge>
+          {p.intent ? <Badge tone="accent">{INTENT_LABEL[p.intent] ?? p.intent}</Badge> : null}
           <Badge>Relevance {p.relevance}%</Badge>
           <Badge tone={status.tone}>{status.label}</Badge>
         </div>
       </div>
+      {p.queries && p.queries.length > 0 ? (
+        <div>
+          <h4 className="text-[13px] font-medium">Search queries in this topic</h4>
+          <ul aria-label="Search queries in this topic" className="mt-1 flex flex-wrap gap-1.5 text-[13px]">
+            {p.queries.map((query) => (
+              <li key={query} className="rounded border border-border px-1.5 py-0.5">
+                {query}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       <div>
         <h4 className="text-[13px] font-medium">Cites</h4>
         <ol className="mt-1 flex list-decimal flex-col gap-1 pl-5 text-[13px]">

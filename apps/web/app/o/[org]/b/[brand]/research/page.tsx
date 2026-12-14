@@ -91,7 +91,10 @@ export default async function Research({
                 {s === "active" ? "Active findings" : "Archived"}
               </Link>
             ))}
-            <Link href={`${base}/research/questions`} className="ml-auto text-accent hover:underline">
+            <Link href={`${base}/research/search-queries`} className="ml-auto text-accent hover:underline">
+              Search queries
+            </Link>
+            <Link href={`${base}/research/questions`} className="text-accent hover:underline">
               Ask the research agent
             </Link>
           </nav>

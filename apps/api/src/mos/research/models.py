@@ -54,6 +54,11 @@ CREATORS = ("user", "agent")
 # cannot be captured (robots.txt, a private address, too large...). failed: it could not be
 # reached after retries.
 CAPTURE_STATUSES = ("requested", "captured", "refused", "failed")
+# Reading the brand's own site (backlog 3.2.1): requested (waiting for the worker), reading
+# (its pages are captures, read one at a time), read (every page has an outcome), failed
+# (the site could not be read: unknown host, robots.txt unreachable...).
+SITE_READ_STATUSES = ("requested", "reading", "read", "failed")
+OPEN_SITE_READ = ("requested", "reading")
 # A question for the research agent: requested (waiting for the workflow), researching,
 # answered (its findings are proposals people accept or reject one by one), failed (with
 # the reason; ask again).
@@ -213,6 +218,49 @@ class ResearchFindingSource(IdMixin, Base):
     quote: Mapped[str | None] = mapped_column(Text)
 
 
+class ResearchSiteRead(IdMixin, Base):
+    """An owner's request to read the brand's own website into research (backlog 3.2.1).
+    The owner confirms the domain; the worker reads robots.txt and the sitemaps, picks at
+    most ``max_pages`` pages of the site that robots.txt allows, and captures each one
+    (``ResearchCapture`` rows naming this read). At most one read per brand runs at a time."""
+
+    __tablename__ = "research_site_read"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        CheckConstraint(_in("status", SITE_READ_STATUSES), name="status_valid"),
+        CheckConstraint("max_pages BETWEEN 1 AND 50", name="max_pages_valid"),
+        CheckConstraint(
+            "(status IN ('requested', 'reading')) = (finished_at IS NULL)",
+            name="finished_when_done",
+        ),
+        CheckConstraint("status <> 'failed' OR reason IS NOT NULL", name="failure_has_reason"),
+        Index("ix_research_site_read_brand", "brand_id", "created_at"),
+        Index(
+            "uq_research_site_read_open",
+            "organization_id",
+            "brand_id",
+            unique=True,
+            postgresql_where=text("status IN ('requested', 'reading')"),
+        ),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    # The site's host name as the owner confirmed it (lower case, IDNA), without "www.".
+    domain: Mapped[str] = mapped_column(String(253))
+    max_pages: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(10), default="requested")
+    reason: Mapped[str | None] = mapped_column(String(40))
+    detail: Mapped[str | None] = mapped_column(String(500))
+    # The sitemaps that were read, and how many of the site's pages they listed.
+    sitemaps: Mapped[list[str]] = mapped_column(ARRAY(String(2000)), default=list)
+    pages_listed: Mapped[int | None] = mapped_column(Integer)
+    requested_by: Mapped[UUID]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
 class ResearchCapture(IdMixin, Base):
     """A person's request to read one public web page into research (backlog 3.1.3). The
     worker fetches it once (research.fetch) and, if it may, stores it as a ``web_page``
@@ -226,6 +274,14 @@ class ResearchCapture(IdMixin, Base):
             ["organization_id", "brand_id", "source_id"],
             ["research_source.organization_id", "research_source.brand_id", "research_source.id"],
         ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "site_read_id"],
+            [
+                "research_site_read.organization_id",
+                "research_site_read.brand_id",
+                "research_site_read.id",
+            ],
+        ),
         CheckConstraint(_in("status", CAPTURE_STATUSES), name="status_valid"),
         CheckConstraint(
             "(status = 'captured') = (source_id IS NOT NULL)", name="captured_has_source"
@@ -237,6 +293,11 @@ class ResearchCapture(IdMixin, Base):
             "status IN ('requested', 'captured') OR reason IS NOT NULL", name="outcome_has_reason"
         ),
         Index("ix_research_capture_brand", "brand_id", "created_at"),
+        Index(
+            "ix_research_capture_site_read",
+            "site_read_id",
+            postgresql_where=text("site_read_id IS NOT NULL"),
+        ),
         Index(
             "uq_research_capture_waiting",
             "organization_id",
@@ -256,6 +317,8 @@ class ResearchCapture(IdMixin, Base):
     detail: Mapped[str | None] = mapped_column(String(500))
     source_id: Mapped[UUID | None]
     requested_by: Mapped[UUID | None]
+    # Set when the page is one of a site read's (backlog 3.2.1).
+    site_read_id: Mapped[UUID | None]
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 

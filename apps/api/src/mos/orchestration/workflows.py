@@ -26,6 +26,7 @@ with workflow.unsafe.imports_passed_through():
         ReleaseActivities,
         ResearchQuestionActivities,
         ReviewActivities,
+        SiteReadActivities,
         SyncActivities,
     )
     from mos.orchestration.queues import sibling
@@ -65,6 +66,9 @@ with workflow.unsafe.imports_passed_through():
         ReviewRequest,
         SignInReleaseReport,
         SignInReleaseRequest,
+        SiteReadPlan,
+        SiteReadReport,
+        SiteReadRequest,
         SyncPlan,
         SyncReport,
         SyncRequest,
@@ -493,32 +497,92 @@ class WebCaptureWorkflow:
 
     @workflow.run
     async def run(self, request: WebCaptureRequest) -> WebCaptureReport:
+        return await _read_page(request)
+
+
+def _fetch_retry(retry_seconds: int, attempts: int) -> RetryPolicy:
+    return RetryPolicy(
+        initial_interval=timedelta(seconds=retry_seconds),
+        backoff_coefficient=2.0,
+        maximum_interval=timedelta(minutes=10),
+        maximum_attempts=attempts,
+    )
+
+
+def _fetch_failure(err: ActivityError) -> tuple[str, str | None]:
+    cause = err.cause
+    if isinstance(cause, ApplicationError) and cause.type in CAPTURE_UNAVAILABLE:
+        return cause.type or CAPTURE_FAILED, cause.message
+    return CAPTURE_FAILED, None
+
+
+async def _read_page(request: WebCaptureRequest) -> WebCaptureReport:
+    """Captures one page on the connectors pool, retried while it cannot be reached, then
+    recorded as failed."""
+    try:
+        done: WebCaptureReport = await workflow.execute_activity_method(
+            CaptureActivities.capture,
+            request,
+            task_queue=sibling(workflow.info().task_queue, "connectors"),
+            start_to_close_timeout=timedelta(minutes=3),
+            retry_policy=_fetch_retry(request.retry_seconds, request.attempts),
+        )
+        return done
+    except ActivityError as err:
+        reason, detail = _fetch_failure(err)
+        failed: WebCaptureReport = await workflow.execute_activity_method(
+            CaptureActivities.fail,
+            args=[request, reason, detail],
+            start_to_close_timeout=DB_TIMEOUT,
+            retry_policy=DB_RETRY,
+        )
+        return failed
+
+
+@workflow.defn(name="SiteRead")
+class SiteReadWorkflow:
+    """Reads the brand's own website into research (backlog 3.2.1), started by the outbox
+    relay under ``request.workflow_id``: robots.txt and the sitemaps name the pages (on the
+    connectors pool), each page is then captured like any web page, one at a time with a
+    pause between them, and the read is closed once every page has an outcome."""
+
+    @workflow.run
+    async def run(self, request: SiteReadRequest) -> SiteReadReport:
         try:
-            done: WebCaptureReport = await workflow.execute_activity_method(
-                CaptureActivities.capture,
+            plan: SiteReadPlan = await workflow.execute_activity_method(
+                SiteReadActivities.discover,
                 request,
                 task_queue=sibling(workflow.info().task_queue, "connectors"),
-                start_to_close_timeout=timedelta(minutes=3),
-                retry_policy=RetryPolicy(
-                    initial_interval=timedelta(seconds=request.retry_seconds),
-                    backoff_coefficient=2.0,
-                    maximum_interval=timedelta(minutes=10),
-                    maximum_attempts=request.attempts,
-                ),
+                start_to_close_timeout=timedelta(minutes=5),
+                retry_policy=_fetch_retry(request.retry_seconds, request.attempts),
             )
-            return done
         except ActivityError as err:
-            cause = err.cause
-            reason, detail = CAPTURE_FAILED, None
-            if isinstance(cause, ApplicationError) and cause.type in CAPTURE_UNAVAILABLE:
-                reason, detail = cause.type, cause.message
-            failed: WebCaptureReport = await workflow.execute_activity_method(
-                CaptureActivities.fail,
+            reason, detail = _fetch_failure(err)
+            failed: SiteReadReport = await workflow.execute_activity_method(
+                SiteReadActivities.fail,
                 args=[request, reason, detail],
                 start_to_close_timeout=DB_TIMEOUT,
                 retry_policy=DB_RETRY,
             )
             return failed
+        for n, capture_id in enumerate(plan.capture_ids):
+            if n and request.pause_seconds:
+                await workflow.sleep(timedelta(seconds=request.pause_seconds))
+            await _read_page(
+                WebCaptureRequest(
+                    org_id=request.org_id,
+                    capture_id=capture_id,
+                    retry_seconds=request.retry_seconds,
+                    attempts=request.attempts,
+                )
+            )
+        done: SiteReadReport = await workflow.execute_activity_method(
+            SiteReadActivities.finish,
+            request,
+            start_to_close_timeout=DB_TIMEOUT,
+            retry_policy=DB_RETRY,
+        )
+        return done
 
 
 # Two planner attempts and one review; the bound stops a step that keeps asking for more.

@@ -64,6 +64,9 @@ from mos.orchestration.types import (
     ReviewRequest,
     SignInReleaseReport,
     SignInReleaseRequest,
+    SiteReadPlan,
+    SiteReadReport,
+    SiteReadRequest,
     SyncPlan,
     SyncReport,
     SyncRequest,
@@ -72,6 +75,7 @@ from mos.orchestration.types import (
 )
 from mos.outbox.stream import stream_key
 from mos.research import capture as captures
+from mos.research import site as sites
 from mos.research.fetch import FetchUnavailableError, PageFetcher
 
 logger = logging.getLogger(__name__)
@@ -542,6 +546,42 @@ class CaptureActivities:
         return WebCaptureReport(
             capture_id=request.capture_id, status=done.status, reason=done.reason
         )
+
+
+@dataclass
+class SiteReadActivities:
+    """Reads the brand's own website (mos.research.site). ``discover`` runs on the
+    connectors pool, the only one with a page fetcher; ``finish`` and ``fail`` only write.
+    The pages themselves are read by ``CaptureActivities``."""
+
+    maker: async_sessionmaker[AsyncSession]
+    fetcher: PageFetcher | None = None
+
+    @activity.defn(name="research_site_discover")
+    async def discover(self, request: SiteReadRequest) -> SiteReadPlan:
+        if self.fetcher is None:
+            raise ApplicationError("this worker cannot fetch pages", type="capture_setup")
+        try:
+            ids = await sites.discover(
+                self.maker, self.fetcher, request.org_id, request.site_read_id
+            )
+        except FetchUnavailableError as err:
+            raise ApplicationError(err.detail or err.code, type=err.code) from None
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+        return SiteReadPlan(capture_ids=ids)
+
+    @activity.defn(name="research_site_finish")
+    async def finish(self, request: SiteReadRequest) -> SiteReadReport:
+        row = await sites.finish(self.maker, request.org_id, request.site_read_id)
+        return SiteReadReport(site_read_id=row.id, status=row.status, reason=row.reason)
+
+    @activity.defn(name="research_site_fail")
+    async def fail(
+        self, request: SiteReadRequest, reason: str, detail: str | None
+    ) -> SiteReadReport:
+        row = await sites.fail(self.maker, request.org_id, request.site_read_id, reason, detail)
+        return SiteReadReport(site_read_id=row.id, status=row.status, reason=row.reason)
 
 
 @dataclass

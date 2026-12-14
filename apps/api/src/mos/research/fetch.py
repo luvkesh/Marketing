@@ -45,6 +45,9 @@ PORTS = {"http": 80, "https": 443}
 REDIRECTS = frozenset({301, 302, 303, 307, 308})
 # Media types we keep, and what the text extractor calls them.
 TYPES = {"text/html": "text/html", "application/xhtml+xml": "text/html", "text/plain": "text/plain"}
+HTML_ACCEPT = "text/html,application/xhtml+xml,text/plain;q=0.9"
+# Sitemaps (sitemaps.org), read by mos.research.site; never handed to the text extractor.
+XML_TYPES = {"application/xml": "application/xml", "text/xml": "application/xml"}
 TIMEOUT = httpx.Timeout(20.0, connect=10.0)
 NAT64 = ipaddress.ip_network("64:ff9b::/96")
 
@@ -94,7 +97,7 @@ class Target:
 @dataclass(frozen=True)
 class Page:
     url: str  # after redirects: the page that was read
-    media_type: str  # text/html or text/plain
+    media_type: str  # text/html or text/plain (application/xml for a sitemap)
     charset: str | None
     body: bytes
     fetched_at: datetime
@@ -183,9 +186,17 @@ class PageFetcher:
         self._allow_private = allow_private
         self._max_bytes = max_bytes
 
-    async def fetch(self, url: str, now: Callable[[], datetime] | None = None) -> Page:
+    async def fetch(
+        self,
+        url: str,
+        now: Callable[[], datetime] | None = None,
+        *,
+        types: dict[str, str] = TYPES,
+    ) -> Page:
+        """``types`` are the media types kept (``XML_TYPES`` for a sitemap)."""
         current = target(url)
         rules: dict[str, Protego | None] = {}
+        accept = HTML_ACCEPT if types is TYPES else ",".join(types)
         async with self._client() as client:
             for _ in range(MAX_REDIRECTS + 1):
                 if current.origin not in rules:
@@ -194,12 +205,17 @@ class PageFetcher:
                 if allowed is not None and not allowed.can_fetch(current.url, AGENT):
                     raise FetchRefusedError("robots_txt", f"{current.origin}/robots.txt")
                 address = await self._address(current)
-                response = await self._get(client, current, address, self._max_bytes)
+                response = await self._get(client, current, address, self._max_bytes, accept=accept)
                 if response.status in REDIRECTS and response.location:
                     current = target(str(httpx.URL(current.url).join(response.location)))
                     continue
-                return self._page(current, address, response, now)
+                return self._page(current, address, response, now, types)
         raise FetchRefusedError("too_many_redirects", str(MAX_REDIRECTS))
+
+    async def robots(self, url: str) -> Protego | None:
+        """The robots.txt rules of the URL's origin, or None when it has none."""
+        async with self._client() as client:
+            return await self._robots(client, target(url))
 
     def _page(
         self,
@@ -207,6 +223,7 @@ class PageFetcher:
         address: str,
         response: _Response,
         now: Callable[[], datetime] | None,
+        types: dict[str, str],
     ) -> Page:
         status = response.status
         if status == 429 or status >= 500:
@@ -214,7 +231,7 @@ class PageFetcher:
         if not 200 <= status < 300:
             raise FetchRefusedError("http_status", str(status))
         media, _, params = response.content_type.partition(";")
-        kind = TYPES.get(media.strip().lower())
+        kind = types.get(media.strip().lower())
         if kind is None:
             raise FetchRefusedError("unsupported_type", media.strip()[:100] or None)
         charset = None
@@ -259,7 +276,14 @@ class PageFetcher:
         return addresses[0]
 
     async def _get(
-        self, client: httpx.AsyncClient, at: Target, address: str, limit: int, *, cut: bool = False
+        self,
+        client: httpx.AsyncClient,
+        at: Target,
+        address: str,
+        limit: int,
+        *,
+        cut: bool = False,
+        accept: str = HTML_ACCEPT,
     ) -> _Response:
         """One GET to the checked address. ``cut`` keeps the first ``limit`` bytes instead
         of refusing a longer body (robots.txt)."""
@@ -273,7 +297,7 @@ class PageFetcher:
             headers={
                 "Host": at.host if default else f"{at.host}:{at.port}",
                 "User-Agent": USER_AGENT,
-                "Accept": "text/html,application/xhtml+xml,text/plain;q=0.9",
+                "Accept": accept,
             },
             extensions={"sni_hostname": at.host} if at.scheme == "https" else {},
         )

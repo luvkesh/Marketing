@@ -17,6 +17,8 @@ turned into Temporal calls:
   provider (unless another sign-in of the same person uses it) and deletes the sign-in.
 - ``research.capture_requested`` starts ``WebCapture``, which reads the requested web page
   into research once (or records why it could not);
+- ``research.site_read_requested`` starts ``SiteRead``, which reads the brand's own website
+  (robots.txt, the sitemaps, then at most 50 pages one at a time) into research once;
 - ``planning.monthly_plan_requested`` starts ``MonthlyPlan``, which has the CMO monthly
   planner draft the plan once (it ends proposed, applied, escalated, refused or failed);
 - ``research.question_asked`` starts ``ResearchQuestion``, which has the research agent
@@ -68,6 +70,7 @@ from mos.orchestration.types import (
     OrgDeletionRequest,
     ResearchQuestionRunRequest,
     SignInReleaseRequest,
+    SiteReadRequest,
     WebCaptureRequest,
 )
 from mos.orchestration.workflows import (
@@ -79,6 +82,7 @@ from mos.orchestration.workflows import (
     OrgDeletionWorkflow,
     ResearchQuestionWorkflow,
     SignInReleaseWorkflow,
+    SiteReadWorkflow,
     TaskGraphWorkflow,
     WebCaptureWorkflow,
 )
@@ -115,6 +119,7 @@ class Relay:
             "org.deletion_cancelled": self._signal_org_deletion,
             "integration.sign_in_released": self._start_sign_in_release,
             "research.capture_requested": self._start_web_capture,
+            "research.site_read_requested": self._start_site_read,
             "planning.monthly_plan_requested": self._start_monthly_plan,
             "research.question_asked": self._start_research_question,
             "opportunities.suggestions_requested": self._start_opportunity_suggestion,
@@ -184,6 +189,18 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # captured, refused or failed already
             await self._client.start_workflow(
                 WebCaptureWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_site_read(self, event: OutboxEvent) -> None:
+        request = SiteReadRequest(org_id=event.organization_id, site_read_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # read once already
+            await self._client.start_workflow(
+                SiteReadWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

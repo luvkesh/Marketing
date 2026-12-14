@@ -1,5 +1,5 @@
-"""Marketing strategy versions and the campaign tree (backlog 3.4.1), and the content
-calendar with its revision history (3.5.1).
+"""Marketing strategy versions and the campaign tree (backlog 3.4.1), the content calendar
+with its revision history (3.5.1), and AI agents' proposed calendar changes (3.5.3).
 
 A strategy covers one brand and one period (a quarter, a year). It is written as a draft,
 sent for review, and approved by a person who may approve strategies and did not write it.
@@ -281,6 +281,10 @@ class CalendarEntryRevision(IdMixin, Base):
             ["organization_id", "agent_execution_id"],
             ["agent_execution.organization_id", "agent_execution.id"],
         ),
+        ForeignKeyConstraint(
+            ["organization_id", "proposal_id"],
+            ["calendar_change_proposal.organization_id", "calendar_change_proposal.id"],
+        ),
         UniqueConstraint("entry_id", "version"),
         CheckConstraint(_in("change", REVISION_CHANGES), name="change_valid"),
         CheckConstraint(_in("actor_type", ACTORS), name="actor_valid"),
@@ -308,4 +312,74 @@ class CalendarEntryRevision(IdMixin, Base):
     actor_type: Mapped[str] = mapped_column(String(10))
     user_id: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
     agent_execution_id: Mapped[UUID | None]
+    # The agent's proposal this change carries out: applied by the agent itself when the
+    # gateway allowed it, or accepted by the person named above.
+    proposal_id: Mapped[UUID | None]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+PROPOSAL_KINDS = ("edit", "status")
+# pending: waits for a person. applied: the gateway allowed it and the agent's change was made.
+# accepted / rejected: a person decided. refused: the gateway denied it (a pause, no
+# delegation, a policy rule), so nobody can accept it.
+PROPOSAL_STATUSES = ("pending", "applied", "accepted", "rejected", "refused")
+
+
+class CalendarChangeProposal(IdMixin, Base):
+    """An AI agent's change to a calendar entry (backlog 3.5.3), decided by the Action Gateway
+    as ``calendar.revise_future``. Applied at once when allowed (the entry more than 48 hours
+    ahead, at a level that lets the agent act alone); otherwise it waits here for a person."""
+
+    __tablename__ = "calendar_change_proposal"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "id"),
+        UniqueConstraint("action_request_id"),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "entry_id"],
+            ["calendar_entry.organization_id", "calendar_entry.brand_id", "calendar_entry.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "agent_execution_id"],
+            ["agent_execution.organization_id", "agent_execution.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "action_request_id"],
+            ["action_request.organization_id", "action_request.id"],
+        ),
+        CheckConstraint(_in("kind", PROPOSAL_KINDS), name="kind_valid"),
+        CheckConstraint(_in("status", PROPOSAL_STATUSES), name="status_valid"),
+        CheckConstraint(
+            "(kind = 'edit' AND changes IS NOT NULL AND target_status IS NULL) OR "
+            "(kind = 'status' AND target_status IS NOT NULL AND changes IS NULL)",
+            name="kind_has_its_change",
+        ),
+        CheckConstraint(
+            "(status IN ('accepted', 'rejected')) = (decided_by IS NOT NULL)",
+            name="decided_by_a_person",
+        ),
+        CheckConstraint("(decided_by IS NULL) = (decided_at IS NULL)", name="decided_at_set"),
+        CheckConstraint("base_version >= 1", name="base_version_positive"),
+        Index("ix_calendar_change_proposal_brand_status", "brand_id", "status"),
+        Index("ix_calendar_change_proposal_entry", "entry_id"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    entry_id: Mapped[UUID]
+    # The entry version the agent saw. A person can accept only while the entry is unchanged.
+    base_version: Mapped[int] = mapped_column(Integer)
+    kind: Mapped[str] = mapped_column(String(10))
+    # Edits: the fields and their new values, as JSON (ids and times as strings).
+    changes: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
+    target_status: Mapped[str | None] = mapped_column(String(20))
+    reason: Mapped[str] = mapped_column(String(1000))
+    agent_execution_id: Mapped[UUID]
+    # "<id>@<version>", the requester the gateway saw.
+    agent_ref: Mapped[str] = mapped_column(String(80))
+    action_request_id: Mapped[UUID]
+    status: Mapped[str] = mapped_column(String(10))
+    decided_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    note: Mapped[str | None] = mapped_column(String(1000))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

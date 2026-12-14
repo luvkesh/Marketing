@@ -452,6 +452,64 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Proposals
+         * @description AI agents' proposed changes, newest first, with the gateway's decision.
+         */
+        get: operations["list_proposals_api_v1_orgs__org_id__brands__brand_id__calendar_proposals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-proposals/{proposal_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept Proposal
+         * @description Carry out the agent's change as yourself. Only while the entry is still the version
+         *     the agent saw (409 ``proposal_outdated``).
+         */
+        post: operations["accept_proposal_api_v1_orgs__org_id__brands__brand_id__calendar_proposals__proposal_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-proposals/{proposal_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Proposal */
+        post: operations["reject_proposal_api_v1_orgs__org_id__brands__brand_id__calendar_proposals__proposal_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns": {
         parameters: {
             query?: never;
@@ -3102,6 +3160,89 @@ export interface components {
              */
             version: number;
         };
+        /** CalendarProposalDecisionIn */
+        CalendarProposalDecisionIn: {
+            /** Note */
+            note?: string | null;
+        };
+        /** CalendarProposalOut */
+        CalendarProposalOut: {
+            /**
+             * Agent Execution Id
+             * Format: uuid
+             */
+            agent_execution_id: string;
+            /** Agent Ref */
+            agent_ref: string;
+            /** Autonomy Level */
+            autonomy_level: number | null;
+            /**
+             * Base Version
+             * @description The entry version the agent saw.
+             */
+            base_version: number;
+            /**
+             * Changes
+             * @description Edits: the fields and their proposed values (ids and times as strings).
+             */
+            changes: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decided By */
+            decided_by: string | null;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "allow" | "needs_approval" | "deny";
+            /**
+             * Entry Id
+             * Format: uuid
+             */
+            entry_id: string;
+            /** Entry Topic */
+            entry_topic: string;
+            /** Entry Version */
+            entry_version: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "edit" | "status";
+            /** Note */
+            note: string | null;
+            /**
+             * Outdated
+             * @description Pending, but the entry changed since: reject only.
+             */
+            outdated: boolean;
+            /** Reason */
+            reason: string;
+            /**
+             * Reasons
+             * @description Why the gateway decided as it did.
+             */
+            reasons: components["schemas"]["GatewayReasonOut"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "applied" | "accepted" | "rejected" | "refused";
+            /** Target Status */
+            target_status: ("idea" | "planned" | "in_production" | "ready" | "cancelled") | null;
+        };
         /** CalendarRevisionOut */
         CalendarRevisionOut: {
             /**
@@ -3136,6 +3277,11 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /**
+             * Proposal Id
+             * @description The agent's proposal this change carries out.
+             */
+            proposal_id: string | null;
             /** Reason */
             reason: string | null;
             /** User Id */
@@ -4067,6 +4213,15 @@ export interface components {
             confirmed: components["schemas"]["FactOut"][];
             /** Proposals */
             proposals: components["schemas"]["FactOut"][];
+        };
+        /** GatewayReasonOut */
+        GatewayReasonOut: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            /** Step */
+            step: string;
         };
         /** GuidelineIn */
         GuidelineIn: {
@@ -7765,6 +7920,115 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CalendarEntryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_proposals_api_v1_orgs__org_id__brands__brand_id__calendar_proposals_get: {
+        parameters: {
+            query?: {
+                status?: ("pending" | "applied" | "accepted" | "rejected" | "refused")[] | null;
+                entry_id?: string | null;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarProposalOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_proposal_api_v1_orgs__org_id__brands__brand_id__calendar_proposals__proposal_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CalendarProposalDecisionIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarProposalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_proposal_api_v1_orgs__org_id__brands__brand_id__calendar_proposals__proposal_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CalendarProposalDecisionIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarProposalOut"];
                 };
             };
             /** @description Validation Error */

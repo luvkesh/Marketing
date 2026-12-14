@@ -1,6 +1,8 @@
-"""The content calendar (backlog 3.5.1). Reading needs ``knowledge.read``; planning and
-changing entries need ``planning.write``. Every change names the entry version it was made
-on and writes a revision (``mos.planning.calendar``)."""
+"""The content calendar (backlog 3.5.1) and AI agents' proposed changes to it (3.5.3).
+Reading needs ``knowledge.read``; planning and changing entries, and accepting or rejecting
+proposals, need ``planning.write``. Every change names the entry version it was made on and
+writes a revision (``mos.planning.calendar``). Agents propose through their workflows, never
+through this API (``mos.planning.proposals``)."""
 
 from datetime import date, datetime
 from typing import Annotated, Any, Literal
@@ -9,11 +11,13 @@ from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict, Field, NaiveDatetime, computed_field
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
 from mos.core.errors import ProblemError
 from mos.planning import calendar as svc
+from mos.planning import proposals as proposal_svc
 from mos.planning.models import CalendarEntry, CalendarEntryRevision
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["calendar"])
@@ -122,7 +126,73 @@ class CalendarRevisionOut(BaseModel):
     actor_type: Literal["user", "agent"]
     user_id: UUID | None
     agent_execution_id: UUID | None
+    proposal_id: UUID | None = Field(description="The agent's proposal this change carries out.")
     created_at: datetime
+
+
+ProposalStatus = Literal["pending", "applied", "accepted", "rejected", "refused"]
+
+
+class GatewayReasonOut(BaseModel):
+    step: str
+    code: str
+    message: str
+
+
+class CalendarProposalOut(BaseModel):
+    id: UUID
+    entry_id: UUID
+    entry_topic: str
+    entry_version: int
+    base_version: int = Field(description="The entry version the agent saw.")
+    outdated: bool = Field(description="Pending, but the entry changed since: reject only.")
+    kind: Literal["edit", "status"]
+    changes: dict[str, Any] | None = Field(
+        description="Edits: the fields and their proposed values (ids and times as strings)."
+    )
+    target_status: EntryStatus | None
+    reason: str
+    agent_ref: str
+    agent_execution_id: UUID
+    status: ProposalStatus
+    decision: Literal["allow", "needs_approval", "deny"]
+    reasons: list[GatewayReasonOut] = Field(description="Why the gateway decided as it did.")
+    autonomy_level: int | None
+    decided_by: UUID | None
+    decided_at: datetime | None
+    note: str | None
+    created_at: datetime
+
+    @classmethod
+    def of(cls, listed: proposal_svc.Listed) -> "CalendarProposalOut":
+        p, request, entry = listed.proposal, listed.request, listed.entry
+        return cls(
+            id=p.id,
+            entry_id=p.entry_id,
+            entry_topic=entry.topic,
+            entry_version=entry.version,
+            base_version=p.base_version,
+            outdated=listed.outdated,
+            kind=p.kind,
+            changes=p.changes,
+            target_status=p.target_status,
+            reason=p.reason,
+            agent_ref=p.agent_ref,
+            agent_execution_id=p.agent_execution_id,
+            status=p.status,
+            decision=request.decision,
+            reasons=[GatewayReasonOut(**r) for r in request.reasons],
+            autonomy_level=request.autonomy_level,
+            decided_by=p.decided_by,
+            decided_at=p.decided_at,
+            note=p.note,
+            created_at=p.created_at,
+        )
+
+
+class CalendarProposalDecisionIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    note: str | None = Field(default=None, max_length=1000)
 
 
 REQUIRED = ("topic", "objective_id", "kpi_key", "channel", "format", "planned_local")
@@ -235,3 +305,47 @@ async def entry_revisions(entry_id: UUID, s: Read, maker: Maker) -> list[Calenda
     """Every change, oldest first."""
     async with tenant_session(s.ctx, maker) as session:
         return await svc.revisions(session, s.brand_id, entry_id)
+
+
+@router.get("/calendar-proposals", response_model=list[CalendarProposalOut])
+async def list_proposals(
+    s: Read,
+    maker: Maker,
+    status: Annotated[list[ProposalStatus] | None, Query()] = None,
+    entry_id: UUID | None = None,
+) -> list[CalendarProposalOut]:
+    """AI agents' proposed changes, newest first, with the gateway's decision."""
+    async with tenant_session(s.ctx, maker) as session:
+        rows = await proposal_svc.proposals(
+            session, s.brand_id, entry_id=entry_id, statuses=status or ()
+        )
+        return [CalendarProposalOut.of(r) for r in rows]
+
+
+async def _decided(
+    s: BrandScope,
+    maker: async_sessionmaker[AsyncSession],
+    proposal_id: UUID,
+    body: CalendarProposalDecisionIn,
+    accept: bool,
+) -> CalendarProposalOut:
+    async with tenant_session(s.ctx, maker) as session:
+        decide = proposal_svc.accept if accept else proposal_svc.reject
+        await decide(session, s.ctx, s.brand_id, proposal_id, note=body.note)
+        return CalendarProposalOut.of(await proposal_svc.one(session, s.brand_id, proposal_id))
+
+
+@router.post("/calendar-proposals/{proposal_id}/accept", response_model=CalendarProposalOut)
+async def accept_proposal(
+    proposal_id: UUID, s: Write, maker: Maker, body: CalendarProposalDecisionIn | None = None
+) -> CalendarProposalOut:
+    """Carry out the agent's change as yourself. Only while the entry is still the version
+    the agent saw (409 ``proposal_outdated``)."""
+    return await _decided(s, maker, proposal_id, body or CalendarProposalDecisionIn(), True)
+
+
+@router.post("/calendar-proposals/{proposal_id}/reject", response_model=CalendarProposalOut)
+async def reject_proposal(
+    proposal_id: UUID, s: Write, maker: Maker, body: CalendarProposalDecisionIn | None = None
+) -> CalendarProposalOut:
+    return await _decided(s, maker, proposal_id, body or CalendarProposalDecisionIn(), False)

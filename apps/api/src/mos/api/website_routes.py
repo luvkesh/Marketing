@@ -59,6 +59,7 @@ class CmsOut(BaseModel):
     staging: str
     revisions: bool
     verified_by: str
+    fields: list[str] = Field(description="The page fields the product may set.")
 
 
 class SiteOut(BaseModel):
@@ -120,6 +121,24 @@ class PageOut(BaseModel):
     zone: ZoneOut | None
 
 
+class PageDetailOut(PageOut):
+    fields: dict[str, str] = Field(description="The page's text as the CMS returns it now.")
+
+
+def _page_out(found: sites.Page) -> dict[str, Any]:
+    return {
+        "ref": found.read.ref,
+        "kind": found.read.kind,
+        "path": found.read.path,
+        "status": found.read.status,
+        "version": found.read.version,
+        "title": found.read.fields.get("title", ""),
+        "url": found.read.url,
+        "protected": found.protected_by is not None,
+        "zone": _zone(found.protected_by) if found.protected_by is not None else None,
+    }
+
+
 def _cms(website: Website | None) -> CmsOut | None:
     if website is None:
         return None
@@ -130,6 +149,7 @@ def _cms(website: Website | None) -> CmsOut | None:
         staging=website.staging,
         revisions=website.revisions,
         verified_by=website.verified_by,
+        fields=list(website.fields),
     )
 
 
@@ -261,20 +281,17 @@ async def list_pages(site_id: UUID, s: Read, maker: Maker) -> Any:
     async with tenant_session(s.ctx, maker) as session:
         site = await sites.get(session, s.brand_id, site_id)
         found = await sites.pages(session, s.ctx, site)
-        return [
-            PageOut(
-                ref=p.read.ref,
-                kind=p.read.kind,
-                path=p.read.path,
-                status=p.read.status,
-                version=p.read.version,
-                title=p.read.fields.get("title", ""),
-                url=p.read.url,
-                protected=p.protected_by is not None,
-                zone=_zone(p.protected_by) if p.protected_by is not None else None,
-            )
-            for p in found
-        ]
+        return [PageOut.model_validate(_page_out(p)) for p in found]
+
+
+@router.get("/brands/{brand_id}/sites/{site_id}/pages/{ref}", response_model=PageDetailOut)
+async def get_page(site_id: UUID, ref: str, s: Read, maker: Maker) -> Any:
+    """One page as its CMS returns it now, with its fields, for drafting a change; marked if
+    a zone protects it. 404 ``page_not_found``."""
+    async with tenant_session(s.ctx, maker) as session:
+        site = await sites.get(session, s.brand_id, site_id)
+        found = await sites.page(session, s.ctx, site, ref)
+        return PageDetailOut.model_validate({**_page_out(found), "fields": dict(found.read.fields)})
 
 
 class FindingOut(BaseModel):

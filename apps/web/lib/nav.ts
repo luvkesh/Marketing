@@ -32,6 +32,7 @@ export const NAV: readonly NavItem[] = [
   { segment: "calendar", label: "Calendar" },
   { segment: "studio", label: "Studio" },
   { segment: "community", label: "Community" },
+  { segment: "website", label: "Website" },
   { segment: "analytics", label: "Analytics" },
   { segment: "costs", label: "Costs" },
   { segment: "integrations", label: "Integrations" },

@@ -286,3 +286,23 @@ async def pages(session: AsyncSession, ctx: OrgContext, site: Site) -> list[Page
     found = await integrations.read(session, ctx, account, listing)
     every = await zones_of(session, site)
     return [Page(p, zones.protecting(every, p.kind, p.path)) for p in found]
+
+
+async def page(session: AsyncSession, ctx: OrgContext, site: Site, ref: str) -> Page:
+    """One page as the CMS returns it now (its fields too), with the zone that protects it.
+    404 ``page_not_found`` when the CMS has no such page on this site."""
+    if site.mode != "cms" or site.integration_account_id is None:
+        raise ProblemError(
+            409, "assisted_site", "the site has no CMS account; its pages are changed by a person"
+        )
+    account = await session.get(IntegrationAccount, site.integration_account_id)
+    if account is None:
+        raise not_found("integration account")
+
+    async def reading(connector: Connector, acct: Account) -> PageRead | None:
+        return await cast("SiteConnector", connector).read_page(acct, ref)
+
+    found = await integrations.read(session, ctx, account, reading)
+    if found is None:
+        raise ProblemError(404, "page_not_found", "the CMS has no such page on this site")
+    return Page(found, zones.protecting(await zones_of(session, site), found.kind, found.path))

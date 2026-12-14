@@ -103,6 +103,20 @@ async def test_a_cms_site_takes_its_address_from_the_cms(t: Team, test_db: DbHan
     assert by_path["/cart"]["zone"]["pattern"] == "**/cart/**"
     assert by_path["/my-account"]["zone"]["source"] == "default"
     assert by_path["/refund-policy"]["zone"]["pattern"] == "**/refund-policy"
+    assert site["cms"]["fields"] == ["title", "body", "excerpt", "meta_title", "meta_description"]
+    # One page with its text, for drafting; a protected one says which zone.
+    about = await t.made(
+        "viewer", "GET", f"/sites/{site['id']}/pages/{by_path['/about']['ref']}", None
+    )
+    assert about["fields"]["title"] == "About us"
+    assert about["fields"]["body"].startswith("<h1>About us</h1>")
+    assert about["protected"] is False
+    cart = await t.made(
+        "viewer", "GET", f"/sites/{site['id']}/pages/{by_path['/cart']['ref']}", None
+    )
+    assert cart["zone"]["pattern"] == "**/cart/**"
+    missing = await t.call("viewer", "GET", f"/sites/{site['id']}/pages/no-such-page")
+    assert problem(missing) == (404, "page_not_found")
 
     checked = await protection(t, site, "/en-in/Checkout/pay")
     assert checked["path"] == "/en-in/checkout/pay"

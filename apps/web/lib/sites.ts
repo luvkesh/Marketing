@@ -1,0 +1,160 @@
+/**
+ * The brand's websites and changes to their pages (backlog 6.1). A change is drafted against
+ * the page as its CMS returns it, checked, approved by someone other than its writer, then
+ * published through the Action Gateway and shown as published only once the CMS and the
+ * public address show it. Protected pages (checkout, cart, account, legal, theme code and
+ * zones the brand adds) are never changed here.
+ */
+import type { Schemas } from "@mos/api-client";
+import type { Tone } from "@mos/ui";
+
+export type Site = Schemas["SiteOut"];
+export type Zone = Schemas["ZoneOut"];
+export type SitePage = Schemas["PageOut"];
+export type PageDetail = Schemas["PageDetailOut"];
+export type SiteChange = Schemas["SiteChangeOut"];
+export type ChangeStatus = SiteChange["status"];
+
+/** Who may add or archive a site (`integrations.manage`). */
+export const SITE_ROLES: readonly string[] = ["owner", "admin"];
+/** Who may add or remove a protected zone (`governance.manage`, with a recent second factor). */
+export const ZONE_ROLES: readonly string[] = ["owner", "admin"];
+/** Who may draft a change and send it for review (`creative.write`). */
+export const WRITER_ROLES: readonly string[] = ["owner", "admin", "marketer"];
+/** Who may approve or reject one (`content.approve`; never its writer). */
+export const REVIEWER_ROLES: readonly string[] = ["owner", "admin", "approver"];
+/** Who may ask to publish or roll back (`actions.execute`). */
+export const PUBLISHER_ROLES: readonly string[] = ["owner", "admin", "marketer"];
+
+/** The page fields a change can set, in the order people read them. */
+export const FIELDS = ["title", "body", "excerpt", "meta_title", "meta_description", "canonical"] as const;
+export type FieldName = (typeof FIELDS)[number];
+
+export const FIELD_LABEL: Record<FieldName, string> = {
+  title: "Title",
+  body: "Body (HTML)",
+  excerpt: "Excerpt",
+  meta_title: "Meta title",
+  meta_description: "Meta description",
+  canonical: "Canonical address",
+};
+
+export const CHANGE_STATUS: Record<ChangeStatus, { label: string; tone: Tone }> = {
+  draft: { label: "Draft", tone: "neutral" },
+  in_review: { label: "In review", tone: "info" },
+  approved: { label: "Approved", tone: "accent" },
+  rejected: { label: "Rejected", tone: "danger" },
+  superseded: { label: "Superseded", tone: "neutral" },
+  queued: { label: "Queued", tone: "info" },
+  awaiting_approval: { label: "Waiting for approval", tone: "warning" },
+  unknown: { label: "Checking", tone: "warning" },
+  published: { label: "Published", tone: "success" },
+  failed: { label: "Failed", tone: "danger" },
+  rolled_back: { label: "Rolled back", tone: "neutral" },
+};
+
+/** Statuses on the way to the site: the workflow is still working on it. */
+export const IN_FLIGHT: ReadonlySet<ChangeStatus> = new Set(["queued", "awaiting_approval", "unknown"]);
+
+const SOURCE_LABEL: Record<Zone["source"], string> = {
+  default: "always protected",
+  platform: "protected by the CMS",
+  brand: "added by the brand",
+};
+
+/** "/cart/** (always protected)" for a zone, or "theme files" for a kind of resource. */
+export function zoneText(zone: Pick<Zone, "kind" | "pattern" | "source">): string {
+  const what = zone.kind === "resource" ? `${zone.pattern.replaceAll("_", " ")} files` : zone.pattern;
+  return `${what} (${SOURCE_LABEL[zone.source]})`;
+}
+
+export function changeKindLabel(change: Pick<SiteChange, "kind">): string {
+  return change.kind === "new" ? "New page" : change.kind === "rollback" ? "Rollback" : "Update";
+}
+
+export interface FieldDiff {
+  field: FieldName;
+  before: string;
+  after: string;
+}
+
+/**
+ * The fields a change sets differently from the page as it was, in reading order. A new page
+ * has no "before"; a rollback that empties a field shows it going to "".
+ */
+export function diffFields(before: Record<string, string> | null | undefined, after: Record<string, string>): FieldDiff[] {
+  const was = before ?? {};
+  const out: FieldDiff[] = [];
+  for (const field of FIELDS) {
+    const b = was[field] ?? "";
+    const a = after[field] ?? (before ? b : "");
+    if (a !== b) out.push({ field, before: b, after: a });
+  }
+  return out;
+}
+
+const escape = (value: string) =>
+  value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+
+/**
+ * The page as the change would show it, for a sandboxed frame (no scripts, no same origin):
+ * the title as its heading, then the body. The page's own theme is not applied, and the
+ * body is shown as written, which the frame's sandbox makes safe.
+ */
+export function previewDocument(fields: Record<string, string>): string {
+  const title = fields.title ?? "";
+  return [
+    "<!doctype html><html><head><meta charset=\"utf-8\">",
+    `<title>${escape(title)}</title>`,
+    "<style>body{font:15px/1.5 system-ui,sans-serif;margin:16px;color:#1a1a1a}img{max-width:100%}</style>",
+    "</head><body>",
+    `<p style="color:#666;font-size:12px;margin:0 0 8px">Preview${fields.meta_title ? `: ${escape(fields.meta_title)}` : ""}</p>`,
+    `<h1>${escape(title)}</h1>`,
+    fields.body ?? "",
+    "</body></html>",
+  ].join("");
+}
+
+/** What a person can do with a change now, given their role and whether they wrote it. */
+export function changeActions(
+  change: Pick<SiteChange, "status" | "kind" | "created_by">,
+  role: string,
+  me: string,
+): { submit: boolean; decide: boolean; publish: boolean; rollBack: boolean } {
+  return {
+    submit: change.status === "draft" && WRITER_ROLES.includes(role),
+    decide: change.status === "in_review" && REVIEWER_ROLES.includes(role) && change.created_by !== me,
+    publish: change.status === "approved" && PUBLISHER_ROLES.includes(role),
+    rollBack: change.status === "published" && change.kind !== "rollback" && PUBLISHER_ROLES.includes(role),
+  };
+}
+
+/** A sentence on where a change stands, for its page. */
+export function changeStatusText(change: Pick<SiteChange, "status" | "reason" | "kind">): string {
+  switch (change.status) {
+    case "draft":
+      return "A draft: nothing changes on the site. Send it for review to run its checks.";
+    case "in_review":
+      return "Waiting for a person who did not write it to approve or reject it.";
+    case "approved":
+      return "Approved. Publishing sends it through the Action Gateway as you.";
+    case "rejected":
+      return "Rejected. Draft the page again to try another change.";
+    case "superseded":
+      return "A newer draft of this page took its place.";
+    case "queued":
+      return "On its way: the change workflow sends it through the Action Gateway.";
+    case "awaiting_approval":
+      return "A policy rule asked for an approval before it goes out.";
+    case "unknown":
+      return change.reason ?? "The CMS did not answer; the next attempt asks it first.";
+    case "published":
+      return change.kind === "rollback"
+        ? "Published: the CMS and the public address show the page as it was."
+        : "Published: the CMS and the public address show it.";
+    case "failed":
+      return change.reason ?? "It did not go out.";
+    case "rolled_back":
+      return "Rolled back: the page reads as it did before this change.";
+  }
+}

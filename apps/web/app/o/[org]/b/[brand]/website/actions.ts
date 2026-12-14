@@ -1,0 +1,151 @@
+"use server";
+
+import { randomUUID } from "node:crypto";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+
+import { api } from "@/lib/api";
+import { type FormState, optional, problemState, text } from "@/lib/form";
+import { FIELDS } from "@/lib/sites";
+
+const root = (org: string, brand: string) => `/o/${org}/b/${brand}/website`;
+
+/** Adds the brand's site: through a connected CMS account, or a person changes it (assisted). */
+export async function addSite(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const account = optional(form, "integration_account_id");
+  const baseUrl = optional(form, "base_url");
+  if (!account && !baseUrl) return { error: "Choose the CMS account, or write the site's address." };
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/sites", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body: { name: text(form, "name"), integration_account_id: account, base_url: account ? null : baseUrl },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(root(org, brand));
+  redirect(`${root(org, brand)}/${result.data.id}`);
+}
+
+/** A zone the brand adds: the product never changes pages there. Needs a recent second factor. */
+export async function addZone(org: string, brand: string, site: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const client = await api(`${root(org, brand)}/${site}`);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/zones", {
+    params: { path: { org_id: org, brand_id: brand, site_id: site } },
+    body: { kind: "path", pattern: text(form, "pattern"), reason: text(form, "reason") },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(`${root(org, brand)}/${site}`);
+  return { ok: `Protected: ${result.data.pattern}.` };
+}
+
+export async function removeZone(
+  org: string,
+  brand: string,
+  site: string,
+  zone: string,
+  _prev: FormState,
+  _form: FormData,
+): Promise<FormState> {
+  const client = await api(`${root(org, brand)}/${site}`);
+  const result = await client.DELETE("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/zones/{zone_id}", {
+    params: { path: { org_id: org, brand_id: brand, site_id: site, zone_id: zone } },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(`${root(org, brand)}/${site}`);
+  return { ok: "Removed." };
+}
+
+/** Drafts a change of one page: an update (`page_ref`) or a new page (`page_kind`, `slug`). */
+export async function draftChange(
+  org: string,
+  brand: string,
+  site: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const fields: Record<string, string> = {};
+  for (const field of FIELDS) {
+    const value = form.get(field);
+    if (typeof value === "string") fields[field] = field === "body" ? value : value.trim();
+  }
+  const pageRef = optional(form, "page_ref");
+  const client = await api(`${root(org, brand)}/${site}`);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes", {
+    params: { path: { org_id: org, brand_id: brand, site_id: site } },
+    body: pageRef
+      ? { fields, page_ref: pageRef }
+      : { fields, page_kind: optional(form, "page_kind"), slug: optional(form, "slug") },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(`${root(org, brand)}/${site}`);
+  redirect(`${root(org, brand)}/${site}/changes/${result.data.id}`);
+}
+
+type Step = "submit" | "publish" | "rollback";
+
+const DONE: Record<Step, string> = {
+  submit: "Sent for review. Its checks ran; a person who did not write it decides.",
+  publish: "Queued: it goes out through the Action Gateway as you, and shows Published once the CMS and the public address show it.",
+  rollback: "Rollback queued: it writes back the page as it was, through the Action Gateway as you.",
+};
+
+/** Sends a draft for review, or asks to publish an approved change or roll back a published one. */
+export async function changeStep(
+  org: string,
+  brand: string,
+  site: string,
+  change: string,
+  step: Step,
+  _prev: FormState,
+  _form: FormData,
+): Promise<FormState> {
+  const here = `${root(org, brand)}/${site}/changes/${change}`;
+  const client = await api(here);
+  const path = { org_id: org, brand_id: brand, site_id: site, change_id: change };
+  const key = { idempotency_key: `site-${step}-${randomUUID()}` };
+  const result =
+    step === "submit"
+      ? await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/submit", {
+          params: { path },
+        })
+      : step === "publish"
+        ? await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/publish", {
+            params: { path },
+            body: key,
+          })
+        : await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/rollback", {
+            params: { path },
+            body: key,
+          });
+  if (result.error) return problemState(result.error);
+  revalidatePath(here);
+  revalidatePath(`${root(org, brand)}/${site}`);
+  if (step === "rollback" && result.data) redirect(`${root(org, brand)}/${site}/changes/${result.data.id}`);
+  return { ok: DONE[step] };
+}
+
+/** A reviewer's call: approve (its checks passed) or reject with a note. */
+export async function decideChange(
+  org: string,
+  brand: string,
+  site: string,
+  change: string,
+  decision: "approved" | "rejected",
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const note = optional(form, "note");
+  if (decision === "rejected" && !note) return { error: "Say why it is rejected." };
+  const here = `${root(org, brand)}/${site}/changes/${change}`;
+  const client = await api(here);
+  const result = await client.POST(
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/decision",
+    {
+      params: { path: { org_id: org, brand_id: brand, site_id: site, change_id: change } },
+      body: { decision, note },
+    },
+  );
+  if (result.error) return problemState(result.error);
+  revalidatePath(here);
+  return { ok: decision === "approved" ? "Approved. It can be published now." : "Rejected." };
+}

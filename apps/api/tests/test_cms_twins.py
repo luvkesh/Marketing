@@ -167,3 +167,19 @@ async def test_twins_serve_only_demo() -> None:
     with pytest.raises(PermanentError, match="demo realm"):
         await twin.execute(live, new_page())
     assert not (await twin.verify_connection(demo_account("a:auth_expired"))).ok
+
+
+async def test_a_fresh_twin_changes_a_page_it_has_not_listed_yet() -> None:
+    # Another process (the connector worker) sends a change before reading the site.
+    account = demo_account()
+    about = next(p for p in await SimulatedSite("wordpress").pages(account) if p.path == "/about")
+    fresh = SimulatedSite("wordpress")
+    change = approved(
+        "website.content_update",
+        ref=about.ref,
+        base_version=about.version,
+        fields={"title": "About our team"},
+    )
+    result = await fresh.execute(account, change)
+    assert result.status == "succeeded"
+    assert (await fresh.verify_execution(account, change, result)).verified

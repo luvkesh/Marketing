@@ -6,7 +6,7 @@ with the decision. Nothing here can be reached by an agent.
 """
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
 from uuid import UUID
 
@@ -37,6 +37,7 @@ from mos.governance import execution
 from mos.governance import service as gateway
 from mos.governance.gateway import IntegrationState
 from mos.governance.models import ActionRequest
+from mos.integrations.credentials import CredentialAccess, access_token
 from mos.integrations.models import IntegrationAccount, IntegrationSignIn
 from mos.measurement import service as measurement
 from mos.measurement.models import DataSource
@@ -267,6 +268,7 @@ async def connect(
             account_ref=account_ref,
             realm=realm,
             freshness_sla_hours=profile.freshness_sla_hours,
+            settlement_days=profile.settlement_days,
         )
         source_id = source.id
     elif source_id is not None:
@@ -475,14 +477,23 @@ async def sync(
     resource: str,
     window: SyncWindow,
     limiter: RateLimiter | None = None,
+    credentials: CredentialAccess | None = None,
 ) -> SyncOutcome:
     """Read one window from the platform into measurement. Reading has no side effect at
-    the platform, so it does not go through the Action Gateway."""
+    the platform, so it does not go through the Action Gateway. A platform reached with a
+    sign-in syncs only in the connector worker, which holds ``credentials``."""
     if row.status != "connected":
         raise ProblemError(409, "integration_not_connected", f"integration is {row.status}")
     connector = connector_for(row.platform)
     if resource not in connector.profile.sync_resources:
         raise ProblemError(422, "unknown_resource", f"{row.platform} has no {resource!r}")
+    provider = connector.profile.oauth_provider
+    if provider is not None and credentials is None:
+        raise ProblemError(
+            409,
+            "sync_in_worker",
+            f"{row.platform} is read with a sign-in, so it syncs on its schedule in the worker",
+        )
     if row.data_source_id is None:
         raise ProblemError(409, "no_data_source", "this integration does not report numbers")
     source = await session.get(DataSource, row.data_source_id)
@@ -497,7 +508,11 @@ async def sync(
                 429, "rate_limited", "platform rate limit", {"retry_after_seconds": wait}
             )
     try:
-        result = await connector.sync(account_for(row), resource, window)
+        account = account_for(row)
+        if provider is not None and credentials is not None:
+            token = await access_token(session, ctx, credentials, row, provider, datetime.now(UTC))
+            account = replace(account, access_token=token)
+        result = await connector.sync(account, resource, window)
     except RateLimitedError as exc:
         if limiter is not None:
             await limiter.block(row.platform, row.account_ref, exc.retry_after_seconds)

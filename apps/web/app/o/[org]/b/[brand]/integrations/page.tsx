@@ -3,7 +3,7 @@ import { Badge, Card, EmptyState, Field, Input, PageHeader, Select } from "@mos/
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessDetail, freshnessOf } from "@/lib/freshness";
-import { platformLabel, statusTone } from "@/lib/integrations";
+import { directlyConnectable, platformLabel, statusTone } from "@/lib/integrations";
 import { defaultWindow } from "@/lib/periods";
 
 import { connectAccount, revokeAccount, syncAccount } from "./actions";
@@ -21,7 +21,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
   ]);
   const byPlatform = new Map(connectors.map((c) => [c.platform, c]));
   const sourceById = new Map(sources.map((s) => [s.id, s]));
-  const connectable = connectors.filter((c) => c.connectable);
+  const connectable = directlyConnectable(connectors);
   const window = defaultWindow(new Date());
 
   return (
@@ -38,7 +38,10 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
             </Card>
           ) : null}
           {accounts.map((a) => {
-            const resources = byPlatform.get(a.platform)?.sync_resources ?? [];
+            const platform = byPlatform.get(a.platform);
+            const resources = platform?.sync_resources ?? [];
+            // Accounts reached with a sign-in sync on a schedule in the worker, never from here.
+            const signedIn = Boolean(platform?.sign_in);
             const source = a.data_source_id ? sourceById.get(a.data_source_id) : undefined;
             const freshness = source ? freshnessOf(source.freshness) : undefined;
             return (
@@ -79,7 +82,10 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                     </>
                   ) : null}
                 </dl>
-                {a.status === "connected" && resources.length > 0 && a.data_source_id ? (
+                {a.status === "connected" && signedIn ? (
+                  <p className="text-[13px] text-fg-muted">Numbers are read automatically every few hours.</p>
+                ) : null}
+                {a.status === "connected" && !signedIn && resources.length > 0 && a.data_source_id ? (
                   <details>
                     <summary className="cursor-pointer text-[13px] text-accent">Sync numbers</summary>
                     <div className="mt-3">
@@ -106,7 +112,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                   </details>
                 ) : null}
                 <div className="flex flex-wrap gap-3">
-                  {a.status !== "connected" && byPlatform.get(a.platform)?.connectable ? (
+                  {a.status !== "connected" && platform && directlyConnectable([platform]).length > 0 ? (
                     <ActionForm
                       action={connectAccount.bind(null, org, brand)}
                       submitLabel="Reconnect"
@@ -164,7 +170,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-medium">{platformLabel(c.platform)}</span>
                     {c.simulated ? <Badge tone="warning">Simulated</Badge> : null}
-                    {!c.connectable ? <Badge>Sign-in not built yet</Badge> : null}
+                    {c.sign_in ? <Badge>Sign-in page not built yet</Badge> : null}
                   </div>
                   <p className="text-[13px] text-fg-muted">
                     {c.channel} · {c.metrics.length} metrics

@@ -14,6 +14,7 @@ from mos.api.model_routes import router as model_router
 from mos.api.objective_routes import router as objective_router
 from mos.api.routes import router as api_router
 from mos.api.workflow_routes import router as workflow_router
+from mos.connectors.oauth import configured_apps
 from mos.connectors.ratelimit import RateLimiter
 from mos.core.config import Settings, get_settings
 from mos.core.db import get_sessionmaker
@@ -29,7 +30,6 @@ from mos.core.observability import (
 )
 from mos.core.storage import ObjectStore, S3ObjectStore
 from mos.iam.auth import TokenVerifier, verifier_from_settings
-from mos.integrations.sign_in import oauth_apps
 from mos.knowledge.embeddings import Embedder, embedder_from_settings
 from mos.outbox.stream import EventStream
 from mos.vault.keys import Sealer, build_sealer
@@ -79,7 +79,7 @@ def create_app(
     app.state.events = events or EventStream(Redis.from_url(str(settings.redis_url)))
     # Platform sign-in: the API seals new sign-ins and never opens them (mos.vault).
     app.state.sealer = sealer or build_sealer(settings)
-    app.state.oauth_apps = oauth_apps(settings)
+    app.state.oauth_apps = configured_apps(settings)
     app.state.oauth_http = oauth_http or httpx.AsyncClient(
         timeout=settings.oauth_timeout_seconds, follow_redirects=False
     )

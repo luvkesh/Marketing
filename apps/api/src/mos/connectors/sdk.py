@@ -47,6 +47,9 @@ class CapabilityProfile:
     freshness_sla_hours: int = 36
     # How often its accounts are synced (AccountSync workflow); well inside the SLA.
     sync_interval_hours: int = 6
+    # Days the platform may still change after the day ends: scheduled syncs read them
+    # again, and the source a connected account fills settles after them.
+    settlement_days: int = 0
     # Platforms reached with a person's sign-in: the provider (mos.connectors.oauth) and
     # the scopes it must grant. None for simulated platforms.
     oauth_provider: str | None = None
@@ -55,14 +58,16 @@ class CapabilityProfile:
 
 @dataclass(frozen=True)
 class Account:
-    """The account a call is for. Never carries credentials: a platform connector fetches a
-    short-lived credential from the vault at call time (2.4.5)."""
+    """The account a call is for. It carries at most a short-lived access token, which the
+    connector worker opens from the vault for this one call; never a refresh token, and
+    connectors cannot reach the vault themselves."""
 
     organization_id: UUID
     brand_id: UUID
     account_ref: str
     realm: Realm
     currency: str = "INR"
+    access_token: SecretStr | None = field(default=None, repr=False, compare=False)
 
 
 @dataclass(frozen=True)

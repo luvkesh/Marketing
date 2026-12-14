@@ -25,7 +25,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.audit import service as audit
 from mos.connectors import oauth
 from mos.connectors.sdk import ConnectorError, SignInConnector
-from mos.core.config import Settings
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.storage import ObjectStore
@@ -45,21 +44,6 @@ class SignInDeps:
     sealer: Sealer
     # The OAuth clients configured for this deployment, by provider key.
     apps: dict[str, oauth.OAuthApp]
-
-
-def oauth_apps(settings: Settings) -> dict[str, oauth.OAuthApp]:
-    """Providers whose client is configured. The redirect must be HTTPS when hosted."""
-    hosted = settings.environment in {"staging", "production"}
-    if hosted and not settings.oauth_redirect_url.startswith("https://"):
-        raise ValueError("MOS_OAUTH_REDIRECT_URL must be an https URL in staging and production")
-    apps: dict[str, oauth.OAuthApp] = {}
-    if settings.google_oauth_client_id and settings.google_oauth_client_secret:
-        apps["google"] = oauth.OAuthApp(
-            settings.google_oauth_client_id,
-            settings.google_oauth_client_secret,
-            settings.oauth_redirect_url,
-        )
-    return apps
 
 
 @dataclass(frozen=True)

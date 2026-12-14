@@ -18,6 +18,8 @@ from mos.connectors.ratelimit import RateLimiter
 from mos.core.config import Settings
 from mos.core.db import get_sessionmaker
 from mos.core.storage import ObjectStore, S3ObjectStore
+from mos.integrations import credentials
+from mos.integrations.credentials import CredentialAccess
 from mos.knowledge.embeddings import embedder_from_settings
 from mos.model_gateway.service import build_gateway
 from mos.orchestration import client as temporal
@@ -53,6 +55,8 @@ class Dependencies:
     agents: AgentServices | None = None
     # Waits between agent attempts while the model is unavailable (tests shorten them).
     agent_backoff: Callable[[int], timedelta] | None = None
+    # The connectors pool only: opens sign-ins for platform calls (mos.vault).
+    credentials: CredentialAccess | None = None
 
 
 def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]]:
@@ -89,7 +93,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         if deps.agent_backoff is not None:
             agents.backoff = deps.agent_backoff
         return [], [agents.run_task]
-    sync = SyncActivities(deps.maker, deps.store, deps.limiter)
+    sync = SyncActivities(deps.maker, deps.store, deps.limiter, deps.credentials)
     return [], [sync.sync]
 
 
@@ -126,6 +130,9 @@ async def run(settings: Settings, pool: Pool) -> None:
         store=S3ObjectStore.from_settings(settings),
         limiter=RateLimiter(Redis.from_url(str(settings.redis_url))),
         agents=agents,
+        # Only the connector worker can open sign-ins (and, in AWS, only its role can
+        # unwrap them).
+        credentials=credentials.worker_access(settings) if pool == "connectors" else None,
     )
     client = await temporal.connect(settings)
     stop = asyncio.Event()

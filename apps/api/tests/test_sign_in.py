@@ -27,7 +27,6 @@ from mos.core.db import OrgContext, tenant_session
 from mos.core.storage import S3ObjectStore
 from mos.governance.models import ActionRequest
 from mos.integrations.models import IntegrationAccount, IntegrationSignIn
-from mos.integrations.sign_in import oauth_apps
 from mos.vault import service as vault
 from mos.vault.keys import build_opener
 from mos.vault.models import IntegrationCredential
@@ -271,8 +270,8 @@ async def test_revoking_at_the_provider() -> None:
 
 
 def test_hosted_sign_in_needs_an_https_redirect() -> None:
-    assert oauth_apps(Settings(environment="ci")) == {}
-    assert set(oauth_apps(SETTINGS)) == {"google"}
+    assert oauth.configured_apps(Settings(environment="ci")) == {}
+    assert set(oauth.configured_apps(SETTINGS)) == {"google"}
     hosted = Settings(
         environment="staging",
         av_scanner="clamd",
@@ -280,11 +279,11 @@ def test_hosted_sign_in_needs_an_https_redirect() -> None:
         execution_token_secret=SecretStr("s" * 40),
     )
     with pytest.raises(ValueError, match="https"):
-        oauth_apps(hosted)
+        oauth.configured_apps(hosted)
     https = hosted.model_copy(
         update={"oauth_redirect_url": "https://app.example/integrations/callback"}
     )
-    assert oauth_apps(https) == {}
+    assert oauth.configured_apps(https) == {}
 
 
 # --- the sign-in flow --------------------------------------------------------------------------

@@ -20,6 +20,7 @@ import httpx
 from pydantic import SecretStr
 
 from mos.connectors.sdk import AuthExpiredError, PermanentError, TransientError
+from mos.core.config import Settings
 
 GOOGLE_DOCS = (
     "https://developers.google.com/identity/protocols/oauth2/web-server",
@@ -63,6 +64,21 @@ class OAuthApp:
     client_id: str
     client_secret: SecretStr
     redirect_uri: str
+
+
+def configured_apps(settings: Settings) -> dict[str, OAuthApp]:
+    """Providers whose client is configured. The redirect must be HTTPS when hosted."""
+    hosted = settings.environment in {"staging", "production"}
+    if hosted and not settings.oauth_redirect_url.startswith("https://"):
+        raise ValueError("MOS_OAUTH_REDIRECT_URL must be an https URL in staging and production")
+    apps: dict[str, OAuthApp] = {}
+    if settings.google_oauth_client_id and settings.google_oauth_client_secret:
+        apps[GOOGLE.key] = OAuthApp(
+            settings.google_oauth_client_id,
+            settings.google_oauth_client_secret,
+            settings.oauth_redirect_url,
+        )
+    return apps
 
 
 @dataclass(frozen=True)

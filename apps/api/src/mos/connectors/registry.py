@@ -2,13 +2,14 @@
 
 from functools import cache
 
+from mos.connectors.ga4 import GoogleAnalytics
 from mos.connectors.sdk import Connector, PermanentError
 from mos.connectors.simulated import SimulatedSocial
 
 
 @cache
 def connectors() -> dict[str, Connector]:
-    available: list[Connector] = [SimulatedSocial()]
+    available: list[Connector] = [SimulatedSocial(), GoogleAnalytics()]
     return {c.profile.platform: c for c in available}
 
 

@@ -142,6 +142,16 @@ resource "aws_s3_bucket_lifecycle_configuration" "uploads" {
     abort_incomplete_multipart_upload { days_after_initiation = 1 }
     noncurrent_version_expiration { noncurrent_days = 30 }
   }
+  # Organization data exports (backlog 1.7.2) are downloadable for 7 days; the files go a day
+  # later. Where rules overlap, S3 honours the shorter expiration (S3 User Guide, "How Amazon
+  # S3 handles conflicts in lifecycle configurations", read 2026-12-13).
+  rule {
+    id     = "data-exports"
+    status = "Enabled"
+    filter { prefix = "exports/" }
+    expiration { days = 8 }
+    noncurrent_version_expiration { noncurrent_days = 1 }
+  }
 }
 
 resource "aws_s3_bucket_policy" "uploads" {

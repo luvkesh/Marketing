@@ -209,3 +209,24 @@ class AccountSyncReport(BaseModel):
     alerts: list[str] = []
     # Why the syncs stopped (the account's status), or None when the run continued as new.
     ended: str | None = None
+
+
+class DataExportRequest(BaseModel):
+    """Build one organization data export (``DataExport``, backlog 1.7.2)."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    export_id: UUID
+    # Wait before the first retry of a failed build (doubling; tests shorten it).
+    retry_seconds: int = Field(default=30, ge=1, le=3_600)
+
+    @property
+    def workflow_id(self) -> str:
+        return f"data-export:{self.export_id}"
+
+
+class DataExportReport(BaseModel):
+    export_id: UUID
+    # ready or failed.
+    status: str
+    tables: dict[str, int] = {}

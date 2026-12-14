@@ -27,6 +27,7 @@ from mos.orchestration.activities import (
     AccountSyncActivities,
     AgentActivities,
     ApprovalActivities,
+    ExportActivities,
     GraphActivities,
     ReviewActivities,
     SyncActivities,
@@ -37,6 +38,7 @@ from mos.orchestration.workflows import (
     AccountSyncWorkflow,
     AgentTaskWorkflow,
     ApprovalWaitWorkflow,
+    DataExportWorkflow,
     IntegrationSyncWorkflow,
     TaskGraphWorkflow,
     WeeklyReviewWorkflow,
@@ -67,6 +69,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         waits = ApprovalActivities(deps.maker)
         graph = GraphActivities(deps.maker)
         accounts = AccountSyncActivities(deps.maker)
+        export = ExportActivities(deps.maker, deps.store)
         workflows: list[type] = [
             AccountSyncWorkflow,
             IntegrationSyncWorkflow,
@@ -74,6 +77,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             WeeklyReviewWorkflow,
             ApprovalWaitWorkflow,
             TaskGraphWorkflow,
+            DataExportWorkflow,
         ]
         return workflows, [
             review.prepare,
@@ -85,6 +89,8 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             graph.step,
             accounts.plan,
             accounts.review,
+            export.build,
+            export.fail,
         ]
     if pool == "agents":
         if deps.agents is None:

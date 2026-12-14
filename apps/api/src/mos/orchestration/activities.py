@@ -18,6 +18,7 @@ from mos.connectors.sdk import SyncWindow
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.core.storage import ObjectStore
+from mos.data_rights import exports
 from mos.governance import approvals
 from mos.governance.models import Approval
 from mos.integrations import service as integrations
@@ -30,6 +31,8 @@ from mos.orchestration.types import (
     AgentTaskReport,
     AgentTaskRequest,
     ApprovalOutcome,
+    DataExportReport,
+    DataExportRequest,
     FreshnessOutcome,
     GraphRequest,
     GraphStep,
@@ -287,6 +290,36 @@ class AccountSyncActivities:
             except ProblemError as problem:
                 raise as_application_error(problem) from None
         return FreshnessOutcome(freshness=found.freshness.status, alert=found.alert)
+
+
+@dataclass
+class ExportActivities:
+    """Builds organization data exports (mos.data_rights.exports)."""
+
+    maker: async_sessionmaker[AsyncSession]
+    store: ObjectStore
+
+    @activity.defn(name="data_export_build")
+    async def build(self, request: DataExportRequest) -> DataExportReport:
+        async with _heartbeats(activity.info().heartbeat_timeout):
+            try:
+                built = await exports.build(
+                    self.maker, self.store, request.org_id, request.export_id, datetime.now(UTC)
+                )
+            except exports.ExportTooLargeError as err:
+                raise ApplicationError(
+                    f"The organization's data is {err}; exports this large are not supported yet.",
+                    type="export_too_large",
+                    non_retryable=True,
+                ) from None
+        return DataExportReport(
+            export_id=request.export_id, status=built.status, tables=built.tables
+        )
+
+    @activity.defn(name="data_export_fail")
+    async def fail(self, request: DataExportRequest, reason: str) -> DataExportReport:
+        await exports.fail(self.maker, request.org_id, request.export_id, reason, datetime.now(UTC))
+        return DataExportReport(export_id=request.export_id, status="failed")
 
 
 @asynccontextmanager

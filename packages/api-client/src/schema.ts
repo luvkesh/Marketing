@@ -142,6 +142,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/approvals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Approvals */
+        get: operations["list_approvals_api_v1_orgs__org_id__brands__brand_id__approvals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/approvals/{approval_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide Approval */
+        post: operations["decide_approval_api_v1_orgs__org_id__brands__brand_id__approvals__approval_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/audiences": {
         parameters: {
             query?: never;
@@ -1216,6 +1250,87 @@ export interface components {
             /** Spends */
             spends: boolean;
         };
+        /** ApprovalOut */
+        ApprovalOut: {
+            action_request: components["schemas"]["ApprovedActionOut"];
+            /** Comment */
+            comment: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decided By */
+            decided_by: string | null;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Payload Hash */
+            payload_hash: string;
+            /** Required Permission */
+            required_permission: string;
+            /**
+             * Status
+             * @description A pending approval past expires_at shows as expired; it can no longer be decided.
+             * @enum {string}
+             */
+            status: "pending" | "approved" | "rejected" | "expired" | "void";
+        };
+        /**
+         * ApprovedActionOut
+         * @description What the approver is asked to approve: the request with its full content.
+         */
+        ApprovedActionOut: {
+            /** Action Type */
+            action_type: string;
+            /** Autonomy Level */
+            autonomy_level: number | null;
+            /** Channel */
+            channel: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Currency */
+            currency: string | null;
+            /** Department */
+            department: string;
+            /** Estimated Cost Minor */
+            estimated_cost_minor: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Payload */
+            payload: {
+                [key: string]: unknown;
+            };
+            /** Reasons */
+            reasons: components["schemas"]["ReasonOut"][];
+            /** Requester Ref */
+            requester_ref: string;
+            /** Requester Type */
+            requester_type: string;
+            /** Target Ref */
+            target_ref: {
+                [key: string]: unknown;
+            };
+            /** Task Id */
+            task_id: string | null;
+            /** Workflow Id */
+            workflow_id: string | null;
+        };
         /** AudienceIn */
         AudienceIn: {
             /**
@@ -1691,11 +1806,6 @@ export interface components {
              * @enum {string}
              */
             kind: "budget" | "brand" | "legal" | "channel" | "market" | "inventory" | "timing" | "other";
-        };
-        /** DecisionIn */
-        DecisionIn: {
-            /** Accept */
-            accept: boolean;
         };
         /** DependencyStatus */
         DependencyStatus: {
@@ -2969,6 +3079,24 @@ export interface components {
             /** Version */
             version: number | null;
         };
+        /** DecisionIn */
+        mos__api__governance_routes__DecisionIn: {
+            /**
+             * Comment
+             * @description Required when rejecting.
+             */
+            comment?: string | null;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "approve" | "reject";
+        };
+        /** DecisionIn */
+        mos__api__knowledge_routes__DecisionIn: {
+            /** Accept */
+            accept: boolean;
+        };
     };
     responses: never;
     parameters: never;
@@ -3282,6 +3410,78 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ActionRequestOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_approvals_api_v1_orgs__org_id__brands__brand_id__approvals_get: {
+        parameters: {
+            query?: {
+                status?: ("pending" | "approved" | "rejected" | "expired" | "void") | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_approval_api_v1_orgs__org_id__brands__brand_id__approvals__approval_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                approval_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["mos__api__governance_routes__DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalOut"];
                 };
             };
             /** @description Validation Error */
@@ -3787,7 +3987,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DecisionIn"];
+                "application/json": components["schemas"]["mos__api__knowledge_routes__DecisionIn"];
             };
         };
         responses: {

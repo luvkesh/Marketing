@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
+from mos.governance import approvals
 from mos.governance.catalog import ACTION_TYPES, DEPARTMENTS
 from mos.governance.gateway import (
     Facts,
@@ -355,7 +356,9 @@ class Submitted:
 
 
 def payload_hash(req: ActionRequestIn) -> str:
-    """Hash of everything the decision is about. An approval is bound to it (2.2.4)."""
+    """Hash of everything the decision is about. An approval is bound to it, and a caller
+    executing a decided request passes the hash of the content it holds now
+    (``approvals.authorize``)."""
     body = {
         "brand_id": str(req.brand_id),
         "action_type": req.action_type,
@@ -383,6 +386,7 @@ async def submit(
 
     The same idempotency key with the same content returns the first decision; with
     different content it is refused, so a retry can never smuggle in a changed action.
+    ``needs_approval`` opens an approval in the same transaction.
     """
     if ctx.brand_ids is not None and req.brand_id not in ctx.brand_ids:
         raise not_found("brand")
@@ -452,6 +456,8 @@ async def submit(
     )
     session.add(row)
     await session.flush()
+    if verdict.decision == "needs_approval":
+        await approvals.open_for(session, ctx, row)
     await audit.record(
         session,
         ctx,

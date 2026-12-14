@@ -11,6 +11,9 @@
 - ``action_execution``: one row per redeemed execution token. The unique request id makes
   every token single-use; the row then records the platform's answer and whether it was
   verified ("published means verified").
+- ``approval``: one per ``needs_approval`` decision, bound to the request's payload hash.
+  Pending until a person decides, it expires or a changed payload voids it. The app role may
+  update only the decision columns, so the binding cannot be rewritten.
 """
 
 from datetime import datetime
@@ -39,6 +42,7 @@ PAUSE_SCOPES = ("org", "brand", "department", "channel", "campaign")
 DECISIONS = ("allow", "needs_approval", "deny")
 EXECUTION_STATUSES = ("executing", "succeeded", "failed", "unknown")
 REQUESTER_TYPES = ("user", "agent")
+APPROVAL_STATUSES = ("pending", "approved", "rejected", "expired", "void")
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -200,3 +204,50 @@ class ActionExecution(IdMixin, Base):
     started_by_ref: Mapped[str | None] = mapped_column(String(200))
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Approval(IdMixin, Base):
+    __tablename__ = "approval"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id"],
+            ["brand.organization_id", "brand.id"],
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "action_request_id"],
+            ["action_request.organization_id", "action_request.id"],
+        ),
+        UniqueConstraint("action_request_id"),
+        CheckConstraint(_in("status", APPROVAL_STATUSES), name="status_valid"),
+        CheckConstraint("(status = 'pending') = (decided_at IS NULL)", name="decided_when_final"),
+        # A person approves or rejects; expiry and voiding are the system's.
+        CheckConstraint(
+            "(status IN ('approved', 'rejected')) = (decided_by IS NOT NULL)",
+            name="person_decides",
+        ),
+        CheckConstraint(
+            "status NOT IN ('rejected', 'void') OR comment IS NOT NULL", name="reason_given"
+        ),
+        Index(
+            "ix_approval_pending",
+            "organization_id",
+            "brand_id",
+            "expires_at",
+            postgresql_where="status = 'pending'",
+        ),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    action_request_id: Mapped[UUID]
+    # The permission a person needs to decide it.
+    required_permission: Mapped[str] = mapped_column(String(60))
+    # The request's payload hash when it was decided: the approval covers only that content.
+    payload_hash: Mapped[str] = mapped_column(String(64))
+    status: Mapped[str] = mapped_column(String(20), default="pending")
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    decided_by: Mapped[UUID | None]
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    comment: Mapped[str | None] = mapped_column(String(1000))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

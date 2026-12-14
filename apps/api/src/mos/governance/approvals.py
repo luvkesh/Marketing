@@ -1,0 +1,235 @@
+"""Approvals (ORCHESTRATION_DESIGN.md §7, backlog 2.2.4).
+
+A ``needs_approval`` decision opens one approval, bound to the request's payload hash. A
+person with the required permission who did not make the request approves or rejects it
+before it expires (48 hours). The request may then execute only the content that was
+approved: a caller that holds different content when it asks to execute voids the approval,
+and the action needs a new request.
+
+The gateway's decision stays as recorded in ``action_request`` (append-only); execution
+tokens check the approval as well when they are issued and when they are redeemed.
+"""
+
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from uuid import UUID
+
+from sqlalchemy import ColumnElement, and_, or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from mos.audit import service as audit
+from mos.core.db import OrgContext
+from mos.core.errors import ProblemError, forbidden, not_found
+from mos.governance.models import ActionRequest, Approval
+from mos.outbox import service as outbox
+
+APPROVAL_TTL = timedelta(hours=48)
+# Policy rules (2.4.4) may ask for a stricter permission per rule; v1 has one.
+REQUIRED_PERMISSION = "approvals.decide"
+# What the API shows: a pending approval past its expiry can no longer be decided.
+VIEW_STATUSES = ("pending", "approved", "rejected", "expired", "void")
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
+
+
+def effective_status(row: Approval, now: datetime | None = None) -> str:
+    if row.status == "pending" and row.expires_at <= (now or _now()):
+        return "expired"
+    return row.status
+
+
+def with_status(status: str, now: datetime) -> ColumnElement[bool]:
+    """A filter on the status the API shows (see ``effective_status``)."""
+    overdue = and_(Approval.status == "pending", Approval.expires_at <= now)
+    if status == "pending":
+        return and_(Approval.status == "pending", Approval.expires_at > now)
+    if status == "expired":
+        return or_(Approval.status == "expired", overdue)
+    return Approval.status == status
+
+
+async def open_for(
+    session: AsyncSession, ctx: OrgContext, request: ActionRequest, *, now: datetime | None = None
+) -> Approval:
+    """Open the approval for a ``needs_approval`` decision, in the decision's transaction."""
+    if request.decision != "needs_approval":
+        raise ValueError("only needs_approval decisions open approvals")
+    row = Approval(
+        organization_id=ctx.org_id,
+        brand_id=request.brand_id,
+        action_request_id=request.id,
+        required_permission=REQUIRED_PERMISSION,
+        payload_hash=request.payload_hash,
+        status="pending",
+        expires_at=(now or _now()) + APPROVAL_TTL,
+    )
+    session.add(row)
+    await session.flush()
+    data = {
+        "action_request_id": str(request.id),
+        "action_type": request.action_type,
+        "expires_at": row.expires_at.isoformat(),
+    }
+    await audit.record(session, ctx, "governance.approval.requested", "approval", row.id, data)
+    await outbox.emit(
+        session,
+        ctx,
+        "governance.approval.requested",
+        "approval",
+        row.id,
+        {**data, "workflow_id": request.workflow_id},
+        brand_id=request.brand_id,
+    )
+    return row
+
+
+async def for_request(
+    session: AsyncSession, request_id: UUID, *, lock: bool = False
+) -> Approval | None:
+    query = select(Approval).where(Approval.action_request_id == request_id)
+    if lock:
+        query = query.with_for_update()
+    return await session.scalar(query)
+
+
+def refusal(
+    request: ActionRequest, approval: Approval | None, now: datetime | None = None
+) -> ProblemError | None:
+    """Why the decided request may not execute now, or None when it may.
+
+    ``allow`` may execute. ``needs_approval`` may execute once a person approved exactly
+    this payload. ``deny`` never executes.
+    """
+    if request.decision == "allow":
+        return None
+    if request.decision != "needs_approval" or approval is None:
+        return ProblemError(409, "not_allowed", f"the gateway decided {request.decision}")
+    if approval.action_request_id != request.id or approval.payload_hash != request.payload_hash:
+        return ProblemError(409, "not_allowed", "the approval is for another action")
+    status = effective_status(approval, now)
+    if status == "pending":
+        return ProblemError(409, "approval_pending", "waiting for a person to approve it")
+    if status != "approved":
+        return ProblemError(409, f"approval_{status}", f"the approval is {status}")
+    return None
+
+
+@dataclass(frozen=True)
+class Authorized:
+    request: ActionRequest
+    approval: Approval | None
+
+
+async def authorize(
+    session: AsyncSession,
+    ctx: OrgContext,
+    request_id: UUID,
+    current_hash: str,
+    *,
+    now: datetime | None = None,
+) -> Authorized | ProblemError:
+    """Whether a decided request may execute the content the caller holds now.
+
+    ``current_hash`` is ``service.payload_hash`` of that content, computed from the caller's
+    own copy. Content that differs from the decision is refused, and an open or approved
+    approval for it is voided. The error is returned rather than raised so the caller can
+    commit the void before raising it.
+    """
+    request = await session.get(ActionRequest, request_id)
+    if request is None:
+        return not_found("action request")
+    approval = await for_request(session, request.id, lock=True)
+    if current_hash != request.payload_hash:
+        if approval is not None and effective_status(approval, now) in ("pending", "approved"):
+            await _close(
+                session,
+                ctx,
+                approval,
+                "void",
+                comment="The content changed after the request; a new request is needed.",
+                now=now,
+            )
+        return ProblemError(
+            409,
+            "payload_changed",
+            "the content differs from what the gateway decided; submit a new request",
+            {"action_request_id": str(request.id)},
+        )
+    return refusal(request, approval, now) or Authorized(request, approval)
+
+
+async def decide(
+    session: AsyncSession,
+    ctx: OrgContext,
+    approval_id: UUID,
+    *,
+    approve: bool,
+    comment: str | None = None,
+    brand_id: UUID | None = None,
+    now: datetime | None = None,
+) -> Approval:
+    """A person approves or rejects. Repeating the same decision returns it unchanged."""
+    if ctx.actor_type != "user" or ctx.user_id is None:
+        raise ProblemError(403, "forbidden", "only people decide approvals")
+    row = await session.get(Approval, approval_id, with_for_update=True)
+    hidden = row is not None and (
+        (brand_id is not None and row.brand_id != brand_id)
+        or (ctx.brand_ids is not None and row.brand_id not in ctx.brand_ids)
+    )
+    if row is None or hidden:
+        raise not_found("approval")
+    if row.required_permission not in ctx.permissions:
+        raise forbidden(row.required_permission)
+    request = await session.get(ActionRequest, row.action_request_id)
+    assert request is not None  # noqa: S101 (foreign key)
+    # Creator is not the final reviewer (CLAUDE.md constraint 12).
+    if request.requester_type == "user" and request.requester_ref == str(ctx.user_id):
+        raise ProblemError(403, "requester_cannot_approve", "you asked for this action")
+    wanted = "approved" if approve else "rejected"
+    if row.status != "pending":
+        if row.status == wanted and row.decided_by == ctx.user_id:
+            return row
+        raise ProblemError(409, "already_decided", f"this approval is {row.status}")
+    if effective_status(row, now) == "expired":
+        raise ProblemError(409, "approval_expired", "this approval expired; it needs a new request")
+    if not approve and not (comment and comment.strip()):
+        raise ProblemError(422, "validation_failed", "a rejection needs a reason")
+    await _close(session, ctx, row, wanted, comment=comment, decided_by=ctx.user_id, now=now)
+    return row
+
+
+async def expire(
+    session: AsyncSession, ctx: OrgContext, approval_id: UUID, *, now: datetime | None = None
+) -> Approval | None:
+    """Mark an overdue pending approval expired (the approval timer calls this). Returns the
+    approval, unchanged when it was decided first; None when it does not exist."""
+    row = await session.get(Approval, approval_id, with_for_update=True)
+    if row is None:
+        return None
+    if row.status == "pending" and effective_status(row, now) == "expired":
+        await _close(session, ctx, row, "expired", comment=None, now=now)
+    return row
+
+
+async def _close(
+    session: AsyncSession,
+    ctx: OrgContext,
+    row: Approval,
+    status: str,
+    *,
+    comment: str | None,
+    decided_by: UUID | None = None,
+    now: datetime | None = None,
+) -> None:
+    row.status = status
+    row.decided_by = decided_by
+    row.decided_at = now or _now()
+    row.comment = comment
+    await session.flush()
+    data = {"action_request_id": str(row.action_request_id), "status": status}
+    await audit.record(session, ctx, f"governance.approval.{status}", "approval", row.id, data)
+    await outbox.emit(
+        session, ctx, "governance.approval.decided", "approval", row.id, data, brand_id=row.brand_id
+    )

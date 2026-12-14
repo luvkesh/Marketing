@@ -409,15 +409,123 @@ class MasterContent(IdMixin, TimestampMixin, Base):
     superseded_by_id: Mapped[UUID | None]
 
 
-QA_SUBJECTS = ("content_brief", "master_content")
+ADAPTATION_MODES = ("reuse", "minor", "convert", "redevelop", "original")
+MAX_ADAPTATION_ASSETS = 20
+
+
+class ChannelAdaptation(IdMixin, TimestampMixin, Base):
+    """One version of approved master content adapted to a channel format (backlog 4.2.2):
+    its copy by field (``mos.creative.formats``: one text, or a list for tags, buttons and
+    thread posts) and the asset versions it shows, in order. Within the format's limits
+    when written; versions never change their content, and name their author."""
+
+    __tablename__ = "channel_adaptation"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        UniqueConstraint("brief_id", "channel", "format", "version"),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "master_content_id"],
+            ["master_content.organization_id", "master_content.brand_id", "master_content.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "brief_id"],
+            ["content_brief.organization_id", "content_brief.brand_id", "content_brief.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "based_on_id"],
+            [
+                "channel_adaptation.organization_id",
+                "channel_adaptation.brand_id",
+                "channel_adaptation.id",
+            ],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "agent_execution_id"],
+            ["agent_execution.organization_id", "agent_execution.id"],
+        ),
+        CheckConstraint(_in("status", MASTER_STATUSES), name="status_valid"),
+        CheckConstraint(_in("mode", ADAPTATION_MODES), name="mode_valid"),
+        CheckConstraint(_in("author_type", BRIEF_CREATORS), name="author_valid"),
+        CheckConstraint(
+            "(author_type = 'user') = (author_user_id IS NOT NULL)"
+            " AND (author_type = 'agent') = (agent_execution_id IS NOT NULL)",
+            name="names_its_author",
+        ),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        CheckConstraint("version >= 1", name="version_positive"),
+        CheckConstraint("jsonb_typeof(copy) = 'object'", name="copy_by_field"),
+        CheckConstraint(
+            f"cardinality(asset_version_ids) <= {MAX_ADAPTATION_ASSETS}", name="assets_limited"
+        ),
+        CheckConstraint(
+            "(status IN ('approved', 'rejected')) = (decided_at IS NOT NULL)"
+            " OR status = 'superseded'",
+            name="decided_has_time",
+        ),
+        CheckConstraint(
+            "status <> 'rejected' OR decision_note IS NOT NULL", name="rejected_says_why"
+        ),
+        CheckConstraint(
+            "(status = 'superseded') = (superseded_at IS NOT NULL)", name="superseded_has_time"
+        ),
+        # One version being written or checked, and one approved, per brief and format.
+        Index(
+            "uq_channel_adaptation_open",
+            "brief_id",
+            "channel",
+            "format",
+            unique=True,
+            postgresql_where="status IN ('draft', 'in_qa')",
+        ),
+        Index(
+            "uq_channel_adaptation_approved",
+            "brief_id",
+            "channel",
+            "format",
+            unique=True,
+            postgresql_where="status = 'approved'",
+        ),
+        Index("ix_channel_adaptation_master", "master_content_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    master_content_id: Mapped[UUID]
+    brief_id: Mapped[UUID]
+    calendar_entry_id: Mapped[UUID]
+    channel: Mapped[str] = mapped_column(String(20))
+    format: Mapped[str] = mapped_column(String(30))
+    mode: Mapped[str] = mapped_column(String(10))
+    version: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(12), default="draft")
+    # {field: text} or {field: [text, ...]} for tags, buttons and thread posts.
+    copy: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    # Stored asset versions of the brand (checked by the service; no FK on arrays).
+    asset_version_ids: Mapped[list[UUID]] = mapped_column(ARRAY(Uuid))
+    data_realm: Mapped[str] = mapped_column(String(10))
+    based_on_id: Mapped[UUID | None]
+    author_type: Mapped[str] = mapped_column(String(10))
+    author_user_id: Mapped[UUID | None]
+    agent_execution_id: Mapped[UUID | None]
+    submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    submitted_by_id: Mapped[UUID | None]
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    decided_by_id: Mapped[UUID | None]
+    decision_note: Mapped[str | None] = mapped_column(Text)
+    superseded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    superseded_by_id: Mapped[UUID | None]
+
+
+QA_SUBJECTS = ("content_brief", "master_content", "channel_adaptation")
 QA_STAGES = ("brief", "draft", "final", "pre_publish")
 QA_OUTCOMES = ("passed", "failed")
 
 
 class QaReview(IdMixin, Base):
-    """One run of the deterministic checks on one version of a brief or master content
-    (backlog 4.4.1). ``checks`` holds each check's key, version, outcome and findings; a
-    finding names the field and the rule. Append-only."""
+    """One run of the deterministic checks on one version of a brief, master content or a
+    channel adaptation (backlog 4.4.1). ``checks`` holds each check's key, version, outcome
+    and findings; a finding names the field and the rule. Append-only."""
 
     __tablename__ = "qa_review"
     __table_args__ = (
@@ -430,10 +538,19 @@ class QaReview(IdMixin, Base):
             ["organization_id", "brand_id", "master_content_id"],
             ["master_content.organization_id", "master_content.brand_id", "master_content.id"],
         ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "channel_adaptation_id"],
+            [
+                "channel_adaptation.organization_id",
+                "channel_adaptation.brand_id",
+                "channel_adaptation.id",
+            ],
+        ),
         CheckConstraint(_in("subject_type", QA_SUBJECTS), name="subject_valid"),
         CheckConstraint(
             "(subject_type = 'content_brief') = (content_brief_id IS NOT NULL)"
-            " AND (subject_type = 'master_content') = (master_content_id IS NOT NULL)",
+            " AND (subject_type = 'master_content') = (master_content_id IS NOT NULL)"
+            " AND (subject_type = 'channel_adaptation') = (channel_adaptation_id IS NOT NULL)",
             name="names_its_subject",
         ),
         CheckConstraint(_in("stage", QA_STAGES), name="stage_valid"),
@@ -442,6 +559,7 @@ class QaReview(IdMixin, Base):
         CheckConstraint("jsonb_typeof(checks) = 'array'", name="checks_listed"),
         Index("ix_qa_review_brief", "content_brief_id", "created_at"),
         Index("ix_qa_review_master", "master_content_id", "created_at"),
+        Index("ix_qa_review_adaptation", "channel_adaptation_id", "created_at"),
     )
 
     organization_id: Mapped[UUID] = mapped_column(index=True)
@@ -449,6 +567,7 @@ class QaReview(IdMixin, Base):
     subject_type: Mapped[str] = mapped_column(String(20))
     content_brief_id: Mapped[UUID | None]
     master_content_id: Mapped[UUID | None]
+    channel_adaptation_id: Mapped[UUID | None]
     stage: Mapped[str] = mapped_column(String(12))
     outcome: Mapped[str] = mapped_column(String(10))
     # [{check, version, outcome, findings: [{field, rule, excerpt}]}] (mos.creative.checks).

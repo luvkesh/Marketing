@@ -15,9 +15,13 @@ Built so far, for briefs and master content:
 - ``figures_from_claims@1``: every percentage, multiplier and price in the text appears in
   a claim the version names.
 
-Format limits (``mos.creative.formats``, backlog 4.2.1), required disclosures, image size
-and aspect ratio, file size, text contrast, logo use and asset licences apply to channel
-adaptations and their assets, and arrive as checks with them (backlog 4.2.2).
+The three run on channel adaptations too (backlog 4.2.2), with two more:
+
+- ``format_limits@1``: the copy and media within the format's limits
+  (``mos.creative.formats``); a measure a limit needs but that is unknown fails.
+- ``assets_usable@1``: every asset version shown is stored and its asset active.
+
+Required disclosures, text contrast, logo use and asset licences come with 4.4.1 part 2.
 """
 
 from collections.abc import Callable, Mapping, Sequence
@@ -26,6 +30,7 @@ from typing import Any, Final
 from uuid import UUID
 
 from mos.agents.hybrid import banned_matches, excerpt, normal, unapproved_figures
+from mos.creative import formats
 from mos.creative.claims import Unusable
 
 REASONS: Final = {
@@ -58,6 +63,12 @@ class Material:
     unusable: Sequence[Unusable]
     allowed_claim_ids: frozenset[UUID] | None = None
     banned_terms: Sequence[str] = field(default_factory=tuple)
+    # Channel adaptations only: the format, the copy by field, the usable media in order
+    # and the positions of asset versions no longer usable.
+    format_limits: formats.FormatLimits | None = None
+    copy: Mapping[str, str | Sequence[str]] = field(default_factory=dict)
+    media: Sequence[formats.Media] = ()
+    unusable_assets: Sequence[int] = ()
 
 
 @dataclass(frozen=True)
@@ -109,11 +120,27 @@ def _figures_from_claims(m: Material) -> list[Finding]:
     return found
 
 
-_BOTH: Final = frozenset({"content_brief", "master_content"})
+def _format_limits(m: Material) -> list[Finding]:
+    if m.format_limits is None:
+        return [Finding("format", "Unknown channel format")]
+    return [Finding(b.field, b.rule) for b in formats.breaches(m.format_limits, m.copy, m.media)]
+
+
+def _assets_usable(m: Material) -> list[Finding]:
+    return [
+        Finding(f"asset_version_ids[{i}]", "Asset version not stored, or its asset archived")
+        for i in m.unusable_assets
+    ]
+
+
+_ALL: Final = frozenset({"content_brief", "master_content", "channel_adaptation"})
+_ADAPTATION: Final = frozenset({"channel_adaptation"})
 REGISTRY: Final[tuple[Check, ...]] = (
-    Check("prohibited_terms", 1, _BOTH, _prohibited_terms),
-    Check("claims_usable", 1, _BOTH, _claims_usable),
-    Check("figures_from_claims", 1, _BOTH, _figures_from_claims),
+    Check("prohibited_terms", 1, _ALL, _prohibited_terms),
+    Check("claims_usable", 1, _ALL, _claims_usable),
+    Check("figures_from_claims", 1, _ALL, _figures_from_claims),
+    Check("format_limits", 1, _ADAPTATION, _format_limits),
+    Check("assets_usable", 1, _ADAPTATION, _assets_usable),
 )
 
 

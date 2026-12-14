@@ -94,7 +94,7 @@ async def adapt(
     *,
     channel: str = "instagram",
     format: str = "post",
-    mode: str = "minor",
+    mode: str = "convert",
     **fields: Any,
 ) -> Response:
     body = {
@@ -123,7 +123,12 @@ async def test_an_adaptation_fits_its_format_or_every_breach_is_named(
     r = await adapt(t, master, copy={"text": caption}, asset_version_ids=[photo])
     assert r.status_code == 201, r.text
     a = r.json()
-    assert (a["version"], a["status"], a["mode"], a["author_type"]) == (1, "draft", "minor", "user")
+    assert (a["version"], a["status"], a["mode"], a["author_type"]) == (
+        1,
+        "draft",
+        "convert",
+        "user",
+    )
     assert (a["copy"], a["asset_version_ids"], a["brief_id"]) == (
         {"text": caption},
         [photo],
@@ -188,6 +193,7 @@ async def test_qa_checks_the_format_and_assets_and_someone_else_approves(
     review = (await reviews(t, "channel_adaptation", a["id"]))[0]
     assert review["outcome"] == "passed", review
     assert review["check_versions"] == [
+        "adaptation_mode@1",
         "assets_usable@1",
         "claims_usable@1",
         "disclosures_present@1",

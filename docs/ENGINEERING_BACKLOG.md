@@ -269,7 +269,7 @@ Planned 2026-12-14, once the P4 backlog was built and its three exit criteria pa
 ### E5.2 Channel adaptation
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| 5.2.1 | Adaptation modes checked: `reuse` must equal the master's text, `minor` stays within a small edit distance of it, the others are free; QA check `adaptation_mode@1`; text-only formats (X, LinkedIn, Facebook text posts) need no media | S | 4.2.2, 4.4.1 | a "reuse" that changed the text fails QA naming the field |
+| 5.2.1 | **Built (QA check `adaptation_mode@1` in `mos.creative.checks`; text-only X, LinkedIn and Facebook posts already need no media, now tested; the Studio's editor defaults to convert and explains the check).** Adaptation modes checked: `reuse` must equal the master's text, `minor` stays within a small edit distance of it, the others are free; QA check `adaptation_mode@1`; text-only formats (X, LinkedIn, Facebook text posts) need no media | S | 4.2.2, 4.4.1 | a "reuse" that changed the text fails QA naming the field |
 
 ### E5.3 Publishing engine
 | ID | Task | Size | → | AC |

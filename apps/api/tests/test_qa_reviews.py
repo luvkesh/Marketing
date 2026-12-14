@@ -193,6 +193,7 @@ async def test_checks_run_again_on_request(client: AsyncClient, t: Team) -> None
         ("licences_valid", 1, ["channel_adaptation"]),
         ("text_contrast", 1, ["channel_adaptation"]),
         ("logo_present", 1, ["channel_adaptation"]),
+        ("adaptation_mode", 1, ["channel_adaptation"]),
     ]
 
     outsider = new_sub()

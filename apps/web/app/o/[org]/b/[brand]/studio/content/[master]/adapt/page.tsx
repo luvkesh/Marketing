@@ -141,7 +141,7 @@ export default async function AdaptPage({
             limits={limits}
             fields={fields}
             initial={initial}
-            mode={from?.mode ?? "minor"}
+            mode={from?.mode ?? "convert"}
             assets={assets}
             selected={selected}
           />

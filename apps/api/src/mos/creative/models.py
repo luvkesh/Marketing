@@ -8,13 +8,14 @@ same bytes twice: a second upload of them ends as ``duplicate`` naming the versi
 them.
 """
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 from uuid import UUID
 
 from sqlalchemy import (
     BigInteger,
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKeyConstraint,
     Index,
@@ -158,3 +159,54 @@ class AssetVersion(IdMixin, Base):
         DateTime(timezone=True), server_default=text("now()")
     )
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+LICENCE_BASES = (
+    "owned",  # made by or for the brand, which holds the rights
+    "licensed",  # a third party's work used under its terms (stock, agency, creator)
+    "generated",  # made by a generation provider, under its terms
+    "public_domain",
+)
+
+
+class AssetLicense(IdMixin, Base):
+    """The terms an asset is used under (backlog 4.3.1). Licences are never changed: a new
+    one replaces the asset's current licence, and the history stays."""
+
+    __tablename__ = "asset_license"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "asset_id"],
+            ["creative_asset.organization_id", "creative_asset.brand_id", "creative_asset.id"],
+            ondelete="CASCADE",
+        ),
+        CheckConstraint(_in("basis", LICENCE_BASES), name="basis_valid"),
+        CheckConstraint(_in("created_by_type", ACTOR_TYPES), name="actor_valid"),
+        CheckConstraint(
+            "basis NOT IN ('licensed', 'generated') OR licensor IS NOT NULL",
+            name="licensed_names_licensor",
+        ),
+        CheckConstraint("basis <> 'licensed' OR terms IS NOT NULL", name="licensed_has_terms"),
+        CheckConstraint(
+            "expires_on IS NULL OR starts_on IS NULL OR expires_on >= starts_on",
+            name="dates_ordered",
+        ),
+        Index("ix_asset_license_asset", "asset_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    asset_id: Mapped[UUID]
+    basis: Mapped[str] = mapped_column(String(15))
+    licensor: Mapped[str | None] = mapped_column(String(200))
+    terms: Mapped[str | None] = mapped_column(String(4000))
+    scope: Mapped[str | None] = mapped_column(String(1000))
+    source_url: Mapped[str | None] = mapped_column(String(2000))
+    reference: Mapped[str | None] = mapped_column(String(200))
+    starts_on: Mapped[date | None] = mapped_column(Date)
+    expires_on: Mapped[date | None] = mapped_column(Date)
+    created_by_type: Mapped[str] = mapped_column(String(10))
+    created_by_id: Mapped[UUID | None]
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=text("now()")
+    )

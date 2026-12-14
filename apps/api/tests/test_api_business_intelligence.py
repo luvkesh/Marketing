@@ -172,6 +172,27 @@ async def test_claim_lifecycle(
     assert approved.json()["decided_by"] is not None
 
 
+async def test_claim_validity_dates_are_kept(
+    client: AsyncClient, setup: tuple[str, str, str]
+) -> None:
+    owner, _, base = setup
+    made = await client.post(
+        f"{base}/claims",
+        json={"claim_text": "Winter sale", "valid_from": "2027-01-01", "valid_to": "2027-01-31"},
+        headers=auth(owner),
+    )
+    assert made.status_code == 201, made.text
+    assert (made.json()["valid_from"], made.json()["valid_to"]) == ("2027-01-01", "2027-01-31")
+    changed = await client.patch(
+        f"{base}/claims/{made.json()['id']}", json={"valid_to": "2027-02-28"}, headers=auth(owner)
+    )
+    assert changed.status_code == 200, changed.text
+    assert (changed.json()["valid_from"], changed.json()["valid_to"]) == (
+        "2027-01-01",
+        "2027-02-28",
+    )
+
+
 async def test_products_margin_and_import(client: AsyncClient, setup: tuple[str, str, str]) -> None:
     owner, _, base = setup
     h = auth(owner)

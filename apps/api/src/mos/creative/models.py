@@ -1,4 +1,4 @@
-"""The asset library (backlog 4.3.1): a brand's creative assets and their versions.
+"""Creative production (P4): the asset library (backlog 4.3.1) and content briefs (4.1.1).
 
 An asset (``creative_asset``) is what people name and search: a product photo, the logo, a
 template. Each upload, render or generation is an immutable version (``asset_version``)
@@ -6,6 +6,11 @@ with the bytes' SHA-256, a perceptual hash for images, dimensions, origin and, f
 generated versions, the provider, model, inputs hash and cost. A brand never stores the
 same bytes twice: a second upload of them ends as ``duplicate`` naming the version that has
 them.
+
+A content brief (``content_brief``) says what one calendar entry's content must do: its
+objective and KPI, audience, channel and format, key messages, the approved claims it may
+use, the call to action and the due date. Briefs are versioned; an approved version is
+read-only and the database refuses changes to it.
 """
 
 from datetime import date, datetime
@@ -21,7 +26,9 @@ from sqlalchemy import (
     Index,
     Integer,
     String,
+    Text,
     UniqueConstraint,
+    Uuid,
     text,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
@@ -210,3 +217,102 @@ class AssetLicense(IdMixin, Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=text("now()")
     )
+
+
+BRIEF_STATUSES = ("draft", "in_review", "approved", "rejected", "superseded")
+BRIEF_CREATORS = ("user", "agent")
+MAX_KEY_MESSAGES = 5
+MAX_BRIEF_CLAIMS = 20
+
+
+class ContentBrief(IdMixin, TimestampMixin, Base):
+    """One version of the brief for a calendar entry (backlog 4.1.1). The objective, KPI,
+    channel and format are the entry's when the version is written."""
+
+    __tablename__ = "content_brief"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        UniqueConstraint("calendar_entry_id", "version"),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "calendar_entry_id"],
+            ["calendar_entry.organization_id", "calendar_entry.brand_id", "calendar_entry.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "objective_id"],
+            ["business_objective.organization_id", "business_objective.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "audience_segment_id"],
+            ["audience_segment.organization_id", "audience_segment.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "based_on_id"],
+            ["content_brief.organization_id", "content_brief.brand_id", "content_brief.id"],
+        ),
+        CheckConstraint(_in("status", BRIEF_STATUSES), name="status_valid"),
+        CheckConstraint(_in("created_by_type", BRIEF_CREATORS), name="creator_valid"),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        CheckConstraint("version >= 1", name="version_positive"),
+        CheckConstraint(
+            f"cardinality(key_messages) <= {MAX_KEY_MESSAGES}", name="key_messages_limited"
+        ),
+        CheckConstraint(f"cardinality(claim_ids) <= {MAX_BRIEF_CLAIMS}", name="claims_limited"),
+        CheckConstraint(
+            "status IN ('draft') OR cardinality(key_messages) >= 1",
+            name="reviewed_has_messages",
+        ),
+        CheckConstraint(
+            "(status IN ('approved', 'rejected', 'superseded')) = (decided_at IS NOT NULL)",
+            name="decided_has_time",
+        ),
+        CheckConstraint(
+            "status <> 'rejected' OR decision_note IS NOT NULL", name="rejected_says_why"
+        ),
+        CheckConstraint(
+            "(status = 'superseded') = (superseded_at IS NOT NULL)", name="superseded_has_time"
+        ),
+        # One version being written or reviewed, and one approved, per calendar entry.
+        Index(
+            "uq_content_brief_open",
+            "calendar_entry_id",
+            unique=True,
+            postgresql_where="status IN ('draft', 'in_review')",
+        ),
+        Index(
+            "uq_content_brief_approved",
+            "calendar_entry_id",
+            unique=True,
+            postgresql_where="status = 'approved'",
+        ),
+        Index("ix_content_brief_brand", "brand_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    calendar_entry_id: Mapped[UUID]
+    version: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(12), default="draft")
+    objective_id: Mapped[UUID]
+    kpi_key: Mapped[str] = mapped_column(String(60))
+    channel: Mapped[str] = mapped_column(String(30))
+    format: Mapped[str] = mapped_column(String(30))
+    topic: Mapped[str] = mapped_column(String(300))
+    audience_segment_id: Mapped[UUID | None]
+    key_messages: Mapped[list[str]] = mapped_column(ARRAY(Text))
+    # The brand's approved claims the content may use (checked by the service; no FK on arrays).
+    claim_ids: Mapped[list[UUID]] = mapped_column(ARRAY(Uuid))
+    cta: Mapped[str | None] = mapped_column(String(200))
+    due_on: Mapped[date | None] = mapped_column(Date)
+    notes: Mapped[str | None] = mapped_column(Text)
+    data_realm: Mapped[str] = mapped_column(String(10))
+    based_on_id: Mapped[UUID | None]
+    created_by_type: Mapped[str] = mapped_column(String(10))
+    created_by_id: Mapped[UUID | None]
+    submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    submitted_by_id: Mapped[UUID | None]
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    decided_by_id: Mapped[UUID | None]
+    decision_note: Mapped[str | None] = mapped_column(Text)
+    superseded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    superseded_by_id: Mapped[UUID | None]

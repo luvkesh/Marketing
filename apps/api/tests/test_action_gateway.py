@@ -117,6 +117,17 @@ def test_pause_denies_everyone_first(scope: str) -> None:
         )
 
 
+def test_suspended_organization_denies_everyone_before_anything_else() -> None:
+    action = ACTION_TYPES["content.publish"]
+    for requester in (person(action.permission), agent(action.key)):
+        verdict = evaluate(
+            request(action, requester),
+            replace(CLEAR, suspended=True, paused_at="org", autonomy_level=5),
+        )
+        assert verdict.decision == "deny"
+        assert verdict.reasons[-1].code == "organization_suspended"
+
+
 @pytest.mark.parametrize("state", ["not_connected", "token_expired", "scope_missing"])
 def test_integration_must_be_connected(state: str) -> None:
     action = ACTION_TYPES["content.publish"]
@@ -185,6 +196,7 @@ def test_pausing_ads_needs_no_budget() -> None:
 
 facts_strategy = st.builds(
     Facts,
+    suspended=st.sampled_from([False, False, False, True]),
     paused_at=st.sampled_from([None, None, "org", "brand", "channel"]),
     integration=st.sampled_from(["connected", "connected", "not_connected", "token_expired"]),
     autonomy_level=st.integers(1, 5),
@@ -204,6 +216,7 @@ def test_allow_needs_every_condition(key: str, requester: Requester, facts: Fact
     action = ACTION_TYPES[key]
     verdict = evaluate(request(action, requester), facts)
     if verdict.decision == "allow":
+        assert not facts.suspended
         assert facts.paused_at is None
         assert not action.needs_integration or facts.integration == "connected"
         assert not facts.policy_denials
@@ -215,7 +228,7 @@ def test_allow_needs_every_condition(key: str, requester: Requester, facts: Fact
             assert facts.autonomy_level >= action.allow_from_level
         else:
             assert action.permission in requester.permissions
-    if facts.paused_at is not None:
+    if facts.suspended or facts.paused_at is not None:
         assert verdict.decision == "deny"
     if requester.type == "agent" and facts.autonomy_level == 1:
         assert verdict.decision == "deny"

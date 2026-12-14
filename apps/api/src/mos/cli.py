@@ -1,8 +1,9 @@
 """Operational commands: ``python -m mos.cli <command>``.
 
 ``db-bootstrap`` creates the application login role (member of ``mos_app``), or with
-``--role relay`` the outbox relay's (member of ``mos_relay``) or with ``--role purge`` the
-organization purge's (member of ``mos_purge``), and ``storage-bootstrap``
+``--role relay`` the outbox relay's (member of ``mos_relay``), with ``--role purge`` the
+organization purge's (member of ``mos_purge``) or with ``--role platform`` the platform admin
+API's (member of ``mos_platform``), and ``storage-bootstrap``
 creates the local MinIO bucket. In AWS the bucket comes from infrastructure code and
 passwords from Secrets Manager.
 """
@@ -43,6 +44,7 @@ BOOTSTRAP_ROLES = {
     "app": ("mos_app", "mos_app_user", "MOS_APP_DB_PASSWORD", "mos_app"),
     "relay": ("mos_relay", "mos_relay_user", "MOS_RELAY_DB_PASSWORD", "mos_relay"),
     "purge": ("mos_purge", "mos_purge_user", "MOS_PURGE_DB_PASSWORD", "mos_purge"),
+    "platform": ("mos_platform", "mos_platform_user", "MOS_PLATFORM_DB_PASSWORD", "mos_platform"),
 }
 
 

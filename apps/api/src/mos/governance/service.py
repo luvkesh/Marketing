@@ -92,6 +92,14 @@ async def active_pauses(session: AsyncSession) -> list[PauseSwitch]:
     )
 
 
+async def suspended(session: AsyncSession, org_id: UUID) -> bool:
+    """Whether the platform operator suspended the organization (platform admin)."""
+    status: str | None = await session.scalar(
+        text("SELECT status FROM organization WHERE id = :o"), {"o": org_id}
+    )
+    return status == "suspended"
+
+
 async def covering_pause(
     session: AsyncSession,
     brand_id: UUID,
@@ -486,6 +494,7 @@ async def submit(
         ),
     )
     facts = Facts(
+        suspended=await suspended(session, ctx.org_id),
         paused_at=await covering_pause(
             session, req.brand_id, req.department, req.channel, campaign and str(campaign)
         ),

@@ -67,7 +67,7 @@ class OrgContext:
     """Who is acting, and in which organization. Required by every tenant repository."""
 
     org_id: UUID
-    actor_type: str  # user | agent | system | connector
+    actor_type: str  # user | agent | system | connector | platform
     actor_id: UUID | None
     user_id: UUID | None = None
     role: str | None = None

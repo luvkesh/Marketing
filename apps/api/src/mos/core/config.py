@@ -30,6 +30,13 @@ class Settings(BaseSettings):
     purge_database_url: PostgresDsn = Field(
         default=PostgresDsn("postgresql+asyncpg://mos_purge_user:mos_purge@localhost:5432/mos"),
     )
+    # Platform admin API (backlog 1.7.1): its own role (mos_platform), which reads
+    # organizations across tenants and suspends or resumes them, and nothing else.
+    platform_database_url: PostgresDsn = Field(
+        default=PostgresDsn(
+            "postgresql+asyncpg://mos_platform_user:mos_platform@localhost:5432/mos"
+        ),
+    )
     redis_url: RedisDsn = Field(default=RedisDsn("redis://localhost:6379/0"))
     outbox_poll_seconds: float = Field(default=1.0, gt=0, le=60)
     outbox_batch_size: int = Field(default=100, ge=1, le=1000)
@@ -49,6 +56,13 @@ class Settings(BaseSettings):
     # MFA step-up (mos.iam.step_up): how recent the sign-in must be for a sensitive change,
     # and the acr or amr values that count as a second factor for the chosen provider.
     step_up_max_age_seconds: int = Field(default=300, ge=30, le=3600)
+    # Platform admin: tokens for this audience only (a separate OIDC client from the product's,
+    # so product tokens never reach the admin API and admin tokens never reach the product),
+    # from these subjects only (empty: nobody), signed in with a second factor at most this
+    # long ago.
+    admin_audience: str = "mos-admin"
+    platform_admin_subjects: tuple[str, ...] = ()
+    admin_session_max_age_seconds: int = Field(default=3600, ge=60, le=43_200)
     step_up_acr_values: tuple[str, ...] = ()
     step_up_amr_values: tuple[str, ...] = ("mfa",)
     # Object storage. Endpoint and keys are for MinIO locally; on AWS leave them unset so
@@ -156,6 +170,13 @@ class Settings(BaseSettings):
             secret = self.execution_token_secret
             if secret is None or len(secret.get_secret_value()) < 32:
                 raise ValueError("MOS_EXECUTION_TOKEN_SECRET must hold 32+ characters")
+        return self
+
+    @model_validator(mode="after")
+    def _admin_audience_is_separate(self) -> "Settings":
+        # The same audience would let product tokens reach the platform admin API.
+        if self.admin_audience == self.auth_audience:
+            raise ValueError("MOS_ADMIN_AUDIENCE must differ from MOS_AUTH_AUDIENCE")
         return self
 
 

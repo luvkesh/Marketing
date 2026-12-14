@@ -25,7 +25,7 @@ from mos.core.errors import ProblemError
 from mos.core.storage import ObjectStore
 from mos.governance import approvals
 from mos.governance.models import ActionExecution, ActionRequest, Approval
-from mos.governance.service import covering_pause
+from mos.governance.service import covering_pause, suspended
 
 VERSION = "v1"
 
@@ -94,7 +94,11 @@ async def redeem(
         problem = approvals.refusal(request, approval)
         if problem is not None:
             raise problem
-    # A pause activated after the decision still stops the action.
+    # A suspension or a pause that came after the decision still stops the action.
+    if await suspended(session, ctx.org_id):
+        raise ProblemError(
+            409, "organization_suspended", "the organization is suspended by the platform"
+        )
     paused_at = await covering_pause(
         session,
         request.brand_id,

@@ -43,6 +43,8 @@ class GatewayRequest:
 
 @dataclass(frozen=True)
 class Facts:
+    # The platform operator suspended the organization (platform admin, backlog 1.7.1).
+    suspended: bool = False
     # The broadest active pause covering the request (global, org, brand, ...), if any.
     paused_at: str | None = None
     integration: IntegrationState = "not_connected"
@@ -73,7 +75,12 @@ def evaluate(request: GatewayRequest, facts: Facts) -> Verdict:
     def deny(step: str, code: str, message: str) -> Verdict:
         return Verdict("deny", (*approvals, Reason(step, code, message)), level)
 
-    # 1. Pause: nothing runs under an active pause, whoever asks.
+    # 1. Pause: nothing runs in a suspended organization or under an active pause, whoever
+    # asks.
+    if facts.suspended:
+        return deny(
+            "pause", "organization_suspended", "the organization is suspended by the platform"
+        )
     if facts.paused_at is not None:
         return deny("pause", "paused", f"actions are paused at {facts.paused_at} scope")
 

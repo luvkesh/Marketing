@@ -207,6 +207,11 @@ async def _check(
     )
 
 
+async def check_fields(session: AsyncSession, brand_id: UUID, fields: Fields) -> None:
+    """The rules a new entry must meet, without making it (monthly plans check each item)."""
+    await _check(session, brand_id, fields, None)
+
+
 async def _revise(
     session: AsyncSession,
     ctx: OrgContext,
@@ -272,6 +277,7 @@ async def create(
     *,
     status: str = "planned",
     reason: str | None = None,
+    plan_id: UUID | None = None,
 ) -> CalendarEntry:
     if status not in ("idea", "planned"):
         raise ProblemError(422, "invalid_status", "a new entry is an idea or planned")
@@ -299,6 +305,7 @@ async def create(
         data_realm=await org_realm(session, ctx),
         created_by_type="user" if ctx.actor_type == "user" else "agent",
         created_by_id=ctx.actor_id,
+        plan_id=plan_id,
     )
     session.add(entry)
     await session.flush()

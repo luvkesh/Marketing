@@ -1200,6 +1200,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/monthly-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Plans
+         * @description The brand's monthly plans, newest first (the latest 50).
+         */
+        get: operations["list_plans_api_v1_orgs__org_id__brands__brand_id__monthly_plans_get"];
+        put?: never;
+        /**
+         * Request Plan
+         * @description Ask the planner for a month. The plan is drafted in the background; 409
+         *     ``plan_in_progress`` while another plan for the month is being drafted.
+         */
+        post: operations["request_plan_api_v1_orgs__org_id__brands__brand_id__monthly_plans_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/monthly-plans/{plan_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Plan */
+        get: operations["get_plan_api_v1_orgs__org_id__brands__brand_id__monthly_plans__plan_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/monthly-plans/{plan_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Plan
+         * @description Put the plan's valid items on the calendar in your name, each checked again. Only
+         *     for a plan that waits for a person (proposed or escalated).
+         */
+        post: operations["approve_plan_api_v1_orgs__org_id__brands__brand_id__monthly_plans__plan_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/monthly-plans/{plan_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Plan */
+        post: operations["reject_plan_api_v1_orgs__org_id__brands__brand_id__monthly_plans__plan_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/objective-weights": {
         parameters: {
             query?: never;
@@ -2866,6 +2946,20 @@ export interface components {
              * @default Asia/Kolkata
              */
             timezone: string;
+        };
+        /** BrandIssueOut */
+        BrandIssueOut: {
+            /** Excerpt */
+            excerpt: string;
+            /** Rule */
+            rule: string;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "blocking" | "major" | "minor";
+            /** Suggestion */
+            suggestion: string;
         };
         /** BrandOut */
         BrandOut: {
@@ -4664,6 +4758,102 @@ export interface components {
             /** @description None when transcripts are withheld from the caller or were not stored. */
             transcript: components["schemas"]["TranscriptOut"] | null;
         };
+        /** MonthlyPlanDecisionIn */
+        MonthlyPlanDecisionIn: {
+            /** Note */
+            note?: string | null;
+        };
+        /** MonthlyPlanIn */
+        MonthlyPlanIn: {
+            /**
+             * Constraints
+             * @description What the plan must respect, in plain words.
+             */
+            constraints?: string[];
+            /**
+             * Entries Wanted
+             * @default 20
+             */
+            entries_wanted: number;
+            /**
+             * Month
+             * Format: date
+             * @description Any day of the month to plan; this month or later.
+             */
+            month: string;
+        };
+        /** MonthlyPlanOut */
+        MonthlyPlanOut: {
+            /**
+             * Attempts
+             * @description How many drafts the planner made (at most two).
+             */
+            attempts: number;
+            /** Autonomy Level */
+            autonomy_level: number | null;
+            /** Constraints */
+            constraints: string[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decided By */
+            decided_by: string | null;
+            /** Decision */
+            decision: ("allow" | "needs_approval" | "deny") | null;
+            /** Entries Wanted */
+            entries_wanted: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Items */
+            items: components["schemas"]["PlannedItemOut"][];
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Note */
+            note: string | null;
+            /** Planner Execution Id */
+            planner_execution_id: string | null;
+            /**
+             * Reason
+             * @description Why the plan waits, failed, or was refused.
+             */
+            reason: string | null;
+            /**
+             * Reasons
+             * @description Why the gateway decided as it did.
+             */
+            reasons: components["schemas"]["GatewayReasonOut"][];
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /** @description The Brand Guardian's review. */
+            review: components["schemas"]["PlanReviewOut"] | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "requested" | "drafting" | "escalated" | "proposed" | "applied" | "rejected" | "refused" | "failed";
+            /** Summary */
+            summary: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /** MyMembership */
         MyMembership: {
             /**
@@ -5345,6 +5535,71 @@ export interface components {
             mix_target_pct: number | null;
             /** Name */
             name: string;
+        };
+        /** PlanIssueOut */
+        PlanIssueOut: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+        };
+        /** PlanReviewOut */
+        PlanReviewOut: {
+            /** Issues */
+            issues: components["schemas"]["BrandIssueOut"][];
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "pass" | "revise" | "reject";
+        };
+        /** PlannedItemOut */
+        PlannedItemOut: {
+            /** Brief */
+            brief: string;
+            /** Campaign Id */
+            campaign_id?: string | null;
+            /** Channel */
+            channel: string;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /**
+             * Entry Id
+             * @description The entry made from the item.
+             */
+            entry_id?: string | null;
+            /** Format */
+            format: string;
+            /**
+             * Issues
+             * @description The calendar rules the item breaks.
+             */
+            issues: components["schemas"]["PlanIssueOut"][];
+            /** Key */
+            key: string;
+            /** Kpi Key */
+            kpi_key: string;
+            /**
+             * Objective Id
+             * Format: uuid
+             */
+            objective_id: string;
+            /** Opportunity Id */
+            opportunity_id?: string | null;
+            /** Pillar Key */
+            pillar_key?: string | null;
+            /** Rationale */
+            rationale: string;
+            /**
+             * Time
+             * @description Wall-clock time in the brand's time zone, HH:MM.
+             */
+            time: string;
+            /** Topic */
+            topic: string;
         };
         /** PoliciesOut */
         PoliciesOut: {
@@ -9839,6 +10094,184 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ObservationOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_plans_api_v1_orgs__org_id__brands__brand_id__monthly_plans_get: {
+        parameters: {
+            query?: {
+                month?: string | null;
+                status?: ("requested" | "drafting" | "escalated" | "proposed" | "applied" | "rejected" | "refused" | "failed")[] | null;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthlyPlanOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_plan_api_v1_orgs__org_id__brands__brand_id__monthly_plans_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MonthlyPlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthlyPlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_plan_api_v1_orgs__org_id__brands__brand_id__monthly_plans__plan_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthlyPlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_plan_api_v1_orgs__org_id__brands__brand_id__monthly_plans__plan_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["MonthlyPlanDecisionIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthlyPlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_plan_api_v1_orgs__org_id__brands__brand_id__monthly_plans__plan_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["MonthlyPlanDecisionIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthlyPlanOut"];
                 };
             };
             /** @description Validation Error */

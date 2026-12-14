@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → #17 → #18 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → #17 → #18 → #19 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,14 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "connector SDK and simulated connector" (stacked on the Action Gateway): backlog 2.5.1 (contract, rate limiter, conformance kit) and the connector half of 2.5.2.
+  - Connector contract v1 (`mos/connectors/sdk.py`): capability profile, health, sync with the raw payload kept, execute only an `ApprovedAction`, verify execution; typed errors (rate limited with retry-after, transient, auth expired, permanent). No credentials in the contract.
+  - Shared Redis token buckets per platform and account, using Redis time and atomic Lua; Retry-After blocks an account and is never shortened.
+  - Conformance kit (`tests/connector_conformance.py`): profile metrics must be KPI registry inputs, actions must be gateway catalogue types, real connectors must cite official docs with a date; sync observations within the window with money in minor units and missing never 0; execute idempotent and verified.
+  - `simulated_social`: demo realm only; deterministic daily metrics (INR) parsed from the raw payload, about 1 day in 30 withheld; idempotent execute with verification; failure injection for tests and demos.
+  - ADR-017: connectors live in `mos.connectors` inside the API package (CLAUDE.md layout updated).
+  - Not yet: integration accounts, connect/revoke through the gateway, execution tokens, syncing into measurement and the demo badge (next PR); OAuth and webhook inbox (with the first platform connector).
+  - Verified locally: 623 API tests (13 new, including rate limiter concurrency against Redis).
 - P2 PR "Action Gateway v1" (stacked on the measurement store): backlog 2.4.1, the pause part of 2.4.2 (API, no UI yet) and autonomy resolution from 2.4.3; P2 exit criterion 3 (deny when paused, over budget, or autonomy insufficient).
   - Action type catalogue in code (`mos/governance/catalog.py`), matching AUTONOMY_POLICY.md §3 plus integration connect/revoke; each type lists its departments, the permission a person needs, and whether it is public-facing, financial, spending, always-human or never routine.
   - Pure decision function: pause → catalogue → integration → authority → autonomy (agents only) → policy → budget. First deny wins; approvals collect into `needs_approval`.

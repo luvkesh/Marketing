@@ -1,0 +1,19 @@
+"""Connectors available to this deployment, by platform key."""
+
+from functools import cache
+
+from mos.connectors.sdk import Connector, PermanentError
+from mos.connectors.simulated import SimulatedSocial
+
+
+@cache
+def connectors() -> dict[str, Connector]:
+    available: list[Connector] = [SimulatedSocial()]
+    return {c.profile.platform: c for c in available}
+
+
+def get(platform: str) -> Connector:
+    try:
+        return connectors()[platform]
+    except KeyError:
+        raise PermanentError(f"no connector for {platform!r}") from None

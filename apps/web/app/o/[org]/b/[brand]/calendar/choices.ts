@@ -1,0 +1,68 @@
+import "server-only";
+
+import type { ApiClient } from "@mos/api-client";
+
+import { data } from "@/lib/api";
+import { parentLabel } from "@/lib/campaigns";
+import { dateRange } from "@/lib/periods";
+
+import type { EntryChoices } from "./entry-fields";
+
+export interface Names {
+  objective: Map<string, string>;
+  kpi: Map<string, string>;
+  campaign: Map<string, string>;
+  pillar: Map<string, string>;
+  audience: Map<string, string>;
+  opportunity: Map<string, string>;
+}
+
+/** What an entry can link to, and the names to show for links. */
+export async function loadChoices(
+  client: ApiClient,
+  org: string,
+  brand: string,
+  returnTo: string,
+): Promise<{ choices: EntryChoices; names: Names }> {
+  const path = { org_id: org, brand_id: brand };
+  const [objectives, kpis, channels, campaigns, strategies, audiences, open, planned] = await Promise.all([
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", { params: { path } }).then((r) => data(r, returnTo)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/kpis", { params: { path } }).then((r) => data(r, returnTo)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-channels", { params: { path } }).then((r) => data(r, returnTo)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns", { params: { path } }).then((r) => data(r, returnTo)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/strategies", { params: { path, query: { status: "approved", limit: 200 } } })
+      .then((r) => data(r, returnTo)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/audiences", { params: { path } }).then((r) => data(r, returnTo)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/opportunities", { params: { path, query: { status: "open", limit: 200 } } })
+      .then((r) => data(r, returnTo)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/opportunities", { params: { path, query: { status: "planned", limit: 200 } } })
+      .then((r) => data(r, returnTo)),
+  ]);
+  const pillars = new Map<string, string>();
+  for (const s of strategies) for (const p of s.pillars) if (!pillars.has(p.key)) pillars.set(p.key, p.name);
+  const opportunities = [...open, ...planned];
+  return {
+    choices: {
+      objectives: objectives.filter((o) => o.status === "active").map((o) => ({ id: o.id, label: o.name })),
+      kpis: kpis.map((k) => ({ id: k.key, label: k.name })),
+      channels,
+      campaigns: campaigns
+        .filter((c) => c.status !== "completed" && c.status !== "cancelled")
+        .map((c) => ({ id: c.id, label: `${parentLabel(c)} (${dateRange(c.start_date, c.end_date)})` })),
+      pillars: [...pillars].map(([key, name]) => ({ id: key, label: name })),
+      audiences: audiences.filter((a) => a.status !== "archived").map((a) => ({ id: a.id, label: a.name })),
+      opportunities: opportunities.map((o) => ({ id: o.id, label: o.topic })),
+    },
+    names: {
+      objective: new Map(objectives.map((o) => [o.id, o.name])),
+      kpi: new Map(kpis.map((k) => [k.key, k.name])),
+      campaign: new Map(campaigns.map((c) => [c.id, c.name])),
+      pillar: pillars,
+      audience: new Map(audiences.map((a) => [a.id, a.name])),
+      opportunity: new Map(opportunities.map((o) => [o.id, o.topic])),
+    },
+  };
+}

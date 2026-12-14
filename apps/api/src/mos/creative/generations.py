@@ -1,0 +1,268 @@
+"""Generated images (backlog 4.2.4 part 2, 4.3.2): a person describes an image and the
+media gateway makes it as a new version of an image asset.
+
+The request is keyed by a hash of the provider, model, prompts, aspect ratio, seed and
+format (``inputs_hash``). When the brand already keeps a generated version with that key
+(stored, or still being checked), it is returned instead and nothing is generated or paid
+for (``reused``). Otherwise the gateway makes the image within the organization's quotas
+and the request's spend limit, every attempt in the ledger; the bytes are stored and the
+version goes through the same checks as an upload (``assets.verify``: type, malware, hash,
+size and perceptual hash). The version records how it was made (``generation``: provider,
+model, prompts, settings, key, the gateway's generation id, price version) and its cost. An
+asset without a current licence gets one with basis ``generated``, naming the provider and
+its terms.
+
+The same seed asks for the same image: give another seed for another take.
+"""
+
+import hashlib
+import json
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from typing import Final
+from uuid import UUID
+
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from mos.audit import service as audit
+from mos.core.db import OrgContext
+from mos.core.errors import ProblemError, not_found
+from mos.core.ids import uuid7
+from mos.core.storage import ObjectStore
+from mos.creative import assets, licences
+from mos.creative.models import AssetVersion, CreativeAsset
+from mos.model_gateway import quota
+from mos.model_gateway.media import ImageRequest, MediaGateway, MediaRoute
+from mos.model_gateway.types import Attribution
+
+GENERATED_KINDS: Final = ("image",)
+EXTENSIONS: Final = {"image/png": "png", "image/jpeg": "jpg"}
+_REFUSALS: Final = {
+    "rejected": (422, "generation_rejected", "the provider refused to make this image"),
+    "unavailable": (503, "generation_unavailable", "no image provider could answer; try later"),
+    "over_budget": (409, "over_budget", "the image costs more than the request's limit"),
+}
+
+
+def inputs_hash(route: MediaRoute, request: ImageRequest) -> str:
+    """The key of a generation request: the same key asks for the same image."""
+    canonical = json.dumps(
+        {
+            "provider": route.provider,
+            "model": route.model,
+            "prompt": request.prompt,
+            "negative_prompt": request.negative_prompt,
+            "aspect_ratio": request.aspect_ratio,
+            "seed": request.seed,
+            "output_format": request.output_format,
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+    return hashlib.sha256(canonical.encode()).hexdigest()
+
+
+@dataclass(frozen=True)
+class Generated:
+    asset: CreativeAsset
+    version: AssetVersion
+    # True when an earlier version with the same key was returned and nothing was made.
+    reused: bool
+    cost_nanos: int
+    currency: str
+
+
+async def _target(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    asset_id: UUID | None,
+    title: str | None,
+    tags: list[str],
+) -> CreativeAsset:
+    if asset_id is not None:
+        asset = await session.get(CreativeAsset, asset_id, with_for_update=True)
+        if asset is None or asset.brand_id != brand_id:
+            raise not_found("asset")
+        if asset.status != "active":
+            raise ProblemError(409, "asset_archived", "restore the asset before adding a version")
+        if asset.kind not in GENERATED_KINDS:
+            raise ProblemError(422, "kind_not_generated", "only images are generated for now")
+        return asset
+    if title is None or not title.strip():
+        raise ProblemError(422, "title_required", "name the new asset, or give an asset_id")
+    actor_type, actor_id = assets.actor(ctx)
+    asset = CreativeAsset(
+        organization_id=ctx.org_id,
+        brand_id=brand_id,
+        kind="image",
+        title=" ".join(title.split())[:200],
+        tags=assets.clean_tags(tags),
+        status="active",
+        data_realm="live",
+        created_by_type=actor_type,
+        created_by_id=actor_id,
+    )
+    session.add(asset)
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        "creative_asset.created",
+        "creative_asset",
+        asset.id,
+        {"brand_id": str(brand_id), "kind": "image", "title": asset.title, "tags": asset.tags},
+    )
+    return asset
+
+
+async def _kept(session: AsyncSession, brand_id: UUID, keys: list[str]) -> AssetVersion | None:
+    """The brand's newest generated version with one of the keys, kept or being checked."""
+    found: AssetVersion | None = await session.scalar(
+        select(AssetVersion)
+        .where(
+            AssetVersion.brand_id == brand_id,
+            AssetVersion.origin == "generated",
+            AssetVersion.status.in_(("stored", "verifying")),
+            AssetVersion.generation["inputs_hash"].astext.in_(keys),
+        )
+        .order_by(AssetVersion.created_at.desc())
+        .limit(1)
+    )
+    return found
+
+
+async def generate_image(
+    session: AsyncSession,
+    ctx: OrgContext,
+    media: MediaGateway | None,
+    store: ObjectStore,
+    brand_id: UUID,
+    request: ImageRequest,
+    *,
+    asset_id: UUID | None = None,
+    title: str | None = None,
+    tags: list[str] | None = None,
+    max_cost_nanos: int | None = None,
+    attribution: Attribution | None = None,
+) -> Generated:
+    """Makes the image as a new version of the asset (or of a new asset named ``title``),
+    or returns the brand's version made from the same request. The new version is
+    ``verifying``: run ``assets.verify`` after the transaction commits."""
+    if media is None:
+        raise ProblemError(
+            503,
+            "no_media_provider",
+            "image generation is not set up yet: the provider is still to be chosen (OD-16)",
+        )
+    keys = [inputs_hash(route, request) for route in media.routes]
+    kept = await _kept(session, brand_id, keys)
+    if kept is not None:
+        asset = await session.get(CreativeAsset, kept.asset_id)
+        if asset is None:
+            raise not_found("asset")
+        await audit.record(
+            session,
+            ctx,
+            "asset_version.generation_reused",
+            "asset_version",
+            kept.id,
+            {"brand_id": str(brand_id), "inputs_hash": (kept.generation or {}).get("inputs_hash")},
+        )
+        return Generated(asset, kept, True, 0, media.currency)
+
+    asset = await _target(session, ctx, brand_id, asset_id, title, tags or [])
+    try:
+        made = await media.image(
+            session,
+            ctx,
+            request,
+            brand_id=brand_id,
+            max_cost_nanos=max_cost_nanos,
+            **({"attribution": attribution} if attribution is not None else {}),
+        )
+    except quota.QuotaExceededError as exc:
+        raise ProblemError(
+            429,
+            "quota_exceeded",
+            "the organization's model spend limit is reached",
+            {"period": exc.status.period, "resets_at": exc.status.resets_at.isoformat()},
+        ) from None
+    if made.image is None or made.route is None:
+        status, code, title_ = _REFUSALS[made.status]
+        raise ProblemError(status, code, title_, {"generation_id": str(made.generation_id)})
+
+    image, route = made.image, made.route
+    if image.mime not in EXTENSIONS:
+        raise ProblemError(502, "unexpected_media", f"the provider returned {image.mime}")
+    last = await session.scalar(
+        select(func.max(AssetVersion.version)).where(AssetVersion.asset_id == asset.id)
+    )
+    actor_type, actor_id = assets.actor(ctx)
+    version_id = uuid7()
+    version = AssetVersion(
+        id=version_id,
+        organization_id=ctx.org_id,
+        brand_id=brand_id,
+        asset_id=asset.id,
+        version=(last or 0) + 1,
+        origin="generated",
+        status="verifying",
+        filename=f"generated-{version_id.hex[-8:]}.{EXTENSIONS[image.mime]}",
+        declared_type=image.mime,
+        size_bytes=len(image.content),
+        storage_key=assets.storage_key(ctx.org_id, brand_id, asset.id, version_id),
+        similar_to=[],
+        generation={
+            "provider": route.provider,
+            "model": route.model,
+            "prompt": request.prompt,
+            "negative_prompt": request.negative_prompt,
+            "aspect_ratio": request.aspect_ratio,
+            "seed": request.seed,
+            "output_format": request.output_format,
+            "inputs_hash": inputs_hash(route, request),
+            "generation_id": str(made.generation_id),
+            "provider_request_id": image.provider_request_id,
+            "price_version": media.price_version,
+        },
+        cost_nanos=made.cost_nanos,
+        scan_status="pending",
+        created_by_type=actor_type,
+        created_by_id=actor_id,
+        created_at=datetime.now(UTC),
+    )
+    session.add(version)
+    await session.flush()
+    await store.put_once(version.storage_key, image.content, image.mime)
+    await audit.record(
+        session,
+        ctx,
+        "asset_version.generated",
+        "asset_version",
+        version.id,
+        {
+            "brand_id": str(brand_id),
+            "asset_id": str(asset.id),
+            "version": version.version,
+            "provider": route.provider,
+            "model": route.model,
+            "generation_id": str(made.generation_id),
+            "cost_nanos": made.cost_nanos,
+            "currency": media.currency,
+        },
+    )
+    if asset.id not in await licences.current(session, [asset.id]):
+        await licences.record(
+            session,
+            ctx,
+            brand_id,
+            asset.id,
+            licences.Terms(
+                basis="generated",
+                licensor=f"{route.provider} ({route.model})",
+                terms=media.terms(route),
+            ),
+        )
+    return Generated(asset, version, False, made.cost_nanos, media.currency)

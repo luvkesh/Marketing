@@ -53,6 +53,7 @@ from mos.core.observability import (
 from mos.core.storage import ObjectStore, S3ObjectStore
 from mos.iam.auth import TokenVerifier, verifier_from_settings
 from mos.knowledge.embeddings import Embedder, embedder_from_settings
+from mos.model_gateway.media import MediaGateway, build_media_gateway
 from mos.outbox.stream import EventStream
 from mos.vault.keys import Sealer, build_sealer
 
@@ -75,6 +76,7 @@ def create_app(
     events: EventStream | None = None,
     sealer: Sealer | None = None,
     oauth_http: httpx.AsyncClient | None = None,
+    media: MediaGateway | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.resolved_log_format, settings.log_level)
@@ -99,6 +101,8 @@ def create_app(
     if isinstance(bind := app.state.sessionmaker.kw.get("bind"), AsyncEngine):
         instrument_engine(bind)
     app.state.store = store or S3ObjectStore.from_settings(settings)
+    # Image generation (backlog 4.2.4); None while no provider is chosen (OD-16).
+    app.state.media = media or build_media_gateway(settings, ledger=app.state.sessionmaker)
     app.state.scanner = scanner or scanner_from_settings(
         settings.av_scanner, settings.clamd_host, settings.clamd_port
     )

@@ -420,6 +420,70 @@ class BrandProfileProposals(_Contract):
     confidence: Confidence
 
 
+# --- d4.copywriter (backlog 4.1.3) --------------------------------------------------------
+
+
+class CopyClaim(_Contract):
+    """An approved claim the brief lets the content use."""
+
+    claim_id: UUID
+    text: str = Field(max_length=2_000)
+
+
+class CopyFact(_Contract):
+    """A confirmed business fact."""
+
+    key: str = Field(max_length=100)
+    value: str = Field(max_length=2_000)
+
+
+class CopyBrief(_Contract):
+    topic: str = Field(max_length=300)
+    objective: str = Field(max_length=200)
+    kpi_key: str = Field(max_length=60)
+    channel: str = Field(max_length=30)
+    format: str = Field(max_length=30)
+    audience: str | None = Field(default=None, max_length=1_000)
+    key_messages: list[Annotated[str, Field(max_length=500)]] = Field(min_length=1, max_length=5)
+    cta: str | None = Field(default=None, max_length=200)
+    notes: str | None = Field(default=None, max_length=4_000)
+    planned_day: date
+
+
+class CopyRevision(_Contract):
+    """The version to improve and what was wrong with it (QA findings, reviewer notes)."""
+
+    headline: str = Field(max_length=200)
+    core_message: str = Field(max_length=1_000)
+    body: str = Field(max_length=20_000)
+    problems: list[Annotated[str, Field(max_length=500)]] = Field(min_length=1, max_length=20)
+
+
+class CopyRequest(_Contract):
+    brand_name: str = Field(max_length=200)
+    # BCP 47, e.g. en-IN.
+    language: str = Field(max_length=20)
+    brief: CopyBrief
+    claims: list[CopyClaim] = Field(default_factory=list, max_length=20)
+    facts: list[CopyFact] = Field(default_factory=list, max_length=50)
+    revise: CopyRevision | None = None
+
+
+class MasterCopy(_Contract):
+    """Channel-neutral copy for one brief; adaptations per channel come later (4.2.2)."""
+
+    concept: str = Field(min_length=3, max_length=600)
+    headline: str = Field(min_length=3, max_length=120)
+    core_message: str = Field(min_length=3, max_length=400)
+    body: str = Field(min_length=3, max_length=5_000)
+    # The given claims the copy relies on; figures must come from these or from the facts.
+    claim_ids: list[UUID] = Field(default_factory=list, max_length=20)
+    cta: str | None = Field(default=None, max_length=80)
+    # How the copy answers the brief, for the people who review it.
+    rationale: str = Field(min_length=3, max_length=600)
+    confidence: Confidence
+
+
 CONTRACTS: dict[str, type[BaseModel]] = {
     "data_analyst.request@1": AnalysisRequest,
     "data_analyst.narrative@1": AnalysisNarrative,
@@ -437,4 +501,6 @@ CONTRACTS: dict[str, type[BaseModel]] = {
     "keyword.clusters@1": KeywordClusters,
     "brand_profile.request@1": BrandProfileRequest,
     "brand_profile.proposals@1": BrandProfileProposals,
+    "creative.copy_request@1": CopyRequest,
+    "creative.master_copy@1": MasterCopy,
 }

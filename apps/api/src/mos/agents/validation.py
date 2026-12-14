@@ -29,6 +29,11 @@ A topic that repeats an open opportunity or another candidate is flagged for the
 The keyword guard (backlog 3.1.6): a cluster names only queries of the report it was given,
 each query in one cluster; numbers in an insight that its queries do not contain are
 flagged, since code adds each cluster's numbers from the report.
+
+The copy guard (backlog 4.1.3): master copy names only the claims it was given, each once.
+A percentage, multiplier or price that is in none of the claims it names and none of the
+confirmed facts is an invented figure and blocks the output; any other number they do not
+contain (and the brief does not mention) is flagged for the reviewer.
 """
 
 import re
@@ -48,8 +53,10 @@ from mos.agents.contracts import (
     BrandProfileRequest,
     BrandReview,
     CalculationSummary,
+    CopyRequest,
     KeywordClusters,
     KeywordRequest,
+    MasterCopy,
     MonthlyPlan,
     MonthlyPlanRequest,
     OpportunityCandidates,
@@ -58,6 +65,7 @@ from mos.agents.contracts import (
     ResearchRequest,
     TaskGraphProposal,
 )
+from mos.agents.hybrid import figure_spans, normal, unapproved_figures
 from mos.agents.registry import registry
 
 VERSION: Final = 1
@@ -413,6 +421,56 @@ def _profile(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[
     return issues
 
 
+def _master_copy(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
+    """Claims only from the request; figures only from the claims used or confirmed facts."""
+    del read
+    assert isinstance(output, MasterCopy)  # noqa: S101 (registered for this contract)
+    assert isinstance(given, CopyRequest)  # noqa: S101
+    offered = {c.claim_id: c.text for c in given.claims}
+    issues: list[Issue] = []
+    used: list[str] = []
+    for i, claim_id in enumerate(output.claim_ids):
+        path = f"claim_ids[{i}]"
+        if claim_id not in offered:
+            issues.append(Issue("unknown_claim", "block", path, str(claim_id)))
+        elif output.claim_ids.index(claim_id) != i:
+            issues.append(Issue("duplicate_claim", "block", path, str(claim_id)))
+        else:
+            used.append(offered[claim_id])
+    support = used + [f.value for f in given.facts]
+    brief = given.brief
+    mentioned = " ".join(
+        [brief.topic, *brief.key_messages, brief.cta or "", brief.notes or "", *support]
+    )
+    fields = {
+        "concept": output.concept,
+        "headline": output.headline,
+        "core_message": output.core_message,
+        "body": output.body,
+        "cta": output.cta or "",
+    }
+    for name, value in fields.items():
+        text = normal(value)
+        spans = []
+        for _, start, end in unapproved_figures(text, support):
+            issues.append(Issue("unsupported_figure", "block", name, text[start:end]))
+        for _, start, end in figure_spans(text):
+            spans.append((start, end))
+        for match in _NUMBER.finditer(text):
+            if any(a <= match.start() < b for a, b in spans):
+                continue  # a figure: checked above
+            if not _mentions(mentioned, match.group(0)):
+                issues.append(Issue("unsupported_number", "flag", name, match.group(0)))
+    return issues
+
+
+def _mentions(text: str, token: str) -> bool:
+    value = _decimal(token.rstrip("%"))
+    if value is None:
+        return token in text
+    return any(_decimal(n.rstrip("%")) == value for n in numbers(normal(text)))
+
+
 def _is_finding_ref(ref: str) -> bool:
     if not ref.startswith("finding:"):
         return False
@@ -432,6 +490,7 @@ CHECKS: Final[dict[str, Check]] = {
     "opportunity.candidates@1": _opportunities,
     "keyword.clusters@1": _keywords,
     "brand_profile.proposals@1": _profile,
+    "creative.master_copy@1": _master_copy,
 }
 
 

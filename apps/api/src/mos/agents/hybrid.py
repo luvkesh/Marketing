@@ -96,6 +96,11 @@ def normal(text: str) -> str:
     return unicodedata.normalize("NFKC", text).translate(_HIDDEN)
 
 
+def figure_spans(text: str) -> list[tuple[str, int, int]]:
+    """``(kind, start, end)`` of every percentage, multiplier and currency amount."""
+    return [(kind, start, end) for kind, _, start, end in _figures(text)]
+
+
 def _figures(text: str) -> list[tuple[str, Decimal, int, int]]:
     """(kind, value, start, end) for every percentage, multiplier and currency amount."""
     found = [

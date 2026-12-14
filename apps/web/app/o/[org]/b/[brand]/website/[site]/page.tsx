@@ -16,16 +16,20 @@ import {
 } from "@/lib/sites";
 
 import { addZone, removeZone } from "../actions";
+import { SiteAudit } from "./audit";
 import { PageAccounts } from "./page-accounts";
 import { Vitals } from "./vitals";
 
-/** One site: its pages (protected ones say why), the changes to them and its protected zones. */
+/**
+ * One site: its pages (protected ones say why), its technical audit, Core Web Vitals and page
+ * numbers, the changes to its pages and its protected zones.
+ */
 export default async function SitePage({ params }: { params: Promise<{ org: string; brand: string; site: string }> }) {
   const { org, brand, site: siteId } = await params;
   const base = `/o/${org}/b/${brand}/website`;
   const client = await api(`${base}/${siteId}`);
   const path = { org_id: org, brand_id: brand, site_id: siteId };
-  const [brandRow, me, site, changes, vitals, connectors, pageAccounts] = await Promise.all([
+  const [brandRow, me, site, changes, vitals, connectors, pageAccounts, audits, openIssues, fixedIssues] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path: { org_id: org, brand_id: brand } } }).then(data),
     client.GET("/api/v1/me").then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}", { params: { path } }).then(data),
@@ -33,6 +37,17 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/vitals", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/connectors", { params: { path: { org_id: org } } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/page-accounts", { params: { path } }).then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/audits", { params: { path } }).then(data),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/audit-issues", {
+        params: { path, query: { status: "open" } },
+      })
+      .then(data),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/audit-issues", {
+        params: { path, query: { status: "fixed" } },
+      })
+      .then(data),
   ]);
   const vitalsPlatforms = connectors
     .filter((c) => c.web_vitals && c.connectable)
@@ -127,6 +142,19 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
           )}
         </Card>
       ) : null}
+
+      <SiteAudit
+        org={org}
+        brand={brand}
+        siteId={siteId}
+        audits={audits}
+        open={openIssues}
+        fixed={fixedIssues}
+        pages={pages && !pages.error ? pages.data : []}
+        writable={writable}
+        canWrite={canWrite}
+        zone={zone}
+      />
 
       <Vitals
         org={org}

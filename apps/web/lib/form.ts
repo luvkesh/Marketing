@@ -1,5 +1,6 @@
 import { isProblem } from "@mos/api-client";
 
+import { captureReason } from "./research";
 import { STEP_UP_CODE, stepUpMaxAge } from "./step-up";
 
 export interface FormState {
@@ -85,6 +86,9 @@ const MESSAGES: Record<string, string> = {
   source_not_found: "A chosen source is not available. Refresh the page.",
   grade_above_sources: "The grade is stronger than the chosen sources support.",
   already_archived: "This finding is already archived.",
+  url_not_allowed: "That address cannot be captured.",
+  capture_in_progress: "This page is already being captured.",
+  no_snapshot: "Only captured web pages have a snapshot.",
 };
 
 /** Turns an API problem into a message a person can act on. */
@@ -98,6 +102,7 @@ export function problemState(error: unknown, fallback = "That did not work. Try 
 
 /** Per-item reasons the API attaches: field errors, CSV lines, sensitive-attribute findings. */
 function problemDetails(code: string, detail: unknown): string[] | undefined {
+  if (code === "url_not_allowed" && typeof detail === "string") return [captureReason(detail)];
   if (detail && typeof detail === "object" && !Array.isArray(detail)) {
     const d = detail as Record<string, unknown>;
     if (code === "action_not_allowed" && Array.isArray(d.reasons)) {

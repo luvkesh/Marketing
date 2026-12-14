@@ -99,3 +99,14 @@ export async function archiveFinding(
   revalidatePath(base(org, brand));
   return { ok: "Finding archived." };
 }
+
+export async function capturePage(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const client = await api(base(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/research/captures", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body: { url: text(form, "url") },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(base(org, brand));
+  return { ok: "Reading the page. It appears below when it is done." };
+}

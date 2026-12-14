@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-14 · Current phase: **P3 Research & planning (started 2026-12-14 on demo data, by the owner's decision)**, with P1 code complete (staging deploy waiting on AWS access) and P2 complete except live sync (criterion 4, waiting on the Google and Meta apps). P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 and P3 continue the stack (#16 → … → #91 → …); merge them in order.
+Last updated: 2026-12-14 · Current phase: **P3 Research & planning (started 2026-12-14 on demo data, by the owner's decision)**, with P1 code complete (staging deploy waiting on AWS access) and P2 complete except live sync (criterion 4, waiting on the Google and Meta apps). P0 docs merged in PR #1. PRs #2 to #95 (P1, P2 and the start of P3) were merged into main in order on 2026-12-14 by the owner's decision; the owner reviews the whole app together. New PRs target main and merge once CI is green.
 
 ## Completed
 | Item | Verification |
@@ -12,12 +12,17 @@ Last updated: 2026-12-14 · Current phase: **P3 Research & planning (started 202
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
-- P3 PR "Web page capture, API and worker" (stacked on the Research page): backlog 3.1.3.
+- P3 PR "Web page capture on the Research page": backlog 3.1.3 (web).
+  - A "Capture a web page" form on `/research` queues the address; refused addresses (ports, private hosts, credentials, schemes) are explained at once. "Recent captures" lists the last 10 with their status (Reading, Captured, Refused, Failed) and the reason in words, and the page refreshes itself every 3 s while any is being read.
+  - Captured pages appear under Sources as "Web page" (grade C at best) with a link to the page and a "(snapshot)" download of the text as it was read (`/research/sources/{id}/snapshot`, a redirect to a 5-minute link). Findings citing them show the same link.
+  - Verified: browser test (port refused, a page captured and cited, a robots.txt refusal shown, snapshot downloaded; `tests/e2e_capture.py` reads waiting captures against a stand-in web, since no worker runs in the browser tests), unit tests for the snapshot link and refusal wording.
+  - Not yet: JavaScript-rendered pages are not supported.
+- P3 PR "Web page capture, API and worker" (merged): backlog 3.1.3.
   - `POST /brands/{b}/research/captures {url}` queues a page; the outbox relay starts `WebCapture`, whose activity runs on the connectors pool. It fetches the page once and stores the bytes and their text (S3, purged with the organization). The page becomes a `web_page` source with the fetch time, a SHA-256, its title and host, grade C at best. Findings cite that snapshot, so the page is never fetched again for them.
   - Safe fetching (`mos.research.fetch`, threat T11): public addresses only, checked on every redirect, and the connection pinned to the checked address. robots.txt is honoured (RFC 9309, rules matched by the Protego library, new dependency): a refusal names it. There is a 2 MB cap and HTML or text only. A page without readable text (JavaScript only) is refused as `no_text`. While a page or its robots.txt cannot be reached, it is retried 5 times, then recorded as failed.
   - Migration 0039: `research_capture`, plus `web_page` sources with snapshot keys. The text extractor now also returns an HTML page's title.
   - Verified: 49 fetcher tests (addresses, IP pinning, robots rules and status codes, redirects, size, types, URL forms) and 17 capture tests (read once and cited at grade C, snapshots as attachments, every refusal reason, another charset, failure, URL checks, viewers, other tenants, database checks, the relay starting the workflow, retries then failure on the Temporal dev server).
-  - Not yet: the Research page form (next PR); JavaScript-rendered pages are not supported.
+  - Not yet: JavaScript-rendered pages are not supported.
 - P3 PR "Research page" (stacked on KPI calculations as research sources): backlog 3.1.4.
   - Web `/o/{o}/b/{b}/research`, in the navigation for every role (read needs `knowledge.read`, which every role has; recording needs `knowledge.write`). Active findings grouped by topic, most relevant first, each with its grade, relevance, a demo badge when any source is demo, and every source it cites with kind, publisher, retrieval date, page and quote. Archived findings are listed separately with the reason.
   - Record a finding: at least one source must be ticked (checked in the page and refused by the API), the grade picker explains each grade, and a grade stronger than the sources allow shows the best one allowed. Add a reference (title, publisher or link, date read; today's date never counts as the future) or cite a verified knowledge document. Analytics has "Cite in research" on a calculated KPI; it opens Research with that source ticked and grade A preselected for measured data.

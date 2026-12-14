@@ -16,7 +16,7 @@ function readComments(page: Page, accountRef: string): { new: number; escalated:
   return JSON.parse(out.trim().split("\n").at(-1)!) as { new: number; escalated: number };
 }
 
-test("community: comments on a post come in, a rule sends some to a person, people decide", async ({ browser }) => {
+test("community: comments come in, a rule sends some to a person, people decide and reply", async ({ browser }) => {
   const stamp = Date.now();
   const page = await onboard(browser, `community-${stamp}@example.test`, "Chatter Labs", "Main");
   await page.getByRole("link", { name: "Community" }).click();
@@ -70,4 +70,15 @@ test("community: comments on a post come in, a rule sends some to a person, peop
   await expect(handled.getByText("Handled", { exact: true })).toBeVisible();
   await expect(handled.getByText("Complaint, by a person")).toBeVisible();
   await expect(handled.getByRole("button", { name: "Back to new" })).toBeVisible();
+
+  // A reply is queued for the reply workflow, which sends it through the gateway as this
+  // person (browser tests run no worker, so it stays queued here).
+  const open = items.filter({ hasText: "New" }).first();
+  await open.getByLabel("Reply").fill("Thank you, we have sent you a message.");
+  await open.getByRole("button", { name: "Send reply" }).click();
+  await expect(open.getByText(/^Queued: it goes out through the Action Gateway as you/)).toBeVisible();
+  const reply = open.getByTestId("reply");
+  await expect(reply).toHaveCount(1);
+  await expect(reply.getByText("Sending", { exact: true })).toBeVisible();
+  await expect(reply.getByText("Thank you, we have sent you a message.")).toBeVisible();
 });

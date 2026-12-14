@@ -29,6 +29,8 @@ with workflow.unsafe.imports_passed_through():
         PublishActivities,
         PublishCheckActivities,
         ReleaseActivities,
+        ReplyActivities,
+        ReplyCheckActivities,
         ResearchQuestionActivities,
         ReviewActivities,
         SiteReadActivities,
@@ -41,6 +43,7 @@ with workflow.unsafe.imports_passed_through():
         DELETION_CHANGED,
         GRAPH_CHANGED,
         PUBLICATION_CHANGED,
+        REPLY_CHANGED,
         AccountSyncReport,
         AccountSyncRequest,
         AdaptationProductionReport,
@@ -75,6 +78,9 @@ with workflow.unsafe.imports_passed_through():
         PublicationState,
         PublishReport,
         PublishRequest,
+        ReplyReport,
+        ReplyRequest,
+        ReplyState,
         ResearchQuestionReport,
         ResearchQuestionRunRequest,
         ResearchQuestionStep,
@@ -1071,6 +1077,53 @@ class PublishWorkflow:
             attempts += 1
             if state.final:
                 return PublishReport(status=state.status, attempts=attempts)
+            if state.retry_after_seconds is not None:
+                await self._wait(state.retry_after_seconds * request.retry_scale)
+            elif state.status == "awaiting_approval":
+                await self._wait(request.approval_poll_seconds)
+        workflow.continue_as_new(request)
+
+
+@workflow.defn(name="Reply")
+class ReplyWorkflow:
+    """Sends one reply to a comment (backlog 5.6.2). The outbox relay starts it under
+    ``request.workflow_id`` when a person asks for the reply. Postgres holds the state; the
+    engine checks it again under a row lock before each attempt (``mos.community.replies``).
+    It ends when the reply is sent, failed, or unknown after the last attempt."""
+
+    def __init__(self) -> None:
+        self._nudged = False
+
+    @workflow.signal(name=REPLY_CHANGED)
+    def changed(self) -> None:
+        self._nudged = True
+
+    async def _wait(self, seconds: float) -> None:
+        with contextlib.suppress(asyncio.TimeoutError):
+            await workflow.wait_condition(lambda: self._nudged, timeout=max(seconds, 1.0))
+
+    @workflow.run
+    async def run(self, request: ReplyRequest) -> ReplyReport:
+        connectors = sibling(workflow.info().task_queue, "connectors")
+        for done in range(request.rounds_per_run):
+            self._nudged = False
+            state: ReplyState = await workflow.execute_activity_method(
+                ReplyCheckActivities.check,
+                args=[request.org_id, request.reply_id],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            if state.final:
+                return ReplyReport(status=state.status, attempts=done)
+            state = await workflow.execute_activity_method(
+                ReplyActivities.attempt,
+                args=[request.org_id, request.reply_id],
+                task_queue=connectors,
+                start_to_close_timeout=PUBLISH_TIMEOUT,
+                retry_policy=PUBLISH_RETRY,
+            )
+            if state.final:
+                return ReplyReport(status=state.status, attempts=done + 1)
             if state.retry_after_seconds is not None:
                 await self._wait(state.retry_after_seconds * request.retry_scale)
             elif state.status == "awaiting_approval":

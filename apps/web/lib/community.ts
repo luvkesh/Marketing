@@ -50,3 +50,27 @@ export const FILTERS: readonly { value: string; label: string }[] = [
   { value: "handled", label: "Handled" },
   { value: "dismissed", label: "Dismissed" },
 ];
+
+const REPLY_STATUS: Record<string, { label: string; tone: Tone }> = {
+  queued: { label: "Sending", tone: "info" },
+  awaiting_approval: { label: "Awaiting approval", tone: "warning" },
+  sending: { label: "Sending", tone: "info" },
+  sent: { label: "Sent", tone: "success" },
+  unknown: { label: "Outcome unknown", tone: "warning" },
+  failed: { label: "Not sent", tone: "danger" },
+};
+
+export function replyStatus(status: string): { label: string; tone: Tone } {
+  return REPLY_STATUS[status] ?? { label: status, tone: "neutral" };
+}
+
+/** Replies grouped by the comment they answer, oldest first within each. */
+export function repliesByComment<T extends { comment_id: string; created_at: string }>(
+  replies: readonly T[],
+): Map<string, T[]> {
+  const grouped = new Map<string, T[]>();
+  for (const r of [...replies].sort((a, b) => a.created_at.localeCompare(b.created_at))) {
+    grouped.set(r.comment_id, [...(grouped.get(r.comment_id) ?? []), r]);
+  }
+  return grouped;
+}

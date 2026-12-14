@@ -1,0 +1,415 @@
+"""The brand's replies to comments (backlog 5.6.2, part 1).
+
+A person writes a reply to a comment and asks for it to be sent. It goes out only as a
+``community.reply`` action through the Action Gateway, asked as that person with their
+permissions as they are when it is sent: a pause or a policy rule stops it, a rule that
+needs an approval holds it until a person approves. The reply workflow then has the
+connector worker send it with a single-use execution token, and it counts as sent only once
+the platform's own read returns it. Every attempt is its own gateway request
+(``reply:<id>:<n>``); after an unknown outcome the next attempt reads the account first, so
+one request makes at most one reply (constraint 10).
+
+Only people ask for replies here (``ctx.user_id`` is required), so a comment a rule sent to a
+person is never answered without one (AUTONOMY_POLICY.md section 4). A sent reply marks the
+comment handled by the person who asked for it.
+"""
+
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from mos.audit import service as audit
+from mos.community.models import (
+    MAX_REPLY,
+    MAX_REPLY_ATTEMPTS,
+    REPLY_FINAL,
+    CommunityComment,
+    CommunityReply,
+)
+from mos.connectors.ratelimit import RateLimiter
+from mos.core.db import OrgContext
+from mos.core.errors import ProblemError, not_found
+from mos.core.ids import uuid7
+from mos.core.storage import ObjectStore
+from mos.governance import approvals, execution
+from mos.governance import service as gateway
+from mos.governance.models import ActionExecution, ActionRequest, Approval
+from mos.iam import service as iam
+from mos.integrations import service as integrations
+from mos.integrations import worker
+from mos.integrations.models import IntegrationAccount
+from mos.integrations.service import TokenConfig
+from mos.outbox import service as outbox
+
+DEPARTMENT = "community"
+ACTION = "community.reply"
+# Waits when the platform or our limiter says so, and between unknown outcomes.
+RATE_LIMIT_FLOOR = 30.0
+
+
+@dataclass(frozen=True)
+class ReplyIn:
+    text: str
+    idempotency_key: str
+
+
+@dataclass(frozen=True)
+class Requested:
+    reply: CommunityReply
+    created: bool
+
+
+@dataclass(frozen=True)
+class ReplyAttempt:
+    status: str
+    # Set when the workflow should try again after this long.
+    retry_after_seconds: float | None = None
+    final: bool = False
+
+
+def attempt_key(row: CommunityReply, attempt: int) -> str:
+    """The idempotency key of one attempt's gateway request."""
+    return f"reply:{row.id}:{attempt}"
+
+
+async def _event(
+    session: AsyncSession, ctx: OrgContext, row: CommunityReply, event: str, **data: object
+) -> None:
+    body = {
+        "comment_id": str(row.comment_id),
+        "status": row.status,
+        "reason": row.reason,
+        "attempts": row.attempts,
+        **data,
+    }
+    await audit.record(session, ctx, event, "community_reply", row.id, body)
+    await outbox.emit(session, ctx, event, "community_reply", row.id, body, brand_id=row.brand_id)
+
+
+async def request(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, comment_id: UUID, body: ReplyIn
+) -> Requested:
+    """Queue a person's reply to a comment; the reply workflow sends it. The same key with
+    the same reply returns it again."""
+    if ctx.user_id is None:
+        raise ProblemError(403, "person_required", "a person writes and sends a reply")
+    text = body.text.strip()
+    existing = await session.scalar(
+        select(CommunityReply).where(CommunityReply.idempotency_key == body.idempotency_key)
+    )
+    if existing is not None:
+        if (existing.brand_id, existing.comment_id, existing.text) != (brand_id, comment_id, text):
+            raise ProblemError(
+                409, "idempotency_conflict", "this key was used for a different reply"
+            )
+        return Requested(existing, created=False)
+    if not text:
+        raise ProblemError(422, "validation_failed", "write the reply first")
+    if len(text) > MAX_REPLY:
+        raise ProblemError(422, "validation_failed", f"a reply has at most {MAX_REPLY} characters")
+    comment = await session.get(CommunityComment, comment_id)
+    if comment is None or comment.brand_id != brand_id:
+        raise not_found("comment")
+    account = await session.get(IntegrationAccount, comment.integration_account_id)
+    assert account is not None  # noqa: S101 (composite FK)
+    if account.status != "connected":
+        raise ProblemError(
+            409,
+            "integration_not_connected",
+            f"the {account.display_name} account is {account.status}: reconnect it first",
+        )
+    if ACTION not in integrations.connector_for(account.platform).profile.actions:
+        raise ProblemError(
+            422, "reply_not_supported", f"{account.platform} cannot reply to comments by API"
+        )
+    row = CommunityReply(
+        id=uuid7(),
+        organization_id=ctx.org_id,
+        brand_id=brand_id,
+        comment_id=comment.id,
+        integration_account_id=account.id,
+        channel=comment.channel,
+        text=text,
+        on_escalated=comment.status == "escalated" or comment.category == "escalate",
+        status="queued",
+        idempotency_key=body.idempotency_key,
+        attempts=0,
+        data_realm=account.data_realm,
+        requested_by=ctx.user_id,
+    )
+    session.add(row)
+    try:
+        async with session.begin_nested():
+            await session.flush()
+    except IntegrityError:
+        raise ProblemError(
+            409, "idempotency_conflict", "this key is being used for another reply"
+        ) from None
+    await _event(
+        session,
+        ctx,
+        row,
+        "community.reply.requested",
+        integration_account_id=str(account.id),
+        on_escalated=row.on_escalated,
+    )
+    return Requested(row, created=True)
+
+
+async def listed(
+    session: AsyncSession, brand_id: UUID, *, comment_id: UUID | None = None, limit: int = 500
+) -> list[CommunityReply]:
+    query = select(CommunityReply).where(CommunityReply.brand_id == brand_id)
+    if comment_id is not None:
+        query = query.where(CommunityReply.comment_id == comment_id)
+    query = query.order_by(CommunityReply.created_at.desc(), CommunityReply.id.desc())
+    return list(await session.scalars(query.limit(limit)))
+
+
+async def get(session: AsyncSession, brand_id: UUID, reply_id: UUID) -> CommunityReply:
+    row = await session.get(CommunityReply, reply_id)
+    if row is None or row.brand_id != brand_id:
+        raise not_found("reply")
+    return row
+
+
+# --- sending (the reply workflow) ------------------------------------------------------------
+
+
+def _final(row: CommunityReply) -> ReplyAttempt:
+    return ReplyAttempt(row.status, final=True)
+
+
+async def _set(
+    session: AsyncSession, ctx: OrgContext, row: CommunityReply, status: str, reason: str | None
+) -> None:
+    row.status = status
+    row.reason = reason[:1000] if reason else None
+    await session.flush()
+    await _event(session, ctx, row, f"community.reply.{status}", external_id=row.external_id)
+
+
+async def _approval(session: AsyncSession, asked: ActionRequest) -> tuple[str, Approval | None]:
+    """ready (with the approval, if one was needed), waiting, or the approval's status."""
+    if asked.decision == "allow":
+        return "ready", None
+    found = await approvals.for_request(session, asked.id)
+    status = approvals.effective_status(found) if found is not None else "missing"
+    if status == "approved":
+        return "ready", found
+    if status == "pending":
+        return "waiting", None
+    return status, None
+
+
+async def _gateway_request(
+    session: AsyncSession,
+    row: CommunityReply,
+    comment: CommunityComment,
+    account: IntegrationAccount,
+) -> ActionRequest | ProblemError:
+    """The newest request while it has not been executed, otherwise a new one asked as the
+    person who wrote the reply, with their permissions as they are now."""
+    if row.action_request_id is not None:
+        current = await session.get(ActionRequest, row.action_request_id)
+        used = await session.scalar(
+            select(ActionExecution.id).where(
+                ActionExecution.action_request_id == row.action_request_id
+            )
+        )
+        if current is not None and used is None:
+            return current
+    try:
+        person = await iam.context_for(session, row.organization_id, row.requested_by)
+    except ProblemError:
+        return ProblemError(409, "requester_gone", "the person who wrote it is no longer a member")
+    submitted = await gateway.submit(
+        session,
+        person,
+        gateway.ActionRequestIn(
+            brand_id=row.brand_id,
+            action_type=ACTION,
+            department=DEPARTMENT,
+            idempotency_key=attempt_key(row, row.attempts + 1),
+            payload={
+                "reply_id": str(row.id),
+                "post_ref": comment.post_ref,
+                "comment_ref": comment.platform_comment_id,
+                "text": row.text,
+            },
+            channel=row.channel,
+            target_ref={
+                "comment_id": str(comment.id),
+                "integration_account_id": str(account.id),
+                "platform": account.platform,
+            },
+        ),
+        gateway.user_requester(person),
+        integrations=integrations.AccountIntegrations(),
+    )
+    row.action_request_id = submitted.request.id
+    return submitted.request
+
+
+async def _handled(
+    session: AsyncSession, ctx: OrgContext, row: CommunityReply, comment: CommunityComment
+) -> None:
+    """A sent reply answers the comment: it is handled by the person who wrote it."""
+    if comment.status not in ("new", "escalated"):
+        return
+    before = comment.status
+    comment.status = "handled"
+    comment.decided_by = row.requested_by
+    comment.decided_at = datetime.now(UTC)
+    await session.flush()
+    data = {"before": {"status": before}, "status": "handled", "reply_id": str(row.id)}
+    await audit.record(
+        session, ctx, "community.comment.decided", "community_comment", comment.id, data
+    )
+    await outbox.emit(
+        session,
+        ctx,
+        "community.comment.decided",
+        "community_comment",
+        comment.id,
+        data,
+        brand_id=comment.brand_id,
+    )
+
+
+async def attempt(
+    session: AsyncSession,
+    ctx: OrgContext,
+    store: ObjectStore,
+    tokens: TokenConfig,
+    reply_id: UUID,
+    limiter: RateLimiter | None = None,
+) -> ReplyAttempt:
+    row = await session.get(CommunityReply, reply_id, with_for_update=True)
+    if row is None:
+        return ReplyAttempt("missing", final=True)
+    if row.status in REPLY_FINAL:
+        return _final(row)
+    if row.status == "unknown" and row.attempts >= MAX_REPLY_ATTEMPTS:
+        return _final(row)
+    comment = await session.get(CommunityComment, row.comment_id)
+    account = await session.get(IntegrationAccount, row.integration_account_id)
+    assert comment is not None  # noqa: S101 (composite FK)
+    assert account is not None  # noqa: S101 (composite FK)
+
+    if row.status == "awaiting_approval" and row.action_request_id is not None:
+        asked = await session.get(ActionRequest, row.action_request_id)
+        assert asked is not None  # noqa: S101 (FK)
+        state, _ = await _approval(session, asked)
+        if state == "waiting":
+            return ReplyAttempt(row.status)
+        if state != "ready":
+            await _set(session, ctx, row, "failed", f"The approval was {state}.")
+            return _final(row)
+    if account.status != "connected":
+        await _set(
+            session,
+            ctx,
+            row,
+            "failed",
+            f"The {account.display_name} account is {account.status}: reconnect it, then "
+            "send the reply again.",
+        )
+        return _final(row)
+
+    asked_now = await _gateway_request(session, row, comment, account)
+    if isinstance(asked_now, ProblemError):
+        await _set(session, ctx, row, "failed", asked_now.title)
+        return _final(row)
+    if asked_now.decision == "deny":
+        reasons = "; ".join(str(r.get("message")) for r in asked_now.reasons)
+        await _set(session, ctx, row, "failed", f"The Action Gateway refused it: {reasons}")
+        return _final(row)
+    state, approval = await _approval(session, asked_now)
+    if state == "waiting":
+        if row.status != "awaiting_approval":
+            await _set(session, ctx, row, "awaiting_approval", None)
+        return ReplyAttempt(row.status)
+    if state != "ready":
+        await _set(session, ctx, row, "failed", f"The approval was {state}.")
+        return _final(row)
+
+    token = execution.issue(tokens.key, ctx, asked_now, tokens.ttl_seconds, approval)
+    reconcile = row.status == "unknown"
+    try:
+        done = await worker.execute(
+            session,
+            ctx,
+            store,
+            tokens,
+            token,
+            limiter,
+            account_id=account.id,
+            reconcile=reconcile,
+        )
+    except ProblemError as problem:
+        if problem.status == 429:
+            detail = problem.detail if isinstance(problem.detail, dict) else {}
+            wait = float(detail.get("retry_after_seconds", RATE_LIMIT_FLOOR))
+            return ReplyAttempt(row.status, retry_after_seconds=max(wait, 1.0))
+        await _set(session, ctx, row, "failed", problem.title)
+        return _final(row)
+
+    executed = done.execution
+    row.attempts += 1
+    if executed.status == "succeeded" and executed.verified:
+        row.external_id = executed.platform_ref
+        row.url = done.url
+        row.verified_at = datetime.now(UTC)
+        await _set(session, ctx, row, "sent", None)
+        await _handled(session, ctx, row, comment)
+        return _final(row)
+    if executed.status == "failed":
+        error = executed.error or "the platform refused it"
+        if error == "credential expired":
+            await _set(
+                session,
+                ctx,
+                row,
+                "failed",
+                f"The {account.display_name} sign-in expired: reconnect it, then send the "
+                "reply again.",
+            )
+            return _final(row)
+        if error.startswith("rate limited"):
+            await session.flush()
+            return ReplyAttempt(row.status, retry_after_seconds=RATE_LIMIT_FLOOR)
+        await _set(session, ctx, row, "failed", f"The platform refused it: {error}")
+        return _final(row)
+    reason = (
+        "Sent, but the platform's read did not return the reply."
+        if executed.status == "succeeded"
+        else f"Outcome unknown: {executed.error or 'no answer'}."
+    )
+    if row.attempts >= MAX_REPLY_ATTEMPTS:
+        await _set(
+            session,
+            ctx,
+            row,
+            "unknown",
+            f"{reason} Stopped after {MAX_REPLY_ATTEMPTS} attempts: check the account before "
+            "sending again.",
+        )
+        return _final(row)
+    await _set(session, ctx, row, "unknown", reason)
+    return ReplyAttempt(row.status, retry_after_seconds=RATE_LIMIT_FLOOR)
+
+
+async def check(session: AsyncSession, reply_id: UUID) -> ReplyAttempt:
+    """Where a reply stands, for the workflow's waits."""
+    row = await session.get(CommunityReply, reply_id)
+    if row is None:
+        return ReplyAttempt("missing", final=True)
+    final = row.status in REPLY_FINAL or (
+        row.status == "unknown" and row.attempts >= MAX_REPLY_ATTEMPTS
+    )
+    return ReplyAttempt(row.status, final=final)

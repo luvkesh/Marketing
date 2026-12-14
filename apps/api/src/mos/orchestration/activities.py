@@ -16,6 +16,7 @@ from temporalio import activity
 from temporalio.exceptions import ApplicationError
 
 from mos.audit import service as audit
+from mos.community import replies
 from mos.community import service as community
 from mos.connectors.ratelimit import RateLimiter
 from mos.connectors.sdk import SyncWindow
@@ -69,6 +70,7 @@ from mos.orchestration.types import (
     ProfileDraftRunRequest,
     ProfileDraftStep,
     PublicationState,
+    ReplyState,
     ResearchQuestionRunRequest,
     ResearchQuestionStep,
     RetentionReport,
@@ -892,3 +894,42 @@ class PublishActivities:
                 session, ctx, self.store, self.tokens, publication_id, self.limiter
             )
         return _state(found)
+
+
+def _reply_state(found: replies.ReplyAttempt) -> ReplyState:
+    return ReplyState(
+        status=found.status, retry_after_seconds=found.retry_after_seconds, final=found.final
+    )
+
+
+@dataclass
+class ReplyCheckActivities:
+    """Where a reply stands (orchestration pool)."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="reply_check")
+    async def check(self, org_id: UUID, reply_id: UUID) -> ReplyState:
+        async with tenant_session(_system(org_id), self.maker) as session:
+            return _reply_state(await replies.check(session, reply_id))
+
+
+@dataclass
+class ReplyActivities:
+    """One attempt to send a reply (connectors pool, like publishing)."""
+
+    maker: async_sessionmaker[AsyncSession]
+    store: ObjectStore
+    limiter: RateLimiter | None
+    tokens: TokenConfig | None
+
+    @activity.defn(name="reply_attempt")
+    async def attempt(self, org_id: UUID, reply_id: UUID) -> ReplyState:
+        if self.tokens is None:
+            raise ApplicationError("execution tokens are not configured", type="publish_setup")
+        ctx = _system(org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            found = await replies.attempt(
+                session, ctx, self.store, self.tokens, reply_id, self.limiter
+            )
+        return _reply_state(found)

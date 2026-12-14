@@ -1,18 +1,26 @@
 """The community inbox (backlog 5.6.1, part 1): comments people left on the brand's posts,
-read by the accounts' syncs. Reading needs ``brand.read``; marking a comment handled,
-dismissed or escalated needs ``actions.execute``, the permission ``community.reply`` will
-need. Nothing here says anything at a platform."""
+read by the accounts' syncs, and the brand's replies (5.6.2, part 1). Reading needs
+``brand.read``; deciding about a comment and replying need ``actions.execute``, the
+permission the Action Gateway checks for ``community.reply``. A reply is sent only through
+the gateway, as the person who wrote it."""
 
 from datetime import datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from mos.api.deps import BrandScope, Maker, brand_scope
+from mos.community import replies
 from mos.community import service as community
-from mos.community.models import CATEGORIES, CATEGORIZED_BY, STATUSES
+from mos.community.models import (
+    CATEGORIES,
+    CATEGORIZED_BY,
+    MAX_REPLY,
+    REPLY_STATUSES,
+    STATUSES,
+)
 from mos.core.db import tenant_session
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["community"])
@@ -21,6 +29,8 @@ Respond = Annotated[BrandScope, Depends(brand_scope("actions.execute"))]
 Status = Literal[STATUSES]  # type: ignore[valid-type]
 Category = Literal[CATEGORIES]  # type: ignore[valid-type]
 CategorizedBy = Literal[CATEGORIZED_BY]  # type: ignore[valid-type]
+ReplyStatus = Literal[REPLY_STATUSES]  # type: ignore[valid-type]
+IdemKey = Annotated[str, Field(min_length=8, max_length=200, pattern=r"^[A-Za-z0-9._:-]+$")]
 
 
 class CommentOut(BaseModel):
@@ -100,3 +110,67 @@ async def decide_comment(
             category=body.category,
             note=body.note,
         )
+
+
+class ReplyIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    text: str = Field(min_length=1, max_length=MAX_REPLY)
+    idempotency_key: IdemKey
+
+
+class ReplyOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    comment_id: UUID
+    integration_account_id: UUID
+    channel: str
+    text: str
+    on_escalated: bool = Field(description="The comment had been sent to a person.")
+    status: ReplyStatus
+    attempts: int
+    action_request_id: UUID | None
+    external_id: str | None = Field(description="The platform's id, once its read returned it.")
+    url: str | None
+    verified_at: datetime | None
+    reason: str | None
+    data_realm: str
+    requested_by: UUID
+    created_at: datetime
+
+
+@router.post(
+    "/brands/{brand_id}/comments/{comment_id}/replies",
+    response_model=ReplyOut,
+    status_code=201,
+    responses={200: {"model": ReplyOut, "description": "Replay of the same request."}},
+)
+async def reply_to_comment(
+    comment_id: UUID, body: ReplyIn, response: Response, s: Respond, maker: Maker
+) -> Any:
+    """Queue a person's reply. The reply workflow asks the Action Gateway for
+    ``community.reply`` as this person and sends it through the connector worker; it is
+    ``sent`` only once the platform's read returns it."""
+    async with tenant_session(s.ctx, maker) as session:
+        done = await replies.request(
+            session,
+            s.ctx,
+            s.brand_id,
+            comment_id,
+            replies.ReplyIn(text=body.text, idempotency_key=body.idempotency_key),
+        )
+    if not done.created:
+        response.status_code = 200
+    return done.reply
+
+
+@router.get("/brands/{brand_id}/replies", response_model=list[ReplyOut])
+async def list_replies(s: Read, maker: Maker, comment_id: UUID | None = None) -> Any:
+    """The brand's replies, newest first (at most 500)."""
+    async with tenant_session(s.ctx, maker) as session:
+        return await replies.listed(session, s.brand_id, comment_id=comment_id)
+
+
+@router.get("/brands/{brand_id}/replies/{reply_id}", response_model=ReplyOut)
+async def get_reply(reply_id: UUID, s: Read, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await replies.get(session, s.brand_id, reply_id)

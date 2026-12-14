@@ -1,0 +1,74 @@
+import type { components } from "@mos/api-client";
+import type { Tone } from "@mos/ui";
+
+export type Approval = components["schemas"]["ApprovalOut"];
+export type ApprovalStatus = Approval["status"];
+
+export const APPROVAL_STATUSES: readonly ApprovalStatus[] = ["pending", "approved", "rejected", "expired", "void"];
+
+export const STATUS_LABEL: Record<ApprovalStatus, string> = {
+  pending: "Waiting",
+  approved: "Approved",
+  rejected: "Rejected",
+  expired: "Expired",
+  void: "Void",
+};
+
+export const STATUS_TONE: Record<ApprovalStatus, Tone> = {
+  pending: "warning",
+  approved: "success",
+  rejected: "danger",
+  expired: "neutral",
+  void: "neutral",
+};
+
+/** Roles with `approvals.decide` (mos.iam.permissions); the API checks it again. */
+export const DECIDING_ROLES: readonly string[] = ["owner", "admin", "approver"];
+
+/** The status tab from the query string; anything unknown shows what is waiting. */
+export function statusFrom(value: string | string[] | undefined): ApprovalStatus {
+  const v = Array.isArray(value) ? value[0] : value;
+  return APPROVAL_STATUSES.find((s) => s === v) ?? "pending";
+}
+
+/** "content.publish" → "Content publish". */
+export function actionLabel(actionType: string): string {
+  const words = actionType.replaceAll(".", " ").replaceAll("_", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** Agents are named by definition and version ("d6.channel_specialist@1"). */
+export function requesterLabel(type: string, ref: string): string {
+  if (type !== "agent") return "A person";
+  const [id, version] = ref.split("@");
+  return version ? `Agent ${id} (version ${version})` : `Agent ${ref}`;
+}
+
+/** Time left to decide, in the largest whole unit. */
+export function timeLeft(expiresAt: string, now: Date): string {
+  const minutes = Math.floor((new Date(expiresAt).getTime() - now.getTime()) / 60_000);
+  if (minutes <= 0) return "Expired";
+  const [n, unit] =
+    minutes >= 48 * 60
+      ? [Math.floor(minutes / 1440), "day"]
+      : minutes >= 60
+        ? [Math.floor(minutes / 60), "hour"]
+        : [minutes, "minute"];
+  return `Expires in ${n} ${unit}${n === 1 ? "" : "s"}`;
+}
+
+/** The content to approve as label/value pairs: text as written, anything else as JSON. */
+export function contentEntries(payload: Record<string, unknown>): [string, string][] {
+  return Object.entries(payload).map(([key, value]) => [
+    key.replaceAll("_", " "),
+    typeof value === "string" ? value : JSON.stringify(value, null, 2),
+  ]);
+}
+
+/** The confirmation after a decision (the action redirects with ?decided=). */
+export function decidedMessage(value: string | string[] | undefined): string | null {
+  const v = Array.isArray(value) ? value[0] : value;
+  if (v === "approved") return "Approved. The action may now run with this content.";
+  if (v === "rejected") return "Rejected. The action will not run.";
+  return null;
+}

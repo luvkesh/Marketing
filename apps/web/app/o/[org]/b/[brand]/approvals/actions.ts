@@ -1,0 +1,29 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+
+import { api } from "@/lib/api";
+import { type FormState, optional, problemState } from "@/lib/form";
+
+const base = (org: string, brand: string) => `/o/${org}/b/${brand}/approvals`;
+
+export async function decideApproval(
+  org: string,
+  brand: string,
+  approval: string,
+  decision: "approve" | "reject",
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const client = await api(base(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/approvals/{approval_id}/decision", {
+    params: { path: { org_id: org, brand_id: brand, approval_id: approval } },
+    body: { decision, comment: optional(form, "comment") },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(base(org, brand));
+  // The decided request leaves the waiting list, taking its form along, so the page itself
+  // confirms the decision.
+  redirect(`${base(org, brand)}?decided=${decision === "approve" ? "approved" : "rejected"}`);
+}

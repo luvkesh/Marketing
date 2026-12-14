@@ -11,6 +11,7 @@ export interface NavItem {
 
 export const NAV: readonly NavItem[] = [
   { segment: "home", label: "Home" },
+  { segment: "approvals", label: "Approvals" },
   { segment: "company", label: "Company profile" },
   { segment: "guidelines", label: "Brand guidelines" },
   { segment: "claims", label: "Approved claims" },

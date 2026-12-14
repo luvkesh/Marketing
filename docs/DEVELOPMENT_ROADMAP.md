@@ -64,6 +64,7 @@ Started 2026-12-14 once the P3 backlog was built and its exit criteria passed in
 Status 2026-12-14: the P4 backlog is built and the three exit criteria pass in tests (`apps/api/tests/test_p4_exit.py` with scripted agents and the fake image provider, `apps/web/e2e/p4-exit.spec.ts`). Open: the real image and video provider (OD-16; staging and production refuse generation until then) and asynchronous video generation.
 
 ### P5 — Organic
+Planned 2026-12-14 after the P4 exit criteria passed in tests; tasks in ENGINEERING_BACKLOG.md (Phase 5). Built on simulated connectors first; criterion 1 needs the platform apps the owner registers (Meta, Google, LinkedIn, X) and their reviews.
 1. Publish to ≥3 live platforms (subject to approvals) with verified external ids/URLs.
 2. Duplicate publish requests (same idempotency key, retries, double clicks) yield one post.
 3. Token expiry → account flagged, publications paused, owner notified.

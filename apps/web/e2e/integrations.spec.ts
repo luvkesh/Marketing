@@ -27,7 +27,14 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
   const facebook = page.getByRole("listitem").filter({ hasText: "Facebook Pages" });
   await expect(facebook.getByText("Sign-in not set up")).toBeVisible();
   await expect(facebook.getByText("Connecting it needs the Facebook OAuth client in the API settings.")).toBeVisible();
-  await expect(page.getByLabel("Platform").locator("option")).toHaveText(["Simulated social"]);
+  await expect(page.getByLabel("Platform").locator("option")).toHaveText([
+    "Simulated social",
+    "Simulated Instagram",
+    "Simulated Facebook",
+    "Simulated LinkedIn",
+    "Simulated X",
+    "Simulated YouTube",
+  ]);
 
   await page.getByLabel("Display name").fill("Demo page");
   await page.getByLabel("Account ID").fill(`demo-${stamp}`);

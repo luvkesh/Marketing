@@ -18,3 +18,21 @@ constraint 14).
 - **Failure injection**: an account reference ending in `:rate_limited` or `:auth_expired`
   makes sync raise that error; an action payload with `"simulate": "fail" | "unknown" |
   "rate_limited"` makes execute fail, return an unknown outcome, or raise.
+
+## Publishing twins (`simulated_<channel>`, backlog 5.4.1)
+
+`publishing.py` adds one twin per social platform (`simulated_instagram`, `simulated_facebook`,
+`simulated_linkedin`, `simulated_x`, `simulated_youtube`) under the real channel key, so an
+approved adaptation can be published end to end before the platform apps are approved.
+Each twin mirrors the platform's documented publishing capabilities (read 2026-12-14; see
+the Phase 5 notes in docs/ENGINEERING_BACKLOG.md) and serves only `demo` accounts.
+
+- Every send makes a new post, as on the real platforms (none takes a client idempotency
+  key); `sent()` and `posts()` let tests count them. `find_published` finds the posts an
+  action made, so the engine can reconcile an `unknown` outcome before retrying.
+- Links use `https://simulated.invalid/<channel>/<id>` (a reserved name that never
+  resolves).
+- Posts live in the process's memory; a restarted worker starts with an empty platform.
+- Failure injection: account references ending in `:auth_expired` or `:rate_limited`;
+  payload `simulate` of `fail`, `unknown` (made, answer lost), `lost_once` (first send never
+  arrives) or `transient_once` (first send raises a transient error).

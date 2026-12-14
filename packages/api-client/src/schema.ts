@@ -2312,6 +2312,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/publishing/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Account Modes */
+        get: operations["list_account_modes_api_v1_orgs__org_id__brands__brand_id__publishing_accounts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/qa-checks": {
         parameters: {
             query?: never;
@@ -3272,6 +3289,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/publishing/placements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Placements */
+        get: operations["list_placements_api_v1_orgs__org_id__publishing_placements_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/publishing/platforms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Platforms */
+        get: operations["list_platforms_api_v1_orgs__org_id__publishing_platforms_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/healthz": {
         parameters: {
             query?: never;
@@ -3352,6 +3403,26 @@ export interface components {
             revoked_at: string | null;
             /** Revoked By */
             revoked_by: string | null;
+            /** Status */
+            status: string;
+        };
+        /** AccountPublishingOut */
+        AccountPublishingOut: {
+            /**
+             * Account Id
+             * Format: uuid
+             */
+            account_id: string;
+            /** Channel */
+            channel: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Display Name */
+            display_name: string;
+            /** Formats */
+            formats: components["schemas"]["PublishFormatOut"][];
+            /** Platform */
+            platform: string;
             /** Status */
             status: string;
         };
@@ -7630,6 +7701,27 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** PlacementOut */
+        PlacementOut: {
+            /** Channel */
+            channel: string;
+            /** Format */
+            format: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "api" | "assisted";
+            /**
+             * Platform
+             * @description None when no connector serves the channel.
+             */
+            platform: string | null;
+            /** Reason */
+            reason: string;
+            /** Simulated */
+            simulated: boolean;
+        };
         /** PlanIssueOut */
         PlanIssueOut: {
             /** Code */
@@ -7694,6 +7786,24 @@ export interface components {
             time: string;
             /** Topic */
             topic: string;
+        };
+        /** PlatformPublishingOut */
+        PlatformPublishingOut: {
+            /** Actions */
+            actions: string[];
+            /** Channel */
+            channel: string;
+            /** Docs */
+            docs: string[];
+            /** Docs Reviewed On */
+            docs_reviewed_on: string | null;
+            /** Platform */
+            platform: string;
+            publishing: components["schemas"]["PublishingOut"] | null;
+            /** Simulated */
+            simulated: boolean;
+            /** Version */
+            version: string;
         };
         /** PoliciesOut */
         PoliciesOut: {
@@ -7941,6 +8051,59 @@ export interface components {
             /** Source Ref */
             source_ref?: string | null;
             value: components["schemas"]["JsonValue"];
+        };
+        /** PublishFormatOut */
+        PublishFormatOut: {
+            /** Format */
+            format: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "api" | "assisted";
+            /**
+             * Reason
+             * @description Why a person posts it (assisted); empty for api.
+             */
+            reason: string;
+        };
+        /** PublishingOut */
+        PublishingOut: {
+            /**
+             * Daily Cap
+             * @description Posts per account in a moving 24 hours.
+             */
+            daily_cap: number | null;
+            /** Deletes */
+            deletes: boolean;
+            /** Edits */
+            edits: boolean;
+            /** Formats */
+            formats: components["schemas"]["PublishFormatOut"][];
+            /**
+             * Platform Scheduling
+             * @description The platform offers its own scheduling. Never used: posts go out on our schedule through the Action Gateway.
+             */
+            platform_scheduling: boolean;
+            /**
+             * Post Cost Nanos
+             * @description USD nanos per post (pay-per-use APIs).
+             */
+            post_cost_nanos: number | null;
+            /** Post With Link Cost Nanos */
+            post_with_link_cost_nanos: number | null;
+            /**
+             * Project Daily Cap
+             * @description Uploads per day for the API project.
+             */
+            project_daily_cap: number | null;
+            /**
+             * Scopes
+             * @description Scopes a sign-in must grant to publish by API.
+             */
+            scopes: string[];
+            /** Verified By */
+            verified_by: string;
         };
         /** QaCheckInfo */
         QaCheckInfo: {
@@ -15816,6 +15979,38 @@ export interface operations {
             };
         };
     };
+    list_account_modes_api_v1_orgs__org_id__brands__brand_id__publishing_accounts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountPublishingOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_qa_checks_api_v1_orgs__org_id__brands__brand_id__qa_checks_get: {
         parameters: {
             query?: never;
@@ -18031,6 +18226,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QuotaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_placements_api_v1_orgs__org_id__publishing_placements_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacementOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_platforms_api_v1_orgs__org_id__publishing_platforms_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformPublishingOut"][];
                 };
             };
             /** @description Validation Error */

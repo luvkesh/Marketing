@@ -42,6 +42,7 @@ from mos.orchestration.workflows import (
     AgentTaskWorkflow,
     ApprovalWaitWorkflow,
     AuditChainVerifyWorkflow,
+    AuditRetentionWorkflow,
     DataExportWorkflow,
     IntegrationSyncWorkflow,
     OrgDeletionWorkflow,
@@ -94,6 +95,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             DataExportWorkflow,
             OrgDeletionWorkflow,
             AuditChainVerifyWorkflow,
+            AuditRetentionWorkflow,
             SignInReleaseWorkflow,
         ]
         return workflows, [
@@ -110,6 +112,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             export.fail,
             deletions.check,
             deletions.purge,
+            deletions.expire_retention,
             audits.verify,
         ]
     if pool == "agents":

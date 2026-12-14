@@ -10,11 +10,13 @@ so cancelling never restarts work on its own.
 Once ``purge_after`` passes, the worker purges (``purge``): stored files first, then every
 row of every tenant table, children before parents, as the purge's own database role
 (``mos_purge``, migration 0032), whose deletes RLS confines to this organization. Kept: the
-audit log (7-year retention), the ``org_deletion`` row, and the ``organization`` row as a
-nameless tombstone (``deleted``) that both point to. People's sign-in identities
+audit log, the ``org_deletion`` row, and the ``organization`` row as a nameless tombstone
+(``deleted``) that both point to, for ten years after the purge (``AUDIT_RETENTION_YEARS``);
+then ``expire_retention`` removes them too (migration 0036). People's sign-in identities
 (``app_user``) are global and stay; without memberships they no longer reach anything here.
 """
 
+import logging
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from graphlib import CycleError, TopologicalSorter
@@ -34,6 +36,8 @@ from mos.data_rights.models import OrgDeletion
 from mos.governance import service as governance
 from mos.iam.models import AppUser
 from mos.outbox import service as outbox
+
+logger = logging.getLogger("mos.data_rights.deletion")
 
 GRACE = timedelta(days=30)
 OPEN = ("scheduled", "purging")
@@ -146,9 +150,12 @@ async def cancel(session: AsyncSession, ctx: OrgContext, now: datetime) -> OrgDe
 
 # --- the purge (worker only) ---------------------------------------------------------------
 
-# Kept after the purge: the audit log (7 years), the deletion request, and the organization
-# row they point to (as a tombstone).
+# Kept after the purge: the audit log, the deletion request, and the organization row they
+# point to (as a tombstone), for AUDIT_RETENTION_YEARS; then ``expire_retention`` removes
+# them. The database admits the removal only after the same period (migration 0036), so a
+# change needs a migration too.
 KEPT_TABLES = frozenset({"organization", "audit_event", "org_deletion"})
+AUDIT_RETENTION_YEARS = 10
 TOMBSTONE_NAME = "Deleted organization"
 
 
@@ -306,3 +313,35 @@ async def purge(
             {"rows": {k: v for k, v in counts.items() if v}, "objects": len(keys)},
         )
     return Purged("purged", counts, len(keys))
+
+
+# --- the end of retention (worker only) -----------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Expired:
+    org_id: UUID
+    audit_events: int
+
+
+async def expire_retention(purge_maker: async_sessionmaker[AsyncSession]) -> list[Expired]:
+    """Removes what was kept of organizations purged more than ``AUDIT_RETENTION_YEARS`` ago:
+    their audit log, deletion requests and tombstone, each organization in its own
+    transaction. Nothing of them is left to audit into, so the operational log records each
+    organization id and how many audit events went. Runs as the purge role, which can only
+    call the two database functions that check the age (migration 0036)."""
+    async with purge_maker() as session, session.begin():
+        due = list(await session.scalars(text("SELECT mos_retention_expired_orgs()")))
+    expired: list[Expired] = []
+    for org_id in due:
+        ctx = OrgContext(org_id=org_id, actor_type="system", actor_id=None)
+        async with tenant_session(ctx, purge_maker) as session:
+            removed = await session.scalar(text("SELECT mos_end_retention()"))
+        if removed is None:  # another run got there first
+            continue
+        logger.info(
+            "retention ended: the kept records of a deleted organization were removed",
+            extra={"organization_id": str(org_id), "audit_events": removed},
+        )
+        expired.append(Expired(org_id, int(removed)))
+    return expired

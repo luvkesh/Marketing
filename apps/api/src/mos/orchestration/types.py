@@ -280,6 +280,17 @@ class AuditVerifyReport(BaseModel):
     broken: list[AuditChainBreak] = []
 
 
+# --- the end of a deleted organization's retention (DATABASE_SCHEMA.md §5) --------------------
+
+AUDIT_RETENTION_SCHEDULE_ID = "audit-retention"
+
+
+class RetentionReport(BaseModel):
+    # Organizations whose kept records (audit log, deletion requests, tombstone) went.
+    organizations: list[UUID] = []
+    audit_events: int = 0
+
+
 class SignInReleaseRequest(BaseModel):
     """Revoke a released platform sign-in's grant and delete it (``SignInRelease``)."""
 

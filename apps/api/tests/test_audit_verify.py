@@ -35,7 +35,11 @@ from mos.core.storage import S3ObjectStore
 from mos.orchestration import client as temporal
 from mos.orchestration.queues import task_queue
 from mos.orchestration.schedules import ensure_schedules, schedule_id
-from mos.orchestration.types import AUDIT_VERIFY_SCHEDULE_ID, AuditVerifyReport
+from mos.orchestration.types import (
+    AUDIT_RETENTION_SCHEDULE_ID,
+    AUDIT_VERIFY_SCHEDULE_ID,
+    AuditVerifyReport,
+)
 from mos.orchestration.worker import Dependencies, build_worker
 from mos.orchestration.workflows import AuditChainVerifyWorkflow
 from tests.conftest import DbHandles, TwoTenants
@@ -249,9 +253,15 @@ async def test_the_schedule_is_created_then_kept_up_to_date(
     temporal_client: Client, settings: Settings
 ) -> None:
     sid = schedule_id(settings, AUDIT_VERIFY_SCHEDULE_ID)
+    retention = schedule_id(settings, AUDIT_RETENTION_SCHEDULE_ID)
     handle = temporal_client.get_schedule_handle(sid)
     try:
-        assert await ensure_schedules(temporal_client, settings) == [sid]
+        assert await ensure_schedules(temporal_client, settings) == sorted([sid, retention])
+        daily = (await temporal_client.get_schedule_handle(retention).describe()).schedule
+        assert daily.spec.intervals == [ScheduleIntervalSpec(every=timedelta(days=1))]
+        assert isinstance(daily.action, ScheduleActionStartWorkflow)
+        assert daily.action.workflow == "AuditRetention"
+        assert daily.action.task_queue == task_queue(settings, "orchestration")
         first = await handle.describe()
         assert first.schedule.spec.intervals == [ScheduleIntervalSpec(every=timedelta(hours=24))]
         action = first.schedule.action
@@ -261,8 +271,9 @@ async def test_the_schedule_is_created_then_kept_up_to_date(
 
         # Run again (every deploy does), with a new interval: updated, not duplicated.
         hourly = settings.model_copy(update={"audit_verify_interval_hours": 1})
-        assert await ensure_schedules(temporal_client, hourly) == [sid]
+        assert await ensure_schedules(temporal_client, hourly) == sorted([sid, retention])
         second = await handle.describe()
         assert second.schedule.spec.intervals == [ScheduleIntervalSpec(every=timedelta(hours=1))]
     finally:
         await handle.delete()
+        await temporal_client.get_schedule_handle(retention).delete()

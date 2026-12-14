@@ -1,0 +1,35 @@
+import { NextResponse, type NextRequest } from "next/server";
+
+/**
+ * Security headers, set per request so deploy-time settings (the object-storage origin
+ * that browsers upload to) apply without rebuilding the image.
+ */
+export function proxy(_request: NextRequest) {
+  const isDev = process.env.NODE_ENV !== "production";
+  // Only a bare origin may enter the policy; anything else is ignored rather than injected.
+  const configured = process.env.MOS_UPLOAD_ORIGIN ?? "";
+  const uploadOrigin = /^https?:\/\/[a-z0-9.-]+(:\d{1,5})?$/i.test(configured) ? configured : "";
+  const csp = [
+    "default-src 'self'",
+    // Next.js hydration needs inline scripts until nonces are wired in.
+    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self' data:",
+    `connect-src 'self'${uploadOrigin ? ` ${uploadOrigin}` : ""}`,
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "object-src 'none'",
+  ].join("; ");
+  const response = NextResponse.next();
+  response.headers.set("Content-Security-Policy", csp);
+  response.headers.set("X-Content-Type-Options", "nosniff");
+  response.headers.set("X-Frame-Options", "DENY");
+  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  return response;
+}
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+};

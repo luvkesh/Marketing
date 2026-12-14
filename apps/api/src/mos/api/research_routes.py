@@ -1,6 +1,8 @@
 """Research sources, findings, web page captures and questions for the research agent
-(backlog 3.1.1 to 3.1.5; PRD RES-01). Reading needs ``knowledge.read``; recording, asking
-for a capture, asking the agent and deciding on its proposals need ``knowledge.write``."""
+(backlog 3.1.1 to 3.1.5; PRD RES-01), and reads of the brand's own website (3.2.1). Reading
+needs ``knowledge.read``; recording, asking for a capture, asking the agent and deciding on
+its proposals need ``knowledge.write``; reading the brand's site needs ``brand.site_read``
+(owners only), with the owner confirming the domain."""
 
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -13,14 +15,16 @@ from sqlalchemy import select
 
 from mos.api.deps import BrandScope, Maker, Store, brand_scope
 from mos.core.db import tenant_session
-from mos.core.errors import not_found
+from mos.core.errors import ProblemError, not_found
 from mos.research import capture as captures
 from mos.research import questions
 from mos.research import service as svc
+from mos.research import site as sites
 from mos.research.models import (
     ResearchCapture,
     ResearchFinding,
     ResearchQuestion,
+    ResearchSiteRead,
     ResearchSource,
 )
 from mos.tenancy.models import Brand
@@ -28,6 +32,7 @@ from mos.tenancy.models import Brand
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}/research", tags=["research"])
 Read = Annotated[BrandScope, Depends(brand_scope("knowledge.read"))]
 Write = Annotated[BrandScope, Depends(brand_scope("knowledge.write"))]
+SiteOwner = Annotated[BrandScope, Depends(brand_scope("brand.site_read"))]
 Grade = Literal["A", "B", "C", "D"]
 
 
@@ -384,6 +389,110 @@ async def download_snapshot(
     async with tenant_session(s.ctx, maker) as session:
         url = await captures.snapshot_url(session, store, s.brand_id, source_id, form, 300)
     return SnapshotOut(url=url)
+
+
+# --- reading the brand's own website (backlog 3.2.1) ---------------------------------------
+
+
+class ResearchSiteReadIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    domain: str = Field(
+        min_length=3,
+        max_length=300,
+        description="The brand's website, as a domain or its address (example.com).",
+    )
+    confirm: bool = Field(
+        description="The owner confirms the domain is the brand's own site and may be read."
+    )
+    max_pages: int = Field(default=sites.MAX_PAGES, ge=1, le=sites.MAX_PAGES)
+
+
+class ResearchSitePagesOut(BaseModel):
+    """How many of the read's pages are waiting, captured, refused or failed."""
+
+    requested: int = 0
+    captured: int = 0
+    refused: int = 0
+    failed: int = 0
+
+
+class ResearchSiteReadOut(BaseModel):
+    """A read of the brand's own website. ``reason`` says why it failed (unknown_host,
+    private_address, robots_unreachable, unreachable, timeout, dns, ...)."""
+
+    id: UUID
+    domain: str
+    max_pages: int
+    status: Literal["requested", "reading", "read", "failed"]
+    reason: str | None
+    detail: str | None
+    sitemaps: list[str]
+    pages_listed: int | None
+    pages: ResearchSitePagesOut
+    requested_by: UUID
+    created_at: datetime
+    finished_at: datetime | None
+
+
+class ResearchSiteReadDetailOut(ResearchSiteReadOut):
+    captures: list[ResearchCaptureOut] = Field(description="Its pages, in reading order.")
+
+
+def _site_read_out(row: ResearchSiteRead, counts: dict[str, int]) -> dict[str, Any]:
+    return {
+        "id": row.id,
+        "domain": row.domain,
+        "max_pages": row.max_pages,
+        "status": row.status,
+        "reason": row.reason,
+        "detail": row.detail,
+        "sitemaps": list(row.sitemaps),
+        "pages_listed": row.pages_listed,
+        "pages": ResearchSitePagesOut(**counts),
+        "requested_by": row.requested_by,
+        "created_at": row.created_at,
+        "finished_at": row.finished_at,
+    }
+
+
+@router.post("/site-reads", response_model=ResearchSiteReadOut, status_code=202)
+async def request_site_read(
+    body: ResearchSiteReadIn, s: SiteOwner, maker: Maker
+) -> ResearchSiteReadOut:
+    """Queues a read of the brand's own website: robots.txt, the sitemaps, then at most
+    ``max_pages`` pages, one at a time, each a web page source. Owners only."""
+    if not body.confirm:
+        raise ProblemError(
+            422, "confirmation_required", "confirm that this is the brand's own website"
+        )
+    async with tenant_session(s.ctx, maker) as session:
+        if await session.get(Brand, s.brand_id) is None:
+            raise not_found("brand")
+        row = await sites.request(session, s.ctx, s.brand_id, body.domain, max_pages=body.max_pages)
+        await session.refresh(row)
+        return ResearchSiteReadOut(**_site_read_out(row, {}))
+
+
+@router.get("/site-reads", response_model=list[ResearchSiteReadOut])
+async def list_site_reads(
+    s: Read, maker: Maker, limit: Annotated[int, Query(ge=1, le=50)] = 10
+) -> list[ResearchSiteReadOut]:
+    async with tenant_session(s.ctx, maker) as session:
+        rows = await sites.reads(session, s.brand_id, limit)
+        counts = await sites.page_counts(session, [r.id for r in rows])
+        return [ResearchSiteReadOut(**_site_read_out(r, counts.get(r.id, {}))) for r in rows]
+
+
+@router.get("/site-reads/{site_read_id}", response_model=ResearchSiteReadDetailOut)
+async def get_site_read(site_read_id: UUID, s: Read, maker: Maker) -> ResearchSiteReadDetailOut:
+    async with tenant_session(s.ctx, maker) as session:
+        row = await sites.get(session, s.brand_id, site_read_id)
+        counts = await sites.page_counts(session, [row.id])
+        pages = await sites.pages(session, row.id)
+        return ResearchSiteReadDetailOut(
+            **_site_read_out(row, counts.get(row.id, {})),
+            captures=[ResearchCaptureOut.model_validate(c) for c in pages],
+        )
 
 
 # --- questions for the research agent (backlog 3.1.5) --------------------------------------

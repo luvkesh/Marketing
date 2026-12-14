@@ -16,6 +16,7 @@ PERMISSIONS: Final[frozenset[str]] = frozenset(
         "members.manage",
         "brand.read",
         "brand.manage",
+        "brand.site_read",
         "company.read",
         "company.write",
         "guidelines.write",
@@ -59,8 +60,9 @@ _WRITE_CONTENT: Final = frozenset(
 
 ROLE_PERMISSIONS: Final[dict[str, frozenset[str]]] = {
     "owner": PERMISSIONS,
-    # Exporting everything (people's details included) is for owners only.
-    "admin": PERMISSIONS - {"org.delete", "org.export", "budget.manage"},
+    # Exporting everything (people's details included) is for owners only, and so is
+    # confirming the brand's own website for reading (backlog 3.2.1).
+    "admin": PERMISSIONS - {"org.delete", "org.export", "budget.manage", "brand.site_read"},
     # Marketers run publishing and ad actions themselves (still through the Action Gateway).
     "marketer": _READ | _WRITE_CONTENT | {"actions.execute", "ads.manage"},
     "approver": _READ

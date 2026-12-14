@@ -185,7 +185,7 @@ class PlannedItem(_Contract):
     format: str = Field(max_length=30)
     day: date
     # Wall-clock time in the brand's time zone, "HH:MM".
-    time: str = Field(pattern=_HHMM)
+    time: str = Field(pattern=_HHMM, examples=["09:30"])
     campaign_id: UUID | None = None
     pillar_key: str | None = Field(default=None, max_length=40)
     opportunity_id: UUID | None = None

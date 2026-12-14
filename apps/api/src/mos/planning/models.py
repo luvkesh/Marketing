@@ -1,4 +1,4 @@
-"""Marketing strategy versions (backlog 3.4.1).
+"""Marketing strategy versions and the campaign tree (backlog 3.4.1).
 
 A strategy covers one brand and one period (a quarter, a year). It is written as a draft,
 sent for review, and approved by a person who may approve strategies and did not write it.
@@ -110,3 +110,72 @@ class MarketingStrategy(IdMixin, TimestampMixin, Base):
     approved_by_id: Mapped[UUID | None]
     superseded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     superseded_by_id: Mapped[UUID | None]
+
+
+# planned: not started. active: running. on_hold: stopped for now (a planning status; the
+# governance pause switches are separate). completed / cancelled: finished, never reopened.
+CAMPAIGN_STATUSES = ("planned", "active", "on_hold", "completed", "cancelled")
+CAMPAIGN_TYPES = (
+    "always_on",
+    "launch",
+    "seasonal",
+    "promotion",
+    "brand_building",
+    "performance",
+    "other",
+)
+
+
+class Campaign(IdMixin, TimestampMixin, Base):
+    """A node of the brand's campaign tree (PRD PLN-01): a programme, its campaigns and their
+    flights, at most ``planning.campaigns.MAX_DEPTH`` levels deep."""
+
+    __tablename__ = "campaign"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "parent_id"],
+            ["campaign.organization_id", "campaign.brand_id", "campaign.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "strategy_id"],
+            [
+                "marketing_strategy.organization_id",
+                "marketing_strategy.brand_id",
+                "marketing_strategy.id",
+            ],
+        ),
+        CheckConstraint(_in("status", CAMPAIGN_STATUSES), name="status_valid"),
+        CheckConstraint(_in("campaign_type", CAMPAIGN_TYPES), name="type_valid"),
+        CheckConstraint(_in("data_realm", REALMS), name="realm_valid"),
+        CheckConstraint(_in("created_by_type", CREATORS), name="creator_valid"),
+        CheckConstraint("end_date IS NULL OR end_date >= start_date", name="date_order"),
+        CheckConstraint("parent_id IS NULL OR parent_id <> id", name="not_own_parent"),
+        CheckConstraint(
+            "status NOT IN ('on_hold', 'cancelled') OR status_reason IS NOT NULL",
+            name="hold_or_cancel_why",
+        ),
+        Index("ix_campaign_brand", "brand_id", "status", "start_date"),
+        Index("ix_campaign_parent", "parent_id"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    parent_id: Mapped[UUID | None]
+    name: Mapped[str] = mapped_column(String(200))
+    campaign_type: Mapped[str] = mapped_column(String(20))
+    description: Mapped[str | None] = mapped_column(Text)
+    start_date: Mapped[date] = mapped_column(Date)
+    # NULL: open-ended (always-on).
+    end_date: Mapped[date | None] = mapped_column(Date)
+    status: Mapped[str] = mapped_column(String(12), default="planned")
+    status_reason: Mapped[str | None] = mapped_column(String(500))
+    # Checked by the service: objectives of the brand, KPI keys in the registry.
+    objective_ids: Mapped[list[UUID]] = mapped_column(ARRAY(Uuid))
+    kpi_keys: Mapped[list[str]] = mapped_column(ARRAY(String(60)))
+    # The approved strategy version it carries out, if any.
+    strategy_id: Mapped[UUID | None]
+    data_realm: Mapped[str] = mapped_column(String(10))
+    created_by_type: Mapped[str] = mapped_column(String(10))
+    created_by_id: Mapped[UUID | None]

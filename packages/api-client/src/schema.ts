@@ -356,6 +356,62 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Campaigns
+         * @description Tree order: each campaign, then its sub-campaigns, by start date.
+         */
+        get: operations["list_campaigns_api_v1_orgs__org_id__brands__brand_id__campaigns_get"];
+        put?: never;
+        /** Create Campaign */
+        post: operations["create_campaign_api_v1_orgs__org_id__brands__brand_id__campaigns_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Campaign */
+        get: operations["get_campaign_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit Campaign */
+        patch: operations["edit_campaign_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns/{campaign_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move Campaign */
+        post: operations["move_campaign_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/claims": {
         parameters: {
             query?: never;
@@ -2767,6 +2823,144 @@ export interface components {
             unit: string;
             /** Value */
             value: string | null;
+        };
+        /** CampaignIn */
+        CampaignIn: {
+            /**
+             * Campaign Type
+             * @enum {string}
+             */
+            campaign_type: "always_on" | "launch" | "seasonal" | "promotion" | "brand_building" | "performance" | "other";
+            /** Description */
+            description?: string | null;
+            /**
+             * End Date
+             * @description Included; none = open-ended.
+             */
+            end_date?: string | null;
+            /**
+             * Kpi Keys
+             * @description Keys of the KPI registry.
+             */
+            kpi_keys?: string[];
+            /** Name */
+            name: string;
+            /** Objective Ids */
+            objective_ids?: string[];
+            /**
+             * Parent Id
+             * @description Up to 4 levels; inside the parent's dates.
+             */
+            parent_id?: string | null;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * Strategy Id
+             * @description An approved strategy version.
+             */
+            strategy_id?: string | null;
+        };
+        /** CampaignMoveIn */
+        CampaignMoveIn: {
+            /**
+             * Reason
+             * @description Required to hold or cancel.
+             */
+            reason?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "on_hold" | "completed" | "cancelled";
+        };
+        /** CampaignOut */
+        CampaignOut: {
+            /**
+             * Campaign Type
+             * @enum {string}
+             */
+            campaign_type: "always_on" | "launch" | "seasonal" | "promotion" | "brand_building" | "performance" | "other";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By Id */
+            created_by_id: string | null;
+            /** Created By Type */
+            created_by_type: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Depth
+             * @description In the list: 0 = top level.
+             * @default 0
+             */
+            depth: number;
+            /** Description */
+            description: string | null;
+            /** End Date */
+            end_date: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kpi Keys */
+            kpi_keys: string[];
+            /** Name */
+            name: string;
+            /** Objective Ids */
+            objective_ids: string[];
+            /** Parent Id */
+            parent_id: string | null;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "planned" | "active" | "on_hold" | "completed" | "cancelled";
+            /** Status Reason */
+            status_reason: string | null;
+            /** Strategy Id */
+            strategy_id: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * CampaignPatch
+         * @description Only the fields sent change. ``null`` clears the description, end date, parent or
+         *     strategy.
+         */
+        CampaignPatch: {
+            /** Campaign Type */
+            campaign_type?: ("always_on" | "launch" | "seasonal" | "promotion" | "brand_building" | "performance" | "other") | null;
+            /** Description */
+            description?: string | null;
+            /** End Date */
+            end_date?: string | null;
+            /** Kpi Keys */
+            kpi_keys?: string[] | null;
+            /** Name */
+            name?: string | null;
+            /** Objective Ids */
+            objective_ids?: string[] | null;
+            /** Parent Id */
+            parent_id?: string | null;
+            /** Start Date */
+            start_date?: string | null;
+            /** Strategy Id */
+            strategy_id?: string | null;
         };
         /** ChainReportOut */
         ChainReportOut: {
@@ -7005,6 +7199,183 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_campaigns_api_v1_orgs__org_id__brands__brand_id__campaigns_get: {
+        parameters: {
+            query?: {
+                status?: ("planned" | "active" | "on_hold" | "completed" | "cancelled")[] | null;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_campaign_api_v1_orgs__org_id__brands__brand_id__campaigns_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_campaign_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_campaign_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    move_campaign_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignMoveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignOut"];
+                };
             };
             /** @description Validation Error */
             422: {

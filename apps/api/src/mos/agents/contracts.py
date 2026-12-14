@@ -360,6 +360,66 @@ class KeywordClusters(_Contract):
     confidence: Confidence
 
 
+# --- d2.brand_profiler (backlog 3.2.1) ------------------------------------------------------
+
+# The guideline sections a site can speak to (mos.brand.models.GUIDELINE_SECTIONS has more:
+# logos, colours, legal disclaimers... are left to people).
+ProfileSection = Literal[
+    "positioning",
+    "personality",
+    "values",
+    "tone_of_voice",
+    "approved_terminology",
+    "calls_to_action",
+    "competitor_differentiation",
+    "content_examples",
+]
+
+
+class SitePage(_Contract):
+    """A page of the brand's own site, read into research. Only its description is in the
+    input: the agent reads the text with ``research.source.read``."""
+
+    source_id: UUID
+    title: str = Field(max_length=300)
+    url: str = Field(max_length=2000)
+    retrieved_at: datetime
+
+
+class BrandProfileRequest(_Contract):
+    brand_name: str = Field(max_length=200)
+    domain: str = Field(max_length=253)
+    pages: list[SitePage] = Field(min_length=1, max_length=50)
+    # The sections it may propose.
+    sections: list[ProfileSection] = Field(min_length=1, max_length=8)
+    # Of those, the ones a person has confirmed (read them with guidelines.read): a proposal
+    # for one would replace the confirmed text once a person accepts it.
+    confirmed_sections: list[ProfileSection] = Field(default_factory=list, max_length=8)
+
+
+class PageQuote(_Contract):
+    source_id: UUID
+    # The passage the proposal rests on, copied exactly from the page.
+    quote: str = Field(min_length=1, max_length=500)
+
+
+class SectionProposal(_Contract):
+    section: ProfileSection
+    # The proposed section, written as the brand's guideline.
+    text: str = Field(min_length=3, max_length=4_000)
+    # Why, from what the pages show.
+    rationale: str = Field(min_length=3, max_length=600)
+    citations: list[PageQuote] = Field(min_length=1, max_length=10)
+
+
+class BrandProfileProposals(_Contract):
+    summary: str = Field(min_length=3, max_length=1_500)
+    # Empty when the pages say too little: that is said in gaps, not invented.
+    proposals: list[SectionProposal] = Field(default_factory=list, max_length=8)
+    gaps: list[str] = Field(default_factory=list, max_length=10)
+    confidence: Confidence
+
+
 CONTRACTS: dict[str, type[BaseModel]] = {
     "data_analyst.request@1": AnalysisRequest,
     "data_analyst.narrative@1": AnalysisNarrative,
@@ -375,4 +435,6 @@ CONTRACTS: dict[str, type[BaseModel]] = {
     "opportunity.candidates@1": OpportunityCandidates,
     "keyword.request@1": KeywordRequest,
     "keyword.clusters@1": KeywordClusters,
+    "brand_profile.request@1": BrandProfileRequest,
+    "brand_profile.proposals@1": BrandProfileProposals,
 }

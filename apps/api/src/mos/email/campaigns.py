@@ -1,0 +1,493 @@
+"""Email campaigns (backlog 6.5.3): written, then sent through the Action Gateway.
+
+A campaign is an approved email adaptation (format ``newsletter`` or ``campaign_email``,
+its newest QA passed), the brand's email provider account, a sender at the account's
+sending domain and an audience: the contacts who agreed to email, with one of its tags (all
+of them with no tags). A person with ``creative.write`` writes it as a draft.
+
+A person with ``actions.execute`` asks to send it. The sending domain must be ready (SPF,
+DKIM and DMARC found), the recipients are chosen then from the contacts reachable by email
+of the campaign's realm (``mos.contacts.service.reachable_clause``), and one ``email.send``
+gateway request decides the whole campaign with its recipient count, asked as that person.
+The EmailCampaign workflow then sends it in batches (``mos.email.sending``): each batch
+reads consent and the suppression list again, and redeems its own single-use execution, so
+a pause or a voided approval stops the batches that have not gone yet.
+
+A campaign made on demo data goes only through a demo account, and a campaign through a
+demo account (the simulated provider) only to demo contacts, so simulated sends and their
+events never touch a live contact.
+"""
+
+import hashlib
+import json
+import re
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from typing import Any, Final, cast
+from uuid import UUID
+
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from mos.audit import service as audit
+from mos.connectors.sdk import Account, Connector, EmailSender, SendingDomain
+from mos.contacts import addresses
+from mos.contacts import service as contacts
+from mos.contacts.models import Contact
+from mos.core.db import OrgContext
+from mos.core.errors import ProblemError, not_found
+from mos.core.ids import uuid7
+from mos.creative import adaptations
+from mos.creative import qa as creative_qa
+from mos.creative.models import ChannelAdaptation
+from mos.email.models import (
+    FORMATS,
+    IN_FLIGHT,
+    MAX_RECIPIENTS,
+    MAX_TAGS,
+    MESSAGE_STATUSES,
+    CampaignMessage,
+    EmailCampaign,
+)
+from mos.governance import service as gateway
+from mos.integrations import service as integrations
+from mos.integrations.credentials import CredentialAccess
+from mos.integrations.models import IntegrationAccount
+from mos.outbox import service as outbox
+from mos.planning.models import CalendarEntry
+from mos.tenancy.models import Brand
+
+ACTION: Final = "email.send"
+DEPARTMENT: Final = "website_seo"
+CHANNEL: Final = "email"
+MAX_NAME: Final = 200
+MAX_FROM_NAME: Final = 100
+_LOCAL: Final = re.compile(r"^[a-z0-9](?:[a-z0-9._+-]{0,62}[a-z0-9])?$")
+
+
+@dataclass(frozen=True)
+class CampaignIn:
+    name: str
+    adaptation_id: UUID
+    account_id: UUID
+    # The part before the @; the domain is the account's sending domain.
+    from_local: str
+    from_name: str | None = None
+    reply_to: str | None = None
+    audience_tags: list[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class Requested:
+    campaign: EmailCampaign
+    created: bool
+
+
+@dataclass(frozen=True)
+class Preflight:
+    domain: SendingDomain
+    audience: int
+
+
+def person(ctx: OrgContext) -> UUID:
+    if ctx.user_id is None:
+        raise ProblemError(403, "person_required", "a person writes and sends campaigns")
+    return ctx.user_id
+
+
+def content_of(adaptation: ChannelAdaptation) -> dict[str, str]:
+    copy = dict(adaptation.copy)
+    return {f: str(copy.get(f) or "") for f in ("subject", "preheader", "text")}
+
+
+def content_hash(content: dict[str, str]) -> str:
+    body = json.dumps(content, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(body.encode()).hexdigest()
+
+
+async def event(
+    session: AsyncSession, ctx: OrgContext, row: EmailCampaign, event: str, **data: object
+) -> None:
+    body = {
+        "status": row.status,
+        "reason": row.reason,
+        "adaptation_id": str(row.adaptation_id),
+        "integration_account_id": str(row.integration_account_id),
+        "recipient_count": row.recipient_count,
+        "batches": row.batches,
+        **data,
+    }
+    await audit.record(session, ctx, event, "email_campaign", row.id, body)
+    await outbox.emit(session, ctx, event, "email_campaign", row.id, body, brand_id=row.brand_id)
+
+
+async def provider(session: AsyncSession, brand_id: UUID, account_id: UUID) -> IntegrationAccount:
+    row = await integrations.get_account(session, brand_id, account_id)
+    if row.status == "revoked":
+        raise ProblemError(409, "account_revoked", "this account is no longer connected")
+    if integrations.connector_for(row.platform).profile.email is None:
+        raise ProblemError(422, "not_an_email_provider", "this account does not send email")
+    return row
+
+
+async def domain_of(
+    session: AsyncSession,
+    ctx: OrgContext,
+    account: IntegrationAccount,
+    credentials: CredentialAccess | None = None,
+) -> SendingDomain:
+    async def reading(connector: Connector, acct: Account) -> SendingDomain:
+        return await cast("EmailSender", connector).domain(acct)
+
+    return await integrations.read(session, ctx, account, reading, credentials=credentials)
+
+
+def _tags(values: list[str]) -> list[str]:
+    tags = sorted(contacts.tags_of(values))
+    if len(tags) > MAX_TAGS:
+        raise ProblemError(422, "validation_failed", f"an audience has up to {MAX_TAGS} tags")
+    return tags
+
+
+def _text(value: str, limit: int, what: str) -> str:
+    text = " ".join(value.split())
+    if not text or len(text) > limit:
+        raise ProblemError(422, "validation_failed", f"{what} needs 1 to {limit} characters")
+    return text
+
+
+async def _adaptation(
+    session: AsyncSession, brand_id: UUID, adaptation_id: UUID
+) -> ChannelAdaptation:
+    adaptation = await adaptations.get(session, brand_id, adaptation_id)
+    if adaptation.channel != CHANNEL or adaptation.format not in FORMATS:
+        raise ProblemError(422, "not_an_email", "the adaptation is not an email")
+    if adaptation.status != "approved":
+        raise ProblemError(409, "adaptation_not_approved", "only an approved email is sent")
+    if not await creative_qa.passed(session, "channel_adaptation", adaptation.id):
+        raise ProblemError(409, "qa_not_passed", "the email's newest QA has not passed")
+    content = content_of(adaptation)
+    if not content["subject"] or not content["text"]:
+        raise ProblemError(422, "email_incomplete", "the email needs a subject and a text")
+    return adaptation
+
+
+def _realm(adaptation: ChannelAdaptation, account: IntegrationAccount) -> str:
+    if adaptation.data_realm == "demo" and account.data_realm != "demo":
+        raise ProblemError(
+            422, "realm_mismatch", "email made on demo data goes only through a demo account"
+        )
+    return "demo" if account.data_realm == "demo" else adaptation.data_realm
+
+
+async def create(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    body: CampaignIn,
+    credentials: CredentialAccess | None = None,
+) -> EmailCampaign:
+    user = person(ctx)
+    adaptation = await _adaptation(session, brand_id, body.adaptation_id)
+    account = await provider(session, brand_id, body.account_id)
+    realm = _realm(adaptation, account)
+    local = body.from_local.strip().lower()
+    if not _LOCAL.match(local):
+        raise ProblemError(
+            422, "invalid_sender", "the sender is letters, digits and . _ + - before the @"
+        )
+    domain = await domain_of(session, ctx, account, credentials)
+    reply_to = None
+    if body.reply_to:
+        try:
+            reply_to = addresses.email(body.reply_to)
+        except addresses.AddressError:
+            raise ProblemError(422, "invalid_email", "the reply-to address is not valid") from None
+    brand = await session.scalar(select(Brand.name).where(Brand.id == brand_id))
+    row = EmailCampaign(
+        id=uuid7(),
+        organization_id=ctx.org_id,
+        brand_id=brand_id,
+        name=_text(body.name, MAX_NAME, "the name"),
+        adaptation_id=adaptation.id,
+        integration_account_id=account.id,
+        from_name=_text(body.from_name or brand or "", MAX_FROM_NAME, "the sender's name"),
+        from_address=f"{local}@{domain.domain}",
+        reply_to=reply_to,
+        audience_tags=_tags(body.audience_tags),
+        content_hash=content_hash(content_of(adaptation)),
+        status="draft",
+        created_by=user,
+        recipient_count=0,
+        batches=0,
+        data_realm=realm,
+    )
+    session.add(row)
+    await session.flush()
+    await event(session, ctx, row, "email.campaign.created")
+    return row
+
+
+async def get(session: AsyncSession, brand_id: UUID, campaign_id: UUID) -> EmailCampaign:
+    row = await session.get(EmailCampaign, campaign_id)
+    if row is None or row.brand_id != brand_id:
+        raise not_found("email campaign")
+    return row
+
+
+async def listed(
+    session: AsyncSession,
+    brand_id: UUID,
+    status: str | None = None,
+    limit: int = 50,
+    offset: int = 0,
+) -> list[EmailCampaign]:
+    stmt = select(EmailCampaign).where(EmailCampaign.brand_id == brand_id)
+    if status is not None:
+        stmt = stmt.where(EmailCampaign.status == status)
+    rows = await session.scalars(
+        stmt.order_by(EmailCampaign.created_at.desc(), EmailCampaign.id.desc())
+        .limit(limit)
+        .offset(offset)
+    )
+    return list(rows)
+
+
+async def counts(session: AsyncSession, campaign_id: UUID) -> dict[str, int]:
+    rows = await session.execute(
+        select(CampaignMessage.status, func.count())
+        .where(CampaignMessage.campaign_id == campaign_id)
+        .group_by(CampaignMessage.status)
+    )
+    found = {status: n for status, n in rows}
+    return {s: found.get(s, 0) for s in MESSAGE_STATUSES}
+
+
+async def audience(session: AsyncSession, row: EmailCampaign) -> list[UUID]:
+    """The contacts the campaign would go to now."""
+    return await contacts.reachable_ids(
+        session, row.brand_id, "email", row.audience_tags, realm=row.data_realm
+    )
+
+
+async def preflight(
+    session: AsyncSession,
+    ctx: OrgContext,
+    row: EmailCampaign,
+    credentials: CredentialAccess | None = None,
+) -> Preflight:
+    account = await provider(session, row.brand_id, row.integration_account_id)
+    domain = await domain_of(session, ctx, account, credentials)
+    return Preflight(domain, len(await audience(session, row)))
+
+
+async def _planning_campaign(session: AsyncSession, adaptation_id: UUID) -> UUID | None:
+    """The planning campaign the email belongs to, so pausing that campaign stops it."""
+    return await session.scalar(
+        select(CalendarEntry.campaign_id)
+        .join(ChannelAdaptation, ChannelAdaptation.calendar_entry_id == CalendarEntry.id)
+        .where(ChannelAdaptation.id == adaptation_id)
+    )
+
+
+async def request_send(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    campaign_id: UUID,
+    idempotency_key: str,
+    credentials: CredentialAccess | None = None,
+) -> Requested:
+    """Choose the recipients and ask the gateway once for the whole campaign; the
+    EmailCampaign workflow sends it. The same key for the same campaign returns it again."""
+    user = person(ctx)
+    existing = await session.scalar(
+        select(EmailCampaign).where(EmailCampaign.idempotency_key == idempotency_key)
+    )
+    if existing is not None:
+        if existing.id != campaign_id:
+            raise ProblemError(409, "idempotency_conflict", "this key was used for another send")
+        return Requested(existing, created=False)
+    row = await session.get(EmailCampaign, campaign_id, with_for_update=True)
+    if row is None or row.brand_id != brand_id:
+        raise not_found("email campaign")
+    if row.status != "draft":
+        raise ProblemError(409, "already_sent", f"the campaign is {row.status}")
+    adaptation = await _adaptation(session, brand_id, row.adaptation_id)
+    if content_hash(content_of(adaptation)) != row.content_hash:
+        raise ProblemError(409, "content_changed", "the email changed; write the campaign again")
+    account = await provider(session, brand_id, row.integration_account_id)
+    if account.status != "connected":
+        raise ProblemError(
+            409, "account_not_connected", f"the {account.display_name} account is {account.status}"
+        )
+    domain = await domain_of(session, ctx, account, credentials)
+    if not domain.ready:
+        raise ProblemError(
+            409,
+            "domain_not_ready",
+            f"the sending domain {domain.domain} is not ready: {domain.detail}",
+        )
+    if row.from_address.rpartition("@")[2] != domain.domain:
+        raise ProblemError(
+            409, "domain_changed", f"the account sends from {domain.domain} now; write it again"
+        )
+    recipients = await audience(session, row)
+    if not recipients:
+        raise ProblemError(422, "no_recipients", "no contact in the audience agrees to email now")
+    if len(recipients) > MAX_RECIPIENTS:
+        raise ProblemError(
+            422, "too_many_recipients", f"a campaign goes to at most {MAX_RECIPIENTS} contacts"
+        )
+    content = content_of(adaptation)
+    target: dict[str, Any] = {
+        "email_campaign_id": str(row.id),
+        "integration_account_id": str(account.id),
+        "platform": account.platform,
+    }
+    planned = await _planning_campaign(session, adaptation.id)
+    if planned is not None:
+        target["campaign_id"] = str(planned)
+    submitted = await gateway.submit(
+        session,
+        ctx,
+        gateway.ActionRequestIn(
+            brand_id=brand_id,
+            action_type=ACTION,
+            department=DEPARTMENT,
+            idempotency_key=f"email-campaign:{row.id}",
+            payload={
+                "email_campaign_id": str(row.id),
+                "content_hash": row.content_hash,
+                "subject": content["subject"],
+                "from_address": row.from_address,
+                "recipients": len(recipients),
+                "audience_tags": list(row.audience_tags),
+            },
+            channel=CHANNEL,
+            target_ref=target,
+        ),
+        gateway.user_requester(ctx),
+        integrations=integrations.AccountIntegrations(),
+    )
+    asked = submitted.request
+    now = datetime.now(UTC)
+    row.requested_by = user
+    row.requested_at = now
+    row.idempotency_key = idempotency_key
+    row.action_request_id = asked.id
+    row.recipient_count = len(recipients)
+    if asked.decision == "deny":
+        reasons = "; ".join(str(r.get("message")) for r in asked.reasons)
+        row.status = "failed"
+        row.reason = f"The Action Gateway refused it: {reasons}"[:1000]
+        row.finished_at = now
+        await session.flush()
+        await event(session, ctx, row, "email.campaign.failed")
+        return Requested(row, created=True)
+    row.status = "queued" if asked.decision == "allow" else "awaiting_approval"
+    await session.flush()
+    session.add_all(
+        CampaignMessage(
+            organization_id=ctx.org_id,
+            brand_id=brand_id,
+            campaign_id=row.id,
+            contact_id=contact_id,
+            status="pending",
+        )
+        for contact_id in recipients
+    )
+    await session.flush()
+    await event(session, ctx, row, "email.campaign.queued", decision=asked.decision)
+    return Requested(row, created=True)
+
+
+NO_ANSWER: Final = "the attempt that sent it ended before its answer was recorded"
+
+
+def record(message: CampaignMessage, status: str, ref: str | None, error: str | None) -> None:
+    """A message's outcome from the provider."""
+    message.status = status
+    message.provider_ref = ref
+    message.error = error[:500] if error else None
+    if status in ("sent", "unknown") and message.sent_at is None:
+        message.sent_at = datetime.now(UTC)
+
+
+async def settle_unanswered(session: AsyncSession, row: EmailCampaign) -> int:
+    """Messages left ``sending`` by an attempt that ended before recording the answer: they
+    may have gone, so they are unknown and never sent again."""
+    left = list(
+        await session.scalars(
+            select(CampaignMessage)
+            .where(CampaignMessage.campaign_id == row.id, CampaignMessage.status == "sending")
+            .order_by(CampaignMessage.id)
+            .with_for_update()
+        )
+    )
+    for message in left:
+        record(message, "unknown", None, NO_ANSWER)
+    await session.flush()
+    return len(left)
+
+
+async def skip_pending(session: AsyncSession, row: EmailCampaign, why: str) -> int:
+    pending = await session.scalars(
+        select(CampaignMessage)
+        .where(CampaignMessage.campaign_id == row.id, CampaignMessage.status == "pending")
+        .with_for_update()
+    )
+    count = 0
+    for message in pending:
+        message.status = "skipped"
+        message.skip_reason = why[:200]
+        count += 1
+    await session.flush()
+    return count
+
+
+async def cancel(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, campaign_id: UUID
+) -> EmailCampaign:
+    """Stop a campaign: no batch goes out after this (one already with the provider does)."""
+    person(ctx)
+    row = await session.get(EmailCampaign, campaign_id, with_for_update=True)
+    if row is None or row.brand_id != brand_id:
+        raise not_found("email campaign")
+    if row.status not in ("draft", *IN_FLIGHT):
+        raise ProblemError(409, "not_cancellable", f"the campaign is {row.status}")
+    # What is still sending may have gone (an attempt ended before recording the answer),
+    # so it is unknown, never sent again.
+    await settle_unanswered(session, row)
+    skipped = await skip_pending(session, row, "the campaign was cancelled")
+    row.status = "cancelled"
+    row.reason = "Cancelled by a person."
+    row.finished_at = datetime.now(UTC)
+    await session.flush()
+    await event(session, ctx, row, "email.campaign.cancelled", skipped=skipped)
+    return row
+
+
+@dataclass(frozen=True)
+class MessageRow:
+    message: CampaignMessage
+    email: str | None
+    name: str | None
+
+
+async def messages(
+    session: AsyncSession,
+    campaign_id: UUID,
+    status: str | None = None,
+    limit: int = 50,
+    offset: int = 0,
+) -> list[MessageRow]:
+    stmt = (
+        select(CampaignMessage, Contact.email, Contact.name)
+        .join(Contact, Contact.id == CampaignMessage.contact_id)
+        .where(CampaignMessage.campaign_id == campaign_id)
+    )
+    if status is not None:
+        stmt = stmt.where(CampaignMessage.status == status)
+    rows = await session.execute(stmt.order_by(CampaignMessage.id).limit(limit).offset(offset))
+    return [MessageRow(m, email, name) for m, email, name in rows]

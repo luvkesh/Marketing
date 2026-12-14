@@ -1405,6 +1405,157 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Email Campaigns
+         * @description Newest first.
+         */
+        get: operations["list_email_campaigns_api_v1_orgs__org_id__brands__brand_id__email_campaigns_get"];
+        put?: never;
+        /**
+         * Create Email Campaign
+         * @description Writes a draft. 409 ``adaptation_not_approved``, ``qa_not_passed``; 422
+         *     ``not_an_email``, ``not_an_email_provider``, ``realm_mismatch``, ``invalid_sender``.
+         */
+        post: operations["create_email_campaign_api_v1_orgs__org_id__brands__brand_id__email_campaigns_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Email Campaign
+         * @description With its recipients counted by status.
+         */
+        get: operations["get_email_campaign_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Email Campaign
+         * @description Stops it: recipients not reached yet are skipped (a batch already with the provider
+         *     is not called back). 409 ``not_cancellable`` once it is sent, failed or cancelled.
+         */
+        post: operations["cancel_email_campaign_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Campaign Messages
+         * @description Its recipients in the order they are sent.
+         */
+        get: operations["list_campaign_messages_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__messages_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}/preflight": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preflight Email Campaign
+         * @description What sending it now would find: the sending domain and how many contacts it reaches.
+         */
+        get: operations["preflight_email_campaign_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__preflight_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Email Campaign
+         * @description Chooses the recipients (contacts who agreed to email, not suppressed) and asks the
+         *     Action Gateway once, as this person, with the recipient count: ``queued`` (allowed),
+         *     ``awaiting_approval`` or ``failed`` (refused, with the reason). The EmailCampaign
+         *     workflow then sends it in batches. 409 ``domain_not_ready``, ``already_sent``,
+         *     ``content_changed``; 422 ``no_recipients``. The same key returns it again (200).
+         */
+        post: operations["send_email_campaign_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__send_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/email-senders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Email Senders
+         * @description The brand's email provider accounts and their sending domains as the provider reads
+         *     them now (SPF, DKIM and DMARC); a campaign sends only from a ready domain.
+         */
+        get: operations["list_email_senders_api_v1_orgs__org_id__brands__brand_id__email_senders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/facts": {
         parameters: {
             query?: never;
@@ -5881,6 +6032,38 @@ export interface components {
              */
             strategy_id?: string | null;
         };
+        /** CampaignMessageOut */
+        CampaignMessageOut: {
+            /** Batch */
+            batch: number | null;
+            /**
+             * Contact Id
+             * Format: uuid
+             */
+            contact_id: string;
+            /** Email */
+            email: string | null;
+            /** Error */
+            error: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string | null;
+            /** Provider Ref */
+            provider_ref: string | null;
+            /** Sent At */
+            sent_at: string | null;
+            /** Skip Reason */
+            skip_reason: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "sending" | "sent" | "failed" | "unknown" | "skipped";
+        };
         /** CampaignMoveIn */
         CampaignMoveIn: {
             /**
@@ -6576,6 +6759,13 @@ export interface components {
             /** Consent */
             consent?: components["schemas"]["ConsentIn"][];
             /**
+             * Data Realm
+             * @description demo: a sample contact for trying the simulated email provider. Campaigns through a demo account reach demo contacts only, and live campaigns never reach them.
+             * @default live
+             * @enum {string}
+             */
+            data_realm: "live" | "demo";
+            /**
              * Default Calling Code
              * @description For a phone number given without its country code.
              * @default 91
@@ -6865,6 +7055,168 @@ export interface components {
         DownloadOut: {
             /** Url */
             url: string;
+        };
+        /** EmailCampaignIn */
+        EmailCampaignIn: {
+            /**
+             * Account Id
+             * Format: uuid
+             * @description The brand's email provider account.
+             */
+            account_id: string;
+            /**
+             * Adaptation Id
+             * Format: uuid
+             * @description An approved email adaptation whose QA passed.
+             */
+            adaptation_id: string;
+            /**
+             * Audience Tags
+             * @description Contacts with any of these tags; every contact who agreed to email if empty.
+             */
+            audience_tags?: string[];
+            /**
+             * From Local
+             * @description The sender's address before the @; the domain is the account's.
+             */
+            from_local: string;
+            /**
+             * From Name
+             * @description The brand's name if empty.
+             */
+            from_name?: string | null;
+            /** Name */
+            name: string;
+            /** Reply To */
+            reply_to?: string | null;
+        };
+        /** EmailCampaignOut */
+        EmailCampaignOut: {
+            /**
+             * Action Request Id
+             * @description The gateway request that decided it.
+             */
+            action_request_id: string | null;
+            /**
+             * Adaptation Id
+             * Format: uuid
+             */
+            adaptation_id: string;
+            /** Audience Tags */
+            audience_tags: string[];
+            /** Batches */
+            batches: number;
+            /**
+             * Brand Id
+             * Format: uuid
+             */
+            brand_id: string;
+            /** Content Hash */
+            content_hash: string;
+            counts?: components["schemas"]["EmailCountsOut"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Finished At */
+            finished_at: string | null;
+            /** From Address */
+            from_address: string;
+            /** From Name */
+            from_name: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Integration Account Id
+             * Format: uuid
+             */
+            integration_account_id: string;
+            /** Name */
+            name: string;
+            /**
+             * Reason
+             * @description Why it failed or is waiting.
+             */
+            reason: string | null;
+            /**
+             * Recipient Count
+             * @description Contacts chosen when the send was asked.
+             */
+            recipient_count: number;
+            /** Reply To */
+            reply_to: string | null;
+            /** Requested At */
+            requested_at: string | null;
+            /** Requested By */
+            requested_by: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "queued" | "awaiting_approval" | "sending" | "sent" | "failed" | "cancelled";
+        };
+        /** EmailCountsOut */
+        EmailCountsOut: {
+            /** Failed */
+            failed: number;
+            /** Pending */
+            pending: number;
+            /** Sending */
+            sending: number;
+            /** Sent */
+            sent: number;
+            /** Skipped */
+            skipped: number;
+            /**
+             * Unknown
+             * @description Sent without an answer; never sent again.
+             */
+            unknown: number;
+        };
+        /** EmailPreflightOut */
+        EmailPreflightOut: {
+            /**
+             * Audience
+             * @description Contacts the campaign would go to now.
+             */
+            audience: number;
+            domain: components["schemas"]["SendingDomainOut"];
+        };
+        /** EmailSendIn */
+        EmailSendIn: {
+            /** Idempotency Key */
+            idempotency_key: string;
+        };
+        /** EmailSenderOut */
+        EmailSenderOut: {
+            /**
+             * Account Id
+             * Format: uuid
+             */
+            account_id: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Display Name */
+            display_name: string;
+            /** @description None when the provider could not be read. */
+            domain: components["schemas"]["SendingDomainOut"] | null;
+            /** Platform */
+            platform: string;
+            /** Problem */
+            problem: string | null;
+            /** Status */
+            status: string;
         };
         /** EscalationOut */
         EscalationOut: {
@@ -7444,6 +7796,13 @@ export interface components {
              * @description The file's text. Columns: email, phone, name, tags, email_opt_in_at, whatsapp_opt_in_at, consent_evidence, notice_version.
              */
             csv: string;
+            /**
+             * Data Realm
+             * @description For new contacts. demo: a sample contact for trying the simulated email provider. Campaigns through a demo account reach demo contacts only, and live campaigns never reach them.
+             * @default live
+             * @enum {string}
+             */
+            data_realm: "live" | "demo";
             /**
              * Default Calling Code
              * @default 91
@@ -11002,6 +11361,21 @@ export interface components {
              * @description e.g. 'Oct-Nov', 'Diwali', 'summer holidays'
              */
             period: string;
+        };
+        /** SendingDomainOut */
+        SendingDomainOut: {
+            /** Detail */
+            detail: string;
+            /** Dkim */
+            dkim: boolean;
+            /** Dmarc */
+            dmarc: boolean;
+            /** Domain */
+            domain: string;
+            /** Ready */
+            ready: boolean;
+            /** Spf */
+            spf: boolean;
         };
         /**
          * SeriesOut
@@ -15604,6 +15978,283 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProductionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_email_campaigns_api_v1_orgs__org_id__brands__brand_id__email_campaigns_get: {
+        parameters: {
+            query?: {
+                status?: ("draft" | "queued" | "awaiting_approval" | "sending" | "sent" | "failed" | "cancelled") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailCampaignOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_email_campaign_api_v1_orgs__org_id__brands__brand_id__email_campaigns_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailCampaignIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailCampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_email_campaign_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailCampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_email_campaign_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailCampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_campaign_messages_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__messages_get: {
+        parameters: {
+            query?: {
+                status?: ("pending" | "sending" | "sent" | "failed" | "unknown" | "skipped") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                campaign_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignMessageOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preflight_email_campaign_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__preflight_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailPreflightOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_email_campaign_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__send_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailSendIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailCampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_email_senders_api_v1_orgs__org_id__brands__brand_id__email_senders_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailSenderOut"][];
                 };
             };
             /** @description Validation Error */

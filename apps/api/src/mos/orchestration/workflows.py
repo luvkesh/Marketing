@@ -24,6 +24,8 @@ with workflow.unsafe.imports_passed_through():
         CommunityTriageActivities,
         ContentProductionActivities,
         DeletionActivities,
+        EmailCampaignActivities,
+        EmailCampaignCheckActivities,
         ExportActivities,
         GraphActivities,
         MonthlyPlanActivities,
@@ -47,6 +49,7 @@ with workflow.unsafe.imports_passed_through():
         APPROVAL_DECIDED,
         CHANGE_CHANGED,
         DELETION_CHANGED,
+        EMAIL_CAMPAIGN_CHANGED,
         GRAPH_CHANGED,
         PUBLICATION_CHANGED,
         REPLY_CHANGED,
@@ -71,6 +74,7 @@ with workflow.unsafe.imports_passed_through():
         ContentProductionStep,
         DataExportReport,
         DataExportRequest,
+        EmailCampaignRequest,
         FreshnessOutcome,
         GraphReport,
         GraphRequest,
@@ -1266,6 +1270,54 @@ class SiteChangeWorkflow:
             state = await workflow.execute_activity_method(
                 SiteChangeActivities.attempt,
                 args=[request.org_id, request.change_id],
+                task_queue=connectors,
+                start_to_close_timeout=PUBLISH_TIMEOUT,
+                retry_policy=PUBLISH_RETRY,
+            )
+            if state.final:
+                return ChangeReport(status=state.status, attempts=done + 1)
+            if state.retry_after_seconds is not None:
+                await self._wait(state.retry_after_seconds * request.retry_scale)
+            elif state.status == "awaiting_approval":
+                await self._wait(request.approval_poll_seconds)
+        workflow.continue_as_new(request)
+
+
+@workflow.defn(name="EmailCampaign")
+class EmailCampaignWorkflow:
+    """Sends one email campaign in batches (backlog 6.5.3). The outbox relay starts it under
+    ``request.workflow_id`` when a person asks to send a campaign. Postgres holds the state;
+    each round sends at most one batch (``mos.email.sending``), and it waits while the
+    gateway wants an approval, a pause holds the campaign or the provider limits the rate.
+    It ends when the campaign is sent, failed or cancelled."""
+
+    def __init__(self) -> None:
+        self._nudged = False
+
+    @workflow.signal(name=EMAIL_CAMPAIGN_CHANGED)
+    def changed(self) -> None:
+        self._nudged = True
+
+    async def _wait(self, seconds: float) -> None:
+        with contextlib.suppress(asyncio.TimeoutError):
+            await workflow.wait_condition(lambda: self._nudged, timeout=max(seconds, 1.0))
+
+    @workflow.run
+    async def run(self, request: EmailCampaignRequest) -> ChangeReport:
+        connectors = sibling(workflow.info().task_queue, "connectors")
+        for done in range(request.rounds_per_run):
+            self._nudged = False
+            state: ChangeState = await workflow.execute_activity_method(
+                EmailCampaignCheckActivities.check,
+                args=[request.org_id, request.campaign_id],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            if state.final:
+                return ChangeReport(status=state.status, attempts=done)
+            state = await workflow.execute_activity_method(
+                EmailCampaignActivities.batch,
+                args=[request.org_id, request.campaign_id],
                 task_queue=connectors,
                 start_to_close_timeout=PUBLISH_TIMEOUT,
                 retry_policy=PUBLISH_RETRY,

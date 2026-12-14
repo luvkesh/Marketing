@@ -21,6 +21,7 @@ from mos.api.community_routes import router as community_router
 from mos.api.contacts_routes import router as contacts_router
 from mos.api.creative_routes import router as creative_router
 from mos.api.data_rights_routes import router as data_rights_router
+from mos.api.email_routes import router as email_router
 from mos.api.format_routes import router as format_router
 from mos.api.governance_routes import router as governance_router
 from mos.api.integration_routes import router as integration_router
@@ -140,6 +141,7 @@ def create_app(
     app.include_router(publishing_router)
     app.include_router(community_router)
     app.include_router(contacts_router)
+    app.include_router(email_router)
     app.include_router(website_router)
     app.include_router(format_router)
     app.include_router(adaptation_router)

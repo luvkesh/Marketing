@@ -4876,6 +4876,124 @@
         "title": "CampaignIn",
         "type": "object"
       },
+      "CampaignMessageOut": {
+        "properties": {
+          "batch": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch"
+          },
+          "contact_id": {
+            "format": "uuid",
+            "title": "Contact Id",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "provider_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Ref"
+          },
+          "sent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent At"
+          },
+          "skip_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skip Reason"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "sending",
+              "sent",
+              "failed",
+              "unknown",
+              "skipped"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "contact_id",
+          "email",
+          "name",
+          "status",
+          "batch",
+          "provider_ref",
+          "error",
+          "skip_reason",
+          "sent_at"
+        ],
+        "title": "CampaignMessageOut",
+        "type": "object"
+      },
       "CampaignMoveIn": {
         "additionalProperties": false,
         "properties": {
@@ -6858,6 +6976,16 @@
             "title": "Consent",
             "type": "array"
           },
+          "data_realm": {
+            "default": "live",
+            "description": "demo: a sample contact for trying the simulated email provider. Campaigns through a demo account reach demo contacts only, and live campaigns never reach them.",
+            "enum": [
+              "live",
+              "demo"
+            ],
+            "title": "Data Realm",
+            "type": "string"
+          },
           "default_calling_code": {
             "default": "91",
             "description": "For a phone number given without its country code.",
@@ -7641,6 +7769,400 @@
           "url"
         ],
         "title": "DownloadOut",
+        "type": "object"
+      },
+      "EmailCampaignIn": {
+        "properties": {
+          "account_id": {
+            "description": "The brand's email provider account.",
+            "format": "uuid",
+            "title": "Account Id",
+            "type": "string"
+          },
+          "adaptation_id": {
+            "description": "An approved email adaptation whose QA passed.",
+            "format": "uuid",
+            "title": "Adaptation Id",
+            "type": "string"
+          },
+          "audience_tags": {
+            "description": "Contacts with any of these tags; every contact who agreed to email if empty.",
+            "items": {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Audience Tags",
+            "type": "array"
+          },
+          "from_local": {
+            "description": "The sender's address before the @; the domain is the account's.",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "From Local",
+            "type": "string"
+          },
+          "from_name": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The brand's name if empty.",
+            "title": "From Name"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "reply_to": {
+            "anyOf": [
+              {
+                "maxLength": 320,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply To"
+          }
+        },
+        "required": [
+          "name",
+          "adaptation_id",
+          "account_id",
+          "from_local"
+        ],
+        "title": "EmailCampaignIn",
+        "type": "object"
+      },
+      "EmailCampaignOut": {
+        "properties": {
+          "action_request_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The gateway request that decided it.",
+            "title": "Action Request Id"
+          },
+          "adaptation_id": {
+            "format": "uuid",
+            "title": "Adaptation Id",
+            "type": "string"
+          },
+          "audience_tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Audience Tags",
+            "type": "array"
+          },
+          "batches": {
+            "title": "Batches",
+            "type": "integer"
+          },
+          "brand_id": {
+            "format": "uuid",
+            "title": "Brand Id",
+            "type": "string"
+          },
+          "content_hash": {
+            "title": "Content Hash",
+            "type": "string"
+          },
+          "counts": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailCountsOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "format": "uuid",
+            "title": "Created By",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "from_address": {
+            "title": "From Address",
+            "type": "string"
+          },
+          "from_name": {
+            "title": "From Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "integration_account_id": {
+            "format": "uuid",
+            "title": "Integration Account Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it failed or is waiting.",
+            "title": "Reason"
+          },
+          "recipient_count": {
+            "description": "Contacts chosen when the send was asked.",
+            "title": "Recipient Count",
+            "type": "integer"
+          },
+          "reply_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply To"
+          },
+          "requested_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested At"
+          },
+          "requested_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested By"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "queued",
+              "awaiting_approval",
+              "sending",
+              "sent",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "brand_id",
+          "name",
+          "adaptation_id",
+          "integration_account_id",
+          "from_name",
+          "from_address",
+          "reply_to",
+          "audience_tags",
+          "content_hash",
+          "status",
+          "reason",
+          "created_by",
+          "created_at",
+          "requested_by",
+          "requested_at",
+          "action_request_id",
+          "recipient_count",
+          "batches",
+          "finished_at",
+          "data_realm"
+        ],
+        "title": "EmailCampaignOut",
+        "type": "object"
+      },
+      "EmailCountsOut": {
+        "properties": {
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "integer"
+          },
+          "sending": {
+            "title": "Sending",
+            "type": "integer"
+          },
+          "sent": {
+            "title": "Sent",
+            "type": "integer"
+          },
+          "skipped": {
+            "title": "Skipped",
+            "type": "integer"
+          },
+          "unknown": {
+            "description": "Sent without an answer; never sent again.",
+            "title": "Unknown",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pending",
+          "sending",
+          "sent",
+          "failed",
+          "unknown",
+          "skipped"
+        ],
+        "title": "EmailCountsOut",
+        "type": "object"
+      },
+      "EmailPreflightOut": {
+        "properties": {
+          "audience": {
+            "description": "Contacts the campaign would go to now.",
+            "title": "Audience",
+            "type": "integer"
+          },
+          "domain": {
+            "$ref": "#/components/schemas/SendingDomainOut"
+          }
+        },
+        "required": [
+          "domain",
+          "audience"
+        ],
+        "title": "EmailPreflightOut",
+        "type": "object"
+      },
+      "EmailSendIn": {
+        "properties": {
+          "idempotency_key": {
+            "maxLength": 200,
+            "minLength": 8,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Idempotency Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "idempotency_key"
+        ],
+        "title": "EmailSendIn",
+        "type": "object"
+      },
+      "EmailSenderOut": {
+        "properties": {
+          "account_id": {
+            "format": "uuid",
+            "title": "Account Id",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "domain": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SendingDomainOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None when the provider could not be read."
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_id",
+          "platform",
+          "display_name",
+          "status",
+          "data_realm",
+          "domain",
+          "problem"
+        ],
+        "title": "EmailSenderOut",
         "type": "object"
       },
       "EscalationOut": {
@@ -9230,6 +9752,16 @@
             "description": "The file's text. Columns: email, phone, name, tags, email_opt_in_at, whatsapp_opt_in_at, consent_evidence, notice_version.",
             "minLength": 1,
             "title": "Csv",
+            "type": "string"
+          },
+          "data_realm": {
+            "default": "live",
+            "description": "For new contacts. demo: a sample contact for trying the simulated email provider. Campaigns through a demo account reach demo contacts only, and live campaigns never reach them.",
+            "enum": [
+              "live",
+              "demo"
+            ],
+            "title": "Data Realm",
             "type": "string"
           },
           "default_calling_code": {
@@ -18606,6 +19138,44 @@
           "effect"
         ],
         "title": "SeasonalPattern",
+        "type": "object"
+      },
+      "SendingDomainOut": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "dkim": {
+            "title": "Dkim",
+            "type": "boolean"
+          },
+          "dmarc": {
+            "title": "Dmarc",
+            "type": "boolean"
+          },
+          "domain": {
+            "title": "Domain",
+            "type": "string"
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "spf": {
+            "title": "Spf",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "domain",
+          "spf",
+          "dkim",
+          "dmarc",
+          "ready",
+          "detail"
+        ],
+        "title": "SendingDomainOut",
         "type": "object"
       },
       "SeriesOut": {
@@ -29147,6 +29717,653 @@
         "summary": "Get Production",
         "tags": [
           "content production"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns": {
+      "get": {
+        "description": "Newest first.",
+        "operationId": "list_email_campaigns_api_v1_orgs__org_id__brands__brand_id__email_campaigns_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "draft",
+                    "queued",
+                    "awaiting_approval",
+                    "sending",
+                    "sent",
+                    "failed",
+                    "cancelled"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EmailCampaignOut"
+                  },
+                  "title": "Response List Email Campaigns Api V1 Orgs  Org Id  Brands  Brand Id  Email Campaigns Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Email Campaigns",
+        "tags": [
+          "email"
+        ]
+      },
+      "post": {
+        "description": "Writes a draft. 409 ``adaptation_not_approved``, ``qa_not_passed``; 422\n``not_an_email``, ``not_an_email_provider``, ``realm_mismatch``, ``invalid_sender``.",
+        "operationId": "create_email_campaign_api_v1_orgs__org_id__brands__brand_id__email_campaigns_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailCampaignIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailCampaignOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Email Campaign",
+        "tags": [
+          "email"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}": {
+      "get": {
+        "description": "With its recipients counted by status.",
+        "operationId": "get_email_campaign_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailCampaignOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Email Campaign",
+        "tags": [
+          "email"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}/cancel": {
+      "post": {
+        "description": "Stops it: recipients not reached yet are skipped (a batch already with the provider\nis not called back). 409 ``not_cancellable`` once it is sent, failed or cancelled.",
+        "operationId": "cancel_email_campaign_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailCampaignOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Email Campaign",
+        "tags": [
+          "email"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}/messages": {
+      "get": {
+        "description": "Its recipients in the order they are sent.",
+        "operationId": "list_campaign_messages_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__messages_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "pending",
+                    "sending",
+                    "sent",
+                    "failed",
+                    "unknown",
+                    "skipped"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CampaignMessageOut"
+                  },
+                  "title": "Response List Campaign Messages Api V1 Orgs  Org Id  Brands  Brand Id  Email Campaigns  Campaign Id  Messages Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Campaign Messages",
+        "tags": [
+          "email"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}/preflight": {
+      "get": {
+        "description": "What sending it now would find: the sending domain and how many contacts it reaches.",
+        "operationId": "preflight_email_campaign_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__preflight_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailPreflightOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preflight Email Campaign",
+        "tags": [
+          "email"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}/send": {
+      "post": {
+        "description": "Chooses the recipients (contacts who agreed to email, not suppressed) and asks the\nAction Gateway once, as this person, with the recipient count: ``queued`` (allowed),\n``awaiting_approval`` or ``failed`` (refused, with the reason). The EmailCampaign\nworkflow then sends it in batches. 409 ``domain_not_ready``, ``already_sent``,\n``content_changed``; 422 ``no_recipients``. The same key returns it again (200).",
+        "operationId": "send_email_campaign_api_v1_orgs__org_id__brands__brand_id__email_campaigns__campaign_id__send_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailSendIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailCampaignOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Send Email Campaign",
+        "tags": [
+          "email"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/email-senders": {
+      "get": {
+        "description": "The brand's email provider accounts and their sending domains as the provider reads\nthem now (SPF, DKIM and DMARC); a campaign sends only from a ready domain.",
+        "operationId": "list_email_senders_api_v1_orgs__org_id__brands__brand_id__email_senders_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EmailSenderOut"
+                  },
+                  "title": "Response List Email Senders Api V1 Orgs  Org Id  Brands  Brand Id  Email Senders Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Email Senders",
+        "tags": [
+          "email"
         ]
       }
     },

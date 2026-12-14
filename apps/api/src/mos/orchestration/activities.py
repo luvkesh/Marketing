@@ -25,6 +25,8 @@ from mos.core.errors import ProblemError, not_found
 from mos.core.storage import ObjectStore
 from mos.data_rights import deletion, exports
 from mos.data_rights.models import OrgDeletion
+from mos.email import sending as email_sending
+from mos.email.unsubscribe import MailConfig
 from mos.governance import approvals
 from mos.governance.models import Approval
 from mos.integrations import credentials as sign_ins
@@ -1060,3 +1062,52 @@ class SiteChangeActivities:
                 self.credentials,
             )
         return _site_state(found)
+
+
+def _campaign_state(found: email_sending.CampaignAttempt) -> ChangeState:
+    return ChangeState(
+        status=found.status, retry_after_seconds=found.retry_after_seconds, final=found.final
+    )
+
+
+@dataclass
+class EmailCampaignCheckActivities:
+    """Where an email campaign on its way stands (orchestration pool)."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="email_campaign_check")
+    async def check(self, org_id: UUID, campaign_id: UUID) -> ChangeState:
+        async with tenant_session(_system(org_id), self.maker) as session:
+            return _campaign_state(await email_sending.check(session, campaign_id))
+
+
+@dataclass
+class EmailCampaignActivities:
+    """One batch of an email campaign (connectors pool, like publishing): the batch is
+    claimed and committed, then sent through the connector worker."""
+
+    maker: async_sessionmaker[AsyncSession]
+    store: ObjectStore
+    limiter: RateLimiter | None
+    tokens: TokenConfig | None
+    mail: MailConfig | None
+    credentials: CredentialAccess | None = None
+
+    @activity.defn(name="email_campaign_batch")
+    async def batch(self, org_id: UUID, campaign_id: UUID) -> ChangeState:
+        if self.tokens is None or self.mail is None:
+            raise ApplicationError(
+                "execution tokens or unsubscribe links are not configured", type="publish_setup"
+            )
+        found = await email_sending.attempt(
+            self.maker,
+            _system(org_id),
+            self.store,
+            self.tokens,
+            self.mail,
+            campaign_id,
+            self.limiter,
+            self.credentials,
+        )
+        return _campaign_state(found)

@@ -456,13 +456,33 @@ async def listed(
 
 
 async def reachable_ids(
-    session: AsyncSession, brand_id: UUID, channel: str, tags: Sequence[str] = ()
+    session: AsyncSession,
+    brand_id: UUID,
+    channel: str,
+    tags: Sequence[str] = (),
+    *,
+    realm: str | None = None,
 ) -> list[UUID]:
-    """Contacts a send may go to now; each send reads this again before every batch."""
+    """Contacts a send may go to now (of one realm, when given: a send through a demo
+    account goes to demo contacts only); each batch checks them again."""
     stmt = select(Contact.id).where(Contact.brand_id == brand_id, reachable_clause(channel))
     if tags:
         stmt = stmt.where(Contact.tags.overlap(list(tags)))
+    if realm is not None:
+        stmt = stmt.where(Contact.data_realm == realm)
     return list(await session.scalars(stmt.order_by(Contact.id)))
+
+
+async def still_reachable(
+    session: AsyncSession, channel: str, contact_ids: Sequence[UUID]
+) -> set[UUID]:
+    """Which of these contacts can be reached on the channel now (read before each batch)."""
+    if not contact_ids:
+        return set()
+    rows = await session.scalars(
+        select(Contact.id).where(Contact.id.in_(list(contact_ids)), reachable_clause(channel))
+    )
+    return set(rows)
 
 
 async def summary(session: AsyncSession, brand_id: UUID) -> Summary:

@@ -1,0 +1,172 @@
+"""Email campaigns and their messages (backlog 6.5.3)."""
+
+from datetime import datetime
+from uuid import UUID
+
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    ForeignKeyConstraint,
+    Index,
+    Integer,
+    String,
+    UniqueConstraint,
+    text,
+)
+from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.orm import Mapped, mapped_column
+
+from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
+
+# draft: written, not sent. queued: a person asked to send it and the gateway allowed it;
+# awaiting_approval: the gateway wants an approval first. sending: batches are going out
+# (or waiting on a pause or a rate limit). sent: every recipient was settled and at least
+# one message went out. failed: stopped, with the reason. cancelled: a person stopped it.
+CAMPAIGN_STATUSES = (
+    "draft",
+    "queued",
+    "awaiting_approval",
+    "sending",
+    "sent",
+    "failed",
+    "cancelled",
+)
+IN_FLIGHT = ("queued", "awaiting_approval", "sending")
+SETTLED = ("sent", "failed", "cancelled")
+# pending: not sent yet. sending: taken into a batch and committed before the batch goes
+# to the provider, so a send whose answer was never recorded reads as unknown, not pending.
+# sent: the provider took it. failed: the provider refused it. unknown: no answer, so it
+# may have gone; never sent again (provider events settle it). skipped: not sent (no
+# longer reachable, or the campaign stopped).
+MESSAGE_STATUSES = ("pending", "sending", "sent", "failed", "unknown", "skipped")
+FORMATS = ("newsletter", "campaign_email")
+MAX_TAGS = 10
+MAX_RECIPIENTS = 100_000
+
+
+def _in(column: str, values: tuple[str, ...]) -> str:
+    return f"{column} IN ({', '.join(repr(v) for v in values)})"
+
+
+class EmailCampaign(IdMixin, TimestampMixin, Base):
+    """An approved email adaptation sent to the brand's contacts who agreed to email and
+    carry one of its tags (all of them with no tags), from its email provider account. The
+    recipients are chosen when a person asks to send it, and each batch reads their
+    consent and the suppression list again. One gateway request decides it."""
+
+    __tablename__ = "email_campaign"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "adaptation_id"],
+            [
+                "channel_adaptation.organization_id",
+                "channel_adaptation.brand_id",
+                "channel_adaptation.id",
+            ],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "integration_account_id"],
+            [
+                "integration_account.organization_id",
+                "integration_account.brand_id",
+                "integration_account.id",
+            ],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "action_request_id"],
+            ["action_request.organization_id", "action_request.id"],
+        ),
+        UniqueConstraint("organization_id", "idempotency_key"),
+        CheckConstraint(_in("status", CAMPAIGN_STATUSES), name="status_valid"),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        CheckConstraint(f"cardinality(audience_tags) <= {MAX_TAGS}", name="tags_limited"),
+        CheckConstraint("batches >= 0 AND recipient_count >= 0", name="counts_valid"),
+        CheckConstraint("from_address LIKE '%_@_%'", name="from_is_address"),
+        CheckConstraint(
+            "(status = 'draft') = (requested_by IS NULL AND requested_at IS NULL"
+            " AND idempotency_key IS NULL)",
+            name="sent_has_requester",
+        ),
+        CheckConstraint(
+            "(status IN ('sent', 'failed', 'cancelled')) = (finished_at IS NOT NULL)",
+            name="settled_has_time",
+        ),
+        Index("ix_email_campaign_brand", "brand_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    name: Mapped[str] = mapped_column(String(200))
+    adaptation_id: Mapped[UUID]
+    integration_account_id: Mapped[UUID]
+    from_name: Mapped[str] = mapped_column(String(100))
+    from_address: Mapped[str] = mapped_column(String(254))
+    reply_to: Mapped[str | None] = mapped_column(String(254))
+    audience_tags: Mapped[list[str]] = mapped_column(ARRAY(String(40)), server_default=text("'{}'"))
+    # SHA-256 of the subject, preheader and text the gateway decides on.
+    content_hash: Mapped[str] = mapped_column(String(64))
+    status: Mapped[str] = mapped_column(String(20), default="draft")
+    reason: Mapped[str | None] = mapped_column(String(1000))
+    created_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    requested_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+    requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    idempotency_key: Mapped[str | None] = mapped_column(String(200))
+    action_request_id: Mapped[UUID | None]
+    recipient_count: Mapped[int] = mapped_column(Integer, default=0)
+    # Batches handed to the provider so far; the next batch's number is one more.
+    batches: Mapped[int] = mapped_column(Integer, default=0)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    data_realm: Mapped[str] = mapped_column(String(10))
+
+
+class CampaignMessage(IdMixin, TimestampMixin, Base):
+    """One recipient of a campaign: one message per contact per campaign, whatever the
+    retries (unique). Its key for the provider is ``email-campaign:<campaign>:<contact>``.
+    A message moves only forward: pending to sending or skipped, and sending back to
+    pending (when the batch never reached the provider) or on to its outcome; a trigger
+    keeps it so."""
+
+    __tablename__ = "email_message"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "campaign_id"],
+            ["email_campaign.organization_id", "email_campaign.brand_id", "email_campaign.id"],
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "contact_id"],
+            ["contact.organization_id", "contact.brand_id", "contact.id"],
+        ),
+        UniqueConstraint("campaign_id", "contact_id"),
+        CheckConstraint(_in("status", MESSAGE_STATUSES), name="status_valid"),
+        CheckConstraint(
+            "(status IN ('pending', 'skipped')) = (batch IS NULL)", name="sent_has_batch"
+        ),
+        CheckConstraint("(status = 'skipped') = (skip_reason IS NOT NULL)", name="skip_has_why"),
+        Index(
+            "ix_email_message_open",
+            "campaign_id",
+            "status",
+            "id",
+            postgresql_where=text("status IN ('pending', 'sending')"),
+        ),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    campaign_id: Mapped[UUID]
+    contact_id: Mapped[UUID]
+    status: Mapped[str] = mapped_column(String(10), default="pending")
+    batch: Mapped[int | None] = mapped_column(Integer)
+    provider_ref: Mapped[str | None] = mapped_column(String(200))
+    error: Mapped[str | None] = mapped_column(String(500))
+    skip_reason: Mapped[str | None] = mapped_column(String(200))
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+def message_key(campaign_id: UUID, contact_id: UUID) -> str:
+    """The message's key for the provider: one per contact per campaign."""
+    return f"email-campaign:{campaign_id}:{contact_id}"

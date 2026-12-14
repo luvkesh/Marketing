@@ -23,6 +23,11 @@ Manage = Annotated[BrandScope, Depends(brand_scope("contacts.manage"))]
 Channel = Literal["email", "whatsapp"]
 CallingCode = Annotated[str, Field(pattern=r"^[1-9][0-9]{0,2}$")]
 Tag = Annotated[str, Field(min_length=1, max_length=MAX_TAG)]
+Realm = Literal["live", "demo"]
+REALM_NOTE = (
+    "demo: a sample contact for trying the simulated email provider. Campaigns through a "
+    "demo account reach demo contacts only, and live campaigns never reach them."
+)
 
 
 class ConsentIn(BaseModel):
@@ -66,6 +71,7 @@ class ContactIn(BaseModel):
     default_calling_code: CallingCode = Field(
         default="91", description="For a phone number given without its country code."
     )
+    data_realm: Realm = Field(default="live", description=REALM_NOTE)
 
 
 class ContactUpdate(BaseModel):
@@ -131,6 +137,7 @@ class ImportIn(BaseModel):
         default_factory=list, max_length=5, description="Added to every contact in the file."
     )
     default_calling_code: CallingCode = "91"
+    data_realm: Realm = Field(default="live", description=f"For new contacts. {REALM_NOTE}")
 
 
 class RowProblemOut(BaseModel):
@@ -274,6 +281,7 @@ async def add_contact(body: ContactIn, s: Manage, maker: Maker) -> Any:
                 tuple(c.to_service() for c in body.consent),
                 body.default_calling_code,
             ),
+            realm=body.data_realm,
         )
         state = await service.states(session, [row])
         history = await service.history(session, row)
@@ -301,6 +309,7 @@ async def import_contacts(body: ImportIn, s: Manage, maker: Maker) -> Any:
             notice_version=body.notice_version,
             tags=body.tags,
             default_calling_code=body.default_calling_code,
+            realm=body.data_realm,
         )
         return {
             "import_id": result.import_id,

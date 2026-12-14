@@ -14,9 +14,10 @@ arrive later as events, tagged with the message's key.
 
 The account's sending domain is ``<account>.mail.simulated.invalid`` (RFC 2606: it never
 resolves). The twin refuses a whole batch, before sending anything, when a message lacks
-``List-Unsubscribe`` (an HTTPS link) or ``List-Unsubscribe-Post: List-Unsubscribe=One-Click``
-(RFC 8058), is from another domain, or carries content other than what the gateway
-decided on (``content_hash``), or when the batch is larger than ``max_batch``.
+``List-Unsubscribe`` (an HTTPS link, or the local web app's in local runs) or
+``List-Unsubscribe-Post: List-Unsubscribe=One-Click`` (RFC 8058), is from another domain,
+or carries content other than what the gateway decided on (``content_hash``), or when the
+batch is larger than ``max_batch``.
 
 Failure injection, for tests and demos:
 
@@ -58,6 +59,8 @@ from mos.connectors.sdk import (
 PLATFORM: Final = "simulated_email"
 DOMAIN: Final = "mail.simulated.invalid"
 ONE_CLICK: Final = "List-Unsubscribe=One-Click"
+# HTTPS, as RFC 8058 asks; the local web app (plain HTTP on localhost) in local runs.
+LINK_STARTS: Final = ("<https://", "<http://localhost:", "<http://localhost/")
 MAX_BATCH: Final = 50
 PROFILE_EMAIL: Final = Email(
     name="Simulated email provider",
@@ -166,7 +169,7 @@ class SimulatedEmail:
         if message.from_address.rpartition("@")[2] != domain:
             raise PermanentError(f"messages are sent from {domain} only")
         link = message.headers.get("List-Unsubscribe", "")
-        if not (link.startswith("<https://") and link.endswith(">")):
+        if not (link.startswith(LINK_STARTS) and link.endswith(">")):
             raise PermanentError("every message needs a List-Unsubscribe HTTPS link")
         if message.headers.get("List-Unsubscribe-Post") != ONE_CLICK:
             raise PermanentError("every message needs one-click unsubscribe (RFC 8058)")

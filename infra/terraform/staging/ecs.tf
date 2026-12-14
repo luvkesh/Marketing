@@ -151,6 +151,8 @@ locals {
     { name = "MOS_VAULT_KMS_REGION", value = var.region },
     # Platform sign-in returns to the web app; register this URL with each provider.
     { name = "MOS_OAUTH_REDIRECT_URL", value = "https://${var.domain_name}/integrations/callback" },
+    # Every email links to the web app's unsubscribe page (RFC 8058 one-click as well).
+    { name = "MOS_UNSUBSCRIBE_URL", value = "https://${var.domain_name}/unsubscribe" },
   ]
 }
 

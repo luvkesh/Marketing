@@ -108,7 +108,8 @@ anywhere: messages stay in this process's memory (`sent()`, `times_sent()` for t
   and DMARC, all present unless the account reference ends in `:no_spf`, `:no_dkim` or
   `:no_dmarc`.
 - One recipient per message, `max_batch` 50 messages per call. A whole batch is refused,
-  before anything is sent, when a message lacks `List-Unsubscribe` (an HTTPS link) or
+  before anything is sent, when a message lacks `List-Unsubscribe` (an HTTPS link, or the
+  local web app's `http://localhost` in local runs) or
   `List-Unsubscribe-Post: List-Unsubscribe=One-Click` (RFC 8058), is from another domain,
   or carries content other than the decided `content_hash`.
 - Like SES it takes no idempotency key: the same message sent twice is sent twice, so the
@@ -116,4 +117,6 @@ anywhere: messages stay in this process's memory (`sent()`, `times_sent()` for t
 - Failure injection: `:auth_expired` and `:rate_limited` accounts; recipients `fail+…`
   (refused, mailbox not found) and `lost+…` (sent, answer lost: `unknown`); payload
   `"simulate": "transient"` (the connection drops after the first message is sent).
+- Email campaigns (`mos.email`, 6.5.3) through a simulated account have the demo realm and
+  reach demo contacts only (contacts added or imported with `data_realm: demo`).
 

@@ -43,6 +43,9 @@ turned into Temporal calls:
   published post through the gateway and the connector worker (once, verified);
 - ``website.change.queued`` starts ``SiteChange``, which publishes an approved site change
   or a rollback through the gateway and the CMS connector (once, verified);
+- ``email.campaign.queued`` starts ``EmailCampaign``, which sends a campaign in batches
+  through the gateway and the email connector (one message per contact), and
+  ``email.campaign.cancelled`` signals it to read the campaign again;
 - ``community.triage_requested`` starts ``CommunityTriage``, which has the community manager
   sort the new comments and suggest replies once (people then send them, or it fails);
 - ``org.deletion_scheduled`` starts ``OrgDeletion``, which purges the organization when the
@@ -79,6 +82,7 @@ from mos.orchestration.types import (
     ACCOUNT_CHANGED,
     APPROVAL_DECIDED,
     DELETION_CHANGED,
+    EMAIL_CAMPAIGN_CHANGED,
     GRAPH_CHANGED,
     PUBLICATION_CHANGED,
     AccountSyncRequest,
@@ -87,6 +91,7 @@ from mos.orchestration.types import (
     CommunityTriageRequest,
     ContentProductionRunRequest,
     DataExportRequest,
+    EmailCampaignRequest,
     GraphRequest,
     MonthlyPlanRunRequest,
     OpportunitySuggestionRunRequest,
@@ -108,6 +113,7 @@ from mos.orchestration.workflows import (
     CommunityTriageWorkflow,
     ContentProductionWorkflow,
     DataExportWorkflow,
+    EmailCampaignWorkflow,
     MonthlyPlanWorkflow,
     OpportunitySuggestionWorkflow,
     OrgDeletionWorkflow,
@@ -168,6 +174,8 @@ class Relay:
             "community.reply.requested": self._start_reply,
             "publishing.change.requested": self._start_publication_change,
             "website.change.queued": self._start_site_change,
+            "email.campaign.queued": self._start_email_campaign,
+            "email.campaign.cancelled": self._signal_email_campaign,
             "community.triage_requested": self._start_community_triage,
         }
 
@@ -397,6 +405,22 @@ class Relay:
                 id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
                 id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
             )
+
+    async def _start_email_campaign(self, event: OutboxEvent) -> None:
+        request = EmailCampaignRequest(org_id=event.organization_id, campaign_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # it ran already: the campaign is settled
+            await self._client.start_workflow(
+                EmailCampaignWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _signal_email_campaign(self, event: OutboxEvent) -> None:
+        request = EmailCampaignRequest(org_id=event.organization_id, campaign_id=event.entity_id)
+        await self._signal(request.workflow_id, EMAIL_CAMPAIGN_CHANGED)
 
     async def _signal_publish(self, event: OutboxEvent) -> None:
         request = PublishRequest(org_id=event.organization_id, publication_id=event.entity_id)

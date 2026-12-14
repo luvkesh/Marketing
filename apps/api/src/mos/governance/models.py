@@ -8,6 +8,9 @@
   superseded. No row means L1.
 - ``action_request``: every gateway decision with its reasons, append-only. The idempotency
   key is unique per organization.
+- ``action_execution``: one row per redeemed execution token. The unique request id makes
+  every token single-use; the row then records the platform's answer and whether it was
+  verified ("published means verified").
 """
 
 from datetime import datetime
@@ -16,6 +19,7 @@ from uuid import UUID
 
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     CheckConstraint,
     DateTime,
     ForeignKeyConstraint,
@@ -33,6 +37,7 @@ from mos.governance.catalog import DEPARTMENTS
 
 PAUSE_SCOPES = ("org", "brand", "department", "channel", "campaign")
 DECISIONS = ("allow", "needs_approval", "deny")
+EXECUTION_STATUSES = ("executing", "succeeded", "failed", "unknown")
 REQUESTER_TYPES = ("user", "agent")
 
 
@@ -165,3 +170,33 @@ class ActionRequest(IdMixin, Base):
     workflow_id: Mapped[str | None] = mapped_column(String(200))
     task_id: Mapped[str | None] = mapped_column(String(200))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ActionExecution(IdMixin, Base):
+    __tablename__ = "action_execution"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["organization_id", "action_request_id"],
+            ["action_request.organization_id", "action_request.id"],
+        ),
+        UniqueConstraint("action_request_id"),
+        CheckConstraint(_in("status", EXECUTION_STATUSES), name="status_valid"),
+        CheckConstraint(
+            "(status = 'executing') = (finished_at IS NULL)", name="finished_when_done"
+        ),
+        CheckConstraint("status <> 'succeeded' OR verified IS NOT NULL", name="success_checked"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    action_request_id: Mapped[UUID]
+    status: Mapped[str] = mapped_column(String(20))
+    platform_ref: Mapped[str | None] = mapped_column(String(300))
+    verified: Mapped[bool | None] = mapped_column(Boolean)
+    verification_detail: Mapped[str | None] = mapped_column(String(500))
+    error: Mapped[str | None] = mapped_column(String(500))
+    raw_storage_key: Mapped[str | None] = mapped_column(String(500))
+    raw_sha256: Mapped[str | None] = mapped_column(String(64))
+    started_by_type: Mapped[str] = mapped_column(String(20))
+    started_by_ref: Mapped[str | None] = mapped_column(String(200))
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

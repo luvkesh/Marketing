@@ -41,3 +41,13 @@ def tokens(token, key):
     jwt.decode(token, key, algorithms=["HS256"], options={"verify_signature": False})
     # ok: mos-jwt-verify-signature
     jwt.decode(token, key, algorithms=["HS256"], audience="mos-api")
+
+
+def actions(sdk, request):
+    # ruleid: mos-approved-action-only-from-gateway
+    forged = ApprovedAction(request.id, "content.publish", {}, "0" * 64, "k")
+    # ruleid: mos-approved-action-only-from-gateway
+    also_forged = sdk.ApprovedAction(request.id, "ads.budget_change", {}, "0" * 64, "k")
+    # ok: mos-approved-action-only-from-gateway
+    redeemed = execution.redeem(session, ctx, key, token)
+    return forged, also_forged, redeemed

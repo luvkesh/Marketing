@@ -137,6 +137,7 @@ resource "aws_ecs_task_definition" "api" {
     secrets = [
       { name = "MOS_DATABASE_URL", valueFrom = local.secret["database-url"] },
       { name = "MOS_REDIS_URL", valueFrom = local.secret["redis-url"] },
+      { name = "MOS_EXECUTION_TOKEN_SECRET", valueFrom = local.secret["execution-token-secret"] },
     ]
     healthCheck = {
       command     = ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
@@ -159,14 +160,16 @@ resource "aws_ecs_task_definition" "migrate" {
   execution_role_arn       = aws_iam_role.execution.arn
   task_role_arn            = aws_iam_role.api.arn
   container_definitions = jsonencode([{
-    name        = "migrate"
-    image       = local.api_image
-    essential   = true
-    command     = ["sh", "-c", "alembic upgrade head && python -m mos.cli db-bootstrap"]
-    environment = [{ name = "MOS_ENVIRONMENT", value = "staging" }]
+    name      = "migrate"
+    image     = local.api_image
+    essential = true
+    command   = ["sh", "-c", "alembic upgrade head && python -m mos.cli db-bootstrap"]
+    # Same settings as the API: hosted settings validation runs in every process.
+    environment = local.api_environment
     secrets = [
       { name = "MOS_MIGRATION_DATABASE_URL", valueFrom = local.secret["migration-database-url"] },
       { name = "MOS_APP_DB_PASSWORD", valueFrom = local.secret["app-db-password"] },
+      { name = "MOS_EXECUTION_TOKEN_SECRET", valueFrom = local.secret["execution-token-secret"] },
     ]
     logConfiguration = local.logs["migrate"]
   }])

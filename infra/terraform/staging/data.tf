@@ -166,6 +166,11 @@ resource "random_password" "session" {
   special = false
 }
 
+resource "random_password" "execution_token" {
+  length  = 64
+  special = false
+}
+
 locals {
   db_host = aws_db_instance.main.address
   secrets = {
@@ -174,6 +179,7 @@ locals {
     "app-db-password"        = random_password.db_app.result
     "redis-url"              = "rediss://:${random_password.redis.result}@${aws_elasticache_replication_group.main.primary_endpoint_address}:6379/0"
     "session-secret"         = random_password.session.result
+    "execution-token-secret" = random_password.execution_token.result
   }
 }
 

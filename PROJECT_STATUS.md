@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #87 → …); merge them in order.
+Last updated: 2026-12-14 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #87 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,11 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P1 PR "audit log retention after a purge" (stacked on Storybook): the owner's decision of 2026-12-14 that a deleted organization's audit log is kept 10 years after the purge, then removed (DATABASE_SCHEMA.md retention). The same answer confirmed that export and deletion stay owners only and that cancelling a deletion keeps the pause.
+  - Migration 0036: `mos_retention_expired_orgs()` lists organizations purged more than 10 years ago; `mos_end_retention()` removes the session organization's audit log, deletion requests and tombstone, and does nothing unless that organization is due. Both are SECURITY DEFINER and callable by `mos_purge` only; the purge role still has no rights of its own on `audit_event`, `org_deletion` or `organization`.
+  - `deletion.expire_retention`, activity `audit_retention_expire` and the `AuditRetention` workflow, started daily by a schedule that `schedules-bootstrap` now also creates (`<prefix>-audit-retention`). The worker logs each organization id and how many audit events went, since no audit log is left to write to.
+  - Verified: organizations purged 10 years and 1 day ago lose everything; ones purged 9 years 364 days ago and live ones are untouched; the purge role cannot delete from the kept tables directly; the app role cannot call either function; the workflow runs on a worker; the schedules test covers both schedules. Migration down and up again.
+  - Not yet: a job for live organizations' 7-year audit default, legal holds; the staging apply must run `schedules-bootstrap` (already listed for it).
 - P1 PR "Storybook" (stacked on revoke at Google and Meta): the last code item of P1, backlog 1.3.1's acceptance ("Storybook; a11y checks pass").
   - Storybook 11 (React + Vite) in `packages/ui`, with the same Tailwind setup as the web app: stories for the colour tokens (surfaces, and every ink on the page and on a card) and every exported component (Button variants and link form, PageHeader, Card, Badge tones, InlineAlert tones, EmptyState, Field with Input, Select and Textarea, hint, error and disabled states).
   - Every story is a test (Vitest addon, Chromium): rendered in the light and the dark colour scheme, failing on any axe violation. CI's web job installs Chromium and runs them with `pnpm -r test`, and builds the static Storybook with `pnpm -r build`.

@@ -46,6 +46,7 @@ from mos.orchestration.types import (
     OrgDeletionCheck,
     OrgDeletionReport,
     OrgDeletionRequest,
+    RetentionReport,
     ReviewPlan,
     ReviewRequest,
     SignInReleaseReport,
@@ -404,6 +405,18 @@ class DeletionActivities:
             # The organization's live event stream goes too.
             await self.events.delete(stream_key(request.org_id))
         return OrgDeletionReport(status=done.status, rows=done.rows, objects=done.objects)
+
+    @activity.defn(name="audit_retention_expire")
+    async def expire_retention(self) -> RetentionReport:
+        """Removes what was kept of organizations purged more than ten years ago."""
+        if self.purge_maker is None:
+            raise ApplicationError("no purge database role is configured", type="purge_setup")
+        async with _heartbeats(activity.info().heartbeat_timeout):
+            expired = await deletion.expire_retention(self.purge_maker)
+        return RetentionReport(
+            organizations=[e.org_id for e in expired],
+            audit_events=sum(e.audit_events for e in expired),
+        )
 
 
 @dataclass

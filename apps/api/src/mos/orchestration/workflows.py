@@ -46,6 +46,7 @@ with workflow.unsafe.imports_passed_through():
         OrgDeletionCheck,
         OrgDeletionReport,
         OrgDeletionRequest,
+        RetentionReport,
         ReviewPlan,
         ReviewReport,
         ReviewRequest,
@@ -552,4 +553,25 @@ class AuditChainVerifyWorkflow:
                 type="audit_chain_broken",
                 non_retryable=True,
             )
+        return report
+
+
+AUDIT_RETENTION_TIMEOUT = timedelta(hours=1)
+AUDIT_RETENTION_WORKFLOW = "AuditRetention"
+
+
+@workflow.defn(name=AUDIT_RETENTION_WORKFLOW)
+class AuditRetentionWorkflow:
+    """Removes the audit log, deletion requests and tombstone of organizations purged more
+    than ten years ago (DATABASE_SCHEMA.md §5). A Temporal schedule starts it daily; the
+    database decides which organizations are due, so a run too early removes nothing."""
+
+    @workflow.run
+    async def run(self) -> RetentionReport:
+        report: RetentionReport = await workflow.execute_activity_method(
+            DeletionActivities.expire_retention,
+            start_to_close_timeout=AUDIT_RETENTION_TIMEOUT,
+            heartbeat_timeout=AUDIT_VERIFY_HEARTBEAT,
+            retry_policy=RetryPolicy(maximum_attempts=3, non_retryable_error_types=["purge_setup"]),
+        )
         return report

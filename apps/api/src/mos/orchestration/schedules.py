@@ -20,8 +20,8 @@ from temporalio.client import (
 
 from mos.core.config import Settings
 from mos.orchestration.queues import task_queue
-from mos.orchestration.types import AUDIT_VERIFY_SCHEDULE_ID
-from mos.orchestration.workflows import AUDIT_VERIFY_WORKFLOW
+from mos.orchestration.types import AUDIT_RETENTION_SCHEDULE_ID, AUDIT_VERIFY_SCHEDULE_ID
+from mos.orchestration.workflows import AUDIT_RETENTION_WORKFLOW, AUDIT_VERIFY_WORKFLOW
 
 
 def schedule_id(settings: Settings, name: str) -> str:
@@ -47,9 +47,27 @@ def audit_verify_schedule(settings: Settings) -> Schedule:
     )
 
 
+def audit_retention_schedule(settings: Settings) -> Schedule:
+    return Schedule(
+        action=ScheduleActionStartWorkflow(
+            AUDIT_RETENTION_WORKFLOW,
+            id=schedule_id(settings, AUDIT_RETENTION_SCHEDULE_ID),
+            task_queue=task_queue(settings, "orchestration"),
+        ),
+        spec=ScheduleSpec(intervals=[ScheduleIntervalSpec(every=timedelta(days=1))]),
+        policy=SchedulePolicy(overlap=ScheduleOverlapPolicy.SKIP),
+        state=ScheduleState(
+            note="Removes deleted organizations' audit logs ten years after the purge"
+        ),
+    )
+
+
 async def ensure_schedules(client: Client, settings: Settings) -> list[str]:
     """Creates each schedule, or replaces an existing one's definition. Returns their ids."""
-    wanted = {schedule_id(settings, AUDIT_VERIFY_SCHEDULE_ID): audit_verify_schedule(settings)}
+    wanted = {
+        schedule_id(settings, AUDIT_VERIFY_SCHEDULE_ID): audit_verify_schedule(settings),
+        schedule_id(settings, AUDIT_RETENTION_SCHEDULE_ID): audit_retention_schedule(settings),
+    }
     for sid, schedule in wanted.items():
         try:
             await client.create_schedule(sid, schedule)

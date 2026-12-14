@@ -138,7 +138,7 @@ Status: Phase 0 draft v0.1. ERD: `diagrams/02-erd.md`. Physical DDL is produced 
 - HNSW index on `knowledge_chunk.embedding` with org filter (partial or partitioned by org for large tenants).
 
 ## 4. Retention (defaults, configurable)
-Raw sync payloads 13 months; audit 7 years; agent prompts/outputs 18 months (redacted); demo realm data purged on demand; deleted-org data purged 30 days after request except legal holds (built in P1 1.7.2: stored files, then every tenant row; kept are the audit log, the `org_deletion` row and a nameless `organization` row marked `deleted`; legal holds are not built yet).
+Raw sync payloads 13 months; audit 7 years; agent prompts/outputs 18 months (redacted); demo realm data purged on demand; deleted-org data purged 30 days after request except legal holds (built in P1 1.7.2: stored files, then every tenant row; kept are the audit log, the `org_deletion` row and a nameless `organization` row marked `deleted`; legal holds are not built yet). Those kept records go 10 years after the purge (decided 2026-12-14): the daily `AuditRetention` workflow lists due organizations with `mos_retention_expired_orgs()` and removes each one's audit log, deletion requests and tombstone with `mos_end_retention()` (migration 0036, SECURITY DEFINER, callable by `mos_purge` only), which does nothing unless the session's organization was purged more than 10 years ago. The purge role has no rights of its own on those three tables. A live organization's audit log keeps the 7-year default above, which is not enforced by a job yet.
 
 ## 5. Backups
 PITR (WAL) with 14-day window, daily snapshot to separate account/region, quarterly restore drill (TESTING_STRATEGY.md).

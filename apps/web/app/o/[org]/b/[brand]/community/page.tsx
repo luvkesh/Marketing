@@ -1,16 +1,25 @@
-import { Badge, Card, EmptyState, Field, Input, PageHeader, Select } from "@mos/ui";
+import { Badge, Card, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
 import Link from "next/link";
 
 import type { components } from "@mos/api-client";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
-import { CATEGORY_LABEL, COMMUNITY_ROLES, FILTERS, categoryText, commentStatus } from "@/lib/community";
+import {
+  CATEGORY_LABEL,
+  COMMUNITY_ROLES,
+  FILTERS,
+  categoryText,
+  commentStatus,
+  repliesByComment,
+  replyStatus,
+} from "@/lib/community";
 import { inZone } from "@/lib/publishing";
 
-import { decideComment } from "./actions";
+import { decideComment, replyToComment } from "./actions";
 
 type Comment = components["schemas"]["CommentOut"];
+type Reply = components["schemas"]["ReplyOut"];
 type Status = Comment["status"];
 
 /** The community inbox (backlog 5.6.1): comments on the brand's posts, read by each
@@ -29,24 +38,26 @@ export default async function Community({
   const client = await api(`${base}/community`);
   const path = { org_id: org, brand_id: brand };
   const status = (filter || undefined) as Status | undefined;
-  const [brandRow, me, comments, waiting, accounts, publications] = await Promise.all([
+  const [brandRow, me, comments, waiting, accounts, publications, replies] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path } }).then(data),
     client.GET("/api/v1/me").then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/comments", { params: { path, query: { status } } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/comments/waiting", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publishing/accounts", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", { params: { path } }).then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/replies", { params: { path } }).then(data),
   ]);
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const canDecide = COMMUNITY_ROLES.includes(role);
   const accountName = new Map(accounts.map((a) => [a.account_id, a.display_name]));
   const adaptationOf = new Map(publications.map((p) => [p.id, p.adaptation_id]));
+  const answers = repliesByComment(replies);
   const zone = brandRow.timezone;
   return (
     <>
       <PageHeader
         title="Community"
-        description={`Comments people left on the brand's posts, read with each sync of the connected accounts. A comment that names a legal, press, safety or refund topic goes to a person as it arrives. Nothing is replied to from here yet. Times are in ${zone}.`}
+        description={`Comments people left on the brand's posts, read with each sync of the connected accounts. A comment that names a legal, press, safety or refund topic goes to a person as it arrives. Replies are written by people and go out through the Action Gateway as the person who wrote them. Times are in ${zone}.`}
       />
       <nav aria-label="Filter comments" className="mb-4 flex flex-wrap gap-2 text-[13px]">
         {FILTERS.map((f) => {
@@ -84,6 +95,7 @@ export default async function Community({
               zone={zone}
               account={accountName.get(c.integration_account_id) ?? "A disconnected account"}
               adaptation={c.publication_id ? adaptationOf.get(c.publication_id) : undefined}
+              replies={answers.get(c.id) ?? []}
               canDecide={canDecide}
             />
           ))}
@@ -100,6 +112,7 @@ function CommentItem({
   zone,
   account,
   adaptation,
+  replies,
   canDecide,
 }: {
   c: Comment;
@@ -108,6 +121,7 @@ function CommentItem({
   zone: string;
   account: string;
   adaptation: string | undefined;
+  replies: Reply[];
   canDecide: boolean;
 }) {
   const status = commentStatus(c.status);
@@ -137,6 +151,43 @@ function CommentItem({
           )}
           {c.note ? <span>Note: {c.note}</span> : null}
         </div>
+        {replies.length ? (
+          <ul className="flex flex-col gap-2 border-l-2 border-border pl-3" aria-label="Replies">
+            {replies.map((r) => {
+              const status = replyStatus(r.status);
+              return (
+                <li key={r.id} className="flex flex-col gap-1 text-[13px]" data-testid="reply">
+                  <span className="flex flex-wrap items-center gap-2">
+                    <Badge tone={status.tone}>{status.label}</Badge>
+                    <span className="text-fg-muted">{inZone(r.verified_at ?? r.created_at, zone)}</span>
+                    {r.url ? (
+                      <a className="text-accent hover:underline" href={r.url} target="_blank" rel="noreferrer">
+                        Open the reply
+                      </a>
+                    ) : null}
+                  </span>
+                  <span className="whitespace-pre-wrap">{r.text}</span>
+                  {r.reason ? <span className="text-fg-muted">{r.reason}</span> : null}
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
+        {canDecide ? (
+          <ActionForm action={replyToComment.bind(null, org, brand, c.id)} submitLabel="Send reply" resetOnSuccess>
+            <Field
+              id={`reply-${c.id}`}
+              label="Reply"
+              hint={
+                c.status === "escalated"
+                  ? "A rule sent this comment to a person: you are that person. Check what you promise."
+                  : "Sent as you, through the Action Gateway."
+              }
+            >
+              <Textarea id={`reply-${c.id}`} name="text" rows={2} required />
+            </Field>
+          </ActionForm>
+        ) : null}
         {canDecide ? (
           <div className="flex flex-wrap items-end gap-3 border-t border-border pt-2">
             {c.status !== "handled" ? (

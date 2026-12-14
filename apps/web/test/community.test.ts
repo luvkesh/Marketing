@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { categoryText, commentStatus } from "@/lib/community";
+import { categoryText, commentStatus, repliesByComment, replyStatus } from "@/lib/community";
 
 describe("community", () => {
   it("says who categorized a comment", () => {
@@ -14,5 +14,17 @@ describe("community", () => {
   it("names each status", () => {
     expect(commentStatus("escalated")).toEqual({ label: "Needs a person", tone: "danger" });
     expect(commentStatus("dismissed").label).toBe("Dismissed");
+  });
+
+  it("names reply states and groups replies by comment, oldest first", () => {
+    expect(replyStatus("sent")).toEqual({ label: "Sent", tone: "success" });
+    expect(replyStatus("failed").label).toBe("Not sent");
+    const grouped = repliesByComment([
+      { id: "r2", comment_id: "c1", created_at: "2026-12-14T10:00:00Z" },
+      { id: "r1", comment_id: "c1", created_at: "2026-12-14T09:00:00Z" },
+      { id: "r3", comment_id: "c2", created_at: "2026-12-14T08:00:00Z" },
+    ]);
+    expect(grouped.get("c1")?.map((r) => r.id)).toEqual(["r1", "r2"]);
+    expect(grouped.get("c2")?.map((r) => r.id)).toEqual(["r3"]);
   });
 });

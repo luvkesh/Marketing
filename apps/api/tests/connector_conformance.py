@@ -105,6 +105,21 @@ async def check_publish(connector: Publisher, account: Account) -> None:
         )
         edited = await connector.execute(account, edit)
         assert (await connector.verify_execution(account, edit, edited)).verified
+    if "community.reply" in connector.profile.actions:
+        reply = approved(
+            "community.reply",
+            key="conformance-reply",
+            post_ref=first.platform_ref,
+            comment_ref="conformance-comment",
+            text="Thank you!",
+        )
+        assert await connector.find_published(account, reply) is None
+        replied = await connector.execute(account, reply)
+        assert replied.status == "succeeded", replied
+        assert (await connector.verify_execution(account, reply, replied)).verified
+        again = await connector.find_published(account, reply)
+        assert again is not None
+        assert again.platform_ref == replied.platform_ref
     if "content.delete" in connector.profile.actions:
         delete = approved(
             "content.delete", key="conformance-delete", platform_ref=first.platform_ref

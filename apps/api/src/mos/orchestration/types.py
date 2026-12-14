@@ -572,3 +572,35 @@ class PublicationState(BaseModel):
 class PublishReport(BaseModel):
     status: str
     attempts: int = 0
+
+
+REPLY_CHANGED = "reply_changed"
+
+
+class ReplyRequest(BaseModel):
+    """Send one reply to a comment (``Reply``, backlog 5.6.2). Started by the outbox relay
+    when a person asks for a reply."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    reply_id: UUID
+    # How often it is read again while it waits for an approval (tests shorten it).
+    approval_poll_seconds: int = Field(default=300, ge=1, le=86_400)
+    # Waits before trying again are the engine's (rate limits, unknown outcomes) times this.
+    retry_scale: float = Field(default=1.0, gt=0, le=1.0)
+    rounds_per_run: int = Field(default=200, ge=1, le=1000)
+
+    @property
+    def workflow_id(self) -> str:
+        return f"reply:{self.reply_id}"
+
+
+class ReplyState(BaseModel):
+    status: str
+    retry_after_seconds: float | None = None
+    final: bool = False
+
+
+class ReplyReport(BaseModel):
+    status: str
+    attempts: int = 0

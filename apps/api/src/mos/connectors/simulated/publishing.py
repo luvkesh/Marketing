@@ -61,7 +61,15 @@ from mos.connectors.sdk import (
     Verification,
 )
 
-ACTIONS = ("content.publish", "content.edit_published", "content.delete")
+ACTIONS = ("content.publish", "content.edit_published", "content.delete", "community.reply")
+# The longest reply each platform takes (X counts a reply as a post).
+REPLY_LIMIT: dict[str, int] = {
+    "instagram": 2200,
+    "facebook": 8000,
+    "linkedin": 1250,
+    "x": 280,
+    "youtube": 10000,
+}
 FAILURES = frozenset(
     {"auth_expired", "rate_limited", "fail", "unknown", "lost_once", "transient_once"}
 )
@@ -174,9 +182,12 @@ PUBLISHING: dict[str, Publishing] = {
 
 
 def _sent_as(action: ApprovedAction) -> str:
-    """What a send is for: its publication, or else its idempotency key."""
-    publication = action.payload.get("publication_id")
-    return str(publication) if publication else action.idempotency_key
+    """What a send is for: its publication or reply, or else its idempotency key."""
+    for key in ("publication_id", "reply_id"):
+        made_for = action.payload.get(key)
+        if made_for:
+            return str(made_for)
+    return action.idempotency_key
 
 
 def _failure(account: Account, action: ApprovedAction) -> str | None:
@@ -201,8 +212,22 @@ class _Post:
 
 
 @dataclass
+class _Reply:
+    """The account's reply to a comment on one of its posts."""
+
+    ref: str
+    account_ref: str
+    sent_as: str
+    post_ref: str
+    comment_ref: str
+    text: str
+    created_at: datetime
+
+
+@dataclass
 class _Platform:
     posts: dict[str, _Post] = field(default_factory=dict)
+    replies: dict[str, _Reply] = field(default_factory=dict)
     sends: Counter[tuple[str, str]] = field(default_factory=Counter)
 
 
@@ -222,7 +247,7 @@ class SimulatedPublisher:
             actions=tuple(
                 a
                 for a in ACTIONS
-                if a == "content.publish"
+                if a in ("content.publish", "community.reply")
                 or (a == "content.edit_published" and PUBLISHING[channel].edits)
                 or (a == "content.delete" and PUBLISHING[channel].deletes)
             ),
@@ -246,6 +271,17 @@ class SimulatedPublisher:
             and not p.deleted
             and (sent_as is None or p.sent_as == sent_as)
         ]
+
+    def replies(self, account_ref: str, sent_as: str | None = None) -> list[str]:
+        """The account's replies (made for one reply request, if given), oldest first."""
+        return [
+            r.ref
+            for r in self._platform.replies.values()
+            if r.account_ref == account_ref and (sent_as is None or r.sent_as == sent_as)
+        ]
+
+    def reply_text(self, ref: str) -> str:
+        return self._platform.replies[ref].text
 
     def backdate(self, ref: str, days: int) -> None:
         """Make a post older, for tests that read the days after it went out."""
@@ -430,6 +466,39 @@ class SimulatedPublisher:
         self._platform.posts[post.ref] = post
         return post
 
+    def _reply(self, account: Account, action: ApprovedAction, n: int) -> _Reply:
+        payload = action.payload
+        post = self._own(account, payload.get("post_ref"))
+        if post.deleted:
+            raise PermanentError("the post was deleted")
+        comment = payload.get("comment_ref")
+        text = payload.get("text")
+        if not isinstance(comment, str) or not comment:
+            raise PermanentError("no comment to reply to")
+        if not isinstance(text, str) or not text.strip():
+            raise PermanentError("nothing to say: the reply is empty")
+        if len(text) > REPLY_LIMIT[self.channel]:
+            raise PermanentError(f"a reply takes at most {REPLY_LIMIT[self.channel]} characters")
+        digest = hashlib.sha256(f"{account.account_ref}|{_sent_as(action)}|{n}|r".encode())
+        reply = _Reply(
+            ref=f"simr_{digest.hexdigest()[:16]}",
+            account_ref=account.account_ref,
+            sent_as=_sent_as(action),
+            post_ref=post.ref,
+            comment_ref=comment,
+            text=text,
+            created_at=datetime.now(UTC),
+        )
+        self._platform.replies[reply.ref] = reply
+        return reply
+
+    def _reply_answer(self, reply: _Reply, status: str = "ok") -> bytes:
+        body = {"id": reply.ref, "parent": reply.comment_ref, "status": status}
+        return json.dumps(body, sort_keys=True).encode()
+
+    def reply_url(self, reply: _Reply) -> str:
+        return f"{self.url(reply.post_ref)}?comment={reply.ref}"
+
     def _own(self, account: Account, ref: object) -> _Post:
         post = self._platform.posts.get(str(ref))
         if post is None or post.account_ref != account.account_ref:
@@ -456,6 +525,11 @@ class SimulatedPublisher:
         if simulate == "transient_once" and n == 1:
             raise TransientError("simulated 503")
 
+        if action.action_type == "community.reply":
+            reply = self._reply(account, action, n)
+            if simulate == "unknown":
+                return ExecutionResult("unknown", None, b"", "simulated timeout after send")
+            return ExecutionResult("succeeded", reply.ref, self._reply_answer(reply))
         if action.action_type == "content.publish":
             post = self._post(account, action, n)
             if simulate == "unknown":
@@ -479,6 +553,13 @@ class SimulatedPublisher:
     ) -> Verification:
         if result.status != "succeeded" or result.platform_ref is None:
             return Verification(False, f"execution {result.status}")
+        if action.action_type == "community.reply":
+            reply = self._platform.replies.get(result.platform_ref)
+            if reply is None or reply.account_ref != account.account_ref:
+                return Verification(False, "the platform does not return this reply")
+            return Verification(
+                True, "read back from the simulated platform", self.reply_url(reply)
+            )
         read = await self.read_post(account, result.platform_ref)
         if action.action_type == "content.delete":
             if read.exists:
@@ -492,6 +573,12 @@ class SimulatedPublisher:
         self, account: Account, action: ApprovedAction
     ) -> ExecutionResult | None:
         self._demo_only(account)
+        if action.action_type == "community.reply":
+            made = self.replies(account.account_ref, _sent_as(action))
+            if not made:
+                return None
+            reply = self._platform.replies[made[0]]
+            return ExecutionResult("succeeded", reply.ref, self._reply_answer(reply, "found"))
         refs = self.posts(account.account_ref, _sent_as(action))
         if not refs:
             return None

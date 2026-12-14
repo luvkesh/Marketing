@@ -41,6 +41,8 @@ from mos.orchestration.activities import (
     PublishActivities,
     PublishCheckActivities,
     ReleaseActivities,
+    ReplyActivities,
+    ReplyCheckActivities,
     ResearchQuestionActivities,
     ReviewActivities,
     SiteReadActivities,
@@ -63,6 +65,7 @@ from mos.orchestration.workflows import (
     OrgDeletionWorkflow,
     ProfileDraftWorkflow,
     PublishWorkflow,
+    ReplyWorkflow,
     ResearchQuestionWorkflow,
     SignInReleaseWorkflow,
     SiteReadWorkflow,
@@ -119,6 +122,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         suggestions = OpportunitySuggestionActivities(deps.maker)
         drafts = ProfileDraftActivities(deps.maker)
         publish_checks = PublishCheckActivities(deps.maker)
+        reply_checks = ReplyCheckActivities(deps.maker)
         workflows: list[type] = [
             AccountSyncWorkflow,
             IntegrationSyncWorkflow,
@@ -140,6 +144,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             OpportunitySuggestionWorkflow,
             ProfileDraftWorkflow,
             PublishWorkflow,
+            ReplyWorkflow,
         ]
         return workflows, [
             review.prepare,
@@ -182,6 +187,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             drafts.record,
             drafts.fail,
             publish_checks.check,
+            reply_checks.check,
         ]
     if pool == "agents":
         if deps.agents is None:
@@ -195,7 +201,15 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
     pages = CaptureActivities(deps.maker, deps.store, deps.fetcher)
     sites = SiteReadActivities(deps.maker, deps.fetcher)
     publish = PublishActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
-    return [], [sync.sync, release.release, pages.capture, sites.discover, publish.attempt]
+    reply = ReplyActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
+    return [], [
+        sync.sync,
+        release.release,
+        pages.capture,
+        sites.discover,
+        publish.attempt,
+        reply.attempt,
+    ]
 
 
 def build_worker(

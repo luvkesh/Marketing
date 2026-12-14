@@ -338,14 +338,14 @@ def test_a_new_version_needs_results_at_least_as_good_as_the_last() -> None:
         # A draft is not gated.
     ]
     for records, expected in cases:
-        problems = evaluation.promotion_problems(reg, records)
+        problems = evaluation.promotion_problems(reg, {**evaluation.results(), **records})
         if expected is None:
             assert problems == []
         else:
             assert len(problems) == 1, problems
             assert expected in problems[0]
     draft = Registry([*registry().versions(), v2.model_copy(update={"status": "draft"})])
-    assert evaluation.promotion_problems(draft, {}) == []
+    assert evaluation.promotion_problems(draft, evaluation.results()) == []
 
 
 def test_records_compare_runs_on_the_same_set() -> None:

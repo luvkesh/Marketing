@@ -42,11 +42,11 @@ def storage_key(org_id: UUID, brand_id: UUID, asset_id: UUID, version_id: UUID) 
     return f"org/{org_id}/brand/{brand_id}/assets/{asset_id}/{version_id}/original"
 
 
-def _actor(ctx: OrgContext) -> tuple[str, UUID | None]:
+def actor(ctx: OrgContext) -> tuple[str, UUID | None]:
     return ctx.actor_type, ctx.actor_id
 
 
-def _tags(tags: list[str]) -> list[str]:
+def clean_tags(tags: list[str]) -> list[str]:
     """Lower case, trimmed, each once, in the order given."""
     seen: list[str] = []
     for tag in tags:
@@ -158,7 +158,7 @@ async def _new_version(
     content_type: str,
     size_bytes: int,
 ) -> tuple[AssetVersion, PresignedUpload]:
-    actor_type, actor_id = _actor(ctx)
+    actor_type, actor_id = actor(ctx)
     version_id = uuid7()
     version = AssetVersion(
         id=version_id,
@@ -223,13 +223,13 @@ async def start_upload(
             {"allowed": list(UPLOADABLE)},
         )
     _check_file(limits, content_type, size_bytes)
-    actor_type, actor_id = _actor(ctx)
+    actor_type, actor_id = actor(ctx)
     asset = CreativeAsset(
         organization_id=ctx.org_id,
         brand_id=brand_id,
         kind=kind,
         title=" ".join(title.split()),
-        tags=_tags(tags),
+        tags=clean_tags(tags),
         status="active",
         data_realm="live",
         created_by_type=actor_type,

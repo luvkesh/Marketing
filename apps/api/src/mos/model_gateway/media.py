@@ -205,8 +205,12 @@ class MediaGateway:
         return self._prices.currency
 
     @property
-    def primary(self) -> MediaRoute:
-        return self._routes[0]
+    def routes(self) -> tuple[MediaRoute, ...]:
+        return tuple(self._routes)
+
+    @property
+    def price_version(self) -> int:
+        return self._prices.version
 
     def terms(self, route: MediaRoute) -> str:
         return self._providers[route.provider].terms

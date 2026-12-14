@@ -9,13 +9,14 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Query, Response
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from mos.api.deps import BrandScope, Maker, Store, brand_scope
+from mos.api.deps import BrandScope, Maker, Media, Store, brand_scope
 from mos.api.knowledge_routes import AvScanner, Limits
 from mos.core.db import tenant_session
 from mos.core.errors import not_found
-from mos.creative import assets, licences
+from mos.creative import assets, generations, licences
 from mos.creative.inspect import IMAGE_TYPES
 from mos.creative.models import MAX_TAGS, AssetLicense, AssetVersion, CreativeAsset
+from mos.model_gateway.media import ASPECT_RATIOS, MAX_PROMPT, MAX_SEED, ImageRequest
 from mos.tenancy.models import Brand
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["assets"])
@@ -166,6 +167,37 @@ class AssetStatusIn(BaseModel):
 
 class DownloadOut(BaseModel):
     url: str
+
+
+AspectRatio = Literal["1:1", "4:5", "5:4", "2:3", "3:2", "9:16", "16:9", "21:9", "9:21"]
+assert set(AspectRatio.__args__) == set(ASPECT_RATIOS)  # type: ignore[attr-defined]  # noqa: S101
+
+
+class ImageGenerationIn(BaseModel):
+    """A new version of the image asset ``asset_id``, or the first of a new asset named
+    ``title``. The same request (prompts, ratio, seed, format) on the same model returns
+    the version already made, at no cost; give another seed for another take."""
+
+    model_config = ConfigDict(extra="forbid")
+    asset_id: UUID | None = None
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    tags: list[Tag] = Field(default_factory=list, max_length=MAX_TAGS)
+    prompt: str = Field(min_length=1, max_length=MAX_PROMPT)
+    negative_prompt: str | None = Field(default=None, max_length=MAX_PROMPT)
+    aspect_ratio: AspectRatio = "1:1"
+    seed: int = Field(default=0, ge=0, le=MAX_SEED)
+    output_format: Literal["png", "jpeg"] = "png"
+    max_cost_minor: int | None = Field(
+        default=None, gt=0, description="The most this image may cost, in US cents."
+    )
+
+
+class ImageGenerationOut(BaseModel):
+    asset: AssetOut
+    version: AssetVersionOut
+    reused: bool = Field(description="An earlier version made from the same request.")
+    cost_nanos: int = Field(description="What this request cost (0 when reused).")
+    currency: str
 
 
 def _asset_out(
@@ -364,3 +396,52 @@ async def download_asset_version(
     async with tenant_session(s.ctx, maker) as session:
         url = await assets.download_url(session, store, s.brand_id, version_id, 300)
     return DownloadOut(url=url)
+
+
+@router.post("/assets/generations", response_model=ImageGenerationOut, status_code=201)
+async def generate_image(
+    body: ImageGenerationIn,
+    s: Write,
+    maker: Maker,
+    store: Store,
+    media: Media,
+    scanner: AvScanner,
+    limits: Limits,
+    background: BackgroundTasks,
+) -> ImageGenerationOut:
+    """Makes an image (201; the version is ``verifying`` until its checks finish) or
+    returns the one made from the same request (``reused``). 503 ``no_media_provider``
+    while none is chosen, 429 ``quota_exceeded``, 409 ``over_budget``, 422
+    ``generation_rejected``, 503 ``generation_unavailable``."""
+    request = ImageRequest(
+        prompt=body.prompt,
+        aspect_ratio=body.aspect_ratio,
+        negative_prompt=body.negative_prompt,
+        seed=body.seed,
+        output_format=body.output_format,
+    )
+    async with tenant_session(s.ctx, maker) as session:
+        made = await generations.generate_image(
+            session,
+            s.ctx,
+            media,
+            store,
+            s.brand_id,
+            request,
+            asset_id=body.asset_id,
+            title=body.title,
+            tags=body.tags,
+            max_cost_nanos=None if body.max_cost_minor is None else body.max_cost_minor * 10**7,
+        )
+        out = ImageGenerationOut(
+            asset=await _one(session, made.asset),
+            version=AssetVersionOut.model_validate(made.version),
+            reused=made.reused,
+            cost_nanos=made.cost_nanos,
+            currency=made.currency,
+        )
+    if not made.reused:
+        background.add_task(
+            assets.verify, maker, s.ctx, store, scanner, limits, s.brand_id, made.version.id
+        )
+    return out

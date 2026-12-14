@@ -14,6 +14,7 @@ passed too. The ``ContentProduction`` workflow (4.1.4) runs the reviewer and tur
 into revisions. ``pre_publish`` comes with publishing (P5).
 """
 
+from dataclasses import dataclass
 from typing import Any, Final
 from uuid import UUID
 
@@ -228,6 +229,43 @@ async def reviews(
         .order_by(QaReview.created_at.desc(), QaReview.id.desc())
     )
     return list(rows)
+
+
+@dataclass(frozen=True)
+class AssetReview:
+    """A QA review of an adaptation version that shows an asset version, and where."""
+
+    review: QaReview
+    adaptation: ChannelAdaptation
+    position: int
+
+
+HISTORY_LIMIT: Final = 200
+
+
+async def asset_history(
+    session: AsyncSession, brand_id: UUID, version_id: UUID
+) -> list[AssetReview]:
+    """An asset version's QA history: the reviews of every adaptation version that shows
+    it, newest first, with its position among the adaptation's media."""
+    version = await session.get(AssetVersion, version_id)
+    if version is None or version.brand_id != brand_id:
+        raise not_found("asset version")
+    rows = await session.execute(
+        select(QaReview, ChannelAdaptation)
+        .join(ChannelAdaptation, QaReview.channel_adaptation_id == ChannelAdaptation.id)
+        .where(
+            QaReview.brand_id == brand_id,
+            ChannelAdaptation.brand_id == brand_id,
+            ChannelAdaptation.asset_version_ids.contains([version_id]),
+        )
+        .order_by(QaReview.created_at.desc(), QaReview.id.desc())
+        .limit(HISTORY_LIMIT)
+    )
+    return [
+        AssetReview(review, adaptation, list(adaptation.asset_version_ids).index(version_id))
+        for review, adaptation in rows
+    ]
 
 
 async def _newest(

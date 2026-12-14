@@ -14,6 +14,7 @@ import {
   dimensions,
   provenance,
 } from "@/lib/assets";
+import { placement } from "@/lib/calendar";
 import { formatBytes } from "@/lib/knowledge";
 
 import {
@@ -37,6 +38,21 @@ export default async function AssetDetail({ params }: { params: Promise<{ org: s
     await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assets/{asset_id}/licences", { params: { path } }),
   );
   const current = asset.current_version;
+  // Where each checked version was shown, and how QA judged it there.
+  const shown = asset.versions.filter((v) => VIEWABLE.has(v.status));
+  const qa = (
+    await Promise.all(
+      shown.map(async (v) =>
+        data(
+          await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/asset-versions/{version_id}/qa-history", {
+            params: { path: { org_id: org, brand_id: brand, version_id: v.id } },
+          }),
+        ).map((h) => ({ ...h, assetVersion: v.version })),
+      ),
+    )
+  )
+    .flat()
+    .sort((a, b) => b.review.created_at.localeCompare(a.review.created_at));
   const uploadable = asset.status === "active" && (asset.kind === "image" || asset.kind === "logo");
   return (
     <>
@@ -123,6 +139,36 @@ export default async function AssetDetail({ params }: { params: Promise<{ org: s
               </tbody>
             </table>
           </Card>
+          {asset.kind === "image" || asset.kind === "logo" ? (
+            <Card data-testid="asset-qa">
+              <h2 className="mb-2 font-medium">QA history</h2>
+              {qa.length === 0 ? (
+                <p className="text-[13px] text-fg-muted">No adaptation that shows it has been through QA yet.</p>
+              ) : (
+                <ul className="flex flex-col gap-1 text-[13px]">
+                  {qa.map((h) => (
+                    <li key={`${h.review.id}-${h.assetVersion}`} className="flex items-center justify-between gap-2">
+                      <span>
+                        v{h.assetVersion} as media #{h.position + 1} of{" "}
+                        <Link
+                          className="text-accent hover:underline"
+                          href={`/o/${org}/b/${brand}/studio/adaptations/${h.channel_adaptation_id}`}
+                        >
+                          {placement(h)} v{h.adaptation_version}
+                        </Link>
+                        <span className="text-fg-muted">
+                          {" "}
+                          · {h.review.stage === "final" ? "AI review" : "checks"} ·{" "}
+                          {new Date(h.review.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}
+                        </span>
+                      </span>
+                      <Badge tone={h.review.outcome === "passed" ? "success" : "danger"}>{h.review.outcome}</Badge>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          ) : null}
           {uploadable ? (
             <Card>
               <h2 className="mb-4 font-medium">New version</h2>

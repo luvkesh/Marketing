@@ -92,6 +92,38 @@ async def list_qa_reviews(
         return [QaReviewOut.model_validate(r) for r in rows]
 
 
+class AssetQaOut(BaseModel):
+    """One QA review of an adaptation version that shows the asset version."""
+
+    channel_adaptation_id: UUID
+    channel: str
+    format: str
+    adaptation_version: int
+    adaptation_status: str
+    position: int = Field(description="The asset version's place among the adaptation's media.")
+    review: QaReviewOut
+
+
+@router.get("/asset-versions/{version_id}/qa-history", response_model=list[AssetQaOut])
+async def asset_qa_history(version_id: UUID, s: Read, maker: Maker) -> list[AssetQaOut]:
+    """The QA reviews of every adaptation version that shows this asset version, newest
+    first (at most 200); 404 for a version of another brand."""
+    async with tenant_session(s.ctx, maker) as session:
+        rows = await qa.asset_history(session, s.brand_id, version_id)
+        return [
+            AssetQaOut(
+                channel_adaptation_id=r.adaptation.id,
+                channel=r.adaptation.channel,
+                format=r.adaptation.format,
+                adaptation_version=r.adaptation.version,
+                adaptation_status=r.adaptation.status,
+                position=r.position,
+                review=QaReviewOut.model_validate(r.review),
+            )
+            for r in rows
+        ]
+
+
 @router.post("/qa-reviews", response_model=QaReviewOut, status_code=201)
 async def run_qa_review(body: QaReviewIn, s: Write, maker: Maker) -> QaReviewOut:
     """Run the checks again on the version as it is now (for example after the prohibited

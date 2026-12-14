@@ -34,7 +34,7 @@ from mos.agent_context.builder import build as build_context
 from mos.agent_context.tools import catalogue
 from mos.agents import runtime
 from mos.agents.definition import AgentDefinition
-from mos.agents.registry import registry
+from mos.agents.registry import Registry, registry
 from mos.agents.runtime import AgentNotRunnableError, Execution, InputContractError
 from mos.agents.tools import AgentTool
 from mos.core.db import OrgContext
@@ -66,12 +66,17 @@ class TaskRun:
     retry: bool = False
 
 
+def agents() -> Registry:
+    """The agent definitions tasks are resolved in."""
+    return registry()
+
+
 def definition_for(agent_key: str) -> AgentDefinition:
     """``<id>@<version>``, or ``<id>`` for the highest active version."""
     agent_id, _, version = agent_key.partition("@")
     if version and not version.isdigit():
         raise ValueError(f"unknown agent {agent_key!r}")
-    found = registry().get(agent_id, int(version) if version else None)
+    found = agents().get(agent_id, int(version) if version else None)
     if found is None:
         raise ValueError(f"unknown agent {agent_key!r}")
     return found

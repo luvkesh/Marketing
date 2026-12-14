@@ -335,3 +335,32 @@ class WebCaptureReport(BaseModel):
     status: str
     reason: str | None = None
     source_id: UUID | None = None
+
+
+class MonthlyPlanRunRequest(BaseModel):
+    """Draft one requested monthly plan (``MonthlyPlan``, backlog 3.4.3)."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    plan_id: UUID
+
+    @property
+    def workflow_id(self) -> str:
+        return f"monthly-plan:{self.plan_id}"
+
+
+class MonthlyPlanStep(BaseModel):
+    """What runs next: the planner's task, the Brand Guardian's task, or nothing."""
+
+    next: Literal["draft", "review", "done"]
+    task_id: UUID | None = None
+    status: str
+    attempts: int = 0
+    reason: str | None = None
+
+
+class MonthlyPlanReport(BaseModel):
+    plan_id: UUID
+    status: str
+    attempts: int
+    reason: str | None = None

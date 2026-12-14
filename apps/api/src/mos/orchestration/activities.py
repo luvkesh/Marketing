@@ -29,7 +29,7 @@ from mos.integrations import credentials as sign_ins
 from mos.integrations import service as integrations
 from mos.integrations.credentials import CredentialAccess
 from mos.measurement import service as measurement
-from mos.orchestration import agent_tasks, task_graph, weekly_review
+from mos.orchestration import agent_tasks, monthly_plan, task_graph, weekly_review
 from mos.orchestration.agent_tasks import AgentServices
 from mos.orchestration.types import (
     AccountSyncRequest,
@@ -43,6 +43,8 @@ from mos.orchestration.types import (
     FreshnessOutcome,
     GraphRequest,
     GraphStep,
+    MonthlyPlanRunRequest,
+    MonthlyPlanStep,
     OrgDeletionCheck,
     OrgDeletionReport,
     OrgDeletionRequest,
@@ -242,6 +244,52 @@ class ReviewActivities:
         ctx = _system(org_id)
         async with tenant_session(ctx, self.maker) as session:
             return await weekly_review.finish(session, ctx, instance_id)
+
+
+@dataclass
+class MonthlyPlanActivities:
+    """The monthly plan's database steps (monthly_plan.py), each its own transaction."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="monthly_plan_prepare")
+    async def prepare(self, request: MonthlyPlanRunRequest) -> MonthlyPlanStep:
+        info = activity.info()
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await monthly_plan.prepare(
+                    session, ctx, request, f"{info.workflow_id}/{info.workflow_run_id}"
+                )
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="monthly_plan_check")
+    async def check(self, request: MonthlyPlanRunRequest, task_id: UUID) -> MonthlyPlanStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                today = datetime.now(UTC).date()
+                return await monthly_plan.check(session, ctx, request, task_id, today)
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="monthly_plan_decide")
+    async def decide(
+        self, request: MonthlyPlanRunRequest, review_task_id: UUID | None
+    ) -> MonthlyPlanStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await monthly_plan.decide(session, ctx, request, review_task_id)
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="monthly_plan_fail")
+    async def fail(self, request: MonthlyPlanRunRequest, reason: str) -> MonthlyPlanStep:
+        ctx = _system(request.org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            return await monthly_plan.fail(session, ctx, request, reason)
 
 
 @dataclass

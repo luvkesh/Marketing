@@ -14317,6 +14317,22 @@
         "title": "PublishFormatOut",
         "type": "object"
       },
+      "PublishIn": {
+        "properties": {
+          "idempotency_key": {
+            "maxLength": 200,
+            "minLength": 8,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Idempotency Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "idempotency_key"
+        ],
+        "title": "PublishIn",
+        "type": "object"
+      },
       "PublishingOut": {
         "properties": {
           "daily_cap": {
@@ -18421,6 +18437,23 @@
       },
       "SiteChangeOut": {
         "properties": {
+          "action_request_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The newest attempt's gateway request.",
+            "title": "Action Request Id"
+          },
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
           "before": {
             "anyOf": [
               {
@@ -18515,7 +18548,8 @@
           "kind": {
             "enum": [
               "update",
-              "new"
+              "new",
+              "rollback"
             ],
             "title": "Kind",
             "type": "string"
@@ -18539,6 +18573,29 @@
             "title": "Path",
             "type": "string"
           },
+          "published_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The CMS's id of the page it made or changed.",
+            "title": "Published Ref"
+          },
+          "published_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published Version"
+          },
           "qa": {
             "anyOf": [
               {
@@ -18548,6 +18605,56 @@
                 "type": "null"
               }
             ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it failed, or what is not known yet.",
+            "title": "Reason"
+          },
+          "requested_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested At"
+          },
+          "requested_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who asked to publish it.",
+            "title": "Requested By"
+          },
+          "rollback_of_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A rollback: the change it rolls back.",
+            "title": "Rollback Of Id"
           },
           "site_id": {
             "format": "uuid",
@@ -18571,7 +18678,13 @@
               "in_review",
               "approved",
               "rejected",
-              "superseded"
+              "superseded",
+              "queued",
+              "awaiting_approval",
+              "unknown",
+              "published",
+              "failed",
+              "rolled_back"
             ],
             "title": "Status",
             "type": "string"
@@ -18611,6 +18724,30 @@
               }
             ],
             "title": "Superseded By Id"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The page's public address once verified.",
+            "title": "Url"
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified At"
           }
         },
         "required": [
@@ -18635,7 +18772,17 @@
           "decision_note",
           "superseded_by_id",
           "superseded_at",
-          "data_realm"
+          "data_realm",
+          "rollback_of_id",
+          "requested_by",
+          "requested_at",
+          "attempts",
+          "action_request_id",
+          "published_ref",
+          "published_version",
+          "url",
+          "verified_at",
+          "reason"
         ],
         "title": "SiteChangeOut",
         "type": "object"
@@ -36874,7 +37021,13 @@
                     "in_review",
                     "approved",
                     "rejected",
-                    "superseded"
+                    "superseded",
+                    "queued",
+                    "awaiting_approval",
+                    "unknown",
+                    "published",
+                    "failed",
+                    "rolled_back"
                   ],
                   "type": "string"
                 },
@@ -37162,6 +37315,184 @@
           }
         ],
         "summary": "Decide Site Change",
+        "tags": [
+          "website"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/publish": {
+      "post": {
+        "description": "Queues an approved change. The SiteChange workflow sends it as\n``website.content_update`` or ``website.publish_new_page`` through the Action Gateway, as\nthis person; ``published`` once the CMS's read and the public address show it. A change\nthe CMS took that does not verify is ``failed`` and rolled back at once. The same key\nreturns the change again (200).",
+        "operationId": "publish_site_change_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__publish_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Site Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "change_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Change Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteChangeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Publish Site Change",
+        "tags": [
+          "website"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/rollback": {
+      "post": {
+        "description": "Queues the rollback of a published change, while the page still reads as the change\nleft it (otherwise ``page_changed``): a change of kind ``rollback`` that writes back the\npage as it was, or takes a new page off the site, through the gateway. Returns the\nrollback; the same key returns it again (200).",
+        "operationId": "roll_back_site_change_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__rollback_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Site Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "change_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Change Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteChangeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Roll Back Site Change",
         "tags": [
           "website"
         ]

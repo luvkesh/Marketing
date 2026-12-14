@@ -46,6 +46,8 @@ Legal threats, regulator or press inquiries, crisis events, replies involving he
 
 Protected website zones as built (P6, backlog 6.1.1) are stricter than always-human: the product never writes them, for an agent or a person, at any level. A change that touches one is refused with `protected_zone` before it reaches the gateway (`mos.website.zones`: defaults in code that cannot be removed, the CMS's own, and zones the brand adds with `governance.manage` and a recent second factor), and the CMS connector refuses it again. A person changes those pages in the CMS itself.
 
+Site changes as built (P6, backlog 6.1.4) go out as `website.content_update` or `website.publish_new_page`, requested as the person who asked to publish an approved change (the change was approved by someone other than its writer first), so the gateway applies that person's permissions, pauses and policy rules, and a rule can still ask for an approval. A rollback is a `website.content_update` of its own through the same gateway, requested as the person who asked for it, or, when a change does not verify, as the person who asked to publish that change. The zones are checked again before every attempt.
+
 ## 5. Thresholds (defaults, per org editable within platform bounds)
 - Budget change auto-limit: ±20% per campaign per 24h; ±10% of channel monthly budget per week.
 - Min data for optimization: ≥ 1,000 impressions and ≥ 30 conversions (or clicks for traffic objectives) per arm, and past platform learning phase.

@@ -19,12 +19,15 @@ the same execution. ``website.content_update`` names the version it was drafted 
 (``base_version``) and is refused if the page has changed since, unless the page already
 reads as asked, which is what a retry after a lost answer finds. A new page is not
 idempotent: as on WordPress and Shopify, a second send makes a second page, its address
-suffixed ``-2``, so the engine must ask ``find_made`` before any retry.
+suffixed ``-2``, so the engine must ask ``find_made`` before any retry. An update with
+``unpublish`` takes a page off the site and keeps it in the CMS as a draft (the rollback of
+a new page).
 
 Failure injection, by payload ``"simulate"`` or by the account reference's last ``:`` part,
 as for the publishing twins: ``auth_expired``, ``rate_limited``, ``fail``, ``unknown``,
 ``lost_once``, ``transient_once``; and ``stale_public``: the change is made but the public
-address keeps serving the page as it was (a cache), so verification fails.
+address keeps serving the page as it was before (a cache), so verification fails, until the
+page reads as that again (a rollback).
 """
 
 import hashlib
@@ -91,6 +94,7 @@ WEBSITES: Final[dict[str, Website]] = {
         staging="draft (status draft, then publish)",
         revisions=True,
         verified_by="reads the page back from wp/v2 and fetches its link",
+        fields=FIELDS,
     ),
     "shopify": Website(
         name="Shopify",
@@ -109,6 +113,7 @@ WEBSITES: Final[dict[str, Website]] = {
         protected_paths=("/cart/**", "/checkouts/**", "/account/**", "/policies/**"),
         staging="unpublished page (isPublished false, then true)",
         verified_by="reads the page back with the Admin GraphQL page query and fetches its URL",
+        fields=FIELDS,
     ),
     "webflow": Website(
         name="Webflow",
@@ -119,6 +124,7 @@ WEBSITES: Final[dict[str, Website]] = {
         protected_paths=("/checkout/**", "/paypal-checkout", "/order-confirmation"),
         staging="staged CMS item, then items/publish",
         verified_by="reads the live CMS item and fetches its URL",
+        fields=FIELDS,
     ),
 }
 CMS: Final[tuple[str, ...]] = tuple(WEBSITES)
@@ -414,6 +420,22 @@ class SimulatedSite:
         refused = self._protected(page.kind, page.path)
         if refused:
             raise PermanentError(refused)
+        if payload.get("unpublish") is True:
+            # Taking a page off the site keeps it in the CMS as a draft (rollback of a new
+            # page): WordPress status draft, Shopify isPublished false, Webflow's live item
+            # deleted.
+            if page.status == "draft":
+                return page
+            if str(payload.get("base_version", "")) != str(page.version):
+                raise PermanentError(
+                    f"the page changed on the site since it was read (version {page.version}, "
+                    f"not {payload.get('base_version')})"
+                )
+            page.status = "draft"
+            page.version += 1
+            page.changed_by.append(_sent_as(action))
+            page.updated_at = datetime.now(UTC)
+            return page
         fields = _fields(payload.get("fields"), new=False)
         if all(page.fields.get(k, "") == v for k, v in fields.items()):
             # Already reads as asked: a retry after a lost answer changes nothing more.
@@ -429,7 +451,11 @@ class SimulatedSite:
         page.version += 1
         page.changed_by.append(_sent_as(action))
         page.updated_at = datetime.now(UTC)
-        page.public_fields = before if stale_public else None
+        if not stale_public:
+            page.public_fields = None
+        elif page.public_fields is None:
+            # A cache keeps serving the page as it was before the first change it missed.
+            page.public_fields = before
         return page
 
     async def execute(self, account: Account, action: ApprovedAction) -> ExecutionResult:
@@ -465,6 +491,15 @@ class SimulatedSite:
         if result.status != "succeeded" or result.platform_ref is None:
             return Verification(False, f"execution {result.status}")
         page = await self.read_page(account, result.platform_ref)
+        if page is not None and action.payload.get("unpublish") is True:
+            if page.status != "draft":
+                return Verification(False, f"{NAMES[self.cms]} still returns the page as live")
+            if (await self.fetch_public(account, page.path)).status_code != 404:
+                return Verification(False, "the public address still serves the page")
+            return Verification(
+                True,
+                f"{NAMES[self.cms]} returns the page as a draft; the public address answers 404",
+            )
         if page is None or page.status != "live":
             return Verification(False, f"{NAMES[self.cms]} does not return this page as live")
         asked = action.payload.get("fields")

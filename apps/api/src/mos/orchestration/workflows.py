@@ -36,6 +36,8 @@ with workflow.unsafe.imports_passed_through():
         ReplyCheckActivities,
         ResearchQuestionActivities,
         ReviewActivities,
+        SiteChangeActivities,
+        SiteChangeCheckActivities,
         SiteReadActivities,
         SyncActivities,
     )
@@ -48,6 +50,7 @@ with workflow.unsafe.imports_passed_through():
         GRAPH_CHANGED,
         PUBLICATION_CHANGED,
         REPLY_CHANGED,
+        SITE_CHANGE_CHANGED,
         AccountSyncReport,
         AccountSyncRequest,
         AdaptationProductionReport,
@@ -100,6 +103,7 @@ with workflow.unsafe.imports_passed_through():
         ReviewRequest,
         SignInReleaseReport,
         SignInReleaseRequest,
+        SiteChangeRequest,
         SiteReadPlan,
         SiteReadReport,
         SiteReadRequest,
@@ -1213,6 +1217,54 @@ class PublicationChangeWorkflow:
                 return ChangeReport(status=state.status, attempts=done)
             state = await workflow.execute_activity_method(
                 ChangeActivities.attempt,
+                args=[request.org_id, request.change_id],
+                task_queue=connectors,
+                start_to_close_timeout=PUBLISH_TIMEOUT,
+                retry_policy=PUBLISH_RETRY,
+            )
+            if state.final:
+                return ChangeReport(status=state.status, attempts=done + 1)
+            if state.retry_after_seconds is not None:
+                await self._wait(state.retry_after_seconds * request.retry_scale)
+            elif state.status == "awaiting_approval":
+                await self._wait(request.approval_poll_seconds)
+        workflow.continue_as_new(request)
+
+
+@workflow.defn(name="SiteChange")
+class SiteChangeWorkflow:
+    """Publishes one site change or its rollback (backlog 6.1.4). The outbox relay starts it
+    under ``request.workflow_id`` when one is queued. Postgres holds the state; the engine
+    checks it again under a row lock before each attempt (``mos.website.publishing``). It
+    ends when the change is published or failed; a rollback queued because a change did not
+    verify runs as its own workflow."""
+
+    def __init__(self) -> None:
+        self._nudged = False
+
+    @workflow.signal(name=SITE_CHANGE_CHANGED)
+    def changed(self) -> None:
+        self._nudged = True
+
+    async def _wait(self, seconds: float) -> None:
+        with contextlib.suppress(asyncio.TimeoutError):
+            await workflow.wait_condition(lambda: self._nudged, timeout=max(seconds, 1.0))
+
+    @workflow.run
+    async def run(self, request: SiteChangeRequest) -> ChangeReport:
+        connectors = sibling(workflow.info().task_queue, "connectors")
+        for done in range(request.rounds_per_run):
+            self._nudged = False
+            state: ChangeState = await workflow.execute_activity_method(
+                SiteChangeCheckActivities.check,
+                args=[request.org_id, request.change_id],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            if state.final:
+                return ChangeReport(status=state.status, attempts=done)
+            state = await workflow.execute_activity_method(
+                SiteChangeActivities.attempt,
                 args=[request.org_id, request.change_id],
                 task_queue=connectors,
                 start_to_close_timeout=PUBLISH_TIMEOUT,

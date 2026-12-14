@@ -83,10 +83,15 @@ protected kinds and paths, staging, how a change is verified).
   address suffixed `-2`, as WordPress and Shopify do; `find_made` finds what a change made.
 - `website.content_update`: payload `{ref, base_version, fields, change_id}`. Refused when
   the page changed since `base_version`, unless it already reads as asked (a retry after a
-  lost answer). Rollback is the same action with the stored fields.
+  lost answer). Rollback is the same action with the stored fields; with `unpublish: true`
+  instead of fields it takes a page off the site and keeps it as a draft (the rollback of a
+  new page), verified by the CMS's read (draft) and a 404 at the public address.
+- `profile.website.fields` lists the fields the twins write (title, body, excerpt,
+  meta_title, meta_description; no canonical): a draft that sets another is refused.
 - Writes to protected kinds or pages are refused by the twin itself (`PermanentError`), a
   second check after `mos.website.zones`.
 - Failure injection as for the publishing twins, plus `stale_public`: the change is made
-  but the public address keeps serving the page as it was, so verification fails.
+  but the public address keeps serving the page as it was before (a cache), so
+  verification fails, until the page reads as that again (a rollback verifies).
 - `edit_on_site()` changes a page as a person in the CMS would; `made()` and `sent()` count
   pages and sends for tests.

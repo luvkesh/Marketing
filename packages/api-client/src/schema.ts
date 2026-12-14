@@ -3130,6 +3130,53 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish Site Change
+         * @description Queues an approved change. The SiteChange workflow sends it as
+         *     ``website.content_update`` or ``website.publish_new_page`` through the Action Gateway, as
+         *     this person; ``published`` once the CMS's read and the public address show it. A change
+         *     the CMS took that does not verify is ``failed`` and rolled back at once. The same key
+         *     returns the change again (200).
+         */
+        post: operations["publish_site_change_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__publish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/rollback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Roll Back Site Change
+         * @description Queues the rollback of a published change, while the page still reads as the change
+         *     left it (otherwise ``page_changed``): a change of kind ``rollback`` that writes back the
+         *     page as it was, or takes a new page off the site, through the gateway. Returns the
+         *     rollback; the same key returns it again (200).
+         */
+        post: operations["roll_back_site_change_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__rollback_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/submit": {
         parameters: {
             query?: never;
@@ -9097,6 +9144,11 @@ export interface components {
              */
             reason: string;
         };
+        /** PublishIn */
+        PublishIn: {
+            /** Idempotency Key */
+            idempotency_key: string;
+        };
         /** PublishingOut */
         PublishingOut: {
             /**
@@ -10744,6 +10796,13 @@ export interface components {
         };
         /** SiteChangeOut */
         SiteChangeOut: {
+            /**
+             * Action Request Id
+             * @description The newest attempt's gateway request.
+             */
+            action_request_id: string | null;
+            /** Attempts */
+            attempts: number;
             before: components["schemas"]["BeforeOut"] | null;
             /** Before Version */
             before_version: string | null;
@@ -10783,14 +10842,38 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "update" | "new";
+            kind: "update" | "new" | "rollback";
             /** Page Kind */
             page_kind: string;
             /** Page Ref */
             page_ref: string | null;
             /** Path */
             path: string;
+            /**
+             * Published Ref
+             * @description The CMS's id of the page it made or changed.
+             */
+            published_ref: string | null;
+            /** Published Version */
+            published_version: string | null;
             qa: components["schemas"]["ChecksOut"] | null;
+            /**
+             * Reason
+             * @description Why it failed, or what is not known yet.
+             */
+            reason: string | null;
+            /** Requested At */
+            requested_at: string | null;
+            /**
+             * Requested By
+             * @description Who asked to publish it.
+             */
+            requested_by: string | null;
+            /**
+             * Rollback Of Id
+             * @description A rollback: the change it rolls back.
+             */
+            rollback_of_id: string | null;
             /**
              * Site Id
              * Format: uuid
@@ -10802,13 +10885,20 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "draft" | "in_review" | "approved" | "rejected" | "superseded";
+            status: "draft" | "in_review" | "approved" | "rejected" | "superseded" | "queued" | "awaiting_approval" | "unknown" | "published" | "failed" | "rolled_back";
             /** Submitted At */
             submitted_at: string | null;
             /** Superseded At */
             superseded_at: string | null;
             /** Superseded By Id */
             superseded_by_id: string | null;
+            /**
+             * Url
+             * @description The page's public address once verified.
+             */
+            url: string | null;
+            /** Verified At */
+            verified_at: string | null;
         };
         /** SiteIn */
         SiteIn: {
@@ -19131,7 +19221,7 @@ export interface operations {
     list_site_changes_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes_get: {
         parameters: {
             query?: {
-                status?: ("draft" | "in_review" | "approved" | "rejected" | "superseded") | null;
+                status?: ("draft" | "in_review" | "approved" | "rejected" | "superseded" | "queued" | "awaiting_approval" | "unknown" | "published" | "failed" | "rolled_back") | null;
             };
             header?: never;
             path: {
@@ -19254,6 +19344,82 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publish_site_change_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__publish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                change_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    roll_back_site_change_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__rollback_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                change_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -8,7 +8,8 @@ retryable.
 
 A publication names its account (``account_id``). When an earlier attempt's outcome is
 unknown, the next attempt reads first (``reconcile``): if the platform already has the post,
-that is recorded as the result and nothing is sent again (backlog 5.3.2).
+that is recorded as the result and nothing is sent again (backlog 5.3.2). A CMS is read the
+same way for a site change (``find_made``, backlog 6.1.4).
 """
 
 import logging
@@ -27,6 +28,7 @@ from mos.connectors.sdk import (
     PermanentError,
     Publisher,
     RateLimitedError,
+    SiteConnector,
     TransientError,
 )
 from mos.core.db import OrgContext
@@ -144,6 +146,8 @@ async def execute(
         if reconcile and connector.profile.publishing is not None:
             # Read before sending again: platforms take no idempotency key.
             found = await cast("Publisher", connector).find_published(account, redeemed.action)
+        elif reconcile and connector.profile.website is not None:
+            found = await cast("SiteConnector", connector).find_made(account, redeemed.action)
         result = found or await connector.execute(account, redeemed.action)
     except RateLimitedError as exc:
         if limiter is not None:

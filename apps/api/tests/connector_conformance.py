@@ -228,6 +228,18 @@ async def check_site(connector: SiteConnector, account: Account) -> None:
     assert final is not None
     assert final.fields == page.fields
 
+    # A new page is rolled back by taking it off the site; it stays in the CMS as a draft.
+    off = approved(
+        "website.content_update", key="conformance-unpublish", ref=page.ref,
+        base_version=final.version, unpublish=True,
+    )  # fmt: skip
+    taken = await connector.execute(account, off)
+    assert (await connector.verify_execution(account, off, taken)).verified
+    hidden = await connector.read_page(account, page.ref)
+    assert hidden is not None
+    assert hidden.status == "draft"
+    assert (await connector.fetch_public(account, page.path)).status_code == 404
+
 
 async def check_execute(connector: Connector, account: Account) -> None:
     if connector.profile.publishing is not None:

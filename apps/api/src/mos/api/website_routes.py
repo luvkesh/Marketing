@@ -8,7 +8,9 @@ zones and the CMS's own cannot be removed. Listing a site's pages reads them fro
 which changes nothing there, so it is not an Action Gateway action.
 
 Drafting a site change and sending it for review need ``creative.write``; deciding it needs
-``content.approve`` (and not being its writer). Publishing comes with 6.1.4.
+``content.approve`` (and not being its writer). Asking to publish an approved change, or to
+roll back a published one, needs ``actions.execute``: the SiteChange workflow sends it
+through the Action Gateway as that person (6.1.4).
 """
 
 from datetime import datetime
@@ -23,7 +25,7 @@ from mos.connectors.sdk import Website
 from mos.core.db import tenant_session
 from mos.core.errors import not_found
 from mos.integrations import service as integrations
-from mos.website import changes, sites, zones
+from mos.website import changes, publishing, sites, zones
 from mos.website.models import CHANGE_KINDS, CHANGE_STATUSES, Site, SiteChange, SiteZone
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["website"])
@@ -32,6 +34,8 @@ Manage = Annotated[BrandScope, Depends(brand_scope("integrations.manage"))]
 Govern = Annotated[BrandScope, Depends(brand_scope("governance.manage"))]
 Write = Annotated[BrandScope, Depends(brand_scope("creative.write"))]
 Approve = Annotated[BrandScope, Depends(brand_scope("content.approve"))]
+Execute = Annotated[BrandScope, Depends(brand_scope("actions.execute"))]
+IdemKey = Annotated[str, Field(min_length=8, max_length=200, pattern=r"^[A-Za-z0-9._:-]+$")]
 ZoneKind = Literal["path", "resource"]
 ChangeKind = Literal[CHANGE_KINDS]  # type: ignore[valid-type]
 ChangeStatus = Literal[CHANGE_STATUSES]  # type: ignore[valid-type]
@@ -327,6 +331,20 @@ class SiteChangeOut(BaseModel):
     superseded_by_id: UUID | None
     superseded_at: datetime | None
     data_realm: str
+    rollback_of_id: UUID | None = Field(description="A rollback: the change it rolls back.")
+    requested_by: UUID | None = Field(description="Who asked to publish it.")
+    requested_at: datetime | None
+    attempts: int
+    action_request_id: UUID | None = Field(description="The newest attempt's gateway request.")
+    published_ref: str | None = Field(description="The CMS's id of the page it made or changed.")
+    published_version: str | None
+    url: str | None = Field(description="The page's public address once verified.")
+    verified_at: datetime | None
+    reason: str | None = Field(description="Why it failed, or what is not known yet.")
+
+
+class PublishIn(BaseModel):
+    idempotency_key: IdemKey
 
 
 class SiteChangeIn(BaseModel):
@@ -372,6 +390,16 @@ def _change_out(row: SiteChange) -> SiteChangeOut:
             "superseded_by_id": row.superseded_by_id,
             "superseded_at": row.superseded_at,
             "data_realm": row.data_realm,
+            "rollback_of_id": row.rollback_of_id,
+            "requested_by": row.requested_by,
+            "requested_at": row.requested_at,
+            "attempts": row.attempts,
+            "action_request_id": row.action_request_id,
+            "published_ref": row.published_ref,
+            "published_version": row.published_version,
+            "url": row.url,
+            "verified_at": row.verified_at,
+            "reason": row.reason,
         }
     )
 
@@ -447,3 +475,50 @@ async def decide_site_change(
         site = await sites.get(session, s.brand_id, site_id)
         row = await changes.decide(session, s.ctx, site, change_id, body.decision, body.note)
         return _change_out(row)
+
+
+@router.post(
+    "/brands/{brand_id}/sites/{site_id}/changes/{change_id}/publish",
+    response_model=SiteChangeOut,
+    status_code=202,
+)
+async def publish_site_change(
+    site_id: UUID, change_id: UUID, body: PublishIn, s: Execute, maker: Maker, response: Response
+) -> Any:
+    """Queues an approved change. The SiteChange workflow sends it as
+    ``website.content_update`` or ``website.publish_new_page`` through the Action Gateway, as
+    this person; ``published`` once the CMS's read and the public address show it. A change
+    the CMS took that does not verify is ``failed`` and rolled back at once. The same key
+    returns the change again (200)."""
+    async with tenant_session(s.ctx, maker) as session:
+        site = await sites.get(session, s.brand_id, site_id)
+        done = await publishing.request_publish(
+            session, s.ctx, site, change_id, body.idempotency_key
+        )
+        out = _change_out(done.change)
+    if not done.created:
+        response.status_code = 200
+    return out
+
+
+@router.post(
+    "/brands/{brand_id}/sites/{site_id}/changes/{change_id}/rollback",
+    response_model=SiteChangeOut,
+    status_code=202,
+)
+async def roll_back_site_change(
+    site_id: UUID, change_id: UUID, body: PublishIn, s: Execute, maker: Maker, response: Response
+) -> Any:
+    """Queues the rollback of a published change, while the page still reads as the change
+    left it (otherwise ``page_changed``): a change of kind ``rollback`` that writes back the
+    page as it was, or takes a new page off the site, through the gateway. Returns the
+    rollback; the same key returns it again (200)."""
+    async with tenant_session(s.ctx, maker) as session:
+        site = await sites.get(session, s.brand_id, site_id)
+        done = await publishing.request_rollback(
+            session, s.ctx, site, change_id, body.idempotency_key
+        )
+        out = _change_out(done.change)
+    if not done.created:
+        response.status_code = 200
+    return out

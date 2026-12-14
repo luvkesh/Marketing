@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-14 · Current phase: **P3 Research & planning (started 2026-12-14 on demo data, by the owner's decision; the four exit criteria pass in tests, agents wait for live evaluations)**, with P1 code complete (staging deploy waiting on AWS access) and P2 complete except live sync (criterion 4, waiting on the Google and Meta apps). P0 docs merged in PR #1. PRs #2 to #95 (P1, P2 and the start of P3) were merged into main in order on 2026-12-14 by the owner's decision; the owner reviews the whole app together. New PRs target main and merge once CI is green.
+Last updated: 2026-12-14 · Current phase: **P4 Creative production & QA (started 2026-12-14; image and video provider open, OD-16)**, after P3 Research & planning (started 2026-12-14 on demo data, by the owner's decision; backlog built, the four exit criteria pass in tests, agents wait for live evaluations), with P1 code complete (staging deploy waiting on AWS access) and P2 complete except live sync (criterion 4, waiting on the Google and Meta apps). P0 docs merged in PR #1. PRs #2 to #95 (P1, P2 and the start of P3) were merged into main in order on 2026-12-14 by the owner's decision; the owner reviews the whole app together. New PRs target main and merge once CI is green.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,7 @@ Last updated: 2026-12-14 · Current phase: **P3 Research & planning (started 202
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P4 PR "Phase 4 plan": the P4 backlog at task level (briefs, master content, adaptations, templates, media provider interface, asset library, QA pipeline, Creative Studio, exit demo) and OD-16 for the image and video provider. No code.
 - P3 PR "Our website page": backlog 3.2.1, part 4 (3.2.1 complete).
   - `/research/website`, linked from Research as "Our website": owners have the site read (domain, most pages, a tick confirming it is the brand's own site); the reads with their status, page counts, sitemaps and failure reasons, and the latest read's pages; people who write guidelines ask the brand profiler for proposals once a read has pages (until its live evaluation the page says it is not active); each request's proposals by section with reasons, quotes and warnings, linking to the Guidelines page.
   - Verified: `e2e/website.spec.ts` (an owner has brand.example read from a stand-in web by `tests/e2e_website.py read`, robots.txt keeps a page out, the scripted profiler's proposals appear with a warning, and one is accepted on the Guidelines page); 5 vitest cases for `lib/website.ts`; the research and search query specs and all 178 unit tests pass.
@@ -687,6 +688,7 @@ Last updated: 2026-12-14 · Current phase: **P3 Research & planning (started 202
 | OD-13 | Legal counsel for privacy, AI-content labelling, ad disclosure in launch markets | Policy rules | Needed before P5 |
 | ✅OD-15 | WhatsApp Business as a channel | — | **Decided 2026-12-12: yes.** Added to wave B (see INTEGRATION_MATRIX.md, AUTONOMY_POLICY.md). |
 | OD-14 | Figma design library wanted, or code-first design system only? | Design workflow | Code-first (Storybook); Figma optional |
+| ★OD-16 | Image and video generation provider (P4) | Which processor receives prompts and reference images; licence terms of generated assets; cost | Recommended: Stability AI image models (Stable Image Ultra and Core, SD 3.5 Large) and Luma Ray2 video on Amazon Bedrock, in us-west-2 (the only Region offering them, in-Region inference only), billed through AWS. Amazon Nova Canvas and Nova Reel reached end of life on 2026-09-30. Alternative: brand templates and uploads only until later. Asked 2026-12-14 |
 
 ## Interpretations awaiting confirmation
 See PRODUCT_REQUIREMENTS.md §6: Company=Organization with Brands under it; agents as logical roles in workflows; Level 5 cannot change governance; Reddit/Snapchat organic start in assisted mode; objective sliders store raw importance and always save normalized weights (the 280% mock normalizes to 1.8 / 1.8 / 35.7 / 35.7 / 25.0%).

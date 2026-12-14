@@ -195,6 +195,58 @@ Started on demo data before P2 exit criterion 4 (live GA4/GSC/Meta sync), by the
 |---|---|---|---|---|
 | 3.6.1 | P3 exit demo: on a demo brand, research → opportunities → approved strategy → monthly plan → calendar with a revision, end to end (API test + e2e) | M | all above | the four P3 exit criteria are each shown by a test |
 
+## Phase 4 — Creative production & QA (task level, 2026-12-14)
+Started 2026-12-14, after the P3 exit criteria passed in tests (3.6.1) and the P3 backlog was built, by the owner's standing instruction to continue straight into later phases. P4 exit criteria are in DEVELOPMENT_ROADMAP.md.
+
+**Ground rules for P4.**
+- **Text from Claude, media behind an interface.** Copy is written by agents on the model gateway (OD-08: Claude API, Bedrock as backup). Images and video come from a `MediaProvider` interface in `mos.model_gateway` with a fake provider in tests; the real provider waits for OD-16. Until then assets come from uploads and from brand templates rendered in code.
+- **Agents are drafts until evaluated**, as in P3: new creative and QA agents ship as `draft` and run in tests and evals only until a live eval scores at least 80%.
+- **Every asset version is accountable**: storage key, MIME type, size, dimensions or duration, SHA-256, a perceptual hash for images, origin (uploaded, generated, rendered), licence, generation metadata (provider, model, inputs hash) and cost in integer USD nanos, like agent runs. The same bytes are never stored twice for a brand, and the same generation request is never paid for twice.
+- **Deterministic checks first, AI review second.** Character limits, prohibited terms, unapproved claims, formats, dimensions, contrast and licences are checked in code; the Brand Guardian reviews only what passes them. A failure creates a revision task; the third failed cycle escalates to a person (ORCHESTRATION_DESIGN.md §6).
+- **Creator ≠ final reviewer** for briefs and master content, enforced by the workflow engine.
+- **Nothing is published in P4.** Publishing, capability profiles per platform and the five adaptation modes in full arrive in P5 (E5.1–E5.3); P4 adapts master content to at least three channel formats with assets, ready for P5.
+- **Platform limits come from official docs**, with links and dates recorded next to them (CLAUDE.md constraint 14).
+
+### E4.1 Briefs and master content
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 4.1.1 | `content_brief` versions from a calendar entry (objective, KPI, audience, channel and format, topic, key messages, approved claims to use, CTA, due date); draft → in review → approved or rejected, creator ≠ approver; API, audit, isolation | M | 3.5.1, 1.4.3 | a brief can name only approved, unexpired claims of its brand; an approved brief is read-only |
+| 4.1.2 | `master_content` versions for an approved brief (concept, headline, core message, body, claims, CTA, audience); immutable versions, status draft → in QA → approved or rejected; API, audit, isolation | M | 4.1.1 | every version names its author (person or agent run); approving needs a QA pass on that version |
+| 4.1.3 | Copywriter agent `d4.copywriter@1` (draft, `llm_tool_loop` with guideline, claim and knowledge read tools) emitting `creative.master_copy@1`; guards: claims only from the brief, no figures absent from facts or claims, length limits; eval set with an adversarial case | M | 4.1.2, 2.3.3 | an invented claim or figure blocks the output |
+| 4.1.4 | `ContentProduction` workflow: approved brief → copywriter → deterministic checks → Brand Guardian review → people approve the master; revision loop, the third failed cycle escalates to a person | L | 4.1.3, 4.4.2 | a QA failure creates a revision task with the failed checks |
+
+### E4.2 Adaptations, templates and media
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 4.2.1 | Format limits in code for each calendar channel format (text length, hashtags, image sizes and aspect ratios, video length, file size), from official platform docs with links and dates | S | 3.5.1 | every format used by the calendar has limits or says why it has none |
+| 4.2.2 | `channel_adaptation` versions (master version, channel, format, mode reuse/minor/convert/redevelop/original, copy, asset versions); adapter agent `d4.social_writer@1` (draft) emitting `creative.adaptations@1` for the brief's channels; guards per format limits | M | 4.1.2, 4.2.1 | an adaptation over a format's limit is blocked, never cut silently |
+| 4.2.3 | Brand templates: SVG layouts with text, logo and image slots in brand colours, rendered to PNG in a worker; the template and its inputs are the editable source; text contrast checked in code | M | 4.3.1 | the same template and inputs render the same bytes (one asset version) |
+| 4.2.4 | `MediaProvider` interface (image and asynchronous video generation) in the model gateway with cost and limits per request, a fake provider for tests, and the real provider chosen in OD-16 | M | 2.1.1, 2.1.4, OD-16 | a generation records provider, model, inputs hash and cost; a provider error fails the task with the reason |
+
+### E4.3 Asset library
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 4.3.1 | `creative_asset`, `asset_version`, `asset_license`: upload through a presigned S3 URL and the malware scan (as knowledge documents, 1.5.1), SHA-256 unique per brand, perceptual hash for images, licence with scope and expiry, origin and generation metadata; API, audit, isolation, export and purge | L | 1.5.1 | uploading the same bytes again returns the existing version; a near-duplicate image is flagged |
+| 4.3.2 | Generation dedup: a generation or render request keyed by a hash of provider, model, prompt and inputs returns the existing version instead of generating again | S | 4.3.1, 4.2.4 | a repeated request costs nothing and says it reused a version |
+| 4.3.3 | Asset library page: grid and list, search by title, tag, kind and licence, versions with their metadata, licence and expiry badges, upload | M | 4.3.1 | an expired licence is shown and blocks use in new adaptations |
+
+### E4.4 QA pipeline
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 4.4.1 | `qa_review` per subject version and stage (brief, draft, final, pre-publish) with check results; deterministic check registry (format limits, prohibited terms, unapproved or expired claims, required disclosure, image size and aspect ratio, file size, text contrast, logo slot used, licence valid) | M | 4.1.2, 4.2.1, 4.3.1 | a failing check names the field and the rule; checks are code, versioned |
+| 4.4.2 | AI review after a deterministic pass (`brand_guardian.review@1`); failures create revision tasks; three failed cycles escalate to a person | M | 4.4.1, 2.3.5 | the AI reviewer never runs on a subject that failed a deterministic check |
+
+### E4.5 Creative Studio
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 4.5.1 | Briefs pages: start a brief from a calendar entry, review and approve | M | 4.1.1 | the creator cannot approve their own brief |
+| 4.5.2 | Studio: master content editor with versions, adaptations per channel with previews and limit counters, QA panel with each check, asset picker | L | 4.1.4, 4.2.2, 4.3.3, 4.4.2 | keyboard accessible; demo content badged |
+
+### E4.6 Exit
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 4.6.1 | P4 exit demo: an approved brief → master content → three channel adaptations with assets → QA with one failed cycle and its revision; asset versions show cost, model, licence and QA history; a repeated generation is refused as a duplicate (API test + e2e) | M | all above | the three P4 exit criteria are each shown by a test |
+
 ## Phases 3–9 (epic level)
 | Epic | Features | Depends on |
 |---|---|---|

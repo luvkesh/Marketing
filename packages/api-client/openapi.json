@@ -1889,6 +1889,51 @@
         "title": "AssetOut",
         "type": "object"
       },
+      "AssetQaOut": {
+        "description": "One QA review of an adaptation version that shows the asset version.",
+        "properties": {
+          "adaptation_status": {
+            "title": "Adaptation Status",
+            "type": "string"
+          },
+          "adaptation_version": {
+            "title": "Adaptation Version",
+            "type": "integer"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "channel_adaptation_id": {
+            "format": "uuid",
+            "title": "Channel Adaptation Id",
+            "type": "string"
+          },
+          "format": {
+            "title": "Format",
+            "type": "string"
+          },
+          "position": {
+            "description": "The asset version's place among the adaptation's media.",
+            "title": "Position",
+            "type": "integer"
+          },
+          "review": {
+            "$ref": "#/components/schemas/QaReviewOut"
+          }
+        },
+        "required": [
+          "channel_adaptation_id",
+          "channel",
+          "format",
+          "adaptation_version",
+          "adaptation_status",
+          "position",
+          "review"
+        ],
+        "title": "AssetQaOut",
+        "type": "object"
+      },
       "AssetStatusIn": {
         "additionalProperties": false,
         "properties": {
@@ -20837,6 +20882,79 @@
         "summary": "Template Layout",
         "tags": [
           "assets"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/asset-versions/{version_id}/qa-history": {
+      "get": {
+        "description": "The QA reviews of every adaptation version that shows this asset version, newest\nfirst (at most 200); 404 for a version of another brand.",
+        "operationId": "asset_qa_history_api_v1_orgs__org_id__brands__brand_id__asset_versions__version_id__qa_history_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Version Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AssetQaOut"
+                  },
+                  "title": "Response Asset Qa History Api V1 Orgs  Org Id  Brands  Brand Id  Asset Versions  Version Id  Qa History Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Asset Qa History",
+        "tags": [
+          "qa"
         ]
       }
     },

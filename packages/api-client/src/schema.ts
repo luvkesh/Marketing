@@ -504,6 +504,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/asset-versions/{version_id}/qa-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Asset Qa History
+         * @description The QA reviews of every adaptation version that shows this asset version, newest
+         *     first (at most 200); 404 for a version of another brand.
+         */
+        get: operations["asset_qa_history_api_v1_orgs__org_id__brands__brand_id__asset_versions__version_id__qa_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/assets": {
         parameters: {
             query?: never;
@@ -3982,6 +4003,31 @@ export interface components {
             tags: string[];
             /** Title */
             title: string;
+        };
+        /**
+         * AssetQaOut
+         * @description One QA review of an adaptation version that shows the asset version.
+         */
+        AssetQaOut: {
+            /** Adaptation Status */
+            adaptation_status: string;
+            /** Adaptation Version */
+            adaptation_version: number;
+            /** Channel */
+            channel: string;
+            /**
+             * Channel Adaptation Id
+             * Format: uuid
+             */
+            channel_adaptation_id: string;
+            /** Format */
+            format: string;
+            /**
+             * Position
+             * @description The asset version's place among the adaptation's media.
+             */
+            position: number;
+            review: components["schemas"]["QaReviewOut"];
         };
         /** AssetStatusIn */
         AssetStatusIn: {
@@ -11209,6 +11255,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Layout"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    asset_qa_history_api_v1_orgs__org_id__brands__brand_id__asset_versions__version_id__qa_history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetQaOut"][];
                 };
             };
             /** @description Validation Error */

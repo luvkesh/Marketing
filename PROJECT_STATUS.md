@@ -12,6 +12,10 @@ Last updated: 2026-12-14 · Current phase: **P4 Creative production & QA (starte
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P4 PR "Asset QA history": backlog 4.6.1, part 1 (P4 exit criterion 3).
+  - `GET /asset-versions/{id}/qa-history`: the QA reviews of every adaptation version that shows the asset version, newest first (at most 200), each with the adaptation (channel, format, version, status), the version's place among its media and the review; another brand's or organization's version is not found.
+  - The asset page lists this history for every checked version of an image or logo, linked to the adaptation in the Studio, next to the cost, model and licence it already shows.
+  - Verified: 1 test (two adaptations showing an image, a re-check after a prohibited term was added, newest first with positions and findings; an unused version has none; another organization and a non-asset id are refused), web lint and types.
 - P4 PR "Studio, part 2: content, QA and adaptations": backlog 4.5.2.
   - An approved brief lists its master content versions and copywriter requests (refreshing while one is at work), with "Write master content" and "Ask the copywriter". The write form takes the concept, headline, core message, body, the brief's claims (with each claim's required disclosure) and the call to action; `?from=` starts a new version, replacing a draft it starts from.
   - `/studio/content/:id`: the version, Send to QA, then Approve, Reject or Back to draft; new versions; a QA panel with the newest checks and AI review, each check's outcome and findings (field, rule, excerpt, severity and suggestion for AI issues), earlier reviews folded; once approved, its channel adaptations.

@@ -33,6 +33,8 @@ class IntegrationAccount(IdMixin, TimestampMixin, Base):
             ["data_source.organization_id", "data_source.id"],
         ),
         UniqueConstraint("organization_id", "brand_id", "platform", "account_ref"),
+        # Target of brand-scoped references (publication).
+        UniqueConstraint("organization_id", "brand_id", "id"),
         # The sign-in it reads with, in the same organization (mos.vault).
         ForeignKeyConstraint(
             ["organization_id", "credential_id"],

@@ -1,23 +1,29 @@
-"""Publishing capabilities (backlog 5.1.1, 5.1.2): how each calendar placement is published,
-and how each of a brand's accounts publishes each format of its channel. Reading needs
-``org.read`` or ``brand.read``."""
+"""Publishing (backlog 5.1.1, 5.1.2, 5.3.1): how each calendar placement is published, how
+each of a brand's accounts publishes each format of its channel, and publications.
+Reading needs ``org.read`` or ``brand.read``; scheduling, rescheduling and cancelling need
+``actions.execute``, the permission the Action Gateway checks for ``content.publish``."""
 
-from datetime import date
+from datetime import date, datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, Depends, Query, Response
+from pydantic import BaseModel, ConfigDict, Field
 
 from mos.api.deps import BrandScope, Maker, brand_scope, require
 from mos.connectors import registry
 from mos.connectors.sdk import Publishing
 from mos.core.db import OrgContext, tenant_session
 from mos.publishing import capabilities
+from mos.publishing import service as publications
+from mos.publishing.models import STATUSES
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["publishing"])
 OrgRead = Annotated[OrgContext, Depends(require("org.read"))]
 Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
+Publish = Annotated[BrandScope, Depends(brand_scope("actions.execute"))]
+IdemKey = Annotated[str, Field(min_length=8, max_length=200, pattern=r"^[A-Za-z0-9._:-]+$")]
+Status = Literal[STATUSES]  # type: ignore[valid-type]
 Mode = Literal["api", "assisted"]
 
 
@@ -142,3 +148,118 @@ async def list_account_modes(s: Read, maker: Maker) -> Any:
         )
         for a in listed
     ]
+
+
+class PublicationIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    adaptation_id: UUID
+    integration_account_id: UUID | None = Field(
+        default=None, description="None: a person posts it (assisted mode)."
+    )
+    scheduled_at: datetime | None = Field(
+        default=None,
+        description="With its UTC offset. Default: the calendar entry's planned time.",
+    )
+    idempotency_key: IdemKey
+
+
+class RescheduleIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    scheduled_at: datetime
+
+
+class PublicationOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    adaptation_id: UUID
+    integration_account_id: UUID | None
+    channel: str
+    format: str
+    mode: Mode
+    mode_reason: str | None
+    status: Status
+    scheduled_at: datetime
+    timezone: str
+    content: dict[str, Any] = Field(description="What is sent, as approved.")
+    attempts: int
+    action_request_id: UUID | None = Field(description="The newest attempt's gateway request.")
+    external_id: str | None
+    url: str | None
+    verified_at: datetime | None
+    published_at: datetime | None
+    reason: str | None
+    data_realm: str
+    scheduled_by: UUID
+    posted_by: UUID | None
+    cancelled_by: UUID | None
+    cancelled_at: datetime | None
+    created_at: datetime
+    updated_at: datetime
+
+
+@router.get("/brands/{brand_id}/publications", response_model=list[PublicationOut])
+async def list_publications(
+    s: Read,
+    maker: Maker,
+    adaptation_id: UUID | None = None,
+    status: Annotated[Status | None, Query()] = None,
+) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await publications.listed(
+            session, s.brand_id, adaptation_id=adaptation_id, status=status
+        )
+
+
+@router.post(
+    "/brands/{brand_id}/publications",
+    response_model=PublicationOut,
+    status_code=201,
+    responses={200: {"model": PublicationOut, "description": "Replay of the same request."}},
+)
+async def schedule_publication(
+    body: PublicationIn, s: Publish, maker: Maker, response: Response
+) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        done = await publications.schedule(
+            session,
+            s.ctx,
+            s.brand_id,
+            publications.ScheduleIn(
+                body.adaptation_id,
+                body.integration_account_id,
+                body.scheduled_at,
+                body.idempotency_key,
+            ),
+        )
+    # Raised after the commit, so the gateway's decision is kept.
+    if done.problem is not None:
+        raise done.problem
+    if not done.created:
+        response.status_code = 200
+    return done.publication
+
+
+@router.get("/brands/{brand_id}/publications/{publication_id}", response_model=PublicationOut)
+async def get_publication(publication_id: UUID, s: Read, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await publications.get(session, s.brand_id, publication_id)
+
+
+@router.post(
+    "/brands/{brand_id}/publications/{publication_id}/reschedule", response_model=PublicationOut
+)
+async def reschedule_publication(
+    publication_id: UUID, body: RescheduleIn, s: Publish, maker: Maker
+) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await publications.reschedule(
+            session, s.ctx, s.brand_id, publication_id, body.scheduled_at
+        )
+
+
+@router.post(
+    "/brands/{brand_id}/publications/{publication_id}/cancel", response_model=PublicationOut
+)
+async def cancel_publication(publication_id: UUID, s: Publish, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await publications.cancel(session, s.ctx, s.brand_id, publication_id)

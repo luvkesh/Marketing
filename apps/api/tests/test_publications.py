@@ -1,0 +1,239 @@
+"""Publications (backlog 5.3.1): an approved adaptation whose newest QA passed, scheduled to
+one of the brand's accounts through the Action Gateway (or to a person, in assisted mode),
+at most once per account, and rescheduled or cancelled before it goes out."""
+
+from collections.abc import AsyncIterator
+from typing import Any
+from uuid import UUID, uuid4
+
+import pytest
+from httpx import AsyncClient, Response
+from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError
+
+from mos.core.db import OrgContext, tenant_session
+from mos.core.storage import S3ObjectStore
+from tests.conftest import DbHandles
+from tests.helpers import auth, make_client
+from tests.test_calendar import Team, problem, team
+from tests.test_channel_adaptations import adapt, approved_master, move, stored_image
+from tests.test_qa_reviews import prohibit
+
+pytestmark = pytest.mark.integration
+
+
+@pytest.fixture
+async def client(test_db: DbHandles, s3_store: S3ObjectStore) -> AsyncIterator[AsyncClient]:
+    async for c in make_client(test_db, store=s3_store):
+        yield c
+
+
+@pytest.fixture
+async def t(client: AsyncClient, test_db: DbHandles) -> Team:
+    return await team(client, test_db)
+
+
+async def approved_adaptation(t: Team, test_db: DbHandles, **fields: Any) -> dict[str, Any]:
+    master = await approved_master(t)
+    photo = await stored_image(t, test_db, 1080, 1080)
+    body = {"copy": {"text": "Cool hills"}, "asset_version_ids": [photo], **fields}
+    a = (await adapt(t, master, **body)).json()
+    assert (await move(t, "marketer", a, "in_qa")).status_code == 200
+    r = await move(t, "approver", a, "approved")
+    assert r.status_code == 200, r.text
+    out: dict[str, Any] = r.json()
+    return out
+
+
+async def connect(t: Team, platform: str, ref: str) -> dict[str, Any]:
+    body = {"platform": platform, "account_ref": ref, "display_name": ref}
+    return await t.made("owner", "POST", "/integrations", body)
+
+
+async def schedule(
+    t: Team,
+    adaptation: dict[str, Any],
+    account: dict[str, Any] | None,
+    who: str = "marketer",
+    **extra: Any,
+) -> Response:
+    body = {
+        "adaptation_id": adaptation["id"],
+        "integration_account_id": account["id"] if account else None,
+        "idempotency_key": f"pub-{uuid4()}",
+        **extra,
+    }
+    return await t.call(who, "POST", "/publications", body)
+
+
+async def test_an_approved_adaptation_is_scheduled_once_per_account(
+    t: Team, test_db: DbHandles
+) -> None:
+    a = await approved_adaptation(t, test_db)
+    instagram = await connect(t, "simulated_instagram", "demo-ig")
+
+    assert problem(await schedule(t, a, instagram, "viewer")) == (403, "forbidden")
+    key = f"pub-{uuid4()}"
+    r = await schedule(t, a, instagram, idempotency_key=key)
+    assert r.status_code == 201, r.text
+    pub = r.json()
+    assert (pub["mode"], pub["status"], pub["channel"], pub["format"]) == (
+        "api",
+        "scheduled",
+        "instagram",
+        "post",
+    )
+    # The calendar's time (10:00 in Kolkata), stored as an instant.
+    assert pub["scheduled_at"] == "2027-01-05T04:30:00Z"
+    assert pub["timezone"] == "Asia/Kolkata"
+    assert pub["content"]["copy"] == {"text": "Cool hills"}
+    assert pub["content"]["publication_id"] == pub["id"]
+    assert [m["mime"] for m in pub["content"]["media"]] == ["image/jpeg"]
+    assert pub["data_realm"] == "demo"
+    (request,) = [
+        r
+        for r in (await t.call("owner", "GET", "/action-requests")).json()
+        if r["action_type"] == "content.publish"
+    ]
+    assert (request["id"], request["decision"], request["idempotency_key"]) == (
+        pub["action_request_id"],
+        "allow",
+        f"publication:{pub['id']}:1",
+    )
+
+    # A replay returns it; a second publication to the same account is refused.
+    again = await schedule(t, a, instagram, idempotency_key=key)
+    assert (again.status_code, again.json()["id"]) == (200, pub["id"])
+    other = await schedule(t, {"id": str(uuid4())}, instagram, idempotency_key=key)
+    assert problem(other) == (409, "idempotency_conflict")
+    assert problem(await schedule(t, a, instagram)) == (409, "already_scheduled")
+
+    # Assisted: no account, a person posts it.
+    assisted = await schedule(t, a, None)
+    assert assisted.status_code == 201, assisted.text
+    assert (assisted.json()["mode"], assisted.json()["status"]) == ("assisted", "awaiting_person")
+    assert assisted.json()["mode_reason"] == "No account was chosen; a person posts it."
+    assert problem(await schedule(t, a, None)) == (409, "already_scheduled")
+
+    # Rescheduling needs a future time with its offset; cancelling frees the account.
+    path = f"/publications/{pub['id']}"
+    past = await t.call(
+        "marketer", "POST", f"{path}/reschedule", {"scheduled_at": "2026-01-01T00:00:00Z"}
+    )
+    assert problem(past) == (422, "scheduled_in_past")
+    naive = await t.call(
+        "marketer", "POST", f"{path}/reschedule", {"scheduled_at": "2027-02-01T09:00:00"}
+    )
+    assert problem(naive) == (422, "validation_failed")
+    moved = await t.call(
+        "marketer", "POST", f"{path}/reschedule", {"scheduled_at": "2027-02-01T09:00:00+05:30"}
+    )
+    assert moved.status_code == 200, moved.text
+    assert moved.json()["scheduled_at"] == "2027-02-01T03:30:00Z"
+    assert problem(await t.call("viewer", "POST", f"{path}/cancel")) == (403, "forbidden")
+    cancelled = await t.call("marketer", "POST", f"{path}/cancel")
+    assert (cancelled.status_code, cancelled.json()["status"]) == (200, "cancelled")
+    assert (await t.call("marketer", "POST", f"{path}/cancel")).status_code == 200
+    late = await t.call(
+        "marketer", "POST", f"{path}/reschedule", {"scheduled_at": "2027-03-01T09:00:00Z"}
+    )
+    assert problem(late) == (409, "not_reschedulable")
+    assert (await schedule(t, a, instagram)).status_code == 201
+
+    listed = (await t.call("viewer", "GET", f"/publications?adaptation_id={a['id']}")).json()
+    assert sorted(p["status"] for p in listed) == ["awaiting_person", "cancelled", "scheduled"]
+    waiting = (await t.call("viewer", "GET", "/publications?status=awaiting_person")).json()
+    assert [p["mode"] for p in waiting] == ["assisted"]
+
+
+async def test_only_approved_checked_content_goes_out(t: Team, test_db: DbHandles) -> None:
+    a = await approved_adaptation(t, test_db)
+    master = (await t.call("viewer", "GET", f"/master-content/{a['master_content_id']}")).json()
+    made = await adapt(
+        t, master, copy={"text": "Hills again"}, asset_version_ids=a["asset_version_ids"]
+    )
+    assert made.status_code == 201, made.text
+    draft = made.json()
+    instagram = await connect(t, "simulated_instagram", "demo-ig")
+    assert problem(await schedule(t, draft, instagram)) == (409, "adaptation_not_approved")
+    x = await connect(t, "simulated_x", "demo-x")
+    assert problem(await schedule(t, a, x)) == (422, "channel_mismatch")
+    assert problem(await schedule(t, a, instagram, scheduled_at="2026-01-01T00:00:00Z")) == (
+        422,
+        "scheduled_in_past",
+    )
+    far = await schedule(t, a, instagram, scheduled_at="2029-01-01T00:00:00Z")
+    assert problem(far) == (422, "scheduled_too_far")
+    assert problem(await schedule(t, {"id": str(uuid4())}, instagram)) == (404, "not_found")
+
+    # The rules changed and the checks, run again, now fail: it cannot be scheduled.
+    await prohibit(t, "hills")
+    body = {"subject_type": "channel_adaptation", "subject_id": a["id"]}
+    rerun = await t.call("marketer", "POST", "/qa-reviews", body)
+    assert (rerun.status_code, rerun.json()["outcome"]) == (201, "failed")
+    assert problem(await schedule(t, a, instagram)) == (409, "qa_not_passed")
+
+
+async def test_a_gateway_refusal_schedules_nothing(
+    t: Team, test_db: DbHandles, client: AsyncClient
+) -> None:
+    a = await approved_adaptation(t, test_db)
+    instagram = await connect(t, "simulated_instagram", "demo-ig")
+    paused = await client.post(
+        f"/api/v1/orgs/{t.org}/governance/pauses",
+        json={"scope_type": "org", "reason": "incident"},
+        headers=auth(t.subs["owner"]),
+    )
+    assert paused.status_code == 201, paused.text
+    r = await schedule(t, a, instagram)
+    assert problem(r) == (403, "action_not_allowed")
+    assert r.json()["detail"]["reasons"][-1]["code"] == "paused"
+    assert (await t.call("viewer", "GET", "/publications")).json() == []
+    (request,) = [
+        r
+        for r in (await t.call("owner", "GET", "/action-requests")).json()
+        if r["action_type"] == "content.publish"
+    ]
+    assert request["decision"] == "deny"
+
+
+async def test_publications_stay_in_their_organization(
+    t: Team, test_db: DbHandles, client: AsyncClient
+) -> None:
+    a = await approved_adaptation(t, test_db)
+    pub = (await schedule(t, a, None)).json()
+    other = await team(client, test_db)
+    path = f"/api/v1/orgs/{other.org}/brands/{other.brand}/publications/{pub['id']}"
+    r = await client.get(path, headers=auth(other.subs["owner"]))
+    assert problem(r) == (404, "not_found")
+    assert (await other.call("owner", "GET", "/publications")).json() == []
+    foreign = await other.call(
+        "marketer",
+        "POST",
+        "/publications",
+        {"adaptation_id": a["id"], "idempotency_key": f"pub-{uuid4()}"},
+    )
+    assert problem(foreign) == (404, "not_found")
+
+    # The database itself refuses a post marked as posted without its link, and a second
+    # live publication for the same adaptation and (no) account.
+    system = OrgContext(UUID(t.org), "system", None)
+    with pytest.raises(IntegrityError, match="ck_publication_posted_has_link"):
+        async with tenant_session(system, test_db.app_maker) as s:
+            await s.execute(
+                text("UPDATE publication SET status = 'posted_by_person' WHERE id = :id"),
+                {"id": pub["id"]},
+            )
+    with pytest.raises(IntegrityError, match="uq_publication_live"):
+        async with tenant_session(system, test_db.app_maker) as s:
+            await s.execute(
+                text(
+                    "INSERT INTO publication (id, organization_id, brand_id, adaptation_id,"
+                    " channel, format, mode, status, scheduled_at, timezone, idempotency_key,"
+                    " content, attempts, data_realm, scheduled_by)"
+                    " SELECT gen_random_uuid(), organization_id, brand_id, adaptation_id,"
+                    " channel, format, mode, status, scheduled_at, timezone, 'other-key',"
+                    " content, 0, data_realm, scheduled_by FROM publication WHERE id = :id"
+                ),
+                {"id": pub["id"]},
+            )

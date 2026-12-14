@@ -1,10 +1,15 @@
 """RFC 9457 problem+json errors with stable machine-readable codes."""
 
+import logging
 from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+
+from mos.core.observability import current_trace_id
+
+logger = logging.getLogger("mos.errors")
 
 
 def _safe_errors(exc: RequestValidationError) -> list[dict[str, Any]]:
@@ -60,5 +65,22 @@ def install_handlers(app: FastAPI) -> None:
             media_type="application/problem+json",
         )
 
+    async def unhandled(request: Request, exc: Exception) -> JSONResponse:
+        # Logged with its stack and trace id; the caller gets ids to quote, never internals.
+        logger.error("unhandled error", exc_info=exc)
+        request_id = getattr(request.state, "request_id", None)
+        return JSONResponse(
+            _body(
+                500,
+                "internal_error",
+                "something went wrong; the error has been logged",
+                {"trace_id": current_trace_id(), "request_id": request_id},
+            ),
+            status_code=500,
+            media_type="application/problem+json",
+            headers={"x-request-id": request_id} if request_id else None,
+        )
+
     app.add_exception_handler(ProblemError, problem)
     app.add_exception_handler(RequestValidationError, validation)
+    app.add_exception_handler(Exception, unhandled)

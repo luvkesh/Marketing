@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from mos.core.db import OrgContext, user_session
 from mos.core.errors import ProblemError, forbidden, not_found
+from mos.core.observability import tag_organization
 from mos.iam import service as iam
 from mos.iam.auth import TokenVerifier
 
@@ -50,7 +51,9 @@ async def get_org_context(
     org_id: Annotated[UUID, Path()], principal: CurrentPrincipal, maker: Maker
 ) -> OrgContext:
     async with user_session(principal.user_id, maker) as session:
-        return await iam.context_for(session, org_id, principal.user_id)
+        ctx = await iam.context_for(session, org_id, principal.user_id)
+    tag_organization(str(ctx.org_id))
+    return ctx
 
 
 def require(permission: str) -> Callable[..., Coroutine[Any, Any, OrgContext]]:

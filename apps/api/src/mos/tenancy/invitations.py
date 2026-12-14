@@ -1,0 +1,365 @@
+"""Invitations to join an organization (backlog 1.2.5).
+
+Someone who can manage members invites an email address with a role (and, optionally, the
+brands the new member may act on). The answer carries a single-use secret once; only its
+SHA-256 is kept. No email is sent yet (the email provider is decided in P5, OD-12): the
+person who invites shares the link. The invited person opens it, signs in with the invited
+address and accepts; only then do they become a member.
+
+The same rules as changing a member apply: only owners invite owners, and inviting someone
+as owner, admin or approver needs MFA step-up (checked by the route). People limited to some
+brands can invite only to those brands. Every change is audited.
+"""
+
+import hashlib
+import hmac
+import re
+import secrets
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from uuid import UUID
+
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from mos.audit import service as audit
+from mos.core.db import OrgContext, set_tenant
+from mos.core.errors import ProblemError, not_found
+from mos.iam.models import AppUser, Invitation, Membership
+from mos.iam.permissions import ROLES
+from mos.tenancy.models import Brand, Organization
+
+VALID_FOR = timedelta(days=7)
+# Deliberately loose: the identity provider owns address validation; this only refuses
+# values that cannot be an address at all.
+_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def normalize_email(value: str) -> str:
+    email = value.strip().lower()
+    if len(email) > 320 or not _EMAIL.fullmatch(email):
+        raise ProblemError(422, "validation_failed", "not an email address")
+    return email
+
+
+def _hash(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def is_open(invitation: Invitation, now: datetime) -> bool:
+    return invitation.status == "pending" and invitation.expires_at > now
+
+
+@dataclass(frozen=True)
+class CreatedInvitation:
+    invitation: Invitation
+    # Shown once, to the person who invited; only its hash is stored.
+    token: str
+
+
+@dataclass(frozen=True)
+class InvitationView:
+    invitation: Invitation
+    invited_by_email: str | None
+
+
+async def _check_brands(
+    session: AsyncSession, ctx: OrgContext, brand_ids: list[UUID] | None
+) -> list[UUID] | None:
+    if brand_ids is None:
+        if ctx.brand_ids is not None:
+            raise ProblemError(
+                403, "forbidden", "you can only invite people to the brands you work on"
+            )
+        return None
+    unique = sorted(set(brand_ids))
+    if not unique:
+        raise ProblemError(422, "validation_failed", "choose at least one brand, or all brands")
+    if ctx.brand_ids is not None and not set(unique) <= ctx.brand_ids:
+        raise ProblemError(403, "forbidden", "you can only invite people to the brands you work on")
+    found = set(
+        await session.scalars(
+            select(Brand.id).where(Brand.organization_id == ctx.org_id, Brand.id.in_(unique))
+        )
+    )
+    if found != set(unique):
+        raise ProblemError(422, "unknown_brand", "a chosen brand is not in this organization")
+    return unique
+
+
+async def _is_member(session: AsyncSession, org_id: UUID, email: str) -> bool:
+    found = await session.scalar(
+        select(Membership.id)
+        .join(AppUser, AppUser.id == Membership.user_id)
+        .where(
+            Membership.organization_id == org_id,
+            Membership.status == "active",
+            func.lower(AppUser.email) == email,
+        )
+    )
+    return found is not None
+
+
+async def create_invitation(
+    session: AsyncSession,
+    ctx: OrgContext,
+    *,
+    email: str,
+    role: str,
+    brand_ids: list[UUID] | None,
+    now: datetime,
+) -> CreatedInvitation:
+    if ctx.user_id is None:
+        raise ProblemError(403, "forbidden", "only people can invite people")
+    address = normalize_email(email)
+    if role not in ROLES:
+        raise ProblemError(422, "validation_failed", f"unknown role '{role}'")
+    if role == "owner" and ctx.role != "owner":
+        raise ProblemError(403, "forbidden", "only owners can invite owners")
+    brands = await _check_brands(session, ctx, brand_ids)
+    if await _is_member(session, ctx.org_id, address):
+        raise ProblemError(409, "already_member", "this person is already a member")
+
+    # A newer invitation replaces an open one, so only the latest link works.
+    for old in await session.scalars(
+        select(Invitation)
+        .where(
+            Invitation.organization_id == ctx.org_id,
+            Invitation.email == address,
+            Invitation.status == "pending",
+        )
+        .with_for_update()
+    ):
+        old.status, old.revoked_at = "revoked", now
+        await session.flush()
+        await audit.record(
+            session, ctx, "invitation.revoked", "invitation", old.id, {"replaced": True}
+        )
+
+    token = secrets.token_urlsafe(32)
+    invitation = Invitation(
+        organization_id=ctx.org_id,
+        email=address,
+        role=role,
+        brand_ids=brands,
+        token_hash=_hash(token),
+        invited_by=ctx.user_id,
+        status="pending",
+        expires_at=now + VALID_FOR,
+    )
+    session.add(invitation)
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        "invitation.created",
+        "invitation",
+        invitation.id,
+        {
+            "email": address,
+            "role": role,
+            "brand_ids": [str(b) for b in brands] if brands is not None else None,
+            "expires_at": invitation.expires_at.isoformat(),
+        },
+    )
+    return CreatedInvitation(invitation, token)
+
+
+async def list_invitations(session: AsyncSession, ctx: OrgContext) -> list[InvitationView]:
+    """Open and expired invitations, newest first. Accepted ones are members now; revoked
+    ones are in the audit log."""
+    rows = (
+        await session.execute(
+            select(Invitation, AppUser.email)
+            .outerjoin(AppUser, AppUser.id == Invitation.invited_by)
+            .where(Invitation.organization_id == ctx.org_id, Invitation.status == "pending")
+            .order_by(Invitation.created_at.desc(), Invitation.id.desc())
+        )
+    ).all()
+    return [InvitationView(i, e) for i, e in rows]
+
+
+async def revoke_invitation(
+    session: AsyncSession, ctx: OrgContext, invitation_id: UUID, now: datetime
+) -> Invitation:
+    invitation = await session.get(Invitation, invitation_id, with_for_update=True)
+    if invitation is None or invitation.organization_id != ctx.org_id:
+        raise not_found("invitation")
+    if invitation.role == "owner" and ctx.role != "owner":
+        raise ProblemError(403, "forbidden", "only owners can withdraw an owner invitation")
+    if invitation.status != "pending":
+        raise ProblemError(409, f"invitation_{invitation.status}", "the invitation is closed")
+    invitation.status, invitation.revoked_at = "revoked", now
+    await session.flush()
+    await audit.record(session, ctx, "invitation.revoked", "invitation", invitation.id, {})
+    return invitation
+
+
+# --- the invited person ---------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class InvitationPreview:
+    organization_id: UUID
+    organization_name: str
+    email: str
+    role: str
+    brand_names: list[str] | None
+    invited_by_email: str | None
+    expires_at: datetime
+    # Whether the person is signed in with the invited address (only they can accept).
+    for_signed_in_person: bool
+
+
+@dataclass(frozen=True)
+class Accepted:
+    organization_id: UUID
+    organization_name: str
+    role: str
+
+
+async def _open(
+    session: AsyncSession, org_id: UUID, invitation_id: UUID, token: str, now: datetime
+) -> Invitation:
+    """The invitation a link names, if its secret matches and it can still be accepted.
+    A wrong secret, or an invitation of another organization, is not found."""
+    invitation = await session.get(Invitation, invitation_id, with_for_update=True)
+    if (
+        invitation is None
+        or invitation.organization_id != org_id
+        or not hmac.compare_digest(invitation.token_hash, _hash(token))
+    ):
+        raise not_found("invitation")
+    if invitation.status == "accepted":
+        raise ProblemError(409, "invitation_accepted", "this invitation has already been used")
+    if invitation.status == "revoked":
+        raise ProblemError(409, "invitation_revoked", "this invitation was withdrawn")
+    if invitation.expires_at <= now:
+        raise ProblemError(
+            409, "invitation_expired", "this invitation has expired; ask for a new one"
+        )
+    return invitation
+
+
+async def preview(
+    maker: async_sessionmaker[AsyncSession],
+    *,
+    org_id: UUID,
+    invitation_id: UUID,
+    token: str,
+    user_id: UUID,
+    email: str,
+    now: datetime,
+) -> InvitationPreview:
+    async with maker() as session, session.begin():
+        # Scoped to the organization the link names, for this one invitation only.
+        await set_tenant(session, org_id, user_id)
+        invitation = await _open(session, org_id, invitation_id, token, now)
+        organization = await session.get(Organization, org_id)
+        if organization is None:
+            raise not_found("invitation")
+        inviter = await session.get(AppUser, invitation.invited_by)
+        names: list[str] | None = None
+        if invitation.brand_ids is not None:
+            names = sorted(
+                await session.scalars(
+                    select(Brand.name).where(
+                        Brand.organization_id == org_id, Brand.id.in_(invitation.brand_ids)
+                    )
+                )
+            )
+        return InvitationPreview(
+            organization_id=org_id,
+            organization_name=organization.name,
+            email=invitation.email,
+            role=invitation.role,
+            brand_names=names,
+            invited_by_email=inviter.email if inviter is not None else None,
+            expires_at=invitation.expires_at,
+            for_signed_in_person=email.strip().lower() == invitation.email,
+        )
+
+
+async def accept(
+    maker: async_sessionmaker[AsyncSession],
+    *,
+    org_id: UUID,
+    invitation_id: UUID,
+    token: str,
+    user_id: UUID,
+    email: str,
+    now: datetime,
+) -> Accepted:
+    async with maker() as session, session.begin():
+        await set_tenant(session, org_id, user_id)
+        invitation = await _open(session, org_id, invitation_id, token, now)
+        if email.strip().lower() != invitation.email:
+            raise ProblemError(
+                403,
+                "wrong_account",
+                "this invitation is for another email address; sign in with that address",
+                {"invited_email": invitation.email},
+            )
+        ctx = OrgContext(
+            org_id=org_id,
+            actor_type="user",
+            actor_id=user_id,
+            user_id=user_id,
+            role=invitation.role,
+        )
+        membership = await session.scalar(
+            select(Membership)
+            .where(Membership.organization_id == org_id, Membership.user_id == user_id)
+            .with_for_update()
+        )
+        after = {
+            "role": invitation.role,
+            "status": "active",
+            "brand_ids": [str(b) for b in invitation.brand_ids]
+            if invitation.brand_ids is not None
+            else None,
+            "invitation_id": str(invitation.id),
+        }
+        if membership is None:
+            membership = Membership(
+                organization_id=org_id,
+                user_id=user_id,
+                role=invitation.role,
+                brand_ids=invitation.brand_ids,
+                status="active",
+            )
+            session.add(membership)
+            await session.flush()
+            await audit.record(
+                session, ctx, "membership.created", "membership", membership.id, after
+            )
+        elif membership.status == "active":
+            raise ProblemError(409, "already_member", "you are already a member")
+        else:
+            # Someone removed earlier and invited again.
+            before = {"role": membership.role, "status": membership.status}
+            membership.role = invitation.role
+            membership.brand_ids = invitation.brand_ids
+            membership.status = "active"
+            await session.flush()
+            await audit.record(
+                session,
+                ctx,
+                "membership.updated",
+                "membership",
+                membership.id,
+                {"before": before, "after": after},
+            )
+        invitation.status = "accepted"
+        invitation.accepted_by, invitation.accepted_at = user_id, now
+        await session.flush()
+        await audit.record(
+            session,
+            ctx,
+            "invitation.accepted",
+            "invitation",
+            invitation.id,
+            {"membership_id": str(membership.id)},
+        )
+        organization = await session.get(Organization, org_id)
+        return Accepted(org_id, organization.name if organization else "", invitation.role)

@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from typing import Annotated
 from uuid import UUID
 
@@ -11,6 +12,11 @@ from mos.api.schemas import (
     BrandCreate,
     BrandOut,
     ChainReportOut,
+    InvitationCreate,
+    InvitationCreated,
+    InvitationOut,
+    InvitationPreviewOut,
+    InvitationToken,
     MemberOut,
     MembershipSummary,
     MemberUpdate,
@@ -24,8 +30,9 @@ from mos.audit.models import AuditEvent
 from mos.core.db import OrgContext, tenant_session, user_session
 from mos.core.errors import not_found
 from mos.iam import service as iam
-from mos.iam.models import Membership
+from mos.iam.models import Invitation, Membership
 from mos.iam.permissions import PRIVILEGED_ROLES
+from mos.tenancy import invitations
 from mos.tenancy import service as tenancy
 from mos.tenancy.models import Brand, Organization
 
@@ -192,6 +199,122 @@ async def update_member(
             sign_in.require("membership.grant_privileged_role")
         views = await iam.list_members(session, ctx)
     return _member_out(next(v for v in views if v.membership.id == membership_id))
+
+
+def _invitation_out(
+    invitation: Invitation, invited_by_email: str | None, now: datetime
+) -> InvitationOut:
+    status_now = invitation.status
+    if status_now == "pending" and not invitations.is_open(invitation, now):
+        status_now = "expired"
+    return InvitationOut(
+        id=invitation.id,
+        email=invitation.email,
+        role=invitation.role,
+        brand_ids=invitation.brand_ids,
+        status=status_now,
+        invited_by_email=invited_by_email,
+        created_at=invitation.created_at,
+        expires_at=invitation.expires_at,
+    )
+
+
+@router.get("/orgs/{org_id}/invitations", response_model=list[InvitationOut], tags=["members"])
+async def list_invitations(
+    ctx: Annotated[OrgContext, Depends(require("members.read"))], maker: Maker
+) -> list[InvitationOut]:
+    now = datetime.now(UTC)
+    async with tenant_session(ctx, maker) as session:
+        views = await invitations.list_invitations(session, ctx)
+        return [_invitation_out(v.invitation, v.invited_by_email, now) for v in views]
+
+
+@router.post(
+    "/orgs/{org_id}/invitations",
+    response_model=InvitationCreated,
+    status_code=status.HTTP_201_CREATED,
+    tags=["members"],
+)
+async def create_invitation(
+    body: InvitationCreate,
+    ctx: Annotated[OrgContext, Depends(require("members.manage"))],
+    maker: Maker,
+    principal: CurrentPrincipal,
+    sign_in: RecentSignIn,
+) -> InvitationCreated:
+    now = datetime.now(UTC)
+    async with tenant_session(ctx, maker) as session:
+        created = await invitations.create_invitation(
+            session, ctx, email=body.email, role=body.role, brand_ids=body.brand_ids, now=now
+        )
+        # As for granting a role to a member: only once the invitation would be created.
+        if body.role in PRIVILEGED_ROLES:
+            sign_in.require("membership.grant_privileged_role")
+        out = _invitation_out(created.invitation, principal.email, now)
+    return InvitationCreated(invitation=out, token=created.token)
+
+
+@router.post(
+    "/orgs/{org_id}/invitations/{invitation_id}/revoke",
+    response_model=InvitationOut,
+    tags=["members"],
+)
+async def revoke_invitation(
+    invitation_id: UUID,
+    ctx: Annotated[OrgContext, Depends(require("members.manage"))],
+    maker: Maker,
+) -> InvitationOut:
+    now = datetime.now(UTC)
+    async with tenant_session(ctx, maker) as session:
+        invitation = await invitations.revoke_invitation(session, ctx, invitation_id, now)
+        return _invitation_out(invitation, None, now)
+
+
+@router.post("/invitations/preview", response_model=InvitationPreviewOut, tags=["members"])
+async def preview_invitation(
+    body: InvitationToken, principal: CurrentPrincipal, maker: Maker
+) -> InvitationPreviewOut:
+    """For the invited person, before they accept. Any signed-in person holding the link
+    may see it; only the invited address can accept."""
+    found = await invitations.preview(
+        maker,
+        org_id=body.organization_id,
+        invitation_id=body.invitation_id,
+        token=body.token,
+        user_id=principal.user_id,
+        email=principal.email,
+        now=datetime.now(UTC),
+    )
+    return InvitationPreviewOut(
+        organization_id=found.organization_id,
+        organization_name=found.organization_name,
+        email=found.email,
+        role=found.role,
+        brand_names=found.brand_names,
+        invited_by_email=found.invited_by_email,
+        expires_at=found.expires_at,
+        for_signed_in_person=found.for_signed_in_person,
+    )
+
+
+@router.post("/invitations/accept", response_model=MembershipSummary, tags=["members"])
+async def accept_invitation(
+    body: InvitationToken, principal: CurrentPrincipal, maker: Maker
+) -> MembershipSummary:
+    accepted = await invitations.accept(
+        maker,
+        org_id=body.organization_id,
+        invitation_id=body.invitation_id,
+        token=body.token,
+        user_id=principal.user_id,
+        email=principal.email,
+        now=datetime.now(UTC),
+    )
+    return MembershipSummary(
+        organization_id=accepted.organization_id,
+        organization_name=accepted.organization_name,
+        role=accepted.role,
+    )
 
 
 @router.get("/orgs/{org_id}/audit", response_model=AuditPage, tags=["audit"])

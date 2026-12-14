@@ -91,6 +91,9 @@ export default async function Research({
                 {s === "active" ? "Active findings" : "Archived"}
               </Link>
             ))}
+            <Link href={`${base}/research/questions`} className="ml-auto text-accent hover:underline">
+              Ask the research agent
+            </Link>
           </nav>
           {findings.length === 0 ? (
             <Card>
@@ -119,6 +122,7 @@ export default async function Research({
                   </div>
                   <p className="text-[12px] text-fg-muted">
                     Recorded {day(f.created_at)} by {f.created_by_type === "agent" ? "an agent" : "a person"}
+                    {f.proposed_by_execution_id ? ", proposed by the research agent" : ""}
                   </p>
                   <div>
                     <h3 className="text-[13px] font-medium">Sources</h3>

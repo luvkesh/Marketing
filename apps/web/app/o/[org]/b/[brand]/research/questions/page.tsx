@@ -1,0 +1,135 @@
+import { Badge, Card, EmptyState, Field, InlineAlert, PageHeader, Textarea } from "@mos/ui";
+import Link from "next/link";
+
+import { ActionForm } from "@/components/action-form";
+import { PollRefresh } from "@/components/poll-refresh";
+import { api, data } from "@/lib/api";
+import { day, KIND_LABEL } from "@/lib/research";
+import {
+  CONFIDENCE_LABEL,
+  MAX_SOURCES,
+  OPEN,
+  proposalSummary,
+  type Question,
+  QUESTION_STATUS,
+  RESEARCHER,
+} from "@/lib/research-questions";
+
+import { askQuestion } from "./actions";
+
+const LIMIT = 200;
+
+export default async function ResearchQuestions({ params }: { params: Promise<{ org: string; brand: string }> }) {
+  const { org, brand } = await params;
+  const base = `/o/${org}/b/${brand}`;
+  const returnTo = `${base}/research/questions`;
+  const path = { org_id: org, brand_id: brand };
+  const client = await api(returnTo);
+  const [asked, sources, researcher] = await Promise.all([
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/research/questions", { params: { path } }).then((r) => data(r, returnTo)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/research/sources", { params: { path, query: { limit: LIMIT } } })
+      .then((r) => data(r, returnTo)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/agents/{agent_id}", {
+        params: { path: { ...path, agent_id: RESEARCHER }, query: { days: 1, limit: 1 } },
+      })
+      .then((r) => data(r, returnTo)),
+  ]);
+  const ready = researcher.current_version !== null;
+  const working = asked.some((q) => OPEN.includes(q.status));
+
+  return (
+    <>
+      <p className="mb-2 text-sm">
+        <Link href={`${base}/research`} className="text-accent hover:underline">
+          Back to research
+        </Link>
+      </p>
+      <PageHeader
+        title="Questions for the research agent"
+        description="The research agent reads the brand's sources and answers with findings that cite what it read, graded no stronger than those sources allow. Nothing it proposes becomes a finding until a person accepts it."
+      />
+      {working ? <PollRefresh seconds={5} /> : null}
+      <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
+        <section aria-labelledby="questions" className="flex min-w-0 flex-col gap-3">
+          <h2 id="questions" className="font-medium">
+            Questions
+          </h2>
+          {asked.length === 0 ? (
+            <EmptyState title="No questions yet">Questions and the agent&rsquo;s answers appear here, newest first.</EmptyState>
+          ) : (
+            asked.map((q) => <QuestionCard key={q.id} q={q} href={`${returnTo}/${q.id}`} />)
+          )}
+        </section>
+
+        <Card role="region" aria-labelledby="ask" className="self-start">
+          <h2 id="ask" className="mb-3 font-medium">
+            Ask a question
+          </h2>
+          {!ready ? (
+            <InlineAlert title="The research agent is not active yet">
+              It needs a passing evaluation on a real model before it can research. Until then, record findings on the Research
+              page by hand.{" "}
+              <Link href={`${base}/workforce/${RESEARCHER}`} className="text-accent hover:underline">
+                See the research agent
+              </Link>
+            </InlineAlert>
+          ) : sources.length === 0 ? (
+            <InlineAlert title="No sources yet">
+              The agent reads only the brand&rsquo;s sources.{" "}
+              <Link href={`${base}/research`} className="text-accent hover:underline">
+                Add or capture one first
+              </Link>
+            </InlineAlert>
+          ) : (
+            <ActionForm action={askQuestion.bind(null, org, brand)} submitLabel="Ask the research agent" resetOnSuccess>
+              <Field id="question" label="Question" hint="About the market, competitors or customers.">
+                <Textarea id="question" name="question" rows={3} required minLength={3} maxLength={500} />
+              </Field>
+              <fieldset className="flex flex-col gap-1.5">
+                <legend className="mb-1 text-[13px] font-medium">Sources it may read</legend>
+                <p className="text-[12px] text-fg-muted">
+                  Leave all unticked for the {Math.min(MAX_SOURCES, sources.length)} most recent. At most {MAX_SOURCES}.
+                </p>
+                {sources.map((s) => (
+                  <label key={s.id} className="flex items-start gap-2 text-[13px]">
+                    <input type="checkbox" name="source_ids" value={s.id} className="mt-0.5" />
+                    <span>
+                      {s.title}
+                      <span className="text-fg-muted">
+                        {" "}
+                        · {KIND_LABEL[s.kind] ?? s.kind} · up to grade {s.max_grade} · retrieved {day(s.retrieved_at)}
+                      </span>
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+            </ActionForm>
+          )}
+        </Card>
+      </div>
+    </>
+  );
+}
+
+function QuestionCard({ q, href }: { q: Question; href: string }) {
+  const status = QUESTION_STATUS[q.status];
+  return (
+    <article aria-label={q.question} className="rounded-md border border-border p-3 text-[13px]">
+      <div className="flex flex-wrap items-center gap-2">
+        <Link href={href} className="font-medium text-accent hover:underline">
+          {q.question}
+        </Link>
+        <Badge tone={status.tone}>{status.label}</Badge>
+        {q.confidence ? <Badge>{CONFIDENCE_LABEL[q.confidence]}</Badge> : null}
+        {q.data_realm !== "live" ? <Badge tone="warning">{q.data_realm === "demo" ? "Demo data" : "Test data"}</Badge> : null}
+      </div>
+      <p className="mt-1 text-fg-muted">
+        Asked {day(q.created_at)} · {q.source_ids.length} source{q.source_ids.length === 1 ? "" : "s"}
+        {q.status === "answered" ? ` · ${proposalSummary(q)}` : ""}
+      </p>
+      {q.reason ? <p className="mt-1 text-fg-muted">{q.reason}</p> : null}
+    </article>
+  );
+}

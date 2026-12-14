@@ -83,6 +83,7 @@ async def test_an_image_is_made_checked_licensed_and_never_paid_for_twice(
         "generation_id": version["generation"]["generation_id"],
         "provider_request_id": version["generation"]["provider_request_id"],
         "price_version": 1,
+        "currency": "USD",
     }
     # The upload checks ran after the response.
     checked = (await t.call("viewer", "GET", f"/asset-versions/{version['id']}")).json()

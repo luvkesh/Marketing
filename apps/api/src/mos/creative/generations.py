@@ -226,6 +226,7 @@ async def generate_image(
             "generation_id": str(made.generation_id),
             "provider_request_id": image.provider_request_id,
             "price_version": media.price_version,
+            "currency": media.currency,
         },
         cost_nanos=made.cost_nanos,
         scan_status="pending",

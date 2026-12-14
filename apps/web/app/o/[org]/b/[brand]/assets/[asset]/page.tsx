@@ -1,0 +1,260 @@
+import { Badge, Card, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import Image from "next/image";
+import Link from "next/link";
+
+import { ActionForm } from "@/components/action-form";
+import { AssetUpload } from "@/components/asset-upload";
+import { api, data } from "@/lib/api";
+import {
+  LICENCE_BASES,
+  LICENCE_LABEL,
+  LICENCE_TONE,
+  VERSION_TONE,
+  VIEWABLE,
+  dimensions,
+  provenance,
+} from "@/lib/assets";
+import { formatBytes } from "@/lib/knowledge";
+
+import {
+  assetVersionStatus,
+  completeAssetUpload,
+  recordLicence,
+  refreshAssets,
+  setAssetStatus,
+  startAssetUpload,
+} from "../actions";
+
+const MAX_BYTES = 25 * 1024 * 1024;
+
+export default async function AssetDetail({ params }: { params: Promise<{ org: string; brand: string; asset: string }> }) {
+  const { org, brand, asset: assetId } = await params;
+  const base = `/o/${org}/b/${brand}/assets`;
+  const client = await api(`${base}/${assetId}`);
+  const path = { org_id: org, brand_id: brand, asset_id: assetId };
+  const asset = data(await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assets/{asset_id}", { params: { path } }));
+  const licences = data(
+    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assets/{asset_id}/licences", { params: { path } }),
+  );
+  const current = asset.current_version;
+  const uploadable = asset.status === "active" && (asset.kind === "image" || asset.kind === "logo");
+  return (
+    <>
+      <PageHeader
+        title={asset.title}
+        description={`${asset.kind} · added ${new Date(asset.created_at).toLocaleDateString("en-IN")}${asset.tags.length ? ` · #${asset.tags.join(" #")}` : ""}`}
+      />
+      <p className="mb-4 text-[13px]">
+        <Link className="text-accent hover:underline" href={base}>
+          ← All assets
+        </Link>
+      </p>
+      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+        <div className="flex flex-col gap-6">
+          {current && VIEWABLE.has(current.status) && asset.kind !== "template" ? (
+            <Card className="relative aspect-[16/9] overflow-hidden bg-surface-muted p-0">
+              <Image
+                src={`${base}/versions/${current.id}/file`}
+                alt={asset.title}
+                fill
+                unoptimized
+                sizes="60vw"
+                className="object-contain"
+              />
+            </Card>
+          ) : null}
+          <Card className="overflow-x-auto p-0">
+            <h2 className="px-4 pt-4 font-medium">Versions</h2>
+            <table className="mt-2 w-full text-sm">
+              <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+                <tr>
+                  <th className="px-4 py-2 font-medium">Version</th>
+                  <th className="px-4 py-2 font-medium">How it was made</th>
+                  <th className="px-4 py-2 font-medium">File</th>
+                  <th className="px-4 py-2 font-medium">Checks</th>
+                  <th className="px-4 py-2 font-medium" />
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {asset.versions.map((v) => (
+                  <tr key={v.id} data-testid="asset-version">
+                    <td className="px-4 py-2 align-top">
+                      <p className="font-medium">v{v.version}</p>
+                      <p className="text-[12px] text-fg-muted">{new Date(v.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}</p>
+                    </td>
+                    <td className="px-4 py-2 align-top">
+                      <Badge tone={v.origin === "uploaded" ? "neutral" : "info"}>{v.origin}</Badge>
+                      <p className="mt-1 max-w-xs text-[12px] text-fg-muted">{provenance(v)}</p>
+                      {v.origin === "rendered"
+                        ? ((v.generation?.findings as { slot: string; rule: string }[] | undefined) ?? []).map((f) => (
+                            <p key={f.slot} className="text-[12px] text-warning">
+                              {f.slot}: {f.rule}
+                            </p>
+                          ))
+                        : null}
+                    </td>
+                    <td className="px-4 py-2 align-top text-[12px] text-fg-muted">
+                      <p>{v.detected_type ?? v.declared_type}</p>
+                      <p>
+                        {formatBytes(v.size_bytes)}
+                        {dimensions(v) ? ` · ${dimensions(v)}` : ""}
+                      </p>
+                      {v.sha256 ? <p className="font-mono">sha256 {v.sha256.slice(0, 12)}…</p> : null}
+                    </td>
+                    <td className="px-4 py-2 align-top">
+                      <Badge tone={VERSION_TONE[v.status] ?? "neutral"}>{v.status.replaceAll("_", " ")}</Badge>
+                      {v.status_reason ? <p className="mt-0.5 text-[12px] text-fg-muted">{v.status_reason.replaceAll("_", " ")}</p> : null}
+                      <p className="mt-0.5 text-[12px] text-fg-muted">
+                        {v.scan_status === "not_scanned" ? "not scanned" : `scan ${v.scan_status}`}
+                      </p>
+                      {v.similar_to.length ? (
+                        <p className="mt-0.5 text-[12px] text-warning">looks like {v.similar_to.length} other version(s)</p>
+                      ) : null}
+                    </td>
+                    <td className="px-4 py-2 text-right align-top">
+                      {VIEWABLE.has(v.status) ? (
+                        <a className="text-[13px] text-accent hover:underline" href={`${base}/versions/${v.id}/file`}>
+                          Download
+                        </a>
+                      ) : null}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
+          {uploadable ? (
+            <Card>
+              <h2 className="mb-4 font-medium">New version</h2>
+              <AssetUpload
+                newAsset={false}
+                maxBytes={MAX_BYTES}
+                actions={{
+                  start: startAssetUpload.bind(null, org, brand, asset.id),
+                  complete: completeAssetUpload.bind(null, org, brand),
+                  status: assetVersionStatus.bind(null, org, brand),
+                  refresh: refreshAssets.bind(null, org, brand),
+                }}
+              />
+            </Card>
+          ) : null}
+        </div>
+        <div className="flex flex-col gap-6">
+          <Card className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-medium">Licence</h2>
+              <Badge tone={LICENCE_TONE[asset.licence_state] ?? "neutral"}>{LICENCE_LABEL[asset.licence_state]}</Badge>
+            </div>
+            {asset.licence ? (
+              <dl className="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-1 text-[13px]">
+                <dt className="text-fg-muted">Basis</dt>
+                <dd>{asset.licence.basis.replaceAll("_", " ")}</dd>
+                {asset.licence.licensor ? (
+                  <>
+                    <dt className="text-fg-muted">Licensor</dt>
+                    <dd>{asset.licence.licensor}</dd>
+                  </>
+                ) : null}
+                {asset.licence.starts_on || asset.licence.expires_on ? (
+                  <>
+                    <dt className="text-fg-muted">Valid</dt>
+                    <dd>
+                      {asset.licence.starts_on ?? "…"} to {asset.licence.expires_on ?? "no end"}
+                    </dd>
+                  </>
+                ) : null}
+                {asset.licence.scope ? (
+                  <>
+                    <dt className="text-fg-muted">Scope</dt>
+                    <dd>{asset.licence.scope}</dd>
+                  </>
+                ) : null}
+                {asset.licence.terms ? (
+                  <>
+                    <dt className="text-fg-muted">Terms</dt>
+                    <dd className="whitespace-pre-line">{asset.licence.terms}</dd>
+                  </>
+                ) : null}
+              </dl>
+            ) : (
+              <p className="text-[13px] text-fg-muted">
+                No licence is recorded, so QA refuses content that shows this asset. Record who holds the rights.
+              </p>
+            )}
+            {licences.length > 1 ? (
+              <details className="text-[13px]">
+                <summary className="cursor-pointer text-accent">Earlier licences ({licences.length - 1})</summary>
+                <ul className="mt-2 flex flex-col gap-1 text-fg-muted">
+                  {licences.slice(1).map((l) => (
+                    <li key={l.id}>
+                      {l.basis.replaceAll("_", " ")}
+                      {l.licensor ? `, ${l.licensor}` : ""}
+                      {l.expires_on ? `, to ${l.expires_on}` : ""} (recorded{" "}
+                      {new Date(l.created_at).toLocaleDateString("en-IN")})
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ) : null}
+            <details>
+              <summary className="cursor-pointer text-[13px] text-accent">Record a licence</summary>
+              <div className="mt-3">
+                <ActionForm action={recordLicence.bind(null, org, brand, asset.id)} submitLabel="Record licence" resetOnSuccess>
+                  <Field id="lic-basis" label="Basis">
+                    <Select id="lic-basis" name="basis" defaultValue="owned">
+                      {LICENCE_BASES.map((b) => (
+                        <option key={b} value={b}>
+                          {b.replaceAll("_", " ")}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                  <Field id="lic-licensor" label="Licensor" hint="Needed for licensed and generated assets.">
+                    <Input id="lic-licensor" name="licensor" maxLength={200} />
+                  </Field>
+                  <Field id="lic-terms" label="Terms" hint="Needed for licensed assets.">
+                    <Textarea id="lic-terms" name="terms" maxLength={4000} rows={3} />
+                  </Field>
+                  <Field id="lic-scope" label="Scope (optional)">
+                    <Input id="lic-scope" name="scope" maxLength={1000} placeholder="e.g. social and web, India" />
+                  </Field>
+                  <Field id="lic-source" label="Source link (optional)">
+                    <Input id="lic-source" name="source_url" type="url" maxLength={2000} />
+                  </Field>
+                  <Field id="lic-reference" label="Reference (optional)">
+                    <Input id="lic-reference" name="reference" maxLength={200} />
+                  </Field>
+                  <div className="grid grid-cols-2 gap-3">
+                    <Field id="lic-starts" label="Starts on">
+                      <Input id="lic-starts" name="starts_on" type="date" />
+                    </Field>
+                    <Field id="lic-expires" label="Last day">
+                      <Input id="lic-expires" name="expires_on" type="date" />
+                    </Field>
+                  </div>
+                </ActionForm>
+              </div>
+            </details>
+          </Card>
+          <Card>
+            {asset.status === "active" ? (
+              <ActionForm
+                action={setAssetStatus.bind(null, org, brand, asset.id, "archived")}
+                submitLabel="Archive asset"
+                variant="secondary"
+              >
+                <p className="text-[13px] text-fg-muted">
+                  Archived assets leave the library and cannot be used in new content; their versions are kept.
+                </p>
+              </ActionForm>
+            ) : (
+              <ActionForm action={setAssetStatus.bind(null, org, brand, asset.id, "active")} submitLabel="Restore asset">
+                <p className="text-[13px] text-fg-muted">This asset is archived.</p>
+              </ActionForm>
+            )}
+          </Card>
+        </div>
+      </div>
+    </>
+  );
+}

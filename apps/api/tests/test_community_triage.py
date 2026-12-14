@@ -314,8 +314,11 @@ async def test_the_agent_sorts_untouched_comments_and_people_send_its_replies(
 
 @pytest.mark.integration
 async def test_without_an_active_manager_the_request_fails_saying_so(
-    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    real = [d for d in registry.registry().versions() if d.id != triage.AGENT]
+    agents = registry.Registry(real + managers(active=False))
+    monkeypatch.setattr(agent_tasks, "registry", lambda: agents)
     await commented(t, test_db, s3_store, f"ig-{uuid7().hex[-8:]}", QUESTION)
     asked = (await t.call("owner", "POST", "/comment-triages")).json()
     _, step = await prepare(t, test_db, asked["id"])

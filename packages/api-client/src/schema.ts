@@ -235,6 +235,71 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Adaptations
+         * @description Newest first.
+         */
+        get: operations["list_adaptations_api_v1_orgs__org_id__brands__brand_id__adaptations_get"];
+        put?: never;
+        /**
+         * Write Adaptation
+         * @description A new draft version for approved master content in one channel format; 409
+         *     ``adaptation_in_progress`` unless it starts from the open draft for the same brief and
+         *     format, which it then supersedes.
+         */
+        post: operations["write_adaptation_api_v1_orgs__org_id__brands__brand_id__adaptations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Adaptation */
+        get: operations["get_adaptation_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move Adaptation
+         * @description Send to QA or take back (``creative.write``); approve or reject (``content.approve``,
+         *     a person who neither wrote the version nor sent it to QA; approving needs a passing QA
+         *     review of the version, 409 ``qa_not_passed``, and the master content still approved).
+         */
+        post: operations["move_adaptation_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/agents": {
         parameters: {
             query?: never;
@@ -980,6 +1045,27 @@ export interface paths {
         put?: never;
         /** Propose Fact */
         post: operations["propose_fact_api_v1_orgs__org_id__brands__brand_id__facts__key__proposals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/format-limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Format Limits
+         * @description Every calendar channel format, in the calendar's order: its text, hashtag, mention and
+         *     media limits, notes, sources, or why it has none.
+         */
+        get: operations["format_limits_api_v1_orgs__org_id__brands__brand_id__format_limits_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3167,6 +3253,136 @@ export interface components {
             /** Last Run At */
             last_run_at: string | null;
         };
+        /** AdaptationIn */
+        AdaptationIn: {
+            /**
+             * Asset Version Ids
+             * @description Stored versions of the brand's active assets, in the order shown.
+             */
+            asset_version_ids?: string[];
+            /**
+             * Based On Id
+             * @description The version this one changes; an open draft is superseded.
+             */
+            based_on_id?: string | null;
+            /** Channel */
+            channel: string;
+            /**
+             * Copy
+             * @description Text by field, as GET /format-limits lists them; tags, buttons and thread posts are lists.
+             */
+            copy?: {
+                [key: string]: string | string[];
+            };
+            /** Format */
+            format: string;
+            /**
+             * Master Content Id
+             * Format: uuid
+             * @description Approved master content.
+             */
+            master_content_id: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "reuse" | "minor" | "convert" | "redevelop" | "original";
+        };
+        /** AdaptationMoveIn */
+        AdaptationMoveIn: {
+            /**
+             * Note
+             * @description Needed to reject, and to return someone else's version to draft.
+             */
+            note?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "in_qa" | "approved" | "rejected";
+        };
+        /** AdaptationOut */
+        AdaptationOut: {
+            /** Agent Execution Id */
+            agent_execution_id: string | null;
+            /** Asset Version Ids */
+            asset_version_ids: string[];
+            /**
+             * Author Type
+             * @enum {string}
+             */
+            author_type: "user" | "agent";
+            /** Author User Id */
+            author_user_id: string | null;
+            /** Based On Id */
+            based_on_id: string | null;
+            /**
+             * Brief Id
+             * Format: uuid
+             */
+            brief_id: string;
+            /**
+             * Calendar Entry Id
+             * Format: uuid
+             */
+            calendar_entry_id: string;
+            /** Channel */
+            channel: string;
+            /** Copy */
+            copy: {
+                [key: string]: string | string[];
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decided By Id */
+            decided_by_id: string | null;
+            /** Decision Note */
+            decision_note: string | null;
+            /** Format */
+            format: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Master Content Id
+             * Format: uuid
+             */
+            master_content_id: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "reuse" | "minor" | "convert" | "redevelop" | "original";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "in_qa" | "approved" | "rejected" | "superseded";
+            /** Submitted At */
+            submitted_at: string | null;
+            /** Submitted By Id */
+            submitted_by_id: string | null;
+            /** Superseded At */
+            superseded_at: string | null;
+            /** Superseded By Id */
+            superseded_by_id: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version */
+            version: number;
+        };
         /** AgentDetailOut */
         AgentDetailOut: {
             activity: components["schemas"]["ActivityOut"];
@@ -3345,6 +3561,15 @@ export interface components {
             task_id: string | null;
             /** Workflow Id */
             workflow_id: string | null;
+        };
+        /** AspectRatio */
+        AspectRatio: {
+            /** Height */
+            height: number;
+            /** Label */
+            label: string;
+            /** Width */
+            width: number;
         };
         /** AssetDetailOut */
         AssetDetailOut: {
@@ -5043,6 +5268,20 @@ export interface components {
              */
             status: "ok" | "failing";
         };
+        /** DocumentLimits */
+        DocumentLimits: {
+            /** Max Bytes */
+            max_bytes?: number | null;
+            /** Max Count */
+            max_count?: number | null;
+            /** Max Pages */
+            max_pages?: number | null;
+            /**
+             * Types
+             * @default []
+             */
+            types: string[];
+        };
         /** DocumentOut */
         DocumentOut: {
             /** Chunk Count */
@@ -5415,6 +5654,71 @@ export interface components {
             /** Proposals */
             proposals: components["schemas"]["FactOut"][];
         };
+        /**
+         * FormatLimits
+         * @description One channel format. Media kinds left ``None`` are not accepted; ``min_media`` and
+         *     ``max_media`` count all media together, and ``mixed`` says whether kinds may mix.
+         */
+        FormatLimits: {
+            /** Channel */
+            channel: string;
+            documents?: components["schemas"]["DocumentLimits"] | null;
+            /** Format */
+            format: string;
+            images?: components["schemas"]["ImageLimits"] | null;
+            /** Max Hashtags */
+            max_hashtags?: number | null;
+            /** Max Media */
+            max_media?: number | null;
+            /** Max Mentions */
+            max_mentions?: number | null;
+            /**
+             * Min Media
+             * @default 0
+             */
+            min_media: number;
+            /**
+             * Mixed
+             * @default false
+             */
+            mixed: boolean;
+            /** No Limits */
+            no_limits?: string | null;
+            /**
+             * Notes
+             * @default []
+             */
+            notes: string[];
+            /**
+             * Sources
+             * @default []
+             */
+            sources: components["schemas"]["FormatSource"][];
+            /**
+             * Texts
+             * @default []
+             */
+            texts: components["schemas"]["TextLimit"][];
+            /**
+             * Unlimited Fields
+             * @default []
+             */
+            unlimited_fields: string[];
+            videos?: components["schemas"]["VideoLimits"] | null;
+        };
+        /** FormatSource */
+        FormatSource: {
+            /**
+             * Checked
+             * Format: date
+             * @default 2026-12-14
+             */
+            checked: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
         /** GatewayReasonOut */
         GatewayReasonOut: {
             /** Code */
@@ -5492,6 +5796,22 @@ export interface components {
             expected_version?: number | null;
             /** Reason */
             reason: string;
+        };
+        /** ImageLimits */
+        ImageLimits: {
+            /** Max Bytes */
+            max_bytes?: number | null;
+            /** Max Count */
+            max_count?: number | null;
+            /** Max Pixels */
+            max_pixels?: number | null;
+            max_ratio?: components["schemas"]["AspectRatio"] | null;
+            min_ratio?: components["schemas"]["AspectRatio"] | null;
+            /**
+             * Types
+             * @default []
+             */
+            types: string[];
         };
         /** ImportOut */
         ImportOut: {
@@ -7129,7 +7449,7 @@ export interface components {
             /** Check */
             check: string;
             /** Subjects */
-            subjects: ("content_brief" | "master_content")[];
+            subjects: ("content_brief" | "master_content" | "channel_adaptation")[];
             /** Version */
             version: number;
         };
@@ -7170,10 +7490,12 @@ export interface components {
              * Subject Type
              * @enum {string}
              */
-            subject_type: "content_brief" | "master_content";
+            subject_type: "content_brief" | "master_content" | "channel_adaptation";
         };
         /** QaReviewOut */
         QaReviewOut: {
+            /** Channel Adaptation Id */
+            channel_adaptation_id: string | null;
             /** Check Versions */
             check_versions: string[];
             /** Checks */
@@ -7210,7 +7532,7 @@ export interface components {
              * Subject Type
              * @enum {string}
              */
-            subject_type: "content_brief" | "master_content";
+            subject_type: "content_brief" | "master_content" | "channel_adaptation";
         };
         /** QuotaIn */
         QuotaIn: {
@@ -8990,6 +9312,35 @@ export interface components {
              */
             status: "active" | "suspended" | "deleted";
         };
+        /**
+         * TextLimit
+         * @description A text field's limit. ``each`` limits every item of a list field (a thread's posts,
+         *     a template's buttons); ``max_items`` caps how many items it holds.
+         */
+        TextLimit: {
+            /**
+             * Counting
+             * @default characters
+             * @enum {string}
+             */
+            counting: "characters" | "x_weighted" | "youtube_tags";
+            /**
+             * Each
+             * @default false
+             */
+            each: boolean;
+            /** Field */
+            field: string;
+            /**
+             * Forbidden
+             * @default
+             */
+            forbidden: string;
+            /** Max Items */
+            max_items?: number | null;
+            /** Max Length */
+            max_length: number;
+        };
         /** TranscriptMessageOut */
         TranscriptMessageOut: {
             /** Role */
@@ -9071,6 +9422,36 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** VideoLimits */
+        VideoLimits: {
+            /** Max Bytes */
+            max_bytes?: number | null;
+            /** Max Count */
+            max_count?: number | null;
+            /** Max Fps */
+            max_fps?: number | null;
+            max_ratio?: components["schemas"]["AspectRatio"] | null;
+            /** Max Seconds */
+            max_seconds?: number | null;
+            /** Max Width */
+            max_width?: number | null;
+            /** Min Bytes */
+            min_bytes?: number | null;
+            /** Min Fps */
+            min_fps?: number | null;
+            /** Min Height */
+            min_height?: number | null;
+            min_ratio?: components["schemas"]["AspectRatio"] | null;
+            /** Min Seconds */
+            min_seconds?: number | null;
+            /** Min Width */
+            min_width?: number | null;
+            /**
+             * Types
+             * @default []
+             */
+            types: string[];
         };
         /** WeightItem */
         WeightItem: {
@@ -9624,6 +10005,149 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ActionRequestOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_adaptations_api_v1_orgs__org_id__brands__brand_id__adaptations_get: {
+        parameters: {
+            query?: {
+                master_content_id?: string | null;
+                brief_id?: string | null;
+                status?: ("draft" | "in_qa" | "approved" | "rejected" | "superseded") | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdaptationOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    write_adaptation_api_v1_orgs__org_id__brands__brand_id__adaptations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdaptationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdaptationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_adaptation_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                adaptation_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdaptationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    move_adaptation_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                adaptation_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdaptationMoveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdaptationOut"];
                 };
             };
             /** @description Validation Error */
@@ -11523,6 +12047,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FactOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    format_limits_api_v1_orgs__org_id__brands__brand_id__format_limits_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormatLimits"][];
                 };
             };
             /** @description Validation Error */
@@ -14220,7 +14776,7 @@ export interface operations {
     list_qa_reviews_api_v1_orgs__org_id__brands__brand_id__qa_reviews_get: {
         parameters: {
             query: {
-                subject_type: "content_brief" | "master_content";
+                subject_type: "content_brief" | "master_content" | "channel_adaptation";
                 subject_id: string;
             };
             header?: never;

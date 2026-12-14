@@ -1,6 +1,7 @@
-"""QA reviews (backlog 4.4.1): the deterministic checks' results for a version of a brief or
-of master content. Reading needs ``brand.read``; running the checks again needs
-``creative.write``. Sending a brief for review or master content to QA runs them too."""
+"""QA reviews (backlog 4.4.1): the deterministic checks' results for a version of a brief, of
+master content or of a channel adaptation. Reading needs ``brand.read``; running the checks
+again needs ``creative.write``. Sending a brief for review, or master content or an
+adaptation to QA, runs them too."""
 
 from datetime import datetime
 from typing import Annotated, Literal
@@ -17,7 +18,7 @@ from mos.creative.checks import REGISTRY
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["qa"])
 Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
 Write = Annotated[BrandScope, Depends(brand_scope("creative.write"))]
-Subject = Literal["content_brief", "master_content"]
+Subject = Literal["content_brief", "master_content", "channel_adaptation"]
 
 
 class QaFindingOut(BaseModel):
@@ -39,6 +40,7 @@ class QaReviewOut(BaseModel):
     subject_type: Subject
     content_brief_id: UUID | None
     master_content_id: UUID | None
+    channel_adaptation_id: UUID | None
     stage: Literal["brief", "draft", "final", "pre_publish"]
     outcome: Literal["passed", "failed"]
     checks: list[QaCheckOut]

@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
+from mos.api.adaptation_routes import router as adaptation_router
 from mos.api.admin_routes import router as admin_router
 from mos.api.agent_routes import router as agent_router
 from mos.api.bi_routes import router as bi_router
@@ -17,6 +18,7 @@ from mos.api.calendar_routes import router as calendar_router
 from mos.api.campaign_routes import router as campaign_router
 from mos.api.creative_routes import router as creative_router
 from mos.api.data_rights_routes import router as data_rights_router
+from mos.api.format_routes import router as format_router
 from mos.api.governance_routes import router as governance_router
 from mos.api.integration_routes import router as integration_router
 from mos.api.knowledge_routes import router as knowledge_router
@@ -123,6 +125,8 @@ def create_app(
     app.include_router(brief_router)
     app.include_router(master_content_router)
     app.include_router(qa_router)
+    app.include_router(format_router)
+    app.include_router(adaptation_router)
     app.include_router(research_router)
     app.include_router(opportunity_router)
     app.include_router(strategy_router)

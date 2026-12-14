@@ -3366,6 +3366,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/audit-issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Site Audit Issues
+         * @description The site's audit issues, most severe first (at most 500). An open issue is fixed
+         *     when a later read checks its page again and no longer finds it; fixes are made as site
+         *     changes.
+         */
+        get: operations["list_site_audit_issues_api_v1_orgs__org_id__brands__brand_id__sites__site_id__audit_issues_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/audits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Site Audits
+         * @description The site's technical audits, newest read first (at most 10). An audit is made when a
+         *     read of the site (Research) finishes.
+         */
+        get: operations["list_site_audits_api_v1_orgs__org_id__brands__brand_id__sites__site_id__audits_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes": {
         parameters: {
             query?: never;
@@ -11886,6 +11929,118 @@ export interface components {
              */
             authorization_url: string;
             sign_in: components["schemas"]["SignInOut"];
+        };
+        /** SiteAuditIssueOut */
+        SiteAuditIssueOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Detail */
+            detail: string;
+            /**
+             * First Audit Id
+             * Format: uuid
+             */
+            first_audit_id: string;
+            /** Fixed At */
+            fixed_at: string | null;
+            /** Fixed Audit Id */
+            fixed_audit_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /**
+             * Last Audit Id
+             * Format: uuid
+             */
+            last_audit_id: string;
+            /**
+             * Path
+             * @description The page's path on the site, to draft its fix as a change.
+             */
+            path: string;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "high" | "medium" | "low";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "fixed";
+            /**
+             * Subject
+             * @description What it points to: a link's target, a redirect's destination, a canonical address, a page missing from the sitemaps.
+             */
+            subject: string | null;
+            /**
+             * Url
+             * @description The page it is on, as the read fetched it.
+             */
+            url: string;
+        };
+        /** SiteAuditOut */
+        SiteAuditOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Fixed
+             * @description Open issues this read no longer showed.
+             */
+            fixed: number;
+            /**
+             * Found
+             * @description Issues this read showed.
+             */
+            found: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Opened
+             * @description Of those, issues no earlier audit had open.
+             */
+            opened: number;
+            /**
+             * Pages Audited
+             * @description Pages whose HTML was checked.
+             */
+            pages_audited: number;
+            /**
+             * Pages Unread
+             * @description Pages of the read with no HTML to check: refused, failed, answered an error, or without readable text.
+             */
+            pages_unread: number;
+            /**
+             * Read Finished At
+             * Format: date-time
+             */
+            read_finished_at: string;
+            /**
+             * Site Read Id
+             * Format: uuid
+             * @description The read of the site it audited (Research).
+             */
+            site_read_id: string;
+            /** Sitemap Read */
+            sitemap_read: boolean;
+            /**
+             * Truncated
+             * @description Kinds with more issues than are kept; none of their open issues closed.
+             */
+            truncated: string[];
         };
         /** SiteChangeIn */
         SiteChangeIn: {
@@ -21218,6 +21373,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SiteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_site_audit_issues_api_v1_orgs__org_id__brands__brand_id__sites__site_id__audit_issues_get: {
+        parameters: {
+            query?: {
+                status?: "open" | "fixed";
+            };
+            header?: never;
+            path: {
+                site_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteAuditIssueOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_site_audits_api_v1_orgs__org_id__brands__brand_id__sites__site_id__audits_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteAuditOut"][];
                 };
             };
             /** @description Validation Error */

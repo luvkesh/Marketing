@@ -38,6 +38,7 @@ with workflow.unsafe.imports_passed_through():
         ReplyCheckActivities,
         ResearchQuestionActivities,
         ReviewActivities,
+        SiteAuditActivities,
         SiteChangeActivities,
         SiteChangeCheckActivities,
         SiteReadActivities,
@@ -107,6 +108,8 @@ with workflow.unsafe.imports_passed_through():
         ReviewRequest,
         SignInReleaseReport,
         SignInReleaseRequest,
+        SiteAuditReport,
+        SiteAuditRequest,
         SiteChangeRequest,
         SiteReadPlan,
         SiteReadReport,
@@ -625,6 +628,30 @@ class SiteReadWorkflow:
             retry_policy=DB_RETRY,
         )
         return done
+
+
+# Up to 50 pages, each parsed in a child process with a wall limit of 60 seconds.
+AUDIT_TIMEOUT = timedelta(minutes=60)
+AUDIT_HEARTBEAT = timedelta(minutes=2)
+
+
+@workflow.defn(name="SiteAudit")
+class SiteAuditWorkflow:
+    """Audits the brand's site from a finished read of it (backlog 6.3.3), started by the
+    outbox relay under ``request.workflow_id`` when the read finishes. The audit is one
+    activity: it reads what the read stored and records the issues in one transaction, so a
+    retry finds the audit it made."""
+
+    @workflow.run
+    async def run(self, request: SiteAuditRequest) -> SiteAuditReport:
+        report: SiteAuditReport = await workflow.execute_activity_method(
+            SiteAuditActivities.run,
+            request,
+            start_to_close_timeout=AUDIT_TIMEOUT,
+            heartbeat_timeout=AUDIT_HEARTBEAT,
+            retry_policy=RetryPolicy(initial_interval=timedelta(seconds=30), maximum_attempts=3),
+        )
+        return report
 
 
 # Two planner attempts and one review; the bound stops a step that keeps asking for more.

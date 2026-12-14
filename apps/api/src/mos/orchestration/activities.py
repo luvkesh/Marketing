@@ -85,6 +85,8 @@ from mos.orchestration.types import (
     ReviewRequest,
     SignInReleaseReport,
     SignInReleaseRequest,
+    SiteAuditReport,
+    SiteAuditRequest,
     SiteReadPlan,
     SiteReadReport,
     SiteReadRequest,
@@ -100,6 +102,7 @@ from mos.publishing import engine as publishing
 from mos.research import capture as captures
 from mos.research import site as sites
 from mos.research.fetch import FetchUnavailableError, PageFetcher
+from mos.website import audit as site_audits
 from mos.website import publishing as site_publishing
 
 logger = logging.getLogger(__name__)
@@ -755,6 +758,8 @@ class SiteReadActivities:
 
     maker: async_sessionmaker[AsyncSession]
     fetcher: PageFetcher | None = None
+    # Keeps the pages the sitemaps listed, for technical audits (6.3.3).
+    store: ObjectStore | None = None
 
     @activity.defn(name="research_site_discover")
     async def discover(self, request: SiteReadRequest) -> SiteReadPlan:
@@ -762,7 +767,7 @@ class SiteReadActivities:
             raise ApplicationError("this worker cannot fetch pages", type="capture_setup")
         try:
             ids = await sites.discover(
-                self.maker, self.fetcher, request.org_id, request.site_read_id
+                self.maker, self.fetcher, request.org_id, request.site_read_id, self.store
             )
         except FetchUnavailableError as err:
             raise ApplicationError(err.detail or err.code, type=err.code) from None
@@ -781,6 +786,34 @@ class SiteReadActivities:
     ) -> SiteReadReport:
         row = await sites.fail(self.maker, request.org_id, request.site_read_id, reason, detail)
         return SiteReadReport(site_read_id=row.id, status=row.status, reason=row.reason)
+
+
+@dataclass
+class SiteAuditActivities:
+    """Audits a site from a finished read of it (mos.website.audit). Reads the read's stored
+    pages; parses each in a child process."""
+
+    maker: async_sessionmaker[AsyncSession]
+    store: ObjectStore
+
+    @activity.defn(name="website_site_audit")
+    async def run(self, request: SiteAuditRequest) -> SiteAuditReport:
+        async with _heartbeats(activity.info().heartbeat_timeout):
+            try:
+                made = await site_audits.audit_read(
+                    self.maker, self.store, request.org_id, request.site_read_id
+                )
+            except ProblemError as problem:
+                raise as_application_error(problem) from None
+        if made is None:
+            return SiteAuditReport(site_read_id=request.site_read_id)
+        return SiteAuditReport(
+            site_read_id=request.site_read_id,
+            audit_id=made.id,
+            found=made.found,
+            opened=made.opened,
+            fixed=made.fixed,
+        )
 
 
 @dataclass

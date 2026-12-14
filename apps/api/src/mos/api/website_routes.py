@@ -19,10 +19,15 @@ lab run need ``data.manage``, as measurement inputs do.
 A page's numbers before and after a change (6.3.2) are read with ``analytics.read``.
 Linking the site to the Search Console and Analytics accounts that read its pages needs
 ``data.manage``.
+
+The site's technical audits and their issues (6.3.3) are read with ``brand.read``. They are
+made when a read of the site (Research, ``brand.site_read``) finishes; nothing here
+changes them.
 """
 
 from datetime import UTC, date, datetime
 from typing import Annotated, Any, Literal
+from urllib.parse import urlsplit
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Response
@@ -36,8 +41,16 @@ from mos.core.errors import not_found
 from mos.integrations import service as integrations
 from mos.measurement import web_vitals as numbers
 from mos.measurement.values import MetricValue
+from mos.website import audit as site_audits
 from mos.website import changes, page_numbers, publishing, sites, vitals, zones
-from mos.website.models import CHANGE_KINDS, CHANGE_STATUSES, Site, SiteChange, SiteZone
+from mos.website.models import (
+    CHANGE_KINDS,
+    CHANGE_STATUSES,
+    Site,
+    SiteAuditIssue,
+    SiteChange,
+    SiteZone,
+)
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["website"])
 Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
@@ -901,3 +914,92 @@ async def get_change_numbers(site_id: UUID, change_id: UUID, s: Numbers, maker: 
             for a in found.accounts
         ],
     )
+
+
+# --- technical audits (6.3.3) -----------------------------------------------------------------
+
+IssueStatus = Literal["open", "fixed"]
+
+
+class SiteAuditOut(BaseModel):
+    id: UUID
+    site_read_id: UUID = Field(description="The read of the site it audited (Research).")
+    read_finished_at: datetime
+    pages_audited: int = Field(description="Pages whose HTML was checked.")
+    pages_unread: int = Field(
+        description="Pages of the read with no HTML to check: refused, failed, answered an "
+        "error, or without readable text."
+    )
+    sitemap_read: bool
+    found: int = Field(description="Issues this read showed.")
+    opened: int = Field(description="Of those, issues no earlier audit had open.")
+    fixed: int = Field(description="Open issues this read no longer showed.")
+    truncated: list[str] = Field(
+        description="Kinds with more issues than are kept; none of their open issues closed."
+    )
+    created_at: datetime
+
+
+class SiteAuditIssueOut(BaseModel):
+    id: UUID
+    kind: str
+    severity: Literal["high", "medium", "low"]
+    status: IssueStatus
+    url: str = Field(description="The page it is on, as the read fetched it.")
+    path: str = Field(description="The page's path on the site, to draft its fix as a change.")
+    subject: str | None = Field(
+        description="What it points to: a link's target, a redirect's destination, a "
+        "canonical address, a page missing from the sitemaps."
+    )
+    detail: str
+    first_audit_id: UUID
+    last_audit_id: UUID
+    fixed_audit_id: UUID | None
+    fixed_at: datetime | None
+    created_at: datetime
+
+
+def _issue_out(row: SiteAuditIssue) -> SiteAuditIssueOut:
+    return SiteAuditIssueOut(
+        id=row.id,
+        kind=row.kind,
+        severity=row.severity,
+        status=row.status,
+        url=row.url,
+        path=urlsplit(row.url).path or "/",
+        subject=row.subject,
+        detail=row.detail,
+        first_audit_id=row.first_audit_id,
+        last_audit_id=row.last_audit_id,
+        fixed_audit_id=row.fixed_audit_id,
+        fixed_at=row.fixed_at,
+        created_at=row.created_at,
+    )
+
+
+@router.get("/brands/{brand_id}/sites/{site_id}/audits", response_model=list[SiteAuditOut])
+async def list_site_audits(site_id: UUID, s: Read, maker: Maker) -> Any:
+    """The site's technical audits, newest read first (at most 10). An audit is made when a
+    read of the site (Research) finishes."""
+    async with tenant_session(s.ctx, maker) as session:
+        site = await sites.get(session, s.brand_id, site_id)
+        rows = await site_audits.audits(session, site.id)
+        return [SiteAuditOut.model_validate(r, from_attributes=True) for r in rows]
+
+
+@router.get(
+    "/brands/{brand_id}/sites/{site_id}/audit-issues", response_model=list[SiteAuditIssueOut]
+)
+async def list_site_audit_issues(
+    site_id: UUID,
+    s: Read,
+    maker: Maker,
+    status: Annotated[IssueStatus, Query()] = "open",
+) -> Any:
+    """The site's audit issues, most severe first (at most 500). An open issue is fixed
+    when a later read checks its page again and no longer finds it; fixes are made as site
+    changes."""
+    async with tenant_session(s.ctx, maker) as session:
+        site = await sites.get(session, s.brand_id, site_id)
+        rows = await site_audits.issues(session, site.id, status)
+        return [_issue_out(r) for r in rows]

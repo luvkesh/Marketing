@@ -14,6 +14,7 @@ from sqlalchemy import (
     String,
     UniqueConstraint,
     Uuid,
+    func,
     text,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
@@ -53,6 +54,27 @@ SENT = (*IN_FLIGHT, "published", "failed", "rolled_back")
 SETTLED = ("rejected", "superseded", "published", "failed", "rolled_back")
 MAX_CHANGE_CLAIMS = 20
 MAX_PUBLISH_ATTEMPTS = 5
+# A technical audit's issues (backlog 6.3.3): how much each matters, and whether a later
+# read found it gone.
+SEVERITIES = ("high", "medium", "low")
+ISSUE_STATUSES = ("open", "fixed")
+ISSUE_KINDS = (
+    "http_error",
+    "unreachable",
+    "redirect",
+    "noindex",
+    "missing_title",
+    "duplicate_title",
+    "missing_description",
+    "duplicate_description",
+    "missing_canonical",
+    "multiple_canonicals",
+    "canonical_off_site",
+    "canonical_broken",
+    "broken_link",
+    "no_sitemap",
+    "not_in_sitemap",
+)
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -306,3 +328,116 @@ class SiteChange(IdMixin, TimestampMixin, Base):
     url: Mapped[str | None] = mapped_column(String(2000))
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     reason: Mapped[str | None] = mapped_column(String(1000))
+
+
+class SiteAudit(IdMixin, Base):
+    """A technical audit of a site from one finished read of it (backlog 6.3.3): what the
+    read's pages showed, how many issues it found and how many earlier ones it found gone.
+    One per site and read."""
+
+    __tablename__ = "site_audit"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "site_id"],
+            ["site.organization_id", "site.brand_id", "site.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "site_read_id"],
+            [
+                "research_site_read.organization_id",
+                "research_site_read.brand_id",
+                "research_site_read.id",
+            ],
+        ),
+        UniqueConstraint("site_id", "site_read_id"),
+        CheckConstraint(
+            "pages_audited >= 0 AND pages_unread >= 0 AND found >= 0 AND opened >= 0"
+            " AND fixed >= 0",
+            name="counts_valid",
+        ),
+        Index("ix_site_audit_site", "site_id", "read_finished_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    site_id: Mapped[UUID]
+    site_read_id: Mapped[UUID]
+    # When the read finished: audits are ordered by it, and an older read never closes
+    # what a newer one found.
+    read_finished_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # Pages whose HTML was checked, and pages of the read with no HTML to check (refused,
+    # failed, or without readable text).
+    pages_audited: Mapped[int] = mapped_column(Integer)
+    pages_unread: Mapped[int] = mapped_column(Integer)
+    sitemap_read: Mapped[bool]
+    found: Mapped[int] = mapped_column(Integer)
+    opened: Mapped[int] = mapped_column(Integer)
+    fixed: Mapped[int] = mapped_column(Integer)
+    # Kinds with more issues than are kept; open ones of these kinds are not closed.
+    truncated: Mapped[list[str]] = mapped_column(ARRAY(String(40)), default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class SiteAuditIssue(IdMixin, Base):
+    """One problem a technical audit found on a page of a site (backlog 6.3.3). It stays
+    open while later audits find it again, and is fixed once an audit reads the page (or,
+    for the site's sitemap, the site) and no longer finds it. Never deleted; fixes are made
+    as site changes."""
+
+    __tablename__ = "site_audit_issue"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "site_id"],
+            ["site.organization_id", "site.brand_id", "site.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "first_audit_id"],
+            ["site_audit.organization_id", "site_audit.brand_id", "site_audit.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "last_audit_id"],
+            ["site_audit.organization_id", "site_audit.brand_id", "site_audit.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "fixed_audit_id"],
+            ["site_audit.organization_id", "site_audit.brand_id", "site_audit.id"],
+        ),
+        CheckConstraint(_in("kind", ISSUE_KINDS), name="kind_valid"),
+        CheckConstraint(_in("severity", SEVERITIES), name="severity_valid"),
+        CheckConstraint(_in("status", ISSUE_STATUSES), name="status_valid"),
+        CheckConstraint(
+            "(status = 'fixed') = (fixed_audit_id IS NOT NULL AND fixed_at IS NOT NULL)",
+            name="fixed_names_audit",
+        ),
+        # One open issue per site and key (kind, page and what it points to).
+        Index(
+            "uq_site_audit_issue_open",
+            "site_id",
+            "key",
+            unique=True,
+            postgresql_where=text("status = 'open'"),
+        ),
+        Index("ix_site_audit_issue_site", "site_id", "status"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    site_id: Mapped[UUID]
+    kind: Mapped[str] = mapped_column(String(40))
+    severity: Mapped[str] = mapped_column(String(10))
+    # The page it is on (the address a read fetched) and what it points to, if anything:
+    # a broken link's target, a redirect's destination, a canonical, an unlisted page.
+    url: Mapped[str] = mapped_column(String(2000))
+    subject: Mapped[str | None] = mapped_column(String(2000))
+    detail: Mapped[str] = mapped_column(String(500))
+    # A SHA-256 of kind, url and subject.
+    key: Mapped[str] = mapped_column(String(64))
+    status: Mapped[str] = mapped_column(String(10), default="open")
+    first_audit_id: Mapped[UUID]
+    last_audit_id: Mapped[UUID]
+    fixed_audit_id: Mapped[UUID | None]
+    fixed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

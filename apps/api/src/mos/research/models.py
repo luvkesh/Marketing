@@ -261,6 +261,9 @@ class ResearchSiteRead(IdMixin, Base):
     # The sitemaps that were read, and how many of the site's pages they listed.
     sitemaps: Mapped[list[str]] = mapped_column(ARRAY(String(2000)), default=list)
     pages_listed: Mapped[int | None] = mapped_column(Integer)
+    # The site's pages the sitemaps listed, one address per line, in object storage
+    # (backlog 6.3.3: a technical audit checks the site's links against them).
+    listed_storage_key: Mapped[str | None] = mapped_column(String(500))
     requested_by: Mapped[UUID]
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

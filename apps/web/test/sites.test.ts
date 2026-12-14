@@ -1,0 +1,93 @@
+import { describe, expect, it } from "vitest";
+
+import { problemState } from "@/lib/form";
+import { visibleNav } from "@/lib/nav";
+import {
+  CHANGE_STATUS,
+  changeActions,
+  changeKindLabel,
+  changeStatusText,
+  diffFields,
+  previewDocument,
+  zoneText,
+} from "@/lib/sites";
+
+describe("site changes", () => {
+  it("shows only the fields a change sets differently, in reading order", () => {
+    const before = { title: "About us", body: "<p>Old</p>" };
+    const after = { body: "<p>Old</p>", title: "About our team", meta_description: "Who plans your trips" };
+    expect(diffFields(before, after)).toEqual([
+      { field: "title", before: "About us", after: "About our team" },
+      { field: "meta_description", before: "", after: "Who plans your trips" },
+    ]);
+    // A rollback empties a field the change had added.
+    expect(diffFields({ title: "About our team", meta_description: "x" }, { title: "About us", meta_description: "" })).toEqual([
+      { field: "title", before: "About our team", after: "About us" },
+      { field: "meta_description", before: "x", after: "" },
+    ]);
+    // A new page has nothing before it.
+    expect(diffFields(null, { title: "Offers", body: "<p>Hi</p>" }).map((d) => d.field)).toEqual(["title", "body"]);
+  });
+
+  it("builds a preview that escapes the title and keeps the body as written", () => {
+    const doc = previewDocument({ title: "Fares <b>today</b>", body: "<p>Hill stations</p>", meta_title: "A & B" });
+    expect(doc).toContain("<h1>Fares &lt;b&gt;today&lt;/b&gt;</h1>");
+    expect(doc).toContain("<p>Hill stations</p>");
+    expect(doc).toContain("Preview: A &amp; B");
+    expect(doc.startsWith("<!doctype html>")).toBe(true);
+  });
+
+  it("offers each step to the roles that may take it, never review to the writer", () => {
+    const me = "u1";
+    const draft = { status: "draft" as const, kind: "update" as const, created_by: me };
+    expect(changeActions(draft, "marketer", me).submit).toBe(true);
+    expect(changeActions(draft, "approver", "u2").submit).toBe(false);
+    const review = { ...draft, status: "in_review" as const };
+    expect(changeActions(review, "owner", me).decide).toBe(false);
+    expect(changeActions(review, "approver", "u2").decide).toBe(true);
+    expect(changeActions(review, "marketer", "u2").decide).toBe(false);
+    const approved = { ...draft, status: "approved" as const };
+    expect(changeActions(approved, "marketer", me).publish).toBe(true);
+    expect(changeActions(approved, "approver", "u2").publish).toBe(false);
+    const published = { ...draft, status: "published" as const };
+    expect(changeActions(published, "marketer", me).rollBack).toBe(true);
+    expect(changeActions(published, "viewer", "u2").rollBack).toBe(false);
+    expect(changeActions({ ...published, kind: "rollback" as const }, "owner", me).rollBack).toBe(false);
+  });
+
+  it("names every status and says where a change stands", () => {
+    for (const status of Object.keys(CHANGE_STATUS) as (keyof typeof CHANGE_STATUS)[]) {
+      expect(CHANGE_STATUS[status].label).not.toBe("");
+      expect(changeStatusText({ status, reason: null, kind: "update" })).not.toBe("");
+    }
+    expect(changeStatusText({ status: "failed", reason: "The CMS refused it: stale", kind: "update" })).toBe(
+      "The CMS refused it: stale",
+    );
+    expect(changeKindLabel({ kind: "rollback" })).toBe("Rollback");
+  });
+
+  it("says which zone protects a page", () => {
+    expect(zoneText({ kind: "path", pattern: "**/cart/**", source: "default" })).toBe("**/cart/** (always protected)");
+    expect(zoneText({ kind: "resource", pattern: "theme", source: "platform" })).toBe("theme files (protected by the CMS)");
+  });
+
+  it("turns site problems into messages, naming the protecting zone", () => {
+    const zone = problemState({
+      type: "about:blank",
+      title: "Checkout pages are never changed by the product.",
+      status: 409,
+      code: "protected_zone",
+      detail: { zone: { kind: "path", pattern: "**/checkout/**", source: "default" } },
+    });
+    expect(zone.error).toBe("Checkout pages are never changed by the product.");
+    expect(zone.details).toEqual(["Protected zone: **/checkout/**"]);
+    const changed = problemState({ type: "about:blank", title: "x", status: 409, code: "page_changed" });
+    expect(changed.error).toMatch(/^The page changed on the site since this was published/);
+  });
+
+  it("lists the Website page for every member", () => {
+    for (const role of ["owner", "marketer", "viewer"]) {
+      expect(visibleNav(role).map((n) => n.segment)).toContain("website");
+    }
+  });
+});

@@ -3217,6 +3217,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/pages/{ref}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Page
+         * @description One page as its CMS returns it now, with its fields, for drafting a change; marked if
+         *     a zone protects it. 404 ``page_not_found``.
+         */
+        get: operations["get_page_api_v1_orgs__org_id__brands__brand_id__sites__site_id__pages__ref__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/protection": {
         parameters: {
             query?: never;
@@ -5993,6 +6014,11 @@ export interface components {
          */
         CmsOut: {
             /**
+             * Fields
+             * @description The page fields the product may set.
+             */
+            fields: string[];
+            /**
              * Kinds
              * @description Kinds of page the product may write.
              */
@@ -8437,6 +8463,36 @@ export interface components {
             start: string;
             /** Timezone */
             timezone: string;
+        };
+        /** PageDetailOut */
+        PageDetailOut: {
+            /**
+             * Fields
+             * @description The page's text as the CMS returns it now.
+             */
+            fields: {
+                [key: string]: string;
+            };
+            /** Kind */
+            kind: string;
+            /** Path */
+            path: string;
+            /** Protected */
+            protected: boolean;
+            /** Ref */
+            ref: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "live" | "draft";
+            /** Title */
+            title: string;
+            /** Url */
+            url: string | null;
+            /** Version */
+            version: string;
+            zone: components["schemas"]["ZoneOut"] | null;
         };
         /** PageOut */
         PageOut: {
@@ -19492,6 +19548,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PageOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_page_api_v1_orgs__org_id__brands__brand_id__sites__site_id__pages__ref__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                ref: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageDetailOut"];
                 };
             };
             /** @description Validation Error */

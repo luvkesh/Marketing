@@ -1,0 +1,86 @@
+import { Badge, Card, EmptyState, Field, Input, PageHeader, Select } from "@mos/ui";
+import Link from "next/link";
+
+import { ActionForm } from "@/components/action-form";
+import { api, data } from "@/lib/api";
+import { platformLabel } from "@/lib/integrations";
+import { SITE_ROLES } from "@/lib/sites";
+
+import { addSite } from "./actions";
+
+/** The brand's websites (backlog 6.1): each changed through its CMS account, or by a person. */
+export default async function Website({ params }: { params: Promise<{ org: string; brand: string }> }) {
+  const { org, brand } = await params;
+  const base = `/o/${org}/b/${brand}`;
+  const client = await api(`${base}/website`);
+  const path = { org_id: org, brand_id: brand };
+  const [me, sites, accounts] = await Promise.all([
+    client.GET("/api/v1/me").then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites", { params: { path } }).then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path } }).then(data),
+  ]);
+  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
+  const taken = new Set(sites.filter((s) => s.status === "active").map((s) => s.integration_account_id));
+  const cms = accounts.filter((a) => a.channel === "website" && a.status === "connected" && !taken.has(a.id));
+  return (
+    <>
+      <PageHeader
+        title="Website"
+        description="The brand's websites. A change to a page is drafted against the page as its CMS returns it, checked, approved by someone who did not write it, and published through the Action Gateway. Checkout, cart, account and legal pages, theme code and the zones you add are never changed here."
+      />
+      {sites.length === 0 ? (
+        <Card className="mb-4">
+          <EmptyState title="No sites yet">
+            Connect the site&apos;s CMS under Integrations, then add the site here. A site without a CMS account is
+            changed by a person.
+          </EmptyState>
+        </Card>
+      ) : (
+        <ul className="mb-4 flex flex-col gap-3" data-testid="sites">
+          {sites.map((s) => (
+            <li key={s.id}>
+              <Card className="flex flex-wrap items-center gap-3">
+                <Link className="font-medium text-accent hover:underline" href={`${base}/website/${s.id}`}>
+                  {s.name}
+                </Link>
+                <span className="text-[13px] text-fg-muted">{s.base_url}</span>
+                <Badge tone={s.mode === "cms" ? "accent" : "neutral"}>
+                  {s.mode === "cms" ? `Through ${s.cms?.name ?? platformLabel(s.platform ?? "")}` : "Changed by a person"}
+                </Badge>
+                {s.status === "archived" ? <Badge tone="neutral">Archived</Badge> : null}
+                {s.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+              </Card>
+            </li>
+          ))}
+        </ul>
+      )}
+      {SITE_ROLES.includes(role) ? (
+        <Card className="flex flex-col gap-3">
+          <h2 className="font-medium">Add a site</h2>
+          <ActionForm action={addSite.bind(null, org, brand)} submitLabel="Add site">
+            <Field id="name" label="Name">
+              <Input id="name" name="name" required maxLength={100} placeholder="Main site" />
+            </Field>
+            <Field
+              id="integration_account_id"
+              label="CMS account"
+              hint="Its site's address is the one the CMS reports, so it is verified."
+            >
+              <Select id="integration_account_id" name="integration_account_id" defaultValue={cms[0]?.id ?? ""}>
+                {cms.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {platformLabel(a.platform)}: {a.display_name}
+                  </option>
+                ))}
+                <option value="">No CMS account: a person changes it</option>
+              </Select>
+            </Field>
+            <Field id="base_url" label="Address (without a CMS account)" hint="HTTPS only, for example https://www.example.com.">
+              <Input id="base_url" name="base_url" maxLength={300} />
+            </Field>
+          </ActionForm>
+        </Card>
+      ) : null}
+    </>
+  );
+}

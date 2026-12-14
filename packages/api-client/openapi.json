@@ -5725,6 +5725,14 @@
       "CmsOut": {
         "description": "What the site's CMS lets the product change.",
         "properties": {
+          "fields": {
+            "description": "The page fields the product may set.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
           "kinds": {
             "description": "Kinds of page the product may write.",
             "items": {
@@ -5764,7 +5772,8 @@
           "paths",
           "staging",
           "revisions",
-          "verified_by"
+          "verified_by",
+          "fields"
         ],
         "title": "CmsOut",
         "type": "object"
@@ -12339,6 +12348,85 @@
           "end"
         ],
         "title": "OutsideHours",
+        "type": "object"
+      },
+      "PageDetailOut": {
+        "properties": {
+          "fields": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The page's text as the CMS returns it now.",
+            "title": "Fields",
+            "type": "object"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "protected": {
+            "title": "Protected",
+            "type": "boolean"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "live",
+              "draft"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          },
+          "zone": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ZoneOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ref",
+          "kind",
+          "path",
+          "status",
+          "version",
+          "title",
+          "url",
+          "protected",
+          "zone",
+          "fields"
+        ],
+        "title": "PageDetailOut",
         "type": "object"
       },
       "PageOut": {
@@ -37645,6 +37733,84 @@
           }
         ],
         "summary": "List Pages",
+        "tags": [
+          "website"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/pages/{ref}": {
+      "get": {
+        "description": "One page as its CMS returns it now, with its fields, for drafting a change; marked if\na zone protects it. 404 ``page_not_found``.",
+        "operationId": "get_page_api_v1_orgs__org_id__brands__brand_id__sites__site_id__pages__ref__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Site Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "ref",
+            "required": true,
+            "schema": {
+              "title": "Ref",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Page",
         "tags": [
           "website"
         ]

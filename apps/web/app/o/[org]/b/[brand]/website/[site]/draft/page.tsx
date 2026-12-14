@@ -1,0 +1,107 @@
+import { Card, Field, InlineAlert, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import Link from "next/link";
+
+import { ActionForm } from "@/components/action-form";
+import { api, data } from "@/lib/api";
+import { problemState } from "@/lib/form";
+import { FIELD_LABEL, FIELDS, type FieldName, zoneText } from "@/lib/sites";
+
+import { draftChange } from "../../actions";
+
+const LONG: ReadonlySet<FieldName> = new Set(["body", "excerpt", "meta_description"]);
+const HINT: Partial<Record<FieldName, string>> = {
+  body: "HTML: paragraphs, headings, lists, links and images with alt text. No scripts, frames, forms or styles.",
+  meta_title: "Search engines show about 60 characters.",
+  meta_description: "Search engines show 50 to 160 characters.",
+  canonical: "An HTTPS address on this site.",
+};
+
+/** Drafts a change: an update of a page (`?ref=`), read from the CMS now, or a new page. */
+export default async function DraftChange({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ org: string; brand: string; site: string }>;
+  searchParams: Promise<{ ref?: string }>;
+}) {
+  const { org, brand, site: siteId } = await params;
+  const { ref } = await searchParams;
+  const back = `/o/${org}/b/${brand}/website/${siteId}`;
+  const client = await api(`${back}/draft`);
+  const path = { org_id: org, brand_id: brand, site_id: siteId };
+  const site = await client
+    .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}", { params: { path } })
+    .then(data);
+  const page = ref
+    ? await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/pages/{ref}", {
+        params: { path: { ...path, ref } },
+      })
+    : null;
+  const fields = FIELDS.filter((f) => site.cms?.fields.includes(f));
+  const kinds = site.cms?.kinds ?? [];
+  const title = page?.data ? `Change ${page.data.path}` : "Draft a new page";
+  return (
+    <>
+      <PageHeader
+        title={title}
+        description="A draft changes nothing on the site. Sending it for review runs its checks; someone who did not write it approves it, and publishing it goes through the Action Gateway."
+      />
+      <p className="mb-4 text-[13px]">
+        <Link className="text-accent hover:underline" href={back}>
+          Back to {site.name}
+        </Link>
+      </p>
+      {page?.error ? (
+        <InlineAlert tone="danger" title={problemState(page.error).error ?? "The page could not be read."} />
+      ) : page?.data?.protected && page.data.zone ? (
+        <InlineAlert tone="warning" title="This page is protected and never changed here.">
+          {page.data.zone.reason} ({zoneText(page.data.zone)}). Change it in the CMS itself.
+        </InlineAlert>
+      ) : (
+        <Card>
+          <ActionForm action={draftChange.bind(null, org, brand, siteId)} submitLabel="Save draft">
+            {page?.data ? (
+              <>
+                <input type="hidden" name="page_ref" value={page.data.ref} />
+                <p className="text-[13px] text-fg-muted">
+                  As the CMS returns it now (version {page.data.version}). Publishing later is refused if someone edits
+                  the page in the CMS meanwhile.
+                </p>
+              </>
+            ) : (
+              <div className="flex flex-wrap gap-3">
+                <Field id="page_kind" label="Kind">
+                  <Select id="page_kind" name="page_kind" defaultValue={kinds.includes("post") ? "post" : kinds[0]}>
+                    {kinds.map((k) => (
+                      <option key={k} value={k}>
+                        {k} (at {site.cms?.paths[k] ?? "/{slug}"})
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+                <Field id="slug" label="Slug" hint="Lower-case letters and digits joined by -.">
+                  <Input id="slug" name="slug" required maxLength={100} pattern="[a-z0-9]+(-[a-z0-9]+)*" />
+                </Field>
+              </div>
+            )}
+            {fields.map((f) => (
+              <Field key={f} id={f} label={FIELD_LABEL[f]} hint={HINT[f]}>
+                {LONG.has(f) ? (
+                  <Textarea
+                    id={f}
+                    name={f}
+                    rows={f === "body" ? 12 : 3}
+                    defaultValue={page?.data?.fields[f] ?? ""}
+                    required={f === "body" && !page?.data}
+                  />
+                ) : (
+                  <Input id={f} name={f} defaultValue={page?.data?.fields[f] ?? ""} required={f === "title"} />
+                )}
+              </Field>
+            ))}
+          </ActionForm>
+        </Card>
+      )}
+    </>
+  );
+}

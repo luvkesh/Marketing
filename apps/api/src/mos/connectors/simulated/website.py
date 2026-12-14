@@ -414,6 +414,7 @@ class SimulatedSite:
 
     def _update(self, account: Account, action: ApprovedAction, stale_public: bool) -> _Page:
         payload = action.payload
+        self._seed(account.account_ref)
         page = self._cms.pages.get(str(payload.get("ref", "")))
         if page is None or page.account_ref != account.account_ref:
             raise PermanentError(f"{NAMES[self.cms]} has no such page on this site")

@@ -210,6 +210,28 @@ const MESSAGES: Record<string, string> = {
   not_cancellable: "This publication has already gone out, or is going out now.",
   link_not_for_channel: "That is not a link to a post on this channel.",
   not_awaiting_person: "This publication is not waiting to be posted by hand.",
+  site_exists: "This site, or this CMS account, already backs an active site.",
+  site_archived: "This site is archived.",
+  https_required: "The site's address must start with https://.",
+  invalid_url: "Write the site's address, such as https://www.example.com.",
+  assisted_site: "This site has no CMS account: a person changes its pages in the CMS.",
+  not_a_cms: "The site's account cannot change pages.",
+  zone_exists: "That zone is already there.",
+  invalid_zone: "Write a path such as /offers/** or a kind of resource.",
+  invalid_path: "That is not a path on the site.",
+  page_exists: "The site already has a page at that address. Change that page instead.",
+  page_not_found: "The CMS no longer has that page. Refresh the page list.",
+  nothing_changed: "The draft reads as the page does now. Change something first.",
+  kind_not_writable: "The product does not write pages of that kind on this CMS.",
+  field_not_writable: "This CMS does not take one of the fields from the product.",
+  change_in_progress: "Another change to this page is on its way. Wait for it to finish.",
+  not_a_draft: "Only a draft can be sent for review.",
+  not_in_review: "This change is not waiting for review.",
+  creator_cannot_review: "You wrote this change, so someone else must approve or reject it.",
+  not_approved: "Only an approved change can be published.",
+  not_published: "Only a published change can be rolled back.",
+  not_rollbackable: "A rollback is not rolled back. Draft the page again instead.",
+  page_changed: "The page changed on the site since this was published. Draft the page again instead.",
 };
 
 /** Turns an API problem into a message a person can act on. */
@@ -228,6 +250,10 @@ function problemDetails(code: string, detail: unknown): string[] | undefined {
     const d = detail as Record<string, unknown>;
     if (code === "action_not_allowed" && Array.isArray(d.reasons)) {
       return (d.reasons as Record<string, unknown>[]).map((r) => String(r.message ?? r.code ?? ""));
+    }
+    if (code === "protected_zone" && d.zone && typeof d.zone === "object") {
+      const z = d.zone as Record<string, unknown>;
+      return [`Protected zone: ${String(z.pattern ?? "")}`];
     }
     if (code === "grade_above_sources" && typeof d.best_allowed === "string") {
       return [`These sources allow grade ${d.best_allowed} at best.`];

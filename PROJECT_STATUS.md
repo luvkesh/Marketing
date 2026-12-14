@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #70 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #71 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,12 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "Meta sign-in and Facebook Page insights" (stacked on Search Console): backlog 2.5.3 for Meta and the Facebook part of 2.6.5.
+  - Meta sign-in (`mos.connectors.oauth.META`, Graph API v26.0, docs read 2026-12-13): Facebook Login dialog with the permissions (or a Facebook Login for Business configuration when `MOS_META_LOGIN_CONFIG_ID` is set); the code becomes a long-lived token (about 60 days); the permissions actually granted come from `/me/permissions`, so an unticked one ends the sign-in with `scope_missing`. Meta issues no refresh token, so near its end the account is marked expired and the person signs in again. Settings `MOS_META_APP_ID`, `MOS_META_APP_SECRET`, `MOS_META_LOGIN_CONFIG_ID`.
+  - `mos.connectors.facebook_pages` (platform `facebook_pages`, channel `facebook`, fills `meta_insights` sources via the new profile field `source_kind`): lists the Pages the person works on; a sync reads the Page's own token for the call and daily `page_media_view` (views, Meta's replacement for impressions) → `impressions`, `page_total_media_view_unique` → `reach`, `page_post_engagements` → `engagements`. Paging links (which carry the token) are not stored. `mos.connectors.meta_api` maps Meta's documented error codes (sign in again, throttled with Meta's regain estimate, retry, refused) without passing on Meta's messages.
+  - Web: "Sign in with Facebook" for Facebook Pages.
+  - Verified: 21 tests against recorded Meta answers (dialog without PKCE and with a business configuration; code → long-lived token with granted permissions; error text never passed on; conformance kit; Page listing over cursors; the Page token used for insights and never stored; day mapping from `end_time`; refusals; every error class; and through the API and worker: a declined permission stores nothing, a Page connected and synced into a live `meta_insights` source, and an expiring Meta sign-in marks the account expired).
+  - Not yet: Instagram insights (next), a run against a real Page (needs the user's Meta app after App Review), `appsecret_proof`, revoking at Meta.
 - P2 PR "Search Console connector" (stacked on the sign-in pages): backlog 2.6.5, the Search Console part.
   - `mos.connectors.search_console` (platform `search_console`, channel `organic_search`, Google sign-in with `webmasters.readonly`), built from the official docs read 2026-12-13 (links on the profile and in its README). At sign-in it lists the sites the person can read (owners, full and restricted users; domain properties shown as "example.com (domain)"). A sync (`daily_search`, at most 92 days) asks Search Analytics for final data grouped by date, keeps the answer as the raw payload and parses `clicks`, `impressions` and `position_impressions` (average position times impressions, so the `avg_search_position` KPI weights by impressions).
   - Missing is not zero: Google omits days without data and only final data is read, so a day with no row has no number. Fractional or negative counts, positions below 1 and days outside the window are refused. 429 without Retry-After waits the documented 15 minutes. Syncs every 12 hours and re-reads the last five days (`settlement_days` 4).

@@ -2,6 +2,7 @@
 
 from functools import cache
 
+from mos.connectors.facebook_pages import FacebookPages
 from mos.connectors.ga4 import GoogleAnalytics
 from mos.connectors.sdk import Connector, PermanentError
 from mos.connectors.search_console import SearchConsole
@@ -10,7 +11,12 @@ from mos.connectors.simulated import SimulatedSocial
 
 @cache
 def connectors() -> dict[str, Connector]:
-    available: list[Connector] = [SimulatedSocial(), GoogleAnalytics(), SearchConsole()]
+    available: list[Connector] = [
+        SimulatedSocial(),
+        GoogleAnalytics(),
+        SearchConsole(),
+        FacebookPages(),
+    ]
     return {c.profile.platform: c for c in available}
 
 

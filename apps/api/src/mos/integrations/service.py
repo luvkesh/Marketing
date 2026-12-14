@@ -261,7 +261,7 @@ async def connect(
             session,
             ctx,
             brand_id,
-            kind="simulated" if profile.simulated else platform,
+            kind="simulated" if profile.simulated else (profile.source_kind or platform),
             connector=platform,
             name=f"{display_name} ({platform})",
             channel=profile.channel,

@@ -87,6 +87,11 @@ class Settings(BaseSettings):
     oauth_timeout_seconds: float = Field(default=15.0, gt=0, le=60)
     google_oauth_client_id: str | None = None
     google_oauth_client_secret: SecretStr | None = None
+    # Meta (Facebook Login). A Facebook Login for Business configuration, when set, is sent
+    # instead of the list of permissions, as Meta recommends for business apps.
+    meta_app_id: str | None = None
+    meta_app_secret: SecretStr | None = None
+    meta_login_config_id: str | None = None
     # Model gateway (ADR-005, ADR-018). "fake" is deterministic and refused outside local/CI
     # when a gateway is built; "anthropic" needs the Claude API key.
     model_gateway: Literal["anthropic", "fake"] = "fake"

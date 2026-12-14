@@ -14,7 +14,7 @@ from typing import Any
 from uuid import UUID
 
 from pydantic import SecretStr
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
@@ -52,6 +52,8 @@ class CredentialStatus:
     has_refresh_token: bool
     key_provider: str
     stored_at: datetime
+    # Whether we know whose grant it is at the provider (see ``other_holders``).
+    subject_known: bool = False
 
 
 def context(organization_id: UUID, credential_id: UUID) -> dict[str, str]:
@@ -80,6 +82,7 @@ def _status(row: IntegrationCredential) -> CredentialStatus:
         row.has_refresh_token,
         row.key_provider,
         row.updated_at,
+        row.subject_hash is not None,
     )
 
 
@@ -145,11 +148,17 @@ async def store(
     *,
     brand_id: UUID,
     provider: str,
+    subject_hash: str | None = None,
 ) -> CredentialStatus:
     """Seal a new sign-in for the brand. The database checks the brand is the caller's."""
     plaintext = _plaintext(tokens)
     row = IntegrationCredential(
-        id=uuid7(), organization_id=ctx.org_id, brand_id=brand_id, provider=provider, version=1
+        id=uuid7(),
+        organization_id=ctx.org_id,
+        brand_id=brand_id,
+        provider=provider,
+        version=1,
+        subject_hash=subject_hash,
     )
     session.add(row)
     return await _seal_into(session, ctx, sealer, row, tokens, plaintext)
@@ -215,6 +224,20 @@ async def reveal(
 async def status(session: AsyncSession, credential_id: UUID) -> CredentialStatus | None:
     row = await session.get(IntegrationCredential, credential_id)
     return _status(row) if row is not None else None
+
+
+async def other_holders(session: AsyncSession, credential_id: UUID) -> int | None:
+    """How many other stored sign-ins, in any organization, are grants of the same person
+    to the same provider. None when it is not known whose grant this one is. The count
+    comes from a database function that returns nothing but the number."""
+    row = await _row(session, credential_id)
+    if row is None or row.subject_hash is None:
+        return None
+    count = await session.scalar(
+        text("SELECT mos_sign_in_holders(:provider, :subject_hash, :id)"),
+        {"provider": row.provider, "subject_hash": row.subject_hash, "id": row.id},
+    )
+    return int(count or 0)
 
 
 async def destroy(session: AsyncSession, ctx: OrgContext, credential_id: UUID, reason: str) -> bool:

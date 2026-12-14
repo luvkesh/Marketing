@@ -57,3 +57,7 @@ class IntegrationCredential(IdMixin, TimestampMixin, Base):
     version: Mapped[int] = mapped_column(Integer)
     # The person who signed in; None when the connector worker refreshed the token.
     stored_by: Mapped[UUID | None]
+    # Whose grant this is at the provider: HMAC-SHA256 of the provider's user id under the
+    # deployment's ``sign_in_subject_key``. None when unknown (then it is never revoked at
+    # the provider, which would also cut off that person's other sign-ins).
+    subject_hash: Mapped[str | None] = mapped_column(String(64))

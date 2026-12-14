@@ -399,7 +399,12 @@ async def test_an_account_is_connected_with_a_meta_sign_in_and_synced_by_the_wor
     )
     assert (report.created, report.written) == (True, 3)
     # Every Graph call made with a token, at sign-in and in the worker, was signed.
-    assert {path for path, _ in meta.signed} == {"me/permissions", "me/accounts", f"{IG}/insights"}
+    assert {path for path, _ in meta.signed} == {
+        "me",
+        "me/permissions",
+        "me/accounts",
+        f"{IG}/insights",
+    }
     assert all(ok for _, ok in meta.signed)
 
     ctx = OrgContext(org.org_id, "system", None)

@@ -18,8 +18,11 @@ Backlog 2.6.5. Reads a brand's website traffic from a GA4 property, with a Googl
 - Predefined reports (channel groups): https://developers.google.com/analytics/devguides/reporting/data/v1/predefined-reports
 - Data freshness ("Data processing can take 24-48 hours"):
   https://support.google.com/analytics/answer/11198161
-- Google sign-in for web server apps (used by `mos.connectors.oauth`):
+- Google sign-in for web server apps (used by `mos.connectors.oauth`), including revoking
+  ("Revocation removes all OAuth 2.0 scopes previously granted"):
   https://developers.google.com/identity/protocols/oauth2/web-server
+- OpenID Connect (the `openid` scope; `sub` names the Google Account and is "never reused"):
+  https://developers.google.com/identity/openid-connect/openid-connect
 
 ## What it does
 
@@ -67,6 +70,12 @@ The connector never sees a refresh token or the vault. The connector worker
 five minutes before it ends (sealing the new one in its place), and passes only the access
 token in `Account.access_token` for the one call. The API process cannot sync this
 platform (409 `sync_in_worker`); syncs run on the AccountSync schedule (every 6 hours).
+
+Every Google sign-in also asks for `openid`, so the token answer says whose Google Account
+granted it (`sub`, stored only as a keyed hash). When the last account using a sign-in is
+disconnected, the worker revokes the refresh token at Google, which withdraws the whole
+grant, but only if no other stored sign-in of the same Google Account exists in any
+organization; otherwise it only deletes our copy. Search Console sign-ins work the same way.
 
 ## Limits and not done
 

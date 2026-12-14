@@ -39,7 +39,8 @@ test("platform sign-in: sent to Google with PKCE, a refusal and a forged return 
     client_id: "e2e-client.apps.googleusercontent.com",
     redirect_uri: "http://localhost:3000/integrations/callback",
     response_type: "code",
-    scope: "https://www.googleapis.com/auth/analytics.readonly",
+    // openid: the answer then says whose Google Account granted it.
+    scope: "https://www.googleapis.com/auth/analytics.readonly openid",
     code_challenge_method: "S256",
     access_type: "offline",
   });

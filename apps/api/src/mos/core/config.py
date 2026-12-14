@@ -119,6 +119,11 @@ class Settings(BaseSettings):
     meta_app_id: str | None = None
     meta_app_secret: SecretStr | None = None
     meta_login_config_id: str | None = None
+    # Keys the hash that records whose Google or Meta grant each sign-in is, so a grant is
+    # revoked at the provider only when no other sign-in of that person uses it. Unset: no
+    # sign-in is ever revoked at the provider (only deleted here). Never rotate it: hashes
+    # made under another key would not match, and a shared grant could be revoked.
+    sign_in_subject_key: SecretStr | None = None
     # Model gateway (ADR-005, ADR-018). "fake" is deterministic and refused outside local/CI
     # when a gateway is built; "anthropic" needs the Claude API key.
     model_gateway: Literal["anthropic", "fake"] = "fake"

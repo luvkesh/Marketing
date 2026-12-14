@@ -12,6 +12,7 @@ A sign-in is personal: only the person who started it can complete it or connect
 One that no account was connected from is deleted from the vault once it expires.
 """
 
+import hashlib
 import hmac
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -19,6 +20,7 @@ from typing import cast
 from uuid import UUID
 
 import httpx
+from pydantic import SecretStr
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -44,6 +46,18 @@ class SignInDeps:
     sealer: Sealer
     # The OAuth clients configured for this deployment, by provider key.
     apps: dict[str, oauth.OAuthApp]
+    # Keys ``subject_hash`` (Settings.sign_in_subject_key); None records no subject.
+    subject_key: SecretStr | None = None
+
+
+def subject_hash(key: SecretStr | None, provider: str, subject: str | None) -> str | None:
+    """Whose grant a sign-in is, without storing the provider's user id: HMAC-SHA256 of the
+    provider and id under the deployment's key. Two sign-ins of the same person to the same
+    provider get the same hash."""
+    if key is None or not subject:
+        return None
+    message = f"{provider}\n{subject}".encode()
+    return hmac.new(key.get_secret_value().encode(), message, hashlib.sha256).hexdigest()
 
 
 @dataclass(frozen=True)
@@ -232,6 +246,7 @@ async def complete(
         vault.OAuthTokens(grant.access_token, grant.refresh_token, grant.expires_at, grant.scopes),
         brand_id=row.brand_id,
         provider=provider.key,
+        subject_hash=subject_hash(deps.subject_key, provider.key, grant.subject),
     )
     row.status = "signed_in"
     row.code_verifier = None

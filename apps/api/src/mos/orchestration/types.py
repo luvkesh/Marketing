@@ -278,3 +278,26 @@ class AuditVerifyReport(BaseModel):
     organizations: int
     events: int
     broken: list[AuditChainBreak] = []
+
+
+class SignInReleaseRequest(BaseModel):
+    """Revoke a released platform sign-in's grant and delete it (``SignInRelease``)."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    credential_id: UUID
+    action_request_id: UUID | None = None
+    # Delete it without trying the provider again (after the retries ran out).
+    give_up: bool = False
+    # While the provider is unavailable: the first wait (doubling, at most 15 minutes) and
+    # the attempts before giving up, about an hour by default (tests shorten both).
+    retry_seconds: int = Field(default=30, ge=1, le=3_600)
+    attempts: int = Field(default=8, ge=1, le=20)
+
+    @property
+    def workflow_id(self) -> str:
+        return f"sign-in-release:{self.credential_id}"
+
+
+class SignInReleaseReport(BaseModel):
+    outcome: str

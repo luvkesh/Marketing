@@ -25,6 +25,7 @@ from mos.data_rights import deletion, exports
 from mos.data_rights.models import OrgDeletion
 from mos.governance import approvals
 from mos.governance.models import Approval
+from mos.integrations import credentials as sign_ins
 from mos.integrations import service as integrations
 from mos.integrations.credentials import CredentialAccess
 from mos.measurement import service as measurement
@@ -47,6 +48,8 @@ from mos.orchestration.types import (
     OrgDeletionRequest,
     ReviewPlan,
     ReviewRequest,
+    SignInReleaseReport,
+    SignInReleaseRequest,
     SyncPlan,
     SyncReport,
     SyncRequest,
@@ -121,6 +124,34 @@ class SyncActivities:
             written=ingest.written,
             unchanged=ingest.unchanged,
         )
+
+
+@dataclass
+class ReleaseActivities:
+    """Connectors pool: the only place a sign-in can be opened to revoke its grant."""
+
+    maker: async_sessionmaker[AsyncSession]
+    credentials: CredentialAccess | None
+
+    @activity.defn(name="integration_sign_in_release")
+    async def release(self, request: SignInReleaseRequest) -> SignInReleaseReport:
+        if self.credentials is None:
+            raise ApplicationError(
+                "sign-ins can be opened only in the connectors pool",
+                type="credentials_unavailable",
+                non_retryable=True,
+            )
+        ctx = OrgContext(org_id=request.org_id, actor_type="system", actor_id=None)
+        async with tenant_session(ctx, self.maker) as session:
+            outcome = await sign_ins.release(
+                session,
+                ctx,
+                self.credentials,
+                request.credential_id,
+                action_request_id=request.action_request_id,
+                give_up=request.give_up,
+            )
+        return SignInReleaseReport(outcome=outcome)
 
 
 @dataclass

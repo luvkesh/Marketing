@@ -20,6 +20,7 @@ with workflow.unsafe.imports_passed_through():
         DeletionActivities,
         ExportActivities,
         GraphActivities,
+        ReleaseActivities,
         ReviewActivities,
         SyncActivities,
     )
@@ -48,6 +49,8 @@ with workflow.unsafe.imports_passed_through():
         ReviewPlan,
         ReviewReport,
         ReviewRequest,
+        SignInReleaseReport,
+        SignInReleaseRequest,
         SyncPlan,
         SyncReport,
         SyncRequest,
@@ -89,6 +92,42 @@ class IntegrationSyncWorkflow:
             start_to_close_timeout=timedelta(minutes=10),
             retry_policy=SYNC_RETRY,
         )
+
+
+@workflow.defn(name="SignInRelease")
+class SignInReleaseWorkflow:
+    """Revokes a released sign-in's grant at the provider when no other sign-in of the same
+    person uses it, then deletes the sign-in (``integration.sign_in_released``, started by
+    the outbox relay). If the provider stays unavailable, the sign-in is deleted anyway:
+    holding it longer is worse than leaving the grant for the person to remove."""
+
+    @workflow.run
+    async def run(self, request: SignInReleaseRequest) -> SignInReleaseReport:
+        connectors = sibling(workflow.info().task_queue, "connectors")
+        try:
+            done: SignInReleaseReport = await workflow.execute_activity_method(
+                ReleaseActivities.release,
+                request,
+                task_queue=connectors,
+                start_to_close_timeout=timedelta(minutes=2),
+                retry_policy=RetryPolicy(
+                    initial_interval=timedelta(seconds=request.retry_seconds),
+                    backoff_coefficient=2.0,
+                    maximum_interval=timedelta(minutes=15),
+                    maximum_attempts=request.attempts,
+                    non_retryable_error_types=["credentials_unavailable"],
+                ),
+            )
+            return done
+        except ActivityError:
+            given_up: SignInReleaseReport = await workflow.execute_activity_method(
+                ReleaseActivities.release,
+                request.model_copy(update={"give_up": True}),
+                task_queue=connectors,
+                start_to_close_timeout=timedelta(minutes=2),
+                retry_policy=DB_RETRY,
+            )
+            return given_up
 
 
 @workflow.defn(name="AccountSync")

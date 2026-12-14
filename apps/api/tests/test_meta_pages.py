@@ -55,6 +55,7 @@ SETTINGS = Settings(
 )
 SHORT = "EAAshort-lived-user-token"
 LONG = "EAAlong-lived-user-token"
+PERSON = "10223344556677"
 PAGE_TOKEN = "EAApage-token"  # noqa: S105 - a test value
 PAGE = "101010"
 SCOPES = ("pages_show_list", "pages_read_engagement", "read_insights")
@@ -142,6 +143,10 @@ class Meta:
             return httpx.Response(
                 200, json={"access_token": SHORT, "token_type": "bearer", "expires_in": 5400}
             )
+        if path == "me":
+            # Whose grant it is (the app-scoped user id).
+            assert (q["fields"], q["access_token"]) == ("id", LONG)
+            return httpx.Response(200, json={"id": PERSON})
         if path == "me/permissions":
             assert q["access_token"] == LONG
             data = [
@@ -255,7 +260,8 @@ async def test_a_meta_code_becomes_a_long_lived_token_with_the_granted_permissio
     # Declined permissions are not counted as granted.
     assert grant.scopes == ("pages_read_engagement", "pages_show_list", "public_profile")
 
-    exchange, extend, permissions = meta.requests
+    assert grant.subject == PERSON
+    exchange, extend, permissions, me = meta.requests
     assert dict(exchange.url.params) == {
         "grant_type": "authorization_code",
         "code": "AQ-code",
@@ -267,6 +273,7 @@ async def test_a_meta_code_becomes_a_long_lived_token_with_the_granted_permissio
     assert permissions.url.path == "/v26.0/me/permissions"
     # Signed, so the app can require the app secret proof on every call.
     assert dict(permissions.url.params)["appsecret_proof"] == proof(LONG)
+    assert dict(me.url.params)["appsecret_proof"] == proof(LONG)
 
 
 def test_the_app_secret_proof_is_an_hmac_of_the_token() -> None:
@@ -541,6 +548,7 @@ async def test_a_page_is_connected_with_a_meta_sign_in_and_synced_by_the_worker(
     assert (report.created, report.written) == (True, 9)
     # Every Graph call made with a token, at sign-in and in the worker, was signed.
     assert {path for path, _ in meta.signed} == {
+        "me",
         "me/permissions",
         "me/accounts",
         PAGE,

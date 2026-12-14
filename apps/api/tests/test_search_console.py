@@ -287,7 +287,8 @@ async def test_a_site_is_connected_from_a_sign_in_and_synced_by_the_worker(
     started = await client.post(base, json={"platform": "search_console"}, headers=auth(org.owner))
     assert started.status_code == 201, started.text
     query = parse_qs(urlsplit(started.json()["authorization_url"]).query)
-    assert query["scope"] == [SCOPE]
+    # openid: the token answer then says whose Google Account granted it.
+    assert query["scope"] == [f"{SCOPE} openid"]
     sign_in = started.json()["sign_in"]["id"]
     done = await client.post(
         f"{base}/{sign_in}/complete",

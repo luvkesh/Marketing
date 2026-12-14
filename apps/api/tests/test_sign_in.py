@@ -267,9 +267,10 @@ async def test_revoking_at_the_provider() -> None:
         return httpx.Response(200 if len(seen) == 1 else 400)
 
     http = httpx.AsyncClient(transport=httpx.MockTransport(handler))
-    assert await oauth.revoke(http, oauth.GOOGLE, SecretStr("tok")) is True
+    app = oauth.OAuthApp("cid", SecretStr("secret"), "https://app.example/integrations/callback")
+    assert await oauth.revoke(http, oauth.GOOGLE, app, SecretStr("tok")) is True
     assert seen == [{"token": ["tok"]}]
-    assert await oauth.revoke(http, oauth.GOOGLE, SecretStr("tok")) is False
+    assert await oauth.revoke(http, oauth.GOOGLE, app, SecretStr("tok")) is False
 
 
 def test_hosted_sign_in_needs_an_https_redirect() -> None:
@@ -310,7 +311,8 @@ async def test_a_person_signs_in_and_connects_accounts(
     query = parse_qs(urlsplit(started["authorization_url"]).query)
     assert query["client_id"] == ["client-123.apps.googleusercontent.com"]
     assert query["redirect_uri"] == ["http://localhost:3000/integrations/callback"]
-    assert query["scope"] == [SCOPE]
+    # openid: the token answer then says whose Google Account granted it.
+    assert query["scope"] == [f"{SCOPE} openid"]
     sign_in, state = started["sign_in"]["id"], query["state"][0]
     async with tenant_session(_ctx(org), test_db.app_maker) as s:
         row = await s.get(IntegrationSignIn, UUID(sign_in))

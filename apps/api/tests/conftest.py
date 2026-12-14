@@ -102,6 +102,23 @@ async def relay_maker(test_db: DbHandles) -> AsyncIterator[async_sessionmaker[As
     await engine.dispose()
 
 
+@pytest.fixture(scope="session")
+async def purge_maker(test_db: DbHandles) -> AsyncIterator[async_sessionmaker[AsyncSession]]:
+    """Sessions as the organization purge's login role (member of ``mos_purge``)."""
+    purge_url = make_url(str(get_settings().purge_database_url)).set(
+        database=make_url(test_db.app_url).database
+    )
+    await _bootstrap(
+        purge_url.username or "mos_purge_user",
+        purge_url.password or "mos_purge",
+        test_db.owner_url,
+        member_of="mos_purge",
+    )
+    engine = create_async_engine(purge_url.render_as_string(hide_password=False))
+    yield async_sessionmaker(engine, expire_on_commit=False)
+    await engine.dispose()
+
+
 async def make_user(db: DbHandles, email: str) -> AppUser:
     async with db.app_maker() as session, session.begin():
         user = AppUser(

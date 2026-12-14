@@ -255,6 +255,8 @@ jobs:
             mos-api:ci python -m mos.cli db-bootstrap
           docker run --rm --network host -e MOS_ENVIRONMENT=ci -e MOS_MIGRATION_DATABASE_URL="$DB_OWNER" \
             mos-api:ci python -m mos.cli db-bootstrap --role relay
+          docker run --rm --network host -e MOS_ENVIRONMENT=ci -e MOS_MIGRATION_DATABASE_URL="$DB_OWNER" \
+            mos-api:ci python -m mos.cli db-bootstrap --role purge
       - name: API and web containers serve requests
         run: |
           docker run -d --name api --network host -e MOS_ENVIRONMENT=ci \

@@ -24,6 +24,12 @@ class Settings(BaseSettings):
     relay_database_url: PostgresDsn = Field(
         default=PostgresDsn("postgresql+asyncpg://mos_relay_user:mos_relay@localhost:5432/mos"),
     )
+    # Purging deleted organizations: its own role (mos_purge), which may read and delete
+    # tenant rows (RLS still scopes it to one organization) and nothing else. Only the
+    # orchestration worker uses it.
+    purge_database_url: PostgresDsn = Field(
+        default=PostgresDsn("postgresql+asyncpg://mos_purge_user:mos_purge@localhost:5432/mos"),
+    )
     redis_url: RedisDsn = Field(default=RedisDsn("redis://localhost:6379/0"))
     outbox_poll_seconds: float = Field(default=1.0, gt=0, le=60)
     outbox_batch_size: int = Field(default=100, ge=1, le=1000)

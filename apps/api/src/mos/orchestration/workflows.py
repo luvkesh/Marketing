@@ -16,6 +16,7 @@ with workflow.unsafe.imports_passed_through():
         AccountSyncActivities,
         AgentActivities,
         ApprovalActivities,
+        DeletionActivities,
         ExportActivities,
         GraphActivities,
         ReviewActivities,
@@ -25,6 +26,7 @@ with workflow.unsafe.imports_passed_through():
     from mos.orchestration.types import (
         ACCOUNT_CHANGED,
         APPROVAL_DECIDED,
+        DELETION_CHANGED,
         GRAPH_CHANGED,
         AccountSyncReport,
         AccountSyncRequest,
@@ -38,6 +40,9 @@ with workflow.unsafe.imports_passed_through():
         GraphReport,
         GraphRequest,
         GraphStep,
+        OrgDeletionCheck,
+        OrgDeletionReport,
+        OrgDeletionRequest,
         ReviewPlan,
         ReviewReport,
         ReviewRequest,
@@ -413,3 +418,63 @@ class DataExportWorkflow:
                 retry_policy=DB_RETRY,
             )
             return failed
+
+
+# A purge reads and deletes every table once; a crashed worker is noticed by its heartbeats.
+PURGE_TIMEOUT = timedelta(hours=2)
+PURGE_HEARTBEAT = timedelta(minutes=2)
+PURGE_ATTEMPTS = 10
+# When the worker's clock says the purge is not due yet although the workflow's timer fired.
+PURGE_NOT_DUE_WAIT = timedelta(minutes=1)
+
+
+@workflow.defn(name="OrgDeletion")
+class OrgDeletionWorkflow:
+    """Purges an organization's data once its deletion is due (backlog 1.7.2). The outbox
+    relay starts it under ``request.workflow_id`` when an owner schedules the deletion, and
+    signals it when one cancels. Postgres holds the decision: the workflow rereads it after
+    every signal and at least daily, and the purge activity checks again, under a row lock,
+    that the deletion is due and not cancelled before it deletes anything."""
+
+    def __init__(self) -> None:
+        self._nudged = False
+
+    @workflow.signal(name=DELETION_CHANGED)
+    def changed(self) -> None:
+        self._nudged = True
+
+    @workflow.run
+    async def run(self, request: OrgDeletionRequest) -> OrgDeletionReport:
+        recheck = timedelta(seconds=request.recheck_seconds)
+        while True:
+            # Cleared before reading, so a signal that arrives during the read is kept.
+            self._nudged = False
+            check: OrgDeletionCheck = await workflow.execute_activity_method(
+                DeletionActivities.check,
+                args=[request.org_id, request.deletion_id],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            if check.status in ("cancelled", "purged"):
+                return OrgDeletionReport(status=check.status)
+            left = check.purge_after - workflow.now()
+            if check.status == "scheduled" and left > timedelta(0):
+                with contextlib.suppress(asyncio.TimeoutError):
+                    await workflow.wait_condition(lambda: self._nudged, timeout=min(left, recheck))
+                continue
+            report: OrgDeletionReport = await workflow.execute_activity_method(
+                DeletionActivities.purge,
+                request,
+                start_to_close_timeout=PURGE_TIMEOUT,
+                heartbeat_timeout=PURGE_HEARTBEAT,
+                retry_policy=RetryPolicy(
+                    initial_interval=timedelta(seconds=request.retry_seconds),
+                    backoff_coefficient=2.0,
+                    maximum_interval=timedelta(hours=1),
+                    maximum_attempts=PURGE_ATTEMPTS,
+                    non_retryable_error_types=["purge_setup"],
+                ),
+            )
+            if report.status in ("purged", "cancelled"):
+                return report
+            await workflow.sleep(PURGE_NOT_DUE_WAIT)

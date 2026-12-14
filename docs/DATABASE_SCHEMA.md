@@ -123,7 +123,7 @@ Status: Phase 0 draft v0.1. ERD: `diagrams/02-erd.md`. Physical DDL is produced 
 | performance_alert | brand, kpi, rule, severity, status |
 
 ## 2.8 Isolation mechanics (implemented in migration 0001)
-- DB roles: schema owner (migrations), `mos_app` (DML only; the app logs in as a member of it) and `mos_relay` (migration 0023; the outbox relay logs in as a member of it). `mos_relay` reads `outbox_event` across organizations (policy `relay_read`) and may set `relayed_at` once, from NULL to a time (column grant plus policy `relay_mark`); it has no other table.
+- DB roles: schema owner (migrations), `mos_app` (DML only; the app logs in as a member of it) and `mos_relay` (migration 0023; the outbox relay logs in as a member of it). `mos_relay` reads `outbox_event` across organizations (policy `relay_read`) and may set `relayed_at` once, from NULL to a time (column grant plus policy `relay_mark`); it has no other table. `mos_purge` (migration 0032; the orchestration worker's organization purge logs in as a member of it) has SELECT and DELETE on every tenant table except `audit_event` and `org_deletion`, and no right on `organization` or any global table; RLS still confines it to the organization its session is set to. Each new tenant table must call `mos.core.rls.grant_purge` (a test fails otherwise, and the purge refuses to start).
 - `mos_current_org()` / `mos_current_user()` read transaction-local settings; empty → NULL → no rows.
 - Every tenant table: `ENABLE` + `FORCE ROW LEVEL SECURITY`, policy `tenant_isolation` (USING and WITH CHECK).
 - `organization` and `membership` add SELECT-only policies so a user can list their own orgs.
@@ -138,7 +138,7 @@ Status: Phase 0 draft v0.1. ERD: `diagrams/02-erd.md`. Physical DDL is produced 
 - HNSW index on `knowledge_chunk.embedding` with org filter (partial or partitioned by org for large tenants).
 
 ## 4. Retention (defaults, configurable)
-Raw sync payloads 13 months; audit 7 years; agent prompts/outputs 18 months (redacted); demo realm data purged on demand; deleted-org data purged 30 days after request except legal holds.
+Raw sync payloads 13 months; audit 7 years; agent prompts/outputs 18 months (redacted); demo realm data purged on demand; deleted-org data purged 30 days after request except legal holds (built in P1 1.7.2: stored files, then every tenant row; kept are the audit log, the `org_deletion` row and a nameless `organization` row marked `deleted`; legal holds are not built yet).
 
 ## 5. Backups
 PITR (WAL) with 14-day window, daily snapshot to separate account/region, quarterly restore drill (TESTING_STRATEGY.md).

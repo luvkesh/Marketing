@@ -12,6 +12,11 @@ Last updated: 2026-12-14 · Current phase: **P3 Research & planning (started 202
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P3 PR "Research page" (stacked on KPI calculations as research sources): backlog 3.1.4.
+  - Web `/o/{o}/b/{b}/research`, in the navigation for every role (read needs `knowledge.read`, which every role has; recording needs `knowledge.write`). Active findings grouped by topic, most relevant first, each with its grade, relevance, a demo badge when any source is demo, and every source it cites with kind, publisher, retrieval date, page and quote. Archived findings are listed separately with the reason.
+  - Record a finding: at least one source must be ticked (checked in the page and refused by the API), the grade picker explains each grade, and a grade stronger than the sources allow shows the best one allowed. Add a reference (title, publisher or link, date read; today's date never counts as the future) or cite a verified knowledge document. Analytics has "Cite in research" on a calculated KPI; it opens Research with that source ticked and grade A preselected for measured data.
+  - Verified: 8 unit tests (`test/research.test.ts`) and 2 browser tests (`e2e/research.spec.ts`: unsourced refused, grade capped at C for a reference, archive with a reason; a demo KPI cited from Analytics is grade A, badged demo and links back to its calculation).
+  - Not yet: web page capture (3.1.3), Search Console queries (3.1.6), the research agent (3.1.5).
 - P3 PR "KPI calculations as research sources" (stacked on the research store): backlog 3.1.2.
   - A stored KPI calculation of the brand can be cited (`kind: metric_calculation`): its period in the title, its computed time as the retrieval date, and a SHA-256 of its value, scope, period, classification and inputs. An unavailable value is refused (`calculation_unavailable`): missing is not evidence.
   - Each source now stores the strongest grade it supports (`max_grade`, migration 0038, existing rows backfilled): measured or calculated values A, provisional ones B, estimates and proxies C, forecasts D. A demo calculation is a demo source, so a finding citing it is demo.

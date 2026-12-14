@@ -1,0 +1,130 @@
+import { describe, expect, it } from "vitest";
+
+import { visibleNav } from "@/lib/nav";
+import {
+  bestAllowed,
+  byTopic,
+  citationsFrom,
+  day,
+  type Finding,
+  percent,
+  relevanceValue,
+  retrievedAt,
+  type Source,
+  sourceHref,
+} from "@/lib/research";
+
+const source = (over: Partial<Source> = {}): Source => ({
+  id: "s1",
+  kind: "reference",
+  title: "Travel report",
+  url: "https://example.test/report",
+  publisher: "Example Research",
+  retrieved_at: "2026-12-10T00:00:00Z",
+  content_hash: null,
+  excerpt: null,
+  knowledge_document_id: null,
+  metric_calculation_id: null,
+  data_realm: "live",
+  created_at: "2026-12-10T00:00:00Z",
+  max_grade: "C",
+  ...over,
+});
+
+const finding = (id: string, topic: string, relevance: string, created_at: string): Finding => ({
+  id,
+  topic,
+  summary: id,
+  relevance,
+  evidence_grade: "C",
+  status: "active",
+  archive_reason: null,
+  archived_at: null,
+  created_at,
+  created_by_type: "user",
+  data_realm: "live",
+  sources: [],
+});
+
+describe("research", () => {
+  it("is in the navigation for every role", () => {
+    for (const role of ["owner", "admin", "marketer", "approver", "analyst", "viewer"]) {
+      expect(visibleNav(role).map((n) => n.segment)).toContain("research");
+    }
+  });
+
+  it("groups findings by topic, most relevant then newest first", () => {
+    const groups = byTopic([
+      finding("old", "pricing", "0.50", "2026-12-01T00:00:00Z"),
+      finding("demand", "Demand", "0.90", "2026-12-02T00:00:00Z"),
+      finding("new", "pricing", "0.50", "2026-12-05T00:00:00Z"),
+      finding("top", "pricing", "0.80", "2026-11-01T00:00:00Z"),
+    ]);
+    expect(groups.map(([t]) => t)).toEqual(["Demand", "pricing"]);
+    expect(groups[1]![1].map((f) => f.id)).toEqual(["top", "new", "old"]);
+  });
+
+  it("allows the strongest grade among the sources", () => {
+    expect(bestAllowed([])).toBeNull();
+    expect(bestAllowed([{ max_grade: "C" }, { max_grade: "D" }])).toBe("C");
+    expect(bestAllowed([{ max_grade: "C" }, { max_grade: "A" }, { max_grade: "B" }])).toBe("A");
+  });
+
+  it("reads relevance as a percentage", () => {
+    expect(relevanceValue("80")).toBe("0.80");
+    expect(relevanceValue(" 7 % ")).toBe("0.07");
+    expect(relevanceValue("100")).toBe("1.00");
+    expect(relevanceValue("0")).toBe("0.00");
+    expect(relevanceValue("66.6")).toBe("0.67");
+    expect(relevanceValue("101")).toBeNull();
+    expect(relevanceValue("-5")).toBeNull();
+    expect(relevanceValue("")).toBeNull();
+    expect(relevanceValue("lots")).toBeNull();
+    expect(percent("0.80")).toBe("80%");
+    expect(percent("0.07")).toBe("7%");
+  });
+
+  it("never sends a retrieval date ahead of now for today", () => {
+    const now = new Date("2026-12-14T20:30:00Z"); // 02:00 on 15 December in India
+    expect(retrievedAt("2026-12-14", now)).toBe("2026-12-14T00:00:00.000Z");
+    expect(retrievedAt("2026-12-15", now)).toBe(now.toISOString());
+    // Further ahead is passed on for the API to refuse.
+    expect(retrievedAt("2026-12-17", now)).toBe("2026-12-17T00:00:00.000Z");
+    expect(retrievedAt("", now)).toBeNull();
+    expect(retrievedAt("14/12/2026", now)).toBeNull();
+    expect(retrievedAt("2026-13-01", now)).toBeNull();
+  });
+
+  it("collects ticked sources once each, with their page and quote", () => {
+    const form = new FormData();
+    form.append("source", "a");
+    form.append("source", "b");
+    form.append("source", "a");
+    form.append("locator-a", " p. 12 ");
+    form.append("quote-a", "Bookings rose.");
+    form.append("locator-b", "  ");
+    form.append("locator-c", "ignored: not ticked");
+    expect(citationsFrom(form)).toEqual([
+      { source_id: "a", locator: "p. 12", quote: "Bookings rose." },
+      { source_id: "b" },
+    ]);
+    expect(citationsFrom(new FormData())).toEqual([]);
+  });
+
+  it("links each kind of source to where it can be opened", () => {
+    const base = "/o/o1/b/b1";
+    expect(sourceHref(source(), base)).toBe("https://example.test/report");
+    expect(sourceHref(source({ url: null }), base)).toBeNull();
+    expect(sourceHref(source({ url: "javascript:alert(1)" }), base)).toBeNull();
+    expect(sourceHref(source({ kind: "knowledge_document", url: null, knowledge_document_id: "d1" }), base)).toBe(
+      "/o/o1/b/b1/knowledge/documents/d1/download",
+    );
+    expect(sourceHref(source({ kind: "metric_calculation", url: null, metric_calculation_id: "c1" }), base)).toBe(
+      "/o/o1/b/b1/analytics?calculation=c1",
+    );
+  });
+
+  it("shows days in India's time zone", () => {
+    expect(day("2026-12-14T20:30:00Z")).toBe("15 Dec 2026");
+  });
+});

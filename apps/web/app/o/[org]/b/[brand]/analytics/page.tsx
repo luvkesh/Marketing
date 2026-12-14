@@ -20,6 +20,7 @@ import {
   trendSearch,
 } from "@/lib/trends";
 
+import { citeCalculation } from "../research/actions";
 import { calculate, inspectPoint } from "./actions";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -145,6 +146,15 @@ export default async function Analytics({
                     <li key={n}>{n}</li>
                   ))}
                 </ul>
+              ) : null}
+              {calc.status === "ok" ? (
+                <ActionForm
+                  action={citeCalculation.bind(null, org, brand, calc.id)}
+                  submitLabel="Cite in research"
+                  pendingLabel="Adding…"
+                  variant="secondary"
+                  className="flex flex-col gap-2"
+                />
               ) : null}
             </Card>
           )}

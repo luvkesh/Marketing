@@ -4876,6 +4876,8 @@ export interface components {
         ClaimIn: {
             /** Claim Text */
             claim_text: string;
+            /** Disclosure */
+            disclosure?: string | null;
             /**
              * Evidence
              * @default []
@@ -4906,6 +4908,8 @@ export interface components {
             decided_by: string | null;
             /** Decision Note */
             decision_note: string | null;
+            /** Disclosure */
+            disclosure: string | null;
             /** Evidence */
             evidence: {
                 [key: string]: unknown;
@@ -4930,6 +4934,8 @@ export interface components {
         ClaimPatch: {
             /** Claim Text */
             claim_text?: string | null;
+            /** Disclosure */
+            disclosure?: string | null;
             /** Evidence */
             evidence?: components["schemas"]["Evidence"][] | null;
             /** Markets */

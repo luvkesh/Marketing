@@ -46,7 +46,7 @@ Status: Phase 0 draft v0.1. ERD: `diagrams/02-erd.md`. Physical DDL is produced 
 | competitor | brand, name, domains[], social_handles jsonb |
 | guideline_section_version | brand, section (17 fixed), version, status (confirmed/ai_proposed/rejected), is_current, content jsonb, rationale, source_refs, decided_by/at. Partial unique index: one current confirmed row per section |
 | company_profile_version | brand, version, is_current, content jsonb (validated schema), created_by. Partial unique index: one current per brand |
-| approved_claim | brand, claim_text, evidence_refs[], valid_from/to, markets[], status |
+| approved_claim | brand, claim_text, disclosure? (≤500, migration 0058: text that must appear wherever the claim is used; QA `disclosures_present`), evidence_refs[], valid_from/to, markets[], status |
 | knowledge_document | brand, title, source_uri, mime, storage_key, checksum, trust (internal/external_untrusted) |
 | knowledge_chunk | document, ordinal, text, embedding vector, embedding_model |
 | verified_business_fact | brand, key, value jsonb, confirmed_by, confirmed_at, source_ref, version |

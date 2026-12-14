@@ -49,8 +49,11 @@ async def stored_image(
     height: int,
     mime: str = "image/jpeg",
     size: int = 400_000,
+    *,
+    licensed: bool = True,
 ) -> str:
-    """An asset version as the upload pipeline would leave it once stored and measured."""
+    """An asset version as the upload pipeline would leave it once stored and measured,
+    its asset owned by the brand (a licence) unless ``licensed`` is false."""
     r = await t.call(
         "owner",
         "POST",
@@ -76,6 +79,11 @@ async def stored_image(
                 "id": version_id,
             },
         )
+    if licensed:
+        asset_id = r.json()["asset"]["id"]
+        owned = {"basis": "owned"}
+        recorded = await t.call("owner", "POST", f"/assets/{asset_id}/licences", owned)
+        assert recorded.status_code == 201, recorded.text
     return version_id
 
 
@@ -182,8 +190,10 @@ async def test_qa_checks_the_format_and_assets_and_someone_else_approves(
     assert review["check_versions"] == [
         "assets_usable@1",
         "claims_usable@1",
+        "disclosures_present@1",
         "figures_from_claims@1",
         "format_limits@1",
+        "licences_valid@1",
         "prohibited_terms@1",
     ]
     assert review["channel_adaptation_id"] == a["id"]

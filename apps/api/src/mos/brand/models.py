@@ -119,6 +119,8 @@ class ApprovedClaim(IdMixin, TimestampMixin, Base):
     organization_id: Mapped[UUID] = mapped_column(index=True)
     brand_id: Mapped[UUID] = mapped_column(index=True)
     claim_text: Mapped[str] = mapped_column(Text)
+    # Words that must appear wherever the claim is used (QA check disclosures_present).
+    disclosure: Mapped[str | None] = mapped_column(String(500))
     evidence: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
     no_evidence_acknowledged: Mapped[bool] = mapped_column(Boolean, default=False)
     markets: Mapped[list[str]] = mapped_column(ARRAY(String(2)), default=list)

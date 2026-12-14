@@ -5018,6 +5018,18 @@
             "title": "Claim Text",
             "type": "string"
           },
+          "disclosure": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disclosure"
+          },
           "evidence": {
             "default": [],
             "items": {
@@ -5111,6 +5123,17 @@
             ],
             "title": "Decision Note"
           },
+          "disclosure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disclosure"
+          },
           "evidence": {
             "items": {
               "additionalProperties": true,
@@ -5167,6 +5190,7 @@
         "required": [
           "id",
           "claim_text",
+          "disclosure",
           "evidence",
           "no_evidence_acknowledged",
           "markets",
@@ -5194,6 +5218,18 @@
               }
             ],
             "title": "Claim Text"
+          },
+          "disclosure": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disclosure"
           },
           "evidence": {
             "anyOf": [

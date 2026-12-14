@@ -2,6 +2,7 @@ import { Field, Input, Textarea } from "@mos/ui";
 
 interface ClaimDefaults {
   claim_text?: string;
+  disclosure?: string | null;
   evidence?: string;
   markets?: string;
   no_evidence_acknowledged?: boolean;
@@ -14,6 +15,13 @@ export function ClaimFields({ id, defaults = {} }: { id: string; defaults?: Clai
     <>
       <Field id={`${id}-text`} label="Claim" hint="Exactly as it may appear in marketing.">
         <Textarea id={`${id}-text`} name="claim_text" required minLength={3} maxLength={2000} rows={2} defaultValue={defaults.claim_text} />
+      </Field>
+      <Field
+        id={`${id}-disclosure`}
+        label="Required disclosure (optional)"
+        hint="Words that must appear wherever the claim is used, e.g. T&Cs apply. QA fails content that leaves them out."
+      >
+        <Input id={`${id}-disclosure`} name="disclosure" maxLength={500} defaultValue={defaults.disclosure ?? undefined} />
       </Field>
       <Field
         id={`${id}-evidence`}

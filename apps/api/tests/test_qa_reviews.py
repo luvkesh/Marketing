@@ -78,6 +78,7 @@ def test_each_finding_names_the_field_and_the_rule() -> None:
     assert not result.passed
     assert result.registry == [
         "claims_usable@1",
+        "disclosures_present@1",
         "figures_from_claims@1",
         "prohibited_terms@1",
     ]
@@ -188,6 +189,8 @@ async def test_checks_run_again_on_request(client: AsyncClient, t: Team) -> None
         ("figures_from_claims", 1, ["channel_adaptation", "content_brief", "master_content"]),
         ("format_limits", 1, ["channel_adaptation"]),
         ("assets_usable", 1, ["channel_adaptation"]),
+        ("disclosures_present", 1, ["channel_adaptation", "master_content"]),
+        ("licences_valid", 1, ["channel_adaptation"]),
     ]
 
     outsider = new_sub()

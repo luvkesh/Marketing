@@ -20,6 +20,7 @@ from mos.api.data_rights_routes import router as data_rights_router
 from mos.api.governance_routes import router as governance_router
 from mos.api.integration_routes import router as integration_router
 from mos.api.knowledge_routes import router as knowledge_router
+from mos.api.master_content_routes import router as master_content_router
 from mos.api.measurement_routes import router as measurement_router
 from mos.api.model_routes import router as model_router
 from mos.api.monthly_plan_routes import router as monthly_plan_router
@@ -119,6 +120,7 @@ def create_app(
     app.include_router(knowledge_router)
     app.include_router(creative_router)
     app.include_router(brief_router)
+    app.include_router(master_content_router)
     app.include_router(research_router)
     app.include_router(opportunity_router)
     app.include_router(strategy_router)

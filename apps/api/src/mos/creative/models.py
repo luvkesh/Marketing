@@ -316,3 +316,94 @@ class ContentBrief(IdMixin, TimestampMixin, Base):
     decision_note: Mapped[str | None] = mapped_column(Text)
     superseded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     superseded_by_id: Mapped[UUID | None]
+
+
+MASTER_STATUSES = ("draft", "in_qa", "approved", "rejected", "superseded")
+MAX_MASTER_CLAIMS = MAX_BRIEF_CLAIMS
+
+
+class MasterContent(IdMixin, TimestampMixin, Base):
+    """One version of the channel-neutral content for an approved brief (backlog 4.1.2).
+    Versions never change their content: a change is a new version, which supersedes the
+    draft it starts from. Every version names its author, a person or an agent run."""
+
+    __tablename__ = "master_content"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        UniqueConstraint("brief_id", "version"),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "brief_id"],
+            ["content_brief.organization_id", "content_brief.brand_id", "content_brief.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "based_on_id"],
+            ["master_content.organization_id", "master_content.brand_id", "master_content.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "agent_execution_id"],
+            ["agent_execution.organization_id", "agent_execution.id"],
+        ),
+        CheckConstraint(_in("status", MASTER_STATUSES), name="status_valid"),
+        CheckConstraint(_in("author_type", BRIEF_CREATORS), name="author_valid"),
+        CheckConstraint(
+            "(author_type = 'user') = (author_user_id IS NOT NULL)"
+            " AND (author_type = 'agent') = (agent_execution_id IS NOT NULL)",
+            name="names_its_author",
+        ),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        CheckConstraint("version >= 1", name="version_positive"),
+        CheckConstraint(f"cardinality(claim_ids) <= {MAX_MASTER_CLAIMS}", name="claims_limited"),
+        CheckConstraint(
+            "(status IN ('approved', 'rejected')) = (decided_at IS NOT NULL)"
+            " OR status = 'superseded'",
+            name="decided_has_time",
+        ),
+        CheckConstraint(
+            "status <> 'rejected' OR decision_note IS NOT NULL", name="rejected_says_why"
+        ),
+        CheckConstraint(
+            "(status = 'superseded') = (superseded_at IS NOT NULL)", name="superseded_has_time"
+        ),
+        # One version being written or checked, and one approved, per brief.
+        Index(
+            "uq_master_content_open",
+            "brief_id",
+            unique=True,
+            postgresql_where="status IN ('draft', 'in_qa')",
+        ),
+        Index(
+            "uq_master_content_approved",
+            "brief_id",
+            unique=True,
+            postgresql_where="status = 'approved'",
+        ),
+        Index("ix_master_content_brand", "brand_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    brief_id: Mapped[UUID]
+    calendar_entry_id: Mapped[UUID]
+    version: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(12), default="draft")
+    concept: Mapped[str] = mapped_column(String(2000))
+    headline: Mapped[str] = mapped_column(String(200))
+    core_message: Mapped[str] = mapped_column(String(1000))
+    body: Mapped[str] = mapped_column(String(20000))
+    # A subset of the brief's claims (checked by the service; no FK on arrays).
+    claim_ids: Mapped[list[UUID]] = mapped_column(ARRAY(Uuid))
+    cta: Mapped[str | None] = mapped_column(String(200))
+    audience_segment_id: Mapped[UUID | None]
+    data_realm: Mapped[str] = mapped_column(String(10))
+    based_on_id: Mapped[UUID | None]
+    author_type: Mapped[str] = mapped_column(String(10))
+    author_user_id: Mapped[UUID | None]
+    agent_execution_id: Mapped[UUID | None]
+    submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    submitted_by_id: Mapped[UUID | None]
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    decided_by_id: Mapped[UUID | None]
+    decision_note: Mapped[str | None] = mapped_column(Text)
+    superseded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    superseded_by_id: Mapped[UUID | None]

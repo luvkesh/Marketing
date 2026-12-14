@@ -104,17 +104,20 @@ async def listed(
     return list(rows)
 
 
-async def claims_of(
-    session: AsyncSession, briefs: Sequence[ContentBrief]
-) -> dict[UUID, ApprovedClaim]:
-    ids = {i for b in briefs for i in b.claim_ids}
+async def claims_by_id(session: AsyncSession, ids: set[UUID]) -> dict[UUID, ApprovedClaim]:
     if not ids:
         return {}
     rows = await session.scalars(select(ApprovedClaim).where(ApprovedClaim.id.in_(ids)))
     return {c.id: c for c in rows}
 
 
-async def _today(session: AsyncSession, brand_id: UUID) -> date:
+async def claims_of(
+    session: AsyncSession, briefs: Sequence[ContentBrief]
+) -> dict[UUID, ApprovedClaim]:
+    return await claims_by_id(session, {i for b in briefs for i in b.claim_ids})
+
+
+async def today(session: AsyncSession, brand_id: UUID) -> date:
     brand = await session.get(Brand, brand_id)
     if brand is None:
         raise not_found("brand")
@@ -167,7 +170,7 @@ async def _check_claims(
         brief.brand_id,
         claim_ids,
         planned_day=local_of(entry).date(),
-        today=await _today(session, brief.brand_id),
+        today=await today(session, brief.brand_id),
     )
     if bad:
         raise ProblemError(

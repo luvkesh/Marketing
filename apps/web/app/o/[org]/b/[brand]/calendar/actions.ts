@@ -65,3 +65,25 @@ export async function moveEntry(
   revalidatePath(base(org, brand), "layout");
   return { ok: MOVED[to] };
 }
+
+export async function decideProposal(
+  org: string,
+  brand: string,
+  entry: string,
+  proposal: string,
+  accept: boolean,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const client = await api(`${base(org, brand)}/${entry}`);
+  const route = accept
+    ? "/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-proposals/{proposal_id}/accept"
+    : "/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-proposals/{proposal_id}/reject";
+  const result = await client.POST(route, {
+    params: { path: { ...path(org, brand), proposal_id: proposal } },
+    body: { note: optional(form, "note") },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(base(org, brand), "layout");
+  return { ok: accept ? "Accepted: the change is made in your name." : "Rejected." };
+}

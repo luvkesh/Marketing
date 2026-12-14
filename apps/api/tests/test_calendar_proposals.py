@@ -10,6 +10,7 @@ import pytest
 import yaml
 from httpx import AsyncClient
 from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from mos.agents import registry
 from mos.agents.definition import AgentDefinition
@@ -114,12 +115,10 @@ class Desk:
         return await self.rows(f"/calendar-entries/{entry_id}/revisions")
 
 
-async def desk(client: AsyncClient, test_db: DbHandles) -> Desk:
-    t = await team(client, test_db)
-    org, brand = UUID(t.org), UUID(t.brand)
-    async with tenant_session(
-        OrgContext(org_id=org, actor_type="system", actor_id=None), test_db.app_maker
-    ) as session:
+async def agent_run(maker: async_sessionmaker[AsyncSession], org: UUID, brand: UUID) -> UUID:
+    """A finished run of the test strategist, as the agents worker records one."""
+    system = OrgContext(org_id=org, actor_type="system", actor_id=None)
+    async with tenant_session(system, maker) as session:
         run = AgentExecution(
             organization_id=org,
             brand_id=brand,
@@ -143,7 +142,12 @@ async def desk(client: AsyncClient, test_db: DbHandles) -> Desk:
         )
         session.add(run)
         await session.flush()
-        run_id = run.id
+        return run.id
+
+
+async def desk(client: AsyncClient, test_db: DbHandles) -> Desk:
+    t = await team(client, test_db)
+    run_id = await agent_run(test_db.app_maker, UUID(t.org), UUID(t.brand))
     return Desk(t, test_db, run_id, await user_id_of(client, t.subs["owner"]))
 
 

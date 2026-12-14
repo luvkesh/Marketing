@@ -10,6 +10,7 @@ import {
   type CalendarView,
   calendarView,
   period,
+  proposalAgent,
   todayIn,
 } from "@/lib/calendar";
 
@@ -45,10 +46,15 @@ export default async function Calendar({
   const today = todayIn(brandRow.timezone);
   const anchor = anchorDay(query.date, today);
   const p = period(view, anchor);
-  const [entries, campaigns, { choices, names }] = await Promise.all([
+  const [entries, waiting, campaigns, { choices, names }] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries", {
         params: { path, query: { from: p.start, to: p.end } },
+      })
+      .then((r) => data(r, returnTo)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-proposals", {
+        params: { path, query: { status: ["pending"] } },
       })
       .then((r) => data(r, returnTo)),
     view === "timeline"
@@ -103,6 +109,27 @@ export default async function Calendar({
         </div>
 
         <div className="flex flex-col gap-6">
+          {waiting.length > 0 ? (
+            <Card role="region" aria-labelledby="waiting-proposals">
+              <h2 id="waiting-proposals" className="mb-2 font-medium">
+                Changes proposed by AI agents
+              </h2>
+              <p className="mb-3 text-[13px] text-fg-muted">
+                {waiting.length === 1 ? "One change waits" : `${waiting.length} changes wait`} for a person to accept or
+                reject.
+              </p>
+              <ul className="flex flex-col gap-1.5 text-sm">
+                {waiting.map((w) => (
+                  <li key={w.id}>
+                    <Link href={href(w.entry_id)} className="text-accent hover:underline">
+                      {w.entry_topic}
+                    </Link>
+                    <span className="text-fg-muted"> · {proposalAgent(w.agent_ref)}</span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          ) : null}
           <Card role="region" aria-labelledby="plan-entry">
             <h2 id="plan-entry" className="mb-4 font-medium">
               Plan an entry

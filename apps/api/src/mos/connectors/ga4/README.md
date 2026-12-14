@@ -21,6 +21,12 @@ Backlog 2.6.5. Reads a brand's website traffic from a GA4 property, with a Googl
 - Google sign-in for web server apps (used by `mos.connectors.oauth`), including revoking
   ("Revocation removes all OAuth 2.0 scopes previously granted"):
   https://developers.google.com/identity/protocols/oauth2/web-server
+- Read 2026-12-14 for page numbers (6.3.2): dimensions `landingPage` ("The page path
+  associated with the first pageview in a session") and `hostName` (api-schema above);
+  `FilterExpression` (`andGroup`, `inListFilter` with `values` and `caseSensitive`):
+  https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1beta/FilterExpression;
+  `keepEmptyRows` (runReport above); the metric `keyEvents`, the new name of `conversions`
+  (changelog): https://developers.google.com/analytics/devguides/reporting/data/v1/changelog
 - OpenID Connect (the `openid` scope; `sub` names the Google Account and is "never reused"):
   https://developers.google.com/identity/openid-connect/openid-connect
 
@@ -38,6 +44,15 @@ Backlog 2.6.5. Reads a brand's website traffic from a GA4 property, with a Googl
   number is parsed from it.
 - **Metrics**: `sessions`, `engaged_sessions`, `organic_sessions` (sessions whose default
   channel group is "Organic Search"), one per day, channel `website`.
+- **Sync** (`page_traffic`, backlog 6.3.2): for the account's tracked pages
+  (`Account.tracked_urls`, any HTTPS page, at most 25), two `runReport` calls: the
+  property's days (dimension `date`, metric `sessions`, `keepEmptyRows: true`, so every day
+  Google has processed has a row), and dimensions `date`, `hostName`, `landingPage` with
+  metrics `sessions` and `keyEvents`, filtered with an `andGroup` of `hostName` in the
+  pages' hosts (any case) and `landingPage` in their paths (case-sensitive). Without tracked
+  pages nothing is asked for. Metrics `landing_sessions` and `landing_key_events` (entity
+  `page`, the URL; KPIs `landing_sessions`, `landing_key_events`,
+  `landing_key_event_rate`).
 
 ## Missing is not zero
 
@@ -47,6 +62,10 @@ Backlog 2.6.5. Reads a brand's website traffic from a GA4 property, with a Googl
   have no number when Google rolled rows into "(other)" (`dataLossFromOtherRow`), when the
   channel report is thresholded and the row may have been removed (`withheld`), or when the
   day has no channel rows.
+- A tracked page with no row on a day the property's days report has is a `0`; a day
+  without a row there is `missing`. Under thresholds a page's absent day is `withheld`, and
+  when Google rolled rows into "(other)" it is `missing`. Key events written as a decimal
+  ("3.0") are read as whole numbers; a fraction is refused.
 - A sampled report (`samplingMetadatas` present) is an estimate, so its numbers are stored
   as `missing`, never as measured.
 - A report cut short (`rowCount` above the rows returned) or a count that is not a whole

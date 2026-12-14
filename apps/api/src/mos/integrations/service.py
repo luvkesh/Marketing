@@ -28,6 +28,7 @@ from mos.connectors.sdk import (
     ExecutionResult,
     FormFactor,
     Health,
+    PageReader,
     PermanentError,
     RateLimitedError,
     Realm,
@@ -663,20 +664,36 @@ def _vitals(row: IntegrationAccount) -> tuple[VitalsReader, int]:
     return cast("VitalsReader", connector), vitals.max_tracked
 
 
+def _page_rule(row: IntegrationAccount) -> tuple[Callable[[str], str], int]:
+    """How an account checks a page it is asked to read, and how many it reads: a Core Web
+    Vitals account reads pages of its origin; a page numbers account (Search Console,
+    Google Analytics; backlog 6.3.2) reads the pages its connector allows."""
+    connector = connector_for(row.platform)
+    pages = connector.profile.page_numbers
+    if pages is not None:
+        reader = cast("PageReader", connector)
+        return (lambda value: reader.page_address(row.account_ref, value)), pages.max_tracked
+    if connector.profile.web_vitals is None:
+        raise ProblemError(422, "no_page_reads", f"{row.platform} reads no single pages")
+    _, limit = _vitals(row)
+    origin = origin_of(row.account_ref)
+    return (lambda value: page_url(origin, value)), limit
+
+
 async def track(
     session: AsyncSession, ctx: OrgContext, row: IntegrationAccount, urls: list[str]
 ) -> IntegrationAccount:
-    """Set the pages a Core Web Vitals account reads each day beside its origin: HTTPS
-    addresses on the origin, without a query or a fragment, at most the connector's limit.
-    Paths ("/flights") are taken as pages of the origin."""
-    _, limit = _vitals(row)
+    """Set the pages an account reads beside its own numbers: for Core Web Vitals, HTTPS
+    addresses on the origin (paths such as "/flights" are pages of the origin); for page
+    numbers, the pages its connector allows. No query or fragment, at most the connector's
+    limit."""
+    rule, limit = _page_rule(row)
     if row.status == "revoked":
         raise ProblemError(409, "integration_not_connected", "this account is revoked")
-    origin = origin_of(row.account_ref)
     pages: list[str] = []
     for value in urls:
         try:
-            page = page_url(origin, value)
+            page = rule(value)
         except AddressError as exc:
             raise ProblemError(422, "invalid_page", str(exc), {"url": value[:200]}) from None
         if page not in pages:

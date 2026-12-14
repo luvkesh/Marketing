@@ -42,6 +42,17 @@ always refuses.
   keys and are never added to them (KPIs `search_query_clicks`, `search_query_impressions`,
   `search_query_ctr`, `search_query_position`). Queries longer than 200 characters (the
   store's entity reference limit) and blank ones are left out.
+- **Sync** (`page_search`, backlog 6.3.2; documentation read 2026-12-14): one query for the
+  property's days (`dimensions: ["date"]`, final data), then one per tracked page
+  (`Account.tracked_urls`, at most 25) with `dimensions: ["date"]` and
+  `dimensionFilterGroups: [{groupType: "and", filters: [{dimension: "page", operator:
+  "equals", expression: <url>}]}]` (`equals` is case-sensitive for pages) and
+  `aggregationType: "auto"` ("If you filter or group by page, choose auto"). A page is a
+  page of the property: on the domain or a subdomain for `sc-domain:` properties, under the
+  prefix for URL-prefix properties (HTTPS only). Metrics `page_clicks`, `page_impressions`,
+  `page_position_impressions` (entity `page`, the URL; KPIs `page_clicks`,
+  `page_impressions`, `page_ctr`, `page_search_position`). Google counts by page
+  differently from the property's totals, so they never add up to `clicks`.
 - **Metrics** (channel `organic_search`, one per day): `clicks`, `impressions` and
   `position_impressions`, the day's average position times its impressions, so positions
   combine across days and properties weighted by impressions (KPI `avg_search_position`);
@@ -51,6 +62,9 @@ always refuses.
 
 - Google omits days without data, and only final data is asked for, so a day with no row
   has no number (`missing`): it may have had no impressions, or not be final yet.
+- A tracked page is listed on a day only when it had impressions: a day the property has
+  final data for and the page has no row is a zero for the page; a day the property has no
+  row for is missing. A page's day the property does not have is refused.
 - A query that is not listed on a day has no observation for that day (missing, not zero):
   it may have had no clicks, been anonymized, or been cut by the row limit.
 - A count that is not a whole non-negative number, a position below 1, a row that is not

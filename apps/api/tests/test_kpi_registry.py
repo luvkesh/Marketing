@@ -32,7 +32,7 @@ def row(channel: str | None = None, currency: str | None = None, **values: int |
 
 def test_registry_loads_every_v1_kpi() -> None:
     keys = {d.key for d in REG.latest()}
-    assert len(keys) == 55
+    assert len(keys) == 62
     for expected in ("ctr", "cpc", "cpm", "roas", "mer", "cac", "net_sentiment", "unique_reach"):
         assert expected in keys
     # P6 6.5.6: email campaigns.
@@ -44,6 +44,16 @@ def test_registry_loads_every_v1_kpi() -> None:
     } <= keys
     # P6 6.3.1: Core Web Vitals, field and lab, phones and desktops apart.
     assert {"field_lcp_p75_phone", "field_inp_p75_desktop", "lab_tbt_phone"} <= keys
+    # P6 6.3.2: single pages from Search Console and Google Analytics.
+    assert {
+        "page_clicks",
+        "page_impressions",
+        "page_ctr",
+        "page_search_position",
+        "landing_sessions",
+        "landing_key_events",
+        "landing_key_event_rate",
+    } <= keys
 
 
 def test_published_versions_are_locked_and_unchanged() -> None:

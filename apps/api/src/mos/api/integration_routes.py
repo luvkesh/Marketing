@@ -73,6 +73,9 @@ class ConnectorOut(BaseModel):
     web_vitals: bool = Field(
         False, description="It reads a site's Core Web Vitals (connected from the site)."
     )
+    page_numbers: bool = Field(
+        False, description="It reads numbers for single pages: the account's tracked pages."
+    )
 
 
 @router.get("/connectors", response_model=list[ConnectorOut])
@@ -90,6 +93,7 @@ async def list_connectors(ctx: OrgRead, deps: SignIns) -> list[ConnectorOut]:
             sign_in=p.oauth_provider,
             connectable=p.simulated or p.oauth_provider in deps.apps,
             web_vitals=p.web_vitals is not None,
+            page_numbers=p.page_numbers is not None,
         )
         for p in (c.profile for c in connectors.connectors().values())
     ]
@@ -125,6 +129,9 @@ class AccountOut(BaseModel):
     revoked_at: datetime | None
     revoke_action_id: UUID | None
     last_error: str | None
+    tracked_urls: list[str] = Field(
+        description="Pages it reads beside its own numbers (Core Web Vitals, page numbers)."
+    )
 
 
 def _result(outcome: Outcome) -> Any:
@@ -244,6 +251,21 @@ async def sync(
         unchanged=outcome.ingest.unchanged,
         comments_new=comments.new if comments is not None else 0,
     )
+
+
+class PagesIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    urls: list[Annotated[str, Field(min_length=1, max_length=300)]] = Field(max_length=50)
+
+
+@router.put("/brands/{brand_id}/integrations/{account_id}/pages", response_model=AccountOut)
+async def track_pages(account_id: UUID, body: PagesIn, s: SyncData, maker: Maker) -> Any:
+    """The pages an account reads beside its own numbers (backlog 6.3.2): full HTTPS
+    addresses the account can read (a Search Console property's pages, say), at most the
+    connector's limit. Reading numbers is not an external write, so no gateway action."""
+    async with tenant_session(s.ctx, maker) as session:
+        row = await service.get_account(session, s.brand_id, account_id)
+        return await service.track(session, s.ctx, row, body.urls)
 
 
 # --- connecting with a sign-in -----------------------------------------------------------------

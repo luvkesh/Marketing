@@ -142,6 +142,19 @@ class WebVitals:
 
 
 @dataclass(frozen=True)
+class PageNumbers:
+    """How a connector reads numbers for single pages of a website (backlog 6.3.2): a
+    sync resource that reads each of the account's tracked pages (``Account.tracked_urls``)
+    on its own, with entity ``page`` and the page's URL (``mos.connectors.pages``). Which
+    pages an account may read is the connector's rule (``PageReader.page_address``)."""
+
+    # The resource that reads the tracked pages.
+    resource: str
+    # Pages read on each sync.
+    max_tracked: int = 25
+
+
+@dataclass(frozen=True)
 class CapabilityProfile:
     platform: str
     version: str
@@ -183,6 +196,8 @@ class CapabilityProfile:
     email: Email | None = None
     # How it reads Core Web Vitals (backlog 6.3.1); None for everything else.
     web_vitals: WebVitals | None = None
+    # How it reads numbers for single pages (backlog 6.3.2); None for everything else.
+    page_numbers: PageNumbers | None = None
 
 
 # Makes the proof a provider wants with each call made with an access token (Meta's
@@ -205,7 +220,8 @@ class Account:
     realm: Realm
     currency: str = "INR"
     # Pages of the account's site its reads cover beside the site itself (Core Web Vitals'
-    # tracked pages, backlog 6.3.1), as full HTTPS URLs.
+    # tracked pages, backlog 6.3.1; a page numbers resource's pages, 6.3.2), as full HTTPS
+    # URLs.
     tracked_urls: tuple[str, ...] = ()
     access_token: SecretStr | None = field(default=None, repr=False, compare=False)
     prove: TokenProver | None = field(default=None, repr=False, compare=False)
@@ -517,6 +533,16 @@ class VitalsReader(Connector, Protocol):
     async def lab_run(self, account: Account, url: str, form_factor: FormFactor) -> SyncResult:
         """One lab run of ``url`` (on the account's origin) as a phone or a desktop loads it:
         lab observations for the day it ran, and the service's answer as the raw payload."""
+        ...
+
+
+class PageReader(Connector, Protocol):
+    """A connector that reads single pages (``profile.page_numbers`` is set)."""
+
+    def page_address(self, account_ref: str, value: str) -> str:
+        """``value`` as the page address this account reads (a full HTTPS URL), or
+        ``AddressError`` (``mos.connectors.pages``) when the account cannot read it: a page
+        outside a Search Console property, say."""
         ...
 
 

@@ -1,0 +1,15 @@
+key: landing_key_events
+version: 1
+name: Landing page key events
+category: traffic
+unit: count
+direction: higher_is_better
+formula: landing_key_events
+inputs:
+  landing_key_events: count
+aggregation: sum
+cross_channel_sum_allowed: false
+classification: measured
+decimals: 0
+notes: >-
+  Google Analytics key events (formerly conversions) in sessions that began on one page, as the property counts them; platform-reported, so never added to first-party conversions.

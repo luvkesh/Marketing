@@ -105,6 +105,14 @@
           "status": {
             "title": "Status",
             "type": "string"
+          },
+          "tracked_urls": {
+            "description": "Pages it reads beside its own numbers (Core Web Vitals, page numbers).",
+            "items": {
+              "type": "string"
+            },
+            "title": "Tracked Urls",
+            "type": "array"
           }
         },
         "required": [
@@ -122,7 +130,8 @@
           "revoked_by",
           "revoked_at",
           "revoke_action_id",
-          "last_error"
+          "last_error",
+          "tracked_urls"
         ],
         "title": "AccountOut",
         "type": "object"
@@ -6641,6 +6650,12 @@
             },
             "title": "Metrics",
             "type": "array"
+          },
+          "page_numbers": {
+            "default": false,
+            "description": "It reads numbers for single pages: the account's tracked pages.",
+            "title": "Page Numbers",
+            "type": "boolean"
           },
           "platform": {
             "title": "Platform",
@@ -13616,6 +13631,26 @@
           "zone"
         ],
         "title": "PageOut",
+        "type": "object"
+      },
+      "PagesIn": {
+        "additionalProperties": false,
+        "properties": {
+          "urls": {
+            "items": {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Urls",
+            "type": "array"
+          }
+        },
+        "required": [
+          "urls"
+        ],
+        "title": "PagesIn",
         "type": "object"
       },
       "PauseIn": {
@@ -32077,6 +32112,85 @@
           }
         ],
         "summary": "Connect From Sign In",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/{account_id}/pages": {
+      "put": {
+        "description": "The pages an account reads beside its own numbers (backlog 6.3.2): full HTTPS\naddresses the account can read (a Search Console property's pages, say), at most the\nconnector's limit. Reading numbers is not an external write, so no gateway action.",
+        "operationId": "track_pages_api_v1_orgs__org_id__brands__brand_id__integrations__account_id__pages_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Account Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PagesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Track Pages",
         "tags": [
           "integrations"
         ]

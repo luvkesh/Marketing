@@ -5,7 +5,8 @@ Read-only. ``accounts`` lists the Search Console properties a sign-in can read
 the answers unchanged as the raw payload; clicks, impressions and impression-weighted
 position are parsed from it. ``daily_search`` reads the window grouped by date (backlog
 2.6.5); ``search_queries`` reads each day of it grouped by query, the top queries by clicks
-(backlog 3.1.6). Official documentation and the date it was read are on the profile and in
+(backlog 3.1.6); ``page_search`` reads each of the account's tracked pages grouped by date
+(backlog 6.3.2). Official documentation and the date it was read are on the profile and in
 README.md.
 """
 
@@ -19,6 +20,7 @@ import httpx
 from pydantic import SecretStr
 
 from mos.connectors.google_api import GoogleApi
+from mos.connectors.pages import PAGE_ENTITY, AddressError, host_of, https_url, in_domain
 from mos.connectors.ratelimit import BucketSpec
 from mos.connectors.sdk import (
     Account,
@@ -29,6 +31,7 @@ from mos.connectors.sdk import (
     ExecutionResult,
     Health,
     ObservationDraft,
+    PageNumbers,
     PermanentError,
     RateLimitedError,
     SyncResult,
@@ -51,6 +54,8 @@ DOCS = (
 )
 DAILY = "daily_search"
 QUERIES = "search_queries"
+PAGES = "page_search"
+DOMAIN_PREFIX = "sc-domain:"
 QUERY_ENTITY = "search_query"
 MAX_WINDOW_DAYS = 92
 # One row per day: far below the 25,000 rows one query may return.
@@ -73,9 +78,28 @@ POSITION_PLACES = Decimal("0.000001")
 
 
 def _label(site: str) -> str:
-    if site.startswith("sc-domain:"):
-        return f"{site.removeprefix('sc-domain:')} (domain)"
+    if site.startswith(DOMAIN_PREFIX):
+        return f"{site.removeprefix(DOMAIN_PREFIX)} (domain)"
     return site
+
+
+def property_page(site: str, value: str) -> str:
+    """A page of the Search Console property ``site``: on the domain or one of its
+    subdomains for a domain property (``sc-domain:example.com``), under the prefix for a
+    URL-prefix property (``https://www.example.com/``). A path is a page of the prefix's
+    host. HTTPS only: an ``http://`` property's pages are not read."""
+    if site.startswith(DOMAIN_PREFIX):
+        domain = site.removeprefix(DOMAIN_PREFIX)
+        url = https_url(value)
+        if not in_domain(host_of(url), domain):
+            raise AddressError(f"that page is not on {domain}")
+        return url
+    if not site.startswith("https://"):
+        raise AddressError("pages of this property are not read over HTTPS")
+    url = https_url(value, origin=f"https://{host_of(https_url(site))}")
+    if not url.startswith(site if site.endswith("/") else site + "/") and url != site:
+        raise AddressError(f"that page is not under {site}")
+    return url
 
 
 class SearchConsole:
@@ -84,7 +108,7 @@ class SearchConsole:
         version="1",
         channel="organic_search",
         simulated=False,
-        sync_resources=(DAILY, QUERIES),
+        sync_resources=(DAILY, QUERIES, PAGES),
         metrics=(
             "clicks",
             "impressions",
@@ -92,6 +116,9 @@ class SearchConsole:
             "query_clicks",
             "query_impressions",
             "query_position_impressions",
+            "page_clicks",
+            "page_impressions",
+            "page_position_impressions",
         ),
         actions=(),
         docs=DOCS,
@@ -106,10 +133,15 @@ class SearchConsole:
         settlement_days=4,
         oauth_provider="google",
         oauth_scopes=(SCOPE,),
+        # One query for the property's days and one per page on each sync.
+        page_numbers=PageNumbers(resource=PAGES),
     )
 
     def __init__(self, http: httpx.AsyncClient | None = None) -> None:
         self._api = GoogleApi("Search Console", http, retry_seconds=LOAD_QUOTA_WAIT_SECONDS)
+
+    def page_address(self, account_ref: str, value: str) -> str:
+        return property_page(account_ref, value)
 
     async def accounts(
         self, access_token: SecretStr, prove: TokenProver | None = None
@@ -170,6 +202,8 @@ class SearchConsole:
                 self._url(account), token, request, "daily search results"
             )
             payload |= {"request": request, "response": answer}
+        elif resource == PAGES:
+            payload |= await self._pages(account, token, window)
         else:
             days = []
             for day in _days(window.start, window.end):
@@ -186,6 +220,42 @@ class SearchConsole:
             payload["days"] = days
         raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
         return SyncResult(raw, "application/json", tuple(parse(raw, self.profile.channel)))
+
+    async def _pages(
+        self, account: Account, token: SecretStr, window: SyncWindow
+    ) -> dict[str, Any]:
+        """The property's days (which days have final data) and each tracked page by date,
+        filtered to that page (``equals`` is case-sensitive for pages)."""
+        days_request = {
+            "startDate": window.start.isoformat(),
+            "endDate": window.end.isoformat(),
+            "dimensions": ["date"],
+            "type": "web",
+            "dataState": "final",
+            "rowLimit": ROW_LIMIT,
+        }
+        days = await self._api.post(self._url(account), token, days_request, "daily search results")
+        pages = []
+        for url in account.tracked_urls:
+            try:
+                page = property_page(account.account_ref, url)
+            except AddressError:
+                continue
+            request = days_request | {
+                "dimensionFilterGroups": [
+                    {
+                        "groupType": "and",
+                        "filters": [
+                            {"dimension": "page", "operator": "equals", "expression": page}
+                        ],
+                    }
+                ],
+                # "If you filter or group by page, choose auto" (searchanalytics.query).
+                "aggregationType": "auto",
+            }
+            answer = await self._api.post(self._url(account), token, request, "page results")
+            pages.append({"url": page, "request": request, "response": answer})
+        return {"days": {"request": days_request, "response": days}, "pages": pages}
 
     async def execute(self, account: Account, action: ApprovedAction) -> ExecutionResult:
         raise PermanentError("Search Console is read-only here")
@@ -228,6 +298,8 @@ def parse(raw: bytes, channel: str) -> list[ObservationDraft]:
     start, end = date.fromisoformat(window["start"]), date.fromisoformat(window["end"])
     if payload.get("resource") == QUERIES:
         return _parse_queries(payload, start, end, channel)
+    if payload.get("resource") == PAGES:
+        return _parse_pages(payload, start, end, channel)
     return _parse_daily(payload, start, end, channel)
 
 
@@ -328,4 +400,71 @@ def _parse_queries(
                 )
     if seen != expected:
         raise PermanentError("Search Console answers are missing for some days of the window")
+    return drafts
+
+
+def _by_day(response: dict[str, Any], start: date, end: date) -> dict[date, dict[str, Any]]:
+    rows: dict[date, dict[str, Any]] = {}
+    for row in response.get("rows", []):
+        keys = row.get("keys") or []
+        if len(keys) != 1:
+            raise PermanentError("Search Console returned a row that is not one day")
+        day = date.fromisoformat(str(keys[0]))
+        if not start <= day <= end:
+            raise PermanentError(f"Search Console returned a day outside the window: {day}")
+        if day in rows:
+            raise PermanentError(f"Search Console returned one day twice: {day}")
+        rows[day] = row
+    return rows
+
+
+def _parse_pages(
+    payload: dict[str, Any], start: date, end: date, channel: str
+) -> list[ObservationDraft]:
+    """One observation per tracked page, metric and day (entity ``page``, the page's URL).
+
+    Google lists a page's day only when the page had impressions. A day the property has
+    final data for and the page has no row is therefore a zero for the page; a day the
+    property has no row for has no number (missing, not zero: it may not be final yet).
+    Pages are counted by page, as Google aggregates them when a query is filtered by page,
+    so their totals are not the property's and use their own metric keys."""
+    final = set(_by_day(payload["days"]["response"], start, end))
+    drafts: list[ObservationDraft] = []
+    seen: set[str] = set()
+    for page in payload["pages"]:
+        url = str(page["url"])
+        if url in seen:
+            raise PermanentError(f"Search Console answers name one page twice: {url}")
+        seen.add(url)
+        rows = _by_day(page["response"], start, end)
+        if not set(rows) <= final:
+            raise PermanentError("Search Console returned a page's day the property does not have")
+        for day in _days(start, end):
+            row = rows.get(day)
+            clicks = impressions = None
+            weighted: Decimal | None = None
+            if row is not None:
+                clicks = _count(row.get("clicks"))
+                impressions = _count(row.get("impressions"))
+                weighted = _weighted(row.get("position"), impressions)
+            elif day in final:
+                clicks, impressions, weighted = 0, 0, Decimal(0)
+            for metric, value in (
+                ("page_clicks", clicks),
+                ("page_impressions", impressions),
+                ("page_position_impressions", weighted),
+            ):
+                drafts.append(
+                    ObservationDraft(
+                        metric_key=metric,
+                        period_start=day,
+                        period_end=day,
+                        grain="day",
+                        value=value,
+                        value_status="present" if value is not None else "missing",
+                        channel=channel,
+                        entity_type=PAGE_ENTITY,
+                        entity_id=url,
+                    )
+                )
     return drafts

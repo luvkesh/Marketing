@@ -6,7 +6,9 @@ planner made active (tests/test_monthly_plans.py). Test data only; not part of t
     uv run python -m tests.e2e_monthly_plan <org id> <brand id> proposed|escalated
 
 - ``proposed``: two clean items, a passing brand review; at the brand's autonomy level the
-  plan waits for a person (two months ahead).
+  plan waits for a person (two months ahead). The first item acts on the brand's accepted
+  opportunity, and both take the first pillar of an approved strategy covering their day,
+  when there are any.
 - ``escalated``: one clean item and one the calendar refuses, twice; the plan is escalated
   (three months ahead).
 
@@ -27,16 +29,28 @@ from mos.core.db import OrgContext, get_sessionmaker, tenant_session
 from mos.iam.models import Membership
 from mos.iam.permissions import permissions_for
 from mos.objectives.models import BusinessObjective
+from mos.opportunities.models import ContentOpportunity
 from mos.planning import monthly
+from mos.planning.models import MarketingStrategy
 from mos.workflow import service as workflow
 from tests.test_monthly_plans import ACTIVE
 
 PASS = BrandReview(verdict="pass", issues=[], confidence="high")
 
 
-def _item(key: str, day: date, objective: UUID, fmt: str = "carousel") -> PlannedItem:
+def _item(
+    key: str,
+    day: date,
+    objective: UUID,
+    fmt: str = "carousel",
+    *,
+    pillar: str | None = None,
+    opportunity: UUID | None = None,
+) -> PlannedItem:
     return PlannedItem.model_validate(
         {
+            "pillar_key": pillar,
+            "opportunity_id": opportunity,
             "key": key,
             "topic": f"Monsoon {key}",
             "brief": f"A {fmt} about monsoon travel.",
@@ -95,6 +109,24 @@ async def draft(org: UUID, brand: UUID, kind: str) -> str:
             .order_by(BusinessObjective.created_at)
             .limit(1)
         )
+        opportunity = await session.scalar(
+            select(ContentOpportunity.id)
+            .where(ContentOpportunity.brand_id == brand, ContentOpportunity.status == "accepted")
+            .order_by(ContentOpportunity.created_at)
+            .limit(1)
+        )
+        strategy = await session.scalar(
+            select(MarketingStrategy)
+            .where(
+                MarketingStrategy.brand_id == brand,
+                MarketingStrategy.status == "approved",
+                MarketingStrategy.period_start <= month + timedelta(days=4),
+                MarketingStrategy.period_end >= month + timedelta(days=8),
+            )
+            .order_by(MarketingStrategy.version.desc())
+            .limit(1)
+        )
+    pillar = str(strategy.pillars[0]["key"]) if strategy and strategy.pillars else None
     if owner is None or objective is None:
         raise SystemExit("the brand needs an owner and an active objective")
     person = OrgContext(
@@ -119,8 +151,10 @@ async def draft(org: UUID, brand: UUID, kind: str) -> str:
         )
         await monthly.start_drafting(session, system, plan.id, instance.id)
 
-    clean = _item("guide", month + timedelta(days=4), objective)
-    second = _item("reel", month + timedelta(days=8), objective, "reel")
+    clean = _item(
+        "guide", month + timedelta(days=4), objective, pillar=pillar, opportunity=opportunity
+    )
+    second = _item("reel", month + timedelta(days=8), objective, "reel", pillar=pillar)
     if kind == "escalated":
         second = _item("letter", month + timedelta(days=8), objective, "newsletter")
     summary = "A month of monsoon travel ideas."

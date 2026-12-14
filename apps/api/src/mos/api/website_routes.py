@@ -1,10 +1,14 @@
-"""The brand's websites and their protected zones (backlog 6.1.1).
+"""The brand's websites, their protected zones (backlog 6.1.1) and changes to their pages
+(6.1.2, 6.1.3).
 
 Reading needs ``brand.read``. Adding or archiving a site needs ``integrations.manage`` (it
 ties a CMS account to the brand's site). Adding or removing a protected zone needs
 ``governance.manage`` and a recent second factor, as a policy change does; the default
 zones and the CMS's own cannot be removed. Listing a site's pages reads them from its CMS,
 which changes nothing there, so it is not an Action Gateway action.
+
+Drafting a site change and sending it for review need ``creative.write``; deciding it needs
+``content.approve`` (and not being its writer). Publishing comes with 6.1.4.
 """
 
 from datetime import datetime
@@ -17,15 +21,20 @@ from pydantic import BaseModel, Field
 from mos.api.deps import BrandScope, Maker, RecentSignIn, brand_scope
 from mos.connectors.sdk import Website
 from mos.core.db import tenant_session
+from mos.core.errors import not_found
 from mos.integrations import service as integrations
-from mos.website import sites, zones
-from mos.website.models import Site, SiteZone
+from mos.website import changes, sites, zones
+from mos.website.models import CHANGE_KINDS, CHANGE_STATUSES, Site, SiteChange, SiteZone
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["website"])
 Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
 Manage = Annotated[BrandScope, Depends(brand_scope("integrations.manage"))]
 Govern = Annotated[BrandScope, Depends(brand_scope("governance.manage"))]
+Write = Annotated[BrandScope, Depends(brand_scope("creative.write"))]
+Approve = Annotated[BrandScope, Depends(brand_scope("content.approve"))]
 ZoneKind = Literal["path", "resource"]
+ChangeKind = Literal[CHANGE_KINDS]  # type: ignore[valid-type]
+ChangeStatus = Literal[CHANGE_STATUSES]  # type: ignore[valid-type]
 
 
 class ZoneOut(BaseModel):
@@ -262,3 +271,179 @@ async def list_pages(site_id: UUID, s: Read, maker: Maker) -> Any:
             )
             for p in found
         ]
+
+
+class FindingOut(BaseModel):
+    field: str
+    rule: str
+    excerpt: str | None
+
+
+class CheckOut(BaseModel):
+    check: str
+    version: int
+    severity: Literal["error", "warning"]
+    outcome: Literal["passed", "failed", "warned"]
+    findings: list[FindingOut]
+
+
+class ChecksOut(BaseModel):
+    stage: str
+    outcome: Literal["passed", "failed"]
+    checks: list[CheckOut]
+    registry: list[str]
+    at: datetime
+
+
+class BeforeOut(BaseModel):
+    """The page as the CMS returned it when the change was drafted."""
+
+    fields: dict[str, str]
+    version: str
+    url: str | None
+    read_at: datetime
+
+
+class SiteChangeOut(BaseModel):
+    id: UUID
+    site_id: UUID
+    kind: ChangeKind
+    page_kind: str
+    page_ref: str | None
+    path: str
+    slug: str | None
+    fields: dict[str, str] = Field(description="The page's text after the change.")
+    claim_ids: list[UUID]
+    before: BeforeOut | None
+    before_version: str | None
+    status: ChangeStatus
+    qa: ChecksOut | None
+    created_by: UUID
+    created_at: datetime
+    submitted_at: datetime | None
+    decided_by: UUID | None
+    decided_at: datetime | None
+    decision_note: str | None
+    superseded_by_id: UUID | None
+    superseded_at: datetime | None
+    data_realm: str
+
+
+class SiteChangeIn(BaseModel):
+    fields: dict[str, str] = Field(
+        description="title, body (HTML from the allowlist), excerpt, meta_title, "
+        "meta_description, canonical. An update keeps the page's other fields."
+    )
+    page_ref: str | None = Field(
+        default=None, max_length=200, description="An update: the CMS's id of the page."
+    )
+    page_kind: str | None = Field(default=None, max_length=40, description="A new page.")
+    slug: str | None = Field(default=None, max_length=100, description="A new page.")
+    claim_ids: list[UUID] = Field(default_factory=list, max_length=20)
+
+
+class DecisionIn(BaseModel):
+    decision: Literal["approved", "rejected"]
+    note: str | None = Field(default=None, max_length=1000)
+
+
+def _change_out(row: SiteChange) -> SiteChangeOut:
+    return SiteChangeOut.model_validate(
+        {
+            "id": row.id,
+            "site_id": row.site_id,
+            "kind": row.kind,
+            "page_kind": row.page_kind,
+            "page_ref": row.page_ref,
+            "path": row.path,
+            "slug": row.slug,
+            "fields": row.fields,
+            "claim_ids": list(row.claim_ids),
+            "before": row.before,
+            "before_version": row.before_version,
+            "status": row.status,
+            "qa": row.qa,
+            "created_by": row.created_by,
+            "created_at": row.created_at,
+            "submitted_at": row.submitted_at,
+            "decided_by": row.decided_by,
+            "decided_at": row.decided_at,
+            "decision_note": row.decision_note,
+            "superseded_by_id": row.superseded_by_id,
+            "superseded_at": row.superseded_at,
+            "data_realm": row.data_realm,
+        }
+    )
+
+
+@router.get("/brands/{brand_id}/sites/{site_id}/changes", response_model=list[SiteChangeOut])
+async def list_site_changes(
+    site_id: UUID,
+    s: Read,
+    maker: Maker,
+    status: Annotated[ChangeStatus | None, Query()] = None,
+) -> Any:
+    """Newest first."""
+    async with tenant_session(s.ctx, maker) as session:
+        site = await sites.get(session, s.brand_id, site_id)
+        return [_change_out(r) for r in await changes.listed(session, site, status=status)]
+
+
+@router.post(
+    "/brands/{brand_id}/sites/{site_id}/changes", response_model=SiteChangeOut, status_code=201
+)
+async def draft_site_change(site_id: UUID, body: SiteChangeIn, s: Write, maker: Maker) -> Any:
+    """Drafts a change of one page: an update (``page_ref``; the page is read from the CMS
+    and kept as it was) or a new page (``page_kind`` and ``slug``). Refused with
+    ``protected_zone`` when a zone covers the page. It supersedes the page's open change."""
+    async with tenant_session(s.ctx, maker) as session:
+        site = await sites.get(session, s.brand_id, site_id)
+        row = await changes.draft(
+            session,
+            s.ctx,
+            site,
+            changes.ChangeIn(
+                fields=body.fields,
+                page_ref=body.page_ref,
+                page_kind=body.page_kind,
+                slug=body.slug,
+                claim_ids=tuple(body.claim_ids),
+            ),
+        )
+        return _change_out(row)
+
+
+@router.get("/brands/{brand_id}/sites/{site_id}/changes/{change_id}", response_model=SiteChangeOut)
+async def get_site_change(site_id: UUID, change_id: UUID, s: Read, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        site = await sites.get(session, s.brand_id, site_id)
+        row = await changes.get(session, s.brand_id, change_id)
+        if row.site_id != site.id:
+            raise not_found("site change")
+        return _change_out(row)
+
+
+@router.post(
+    "/brands/{brand_id}/sites/{site_id}/changes/{change_id}/submit",
+    response_model=SiteChangeOut,
+)
+async def submit_site_change(site_id: UUID, change_id: UUID, s: Write, maker: Maker) -> Any:
+    """Sends a draft for review: its checks run and are kept with it."""
+    async with tenant_session(s.ctx, maker) as session:
+        site = await sites.get(session, s.brand_id, site_id)
+        return _change_out(await changes.submit(session, s.ctx, site, change_id))
+
+
+@router.post(
+    "/brands/{brand_id}/sites/{site_id}/changes/{change_id}/decision",
+    response_model=SiteChangeOut,
+)
+async def decide_site_change(
+    site_id: UUID, change_id: UUID, body: DecisionIn, s: Approve, maker: Maker
+) -> Any:
+    """Approves (its newest checks passed) or rejects (with a note) a change in review; its
+    writer cannot decide it."""
+    async with tenant_session(s.ctx, maker) as session:
+        site = await sites.get(session, s.brand_id, site_id)
+        row = await changes.decide(session, s.ctx, site, change_id, body.decision, body.note)
+        return _change_out(row)

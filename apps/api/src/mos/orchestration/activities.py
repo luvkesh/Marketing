@@ -54,6 +54,7 @@ from mos.orchestration.types import (
     ApprovalOutcome,
     AuditChainBreak,
     AuditVerifyReport,
+    ChangeState,
     CommunityTriageRequest,
     CommunityTriageStep,
     ContentProductionRunRequest,
@@ -91,6 +92,7 @@ from mos.orchestration.types import (
     WebCaptureRequest,
 )
 from mos.outbox.stream import stream_key
+from mos.publishing import changes as post_changes
 from mos.publishing import engine as publishing
 from mos.research import capture as captures
 from mos.research import site as sites
@@ -971,3 +973,42 @@ class ReplyActivities:
                 session, ctx, self.store, self.tokens, reply_id, self.limiter
             )
         return _reply_state(found)
+
+
+def _change_state(found: post_changes.ChangeAttempt) -> ChangeState:
+    return ChangeState(
+        status=found.status, retry_after_seconds=found.retry_after_seconds, final=found.final
+    )
+
+
+@dataclass
+class ChangeCheckActivities:
+    """Where a change to a published post stands (orchestration pool)."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="publication_change_check")
+    async def check(self, org_id: UUID, change_id: UUID) -> ChangeState:
+        async with tenant_session(_system(org_id), self.maker) as session:
+            return _change_state(await post_changes.check(session, change_id))
+
+
+@dataclass
+class ChangeActivities:
+    """One attempt to edit or delete a published post (connectors pool, like publishing)."""
+
+    maker: async_sessionmaker[AsyncSession]
+    store: ObjectStore
+    limiter: RateLimiter | None
+    tokens: TokenConfig | None
+
+    @activity.defn(name="publication_change_attempt")
+    async def attempt(self, org_id: UUID, change_id: UUID) -> ChangeState:
+        if self.tokens is None:
+            raise ApplicationError("execution tokens are not configured", type="publish_setup")
+        ctx = _system(org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            found = await post_changes.attempt(
+                session, ctx, self.store, self.tokens, change_id, self.limiter
+            )
+        return _change_state(found)

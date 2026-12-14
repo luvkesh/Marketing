@@ -602,6 +602,7 @@ class PublishReport(BaseModel):
 
 
 REPLY_CHANGED = "reply_changed"
+CHANGE_CHANGED = "publication_change_changed"
 
 
 class ReplyRequest(BaseModel):
@@ -629,5 +630,34 @@ class ReplyState(BaseModel):
 
 
 class ReplyReport(BaseModel):
+    status: str
+    attempts: int = 0
+
+
+class PublicationChangeRequest(BaseModel):
+    """Send one change to a published post (``PublicationChange``, backlog 5.3.3). Started
+    by the outbox relay when a person asks to edit or delete a post."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    change_id: UUID
+    # How often it is read again while it waits for an approval (tests shorten it).
+    approval_poll_seconds: int = Field(default=300, ge=1, le=86_400)
+    # Waits before trying again are the engine's (rate limits, unknown outcomes) times this.
+    retry_scale: float = Field(default=1.0, gt=0, le=1.0)
+    rounds_per_run: int = Field(default=200, ge=1, le=1000)
+
+    @property
+    def workflow_id(self) -> str:
+        return f"publication-change:{self.change_id}"
+
+
+class ChangeState(BaseModel):
+    status: str
+    retry_after_seconds: float | None = None
+    final: bool = False
+
+
+class ChangeReport(BaseModel):
     status: str
     attempts: int = 0

@@ -299,3 +299,22 @@ export async function markPosted(
   revalidatePublishing(org, brand, adaptation);
   return { ok: "Marked as posted." };
 }
+
+/** Ask to delete a published post, or update its text to the newer approved version
+ * (backlog 5.3.3). It goes through the Action Gateway as this person. */
+export async function changePost(
+  org: string,
+  brand: string,
+  adaptation: string,
+  publication: string,
+  kind: "edit" | "delete",
+): Promise<FormState> {
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}/changes", {
+    params: { path: { ...path(org, brand), publication_id: publication } },
+    body: { kind, idempotency_key: `change-${randomUUID()}` },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePublishing(org, brand, adaptation);
+  return { ok: "Asked. It goes through the Action Gateway now; this page shows when the platform confirms it." };
+}

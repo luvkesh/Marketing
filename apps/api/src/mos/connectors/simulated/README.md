@@ -57,3 +57,8 @@ the Phase 5 notes in docs/ENGINEERING_BACKLOG.md) and serves only `demo` account
   is not idempotent at the platform: `find_published` finds the reply a request made (by
   `reply_id`), and `replies()` / `reply_text()` let tests count and read them. Replies are
   not returned by the `post_comments` sync.
+- Edits and deletes (backlog 5.3.3): `content.edit_published` (payload `{platform_ref, copy,
+  change_id}`; Facebook, LinkedIn and YouTube only) replaces a live post's copy and
+  `content.delete` (every twin) takes it down; the read then returns the edited post or
+  none. Sending either twice leaves the post the same. Sends are counted by `change_id`,
+  so `lost_once` loses only a change's first send.

@@ -206,3 +206,36 @@ export function postMedia(content: Record<string, unknown>): { id: string; mime:
     return typeof id === "string" ? [{ id, mime: typeof item["mime"] === "string" ? item["mime"] : null }] : [];
   });
 }
+
+type Change = {
+  kind: string;
+  status: string;
+  reason: string | null;
+  attempts: number;
+};
+
+/** A change to a published post (backlog 5.3.3), as one line: what it does and where it is. */
+export function changeText(change: Change, version: number | null): { text: string; tone: Tone } {
+  const what =
+    change.kind === "delete" ? "Delete the post" : version ? `Update the post to v${version}` : "Update the post";
+  switch (change.status) {
+    case "queued":
+      return { text: `${what}: on its way through the Action Gateway.`, tone: "info" };
+    case "awaiting_approval":
+      return { text: `${what}: waiting for an approval.`, tone: "warning" };
+    case "unknown":
+      return { text: `${what}: ${change.reason ?? "outcome unknown"} Trying again.`, tone: "warning" };
+    case "done":
+      return {
+        text: change.kind === "delete" ? "Deleted from the platform (checked)." : `Updated to v${version ?? "?"} (checked).`,
+        tone: "success",
+      };
+    case "failed":
+      return { text: `${what} failed: ${change.reason ?? "no reason given"}`, tone: "danger" };
+    default:
+      return { text: `${what}: ${change.status.replaceAll("_", " ")}.`, tone: "neutral" };
+  }
+}
+
+/** Whether a change is still on its way (one at a time per post). */
+export const CHANGE_OPEN = new Set(["queued", "awaiting_approval", "unknown"]);

@@ -183,8 +183,9 @@ PUBLISHING: dict[str, Publishing] = {
 
 
 def _sent_as(action: ApprovedAction) -> str:
-    """What a send is for: its publication or reply, or else its idempotency key."""
-    for key in ("publication_id", "reply_id"):
+    """What a send is for: its publication, reply or change to a post, or else its
+    idempotency key."""
+    for key in ("publication_id", "reply_id", "change_id"):
         made_for = action.payload.get(key)
         if made_for:
             return str(made_for)

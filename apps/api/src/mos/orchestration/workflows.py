@@ -8,7 +8,7 @@ from uuid import UUID
 
 from temporalio import workflow
 from temporalio.common import RetryPolicy
-from temporalio.exceptions import ActivityError, ApplicationError
+from temporalio.exceptions import ActivityError, ApplicationError, ChildWorkflowError
 
 with workflow.unsafe.imports_passed_through():
     from mos.orchestration.activities import (
@@ -21,6 +21,7 @@ with workflow.unsafe.imports_passed_through():
         DeletionActivities,
         ExportActivities,
         GraphActivities,
+        MonthlyPlanActivities,
         ReleaseActivities,
         ReviewActivities,
         SyncActivities,
@@ -44,6 +45,9 @@ with workflow.unsafe.imports_passed_through():
         GraphReport,
         GraphRequest,
         GraphStep,
+        MonthlyPlanReport,
+        MonthlyPlanRunRequest,
+        MonthlyPlanStep,
         OrgDeletionCheck,
         OrgDeletionReport,
         OrgDeletionRequest,
@@ -507,6 +511,61 @@ class WebCaptureWorkflow:
                 retry_policy=DB_RETRY,
             )
             return failed
+
+
+# Two planner attempts and one review; the bound stops a step that keeps asking for more.
+PLAN_STEPS = 5
+PLAN_FAILED = "The planning workflow failed. Ask for the plan again."
+
+
+@workflow.defn(name="MonthlyPlan")
+class MonthlyPlanWorkflow:
+    """Drafts one requested monthly plan (monthly_plan.py, backlog 3.4.3), started by the
+    outbox relay under ``request.workflow_id``: the CMO monthly planner drafts, code checks
+    every item (one retry with the reasons), the Brand Guardian reviews, and the Action
+    Gateway decides. A step that fails fails the plan, so a person can ask again."""
+
+    @workflow.run
+    async def run(self, request: MonthlyPlanRunRequest) -> MonthlyPlanReport:
+        try:
+            step: MonthlyPlanStep = await workflow.execute_activity_method(
+                MonthlyPlanActivities.prepare,
+                request,
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            for _ in range(PLAN_STEPS):
+                if step.next == "done" or step.task_id is None:
+                    break
+                await _agent_task(request.org_id, step.task_id)
+                after = (
+                    MonthlyPlanActivities.check
+                    if step.next == "draft"
+                    else MonthlyPlanActivities.decide
+                )
+                step = await workflow.execute_activity_method(
+                    after,
+                    args=[request, step.task_id],
+                    start_to_close_timeout=DB_TIMEOUT,
+                    retry_policy=DB_RETRY,
+                )
+            if step.next != "done":
+                step = await _plan_failed(request)
+        except (ActivityError, ChildWorkflowError):
+            step = await _plan_failed(request)
+        return MonthlyPlanReport(
+            plan_id=request.plan_id, status=step.status, attempts=step.attempts, reason=step.reason
+        )
+
+
+async def _plan_failed(request: MonthlyPlanRunRequest) -> MonthlyPlanStep:
+    failed: MonthlyPlanStep = await workflow.execute_activity_method(
+        MonthlyPlanActivities.fail,
+        args=[request, PLAN_FAILED],
+        start_to_close_timeout=DB_TIMEOUT,
+        retry_policy=DB_RETRY,
+    )
+    return failed
 
 
 # A purge reads and deletes every table once; a crashed worker is noticed by its heartbeats.

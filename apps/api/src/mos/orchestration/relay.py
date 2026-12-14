@@ -17,6 +17,8 @@ turned into Temporal calls:
   provider (unless another sign-in of the same person uses it) and deletes the sign-in.
 - ``research.capture_requested`` starts ``WebCapture``, which reads the requested web page
   into research once (or records why it could not);
+- ``planning.monthly_plan_requested`` starts ``MonthlyPlan``, which has the CMO monthly
+  planner draft the plan once (it ends proposed, applied, escalated, refused or failed);
 - ``org.deletion_scheduled`` starts ``OrgDeletion``, which purges the organization when the
   deletion is due, and ``org.deletion_cancelled`` signals it to read the deletion again;
 - events about a workflow run that a ``TaskGraph`` drives (the event names it as the run's
@@ -56,6 +58,7 @@ from mos.orchestration.types import (
     ApprovalWaitRequest,
     DataExportRequest,
     GraphRequest,
+    MonthlyPlanRunRequest,
     OrgDeletionRequest,
     SignInReleaseRequest,
     WebCaptureRequest,
@@ -64,6 +67,7 @@ from mos.orchestration.workflows import (
     AccountSyncWorkflow,
     ApprovalWaitWorkflow,
     DataExportWorkflow,
+    MonthlyPlanWorkflow,
     OrgDeletionWorkflow,
     SignInReleaseWorkflow,
     TaskGraphWorkflow,
@@ -102,6 +106,7 @@ class Relay:
             "org.deletion_cancelled": self._signal_org_deletion,
             "integration.sign_in_released": self._start_sign_in_release,
             "research.capture_requested": self._start_web_capture,
+            "planning.monthly_plan_requested": self._start_monthly_plan,
         }
 
     async def deliver(self, event: OutboxEvent) -> None:
@@ -168,6 +173,18 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # captured, refused or failed already
             await self._client.start_workflow(
                 WebCaptureWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_monthly_plan(self, event: OutboxEvent) -> None:
+        request = MonthlyPlanRunRequest(org_id=event.organization_id, plan_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # drafted once already
+            await self._client.start_workflow(
+                MonthlyPlanWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

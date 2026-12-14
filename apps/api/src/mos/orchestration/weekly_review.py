@@ -153,12 +153,12 @@ async def add_review(
             *(f"Caveat: {c}" for c in narrative.caveats),
         ]
     )
-    guidelines, banned = await _guidelines(session, work.task.brand_id)
+    guidelines, banned = await brand_rules(session, work.task.brand_id)
     review = BrandReviewRequest(
         content=content,
         channel="internal report",
         guidelines=guidelines,
-        approved_claims=await _claims(session, work.task.brand_id, today),
+        approved_claims=await claims_valid_on(session, work.task.brand_id, today),
         banned_terms=banned,
     )
     instance = await session.get(WorkflowInstance, instance_id)
@@ -253,9 +253,9 @@ def _section_text(content: dict[str, Any]) -> str:
     return text if isinstance(text, str) and len(content) == 1 else json.dumps(content)
 
 
-async def _guidelines(session: AsyncSession, brand_id: UUID) -> tuple[list[str], list[str]]:
+async def brand_rules(session: AsyncSession, brand_id: UUID) -> tuple[list[str], list[str]]:
     """Confirmed sections as ``section: text``, and the terms of the prohibited
-    terminology section."""
+    terminology section (the Brand Guardian's input; the monthly plan uses it too)."""
     confirmed, _ = await brand_service.guidelines_overview(session, brand_id)
     guidelines = [f"{s.section}: {_section_text(s.content)}" for s in confirmed][:100]
     banned = [
@@ -278,7 +278,7 @@ def prohibited_terms(text: str) -> list[str]:
     return terms
 
 
-async def _claims(session: AsyncSession, brand_id: UUID, today: date) -> list[str]:
+async def claims_valid_on(session: AsyncSession, brand_id: UUID, today: date) -> list[str]:
     rows = await session.scalars(
         select(ApprovedClaim.claim_text)
         .where(

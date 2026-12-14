@@ -53,6 +53,7 @@ class AgentTaskRequest(BaseModel):
 
 class AgentTaskReport(BaseModel):
     task_state: str
+    task_id: UUID | None = None
     # None when the agent did not run (the task was not in progress, or could not run).
     execution_id: UUID | None = None
     status: str | None = None
@@ -120,3 +121,39 @@ class ApprovalOutcome(BaseModel):
     # approved, rejected, expired or void; pending only between checks.
     status: str
     expires_at: datetime
+
+
+class GraphRequest(BaseModel):
+    """Run one workflow instance's agent tasks in dependency order (``TaskGraph``)."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    instance_id: UUID
+    # Agent tasks running at once in this graph.
+    max_parallel: int = Field(default=4, ge=1, le=20)
+    # Agent spend on the instance's tasks, in billionths of a US dollar (task_graph.py).
+    spend_limit_nanos: int = Field(default=2_000_000_000, ge=0)
+
+    @property
+    def workflow_id(self) -> str:
+        return f"task-graph:{self.instance_id}"
+
+
+class GraphStep(BaseModel):
+    ready: list[UUID] = []
+    waiting: int = 0
+    cancelled: list[UUID] = []
+    spend_nanos: int = 0
+    halted: str | None = None
+
+
+class GraphReport(BaseModel):
+    instance_id: UUID
+    ran: list[AgentTaskReport] = []
+    cancelled: list[UUID] = []
+    # Agent tasks still waiting for other work (usually a person's review) when it ended.
+    waiting: int = 0
+    spend_nanos: int = 0
+    halted: str | None = None
+    # Most agent tasks that ran at the same time.
+    peak_parallel: int = 0

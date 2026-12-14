@@ -24,6 +24,7 @@ from mos.orchestration import client as temporal
 from mos.orchestration.activities import (
     AgentActivities,
     ApprovalActivities,
+    GraphActivities,
     ReviewActivities,
     SyncActivities,
 )
@@ -33,6 +34,7 @@ from mos.orchestration.workflows import (
     AgentTaskWorkflow,
     ApprovalWaitWorkflow,
     IntegrationSyncWorkflow,
+    TaskGraphWorkflow,
     WeeklyReviewWorkflow,
 )
 
@@ -57,11 +59,13 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
     if pool == "orchestration":
         review = ReviewActivities(deps.maker)
         waits = ApprovalActivities(deps.maker)
+        graph = GraphActivities(deps.maker)
         workflows: list[type] = [
             IntegrationSyncWorkflow,
             AgentTaskWorkflow,
             WeeklyReviewWorkflow,
             ApprovalWaitWorkflow,
+            TaskGraphWorkflow,
         ]
         return workflows, [
             review.prepare,
@@ -70,6 +74,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             review.finish,
             waits.check,
             waits.expire,
+            graph.step,
         ]
     if pool == "agents":
         if deps.agents is None:

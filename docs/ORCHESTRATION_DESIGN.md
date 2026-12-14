@@ -23,6 +23,9 @@ Transition table is code (`mos/workflow/state_machine.py`, built in P2: a pure f
 - Any → `paused` when a covering pause switch is active; resume restores prior state.
 - Built guards (P2): creator ≠ approver on `qa_review → approved`; `awaiting_approval → approved` only by a person with `approvals.decide` who is not the creator; `approved → scheduled/executing` needs an ActionRequest for the same brand that was allowed, or that needed approval and a person approved that payload; `executing → completed` needs a `verification_ref`; holds, exits, rejections and revisions need a reason; a task's fourth revision is refused (escalate). Not yet: QA review records and deterministic checks for `qa_review → approved` (P4), pausing items automatically when a pause switch covers them.
 
+### Task graph scheduler (as built, P2, 2.2.3 and 2.2.5)
+`TaskGraph` (`mos.orchestration.task_graph`) runs one workflow instance's agent tasks in dependency order. Each round reads the graph in one transaction: an agent task that has not started runs once every task it depends on is approved or past approval (downstream work builds on reviewed output); a dependency that failed, was rejected or was cancelled cancels its dependents with the reason; the spend guard halts the graph. Ready tasks run as `AgentTask` children, at most `max_parallel` at once. A run ends when nothing more can run without people (reviews, people's tasks), and reports what ran, what was cancelled and how many tasks still wait. Restarting it after a review is the caller's job until review events reach workflows (outbox relay).
+
 ## 4. Planning hierarchy
 ```
 Cycle (per brand, e.g. monthly + event-triggered)
@@ -45,10 +48,10 @@ Task graph is a DAG stored as `task` + `task_dependency`. The orchestrator topol
 |---|---|
 | Idempotency | `idempotency_key` on every ActionRequest; unique index; connectors pass platform idempotency keys where supported, else pre-check + reconcile |
 | Retries | Activity retry policy per type; non-retryable errors (policy deny, 4xx validation) fail fast |
-| Loop guards | Max DAG depth 6, max tasks per workflow 200, max revision cycles 3 then escalate, max LLM spend per workflow |
+| Loop guards | Max DAG depth 6, max tasks per workflow 200, max revision cycles 3 then escalate, max LLM spend per workflow (built: the `TaskGraph` spend guard sums `agent_execution.cost_nanos` over the instance's tasks; past the limit, default USD 2 until OD-03, it blocks every agent task not yet started and the instance, with the reason, for a person to decide) |
 | Timeouts | Approval timers (default 48h → escalate or expire), activity start-to-close; long activities heartbeat (agent tasks: 60 s heartbeat timeout, so a killed worker's attempt is retried on another within about a minute) |
 | Recovery | Temporal replay; compensations for partial multi-step actions (e.g. campaign created but ad set failed → pause campaign) |
-| Concurrency | Per-org and per-connector semaphores in Redis |
+| Concurrency | Per-org and per-connector semaphores in Redis. Built: `max_parallel` agent tasks per `TaskGraph` run (default 4, at most 20), and the agents pool's 20 concurrent activities per worker |
 
 ## 7. Approvals
 Approval = Temporal signal on a waiting workflow. `approval` row records requester (agent/workflow), approver role required, policy rule that triggered it, payload snapshot hash, decision, decider, timestamp. If payload changes after approval, approval is invalidated (hash mismatch).

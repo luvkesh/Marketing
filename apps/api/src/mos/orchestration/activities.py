@@ -21,12 +21,14 @@ from mos.core.storage import ObjectStore
 from mos.governance import approvals
 from mos.governance.models import Approval
 from mos.integrations import service as integrations
-from mos.orchestration import agent_tasks, weekly_review
+from mos.orchestration import agent_tasks, task_graph, weekly_review
 from mos.orchestration.agent_tasks import AgentServices
 from mos.orchestration.types import (
     AgentTaskReport,
     AgentTaskRequest,
     ApprovalOutcome,
+    GraphRequest,
+    GraphStep,
     ReviewPlan,
     ReviewRequest,
     SyncReport,
@@ -115,7 +117,7 @@ class AgentActivities:
                 async with tenant_session(ctx, self.maker) as session:
                     state = await agent_tasks.claim(session, ctx, request.task_id)
                 if state != "in_progress":
-                    return AgentTaskReport(task_state=state)
+                    return AgentTaskReport(task_state=state, task_id=request.task_id)
                 # A worker killed here leaves the transaction uncommitted: Postgres rolls it
                 # back, and the retry runs the agent again from a task still in_progress.
                 async with tenant_session(ctx, self.maker) as session:
@@ -139,6 +141,7 @@ class AgentActivities:
             )
         return AgentTaskReport(
             task_state=outcome.task_state,
+            task_id=request.task_id,
             execution_id=execution.id if execution else None,
             status=execution.status if execution else None,
             reason=execution.reason if execution else None,
@@ -180,6 +183,31 @@ class ReviewActivities:
         ctx = _system(org_id)
         async with tenant_session(ctx, self.maker) as session:
             return await weekly_review.finish(session, ctx, instance_id)
+
+
+@dataclass
+class GraphActivities:
+    """One round of the task graph scheduler (task_graph.py), in one transaction."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="task_graph_step")
+    async def step(self, request: GraphRequest) -> GraphStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                result = await task_graph.step(
+                    session, ctx, request.instance_id, spend_limit_nanos=request.spend_limit_nanos
+                )
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+        return GraphStep(
+            ready=result.ready,
+            waiting=result.waiting,
+            cancelled=result.cancelled,
+            spend_nanos=result.spend_nanos,
+            halted=result.halted,
+        )
 
 
 @dataclass

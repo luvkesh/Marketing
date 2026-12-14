@@ -12,6 +12,20 @@ export type QuestionStatus = Question["status"];
 
 /** The research agent's id (its page is under AI workforce). */
 export const RESEARCHER = "d2.market_researcher";
+/** The keyword analyst's id (backlog 3.1.6): it answers questions about one query report. */
+export const KEYWORD_ANALYST = "d2.keyword_analyst";
+
+export const AGENT_LABEL: Record<Question["agent_key"], string> = {
+  "d2.market_researcher": "Research agent",
+  "d2.keyword_analyst": "Keyword analyst",
+};
+
+export const INTENT_LABEL: Record<string, string> = {
+  informational: "Informational",
+  navigational: "Navigational",
+  commercial: "Commercial",
+  transactional: "Transactional",
+};
 /** How many sources a question may give the agent (mos.research.questions.MAX_SOURCES). */
 export const MAX_SOURCES = 30;
 

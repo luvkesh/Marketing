@@ -149,13 +149,21 @@ const MESSAGES: Record<string, string> = {
   plan_drafting: "The planner is still drafting this plan.",
   no_sources: "Add or capture a source first: the research agent reads only the brand's sources.",
   too_many_questions: "Three questions are already being researched. Wait for one to finish.",
-  proposal_has_issues: "This finding cites a source the question did not list, so it cannot be accepted.",
+  proposal_has_issues: "This finding has the issue listed on it, so it cannot be accepted.",
   question_closed: "This question is already answered.",
   no_findings: "Record a research finding first: the opportunity analyst works from the brand's findings.",
   too_many_requests: "Two requests are already being analysed. Wait for one to finish.",
   candidate_has_issues: "This candidate rests on a finding that is no longer active, so it cannot be accepted.",
   suggestion_closed: "This request is already answered.",
   finding_required: "An opportunity an agent proposed must rest on at least one finding.",
+  term_exists: "The brand already has this search term.",
+  too_many_terms: "A brand has at most 50 search terms. Remove one first.",
+  invalid_term: "A search term has 2 to 100 characters.",
+  term_archived: "This search term is already removed.",
+  no_query_data: "There are no Search Console query rows for this period. Choose another period or data.",
+  ambiguous_sources: "Two sources report the same queries. Choose one source.",
+  period_too_long: "A report covers at most 366 days.",
+  query_report_required: "The keyword analyst reads one cited query report. Cite the report first.",
 };
 
 /** Turns an API problem into a message a person can act on. */

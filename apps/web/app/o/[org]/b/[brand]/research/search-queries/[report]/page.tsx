@@ -1,0 +1,173 @@
+import { Badge, Card, Field, InlineAlert, PageHeader, Textarea } from "@mos/ui";
+import Link from "next/link";
+
+import { ActionForm } from "@/components/action-form";
+import { api, data } from "@/lib/api";
+import { day } from "@/lib/research";
+import { AGENT_LABEL, KEYWORD_ANALYST, proposalSummary, QUESTION_STATUS } from "@/lib/research-questions";
+import { brandedLabel, formatCount, sourceTitle, totalsLine } from "@/lib/search-queries";
+
+import { askKeywordAnalyst, citeReport } from "../actions";
+
+export default async function SearchQueryReport({
+  params,
+}: {
+  params: Promise<{ org: string; brand: string; report: string }>;
+}) {
+  const { org, brand, report } = await params;
+  const base = `/o/${org}/b/${brand}`;
+  const returnTo = `${base}/research/search-queries/${report}`;
+  const path = { org_id: org, brand_id: brand };
+  const client = await api(returnTo);
+  const [r, cited, analyst, questions] = await Promise.all([
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/search-query-reports/{report_id}", {
+        params: { path: { ...path, report_id: report } },
+      })
+      .then((res) => data(res, returnTo)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/research/sources", {
+        params: { path, query: { kind: "search_query_report", limit: 200 } },
+      })
+      .then((res) => data(res, returnTo)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/agents/{agent_id}", {
+        params: { path: { ...path, agent_id: KEYWORD_ANALYST }, query: { days: 1, limit: 1 } },
+      })
+      .then((res) => data(res, returnTo)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/research/questions", { params: { path, query: { limit: 100 } } })
+      .then((res) => data(res, returnTo)),
+  ]);
+  const source = cited.find((s) => s.search_query_report_id === r.id);
+  const asked = source ? questions.filter((q) => q.source_ids.includes(source.id)) : [];
+  const active = analyst.current_version !== null;
+  const t = r.totals;
+
+  return (
+    <>
+      <p className="mb-2 text-sm">
+        <Link href={`${base}/research/search-queries`} className="text-accent hover:underline">
+          All search query reports
+        </Link>
+      </p>
+      <PageHeader
+        title={sourceTitle(r)}
+        description={`Made ${day(r.computed_at)} from ${r.days_with_data} day${r.days_with_data === 1 ? "" : "s"} of Search Console data. Measurement adds the numbers up in code; no model computes them.`}
+      />
+      <div className="mb-4 flex flex-wrap gap-2">
+        {r.provisional ? <Badge tone="warning">Provisional</Badge> : <Badge tone="success">Final</Badge>}
+        {r.data_realm !== "live" ? <Badge tone="warning">{r.data_realm === "demo" ? "Demo data" : "Test data"}</Badge> : null}
+        {source ? <Badge tone="info">Cited in research</Badge> : null}
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <Card role="region" aria-labelledby="totals">
+            <h2 id="totals" className="mb-2 font-medium">
+              Totals
+            </h2>
+            <dl className="grid gap-2 text-[13px] sm:grid-cols-[10rem_1fr]">
+              <dt className="text-fg-muted">All listed queries</dt>
+              <dd>{totalsLine(t.all)}</dd>
+              <dt className="text-fg-muted">Branded</dt>
+              <dd>{totalsLine(t.branded)}</dd>
+              <dt className="text-fg-muted">Non-branded</dt>
+              <dd>{totalsLine(t.non_branded)}</dd>
+              <dt className="text-fg-muted">Search terms used</dt>
+              <dd>{r.terms.length > 0 ? r.terms.join(", ") : "None"}</dd>
+            </dl>
+            {r.notes.length > 0 ? (
+              <ul className="mt-3 list-disc pl-5 text-[13px] text-fg-muted">
+                {r.notes.map((n) => (
+                  <li key={n}>{n}</li>
+                ))}
+              </ul>
+            ) : null}
+          </Card>
+
+          <Card className="overflow-x-auto p-0">
+            <table className="w-full text-[13px]">
+              <caption className="px-4 py-2 text-left font-medium">
+                Top {r.rows.length} quer{r.rows.length === 1 ? "y" : "ies"} by clicks
+              </caption>
+              <thead className="text-left text-fg-muted">
+                <tr>
+                  <th className="px-4 py-2 font-medium">Query</th>
+                  <th className="px-4 py-2 text-right font-medium">Clicks</th>
+                  <th className="px-4 py-2 text-right font-medium">Impressions</th>
+                  <th className="px-4 py-2 text-right font-medium">CTR</th>
+                  <th className="px-4 py-2 text-right font-medium">Position</th>
+                  <th className="px-4 py-2 text-right font-medium">Days</th>
+                  <th className="px-4 py-2 font-medium">Brand</th>
+                </tr>
+              </thead>
+              <tbody>
+                {r.rows.map((q) => (
+                  <tr key={q.query} className="border-t border-border">
+                    <td className="px-4 py-2">{q.query}</td>
+                    <td className="px-4 py-2 text-right tabular-nums">{formatCount(q.clicks)}</td>
+                    <td className="px-4 py-2 text-right tabular-nums">{formatCount(q.impressions)}</td>
+                    <td className="px-4 py-2 text-right tabular-nums">{q.ctr === null ? "Unavailable" : `${q.ctr}%`}</td>
+                    <td className="px-4 py-2 text-right tabular-nums">{q.position ?? "Unavailable"}</td>
+                    <td className="px-4 py-2 text-right tabular-nums">{q.days}</td>
+                    <td className="px-4 py-2">{brandedLabel(q.branded)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
+        </div>
+
+        <div className="flex flex-col gap-6">
+          <Card role="region" aria-labelledby="analyse" className="self-start">
+            <h2 id="analyse" className="mb-2 font-medium">
+              Ask the keyword analyst
+            </h2>
+            {!source ? (
+              <>
+                <p className="mb-3 text-[13px]">
+                  Cite the report in research first. The analyst then groups these queries into topics and proposes findings
+                  that a person accepts or rejects; the numbers in each finding come from this report, not from the model.
+                </p>
+                <ActionForm action={citeReport.bind(null, org, brand, r.id)} submitLabel="Cite in research" />
+              </>
+            ) : !active ? (
+              <InlineAlert tone="info" title="The keyword analyst is not active yet">
+                It is switched on once it passes its evaluations with a real model. The report is cited in research as
+                &ldquo;{source.title}&rdquo;, so people can already use it in findings.
+              </InlineAlert>
+            ) : (
+              <ActionForm action={askKeywordAnalyst.bind(null, org, brand, source.id)} submitLabel="Ask the keyword analyst">
+                <Field id="question" label="Question" hint="For example: which topics do people search for that we have no content on?">
+                  <Textarea id="question" name="question" rows={3} minLength={3} maxLength={500} required />
+                </Field>
+              </ActionForm>
+            )}
+          </Card>
+
+          {asked.length > 0 ? (
+            <Card role="region" aria-labelledby="asked" className="self-start">
+              <h2 id="asked" className="mb-2 font-medium">
+                Questions about this report
+              </h2>
+              <ul className="flex flex-col gap-2 text-[13px]">
+                {asked.map((q) => (
+                  <li key={q.id}>
+                    <Link href={`${base}/research/questions/${q.id}`} className="text-accent hover:underline">
+                      {q.question}
+                    </Link>
+                    <span className="text-fg-muted">
+                      {" "}
+                      · {AGENT_LABEL[q.agent_key]} · {QUESTION_STATUS[q.status].label} · {proposalSummary(q)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          ) : null}
+        </div>
+      </div>
+    </>
+  );
+}

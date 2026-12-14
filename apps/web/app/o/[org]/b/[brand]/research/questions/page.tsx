@@ -6,6 +6,7 @@ import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
 import { day, KIND_LABEL } from "@/lib/research";
 import {
+  AGENT_LABEL,
   CONFIDENCE_LABEL,
   MAX_SOURCES,
   OPEN,
@@ -122,6 +123,7 @@ function QuestionCard({ q, href }: { q: Question; href: string }) {
           {q.question}
         </Link>
         <Badge tone={status.tone}>{status.label}</Badge>
+        <Badge>{AGENT_LABEL[q.agent_key]}</Badge>
         {q.confidence ? <Badge>{CONFIDENCE_LABEL[q.confidence]}</Badge> : null}
         {q.data_realm !== "live" ? <Badge tone="warning">{q.data_realm === "demo" ? "Demo data" : "Test data"}</Badge> : null}
       </div>

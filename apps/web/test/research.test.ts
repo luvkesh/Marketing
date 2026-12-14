@@ -4,12 +4,14 @@ import { visibleNav } from "@/lib/nav";
 import {
   bestAllowed,
   byTopic,
+  captureReason,
   citationsFrom,
   day,
   type Finding,
   percent,
   relevanceValue,
   retrievedAt,
+  snapshotHref,
   type Source,
   sourceHref,
 } from "@/lib/research";
@@ -123,6 +125,24 @@ describe("research", () => {
     expect(sourceHref(source({ kind: "metric_calculation", url: null, metric_calculation_id: "c1" }), base)).toBe(
       "/o/o1/b/b1/analytics?calculation=c1",
     );
+  });
+
+  it("links web pages to the page and, once captured, to the snapshot", () => {
+    const base = "/o/o1/b/b1";
+    const page = source({ id: "s9", kind: "web_page", url: "https://news.example/monsoon", has_snapshot: true });
+    expect(sourceHref(page, base)).toBe("https://news.example/monsoon");
+    expect(snapshotHref(page, base)).toBe("/o/o1/b/b1/research/sources/s9/snapshot");
+    expect(snapshotHref(source(), base)).toBeNull();
+    expect(sourceHref(source({ kind: "web_page", url: "ftp://news.example/a" }), base)).toBeNull();
+  });
+
+  it("explains why a page was not captured", () => {
+    expect(captureReason("robots_txt")).toBe("The site's robots.txt does not allow this page to be read.");
+    expect(captureReason("http_status", "404")).toBe("The site answered with an error (status 404).");
+    expect(captureReason("http_status")).toBe("The site answered with an error.");
+    expect(captureReason("something_new")).toBe("The page could not be captured.");
+    expect(captureReason(null)).toBe("The page could not be captured.");
+    expect(captureReason("")).toBe("The page could not be captured.");
   });
 
   it("shows days in India's time zone", () => {

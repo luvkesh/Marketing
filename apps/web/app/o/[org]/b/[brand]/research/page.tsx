@@ -2,10 +2,13 @@ import { Badge, Card, EmptyState, Field, Input, PageHeader, Select, Textarea } f
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
 import {
   bestAllowed,
   byTopic,
+  CAPTURE_STATUS,
+  captureReason,
   day,
   GRADE_MEANING,
   GRADE_SHORT,
@@ -13,13 +16,15 @@ import {
   GRADES,
   KIND_LABEL,
   percent,
+  snapshotHref,
   type Source,
   sourceHref,
 } from "@/lib/research";
 
-import { addDocument, addReference, archiveFinding, recordFinding } from "./actions";
+import { addDocument, addReference, archiveFinding, capturePage, recordFinding } from "./actions";
 
 const LIMIT = 200;
+const RECENT_CAPTURES = 10;
 // Documents the API lets research cite (mos.knowledge VERIFIED_STATUSES).
 const VERIFIED = ["stored", "processing", "ready", "unparseable"];
 
@@ -41,7 +46,7 @@ export default async function Research({
   const base = `/o/${org}/b/${brand}`;
   const path = { org_id: org, brand_id: brand };
   const client = await api(`${base}/research`);
-  const [findings, sources, documents] = await Promise.all([
+  const [findings, sources, documents, captures] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/research/findings", {
         params: { path, query: { status, limit: LIMIT } },
@@ -51,7 +56,14 @@ export default async function Research({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/research/sources", { params: { path, query: { limit: LIMIT } } })
       .then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/knowledge/documents", { params: { path } }).then((r) => data(r)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/research/captures", {
+        params: { path, query: { limit: RECENT_CAPTURES } },
+      })
+      .then((r) => data(r)),
   ]);
+  const sourceById = new Map(sources.map((s) => [s.id, s]));
+  const reading = captures.some((c) => c.status === "requested");
   const cited = sources.find((s) => s.id === query.cite);
   // A source just cited from Analytics comes first, ticked.
   const choices = cited ? [cited, ...sources.filter((s) => s !== cited)] : sources;
@@ -61,6 +73,7 @@ export default async function Research({
 
   return (
     <>
+      {reading ? <PollRefresh seconds={3} /> : null}
       <PageHeader
         title="Research"
         description="Findings about the market, competitors and customers, each citing the sources it rests on and when they were read. A finding's grade can be no stronger than its best source allows. Demo data is badged and never counts as live evidence."
@@ -113,6 +126,7 @@ export default async function Research({
                       {f.sources.map((c) => (
                         <li key={c.source.id}>
                           <SourceTitle source={c.source} base={base} />
+                          <SnapshotLink source={c.source} base={base} />
                           <span className="text-fg-muted">
                             {" "}
                             · {KIND_LABEL[c.source.kind] ?? c.source.kind}
@@ -158,7 +172,9 @@ export default async function Research({
             </h2>
             {sources.length === 0 ? (
               <div className="p-4">
-                <EmptyState title="No sources yet">Add a reference, cite a knowledge document, or cite a KPI from Analytics.</EmptyState>
+                <EmptyState title="No sources yet">
+                  Capture a web page, add a reference, cite a knowledge document, or cite a KPI from Analytics.
+                </EmptyState>
               </div>
             ) : (
               <table className="mt-2 w-full text-sm">
@@ -174,7 +190,8 @@ export default async function Research({
                   {sources.map((s) => (
                     <tr key={s.id}>
                       <td className="px-4 py-2">
-                        <SourceTitle source={s} base={base} /> <RealmBadge realm={s.data_realm} />
+                        <SourceTitle source={s} base={base} />
+                        <SnapshotLink source={s} base={base} /> <RealmBadge realm={s.data_realm} />
                         {s.publisher ? <p className="text-[12px] text-fg-muted">{s.publisher}</p> : null}
                         {s.excerpt ? <p className="text-[12px] text-fg-muted">{s.excerpt}</p> : null}
                       </td>
@@ -243,6 +260,46 @@ export default async function Research({
                 </fieldset>
               </ActionForm>
             )}
+          </Card>
+
+          <Card role="region" aria-labelledby="capture-page">
+            <h2 id="capture-page" className="mb-1 font-medium">
+              Capture a web page
+            </h2>
+            <p className="mb-4 text-[13px] text-fg-muted">
+              A public page is read once, if the site&apos;s robots.txt allows it, and kept as it was read: HTML or text,
+              up to 2 MB. Supports grade C at best.
+            </p>
+            <ActionForm action={capturePage.bind(null, org, brand)} submitLabel="Capture page" resetOnSuccess>
+              <Field id="capture-url" label="Page address">
+                <Input id="capture-url" name="url" type="url" required maxLength={2000} placeholder="https://" />
+              </Field>
+            </ActionForm>
+            {captures.length ? (
+              <ul aria-label="Recent captures" className="mt-4 flex flex-col gap-2 text-[13px]">
+                {captures.map((c) => {
+                  const status = CAPTURE_STATUS[c.status];
+                  const source = c.source_id ? sourceById.get(c.source_id) : undefined;
+                  return (
+                    <li key={c.id} className="flex flex-col gap-0.5 rounded-md border border-border p-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="break-all">{c.url}</span>
+                        <Badge tone={status.tone}>{status.label}</Badge>
+                      </div>
+                      {c.status === "captured" ? (
+                        <p className="text-fg-muted">
+                          {source ? `Saved as "${source.title}"` : "Saved as a source"} · {day(c.finished_at ?? c.created_at)}
+                        </p>
+                      ) : c.status === "requested" ? (
+                        <p className="text-fg-muted">Asked {day(c.created_at)}</p>
+                      ) : (
+                        <p className="text-fg-muted">{captureReason(c.reason, c.detail)}</p>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
           </Card>
 
           <Card role="region" aria-labelledby="add-reference">
@@ -329,7 +386,7 @@ export default async function Research({
 function SourceTitle({ source, base }: { source: Source; base: string }) {
   const href = sourceHref(source, base);
   if (!href) return <span>{source.title}</span>;
-  if (source.kind === "reference") {
+  if (source.kind === "reference" || source.kind === "web_page") {
     return (
       <a className="text-accent hover:underline" href={href} target="_blank" rel="noopener noreferrer">
         {source.title}
@@ -340,6 +397,19 @@ function SourceTitle({ source, base }: { source: Source; base: string }) {
     <Link className="text-accent hover:underline" href={href} prefetch={false}>
       {source.title}
     </Link>
+  );
+}
+
+function SnapshotLink({ source, base }: { source: Source; base: string }) {
+  const href = snapshotHref(source, base);
+  if (!href) return null;
+  return (
+    <>
+      {" "}
+      <a className="text-[12px] text-accent hover:underline" href={href} aria-label={`Snapshot of ${source.title}`}>
+        (snapshot)
+      </a>
+    </>
   );
 }
 

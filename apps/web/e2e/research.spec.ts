@@ -1,3 +1,7 @@
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
 import { expect, test } from "@playwright/test";
 
 import { onboard } from "./helpers";
@@ -102,4 +106,58 @@ test("research: a demo KPI cited from Analytics supports grade A and stays badge
   await finding.getByRole("link", { name: /Click-through rate, 2026-11-01 to 2026-11-30/ }).click();
   await page.waitForURL(/\/analytics\?calculation=/);
   await expect(page.getByRole("region", { name: "KPI result" }).getByText(/Calculated · demo realm/)).toBeVisible();
+});
+
+test("research: a captured web page is read once, refused where robots.txt says no, and cited", async ({ browser }) => {
+  const stamp = Date.now();
+  const page = await onboard(browser, `research-web-${stamp}@example.test`, "Research Pages", "Main");
+  await page.getByRole("link", { name: "Research", exact: true }).click();
+  const capture = page.getByRole("region", { name: "Capture a web page" });
+
+  // Only public http(s) pages on the standard ports are taken.
+  await capture.getByLabel("Page address").fill("https://news.example:8443/monsoon");
+  await capture.getByRole("button", { name: "Capture page" }).click();
+  await expect(capture.getByText("That address cannot be captured.")).toBeVisible();
+  await expect(capture.getByText("Only the standard web ports (80 and 443) are allowed.")).toBeVisible();
+
+  for (const path of ["monsoon", "members"]) {
+    await capture.getByLabel("Page address").fill(`https://news.example/${path}`);
+    await capture.getByRole("button", { name: "Capture page" }).click();
+    await expect(capture.getByText("Reading the page. It appears below when it is done.")).toBeVisible();
+  }
+  const recent = capture.getByRole("list", { name: "Recent captures" });
+  await expect(recent.getByText("Reading")).toHaveCount(2);
+
+  // No worker runs here: read the waiting pages as the worker would. The page refreshes itself.
+  const match = /\/o\/([^/]+)\/b\//.exec(new URL(page.url()).pathname);
+  execFileSync("uv", ["run", "python", "-m", "tests.e2e_capture", match![1]!], {
+    cwd: path.join(__dirname, "..", "..", "api"),
+    encoding: "utf8",
+  });
+  await expect(recent.getByText('Saved as "Monsoon travel outlook"', { exact: false })).toBeVisible({ timeout: 15_000 });
+  await expect(recent.getByText("The site's robots.txt does not allow this page to be read.")).toBeVisible();
+  await expect(recent.getByText("Refused")).toBeVisible();
+
+  const sources = page.getByRole("region", { name: "Sources" });
+  await expect(sources.getByRole("row", { name: /Monsoon travel outlook.*Web page.*up to grade C/ })).toBeVisible();
+  await expect(sources.getByRole("link", { name: "Monsoon travel outlook", exact: true })).toHaveAttribute(
+    "href",
+    "https://news.example/monsoon",
+  );
+  await expect(sources.getByRole("link", { name: "Snapshot of Monsoon travel outlook" })).toBeVisible();
+
+  const record = page.getByRole("region", { name: "Record a finding" });
+  await record.getByLabel("Topic").fill("Seasonal demand");
+  await record.getByLabel("Finding").fill("Hill stations gain in the monsoon.");
+  await record.getByRole("checkbox", { name: /Monsoon travel outlook/ }).check();
+  await record.getByRole("button", { name: "Record finding" }).click();
+  await expect(record.getByText('Finding recorded under "Seasonal demand".')).toBeVisible();
+  const finding = page.getByRole("article", { name: "Hill stations gain in the monsoon." });
+  await expect(finding.getByText(/Web page · news\.example · retrieved \d{1,2} \w{3} \d{4}/)).toBeVisible();
+
+  // The snapshot is the page as it was read, downloaded as text.
+  const download = page.waitForEvent("download");
+  await finding.getByRole("link", { name: "Snapshot of Monsoon travel outlook" }).click();
+  const file = await download;
+  expect(readFileSync((await file.path())!, "utf8")).toContain("Hill station bookings rose 12% in July.");
 });

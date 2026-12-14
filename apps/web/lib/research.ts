@@ -5,6 +5,7 @@ export type Finding = Schemas["ResearchFindingOut"];
 export type Source = Schemas["ResearchSourceOut"];
 export type Citation = Schemas["ResearchCitationIn"];
 export type Grade = Finding["evidence_grade"];
+export type Capture = Schemas["ResearchCaptureOut"];
 
 export const GRADES: readonly Grade[] = ["A", "B", "C", "D"];
 
@@ -30,6 +31,7 @@ export const KIND_LABEL: Record<string, string> = {
   reference: "Reference",
   knowledge_document: "Knowledge document",
   metric_calculation: "KPI calculation",
+  web_page: "Web page",
 };
 
 /** The API's limit on sources per finding. */
@@ -111,7 +113,9 @@ export function day(iso: string): string {
 /** Where a person can open a source, or null when it has no page in the product or online. */
 export function sourceHref(source: Source, base: string): string | null {
   // The API accepts only http(s) links; checked again here because it becomes an href.
-  if (source.kind === "reference") return source.url && /^https?:\/\//i.test(source.url) ? source.url : null;
+  if (source.kind === "reference" || source.kind === "web_page") {
+    return source.url && /^https?:\/\//i.test(source.url) ? source.url : null;
+  }
   if (source.kind === "knowledge_document" && source.knowledge_document_id) {
     return `${base}/knowledge/documents/${source.knowledge_document_id}/download`;
   }
@@ -120,3 +124,44 @@ export function sourceHref(source: Source, base: string): string | null {
   }
   return null;
 }
+
+/** The page as it was read when captured (its text), through the app's download route. */
+export function snapshotHref(source: Source, base: string): string | null {
+  return source.has_snapshot ? `${base}/research/sources/${source.id}/snapshot` : null;
+}
+
+/** Why a capture was refused or failed, or why a URL was not taken (mos.research.fetch codes). */
+const CAPTURE_REASON: Record<string, string> = {
+  robots_txt: "The site's robots.txt does not allow this page to be read.",
+  private_address: "The address is not on the public internet.",
+  too_large: "The page is larger than 2 MB.",
+  unsupported_type: "Only HTML and plain-text pages can be captured.",
+  http_status: "The site answered with an error.",
+  no_text: "The page has no readable text. It may need JavaScript, which is not run.",
+  unreadable: "The page could not be read as text.",
+  undecodable: "The page's compression could not be read.",
+  unknown_host: "There is no site with that name.",
+  too_many_redirects: "The page redirects too many times.",
+  url_too_long: "The address is too long.",
+  invalid_url: "That is not a web address.",
+  unsupported_scheme: "Only http and https addresses can be captured.",
+  credentials_in_url: "Remove the user name and password from the address.",
+  port_not_allowed: "Only the standard web ports (80 and 443) are allowed.",
+  unreachable: "The site could not be reached.",
+  timeout: "The site took too long to answer.",
+  dns: "The site's name could not be looked up.",
+  robots_unreachable: "The site's robots.txt could not be read, so the page was not fetched.",
+  capture_error: "Something went wrong reading the page.",
+};
+
+export function captureReason(reason: string | null, detail?: string | null): string {
+  const text = (reason ? CAPTURE_REASON[reason] : undefined) ?? "The page could not be captured.";
+  return reason === "http_status" && detail ? `${text.slice(0, -1)} (status ${detail}).` : text;
+}
+
+export const CAPTURE_STATUS: Record<Capture["status"], { label: string; tone: Tone }> = {
+  requested: { label: "Reading", tone: "info" },
+  captured: { label: "Captured", tone: "success" },
+  refused: { label: "Refused", tone: "warning" },
+  failed: { label: "Failed", tone: "danger" },
+};

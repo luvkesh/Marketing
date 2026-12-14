@@ -151,6 +151,11 @@ const MESSAGES: Record<string, string> = {
   too_many_questions: "Three questions are already being researched. Wait for one to finish.",
   proposal_has_issues: "This finding cites a source the question did not list, so it cannot be accepted.",
   question_closed: "This question is already answered.",
+  no_findings: "Record a research finding first: the opportunity analyst works from the brand's findings.",
+  too_many_requests: "Two requests are already being analysed. Wait for one to finish.",
+  candidate_has_issues: "This candidate rests on a finding that is no longer active, so it cannot be accepted.",
+  suggestion_closed: "This request is already answered.",
+  finding_required: "An opportunity an agent proposed must rest on at least one finding.",
 };
 
 /** Turns an API problem into a message a person can act on. */

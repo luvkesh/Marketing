@@ -135,6 +135,9 @@ export default async function Opportunities({
                 {VIEW_LABEL[v]}
               </Link>
             ))}
+            <Link href={`${base}/opportunities/suggestions`} className="ml-auto text-accent hover:underline">
+              Ask the opportunity analyst
+            </Link>
           </nav>
           <p className="text-[13px] text-fg-muted">
             Scored with {weights.methodology}, factor weights{" "}
@@ -282,6 +285,9 @@ function OpportunityCard({
             {o.topic}
           </h2>
           {o.description ? <p className="max-w-prose whitespace-pre-line text-sm">{o.description}</p> : null}
+          {o.proposed_by_execution_id ? (
+            <p className="text-[12px] text-fg-muted">Proposed by the opportunity analyst, accepted by a person</p>
+          ) : null}
         </div>
         <div className="flex flex-col items-end gap-1">
           <p aria-label="Score" className="text-right">

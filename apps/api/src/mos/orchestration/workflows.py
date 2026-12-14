@@ -23,6 +23,7 @@ with workflow.unsafe.imports_passed_through():
         GraphActivities,
         MonthlyPlanActivities,
         OpportunitySuggestionActivities,
+        ProfileDraftActivities,
         ReleaseActivities,
         ResearchQuestionActivities,
         ReviewActivities,
@@ -57,6 +58,9 @@ with workflow.unsafe.imports_passed_through():
         OrgDeletionCheck,
         OrgDeletionReport,
         OrgDeletionRequest,
+        ProfileDraftReport,
+        ProfileDraftRunRequest,
+        ProfileDraftStep,
         ResearchQuestionReport,
         ResearchQuestionRunRequest,
         ResearchQuestionStep,
@@ -716,6 +720,43 @@ class OpportunitySuggestionWorkflow:
         return OpportunitySuggestionReport(
             suggestion_id=request.suggestion_id, status=step.status, reason=step.reason
         )
+
+
+PROFILE_DRAFT_FAILED = "The guideline drafting workflow failed. Ask again."
+
+
+@workflow.defn(name="ProfileDraft")
+class ProfileDraftWorkflow:
+    """Drafts guideline proposals from a read of the brand's own site (profile_draft.py,
+    backlog 3.2.1), started by the outbox relay under ``request.workflow_id``: the brand
+    profiler reads the pages and its proposals wait on the Guidelines page for people. A
+    step that fails fails the request, so a person can ask again."""
+
+    @workflow.run
+    async def run(self, request: ProfileDraftRunRequest) -> ProfileDraftReport:
+        try:
+            step: ProfileDraftStep = await workflow.execute_activity_method(
+                ProfileDraftActivities.prepare,
+                request,
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            if step.next == "draft" and step.task_id is not None:
+                await _agent_task(request.org_id, step.task_id)
+                step = await workflow.execute_activity_method(
+                    ProfileDraftActivities.record,
+                    args=[request, step.task_id],
+                    start_to_close_timeout=DB_TIMEOUT,
+                    retry_policy=DB_RETRY,
+                )
+        except (ActivityError, ChildWorkflowError):
+            step = await workflow.execute_activity_method(
+                ProfileDraftActivities.fail,
+                args=[request, PROFILE_DRAFT_FAILED],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+        return ProfileDraftReport(draft_id=request.draft_id, status=step.status, reason=step.reason)
 
 
 # A purge reads and deletes every table once; a crashed worker is noticed by its heartbeats.

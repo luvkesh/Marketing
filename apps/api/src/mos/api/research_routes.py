@@ -17,12 +17,13 @@ from mos.api.deps import BrandScope, Maker, Store, brand_scope
 from mos.core.db import tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.research import capture as captures
-from mos.research import questions
+from mos.research import profile_drafts, questions
 from mos.research import service as svc
 from mos.research import site as sites
 from mos.research.models import (
     ResearchCapture,
     ResearchFinding,
+    ResearchProfileDraft,
     ResearchQuestion,
     ResearchSiteRead,
     ResearchSource,
@@ -33,6 +34,7 @@ router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}/research", ta
 Read = Annotated[BrandScope, Depends(brand_scope("knowledge.read"))]
 Write = Annotated[BrandScope, Depends(brand_scope("knowledge.write"))]
 SiteOwner = Annotated[BrandScope, Depends(brand_scope("brand.site_read"))]
+Guidelines = Annotated[BrandScope, Depends(brand_scope("guidelines.write"))]
 Grade = Literal["A", "B", "C", "D"]
 
 
@@ -493,6 +495,95 @@ async def get_site_read(site_read_id: UUID, s: Read, maker: Maker) -> ResearchSi
             **_site_read_out(row, counts.get(row.id, {})),
             captures=[ResearchCaptureOut.model_validate(c) for c in pages],
         )
+
+
+# --- guideline proposals from the site (backlog 3.2.1) -----------------------------------
+
+
+class ResearchProfileDraftIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    site_read_id: UUID = Field(description="A finished read of the brand's own website.")
+
+
+class ResearchProfileCitationOut(BaseModel):
+    source_id: UUID
+    quote: str
+    title: str | None
+    url: str | None
+
+
+class ResearchProfileProposalOut(BaseModel):
+    """One proposed guideline section; it waits on the Guidelines page as ``guideline_id``
+    until a person confirms or rejects it."""
+
+    section: str
+    text: str
+    rationale: str
+    citations: list[ResearchProfileCitationOut]
+    warnings: list[str] = Field(description="What a person should check before accepting it.")
+    guideline_id: UUID
+
+
+class ResearchProfileDraftOut(BaseModel):
+    """A request for guideline proposals from a site read, and the brand profiler's answer.
+    ``reason`` says why it failed (no active agent version, no usable answer...)."""
+
+    id: UUID
+    site_read_id: UUID
+    status: Literal["requested", "drafting", "proposed", "failed"]
+    reason: str | None
+    summary: str | None
+    gaps: list[str]
+    confidence: Literal["low", "medium", "high"] | None
+    proposals: list[ResearchProfileProposalOut]
+    requested_by: UUID
+    created_at: datetime
+    finished_at: datetime | None
+
+
+def _profile_draft_out(row: ResearchProfileDraft) -> ResearchProfileDraftOut:
+    return ResearchProfileDraftOut.model_validate(
+        {
+            "id": row.id,
+            "site_read_id": row.site_read_id,
+            "status": row.status,
+            "reason": row.reason,
+            "summary": row.summary,
+            "gaps": list(row.gaps),
+            "confidence": row.confidence,
+            "proposals": list(row.proposals),
+            "requested_by": row.requested_by,
+            "created_at": row.created_at,
+            "finished_at": row.finished_at,
+        }
+    )
+
+
+@router.post("/profile-drafts", response_model=ResearchProfileDraftOut, status_code=202)
+async def request_profile_draft(
+    body: ResearchProfileDraftIn, s: Guidelines, maker: Maker
+) -> ResearchProfileDraftOut:
+    """Asks the brand profiler for guideline proposals from a finished site read. Its
+    proposals wait on the Guidelines page; none is confirmed without a person."""
+    async with tenant_session(s.ctx, maker) as session:
+        row = await profile_drafts.ask(session, s.ctx, s.brand_id, body.site_read_id)
+        await session.refresh(row)
+        return _profile_draft_out(row)
+
+
+@router.get("/profile-drafts", response_model=list[ResearchProfileDraftOut])
+async def list_profile_drafts(
+    s: Read, maker: Maker, limit: Annotated[int, Query(ge=1, le=50)] = 10
+) -> list[ResearchProfileDraftOut]:
+    async with tenant_session(s.ctx, maker) as session:
+        rows = await profile_drafts.listed(session, s.brand_id, limit=limit)
+        return [_profile_draft_out(r) for r in rows]
+
+
+@router.get("/profile-drafts/{draft_id}", response_model=ResearchProfileDraftOut)
+async def get_profile_draft(draft_id: UUID, s: Read, maker: Maker) -> ResearchProfileDraftOut:
+    async with tenant_session(s.ctx, maker) as session:
+        return _profile_draft_out(await profile_drafts.get(session, s.brand_id, draft_id))
 
 
 # --- questions for the research agent (backlog 3.1.5) --------------------------------------

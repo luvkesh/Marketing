@@ -17,6 +17,8 @@ turned into Temporal calls:
   provider (unless another sign-in of the same person uses it) and deletes the sign-in.
 - ``research.capture_requested`` starts ``WebCapture``, which reads the requested web page
   into research once (or records why it could not);
+- ``research.profile_draft_requested`` starts ``ProfileDraft``, which has the brand profiler
+  propose guideline sections from a site read once (they then wait for people);
 - ``research.site_read_requested`` starts ``SiteRead``, which reads the brand's own website
   (robots.txt, the sitemaps, then at most 50 pages one at a time) into research once;
 - ``planning.monthly_plan_requested`` starts ``MonthlyPlan``, which has the CMO monthly
@@ -68,6 +70,7 @@ from mos.orchestration.types import (
     MonthlyPlanRunRequest,
     OpportunitySuggestionRunRequest,
     OrgDeletionRequest,
+    ProfileDraftRunRequest,
     ResearchQuestionRunRequest,
     SignInReleaseRequest,
     SiteReadRequest,
@@ -80,6 +83,7 @@ from mos.orchestration.workflows import (
     MonthlyPlanWorkflow,
     OpportunitySuggestionWorkflow,
     OrgDeletionWorkflow,
+    ProfileDraftWorkflow,
     ResearchQuestionWorkflow,
     SignInReleaseWorkflow,
     SiteReadWorkflow,
@@ -120,6 +124,7 @@ class Relay:
             "integration.sign_in_released": self._start_sign_in_release,
             "research.capture_requested": self._start_web_capture,
             "research.site_read_requested": self._start_site_read,
+            "research.profile_draft_requested": self._start_profile_draft,
             "planning.monthly_plan_requested": self._start_monthly_plan,
             "research.question_asked": self._start_research_question,
             "opportunities.suggestions_requested": self._start_opportunity_suggestion,
@@ -201,6 +206,18 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # read once already
             await self._client.start_workflow(
                 SiteReadWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_profile_draft(self, event: OutboxEvent) -> None:
+        request = ProfileDraftRunRequest(org_id=event.organization_id, draft_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # drafted once already
+            await self._client.start_workflow(
+                ProfileDraftWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

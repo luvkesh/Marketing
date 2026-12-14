@@ -33,7 +33,10 @@ def test_every_definition_loads_and_is_locked() -> None:
 
 def test_agents_hold_no_actions_and_their_contracts_are_valid_schemas() -> None:
     for d in registry.load().versions():
-        assert all(d.prohibits(action) for action in ACTION_TYPES), d.ref
+        # Every action type is either prohibited or one the agent's workflow may submit to
+        # the gateway for it (its delegation); nothing is left unstated.
+        for action in ACTION_TYPES:
+            assert d.prohibits(action) or action in d.actions_requested, (d.ref, action)
         for contract in (d.input_contract, d.output_contract):
             schema = CONTRACTS[contract].model_json_schema()
             # The Claude API accepts the schema after the SDK's transform (structured output).

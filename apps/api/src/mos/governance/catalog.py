@@ -136,6 +136,15 @@ ACTION_TYPES: Final[dict[str, ActionType]] = {
             needs_integration=False,
             routine_only=True,
         ),
+        # A month of calendar entries from the CMO planner's plan (backlog 3.4.3). Internal,
+        # but a whole month at once: a person approves it below L5.
+        ActionType(
+            "calendar.plan_month",
+            frozenset({"executive_strategy"}),
+            "planning.write",
+            needs_integration=False,
+            never_routine=True,
+        ),
         ActionType(
             "integration.connect",
             frozenset({"governance"}),

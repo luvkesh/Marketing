@@ -14,6 +14,8 @@ from mos.agents.contracts import (
     AnalysisNarrative,
     AnalysisRequest,
     BrandReview,
+    MonthlyPlan,
+    MonthlyPlanRequest,
     PlanningRequest,
     TaskGraphProposal,
 )
@@ -284,3 +286,44 @@ async def test_a_clean_output_has_no_issues(test_db: DbHandles, org: Org) -> Non
     assert execution.status == "succeeded"
     assert execution.issues == ()
     assert (await stored(test_db, org, execution.id)).validation == {"version": 1, "issues": []}
+
+
+def test_monthly_plan_items_need_unique_keys() -> None:
+    """Everything else about an item is checked against the database by the planning
+    module; the agent-level check only keeps keys unique and flags an oversized plan."""
+    goal = UUID("0b6f0c3e-0000-4000-8000-000000000001")
+    request = MonthlyPlanRequest.model_validate(
+        {
+            "brand_name": "Demo Travel",
+            "timezone": "Asia/Kolkata",
+            "month": "2027-02-01",
+            "objectives": [{"id": str(goal), "name": "Bookings"}],
+            "kpis": [{"key": "conversions", "name": "Conversions"}],
+            "channels": [{"channel": "instagram", "formats": ["post"]}],
+            "entries_wanted": 1,
+        }
+    )
+
+    def item(key: str) -> dict[str, Any]:
+        return {
+            "key": key,
+            "topic": "Goa in the rains",
+            "brief": "Three photos and a packing tip",
+            "objective_id": str(goal),
+            "kpi_key": "conversions",
+            "channel": "instagram",
+            "format": "post",
+            "day": "2027-02-05",
+            "time": "10:00",
+            "rationale": "Bookings for the monsoon",
+        }
+
+    one = MonthlyPlan.model_validate({"summary": "One post", "items": [item("goa")]})
+    assert validate("cmo.monthly_plan@1", one, request) == []
+    twice = MonthlyPlan.model_validate({"summary": "Two", "items": [item("goa"), item("goa")]})
+    assert [(i.code, i.severity) for i in validate("cmo.monthly_plan@1", twice, request)] == [
+        ("duplicate_item", "block"),
+        ("too_many_items", "flag"),
+    ]
+    with pytest.raises(ValueError, match="pattern"):
+        MonthlyPlan.model_validate({"summary": "Bad", "items": [{**item("goa"), "time": "25:00"}]})

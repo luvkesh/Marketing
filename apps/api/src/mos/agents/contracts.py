@@ -100,6 +100,103 @@ class TaskGraphProposal(_Contract):
     tasks: list[ProposedTask] = Field(min_length=1, max_length=20)
 
 
+# --- cmo.monthly_planner -------------------------------------------------------------------
+# The plan is a proposal: the planning module checks every item against the calendar's rules
+# in code (an active objective, a registry KPI, the channel's formats, an open campaign whose
+# dates include the day, a pillar of the strategy covering it), and a person or the brand's
+# autonomy decides whether it becomes calendar entries.
+
+_KEY = r"^[a-z][a-z0-9-]{1,39}$"
+_HHMM = r"^([01][0-9]|2[0-3]):[0-5][0-9]$"
+
+
+class PlanObjective(_Contract):
+    id: UUID
+    name: str = Field(max_length=200)
+    # Normalized weight in percent (objectives module), or None before weights are set.
+    weight: str | None = None
+    # KPIs the objective's targets use; the plan may use any registry KPI listed in ``kpis``.
+    kpi_keys: list[str] = Field(default_factory=list, max_length=20)
+
+
+class PlanKpi(_Contract):
+    key: str
+    name: str = Field(max_length=200)
+
+
+class PlanPillar(_Contract):
+    key: str
+    name: str = Field(max_length=120)
+    mix_target_pct: int | None = None
+
+
+class PlanCampaign(_Contract):
+    id: UUID
+    name: str = Field(max_length=200)
+    start_date: date
+    end_date: date | None = None
+
+
+class PlanOpportunity(_Contract):
+    id: UUID
+    topic: str = Field(max_length=300)
+    # Opportunity score (0-100) as a decimal string, or None when unavailable.
+    score: str | None = None
+
+
+class PlanFinding(_Contract):
+    topic: str = Field(max_length=200)
+    summary: str = Field(max_length=1_000)
+    evidence_grade: Literal["A", "B", "C", "D"]
+
+
+class PlanChannel(_Contract):
+    channel: str
+    formats: list[str] = Field(min_length=1, max_length=10)
+
+
+class MonthlyPlanRequest(_Contract):
+    brand_name: str = Field(max_length=200)
+    timezone: str = Field(max_length=64)
+    # The first day of the month planned.
+    month: date
+    objectives: list[PlanObjective] = Field(min_length=1, max_length=20)
+    kpis: list[PlanKpi] = Field(min_length=1, max_length=60)
+    channels: list[PlanChannel] = Field(min_length=1, max_length=12)
+    pillars: list[PlanPillar] = Field(default_factory=list, max_length=8)
+    campaigns: list[PlanCampaign] = Field(default_factory=list, max_length=30)
+    opportunities: list[PlanOpportunity] = Field(default_factory=list, max_length=30)
+    findings: list[PlanFinding] = Field(default_factory=list, max_length=30)
+    # Topics already on the calendar this month, so the plan does not repeat them.
+    already_planned: list[str] = Field(default_factory=list, max_length=200)
+    entries_wanted: int = Field(ge=1, le=60)
+    constraints: list[str] = Field(default_factory=list, max_length=30)
+    # Why items of an earlier attempt were refused, when the plan is asked for again.
+    feedback: list[str] = Field(default_factory=list, max_length=120)
+
+
+class PlannedItem(_Contract):
+    key: str = Field(pattern=_KEY)
+    topic: str = Field(min_length=3, max_length=300)
+    brief: str = Field(max_length=2_000)
+    objective_id: UUID
+    kpi_key: str = Field(max_length=60)
+    channel: str = Field(max_length=30)
+    format: str = Field(max_length=30)
+    day: date
+    # Wall-clock time in the brand's time zone, "HH:MM".
+    time: str = Field(pattern=_HHMM)
+    campaign_id: UUID | None = None
+    pillar_key: str | None = Field(default=None, max_length=40)
+    opportunity_id: UUID | None = None
+    rationale: str = Field(max_length=500)
+
+
+class MonthlyPlan(_Contract):
+    summary: str = Field(min_length=3, max_length=1_500)
+    items: list[PlannedItem] = Field(min_length=1, max_length=60)
+
+
 CONTRACTS: dict[str, type[BaseModel]] = {
     "data_analyst.request@1": AnalysisRequest,
     "data_analyst.narrative@1": AnalysisNarrative,
@@ -107,4 +204,6 @@ CONTRACTS: dict[str, type[BaseModel]] = {
     "brand_guardian.review@1": BrandReview,
     "cmo.planning_request@1": PlanningRequest,
     "cmo.task_graph@1": TaskGraphProposal,
+    "cmo.monthly_plan_request@1": MonthlyPlanRequest,
+    "cmo.monthly_plan@1": MonthlyPlan,
 }

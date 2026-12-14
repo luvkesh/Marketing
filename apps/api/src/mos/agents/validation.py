@@ -31,6 +31,8 @@ from mos.agents.contracts import (
     AnalysisRequest,
     BrandReview,
     CalculationSummary,
+    MonthlyPlan,
+    MonthlyPlanRequest,
     TaskGraphProposal,
 )
 from mos.agents.registry import registry
@@ -205,10 +207,29 @@ def _review(output: BaseModel, given: BaseModel) -> list[Issue]:
     return []
 
 
+def _monthly_plan(output: BaseModel, given: BaseModel) -> list[Issue]:
+    """Keys name items, so they must be unique. Everything else about an item is checked by
+    the planning module against the database, item by item, so one wrong item does not
+    throw the plan away (it goes back to the planner once)."""
+    assert isinstance(output, MonthlyPlan)  # noqa: S101 (registered for this contract)
+    assert isinstance(given, MonthlyPlanRequest)  # noqa: S101
+    issues: list[Issue] = []
+    seen: set[str] = set()
+    for i, item in enumerate(output.items):
+        if item.key in seen:
+            issues.append(Issue("duplicate_item", "block", f"items[{i}].key", item.key))
+        seen.add(item.key)
+    if len(output.items) > given.entries_wanted:
+        detail = f"{len(output.items)} items, {given.entries_wanted} wanted"
+        issues.append(Issue("too_many_items", "flag", "items", detail))
+    return issues
+
+
 CHECKS: Final[dict[str, Check]] = {
     "data_analyst.narrative@1": _narrative,
     "cmo.task_graph@1": _task_graph,
     "brand_guardian.review@1": _review,
+    "cmo.monthly_plan@1": _monthly_plan,
 }
 
 

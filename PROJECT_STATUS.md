@@ -12,6 +12,10 @@ Last updated: 2026-12-14 · Current phase: **P3 Research & planning (started 202
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P3 PR "Monthly planner agent": backlog 3.4.3, part 1.
+  - `cmo.monthly_planner@1` (draft until a live eval): contracts `cmo.monthly_plan_request@1` and `cmo.monthly_plan@1`, an eval set of 5 cases (golden, edge, adversarial: instructions hidden in a finding), unique item keys checked (block) and an oversized plan flagged.
+  - Action type `calendar.plan_month` (executive_strategy, `planning.write`, never routine: a person approves a month's plan below L5), in the gateway matrix and AUTONOMY_POLICY.md. The planner requests it; every other action type is prohibited for it.
+  - Not yet: the plan record, item checks against the database and the approval (next PR), the Temporal workflow, the page.
 - P3 PR "Calendar proposals": backlog 3.5.3, part 2 of 3 (AC: nothing within 48 h changes without a person).
   - `mos.planning.proposals.propose`: an agent run's edit or status move on the entry version it saw is checked against the calendar's rules first (nothing is recorded for an invalid one), then decided by the Action Gateway as `calendar.revise_future` with the agent's department and delegation, the entry's channel and campaign (so channel autonomy and campaign pauses apply), and the routine rule checked in code (more than 48 hours ahead, before and after). Allowed: applied at once, the revision naming the agent run and the proposal. Needs approval or L1 advisory: pending on the entry, with no generic approval opened. Any other denial: refused, with the gateway's reasons. The same proposal twice is one proposal.
   - People with `planning.write` accept (the change is made in their name, the revision names the proposal; only while the entry is the version the agent saw) or reject, with an optional note. API `GET /calendar-proposals`, `POST …/{id}/accept|reject`; table `calendar_change_proposal` and `calendar_entry_revision.proposal_id` (migration 0044).

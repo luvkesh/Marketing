@@ -20,3 +20,18 @@ export function previewPercentages(raw: Record<string, number>): Record<string, 
   for (const { key } of remainders.slice(0, 1000 - used)) tenths[key] = (tenths[key] ?? 0) + 1;
   return Object.fromEntries(keys.map((k) => [k, (tenths[k] ?? 0) / 10]));
 }
+
+/** A ranking preview with unsaved weights (the opportunity weights editor). */
+export interface PreviewRow {
+  id: string;
+  label: string;
+  /** The stored score, or null when there is none. */
+  now: string | null;
+  /** The score with the previewed weights, or null when there would be none. */
+  then: string | null;
+}
+
+export interface PreviewState {
+  rows?: PreviewRow[];
+  error?: string;
+}

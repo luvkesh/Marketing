@@ -39,6 +39,17 @@ export function formatMetric(value: string, unit: string, currency: string | nul
   return n;
 }
 
+/**
+ * A stored value padded back to the KPI's decimals: stored numbers drop trailing zeros
+ * ("1.7"), while a freshly calculated one keeps them ("1.70"). Only pads, never rounds.
+ */
+export function withDecimals(value: string | null, decimals: number | undefined): string | null {
+  if (value === null || decimals === undefined || !decimalOk(value)) return value;
+  const digits = fractionDigits(value);
+  if (digits >= decimals) return value;
+  return `${digits ? value : `${value}.`}${"0".repeat(decimals - digits)}`;
+}
+
 /** Integer minor units as a decimal string in major units: "129950" INR → "1299.50". */
 export function minorToMajor(minor: string, currency: string): string {
   const match = /^(-?)(\d+)(?:\.0+)?$/.exec(minor);

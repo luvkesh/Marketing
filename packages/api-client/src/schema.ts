@@ -914,6 +914,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Series
+         * @description The KPI once per day, week (Monday to Sunday) or month over whole calendar buckets,
+         *     at most 120 points (422 ``too_many_points``). Each point follows the registry rules: a
+         *     bucket without data is unavailable with its reason, never zero. ``context`` items are
+         *     ``key:value`` (for example ``attribution_model:last_click``).
+         */
+        get: operations["series_api_v1_orgs__org_id__brands__brand_id__measurement_series_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/sources": {
         parameters: {
             query?: never;
@@ -4526,6 +4549,78 @@ export interface components {
              */
             period: string;
         };
+        /**
+         * SeriesOut
+         * @description A KPI per calendar bucket for a trend chart. Points are not stored; store one with
+         *     ``POST …/measurement/calculations`` over its period to inspect its inputs.
+         */
+        SeriesOut: {
+            /** Channel */
+            channel: string | null;
+            /** Data Source Id */
+            data_source_id: string | null;
+            /**
+             * Granularity
+             * @enum {string}
+             */
+            granularity: "day" | "week" | "month";
+            /** Kpi */
+            kpi: string;
+            /** Notes */
+            notes: string[];
+            /**
+             * Period End
+             * Format: date
+             * @description The last bucket's last day.
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date
+             * @description The first bucket's first day.
+             */
+            period_start: string;
+            /** Points */
+            points: components["schemas"]["SeriesPointOut"][];
+            /**
+             * Realm
+             * @enum {string}
+             */
+            realm: "live" | "demo" | "test";
+            /**
+             * Source Ids
+             * @description Sources whose observations the points used.
+             */
+            source_ids: string[];
+            /** Unit */
+            unit: string;
+            /** Version */
+            version: number;
+        };
+        /** SeriesPointOut */
+        SeriesPointOut: {
+            /**
+             * Days
+             * @description Days in the bucket.
+             */
+            days: number;
+            /**
+             * Days With Data
+             * @description Days the data used covers; fewer than ``days`` means a partial bucket.
+             */
+            days_with_data: number;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            value: components["schemas"]["MetricValue"];
+        };
         /** SignInAccountOut */
         SignInAccountOut: {
             /** Account Ref */
@@ -7272,6 +7367,47 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExplainOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    series_api_v1_orgs__org_id__brands__brand_id__measurement_series_get: {
+        parameters: {
+            query: {
+                kpi: string;
+                period_start: string;
+                period_end: string;
+                granularity?: "day" | "week" | "month";
+                channel?: string | null;
+                data_source_id?: string | null;
+                realm?: "live" | "demo" | "test";
+                context?: string[];
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeriesOut"];
                 };
             };
             /** @description Validation Error */

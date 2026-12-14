@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { MetricValue } from "@/components/metric-value";
-import { formatInput, formatMetric, minorToMajor, storedInputs } from "@/lib/metrics";
+import { formatInput, formatMetric, minorToMajor, storedInputs, withDecimals } from "@/lib/metrics";
 
 describe("formatMetric", () => {
   it("formats each unit from exact decimal strings", () => {
@@ -65,5 +65,16 @@ describe("storedInputs", () => {
       storedInputs({ observations: ["a", "b"], sums: { clicks: "40", impressions: null }, context: { attribution: "last_click" } }),
     ).toEqual({ sums: [["clicks", "40"], ["impressions", null]], context: [["attribution", "last_click"]] });
     expect(storedInputs({})).toEqual({ sums: [], context: [] });
+  });
+});
+
+describe("withDecimals", () => {
+  it("pads a stored value back to the KPI's decimals without rounding", () => {
+    expect(withDecimals("1.7", 2)).toBe("1.70");
+    expect(withDecimals("5", 2)).toBe("5.00");
+    expect(withDecimals("1.456", 2)).toBe("1.456");
+    expect(withDecimals("400", 0)).toBe("400");
+    expect(withDecimals(null, 2)).toBeNull();
+    expect(withDecimals("1.7", undefined)).toBe("1.7");
   });
 });

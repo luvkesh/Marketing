@@ -17,6 +17,8 @@
   --mos-danger: #c42b2b;
   --mos-info: #2463a6;
   --mos-focus: #2f5bea;
+  /* The single-series chart line; checked for contrast and CVD in light and dark. */
+  --mos-chart-1: #2f5bea;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -35,6 +37,7 @@
     --mos-danger: #ff7a7a;
     --mos-info: #6fb1f2;
     --mos-focus: #a3b8ff;
+    --mos-chart-1: #6b8cff;
   }
 }
 
@@ -53,6 +56,7 @@
   --color-danger: var(--mos-danger);
   --color-info: var(--mos-info);
   --color-focus: var(--mos-focus);
+  --color-chart-1: var(--mos-chart-1);
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "JetBrains Mono", monospace;
   --radius-sm: 6px;

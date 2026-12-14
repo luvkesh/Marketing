@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #83 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #86 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,12 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "KPI trends" (stacked on policy versions): the trend charts that backlog 2.6.6 left out.
+  - API `GET /orgs/{o}/brands/{b}/measurement/series` (`analytics.read`): one KPI by day, week (Monday to Sunday) or month over a period, at most 120 points. Each point is worked out exactly as a single calculation (same formula, realm, channel, source and context rules; missing inputs or a zero denominator give unavailable with a reason; provisional while the source has not settled) and says how many of its days had data. An observation longer than one bucket (a weekly total in a daily trend) is left out and counted in a note rather than split. Nothing is stored or audited: it is a read.
+  - Web, Analytics page: a "Trend" section (KPI, day/week/month, period, realm, channel) with a line chart and a table view. Unavailable points are gaps; partial edge weeks or months are hollow and dashed with "Partial: data for N of M days"; crosshair and tooltip by mouse and keyboard. "Inspect" on any point stores that calculation and opens it with its inspector, so every plotted number is one click from its records.
+  - Chart colour token `--color-chart-1` (light and dark, checked with the dataviz palette validator).
+  - Verified: 4 API tests (calendar buckets and coverage; trend values equal single calculations and store nothing; totals never split, demo never in live; 120-point limit, unknown KPI, bad period, granularity and context refused; ROAS needs its attribution context; viewers can read, other organizations and brands see nothing) and 4 pure bucket tests (weeks, whole months across year ends, no gaps, the 120-point limit); 11 web unit tests (filters, labels, ticks, layout gaps, partial buckets, many points, descriptions, decimals); a browser test (weekly CTR from demo data, keyboard focus and partial note, table, inspect one week and see its 14 observations, live data shows unavailable rather than zero).
+  - Not yet: saved views, dashboard tiles (`GET /brands/{b}/metrics`), attribution context in the UI (the API takes it), several KPIs or channels on one chart, comparison with the previous period.
 - P2 PR "policy versions" (stacked on the audit chain check): viewing and restoring past versions of the policy rules (backlog 2.4.4 "versioned rules"; the policy rules PR left this out).
   - API `GET /governance/policies/{version}` (any member) and `POST …/{version}/restore` (people who may change the rules, MFA step-up). Restoring saves that version's rules as a new version, so history is never rewritten; it is made from the current version the person saw (409 `concurrent_change` otherwise), restoring what is already current changes nothing, and rules in a format this release cannot read are refused (`policy_version_unreadable`) rather than guessed at. Audited as `governance.policy.changed` with `restored_from`.
   - Web: the Versions table links each version to its page, which lists that version's rules marked "Same as now", "Different now" or "Not in the current version", lists the rules added since, says in one sentence what restoring would do, and offers "Restore version N".

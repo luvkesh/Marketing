@@ -26,6 +26,7 @@ from mos.measurement.engine import InputRow, calculate, unavailable
 from mos.measurement.freshness import SourceFreshness, assess
 from mos.measurement.models import DataSource, MetricCalculation, MetricObservation, SyncRun
 from mos.measurement.registry import KpiDefinition, registry
+from mos.measurement.series import Granularity, TooManyPointsError, bucket_of, buckets
 from mos.measurement.values import MetricValue
 from mos.outbox import service as outbox
 
@@ -592,6 +593,40 @@ def _rows(
     return rows, used, None
 
 
+def _kpi(kpi_key: str, period_start: date, period_end: date) -> KpiDefinition:
+    kpi = registry().get(kpi_key)
+    if kpi is None:
+        raise ProblemError(422, "unknown_kpi", f"unknown KPI {kpi_key!r}")
+    if period_end < period_start:
+        raise ProblemError(422, "validation_failed", "period_end is before period_start")
+    return kpi
+
+
+def _evaluate(
+    kpi: KpiDefinition,
+    found: list[tuple[MetricObservation, DataSource]],
+    context: dict[str, str] | None,
+    today: date | None,
+) -> tuple[MetricValue, list[UUID], bool]:
+    """The KPI over these observations: the value, the observation ids it used, and
+    whether a source may still revise them (its settlement window has not passed)."""
+    rows, used, ambiguity = _rows(kpi, found)
+    result = (
+        unavailable(kpi, ambiguity, rows, context or {})
+        if ambiguity
+        else calculate(kpi, rows, context)
+    )
+    used_ids = set(used)
+    settles = [
+        o.period_end + timedelta(days=s.settlement_days) for o, s in found if o.id in used_ids
+    ]
+    final_on = max(settles, default=None)
+    provisional = final_on is not None and final_on >= (today or date.today())
+    if provisional:
+        result.notes.append(f"provisional: the source may revise these numbers until {final_on}")
+    return result, used, provisional
+
+
 async def calculate_kpi(
     session: AsyncSession,
     ctx: OrgContext,
@@ -606,11 +641,7 @@ async def calculate_kpi(
     context: dict[str, str] | None = None,
     today: date | None = None,
 ) -> tuple[MetricCalculation, MetricValue]:
-    kpi = registry().get(kpi_key)
-    if kpi is None:
-        raise ProblemError(422, "unknown_kpi", f"unknown KPI {kpi_key!r}")
-    if period_end < period_start:
-        raise ProblemError(422, "validation_failed", "period_end is before period_start")
+    kpi = _kpi(kpi_key, period_start, period_end)
     found = await _current_observations(
         session,
         brand_id,
@@ -621,21 +652,7 @@ async def calculate_kpi(
         channel,
         data_source_id,
     )
-    rows, used, ambiguity = _rows(kpi, found)
-    result = (
-        unavailable(kpi, ambiguity, rows, context or {})
-        if ambiguity
-        else calculate(kpi, rows, context)
-    )
-    used_ids = set(used)
-    settles = [
-        o.period_end + timedelta(days=s.settlement_days) for o, s in found if o.id in used_ids
-    ]
-    final_on = max(settles, default=None)
-    provisional = False
-    if final_on is not None and final_on >= (today or date.today()):
-        provisional = True
-        result.notes.append(f"provisional: the source may revise these numbers until {final_on}")
+    result, used, provisional = _evaluate(kpi, found, context, today)
     calc = MetricCalculation(
         organization_id=ctx.org_id,
         brand_id=brand_id,
@@ -676,6 +693,95 @@ async def calculate_kpi(
     result.data_realm = realm
     result.period = (period_start, period_end)
     return calc, result
+
+
+@dataclass(frozen=True)
+class SeriesPoint:
+    period_start: date
+    period_end: date
+    value: MetricValue
+    # Days in the bucket that the data used covers. Fewer than the bucket's length means a
+    # partial bucket (a sync that has not reached the end of the week yet), which a chart
+    # must not present as a drop.
+    days_with_data: int
+
+
+@dataclass(frozen=True)
+class Series:
+    kpi: KpiDefinition
+    granularity: Granularity
+    period_start: date
+    period_end: date
+    points: list[SeriesPoint]
+    source_ids: list[UUID]
+    notes: list[str]
+
+
+async def kpi_series(
+    session: AsyncSession,
+    brand_id: UUID,
+    *,
+    kpi_key: str,
+    granularity: Granularity,
+    period_start: date,
+    period_end: date,
+    channel: str | None = None,
+    realm: str = "live",
+    data_source_id: UUID | None = None,
+    context: dict[str, str] | None = None,
+    today: date | None = None,
+) -> Series:
+    """The KPI once per calendar bucket, for trend charts. Nothing is stored: a point is
+    read-only and the same engine gives the same value when a person stores one with
+    ``calculate_kpi`` to inspect its inputs. An observation that spans more than one bucket
+    (a weekly total in a daily trend) is not split across days; it is left out and counted
+    in the notes, so a bucket without its own data shows as unavailable, never zero."""
+    kpi = _kpi(kpi_key, period_start, period_end)
+    try:
+        spans = buckets(granularity, period_start, period_end)
+    except TooManyPointsError as exc:
+        raise ProblemError(422, "too_many_points", str(exc)) from exc
+    start, end = spans[0][0], spans[-1][1]
+    found = await _current_observations(
+        session, brand_id, list(kpi.inputs), start, end, realm, channel, data_source_id
+    )
+    by_bucket: dict[tuple[date, date], list[tuple[MetricObservation, DataSource]]] = defaultdict(
+        list
+    )
+    left_out = 0
+    for obs, src in found:
+        bucket = bucket_of(granularity, obs.period_start)
+        if obs.period_end > bucket[1]:
+            left_out += 1
+            continue
+        by_bucket[bucket].append((obs, src))
+    points: list[SeriesPoint] = []
+    sources: set[UUID] = set()
+    for bucket in spans:
+        in_bucket = by_bucket.get(bucket, [])
+        value, used, provisional = _evaluate(kpi, in_bucket, context, today)
+        value.period = bucket
+        value.data_realm = realm
+        value.provisional = provisional
+        used_ids = set(used)
+        covered: set[date] = set()
+        for o, _ in in_bucket:
+            if o.id in used_ids:
+                sources.add(o.data_source_id)
+                covered.update(
+                    o.period_start + timedelta(days=d)
+                    for d in range((o.period_end - o.period_start).days + 1)
+                )
+        points.append(SeriesPoint(bucket[0], bucket[1], value, len(covered)))
+    notes = []
+    if left_out:
+        many = left_out != 1
+        notes.append(
+            f"{left_out} {'observations cover' if many else 'observation covers'} more than "
+            f"one {granularity} and {'are' if many else 'is'} left out; "
+            "choose a coarser granularity to include them"
+        )
+    return Series(kpi, granularity, start, end, points, sorted(sources), notes)
 
 
 def _plain(value: Decimal) -> int | Decimal:

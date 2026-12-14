@@ -6,7 +6,7 @@ from decimal import Decimal
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, PlainSerializer
 from sqlalchemy import select
 
@@ -15,6 +15,7 @@ from mos.core.db import tenant_session
 from mos.measurement import service
 from mos.measurement.freshness import Freshness, assess
 from mos.measurement.models import DataSource, MetricObservation, SyncRun
+from mos.measurement.series import Granularity
 from mos.measurement.values import MetricValue
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["measurement"])
@@ -273,6 +274,93 @@ async def calculate(body: CalculationIn, s: Read, maker: Maker) -> MetricValue:
             context=body.context,
         )
         return value
+
+
+ContextItem = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]{0,39}:[A-Za-z0-9_.:-]{1,60}$")]
+
+
+class SeriesPointOut(BaseModel):
+    period_start: date
+    period_end: date
+    value: MetricValue
+    days: int = Field(description="Days in the bucket.")
+    days_with_data: int = Field(
+        description="Days the data used covers; fewer than ``days`` means a partial bucket."
+    )
+
+
+class SeriesOut(BaseModel):
+    """A KPI per calendar bucket for a trend chart. Points are not stored; store one with
+    ``POST …/measurement/calculations`` over its period to inspect its inputs."""
+
+    kpi: str
+    version: int
+    unit: str
+    granularity: Granularity
+    period_start: date = Field(description="The first bucket's first day.")
+    period_end: date = Field(description="The last bucket's last day.")
+    realm: Realm
+    channel: str | None
+    data_source_id: UUID | None
+    points: list[SeriesPointOut]
+    source_ids: list[UUID] = Field(description="Sources whose observations the points used.")
+    notes: list[str]
+
+
+@router.get("/measurement/series", response_model=SeriesOut)
+async def series(
+    s: Read,
+    maker: Maker,
+    kpi: Annotated[str, Query(min_length=1, max_length=64, pattern=r"^[a-z][a-z0-9_]*$")],
+    period_start: date,
+    period_end: date,
+    granularity: Granularity = "day",
+    channel: Annotated[str | None, Query(max_length=40, pattern=r"^[a-z0-9_.:-]+$")] = None,
+    data_source_id: UUID | None = None,
+    realm: Realm = "live",
+    context: Annotated[list[ContextItem], Query(max_length=10)] = [],  # noqa: B006
+) -> SeriesOut:
+    """The KPI once per day, week (Monday to Sunday) or month over whole calendar buckets,
+    at most 120 points (422 ``too_many_points``). Each point follows the registry rules: a
+    bucket without data is unavailable with its reason, never zero. ``context`` items are
+    ``key:value`` (for example ``attribution_model:last_click``)."""
+    pairs = dict(item.split(":", 1) for item in context)
+    async with tenant_session(s.ctx, maker) as session:
+        found = await service.kpi_series(
+            session,
+            s.brand_id,
+            kpi_key=kpi,
+            granularity=granularity,
+            period_start=period_start,
+            period_end=period_end,
+            channel=channel,
+            realm=realm,
+            data_source_id=data_source_id,
+            context=pairs,
+        )
+    return SeriesOut(
+        kpi=found.kpi.key,
+        version=found.kpi.version,
+        unit=found.kpi.unit,
+        granularity=found.granularity,
+        period_start=found.period_start,
+        period_end=found.period_end,
+        realm=realm,
+        channel=channel,
+        data_source_id=data_source_id,
+        points=[
+            SeriesPointOut(
+                period_start=p.period_start,
+                period_end=p.period_end,
+                value=p.value,
+                days=(p.period_end - p.period_start).days + 1,
+                days_with_data=p.days_with_data,
+            )
+            for p in found.points
+        ],
+        source_ids=found.source_ids,
+        notes=found.notes,
+    )
 
 
 class CalculationOut(BaseModel):

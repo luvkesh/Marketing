@@ -1,11 +1,11 @@
-import { Badge, Card, EmptyState, InlineAlert, PageHeader } from "@mos/ui";
+import { Badge, Card, EmptyState, Field, InlineAlert, Input, PageHeader, Textarea } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
-import { EXPORT_ROLES, exportMessage, fileSize, inProgress, rowCount, STATUS } from "@/lib/exports";
+import { dataMessage, deletionNotice, EXPORT_ROLES, fileSize, inProgress, rowCount, STATUS } from "@/lib/exports";
 
-import { downloadExport, requestExport } from "./actions";
+import { cancelDeletion, downloadExport, requestExport, scheduleDeletion } from "./actions";
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
@@ -18,29 +18,31 @@ export default async function DataExportPage({
   searchParams: Promise<{ done?: string | string[] }>;
 }) {
   const { org, brand } = await params;
-  const done = exportMessage((await searchParams).done);
+  const done = dataMessage((await searchParams).done);
   const base = `/o/${org}/b/${brand}/export`;
   const client = await api(base);
   const me = data(await client.GET("/api/v1/me"), base);
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const header = (
     <PageHeader
-      title="Data export"
-      description="Download everything this organization holds in Marketing OS, for your records or to move it elsewhere."
+      title="Export and deletion"
+      description="Download everything this organization holds in Marketing OS, or delete the organization and its data."
     />
   );
   if (!EXPORT_ROLES.includes(role)) {
     return (
       <>
         {header}
-        <EmptyState title="Only owners can export the organization's data." />
+        <EmptyState title="Only owners can export or delete the organization's data." />
       </>
     );
   }
-  const exports = data(
-    await client.GET("/api/v1/orgs/{org_id}/exports", { params: { path: { org_id: org } } }),
-    base,
-  );
+  const orgPath = { params: { path: { org_id: org } } };
+  const [exports, organization, deletion] = await Promise.all([
+    client.GET("/api/v1/orgs/{org_id}/exports", orgPath).then((r) => data(r, base)),
+    client.GET("/api/v1/orgs/{org_id}", orgPath).then((r) => data(r, base)),
+    client.GET("/api/v1/orgs/{org_id}/deletion", orgPath).then((r) => data(r, base)),
+  ]);
   const busy = inProgress(exports);
 
   return (
@@ -129,6 +131,52 @@ export default async function DataExportPage({
                 ))}
               </tbody>
             </table>
+          )}
+        </Card>
+        <Card role="region" aria-label="Delete this organization" className="flex flex-col gap-3 border-danger/40">
+          <h2 className="font-medium">Delete this organization</h2>
+          {deletion ? (
+            <>
+              <InlineAlert tone="warning" title={deletionNotice(deletion)}>
+                Asked by {deletion.requested_by_email ?? "a former member"} on {when(deletion.created_at)}; the data
+                goes on {when(deletion.purge_after)}.
+                {deletion.reason ? <> Reason: {deletion.reason}</> : null}
+              </InlineAlert>
+              {deletion.status === "scheduled" ? (
+                <ActionForm
+                  action={cancelDeletion.bind(null, org, brand)}
+                  submitLabel="Keep this organization"
+                  pendingLabel="Cancelling…"
+                  variant="secondary"
+                >
+                  <p className="text-sm">
+                    Cancelling keeps all data. Everything stays paused until someone releases the pause on the Pause
+                    switches page.
+                  </p>
+                </ActionForm>
+              ) : null}
+            </>
+          ) : (
+            <>
+              <p className="text-sm">
+                Every brand, its content, connections, numbers and history are deleted 30 days after you ask, and the
+                members lose access. Until then the whole organization is paused and any owner can cancel. Export
+                first if you need a copy. The audit log is kept, as the law and our retention policy require.
+              </p>
+              <ActionForm
+                action={scheduleDeletion.bind(null, org, brand)}
+                submitLabel="Delete organization"
+                pendingLabel="Scheduling…"
+                variant="danger"
+              >
+                <Field id="confirm_name" label={`Type the organization's name (${organization.name}) to confirm`}>
+                  <Input id="confirm_name" name="confirm_name" autoComplete="off" required maxLength={200} />
+                </Field>
+                <Field id="deletion_reason" label="Reason (optional)">
+                  <Textarea id="deletion_reason" name="reason" maxLength={500} rows={2} />
+                </Field>
+              </ActionForm>
+            </>
           )}
         </Card>
       </div>

@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import { type DataExport, exportMessage, fileSize, inProgress, rowCount, STATUS } from "@/lib/exports";
+import {
+  type DataExport,
+  dataMessage,
+  daysLeft,
+  deletionNotice,
+  fileSize,
+  inProgress,
+  type OrgDeletion,
+  rowCount,
+  STATUS,
+} from "@/lib/exports";
 import { visibleNav } from "@/lib/nav";
 
 const made = (status: DataExport["status"]): DataExport => ({
@@ -18,7 +28,7 @@ const made = (status: DataExport["status"]): DataExport => ({
 
 describe("data export", () => {
   it("is in the navigation for owners only", () => {
-    expect(visibleNav("owner").map((i) => i.segment)).toContain("export");
+    expect(visibleNav("owner").find((i) => i.segment === "export")?.label).toBe("Export & delete");
     for (const role of ["admin", "marketer", "approver", "analyst", "viewer"]) {
       expect(visibleNav(role).map((i) => i.segment)).not.toContain("export");
     }
@@ -47,10 +57,35 @@ describe("data export", () => {
     expect(rowCount({ organization: 1, brand: 2, membership: 3, people: 3 })).toBe(6);
   });
 
-  it("confirms a queued export only", () => {
-    expect(exportMessage("queued")).toMatch(/^Export queued/);
-    expect(exportMessage(["queued", "x"])).toMatch(/^Export queued/);
-    expect(exportMessage("other")).toBeNull();
-    expect(exportMessage(undefined)).toBeNull();
+  it("confirms what was done", () => {
+    expect(dataMessage("queued")).toMatch(/^Export queued/);
+    expect(dataMessage(["queued", "x"])).toMatch(/^Export queued/);
+    expect(dataMessage("deletion_scheduled")).toMatch(/paused now/);
+    expect(dataMessage("deletion_cancelled")).toMatch(/until someone releases the pause/);
+    expect(dataMessage("other")).toBeNull();
+    expect(dataMessage(undefined)).toBeNull();
+  });
+
+  it("says when a scheduled deletion happens", () => {
+    const now = new Date("2026-12-13T10:00:00Z");
+    const deletion = (purge_after: string, status: OrgDeletion["status"] = "scheduled"): OrgDeletion => ({
+      id: "d",
+      status,
+      requested_by_email: "owner@example.test",
+      reason: null,
+      created_at: "2026-12-13T09:00:00Z",
+      purge_after,
+    });
+    expect(daysLeft("2027-01-12T10:00:00Z", now)).toBe(30);
+    expect(daysLeft("2026-12-13T11:00:00Z", now)).toBe(1);
+    expect(daysLeft("2026-12-12T10:00:00Z", now)).toBe(0);
+    expect(deletionNotice(deletion("2027-01-12T10:00:00Z"), now)).toBe(
+      "This organization will be deleted in 30 days. Everything is paused until then.",
+    );
+    expect(deletionNotice(deletion("2026-12-14T09:00:00Z"), now)).toMatch(/deleted in 1 day\./);
+    expect(deletionNotice(deletion("2026-12-13T09:00:00Z"), now)).toMatch(/deleted today\./);
+    expect(deletionNotice(deletion("2026-12-13T09:00:00Z", "purging"), now)).toBe(
+      "This organization's data is being deleted now.",
+    );
   });
 });

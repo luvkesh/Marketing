@@ -7,7 +7,7 @@ import hashlib
 import json
 from collections import defaultdict
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 from uuid import UUID
@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
 from mos.audit import service as audit
+from mos.connectors.sdk import ObservationDraft, SyncResult, SyncWindow
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
@@ -286,6 +287,159 @@ async def _check_supersedes(
             )
     if problems:
         raise ProblemError(422, "observations_invalid", "nothing was ingested", problems[:50])
+
+
+@dataclass(frozen=True)
+class SyncIngest:
+    run: SyncRun
+    created: bool
+    written: int
+    unchanged: int
+
+
+def _draft_key(d: ObservationDraft, channel: str | None) -> tuple[Any, ...]:
+    return (d.metric_key, channel, d.entity_type, d.entity_id, d.period_start, d.period_end)
+
+
+def _obs_key(o: MetricObservation) -> tuple[Any, ...]:
+    return (o.metric_key, o.channel, o.entity_type, o.entity_id, o.period_start, o.period_end)
+
+
+async def ingest_connector_sync(
+    session: AsyncSession,
+    ctx: OrgContext,
+    store: ObjectStore,
+    source: DataSource,
+    *,
+    resource: str,
+    window: SyncWindow,
+    result: SyncResult,
+) -> SyncIngest:
+    """Store one connector sync. The raw payload is kept unchanged; a number the platform
+    reports again unchanged is skipped, and a changed one supersedes the earlier row, so
+    re-syncing a window never double counts and history is kept."""
+    if source.connector is None:
+        raise ProblemError(409, "source_not_connector", "this source is filled by uploads")
+    if source.status != "active":
+        raise ProblemError(409, "source_inactive", f"data source is {source.status}")
+    digest = hashlib.sha256(result.raw).hexdigest()
+    idempotency_key = f"{resource}:{window.start}:{window.end}:{digest[:32]}"
+    await session.execute(
+        text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"),
+        {"k": f"sync_run:{source.id}:{idempotency_key}"},
+    )
+    existing = await session.scalar(
+        select(SyncRun).where(
+            SyncRun.data_source_id == source.id, SyncRun.idempotency_key == idempotency_key
+        )
+    )
+    if existing is not None:
+        return SyncIngest(existing, created=False, written=0, unchanged=0)
+
+    drafts: list[dict[str, Any]] = [
+        {
+            "metric_key": d.metric_key,
+            "channel": d.channel or source.channel,
+            "entity_type": d.entity_type,
+            "entity_id": d.entity_id,
+            "period_start": d.period_start,
+            "period_end": d.period_end,
+            "grain": d.grain,
+            "value": None if d.value is None else Decimal(d.value),
+            "value_status": d.value_status,
+            "currency": d.currency,
+            "dimensions": dict(d.dimensions),
+        }
+        for d in result.observations
+    ]
+    try:
+        _validate(drafts)
+    except ProblemError as exc:
+        # The connector produced it, so it is a connector fault, not a bad request.
+        raise ProblemError(502, "connector_output_invalid", exc.title, exc.detail) from None
+    outside = [
+        i
+        for i, d in enumerate(drafts)
+        if d["period_start"] < window.start or d["period_end"] > window.end
+    ]
+    keys = [_draft_key(d, c["channel"]) for d, c in zip(result.observations, drafts, strict=True)]
+    if outside or len(set(keys)) != len(keys):
+        raise ProblemError(
+            502, "connector_output_invalid", "rows outside the window or reported twice"
+        )
+
+    newer = aliased(MetricObservation)
+    current = {
+        _obs_key(o): o
+        for o in await session.scalars(
+            select(MetricObservation).where(
+                MetricObservation.data_source_id == source.id,
+                MetricObservation.period_start >= window.start,
+                MetricObservation.period_end <= window.end,
+                ~exists().where(newer.supersedes_id == MetricObservation.id),
+            )
+        )
+    }
+    rows: list[dict[str, Any]] = []
+    for key, d in zip(keys, drafts, strict=True):
+        old = current.get(key)
+        same = old is not None and (old.value_status, old.value, old.currency) == (
+            d["value_status"],
+            d["value"],
+            d["currency"],
+        )
+        if same:
+            continue
+        rows.append({**d, "supersedes_id": old.id if old is not None else None})
+
+    run_id = uuid7()
+    extension = "json" if result.content_type == "application/json" else "raw"
+    raw_key = f"org/{ctx.org_id}/brand/{source.brand_id}/raw/{source.id}/{run_id}.{extension}"
+    run = SyncRun(
+        id=run_id,
+        organization_id=ctx.org_id,
+        data_source_id=source.id,
+        window_start=window.start,
+        window_end=window.end,
+        status="succeeded",
+        idempotency_key=idempotency_key,
+        records=len(rows),
+        raw_storage_key=raw_key,
+        raw_sha256=digest,
+        raw_size_bytes=len(result.raw),
+        started_by=ctx.user_id,
+        finished_at=datetime.now(UTC),
+    )
+    session.add(run)
+    await session.flush()
+    session.add_all(
+        MetricObservation(
+            organization_id=ctx.org_id,
+            brand_id=source.brand_id,
+            data_source_id=source.id,
+            sync_run_id=run.id,
+            data_realm=source.data_realm,
+            **r,
+        )
+        for r in rows
+    )
+    await session.flush()
+    await store.put_once(raw_key, result.raw, result.content_type)
+    await audit.record(
+        session,
+        ctx,
+        "measurement.sync_run.synced",
+        "sync_run",
+        run.id,
+        {
+            "source_id": str(source.id),
+            "resource": resource,
+            "written": len(rows),
+            "unchanged": len(drafts) - len(rows),
+            "sha256": digest,
+        },
+    )
+    return SyncIngest(run, created=True, written=len(rows), unchanged=len(drafts) - len(rows))
 
 
 def canonical_payload(payload: dict[str, Any]) -> bytes:

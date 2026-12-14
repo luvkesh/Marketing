@@ -1,6 +1,6 @@
 """Integrations: available connectors and a brand's connected accounts (backlog 2.5.x)."""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Any
 from uuid import UUID
 
@@ -9,8 +9,11 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from mos.api.deps import BrandScope, Maker, Store, brand_scope, require
 from mos.connectors import registry as connectors
+from mos.connectors.ratelimit import RateLimiter
+from mos.connectors.sdk import SyncWindow
 from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
+from mos.core.errors import ProblemError
 from mos.integrations import service
 from mos.integrations.service import Outcome, TokenConfig
 
@@ -18,6 +21,7 @@ router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["integrations"])
 OrgRead = Annotated[OrgContext, Depends(require("org.read"))]
 Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
 Manage = Annotated[BrandScope, Depends(brand_scope("integrations.manage"))]
+SyncData = Annotated[BrandScope, Depends(brand_scope("data.manage"))]
 IdemKey = Annotated[str, Field(min_length=8, max_length=200, pattern=r"^[A-Za-z0-9._:-]+$")]
 
 
@@ -27,6 +31,14 @@ def get_tokens(request: Request) -> TokenConfig:
 
 
 Tokens = Annotated[TokenConfig, Depends(get_tokens)]
+
+
+def get_limiter(request: Request) -> RateLimiter:
+    limiter: RateLimiter = request.app.state.rate_limiter
+    return limiter
+
+
+Limiter = Annotated[RateLimiter, Depends(get_limiter)]
 
 
 class ConnectorOut(BaseModel):
@@ -140,3 +152,62 @@ async def revoke(
             session, s.ctx, store, tokens, row, idempotency_key=body.idempotency_key
         )
     return _result(outcome)
+
+
+class SyncIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    resource: str = Field(min_length=1, max_length=60)
+    window_start: date
+    window_end: date
+
+
+class SyncOut(BaseModel):
+    sync_run_id: UUID
+    data_source_id: UUID
+    window_start: date
+    window_end: date
+    raw_sha256: str | None
+    created: bool = Field(description="False when this exact payload was already stored.")
+    written: int = Field(description="New or changed observations stored by this run.")
+    unchanged: int = Field(description="Numbers the platform reported again unchanged.")
+
+
+@router.post(
+    "/brands/{brand_id}/integrations/{account_id}/sync",
+    response_model=SyncOut,
+    status_code=201,
+    responses={200: {"description": "The same payload was already stored."}},
+)
+async def sync(
+    account_id: UUID,
+    body: SyncIn,
+    response: Response,
+    s: SyncData,
+    maker: Maker,
+    store: Store,
+    limiter: Limiter,
+) -> SyncOut:
+    if body.window_end < body.window_start:
+        raise ProblemError(422, "validation_failed", "window_end is before window_start")
+    window = SyncWindow(body.window_start, body.window_end)
+    async with tenant_session(s.ctx, maker) as session:
+        row = await service.get_account(session, s.brand_id, account_id)
+        outcome = await service.sync(
+            session, s.ctx, store, row, resource=body.resource, window=window, limiter=limiter
+        )
+    if outcome.problem is not None:
+        raise outcome.problem
+    assert outcome.ingest is not None  # noqa: S101 (set when there is no problem)
+    run = outcome.ingest.run
+    if not outcome.ingest.created:
+        response.status_code = 200
+    return SyncOut(
+        sync_run_id=run.id,
+        data_source_id=run.data_source_id,
+        window_start=run.window_start,
+        window_end=run.window_end,
+        raw_sha256=run.raw_sha256,
+        created=outcome.ingest.created,
+        written=outcome.ingest.written,
+        unchanged=outcome.ingest.unchanged,
+    )

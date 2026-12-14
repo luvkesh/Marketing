@@ -12,7 +12,12 @@ Last updated: 2026-12-14 · Current phase: **P3 Research & planning (started 202
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
-- P3 PR "Research questions page": backlog 3.1.5, part 3 (3.1.5 complete).
+- P3 PR "Opportunity analyst": backlog 3.3.3, part 1 (the workflow recording its candidates for people to accept, and the page, come next).
+  - `d3.opportunity_analyst@1` (draft until a live eval with model credentials; `llm_tool_loop`, content strategy): input `opportunity.request@1` (findings, objectives, segments, open topics, an optional focus), output `opportunity.candidates@1` (candidates with topic, description, risks and links; at least one finding each; no score, since code scores accepted opportunities).
+  - Guard: a candidate may link only findings it was given or read with `research.findings.read` in the same run, and only the objectives and segments given, each once (blocking); a repeated topic is flagged.
+  - Eval set of 6 cases (golden, edge, adversarial: instructions and fake ids inside a finding), one with a findings tool stub.
+  - Verified: 6 tests (guard codes, the contract refuses a candidate without a finding or with a score, a scripted run links a finding it read and one with an unknown finding escalates, the eval set fits the contract and the allowed tools); agent, eval, runtime, validation and research agent suites pass.
+- P3 PR "Research questions page" (merged): backlog 3.1.5, part 3 (3.1.5 complete).
   - `/research/questions` (linked from the Research page as "Ask the research agent"): questions newest first with status, confidence and how many proposals wait for a person; the form appears only when `d2.market_researcher` has an active version, otherwise it says the agent is not active yet. `/research/questions/{id}`: the answer, gaps, the sources it could read, and each proposed finding with citations, to accept or reject with an optional reason. Accepted findings say "proposed by the research agent" on the Research page.
   - Verified: vitest for the summaries and chosen sources; `e2e/research-questions.spec.ts` (with `tests/e2e_research_question.py`, which asks in the owner's name and runs the scripted agent as the workflow would) shows the inactive agent, then accepts one proposal and rejects the other with a reason, and finds only the accepted one on the Research page.
 - P3 PR "Research questions" (merged): backlog 3.1.5, part 2.

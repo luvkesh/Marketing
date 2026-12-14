@@ -20,6 +20,11 @@ The citation guard for research (backlog 3.1.5): a finding may cite only a sourc
 the input that the agent read through its tools in the same execution (the runtime passes
 what the tools showed as ``read``), and may not be graded above the strongest grade its
 sources support. A finding without a citation does not fit the contract at all.
+
+The opportunity guard (backlog 3.3.3): a candidate opportunity rests on findings given in the
+input or shown by the findings tool in the same execution, links only the objectives and
+audience segments given, each once; a candidate without a finding does not fit the contract.
+A topic that repeats an open opportunity or another candidate is flagged for the reviewer.
 """
 
 import re
@@ -28,6 +33,7 @@ from dataclasses import asdict, dataclass
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from typing import Any, Final, Literal
+from uuid import UUID
 
 from pydantic import BaseModel
 
@@ -38,6 +44,8 @@ from mos.agents.contracts import (
     CalculationSummary,
     MonthlyPlan,
     MonthlyPlanRequest,
+    OpportunityCandidates,
+    OpportunityRequest,
     ResearchFindings,
     ResearchRequest,
     TaskGraphProposal,
@@ -272,12 +280,82 @@ def _research(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list
     return issues
 
 
+def _topic_key(topic: str) -> str:
+    return " ".join(topic.casefold().split())
+
+
+def _links(ids: list[Any], known: set[Any], path: str, unknown: str, duplicate: str) -> list[Issue]:
+    issues: list[Issue] = []
+    seen: set[Any] = set()
+    for j, value in enumerate(ids):
+        where = f"{path}[{j}]"
+        if value in seen:
+            issues.append(Issue(duplicate, "block", where, str(value)))
+        elif value not in known:
+            issues.append(Issue(unknown, "block", where, str(value)))
+        seen.add(value)
+    return issues
+
+
+def _opportunities(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
+    """Candidates link only findings the agent was given or read, and the objectives and
+    segments it was given; repeated topics are flagged."""
+    assert isinstance(output, OpportunityCandidates)  # noqa: S101 (registered for this contract)
+    assert isinstance(given, OpportunityRequest)  # noqa: S101
+    findings = {f.finding_id for f in given.findings} | {
+        UUID(ref.removeprefix("finding:")) for ref in read if _is_finding_ref(ref)
+    }
+    objectives = {o.objective_id for o in given.objectives}
+    segments = {s.segment_id for s in given.segments}
+    taken = {_topic_key(t) for t in given.existing_topics}
+    issues: list[Issue] = []
+    for i, candidate in enumerate(output.candidates):
+        at = f"candidates[{i}]"
+        issues += _links(
+            candidate.finding_ids,
+            findings,
+            f"{at}.finding_ids",
+            "unknown_finding",
+            "duplicate_finding",
+        )
+        issues += _links(
+            candidate.objective_ids,
+            objectives,
+            f"{at}.objective_ids",
+            "unknown_objective",
+            "duplicate_objective",
+        )
+        issues += _links(
+            candidate.segment_ids,
+            segments,
+            f"{at}.segment_ids",
+            "unknown_segment",
+            "duplicate_segment",
+        )
+        key = _topic_key(candidate.topic)
+        if key in taken:
+            issues.append(Issue("duplicate_topic", "flag", f"{at}.topic", candidate.topic))
+        taken.add(key)
+    return issues
+
+
+def _is_finding_ref(ref: str) -> bool:
+    if not ref.startswith("finding:"):
+        return False
+    try:
+        UUID(ref.removeprefix("finding:"))
+    except ValueError:
+        return False
+    return True
+
+
 CHECKS: Final[dict[str, Check]] = {
     "data_analyst.narrative@1": _narrative,
     "cmo.task_graph@1": _task_graph,
     "brand_guardian.review@1": _review,
     "cmo.monthly_plan@1": _monthly_plan,
     "research.findings@1": _research,
+    "opportunity.candidates@1": _opportunities,
 }
 
 

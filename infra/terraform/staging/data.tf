@@ -181,6 +181,15 @@ resource "random_password" "execution_token" {
   special = false
 }
 
+# Never rotated: suppressed addresses are kept only as hashes under this key.
+resource "random_password" "contact_hash" {
+  length  = 64
+  special = false
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
 locals {
   db_host = aws_db_instance.main.address
   secrets = {
@@ -190,6 +199,7 @@ locals {
     "redis-url"              = "rediss://:${random_password.redis.result}@${aws_elasticache_replication_group.main.primary_endpoint_address}:6379/0"
     "session-secret"         = random_password.session.result
     "execution-token-secret" = random_password.execution_token.result
+    "contact-hash-key"       = random_password.contact_hash.result
   }
 }
 

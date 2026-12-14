@@ -1,5 +1,6 @@
 """Marketing strategy versions and the campaign tree (backlog 3.4.1), the content calendar
-with its revision history (3.5.1), and AI agents' proposed calendar changes (3.5.3).
+with its revision history (3.5.1), AI agents' proposed calendar changes (3.5.3), and the
+monthly plans the CMO planner drafts (3.4.3).
 
 A strategy covers one brand and one period (a quarter, a year). It is written as a draft,
 sent for review, and approved by a person who may approve strategies and did not write it.
@@ -202,6 +203,10 @@ class CalendarEntry(IdMixin, TimestampMixin, Base):
         brand_fk(),
         UniqueConstraint("organization_id", "brand_id", "id"),
         ForeignKeyConstraint(
+            ["organization_id", "brand_id", "plan_id"],
+            ["monthly_plan.organization_id", "monthly_plan.brand_id", "monthly_plan.id"],
+        ),
+        ForeignKeyConstraint(
             ["organization_id", "brand_id", "campaign_id"],
             ["campaign.organization_id", "campaign.brand_id", "campaign.id"],
         ),
@@ -264,6 +269,8 @@ class CalendarEntry(IdMixin, TimestampMixin, Base):
     data_realm: Mapped[str] = mapped_column(String(10))
     created_by_type: Mapped[str] = mapped_column(String(10))
     created_by_id: Mapped[UUID | None]
+    # The monthly plan the entry came from, if any (backlog 3.4.3).
+    plan_id: Mapped[UUID | None]
 
 
 class CalendarEntryRevision(IdMixin, Base):
@@ -383,3 +390,86 @@ class CalendarChangeProposal(IdMixin, Base):
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     note: Mapped[str | None] = mapped_column(String(1000))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+# requested: a person asked; the workflow has not started. drafting: the planner is working.
+# escalated: items stayed invalid after one retry; a person sees why and may approve the
+# valid ones. proposed: valid, waiting for a person (the gateway kept it for one, or the Brand
+# Guardian asked for changes). applied: its entries are on the calendar. rejected: a person
+# said no. refused: the gateway denied it. failed: the planner could not run (reason says why).
+PLAN_STATUSES = (
+    "requested",
+    "drafting",
+    "escalated",
+    "proposed",
+    "applied",
+    "rejected",
+    "refused",
+    "failed",
+)
+OPEN_PLAN = ("requested", "drafting")
+WAITING_PLAN = ("escalated", "proposed")
+
+
+class MonthlyPlan(IdMixin, TimestampMixin, Base):
+    """A month of calendar entries drafted by the CMO planner (backlog 3.4.3). Items are kept
+    as the planner gave them, each with the issues the calendar's rules found; only items
+    without issues become entries."""
+
+    __tablename__ = "monthly_plan"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "planner_execution_id"],
+            ["agent_execution.organization_id", "agent_execution.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "action_request_id"],
+            ["action_request.organization_id", "action_request.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "workflow_instance_id"],
+            ["workflow_instance.organization_id", "workflow_instance.id"],
+        ),
+        CheckConstraint(_in("status", PLAN_STATUSES), name="status_valid"),
+        CheckConstraint(_in("data_realm", REALMS), name="realm_valid"),
+        CheckConstraint("extract(day from month) = 1", name="month_starts_on_day_one"),
+        CheckConstraint("entries_wanted BETWEEN 1 AND 60", name="entries_wanted_range"),
+        CheckConstraint("attempts BETWEEN 0 AND 2", name="attempts_range"),
+        CheckConstraint(
+            "(status IN ('applied', 'rejected')) OR decided_by IS NULL", name="decided_when_closed"
+        ),
+        # One plan at work per brand and month.
+        Index(
+            "uq_monthly_plan_open",
+            "brand_id",
+            "month",
+            unique=True,
+            postgresql_where="status IN ('requested', 'drafting')",
+        ),
+        Index("ix_monthly_plan_brand_month", "brand_id", "month"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    month: Mapped[date] = mapped_column(Date)
+    entries_wanted: Mapped[int] = mapped_column(Integer)
+    constraints: Mapped[list[str]] = mapped_column(ARRAY(String(300)), default=list)
+    status: Mapped[str] = mapped_column(String(10), default="requested")
+    requested_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    workflow_instance_id: Mapped[UUID | None]
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    planner_execution_id: Mapped[UUID | None]
+    summary: Mapped[str | None] = mapped_column(Text)
+    # The planner's items, each with "issues": [{"code", "message"}] from the calendar rules.
+    items: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    # The Brand Guardian's review of the plan: {"verdict", "issues"}.
+    review: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
+    action_request_id: Mapped[UUID | None]
+    # Why a plan failed or was escalated, for the person reading it.
+    reason: Mapped[str | None] = mapped_column(String(1000))
+    decided_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    note: Mapped[str | None] = mapped_column(String(1000))
+    data_realm: Mapped[str] = mapped_column(String(10), default="live")

@@ -1902,6 +1902,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/research/site-reads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Site Reads */
+        get: operations["list_site_reads_api_v1_orgs__org_id__brands__brand_id__research_site_reads_get"];
+        put?: never;
+        /**
+         * Request Site Read
+         * @description Queues a read of the brand's own website: robots.txt, the sitemaps, then at most
+         *     ``max_pages`` pages, one at a time, each a web page source. Owners only.
+         */
+        post: operations["request_site_read_api_v1_orgs__org_id__brands__brand_id__research_site_reads_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/research/site-reads/{site_read_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Site Read */
+        get: operations["get_site_read_api_v1_orgs__org_id__brands__brand_id__research_site_reads__site_read_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/research/sources": {
         parameters: {
             query?: never;
@@ -6555,6 +6594,135 @@ export interface components {
             title: string;
             /** Url */
             url?: string | null;
+        };
+        /**
+         * ResearchSitePagesOut
+         * @description How many of the read's pages are waiting, captured, refused or failed.
+         */
+        ResearchSitePagesOut: {
+            /**
+             * Captured
+             * @default 0
+             */
+            captured: number;
+            /**
+             * Failed
+             * @default 0
+             */
+            failed: number;
+            /**
+             * Refused
+             * @default 0
+             */
+            refused: number;
+            /**
+             * Requested
+             * @default 0
+             */
+            requested: number;
+        };
+        /** ResearchSiteReadDetailOut */
+        ResearchSiteReadDetailOut: {
+            /**
+             * Captures
+             * @description Its pages, in reading order.
+             */
+            captures: components["schemas"]["ResearchCaptureOut"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Detail */
+            detail: string | null;
+            /** Domain */
+            domain: string;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Max Pages */
+            max_pages: number;
+            pages: components["schemas"]["ResearchSitePagesOut"];
+            /** Pages Listed */
+            pages_listed: number | null;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /** Sitemaps */
+            sitemaps: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "requested" | "reading" | "read" | "failed";
+        };
+        /** ResearchSiteReadIn */
+        ResearchSiteReadIn: {
+            /**
+             * Confirm
+             * @description The owner confirms the domain is the brand's own site and may be read.
+             */
+            confirm: boolean;
+            /**
+             * Domain
+             * @description The brand's website, as a domain or its address (example.com).
+             */
+            domain: string;
+            /**
+             * Max Pages
+             * @default 50
+             */
+            max_pages: number;
+        };
+        /**
+         * ResearchSiteReadOut
+         * @description A read of the brand's own website. ``reason`` says why it failed (unknown_host,
+         *     private_address, robots_unreachable, unreachable, timeout, dns, ...).
+         */
+        ResearchSiteReadOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Detail */
+            detail: string | null;
+            /** Domain */
+            domain: string;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Max Pages */
+            max_pages: number;
+            pages: components["schemas"]["ResearchSitePagesOut"];
+            /** Pages Listed */
+            pages_listed: number | null;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /** Sitemaps */
+            sitemaps: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "requested" | "reading" | "read" | "failed";
         };
         /** ResearchSourceOut */
         ResearchSourceOut: {
@@ -12604,6 +12772,109 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResearchQuestionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_site_reads_api_v1_orgs__org_id__brands__brand_id__research_site_reads_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchSiteReadOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_site_read_api_v1_orgs__org_id__brands__brand_id__research_site_reads_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResearchSiteReadIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchSiteReadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_site_read_api_v1_orgs__org_id__brands__brand_id__research_site_reads__site_read_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_read_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchSiteReadDetailOut"];
                 };
             };
             /** @description Validation Error */

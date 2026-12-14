@@ -10872,6 +10872,289 @@
         "title": "ResearchReferenceIn",
         "type": "object"
       },
+      "ResearchSitePagesOut": {
+        "description": "How many of the read's pages are waiting, captured, refused or failed.",
+        "properties": {
+          "captured": {
+            "default": 0,
+            "title": "Captured",
+            "type": "integer"
+          },
+          "failed": {
+            "default": 0,
+            "title": "Failed",
+            "type": "integer"
+          },
+          "refused": {
+            "default": 0,
+            "title": "Refused",
+            "type": "integer"
+          },
+          "requested": {
+            "default": 0,
+            "title": "Requested",
+            "type": "integer"
+          }
+        },
+        "title": "ResearchSitePagesOut",
+        "type": "object"
+      },
+      "ResearchSiteReadDetailOut": {
+        "properties": {
+          "captures": {
+            "description": "Its pages, in reading order.",
+            "items": {
+              "$ref": "#/components/schemas/ResearchCaptureOut"
+            },
+            "title": "Captures",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "domain": {
+            "title": "Domain",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "max_pages": {
+            "title": "Max Pages",
+            "type": "integer"
+          },
+          "pages": {
+            "$ref": "#/components/schemas/ResearchSitePagesOut"
+          },
+          "pages_listed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pages Listed"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "requested_by": {
+            "format": "uuid",
+            "title": "Requested By",
+            "type": "string"
+          },
+          "sitemaps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sitemaps",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "requested",
+              "reading",
+              "read",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "domain",
+          "max_pages",
+          "status",
+          "reason",
+          "detail",
+          "sitemaps",
+          "pages_listed",
+          "pages",
+          "requested_by",
+          "created_at",
+          "finished_at",
+          "captures"
+        ],
+        "title": "ResearchSiteReadDetailOut",
+        "type": "object"
+      },
+      "ResearchSiteReadIn": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm": {
+            "description": "The owner confirms the domain is the brand's own site and may be read.",
+            "title": "Confirm",
+            "type": "boolean"
+          },
+          "domain": {
+            "description": "The brand's website, as a domain or its address (example.com).",
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Domain",
+            "type": "string"
+          },
+          "max_pages": {
+            "default": 50,
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Max Pages",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "domain",
+          "confirm"
+        ],
+        "title": "ResearchSiteReadIn",
+        "type": "object"
+      },
+      "ResearchSiteReadOut": {
+        "description": "A read of the brand's own website. ``reason`` says why it failed (unknown_host,\nprivate_address, robots_unreachable, unreachable, timeout, dns, ...).",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "domain": {
+            "title": "Domain",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "max_pages": {
+            "title": "Max Pages",
+            "type": "integer"
+          },
+          "pages": {
+            "$ref": "#/components/schemas/ResearchSitePagesOut"
+          },
+          "pages_listed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pages Listed"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "requested_by": {
+            "format": "uuid",
+            "title": "Requested By",
+            "type": "string"
+          },
+          "sitemaps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sitemaps",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "requested",
+              "reading",
+              "read",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "domain",
+          "max_pages",
+          "status",
+          "reason",
+          "detail",
+          "sitemaps",
+          "pages_listed",
+          "pages",
+          "requested_by",
+          "created_at",
+          "finished_at"
+        ],
+        "title": "ResearchSiteReadOut",
+        "type": "object"
+      },
       "ResearchSourceOut": {
         "properties": {
           "content_hash": {
@@ -24112,6 +24395,215 @@
           }
         ],
         "summary": "Reject Proposal",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/research/site-reads": {
+      "get": {
+        "operationId": "list_site_reads_api_v1_orgs__org_id__brands__brand_id__research_site_reads_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ResearchSiteReadOut"
+                  },
+                  "title": "Response List Site Reads Api V1 Orgs  Org Id  Brands  Brand Id  Research Site Reads Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Site Reads",
+        "tags": [
+          "research"
+        ]
+      },
+      "post": {
+        "description": "Queues a read of the brand's own website: robots.txt, the sitemaps, then at most\n``max_pages`` pages, one at a time, each a web page source. Owners only.",
+        "operationId": "request_site_read_api_v1_orgs__org_id__brands__brand_id__research_site_reads_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResearchSiteReadIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResearchSiteReadOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Request Site Read",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/research/site-reads/{site_read_id}": {
+      "get": {
+        "operationId": "get_site_read_api_v1_orgs__org_id__brands__brand_id__research_site_reads__site_read_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site_read_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Site Read Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResearchSiteReadDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Site Read",
         "tags": [
           "research"
         ]

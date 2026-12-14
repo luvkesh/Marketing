@@ -37,6 +37,7 @@ from mos.orchestration.activities import (
     ReleaseActivities,
     ResearchQuestionActivities,
     ReviewActivities,
+    SiteReadActivities,
     SyncActivities,
 )
 from mos.orchestration.agent_tasks import AgentServices
@@ -54,6 +55,7 @@ from mos.orchestration.workflows import (
     OrgDeletionWorkflow,
     ResearchQuestionWorkflow,
     SignInReleaseWorkflow,
+    SiteReadWorkflow,
     TaskGraphWorkflow,
     WebCaptureWorkflow,
     WeeklyReviewWorkflow,
@@ -97,6 +99,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         deletions = DeletionActivities(deps.maker, deps.store, deps.purge_maker, deps.events)
         audits = AuditActivities(deps.auditor_maker)
         captures = CaptureActivities(deps.maker, deps.store)
+        site_reads = SiteReadActivities(deps.maker)
         plans = MonthlyPlanActivities(deps.maker)
         questions = ResearchQuestionActivities(deps.maker)
         suggestions = OpportunitySuggestionActivities(deps.maker)
@@ -113,6 +116,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             AuditRetentionWorkflow,
             SignInReleaseWorkflow,
             WebCaptureWorkflow,
+            SiteReadWorkflow,
             MonthlyPlanWorkflow,
             ResearchQuestionWorkflow,
             OpportunitySuggestionWorkflow,
@@ -134,6 +138,8 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             deletions.expire_retention,
             audits.verify,
             captures.fail,
+            site_reads.finish,
+            site_reads.fail,
             plans.prepare,
             plans.check,
             plans.decide,
@@ -155,7 +161,8 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
     sync = SyncActivities(deps.maker, deps.store, deps.limiter, deps.credentials)
     release = ReleaseActivities(deps.maker, deps.credentials)
     pages = CaptureActivities(deps.maker, deps.store, deps.fetcher)
-    return [], [sync.sync, release.release, pages.capture]
+    sites = SiteReadActivities(deps.maker, deps.fetcher)
+    return [], [sync.sync, release.release, pages.capture, sites.discover]
 
 
 def build_worker(

@@ -337,6 +337,35 @@ class WebCaptureReport(BaseModel):
     source_id: UUID | None = None
 
 
+class SiteReadRequest(BaseModel):
+    """Read the brand's own website into research (``SiteRead``, backlog 3.2.1)."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    site_read_id: UUID
+    # As for one page (WebCaptureRequest), for robots.txt, the sitemaps and every page.
+    retry_seconds: int = Field(default=30, ge=1, le=3_600)
+    attempts: int = Field(default=5, ge=1, le=20)
+    # The wait between two pages of the site, so it is read gently (tests use 0).
+    pause_seconds: int = Field(default=2, ge=0, le=60)
+
+    @property
+    def workflow_id(self) -> str:
+        return f"site-read:{self.site_read_id}"
+
+
+class SiteReadPlan(BaseModel):
+    """The site's pages to read, as captures in reading order."""
+
+    capture_ids: list[UUID]
+
+
+class SiteReadReport(BaseModel):
+    site_read_id: UUID
+    status: str
+    reason: str | None = None
+
+
 class MonthlyPlanRunRequest(BaseModel):
     """Draft one requested monthly plan (``MonthlyPlan``, backlog 3.4.3)."""
 

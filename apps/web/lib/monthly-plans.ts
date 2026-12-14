@@ -1,0 +1,97 @@
+/**
+ * Monthly plans (backlog 3.4.3): a person asks for a month, the CMO monthly planner drafts it,
+ * code checks every item, the Brand Guardian reviews it and the Action Gateway decides.
+ */
+import type { Schemas } from "@mos/api-client";
+import type { Tone } from "@mos/ui";
+
+export type Plan = Schemas["MonthlyPlanOut"];
+export type PlanItem = Schemas["PlannedItemOut"];
+export type PlanStatus = Plan["status"];
+
+/** The planner's agent id (its page is under AI workforce). */
+export const PLANNER = "cmo.monthly_planner";
+
+export const PLAN_STATUS: Record<PlanStatus, { label: string; tone: Tone }> = {
+  requested: { label: "Asked for", tone: "info" },
+  drafting: { label: "Being drafted", tone: "info" },
+  escalated: { label: "Needs a person: items break the rules", tone: "warning" },
+  proposed: { label: "Waiting for a person", tone: "warning" },
+  applied: { label: "On the calendar", tone: "success" },
+  rejected: { label: "Rejected", tone: "neutral" },
+  refused: { label: "Refused", tone: "danger" },
+  failed: { label: "Failed", tone: "danger" },
+};
+
+/** Plans the planner is still working on: the page refreshes while there are any. */
+export const IN_PROGRESS: readonly PlanStatus[] = ["requested", "drafting"];
+/** Plans a person approves or rejects. */
+export const WAITING: readonly PlanStatus[] = ["proposed", "escalated"];
+
+const monthFormat = new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", month: "long", year: "numeric" });
+
+/** "2027-02-01" → "February 2027". */
+export function monthLabel(month: string): string {
+  return monthFormat.format(new Date(`${month.slice(0, 7)}-01T00:00:00Z`));
+}
+
+/** The month picker's "2027-02" as the first day the API takes; anything else is null. */
+export function monthStart(value: string | null | undefined): string | null {
+  const v = (value ?? "").trim();
+  const match = /^(\d{4})-(\d{2})(?:-\d{2})?$/.exec(v);
+  if (!match) return null;
+  const month = Number(match[2]);
+  return month >= 1 && month <= 12 ? `${match[1]}-${match[2]}-01` : null;
+}
+
+/** The first day of the month after the given day ("2027-12-15" → "2028-01-01"). */
+export function nextMonth(day: string): string {
+  const d = new Date(`${day.slice(0, 7)}-01T00:00:00Z`);
+  d.setUTCMonth(d.getUTCMonth() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+const GATEWAY_NOTE: Record<string, string> = {
+  advisory_only: "AI agents only advise here (autonomy level 1), so a person decides.",
+  prepare_only: "At this autonomy level a person approves a month's plan.",
+  approval_required: "At this autonomy level a person approves a month's plan.",
+  level_too_low: "At this autonomy level a person approves a month's plan.",
+  not_routine: "A month's plan is never routine, so a person decides below autonomy level 5.",
+  not_delegated: "This planner may not plan the calendar.",
+  department_not_allowed: "The planner's department may not plan the calendar.",
+  paused: "Actions are paused here.",
+  organization_suspended: "The organization is suspended.",
+};
+
+/** Why the Action Gateway decided as it did, in words; empty before it decided. */
+export function planGatewayNote(p: Pick<Plan, "decision" | "reasons" | "autonomy_level">): string {
+  if (p.decision === "allow") {
+    return `Autonomy level ${p.autonomy_level ?? "?"} lets the planner put a reviewed plan on the calendar.`;
+  }
+  const last = p.reasons.at(-1);
+  if (!last) return "";
+  return GATEWAY_NOTE[last.code] ?? last.message;
+}
+
+export const REVIEW_LABEL: Record<NonNullable<Plan["review"]>["verdict"], { label: string; tone: Tone }> = {
+  pass: { label: "Passed the brand review", tone: "success" },
+  revise: { label: "Brand review asked for changes", tone: "warning" },
+  reject: { label: "Brand review rejected it", tone: "danger" },
+};
+
+/** Items without issues: the ones a person's approval puts on the calendar. */
+export const validItems = (p: Pick<Plan, "items">): PlanItem[] => p.items.filter((i) => i.issues.length === 0);
+
+const entries = (n: number) => (n === 1 ? "1 entry" : `${n} entries`);
+
+/** The approve button says what it adds. */
+export function approveLabel(p: Pick<Plan, "status" | "items">): string {
+  const n = validItems(p).length;
+  return p.status === "escalated" ? `Add the ${entries(n)} without issues` : `Approve and add ${entries(n)}`;
+}
+
+/** "Drafted once" or "Drafted twice (the first draft broke the rules)". */
+export function attemptsLabel(attempts: number): string {
+  if (attempts === 0) return "Not drafted yet";
+  return attempts === 1 ? "Drafted once" : "Drafted twice (the first draft broke the calendar's rules)";
+}

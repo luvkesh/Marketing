@@ -137,6 +137,16 @@ const MESSAGES: Record<string, string> = {
   proposal_refused: "The Action Gateway refused this proposal, so it cannot be accepted.",
   person_or_agent_required: "Only a person or an AI agent run can change the calendar.",
   range_too_long: "Show at most 400 days at a time.",
+  month_passed: "That month has passed. Choose this month or a later one.",
+  no_active_objectives: "The planner needs at least one active objective. Add one under Objectives.",
+  plan_in_progress: "A plan for this month is already being drafted. Wait for it to finish.",
+  nothing_to_apply: "No item of this plan can go on the calendar now. Reject it and ask again.",
+  plan_applied: "This plan is already on the calendar.",
+  plan_rejected: "Someone already rejected this plan.",
+  plan_refused: "The Action Gateway refused this plan, so it cannot be approved.",
+  plan_failed: "This plan failed, so there is nothing to approve. Ask for the month again.",
+  plan_requested: "The planner has not drafted this plan yet.",
+  plan_drafting: "The planner is still drafting this plan.",
 };
 
 /** Turns an API problem into a message a person can act on. */

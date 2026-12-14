@@ -16,6 +16,7 @@ import {
 } from "@/lib/sites";
 
 import { addZone, removeZone } from "../actions";
+import { PageAccounts } from "./page-accounts";
 import { Vitals } from "./vitals";
 
 /** One site: its pages (protected ones say why), the changes to them and its protected zones. */
@@ -24,13 +25,14 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
   const base = `/o/${org}/b/${brand}/website`;
   const client = await api(`${base}/${siteId}`);
   const path = { org_id: org, brand_id: brand, site_id: siteId };
-  const [brandRow, me, site, changes, vitals, connectors] = await Promise.all([
+  const [brandRow, me, site, changes, vitals, connectors, pageAccounts] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path: { org_id: org, brand_id: brand } } }).then(data),
     client.GET("/api/v1/me").then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/vitals", { params: { path } }).then(data),
     client.GET("/api/v1/orgs/{org_id}/connectors", { params: { path: { org_id: org } } }).then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/page-accounts", { params: { path } }).then(data),
   ]);
   const vitalsPlatforms = connectors
     .filter((c) => c.web_vitals && c.connectable)
@@ -134,6 +136,15 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
         platforms={vitalsPlatforms}
         role={role}
         zone={zone}
+        active={site.status === "active"}
+      />
+
+      <PageAccounts
+        org={org}
+        brand={brand}
+        siteId={siteId}
+        found={pageAccounts}
+        role={role}
         active={site.status === "active"}
       />
 

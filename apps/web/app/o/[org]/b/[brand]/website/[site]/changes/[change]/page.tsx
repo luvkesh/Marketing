@@ -18,6 +18,7 @@ import {
 } from "@/lib/sites";
 
 import { changeStep, decideChange } from "../../../actions";
+import { BeforeAfter } from "./numbers";
 
 /**
  * One site change (backlog 6.1.5): the page as it was against the change, a preview in a
@@ -33,7 +34,7 @@ export default async function ChangePage({
   const back = `/o/${org}/b/${brand}/website/${siteId}`;
   const client = await api(`${back}/changes/${changeId}`);
   const path = { org_id: org, brand_id: brand, site_id: siteId };
-  const [brandRow, me, site, change, all] = await Promise.all([
+  const [brandRow, me, site, change, all, numbers] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path: { org_id: org, brand_id: brand } } }).then(data),
     client.GET("/api/v1/me").then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}", { params: { path } }).then(data),
@@ -43,6 +44,11 @@ export default async function ChangePage({
       })
       .then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes", { params: { path } }).then(data),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/numbers", {
+        params: { path: { ...path, change_id: changeId } },
+      })
+      .then(data),
   ]);
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const can = changeActions(change, role, me.id);
@@ -129,6 +135,8 @@ export default async function ChangePage({
           ) : null}
         </Card>
       ) : null}
+
+      {change.verified_at ? <BeforeAfter found={numbers} /> : null}
 
       <Card className="mb-4 flex flex-col gap-3" data-testid="diff">
         <h2 className="font-medium">{change.kind === "new" ? "The new page" : "As it was, and as changed"}</h2>

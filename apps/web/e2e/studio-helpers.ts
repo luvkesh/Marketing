@@ -27,7 +27,9 @@ export async function planEntry(page: Page, topic: string, placement: string, da
 
 /** Invites `email` as a marketer and returns their signed-in page on the same brand. */
 export async function marketer(browser: Browser, owner: Page, email: string): Promise<Page> {
-  const brandHome = owner.url().replace(/\/[^/]+$/, "/home");
+  const brand = /^\/o\/[^/]+\/b\/[^/]+/.exec(new URL(owner.url()).pathname);
+  if (!brand) throw new Error(`not on a brand page: ${owner.url()}`);
+  const brandHome = new URL(`${brand[0]}/home`, owner.url()).toString();
   await owner.getByRole("link", { name: "Team", exact: true }).click();
   const form = owner.getByRole("region", { name: "Invite someone" });
   await form.getByLabel("Email").fill(email);

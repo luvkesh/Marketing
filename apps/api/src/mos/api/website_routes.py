@@ -15,6 +15,10 @@ through the Action Gateway as that person (6.1.4).
 A site's Core Web Vitals (6.3.1) are read with ``analytics.read``. Connecting the account
 that reads them needs ``integrations.manage``; choosing the pages it tracks and asking for a
 lab run need ``data.manage``, as measurement inputs do.
+
+A page's numbers before and after a change (6.3.2) are read with ``analytics.read``.
+Linking the site to the Search Console and Analytics accounts that read its pages needs
+``data.manage``.
 """
 
 from datetime import UTC, date, datetime
@@ -32,7 +36,7 @@ from mos.core.errors import not_found
 from mos.integrations import service as integrations
 from mos.measurement import web_vitals as numbers
 from mos.measurement.values import MetricValue
-from mos.website import changes, publishing, sites, vitals, zones
+from mos.website import changes, page_numbers, publishing, sites, vitals, zones
 from mos.website.models import CHANGE_KINDS, CHANGE_STATUSES, Site, SiteChange, SiteZone
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["website"])
@@ -741,3 +745,159 @@ async def run_site_lab(
             limiter=limiter,
         )
     return await _read_vitals(s, maker, site_id)
+
+
+# --- page numbers before and after a change (6.3.2) -------------------------------------------
+
+
+class PageAccountOut(BaseModel):
+    id: UUID
+    platform: str
+    display_name: str
+    channel: str
+    status: str
+    data_realm: str
+    tracked_urls: list[str]
+    max_tracked: int = Field(description="Pages it reads at most.")
+
+
+class SitePageAccountsOut(BaseModel):
+    site_id: UUID
+    accounts: list[PageAccountOut] = Field(description="The accounts that read the site's pages.")
+    choices: list[PageAccountOut] = Field(
+        description="The brand's accounts that could: page numbers services in the site's "
+        "realm whose rule accepts the site's address."
+    )
+    max_accounts: int
+
+
+class PageAccountsIn(BaseModel):
+    account_ids: list[UUID] = Field(max_length=10)
+
+
+class PageWindowOut(BaseModel):
+    start: date
+    end: date
+
+
+class PageNumberOut(BaseModel):
+    kpi: str
+    name: str
+    before: MetricValue
+    after: MetricValue
+    before_days_read: int = Field(description="Days of the window before read so far.")
+    after_days_read: int = Field(description="Days of the window after read so far.")
+
+
+class ChangeAccountNumbersOut(BaseModel):
+    account_id: UUID
+    platform: str
+    display_name: str
+    channel: str
+    data_realm: str
+    page: str | None = Field(description="The page as this account reads it.")
+    reason: str | None = Field(description="Why this account has no numbers for the page.")
+    values: list[PageNumberOut]
+
+
+class ChangeNumbersOut(BaseModel):
+    change_id: UUID
+    url: str | None
+    window_days: int
+    went_live_on: date | None = Field(description="The day it went live, left out of both.")
+    before: PageWindowOut | None
+    after: PageWindowOut | None
+    statement: str = Field(description="What the comparison does and does not say.")
+    reason: str | None = Field(description="Why there is nothing to compare, when there is not.")
+    accounts: list[ChangeAccountNumbersOut]
+
+
+def _page_account_out(row: Any) -> PageAccountOut:
+    return PageAccountOut(
+        id=row.id,
+        platform=row.platform,
+        display_name=row.display_name,
+        channel=row.channel,
+        status=row.status,
+        data_realm=row.data_realm,
+        tracked_urls=list(row.tracked_urls or ()),
+        max_tracked=page_numbers.max_tracked(row),
+    )
+
+
+async def _page_accounts_out(session: Any, site: Site) -> SitePageAccountsOut:
+    return SitePageAccountsOut(
+        site_id=site.id,
+        accounts=[_page_account_out(r) for r in await page_numbers.accounts(session, site)],
+        choices=[_page_account_out(r) for r in await page_numbers.choices(session, site)],
+        max_accounts=page_numbers.MAX_ACCOUNTS,
+    )
+
+
+@router.get("/brands/{brand_id}/sites/{site_id}/page-accounts", response_model=SitePageAccountsOut)
+async def get_page_accounts(site_id: UUID, s: Numbers, maker: Maker) -> Any:
+    """The Search Console and Analytics accounts that read the site's pages, and those that
+    could."""
+    async with tenant_session(s.ctx, maker) as session:
+        site = await sites.get(session, s.brand_id, site_id)
+        return await _page_accounts_out(session, site)
+
+
+@router.put("/brands/{brand_id}/sites/{site_id}/page-accounts", response_model=SitePageAccountsOut)
+async def set_page_accounts(site_id: UUID, body: PageAccountsIn, s: Data, maker: Maker) -> Any:
+    """Sets the accounts that read the site's pages (at most four). A newly linked account
+    starts reading the pages of the changes that went live in the last 90 days, and the
+    days before them are asked for. Reading is not an external write: no gateway action."""
+    async with tenant_session(s.ctx, maker) as session:
+        site = await sites.get(session, s.brand_id, site_id)
+        await page_numbers.link(session, s.ctx, site, body.account_ids)
+        return await _page_accounts_out(session, site)
+
+
+@router.get(
+    "/brands/{brand_id}/sites/{site_id}/changes/{change_id}/numbers",
+    response_model=ChangeNumbersOut,
+)
+async def get_change_numbers(site_id: UUID, change_id: UUID, s: Numbers, maker: Maker) -> Any:
+    """The change's page before and after it went live: two windows of 28 days, the day it
+    went live left out, from each account that reads the site's pages, side by side. A
+    window has a value only once all its days are read. Never presented as a cause."""
+    async with tenant_session(s.ctx, maker) as session:
+        site = await sites.get(session, s.brand_id, site_id)
+        row = await changes.get(session, s.brand_id, change_id)
+        if row.site_id != site.id:
+            raise not_found("site change")
+        found = await page_numbers.numbers(session, site, row, datetime.now(UTC).date())
+    return ChangeNumbersOut(
+        change_id=row.id,
+        url=row.url,
+        window_days=found.window_days,
+        went_live_on=found.went_live_on,
+        before=PageWindowOut(start=found.before[0], end=found.before[1]) if found.before else None,
+        after=PageWindowOut(start=found.after[0], end=found.after[1]) if found.after else None,
+        statement=found.statement,
+        reason=found.reason,
+        accounts=[
+            ChangeAccountNumbersOut(
+                account_id=a.account.id,
+                platform=a.account.platform,
+                display_name=a.account.display_name,
+                channel=a.account.channel,
+                data_realm=a.account.data_realm,
+                page=a.page,
+                reason=a.reason,
+                values=[
+                    PageNumberOut(
+                        kpi=k.key,
+                        name=k.name,
+                        before=b.value,
+                        after=f.value,
+                        before_days_read=b.days_read,
+                        after_days_read=f.days_read,
+                    )
+                    for k, b, f in zip(a.kpis, a.before, a.after, strict=True)
+                ],
+            )
+            for a in found.accounts
+        ],
+    )

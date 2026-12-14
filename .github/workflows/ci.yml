@@ -120,7 +120,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -176,7 +176,7 @@ jobs:
         run: >-
           uv run alembic upgrade head && uv run python -m mos.cli db-bootstrap
           && uv run python -m mos.cli db-bootstrap --role platform
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -307,7 +307,7 @@ jobs:
         run: |
           uv export --all-packages --frozen --no-hashes --no-emit-workspace -o /tmp/requirements.txt
           uvx pip-audit -r /tmp/requirements.txt --strict
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: 22

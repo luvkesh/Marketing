@@ -5574,6 +5574,263 @@
         "title": "ColourSlot",
         "type": "object"
       },
+      "CommentDecisionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "enum": [
+                  "question",
+                  "praise",
+                  "complaint",
+                  "spam",
+                  "escalate"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "status": {
+            "enum": [
+              "new",
+              "escalated",
+              "handled",
+              "dismissed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "CommentDecisionIn",
+        "type": "object"
+      },
+      "CommentOut": {
+        "properties": {
+          "author_name": {
+            "title": "Author Name",
+            "type": "string"
+          },
+          "categorized_by": {
+            "anyOf": [
+              {
+                "enum": [
+                  "rule",
+                  "agent",
+                  "person"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Categorized By"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "enum": [
+                  "question",
+                  "praise",
+                  "complaint",
+                  "spam",
+                  "escalate"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "commented_at": {
+            "format": "date-time",
+            "title": "Commented At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "escalated_because": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The rule and the words that sent it to a person, if a rule did.",
+            "title": "Escalated Because"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "integration_account_id": {
+            "format": "uuid",
+            "title": "Integration Account Id",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "parent_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set for a reply to another comment.",
+            "title": "Parent Ref"
+          },
+          "platform_comment_id": {
+            "title": "Platform Comment Id",
+            "type": "string"
+          },
+          "post_ref": {
+            "description": "The platform's id for the post the comment is on.",
+            "title": "Post Ref",
+            "type": "string"
+          },
+          "publication_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Our publication of that post, if any.",
+            "title": "Publication Id"
+          },
+          "status": {
+            "enum": [
+              "new",
+              "escalated",
+              "handled",
+              "dismissed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "sync_run_id": {
+            "description": "The stored platform response it was read from.",
+            "format": "uuid",
+            "title": "Sync Run Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "integration_account_id",
+          "channel",
+          "post_ref",
+          "publication_id",
+          "platform_comment_id",
+          "parent_ref",
+          "author_name",
+          "text",
+          "commented_at",
+          "sync_run_id",
+          "data_realm",
+          "category",
+          "categorized_by",
+          "escalated_because",
+          "status",
+          "note",
+          "decided_by",
+          "decided_at"
+        ],
+        "title": "CommentOut",
+        "type": "object"
+      },
+      "CommentsWaitingOut": {
+        "properties": {
+          "escalated": {
+            "title": "Escalated",
+            "type": "integer"
+          },
+          "new": {
+            "title": "New",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "new",
+          "escalated"
+        ],
+        "title": "CommentsWaitingOut",
+        "type": "object"
+      },
       "CompanyProfileContent": {
         "additionalProperties": false,
         "description": "PRD \u00a73.1. Structured where it feeds decisions; free text where it is context.",
@@ -18006,6 +18263,12 @@
       },
       "SyncOut": {
         "properties": {
+          "comments_new": {
+            "default": 0,
+            "description": "Comments read for the first time (post_comments).",
+            "title": "Comments New",
+            "type": "integer"
+          },
           "created": {
             "description": "False when this exact payload was already stored.",
             "title": "Created",
@@ -24707,6 +24970,312 @@
         "summary": "Submit Claim",
         "tags": [
           "claims"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/comments": {
+      "get": {
+        "description": "Escalated first, then new, then the rest; newest first within each (at most 200).",
+        "operationId": "list_comments_api_v1_orgs__org_id__brands__brand_id__comments_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "new",
+                    "escalated",
+                    "handled",
+                    "dismissed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "publication_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Publication Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CommentOut"
+                  },
+                  "title": "Response List Comments Api V1 Orgs  Org Id  Brands  Brand Id  Comments Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Comments",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/comments/waiting": {
+      "get": {
+        "operationId": "comments_waiting_api_v1_orgs__org_id__brands__brand_id__comments_waiting_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentsWaitingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Comments Waiting",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/comments/{comment_id}": {
+      "get": {
+        "operationId": "get_comment_api_v1_orgs__org_id__brands__brand_id__comments__comment_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "comment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Comment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Comment",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/comments/{comment_id}/decision": {
+      "post": {
+        "operationId": "decide_comment_api_v1_orgs__org_id__brands__brand_id__comments__comment_id__decision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "comment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Comment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommentDecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decide Comment",
+        "tags": [
+          "community"
         ]
       }
     },

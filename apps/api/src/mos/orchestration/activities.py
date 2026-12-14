@@ -16,6 +16,7 @@ from temporalio import activity
 from temporalio.exceptions import ApplicationError
 
 from mos.audit import service as audit
+from mos.community import service as community
 from mos.connectors.ratelimit import RateLimiter
 from mos.connectors.sdk import SyncWindow
 from mos.core.db import OrgContext, tenant_session
@@ -145,6 +146,10 @@ class SyncActivities:
                     limiter=self.limiter,
                     credentials=self.credentials,
                 )
+                if outcome.ingest is not None and outcome.comments:
+                    await community.ingest(
+                        session, ctx, row, outcome.ingest.run.id, outcome.comments
+                    )
         except ProblemError as problem:
             raise as_application_error(problem) from None
         # The session committed first, so an expired sign-in is recorded before we fail.

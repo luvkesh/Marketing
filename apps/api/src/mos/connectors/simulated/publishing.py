@@ -27,7 +27,10 @@ window, with its lifetime numbers as of the window's last day (grain ``lifetime`
 ``post``). The numbers grow with the post's age and are generated from its id and that day,
 so the same window reads the same numbers. As platforms do, a twin reports only what its
 platform does (Instagram reports no link clicks) and now and then withholds a number,
-which measurement stores as withheld: missing is never zero. Account references ending in
+which measurement stores as withheld: missing is never zero. Resource ``post_comments``
+(backlog 5.6.1) reports the comments people left on the account's live posts on the
+window's days, drawn from a small set of questions, praise, complaints, spam and messages
+a person must answer. Account references ending in
 ``:rate_limited`` or ``:auth_expired`` fail syncs the same way.
 """
 
@@ -35,7 +38,7 @@ import hashlib
 import json
 from collections import Counter
 from dataclasses import dataclass, field
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 
 from mos.connectors.sdk import (
@@ -43,6 +46,7 @@ from mos.connectors.sdk import (
     ApprovedAction,
     AuthExpiredError,
     CapabilityProfile,
+    CommentDraft,
     ExecutionResult,
     Health,
     ObservationDraft,
@@ -62,7 +66,32 @@ FAILURES = frozenset(
     {"auth_expired", "rate_limited", "fail", "unknown", "lost_once", "transient_once"}
 )
 POST_METRICS = "post_metrics"
+POST_COMMENTS = "post_comments"
 POST_ENTITY = "post"
+# What people write under a travel brand's posts, by kind; a twin draws from these. The
+# last kinds name what a person must answer (docs/AUTONOMY_POLICY.md section 4).
+COMMENTS: dict[str, tuple[str, ...]] = {
+    "question": (
+        "How much is a return flight to Shimla in July?",
+        "Do you have flights from Pune to Srinagar?",
+        "Is breakfast included in the hill station packages?",
+    ),
+    "praise": (
+        "Loved our Munnar trip, thank you!",
+        "Booked through you last year, great service.",
+        "These photos are beautiful.",
+    ),
+    "complaint": (
+        "My booking confirmation never arrived.",
+        "The app keeps failing at payment.",
+    ),
+    "spam": ("Earn 50000 a week from home, DM me", "Follow back for follow back"),
+    "escalate": (
+        "I want a refund for my cancelled flight or I will go to the consumer court.",
+        "I am a journalist writing about delayed refunds, please contact me.",
+    ),
+}
+COMMENTERS = ("Asha R", "Vikram S", "Neha P", "Rahul K", "Meera D", "Arjun T")
 # What each platform reports for one post: Instagram's media insights have no link clicks.
 REPORTED: dict[str, tuple[str, ...]] = {
     "instagram": ("impressions", "reach", "engagements"),
@@ -76,6 +105,12 @@ SETTLEMENT_DAYS = 28
 # Reserved for documentation and tests (RFC 2606): never resolves, so a simulated link can
 # never be mistaken for a real post.
 URL_BASE = "https://simulated.invalid"
+
+
+def _unit(*parts: str) -> float:
+    """A stable number in [0, 1) for the given parts."""
+    digest = hashlib.sha256("|".join(parts).encode()).digest()
+    return int.from_bytes(digest[:8], "big") / 2**64
 
 
 def _api(*formats: str) -> tuple[PublishFormat, ...]:
@@ -182,7 +217,7 @@ class SimulatedPublisher:
             version="1",
             channel=channel,
             simulated=True,
-            sync_resources=(POST_METRICS,),
+            sync_resources=(POST_METRICS, POST_COMMENTS),
             metrics=REPORTED[channel],
             actions=tuple(
                 a
@@ -212,6 +247,11 @@ class SimulatedPublisher:
             and (sent_as is None or p.sent_as == sent_as)
         ]
 
+    def backdate(self, ref: str, days: int) -> None:
+        """Make a post older, for tests that read the days after it went out."""
+        post = self._platform.posts[ref]
+        post.created_at -= timedelta(days=days)
+
     def reset(self) -> None:
         self._platform = _Platform()
 
@@ -231,13 +271,15 @@ class SimulatedPublisher:
 
     async def sync(self, account: Account, resource: str, window: SyncWindow) -> SyncResult:
         self._demo_only(account)
-        if resource != POST_METRICS:
+        if resource not in (POST_METRICS, POST_COMMENTS):
             raise PermanentError(f"unknown resource {resource!r}")
         suffix = account.account_ref.rpartition(":")[2] if ":" in account.account_ref else ""
         if suffix == "rate_limited":
             raise RateLimitedError(60)
         if suffix == "auth_expired":
             raise AuthExpiredError("simulated sign-in expired")
+        if resource == POST_COMMENTS:
+            return self._comments(account, window)
         as_of = window.end
         rows = [
             {
@@ -259,6 +301,64 @@ class SimulatedPublisher:
         }
         raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
         return SyncResult(raw, "application/json", tuple(self._parse(raw)))
+
+    def _comments(self, account: Account, window: SyncWindow) -> SyncResult:
+        """The comments people left on the account's live posts on the window's days: none
+        to three a day per post, drawn from the post's id and the day."""
+        rows: list[dict[str, Any]] = []
+        now = datetime.now(UTC)
+        for post in self._platform.posts.values():
+            if post.account_ref != account.account_ref or post.deleted:
+                continue
+            first = max(post.created_at.date(), window.start)
+            for offset in range((window.end - first).days + 1):
+                day = first + timedelta(days=offset)
+                for n in range(int(_unit(post.ref, day.isoformat(), "count") * 4)):
+                    comment = self._comment(post, day, n)
+                    # Only what was written after the post and before now.
+                    if post.created_at <= datetime.fromisoformat(comment["created"]) <= now:
+                        rows.append(comment)
+        payload = {
+            "platform": self.profile.platform,
+            "account": account.account_ref,
+            "resource": POST_COMMENTS,
+            "window": [window.start.isoformat(), window.end.isoformat()],
+            "comments": rows,
+        }
+        raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+        return SyncResult(raw, "application/json", (), tuple(self._parse_comments(raw)))
+
+    def _comment(self, post: _Post, day: date, n: int) -> dict[str, Any]:
+        def unit(part: str) -> float:
+            return _unit(post.ref, day.isoformat(), str(n), part)
+
+        kinds = sorted(COMMENTS)
+        kind = kinds[int(unit("kind") * len(kinds))]
+        texts = COMMENTS[kind]
+        name = COMMENTERS[int(unit("author") * len(COMMENTERS))]
+        at = datetime.combine(day, time(9), UTC) + timedelta(minutes=int(unit("at") * 600))
+        digest = hashlib.sha256(f"{post.ref}|{day}|{n}".encode()).hexdigest()
+        return {
+            "id": f"simc_{digest[:16]}",
+            "post": post.ref,
+            "from": {"id": f"simu_{hashlib.sha256(name.encode()).hexdigest()[:10]}", "name": name},
+            "text": texts[int(unit("text") * len(texts))],
+            "created": at.isoformat(),
+        }
+
+    def _parse_comments(self, raw: bytes) -> list[CommentDraft]:
+        """Comments come from the stored payload, never from anywhere else."""
+        return [
+            CommentDraft(
+                platform_comment_id=c["id"],
+                post_ref=c["post"],
+                author_ref=c["from"]["id"],
+                author_name=c["from"]["name"],
+                text=c["text"],
+                commented_at=datetime.fromisoformat(c["created"]),
+            )
+            for c in json.loads(raw)["comments"]
+        ]
 
     def _post_numbers(self, post: _Post, as_of: date) -> dict[str, int | None]:
         def unit(*parts: str) -> float:

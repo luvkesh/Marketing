@@ -17,6 +17,7 @@ from mos.api.bi_routes import router as bi_router
 from mos.api.brief_routes import router as brief_router
 from mos.api.calendar_routes import router as calendar_router
 from mos.api.campaign_routes import router as campaign_router
+from mos.api.community_routes import router as community_router
 from mos.api.creative_routes import router as creative_router
 from mos.api.data_rights_routes import router as data_rights_router
 from mos.api.format_routes import router as format_router
@@ -135,6 +136,7 @@ def create_app(
     app.include_router(adaptation_production_router)
     app.include_router(qa_router)
     app.include_router(publishing_router)
+    app.include_router(community_router)
     app.include_router(format_router)
     app.include_router(adaptation_router)
     app.include_router(research_router)

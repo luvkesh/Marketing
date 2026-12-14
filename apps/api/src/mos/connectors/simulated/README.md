@@ -42,3 +42,10 @@ the Phase 5 notes in docs/ENGINEERING_BACKLOG.md) and serves only `demo` account
   and that day, so a window reads the same numbers again. Each twin reports what its
   platform does (Instagram no link clicks; X and YouTube no reach), withholds reach about
   one read in twelve, and settles after 28 days, which scheduled syncs read again.
+- Post comments (backlog 5.6.1): resource `post_comments` reports the comments people left
+  on the account's live posts on the window's days (none to three a day per post, drawn
+  from the post's id and the day, so a window reads the same comments again), only those
+  written after the post and before now: questions, praise, complaints, spam and ones that
+  name an always-human topic (a refund threat, a journalist). Ids are `simc_…`, authors
+  `simu_…`. `backdate()` makes a post older for tests. The sync stores the response like
+  any other; the comments go to the community inbox, not to measurement.

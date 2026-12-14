@@ -1,0 +1,226 @@
+"""The community inbox (backlog 5.6.1, part 1): comments on the brand's posts.
+
+Comments arrive only from a platform sync (read-only; nothing is said at the platform), are
+kept once per account and platform comment id, and point at our publication of the post when
+there is one. A comment that names an always-human topic is escalated by a rule
+(``escalation_terms@1``) as it arrives. People then mark comments handled, dismissed or
+escalated, and may set the category. Nothing here replies: replies are ``community.reply``
+actions through the Action Gateway (5.6.2).
+"""
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from typing import Any
+from uuid import UUID
+
+from sqlalchemy import case, func, select
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from mos.audit import service as audit
+from mos.community.escalation import escalation
+from mos.community.models import CATEGORIES, MAX_TEXT, STATUSES, CommunityComment
+from mos.connectors.sdk import CommentDraft
+from mos.core.db import OrgContext
+from mos.core.errors import ProblemError, not_found
+from mos.core.ids import uuid7
+from mos.integrations.models import IntegrationAccount
+from mos.outbox import service as outbox
+from mos.publishing.models import Publication
+
+# What a person can set. ``new`` puts a comment back in the queue.
+DECISIONS = STATUSES
+# Waiting for someone: what the inbox shows first and the home page counts.
+WAITING = ("new", "escalated")
+
+
+@dataclass(frozen=True)
+class Ingested:
+    new: int
+    known: int
+    escalated: int
+
+
+def _clip(value: str, limit: int) -> str:
+    return value if len(value) <= limit else value[: limit - 1] + "…"
+
+
+async def ingest(
+    session: AsyncSession,
+    ctx: OrgContext,
+    account: IntegrationAccount,
+    sync_run_id: UUID,
+    comments: Sequence[CommentDraft],
+) -> Ingested:
+    """Keep the comments a sync read. A comment read again is left as it is (with what people
+    decided about it); the platform's own edits are not tracked yet."""
+    if not comments:
+        return Ingested(0, 0, 0)
+    refs = sorted({c.post_ref for c in comments})
+    publications = {
+        ref: pid
+        for ref, pid in await session.execute(
+            select(Publication.external_id, Publication.id).where(
+                Publication.brand_id == account.brand_id,
+                Publication.integration_account_id == account.id,
+                Publication.external_id.in_(refs),
+            )
+        )
+    }
+    rows: list[dict[str, Any]] = []
+    for c in comments:
+        match = escalation(c.text)
+        rows.append(
+            {
+                "id": uuid7(),
+                "organization_id": ctx.org_id,
+                "brand_id": account.brand_id,
+                "integration_account_id": account.id,
+                "channel": account.channel,
+                "post_ref": c.post_ref,
+                "publication_id": publications.get(c.post_ref),
+                "platform_comment_id": c.platform_comment_id,
+                "parent_ref": c.parent_ref,
+                "author_ref": c.author_ref,
+                "author_name": _clip(c.author_name, 200),
+                "text": _clip(c.text, MAX_TEXT),
+                "commented_at": c.commented_at,
+                "sync_run_id": sync_run_id,
+                "data_realm": account.data_realm,
+                "category": "escalate" if match else None,
+                "categorized_by": "rule" if match else None,
+                "escalated_because": match.because() if match else None,
+                "status": "escalated" if match else "new",
+            }
+        )
+    statement = (
+        insert(CommunityComment)
+        .values(rows)
+        .on_conflict_do_nothing(
+            index_elements=[
+                CommunityComment.integration_account_id,
+                CommunityComment.platform_comment_id,
+            ]
+        )
+        .returning(CommunityComment.id, CommunityComment.status)
+    )
+    added = list(await session.execute(statement))
+    escalated = [str(cid) for cid, status in added if status == "escalated"]
+    result = Ingested(len(added), len(rows) - len(added), len(escalated))
+    if added:
+        data = {
+            "integration_account_id": str(account.id),
+            "sync_run_id": str(sync_run_id),
+            "new": result.new,
+            "known": result.known,
+            "escalated": escalated,
+        }
+        await audit.record(
+            session, ctx, "community.comments.ingested", "sync_run", sync_run_id, data
+        )
+        await outbox.emit(
+            session,
+            ctx,
+            "community.comments.ingested",
+            "sync_run",
+            sync_run_id,
+            data,
+            brand_id=account.brand_id,
+        )
+    return result
+
+
+async def get(session: AsyncSession, brand_id: UUID, comment_id: UUID) -> CommunityComment:
+    row = await session.get(CommunityComment, comment_id)
+    if row is None or row.brand_id != brand_id:
+        raise not_found("comment")
+    return row
+
+
+async def listed(
+    session: AsyncSession,
+    brand_id: UUID,
+    *,
+    status: str | None = None,
+    publication_id: UUID | None = None,
+    limit: int = 200,
+) -> list[CommunityComment]:
+    """Escalated first, then new, then the rest; newest first within each."""
+    query = select(CommunityComment).where(CommunityComment.brand_id == brand_id)
+    if status is not None:
+        if status not in STATUSES:
+            raise ProblemError(422, "validation_failed", f"unknown status {status!r}")
+        query = query.where(CommunityComment.status == status)
+    if publication_id is not None:
+        query = query.where(CommunityComment.publication_id == publication_id)
+    rank = case({"escalated": 0, "new": 1}, value=CommunityComment.status, else_=2)
+    query = query.order_by(
+        rank,
+        CommunityComment.commented_at.desc(),
+        CommunityComment.id.desc(),
+    ).limit(limit)
+    return list(await session.scalars(query))
+
+
+async def waiting(session: AsyncSession, brand_id: UUID) -> dict[str, int]:
+    """How many comments wait for someone, by status."""
+    counts = dict.fromkeys(WAITING, 0)
+    for status, n in await session.execute(
+        select(CommunityComment.status, func.count())
+        .where(CommunityComment.brand_id == brand_id, CommunityComment.status.in_(WAITING))
+        .group_by(CommunityComment.status)
+    ):
+        counts[status] = n
+    return counts
+
+
+async def decide(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    comment_id: UUID,
+    *,
+    status: str,
+    category: str | None = None,
+    note: str | None = None,
+) -> CommunityComment:
+    """A person's call on a comment: handled, dismissed, escalated or back to new, with the
+    category if they set one. An escalation the rule made stays on record."""
+    if status not in DECISIONS:
+        raise ProblemError(422, "validation_failed", f"unknown status {status!r}")
+    if category is not None and category not in CATEGORIES:
+        raise ProblemError(422, "validation_failed", f"unknown category {category!r}")
+    if ctx.user_id is None:
+        raise ProblemError(403, "person_required", "a person decides about a comment")
+    row = await session.get(CommunityComment, comment_id, with_for_update=True)
+    if row is None or row.brand_id != brand_id:
+        raise not_found("comment")
+    before = {"status": row.status, "category": row.category}
+    row.status = status
+    if category is not None:
+        row.category = category
+        row.categorized_by = "person"
+    if note is not None:
+        row.note = note.strip()[:1000] or None
+    row.decided_by = ctx.user_id
+    row.decided_at = datetime.now(UTC)
+    await session.flush()
+    data = {
+        "before": before,
+        "status": row.status,
+        "category": row.category,
+        "categorized_by": row.categorized_by,
+        "note": row.note,
+    }
+    await audit.record(session, ctx, "community.comment.decided", "community_comment", row.id, data)
+    await outbox.emit(
+        session,
+        ctx,
+        "community.comment.decided",
+        "community_comment",
+        row.id,
+        data,
+        brand_id=brand_id,
+    )
+    return row

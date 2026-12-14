@@ -25,19 +25,34 @@ interface AccountLike {
   last_error?: string | null;
 }
 
+interface CommentsWaiting {
+  escalated: number;
+  new: number;
+}
+
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /**
  * What the brand's home shows first (backlog 5.3.3): held, failed and unknown publications,
- * posts a person must make, and accounts whose sign-in expired or failed. Each names where
- * to act; the reasons are the API's own words.
+ * posts a person must make, accounts whose sign-in expired or failed, and comments a rule sent
+ * to a person (5.6.1). Each names where to act; the reasons are the API's own words.
  */
 export function attentionItems(
   publications: readonly PublicationLike[],
   accounts: readonly AccountLike[],
   base: string,
+  comments?: CommentsWaiting,
 ): AttentionItem[] {
   const items: AttentionItem[] = [];
+  if (comments?.escalated) {
+    items.push({
+      key: "comments",
+      label: "comments",
+      text: `${count(comments.escalated, "comment needs", "comments need")} a person: a rule found a legal, press, safety or refund topic.`,
+      href: `${base}/community?status=escalated`,
+      tone: "danger",
+    });
+  }
   const publishing = `${base}/studio/publishing`;
   const of = (status: string) => publications.filter((p) => p.status === status);
   const firstReason = (rows: PublicationLike[]) => rows.find((p) => p.reason)?.reason;

@@ -21,6 +21,7 @@ from mos.connectors.ratelimit import RateLimiter
 from mos.connectors.sdk import (
     Account,
     AuthExpiredError,
+    CommentDraft,
     Connector,
     ExecutionResult,
     Health,
@@ -506,6 +507,8 @@ async def scheduled_sync(
 class SyncOutcome:
     ingest: measurement.SyncIngest | None = None
     problem: ProblemError | None = None
+    # Comments the sync read (resource ``post_comments``), for the community inbox to keep.
+    comments: tuple[CommentDraft, ...] = ()
 
 
 async def sync(
@@ -579,4 +582,4 @@ async def sync(
     ingest = await measurement.ingest_connector_sync(
         session, ctx, store, source, resource=resource, window=window, result=result
     )
-    return SyncOutcome(ingest)
+    return SyncOutcome(ingest, comments=result.comments)

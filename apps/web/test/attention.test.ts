@@ -32,7 +32,20 @@ describe("attentionItems", () => {
     ]);
   });
 
+  it("puts comments a rule sent to a person first; new ones are not counted here", () => {
+    const items = attentionItems([], [], "/b", { escalated: 2, new: 5 });
+    expect(items).toEqual([
+      {
+        key: "comments",
+        label: "comments",
+        text: "2 comments need a person: a rule found a legal, press, safety or refund topic.",
+        href: "/b/community?status=escalated",
+        tone: "danger",
+      },
+    ]);
+  });
+
   it("is empty when nothing waits", () => {
-    expect(attentionItems([{ status: "published" }], [], "/b")).toEqual([]);
+    expect(attentionItems([{ status: "published" }], [], "/b", { escalated: 0, new: 3 })).toEqual([]);
   });
 });

@@ -99,10 +99,11 @@ export async function syncAccount(
   form: FormData,
 ): Promise<FormState> {
   const client = await api(base(org, brand));
+  const resource = text(form, "resource");
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/{account_id}/sync", {
     params: { path: { org_id: org, brand_id: brand, account_id: account } },
     body: {
-      resource: text(form, "resource"),
+      resource,
       window_start: text(form, "window_start"),
       window_end: text(form, "window_end"),
     },
@@ -110,5 +111,5 @@ export async function syncAccount(
   // An expired sign-in changes the account's status even though the sync failed.
   revalidatePath(base(org, brand));
   if (result.error) return problemState(result.error);
-  return { ok: syncSummary(result.data) };
+  return { ok: syncSummary(result.data, resource) };
 }

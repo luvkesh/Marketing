@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from mos.api.deps import BrandScope, Maker, Store, brand_scope, require
+from mos.community import service as community
 from mos.connectors import registry as connectors
 from mos.connectors.ratelimit import RateLimiter
 from mos.connectors.sdk import SyncWindow
@@ -188,6 +189,7 @@ class SyncOut(BaseModel):
     created: bool = Field(description="False when this exact payload was already stored.")
     written: int = Field(description="New or changed observations stored by this run.")
     unchanged: int = Field(description="Numbers the platform reported again unchanged.")
+    comments_new: int = Field(0, description="Comments read for the first time (post_comments).")
 
 
 @router.post(
@@ -213,6 +215,11 @@ async def sync(
         outcome = await service.sync(
             session, s.ctx, store, row, resource=body.resource, window=window, limiter=limiter
         )
+        comments = None
+        if outcome.ingest is not None and outcome.comments:
+            comments = await community.ingest(
+                session, s.ctx, row, outcome.ingest.run.id, outcome.comments
+            )
     if outcome.problem is not None:
         raise outcome.problem
     assert outcome.ingest is not None  # noqa: S101 (set when there is no problem)
@@ -228,6 +235,7 @@ async def sync(
         created=outcome.ingest.created,
         written=outcome.ingest.written,
         unchanged=outcome.ingest.unchanged,
+        comments_new=comments.new if comments is not None else 0,
     )
 
 

@@ -8,7 +8,7 @@ Webhooks and reconciliation are added with the first platform connector that nee
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Any, Literal, Protocol
 from uuid import UUID
@@ -158,11 +158,28 @@ class ObservationDraft:
 
 
 @dataclass(frozen=True)
+class CommentDraft:
+    """One comment on one of the account's posts, as the platform reported it (backlog
+    5.6.1). ``author_ref`` is the platform's id for the author; ``parent_ref`` is set for a
+    reply to another comment."""
+
+    platform_comment_id: str
+    post_ref: str
+    author_ref: str
+    author_name: str
+    text: str
+    commented_at: datetime
+    parent_ref: str | None = None
+
+
+@dataclass(frozen=True)
 class SyncResult:
     # The platform's response, stored unchanged so every number traces back to it.
     raw: bytes
     content_type: str
     observations: tuple[ObservationDraft, ...]
+    # Comments on the account's posts (resource ``post_comments``); numbers stay apart.
+    comments: tuple[CommentDraft, ...] = ()
 
 
 @dataclass(frozen=True)

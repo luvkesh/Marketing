@@ -26,6 +26,7 @@ from mos.creative.templates import (
 FORMATS: Final = ["PNG", "JPEG", "WEBP"]
 SAMPLE_SIDE: Final = 200
 PERCENTILE: Final = 0.05
+JPEG_QUALITY: Final = 90
 
 
 def _rgb(hex_colour: str) -> tuple[int, int, int]:
@@ -183,8 +184,11 @@ def run(payload: dict[str, Any]) -> dict[str, Any]:
     if overflow:
         return {"ok": False, "error": "text_overflow", "detail": overflow}
     out = io.BytesIO()
-    canvas.save(out, "PNG", optimize=False)
-    return {"ok": True, "png": base64.b64encode(out.getvalue()).decode(), "findings": findings}
+    if payload.get("output_format") == "jpeg":
+        canvas.save(out, "JPEG", quality=JPEG_QUALITY, optimize=False)
+    else:
+        canvas.save(out, "PNG", optimize=False)
+    return {"ok": True, "image": base64.b64encode(out.getvalue()).decode(), "findings": findings}
 
 
 def main() -> None:

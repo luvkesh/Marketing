@@ -1,5 +1,5 @@
 """Brand templates (backlog 4.2.3, part 1): a layout with text, image, logo and colour slots,
-rendered to a PNG in a resource-limited child process, with its text contrast measured.
+rendered to a PNG or JPEG in a resource-limited child process, with its text contrast measured.
 
 A ``Layout`` is the editable source: a canvas in a brand colour and slots drawn in order.
 Text slots wrap words to their box and never cut: text that does not fit in the box or in
@@ -36,6 +36,8 @@ WALL_SECONDS: Final = 60
 NORMAL_CONTRAST: Final = 4.5
 LARGE_CONTRAST: Final = 3.0
 LARGE_TEXT_PX: Final = 24
+OutputFormat = Literal["png", "jpeg"]
+MIME: Final = {"png": "image/png", "jpeg": "image/jpeg"}
 Hex = Annotated[str, Field(pattern=r"^#[0-9a-fA-F]{6}$")]
 
 
@@ -120,7 +122,8 @@ class Finding:
 
 @dataclass(frozen=True)
 class Rendered:
-    png: bytes
+    content: bytes
+    mime: str
     width: int
     height: int
     findings: tuple[Finding, ...]
@@ -162,6 +165,7 @@ async def render(
     texts: Mapping[str, str],
     images: Mapping[str, bytes],
     timeout_seconds: float = WALL_SECONDS,
+    output_format: OutputFormat = "png",
 ) -> Rendered:
     """Renders in the child; ``RenderError`` when inputs or text do not fit, or an image
     cannot be read."""
@@ -171,6 +175,7 @@ async def render(
             "layout": layout.model_dump(mode="json"),
             "texts": dict(texts),
             "images": {k: base64.b64encode(v).decode() for k, v in images.items()},
+            "output_format": output_format,
         }
     ).encode()
     proc = await asyncio.create_subprocess_exec(
@@ -198,7 +203,8 @@ async def render(
     if not result.get("ok"):
         raise RenderError(str(result.get("error", "render_failed")), result.get("detail"))
     return Rendered(
-        base64.b64decode(result["png"]),
+        base64.b64decode(result["image"]),
+        MIME[output_format],
         layout.width,
         layout.height,
         tuple(Finding(f["slot"], f["rule"]) for f in result["findings"]),

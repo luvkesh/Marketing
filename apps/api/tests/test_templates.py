@@ -87,16 +87,29 @@ async def test_render_is_deterministic_and_draws_each_slot() -> None:
     first = await render(layout, {"headline": "Monsoon fares to Goa"}, _images())
     again = await render(layout, {"headline": "Monsoon fares to Goa"}, _images())
     other = await render(layout, {"headline": "Winter fares to Goa"}, _images())
-    assert first.png == again.png
-    assert first.png != other.png
+    assert first.content == again.content
+    assert first.content != other.content
     assert first.findings == ()
-    with Image.open(io.BytesIO(first.png)) as picture:
+    assert first.mime == "image/png"
+    jpeg = await render(
+        layout, {"headline": "Monsoon fares to Goa"}, _images(), output_format="jpeg"
+    )
+    assert (jpeg.mime, jpeg.content[:3]) == ("image/jpeg", b"\xff\xd8\xff")
+    assert (
+        jpeg.content
+        == (
+            await render(
+                layout, {"headline": "Monsoon fares to Goa"}, _images(), output_format="jpeg"
+            )
+        ).content
+    )
+    with Image.open(io.BytesIO(first.content)) as picture:
         assert picture.format == "PNG"
         assert picture.size == (400, 500)
-    assert _pixel(first.png, 200, 150) == (30, 90, 160)  # photo covers its box
-    assert _pixel(first.png, 5, 495) == (255, 255, 255)  # colour slot
-    assert _pixel(first.png, 350, 460) == (200, 20, 20)  # logo fits inside its box
-    assert _pixel(first.png, 322, 442) == (255, 255, 255)  # ...keeping its ratio
+    assert _pixel(first.content, 200, 150) == (30, 90, 160)  # photo covers its box
+    assert _pixel(first.content, 5, 495) == (255, 255, 255)  # colour slot
+    assert _pixel(first.content, 350, 460) == (200, 20, 20)  # logo fits inside its box
+    assert _pixel(first.content, 322, 442) == (255, 255, 255)  # ...keeping its ratio
 
 
 async def test_text_that_does_not_fit_refuses_naming_the_slot() -> None:
@@ -117,7 +130,7 @@ async def test_low_contrast_text_is_a_finding_not_a_refusal() -> None:
     assert len(pale.findings) == 1
     assert pale.findings[0].slot == "headline"
     assert pale.findings[0].rule.startswith("Text contrast 1.1:1 is below 3.0:1")
-    assert pale.png
+    assert pale.content
 
 
 async def test_unreadable_images_are_refused() -> None:

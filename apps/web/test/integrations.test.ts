@@ -15,6 +15,7 @@ import { defaultWindow } from "@/lib/periods";
 describe("integrations helpers", () => {
   it("labels platforms", () => {
     expect(platformLabel("simulated_social")).toBe("Simulated social");
+    expect(platformLabel("simulated_wordpress")).toBe("Simulated WordPress");
     expect(platformLabel("ga4")).toBe("Google Analytics 4");
     expect(platformLabel("search_console")).toBe("Google Search Console");
     expect(platformLabel("facebook_pages")).toBe("Facebook Pages");

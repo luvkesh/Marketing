@@ -245,7 +245,7 @@ Started 2026-12-14, after the P3 exit criteria passed in tests (3.6.1) and the P
 ### E4.6 Exit
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| 4.6.1 | (part 1 built 2026-12-14: `GET /asset-versions/{id}/qa-history` and the asset page's QA history) P4 exit demo: an approved brief → master content → three channel adaptations with assets → QA with one failed cycle and its revision; asset versions show cost, model, licence and QA history; a repeated generation is refused as a duplicate (API test + e2e) | M | all above | the three P4 exit criteria are each shown by a test |
+| 4.6.1 | (built 2026-12-14: part 1 `GET /asset-versions/{id}/qa-history` and the asset page's QA history; part 2 `tests/test_p4_exit.py` and `e2e/p4-exit.spec.ts` show the three exit criteria) P4 exit demo: an approved brief → master content → three channel adaptations with assets → QA with one failed cycle and its revision; asset versions show cost, model, licence and QA history; a repeated generation is refused as a duplicate (API test + e2e) | M | all above | the three P4 exit criteria are each shown by a test |
 
 ## Phases 3–9 (epic level)
 | Epic | Features | Depends on |

@@ -23,6 +23,7 @@ with workflow.unsafe.imports_passed_through():
         GraphActivities,
         MonthlyPlanActivities,
         ReleaseActivities,
+        ResearchQuestionActivities,
         ReviewActivities,
         SyncActivities,
     )
@@ -51,6 +52,9 @@ with workflow.unsafe.imports_passed_through():
         OrgDeletionCheck,
         OrgDeletionReport,
         OrgDeletionRequest,
+        ResearchQuestionReport,
+        ResearchQuestionRunRequest,
+        ResearchQuestionStep,
         RetentionReport,
         ReviewPlan,
         ReviewReport,
@@ -566,6 +570,45 @@ async def _plan_failed(request: MonthlyPlanRunRequest) -> MonthlyPlanStep:
         retry_policy=DB_RETRY,
     )
     return failed
+
+
+QUESTION_FAILED = "The research workflow failed. Ask the question again."
+
+
+@workflow.defn(name="ResearchQuestion")
+class ResearchQuestionWorkflow:
+    """Researches one question a person asked (research_question.py, backlog 3.1.5),
+    started by the outbox relay under ``request.workflow_id``: the research agent reads the
+    question's sources with its tools and answers; its findings wait on the question for
+    people. A step that fails fails the question, so a person can ask again."""
+
+    @workflow.run
+    async def run(self, request: ResearchQuestionRunRequest) -> ResearchQuestionReport:
+        try:
+            step: ResearchQuestionStep = await workflow.execute_activity_method(
+                ResearchQuestionActivities.prepare,
+                request,
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            if step.next == "research" and step.task_id is not None:
+                await _agent_task(request.org_id, step.task_id)
+                step = await workflow.execute_activity_method(
+                    ResearchQuestionActivities.record,
+                    args=[request, step.task_id],
+                    start_to_close_timeout=DB_TIMEOUT,
+                    retry_policy=DB_RETRY,
+                )
+        except (ActivityError, ChildWorkflowError):
+            step = await workflow.execute_activity_method(
+                ResearchQuestionActivities.fail,
+                args=[request, QUESTION_FAILED],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+        return ResearchQuestionReport(
+            question_id=request.question_id, status=step.status, reason=step.reason
+        )
 
 
 # A purge reads and deletes every table once; a crashed worker is noticed by its heartbeats.

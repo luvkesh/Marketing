@@ -1,10 +1,10 @@
-"""Research sources, findings and web page captures (backlog 3.1.1 to 3.1.3; PRD RES-01).
-Reading needs ``knowledge.read``; recording and asking for a capture need
-``knowledge.write``."""
+"""Research sources, findings, web page captures and questions for the research agent
+(backlog 3.1.1 to 3.1.5; PRD RES-01). Reading needs ``knowledge.read``; recording, asking
+for a capture, asking the agent and deciding on its proposals need ``knowledge.write``."""
 
 from datetime import UTC, datetime
 from decimal import Decimal
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Response
@@ -15,8 +15,14 @@ from mos.api.deps import BrandScope, Maker, Store, brand_scope
 from mos.core.db import tenant_session
 from mos.core.errors import not_found
 from mos.research import capture as captures
+from mos.research import questions
 from mos.research import service as svc
-from mos.research.models import ResearchCapture, ResearchFinding, ResearchSource
+from mos.research.models import (
+    ResearchCapture,
+    ResearchFinding,
+    ResearchQuestion,
+    ResearchSource,
+)
 from mos.tenancy.models import Brand
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}/research", tags=["research"])
@@ -113,6 +119,9 @@ class ResearchFindingOut(BaseModel):
     status: Literal["active", "archived"]
     data_realm: str
     created_by_type: str
+    proposed_by_execution_id: UUID | None = Field(
+        description="The research agent's run that proposed it, when a person accepted it."
+    )
     created_at: datetime
     archived_at: datetime | None
     archive_reason: str | None
@@ -153,6 +162,7 @@ def _finding_out(finding: ResearchFinding, cited: list[svc.Cited]) -> ResearchFi
         status=finding.status,
         data_realm=finding.data_realm,
         created_by_type=finding.created_by_type,
+        proposed_by_execution_id=finding.proposed_by_execution_id,
         created_at=finding.created_at,
         archived_at=finding.archived_at,
         archive_reason=finding.archive_reason,
@@ -356,3 +366,162 @@ async def download_snapshot(
     async with tenant_session(s.ctx, maker) as session:
         url = await captures.snapshot_url(session, store, s.brand_id, source_id, form, 300)
     return SnapshotOut(url=url)
+
+
+# --- questions for the research agent (backlog 3.1.5) --------------------------------------
+
+
+class ResearchQuestionIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    question: str = Field(min_length=3, max_length=500)
+    source_ids: list[UUID] | None = Field(
+        default=None,
+        max_length=questions.MAX_SOURCES,
+        description="The sources the agent may read; the brand's 30 most recent when left out.",
+    )
+
+
+class ResearchProposalCitationOut(BaseModel):
+    source_id: UUID
+    locator: str | None
+    quote: str | None
+
+
+class ResearchProposalOut(BaseModel):
+    """One finding the agent proposed. It becomes a finding only when a person accepts it."""
+
+    index: int
+    topic: str
+    summary: str
+    evidence_grade: Grade
+    relevance: int = Field(description="0 to 100, as the agent rated it for the question.")
+    citations: list[ResearchProposalCitationOut]
+    issues: list[str]
+    status: Literal["pending", "accepted", "rejected"]
+    finding_id: UUID | None
+    decided_by: UUID | None
+    decided_at: datetime | None
+    note: str | None
+
+
+class ResearchQuestionOut(BaseModel):
+    """``reason`` says why a question failed (for example: the research agent has no active
+    version yet)."""
+
+    id: UUID
+    question: str
+    status: Literal["requested", "researching", "answered", "failed"]
+    reason: str | None
+    source_ids: list[UUID]
+    summary: str | None
+    gaps: list[str]
+    confidence: Literal["low", "medium", "high"] | None
+    proposals: list[ResearchProposalOut]
+    agent_execution_id: UUID | None
+    requested_by: UUID
+    data_realm: str
+    created_at: datetime
+    finished_at: datetime | None
+
+
+class ResearchProposalRejectIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    note: str | None = Field(default=None, max_length=500)
+
+
+def _proposal_out(index: int, p: dict[str, Any]) -> ResearchProposalOut:
+    return ResearchProposalOut(
+        index=index,
+        topic=p["topic"],
+        summary=p["summary"],
+        evidence_grade=p["evidence_grade"],
+        relevance=p["relevance"],
+        citations=[
+            ResearchProposalCitationOut(
+                source_id=c["source_id"], locator=c.get("locator"), quote=c.get("quote")
+            )
+            for c in p["citations"]
+        ],
+        issues=p.get("issues", []),
+        status=p["status"],
+        finding_id=p.get("finding_id"),
+        decided_by=p.get("decided_by"),
+        decided_at=p.get("decided_at"),
+        note=p.get("note"),
+    )
+
+
+def _question_out(row: ResearchQuestion) -> ResearchQuestionOut:
+    return ResearchQuestionOut(
+        id=row.id,
+        question=row.question,
+        status=row.status,
+        reason=row.reason,
+        source_ids=row.source_ids,
+        summary=row.summary,
+        gaps=row.gaps,
+        confidence=row.confidence,
+        proposals=[_proposal_out(i, p) for i, p in enumerate(row.proposals)],
+        agent_execution_id=row.agent_execution_id,
+        requested_by=row.requested_by,
+        data_realm=row.data_realm,
+        created_at=row.created_at,
+        finished_at=row.finished_at,
+    )
+
+
+@router.post("/questions", response_model=ResearchQuestionOut, status_code=202)
+async def ask_question(body: ResearchQuestionIn, s: Write, maker: Maker) -> ResearchQuestionOut:
+    """Queues the question for the research agent. Poll it until it leaves ``requested``
+    and ``researching``."""
+    async with tenant_session(s.ctx, maker) as session:
+        if await session.get(Brand, s.brand_id) is None:
+            raise not_found("brand")
+        row = await questions.ask(
+            session, s.ctx, s.brand_id, question=body.question, source_ids=body.source_ids
+        )
+        await session.refresh(row)
+        return _question_out(row)
+
+
+@router.get("/questions", response_model=list[ResearchQuestionOut])
+async def list_questions(
+    s: Read, maker: Maker, limit: Annotated[int, Query(ge=1, le=200)] = 50
+) -> list[ResearchQuestionOut]:
+    async with tenant_session(s.ctx, maker) as session:
+        return [_question_out(r) for r in await questions.listed(session, s.brand_id, limit=limit)]
+
+
+@router.get("/questions/{question_id}", response_model=ResearchQuestionOut)
+async def get_question(question_id: UUID, s: Read, maker: Maker) -> ResearchQuestionOut:
+    async with tenant_session(s.ctx, maker) as session:
+        return _question_out(await questions.get(session, s.brand_id, question_id))
+
+
+@router.post(
+    "/questions/{question_id}/proposals/{index}/accept", response_model=ResearchQuestionOut
+)
+async def accept_proposal(
+    question_id: UUID, index: int, s: Write, maker: Maker
+) -> ResearchQuestionOut:
+    """Records the proposal as a finding in your name; the finding names the agent's run."""
+    async with tenant_session(s.ctx, maker) as session:
+        row, _ = await questions.accept(
+            session, s.ctx, s.brand_id, question_id, index, datetime.now(UTC)
+        )
+        await session.refresh(row)
+        return _question_out(row)
+
+
+@router.post(
+    "/questions/{question_id}/proposals/{index}/reject", response_model=ResearchQuestionOut
+)
+async def reject_proposal(
+    question_id: UUID, index: int, body: ResearchProposalRejectIn, s: Write, maker: Maker
+) -> ResearchQuestionOut:
+    async with tenant_session(s.ctx, maker) as session:
+        row = await questions.reject(
+            session, s.ctx, s.brand_id, question_id, index, body.note, datetime.now(UTC)
+        )
+        await session.refresh(row)
+        return _question_out(row)

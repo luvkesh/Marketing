@@ -43,6 +43,7 @@ const finding = (id: string, topic: string, relevance: string, created_at: strin
   status: "active",
   archive_reason: null,
   archived_at: null,
+  proposed_by_execution_id: null,
   created_at,
   created_by_type: "user",
   data_realm: "live",

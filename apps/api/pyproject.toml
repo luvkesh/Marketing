@@ -5,10 +5,10 @@ description = "AI Marketing & Growth OS backend (modular monolith)"
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "fastapi>=0.115",
-  "uvicorn[standard]>=0.30",
+  "uvicorn[standard]>=0.56.0",
   "pydantic>=2.7",
   "pydantic-settings>=2.3",
-  "sqlalchemy[asyncio]>=2.0.30",
+  "sqlalchemy[asyncio]>=2.1.10",
   "asyncpg>=0.29",
   "redis>=5.0",
   "alembic>=1.20.1",

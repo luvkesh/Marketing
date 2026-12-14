@@ -6,6 +6,7 @@ with the decision. Nothing here can be reached by an agent.
 """
 
 import json
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
 from typing import Literal
@@ -583,3 +584,56 @@ async def sync(
         session, ctx, store, source, resource=resource, window=window, result=result
     )
     return SyncOutcome(ingest, comments=result.comments)
+
+
+async def read[T](
+    session: AsyncSession,
+    ctx: OrgContext,
+    row: IntegrationAccount,
+    call: Callable[[Connector, Account], Awaitable[T]],
+    *,
+    limiter: RateLimiter | None = None,
+    credentials: CredentialAccess | None = None,
+) -> T:
+    """One read from the platform for a person or a workflow (a site's address, its pages).
+    Reading has no side effect at the platform, so, as with ``sync``, it does not go through
+    the Action Gateway. A platform reached with a sign-in is read only in the connector
+    worker, which holds ``credentials``. Nothing is stored here: an expired sign-in is
+    reported, and the account's next sync marks it."""
+    if row.status != "connected":
+        raise ProblemError(409, "integration_not_connected", f"integration is {row.status}")
+    connector = connector_for(row.platform)
+    provider = connector.profile.oauth_provider
+    if provider is not None and credentials is None:
+        raise ProblemError(
+            409, "read_in_worker", f"{row.platform} is read with a sign-in, in the worker"
+        )
+    if limiter is not None:
+        wait = await limiter.try_acquire(
+            row.platform, row.account_ref, connector.profile.rate_limit
+        )
+        if wait > 0:
+            raise ProblemError(
+                429, "rate_limited", "platform rate limit", {"retry_after_seconds": wait}
+            )
+    account = account_for(row)
+    try:
+        if provider is not None and credentials is not None:
+            token = await access_token(session, ctx, credentials, row, provider, datetime.now(UTC))
+            account = replace(account, access_token=token, prove=call_prover(credentials, provider))
+        return await call(connector, account)
+    except RateLimitedError as exc:
+        if limiter is not None:
+            await limiter.block(row.platform, row.account_ref, exc.retry_after_seconds)
+        raise ProblemError(
+            429,
+            "rate_limited",
+            "the platform asked us to slow down",
+            {"retry_after_seconds": exc.retry_after_seconds},
+        ) from None
+    except AuthExpiredError:
+        raise ProblemError(409, "integration_expired", "reconnect this account") from None
+    except TransientError as exc:
+        raise ProblemError(503, "platform_unavailable", str(exc)[:300]) from None
+    except PermanentError as exc:
+        raise ProblemError(422, "platform_refused", str(exc)[:300]) from None

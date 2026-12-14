@@ -71,6 +71,8 @@ When a capability is 🔶: system prepares final assets + copy + schedule, sends
 ## 6. Simulation policy
 `connectors/simulated/<platform>` implement the same interface with deterministic fixtures. Data written by them is `data_realm='demo'`. UI shows a persistent "Simulated" badge on any account, post, or metric from a simulated connector.
 
+**CMS twins (P6, backlog 6.2.1, built):** `simulated_wordpress`, `simulated_shopify` and `simulated_webflow` (channel `website`) implement `SiteConnector` (`site`, `pages`, `read_page`, `find_made`, `fetch_public`) and `website.content_update` / `website.publish_new_page`, with `profile.website` (kinds and the address each new page gets, the CMS's own protected kinds and paths, staging, verification). The conformance kit's `check_site` runs on them: a new page and a change are verified by the CMS's read and the public address, a retried change changes nothing more, a change drafted against an older version and any write to a protected page are refused, and the page as it was can be written back. Details in `connectors/simulated/README.md`.
+
 ## 7. Per-connector checklist (definition of ready)
 Official doc links + date read · auth flow & scopes · app review requirements & lead time · rate limits/quotas · webhook signature method · idempotency support · verification method for publish/spend · data delay/settlement window · sandbox availability · ToS restrictions on automation/AI content labelling.
 

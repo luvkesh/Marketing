@@ -66,6 +66,35 @@ class Publishing:
 
 
 @dataclass(frozen=True)
+class Website:
+    """What a CMS connector changes on a brand's website (backlog 6.2.1).
+
+    Changes go out only through the Action Gateway (``website.content_update`` and
+    ``website.publish_new_page``). The connector refuses writes to its ``protected_kinds``
+    and ``protected_paths`` itself, whatever the site's protected zones say, as a second
+    check after ``mos.website.zones``.
+    """
+
+    # Kinds of page it writes ("page", "post"); a new page of each kind gets the address in
+    # ``paths`` (``{slug}`` is replaced).
+    kinds: tuple[str, ...]
+    paths: Mapping[str, str]
+    # Kinds the platform has that the product never writes (theme and template code,
+    # scripts, redirects, checkout, policies, products), and pages it never writes even
+    # though they are ordinary pages there (patterns of ``mos.core.site_paths``).
+    protected_kinds: tuple[str, ...]
+    protected_paths: tuple[str, ...] = ()
+    # How a change is held before it goes live, as the platform names it.
+    staging: str = ""
+    # The platform keeps revisions (rollback still writes our stored copy back).
+    revisions: bool = False
+    # The platform read that confirms a change is live ("published means verified").
+    verified_by: str = ""
+    # The CMS's name as people know it ("WordPress").
+    name: str = ""
+
+
+@dataclass(frozen=True)
 class CapabilityProfile:
     platform: str
     version: str
@@ -101,6 +130,8 @@ class CapabilityProfile:
     source_kind: str | None = None
     # What it publishes, and how (backlog 5.1.1); None for read-only connectors.
     publishing: Publishing | None = None
+    # What it changes on a website (backlog 6.2.1); None for everything but CMS connectors.
+    website: Website | None = None
 
 
 # Makes the proof a provider wants with each call made with an access token (Meta's
@@ -286,6 +317,61 @@ class Publisher(Connector, Protocol):
     ) -> ExecutionResult | None: ...
 
     async def read_post(self, account: Account, platform_ref: str) -> PostRead: ...
+
+
+PageStatus = Literal["live", "draft"]
+
+
+@dataclass(frozen=True)
+class SiteInfo:
+    """The website a CMS account serves, as the platform reports it."""
+
+    base_url: str
+    name: str
+    raw: bytes
+
+
+@dataclass(frozen=True)
+class PageRead:
+    """A page or post as the CMS returns it. ``version`` is the platform's marker for this
+    version of it (a revision id or a modified time); ``fields`` holds the text we change
+    (title, body, excerpt, meta_title, meta_description)."""
+
+    ref: str
+    kind: str
+    path: str
+    status: PageStatus
+    version: str
+    fields: Mapping[str, str]
+    url: str | None
+    raw: bytes
+
+
+@dataclass(frozen=True)
+class PublicPage:
+    """What the public address answered when fetched."""
+
+    url: str
+    status_code: int
+    body: str
+
+
+class SiteConnector(Connector, Protocol):
+    """A CMS connector (``profile.website`` is set). Before a retry of an ``unknown``
+    outcome the engine asks ``find_made`` whether the first send made or changed the page,
+    as with ``Publisher.find_published``."""
+
+    async def site(self, account: Account) -> SiteInfo: ...
+
+    async def pages(self, account: Account) -> tuple[PageRead, ...]: ...
+
+    async def read_page(self, account: Account, ref: str) -> PageRead | None: ...
+
+    async def find_made(
+        self, account: Account, action: ApprovedAction
+    ) -> ExecutionResult | None: ...
+
+    async def fetch_public(self, account: Account, path: str) -> PublicPage: ...
 
 
 class SignInConnector(Connector, Protocol):

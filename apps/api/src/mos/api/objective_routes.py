@@ -1,0 +1,181 @@
+"""Objectives, KPI targets and weights (backlog E1.6)."""
+
+from datetime import date
+from decimal import Decimal
+from typing import Annotated, Any, Literal
+from uuid import UUID
+
+from fastapi import APIRouter, Depends
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+from sqlalchemy import select
+
+from mos.api import crud
+from mos.api.deps import BrandScope, Maker, brand_scope
+from mos.core.db import tenant_session
+from mos.core.errors import not_found
+from mos.objectives import service as svc
+from mos.objectives.kpis import KPIS
+from mos.objectives.models import CATEGORIES, BusinessObjective
+from mos.tenancy.models import Brand
+
+router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["objectives"])
+Read = Annotated[BrandScope, Depends(brand_scope("company.read"))]
+Write = Annotated[BrandScope, Depends(brand_scope("objectives.write"))]
+
+Category = Literal[CATEGORIES]  # type: ignore[valid-type]
+
+
+class Constraint(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["budget", "brand", "legal", "channel", "market", "inventory", "timing", "other"]
+    description: str = Field(min_length=3, max_length=1000)
+
+
+class ObjectiveIn(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    category: Category
+    description: str | None = None
+    priority: int = Field(ge=1, le=5)
+    timeframe_start: date
+    timeframe_end: date
+    constraints: list[Constraint] = []
+    status: Literal["active", "paused", "achieved", "archived"] = "active"
+
+    @model_validator(mode="after")
+    def _timeframe(self) -> "ObjectiveIn":
+        if self.timeframe_end <= self.timeframe_start:
+            raise ValueError("timeframe_end must be after timeframe_start")
+        return self
+
+    def to_fields(self) -> dict[str, Any]:
+        """Column values: dates stay dates, constraints become plain JSON."""
+        fields = self.model_dump(exclude={"constraints"})
+        fields["constraints"] = [c.model_dump() for c in self.constraints]
+        return fields
+
+
+class TargetIn(BaseModel):
+    kpi_key: str
+    is_primary: bool = False
+    baseline_value: Decimal | None = None
+    baseline_period_start: date | None = None
+    baseline_period_end: date | None = None
+    baseline_unavailable_reason: str | None = Field(default=None, max_length=300)
+    target_value: Decimal
+    floor_value: Decimal | None = None
+    currency: str | None = Field(default=None, pattern=r"^[A-Z]{3}$")
+
+
+class TargetOut(TargetIn):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    kpi_version: int
+
+
+class ObjectiveOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    name: str
+    category: str
+    description: str | None
+    priority: int
+    timeframe_start: date
+    timeframe_end: date
+    constraints: list[dict[str, Any]]
+    status: str
+    targets: list[TargetOut] = []
+    missing: list[str] = []
+
+
+class WeightsIn(BaseModel):
+    raw_weights: dict[UUID, int]
+
+
+class WeightItem(BaseModel):
+    objective_id: UUID
+    objective_name: str
+    raw_weight: int
+    normalized_weight: Decimal
+    display_percent: Decimal
+
+
+class WeightsOut(BaseModel):
+    version: int | None
+    raw_total: int
+    items: list[WeightItem]
+
+
+class KpiOut(BaseModel):
+    key: str
+    name: str
+    unit: str
+    direction: str
+
+
+def _out(obj: BusinessObjective, targets: list[Any]) -> ObjectiveOut:
+    out = ObjectiveOut.model_validate(obj)
+    out.targets = [TargetOut.model_validate(t) for t in targets]
+    out.missing = svc.completeness(obj, targets)
+    return out
+
+
+@router.get("/kpis", response_model=list[KpiOut])
+async def list_kpis(s: Read) -> list[KpiOut]:
+    return [
+        KpiOut(key=k.key, name=k.name, unit=k.unit, direction=k.direction) for k in KPIS.values()
+    ]
+
+
+@router.get("/objectives", response_model=list[ObjectiveOut])
+async def list_objectives(s: Read, maker: Maker) -> list[ObjectiveOut]:
+    async with tenant_session(s.ctx, maker) as session:
+        objs = list(
+            (
+                await session.scalars(
+                    select(BusinessObjective)
+                    .where(BusinessObjective.brand_id == s.brand_id)
+                    .order_by(BusinessObjective.priority, BusinessObjective.name)
+                )
+            ).all()
+        )
+        targets = await svc.targets_for(session, [o.id for o in objs])
+    return [_out(o, targets[o.id]) for o in objs]
+
+
+@router.post("/objectives", response_model=ObjectiveOut, status_code=201)
+async def create_objective(body: ObjectiveIn, s: Write, maker: Maker) -> ObjectiveOut:
+    async with tenant_session(s.ctx, maker) as session:
+        if await session.get(Brand, s.brand_id) is None:
+            raise not_found("brand")
+        obj = await crud.create_row(session, s.ctx, BusinessObjective, s.brand_id, body.to_fields())
+    return _out(obj, [])
+
+
+@router.put("/objectives/{objective_id}", response_model=ObjectiveOut)
+async def put_objective(
+    objective_id: UUID, body: ObjectiveIn, s: Write, maker: Maker
+) -> ObjectiveOut:
+    async with tenant_session(s.ctx, maker) as session:
+        obj = await crud.update_row(
+            session, s.ctx, BusinessObjective, s.brand_id, objective_id, body.to_fields()
+        )
+        targets = (await svc.targets_for(session, [obj.id]))[obj.id]
+    return _out(obj, targets)
+
+
+@router.put("/objectives/{objective_id}/targets", response_model=TargetOut)
+async def put_target(objective_id: UUID, body: TargetIn, s: Write, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await svc.upsert_target(session, s.ctx, s.brand_id, objective_id, body.model_dump())
+
+
+@router.get("/objective-weights", response_model=WeightsOut)
+async def get_weights(s: Read, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await svc.current_weights(session, s.brand_id)
+
+
+@router.put("/objective-weights", response_model=WeightsOut)
+async def put_weights(body: WeightsIn, s: Write, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await svc.set_weights(session, s.ctx, s.brand_id, body.raw_weights)

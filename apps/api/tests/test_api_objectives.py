@@ -1,0 +1,199 @@
+from collections.abc import AsyncIterator
+from uuid import UUID
+
+import pytest
+from httpx import AsyncClient
+
+from tests.conftest import DbHandles
+from tests.helpers import (
+    add_member,
+    auth,
+    first_brand,
+    make_client,
+    new_org,
+    new_sub,
+    user_id_of,
+)
+
+pytestmark = pytest.mark.integration
+
+OBJ = {"priority": 2, "timeframe_start": "2027-01-01", "timeframe_end": "2027-12-31"}
+
+
+@pytest.fixture
+async def client(test_db: DbHandles) -> AsyncIterator[AsyncClient]:
+    async for c in make_client(test_db):
+        yield c
+
+
+@pytest.fixture
+async def setup(client: AsyncClient) -> tuple[dict[str, str], str]:
+    owner = new_sub()
+    org = await new_org(client, owner)
+    brand = await first_brand(client, owner, org["id"])
+    return auth(owner), f"/api/v1/orgs/{org['id']}/brands/{brand}"
+
+
+async def _objective(
+    client: AsyncClient, h: dict[str, str], base: str, name: str, category: str
+) -> str:
+    r = await client.post(
+        f"{base}/objectives", json={**OBJ, "name": name, "category": category}, headers=h
+    )
+    assert r.status_code == 201, r.text
+    return str(r.json()["id"])
+
+
+async def test_weights_follow_reference_mock(
+    client: AsyncClient, setup: tuple[dict[str, str], str]
+) -> None:
+    h, base = setup
+    names = [
+        ("Brand awareness", "brand_awareness"),
+        ("Engagement", "engagement"),
+        ("Revenue growth", "sales"),
+        ("Profitability", "profitability"),
+        ("Customer retention", "retention"),
+    ]
+    ids = [await _objective(client, h, base, n, c) for n, c in names]
+    raw = dict(zip(ids, [5, 5, 100, 100, 70], strict=True))
+    r = await client.put(f"{base}/objective-weights", json={"raw_weights": raw}, headers=h)
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["version"] == 1
+    assert body["raw_total"] == 280
+    shown = {i["objective_name"]: i["display_percent"] for i in body["items"]}
+    assert shown == {
+        "Brand awareness": "1.8",
+        "Engagement": "1.8",
+        "Revenue growth": "35.7",
+        "Profitability": "35.7",
+        "Customer retention": "25.0",
+    }
+    r2 = await client.put(
+        f"{base}/objective-weights", json={"raw_weights": {**raw, ids[0]: 50}}, headers=h
+    )
+    assert r2.json()["version"] == 2
+    assert (await client.get(f"{base}/objective-weights", headers=h)).json()["version"] == 2
+
+
+async def test_weight_validation(client: AsyncClient, setup: tuple[dict[str, str], str]) -> None:
+    h, base = setup
+    a = await _objective(client, h, base, "A", "sales")
+    b = await _objective(client, h, base, "B", "engagement")
+    missing = await client.put(
+        f"{base}/objective-weights", json={"raw_weights": {a: 10}}, headers=h
+    )
+    assert missing.json()["code"] == "weights_must_cover_active_objectives"
+    zero = await client.put(
+        f"{base}/objective-weights", json={"raw_weights": {a: 0, b: 0}}, headers=h
+    )
+    assert zero.json()["code"] == "invalid_weights"
+    paused = {**OBJ, "name": "B", "category": "engagement", "status": "paused"}
+    await client.put(f"{base}/objectives/{b}", json=paused, headers=h)
+    only_active = await client.put(
+        f"{base}/objective-weights", json={"raw_weights": {a: 30}}, headers=h
+    )
+    assert only_active.status_code == 200
+    assert only_active.json()["items"][0]["display_percent"] == "100.0"
+
+
+async def test_targets_and_completeness(
+    client: AsyncClient, setup: tuple[dict[str, str], str]
+) -> None:
+    h, base = setup
+    oid = await _objective(client, h, base, "Cut CAC", "cac_reduction")
+    url = f"{base}/objectives/{oid}/targets"
+    cases = [
+        ({"kpi_key": "made_up", "target_value": 1}, "unknown_kpi"),
+        ({"kpi_key": "cac", "target_value": 900, "currency": "INR"}, "baseline_required"),
+        (
+            {"kpi_key": "cac", "baseline_value": 1000, "target_value": 1100, "currency": "INR"},
+            "target_not_an_improvement",
+        ),
+        ({"kpi_key": "cac", "baseline_value": 1000, "target_value": 900}, "currency_required"),
+        (
+            {
+                "kpi_key": "cac",
+                "baseline_value": 1000,
+                "target_value": 900,
+                "floor_value": 800,
+                "currency": "INR",
+            },
+            "floor_beyond_target",
+        ),
+    ]
+    for body, code in cases:
+        r = await client.put(url, json=body, headers=h)
+        assert (r.status_code, r.json()["code"]) == (422, code), body
+
+    objective = (await client.get(f"{base}/objectives", headers=h)).json()[0]
+    assert objective["missing"] == ["kpi_target", "operating_constraints"]
+
+    ok = await client.put(
+        url,
+        json={
+            "kpi_key": "cac",
+            "is_primary": True,
+            "baseline_value": "1000",
+            "target_value": "850",
+            "floor_value": "950",
+            "currency": "INR",
+        },
+        headers=h,
+    )
+    assert ok.status_code == 200, ok.text
+    unknown_baseline = await client.put(
+        url,
+        json={
+            "kpi_key": "mer",
+            "target_value": "4.0",
+            "baseline_unavailable_reason": "no attribution data yet",
+        },
+        headers=h,
+    )
+    assert unknown_baseline.status_code == 200
+    await client.put(
+        f"{base}/objectives/{oid}",
+        json={
+            **OBJ,
+            "name": "Cut CAC",
+            "category": "cac_reduction",
+            "constraints": [{"kind": "budget", "description": "No more than INR 5L per month"}],
+        },
+        headers=h,
+    )
+    objective = (await client.get(f"{base}/objectives", headers=h)).json()[0]
+    assert objective["missing"] == ["baseline"]
+    assert [t["kpi_key"] for t in objective["targets"]] == ["cac", "mer"]
+
+
+async def test_bad_timeframe_rejected(
+    client: AsyncClient, setup: tuple[dict[str, str], str]
+) -> None:
+    h, base = setup
+    r = await client.post(
+        f"{base}/objectives",
+        json={**OBJ, "name": "x", "category": "sales", "timeframe_end": "2026-01-01"},
+        headers=h,
+    )
+    assert r.status_code == 422
+
+
+async def test_viewer_reads_but_cannot_write(client: AsyncClient, test_db: DbHandles) -> None:
+    owner = new_sub()
+    org = await new_org(client, owner)
+    brand = await first_brand(client, owner, org["id"])
+    base = f"/api/v1/orgs/{org['id']}/brands/{brand}"
+    viewer, _ = await add_member(
+        test_db, UUID(org["id"]), await user_id_of(client, owner), "viewer"
+    )
+    assert (await client.get(f"{base}/objectives", headers=auth(viewer))).status_code == 200
+    assert (await client.get(f"{base}/kpis", headers=auth(viewer))).status_code == 200
+    body = {**OBJ, "name": "x", "category": "sales"}
+    r = await client.post(f"{base}/objectives", json=body, headers=auth(viewer))
+    assert r.status_code == 403
+    r = await client.put(
+        f"{base}/objective-weights", json={"raw_weights": {}}, headers=auth(viewer)
+    )
+    assert r.status_code == 403

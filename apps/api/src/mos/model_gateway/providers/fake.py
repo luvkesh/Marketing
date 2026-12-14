@@ -58,7 +58,8 @@ class FakeProvider:
 
 
 def example(schema: dict[str, Any], root: dict[str, Any]) -> Any:
-    """The smallest value that satisfies common JSON Schema keywords."""
+    """The smallest value that satisfies common JSON Schema keywords, or the schema's
+    first example when it gives one."""
     if "$ref" in schema:
         name = str(schema["$ref"]).rsplit("/", 1)[-1]
         return example(root.get("$defs", {}).get(name, {}), root)
@@ -66,6 +67,9 @@ def example(schema: dict[str, Any], root: dict[str, Any]) -> Any:
         return schema["const"]
     if "enum" in schema:
         return schema["enum"][0]
+    if schema.get("examples"):
+        # A pattern can't be satisfied generically; a schema that has one gives an example.
+        return schema["examples"][0]
     for key in ("anyOf", "oneOf", "allOf"):
         if key in schema:
             return example(schema[key][0], root)

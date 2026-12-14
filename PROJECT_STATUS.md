@@ -12,6 +12,10 @@ Last updated: 2026-12-14 · Current phase: **P3 Research & planning (started 202
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P3 PR "Monthly planner agent": backlog 3.4.3, part 1.
+  - `cmo.monthly_planner@1` (draft until a live eval): contracts `cmo.monthly_plan_request@1` and `cmo.monthly_plan@1`, an eval set of 5 cases (golden, edge, adversarial: instructions hidden in a finding), unique item keys checked (block) and an oversized plan flagged.
+  - Action type `calendar.plan_month` (executive_strategy, `planning.write`, never routine: a person approves a month's plan below L5), in the gateway matrix and AUTONOMY_POLICY.md. The planner requests it; every other action type is prohibited for it.
+  - Not yet: the plan record, item checks against the database and the approval (next PR), the Temporal workflow, the page.
 - P3 PR "Proposals on the calendar pages": backlog 3.5.3, part 3 of 3 (3.5.3 complete).
   - `/calendar` lists the entries with AI agents' changes waiting for a person; `/calendar/{entry}` shows each proposal (agent and version, reason, current → proposed values, the Action Gateway's reason in words, decided by whom and when, with the note), Accept while the entry is unchanged and Reject with an optional note; an outdated proposal says it can only be rejected. The history names a person accepting an agent's proposal, or an agent acting on its own.
   - Verified: browser test (a test agent run proposes at L1; the calendar lists it; the entry page shows the change and the advisory reason; a person accepts it and the history says so; a second proposal is rejected with a note and the entry keeps its status; nothing waits afterwards); unit tests for the proposal wording. The agent proposals come from `tests/e2e_propose_calendar_change.py` until an agent proposes changes in the product (3.4.3).

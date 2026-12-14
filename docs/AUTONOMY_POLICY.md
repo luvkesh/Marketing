@@ -37,6 +37,7 @@ Key = (organization, brand?, department, channel?, action_type). Most-specific m
 | experiment.start | | ✔ | uses experimentation budget only |
 | strategy.revise | | | L5 only; produces new strategy version, notifies owners |
 | calendar.revise_future | | | entries > 48h ahead, before and after the change; at L5 too, a change within 48h needs a person |
+| calendar.plan_month | | | never routine: a month of new entries from the CMO planner needs a person below L5 |
 | integration.connect | | | never (always human, §4) |
 | integration.revoke | | | never (always human, §4) |
 
@@ -69,6 +70,7 @@ The catalogue above is code in `apps/api/src/mos/governance/catalog.py`; the dec
 | experiment.start | experimentation, paid_media | ads.manage |
 | strategy.revise | executive_strategy | objectives.write |
 | calendar.revise_future | content_strategy | actions.execute |
+| calendar.plan_month | executive_strategy | planning.write |
 | integration.connect, integration.revoke | governance | integrations.manage |
 
 Order: pause → catalogue (known type, allowed department) → integration → authority → autonomy (agents only) → policy → budget. The first deny wins; approval requirements collect and give `needs_approval`. A repeated idempotency key returns the first decision before anything is evaluated; the same key with different content is refused.

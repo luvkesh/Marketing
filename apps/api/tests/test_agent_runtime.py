@@ -370,8 +370,15 @@ async def test_every_runnable_definition_runs_on_the_fake_gateway(
         schema = CONTRACTS[definition.input_contract].model_json_schema()
         payload = examples.get(definition.id) or example(schema, schema)
         async with tenant_session(ctx, test_db.app_maker) as session:
+            # Drafts run here as they do in evals: this checks the contract, not activation.
             execution = await runtime.run(
-                session, ctx, gateway, definition, payload, brand_id=org.brand_id
+                session,
+                ctx,
+                gateway,
+                definition,
+                payload,
+                brand_id=org.brand_id,
+                allow_draft=definition.status == "draft",
             )
         # The fake answer is schema-valid but meaningless, so deterministic checks may block
         # it (a task graph naming no real agent); either way a valid output came back.

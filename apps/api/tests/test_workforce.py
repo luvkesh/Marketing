@@ -90,7 +90,11 @@ async def test_the_hierarchy_has_the_cmo_and_every_department(
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["days"] == 30
-    assert [a["id"] for a in body["cmo"]] == ["cmo.planner"]
+    # Drafts are listed too, as drafts (they run only in evals until activated).
+    assert [(a["id"], a["status"]) for a in body["cmo"]] == [
+        ("cmo.monthly_planner", "draft"),
+        ("cmo.planner", "active"),
+    ]
     assert [(d["code"], d["key"]) for d in body["departments"]] == [
         (f"D{i}", key) for i, key in enumerate(DEPARTMENTS, start=1)
     ]

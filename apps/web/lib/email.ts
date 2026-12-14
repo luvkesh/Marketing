@@ -12,6 +12,25 @@ export type CampaignStatus = EmailCampaign["status"];
 export type Sender = Schemas["EmailSenderOut"];
 export type Recipient = Schemas["CampaignMessageOut"];
 export type Counts = Schemas["EmailCountsOut"];
+type Metric = Pick<
+  Schemas["MetricValue"],
+  "kpi" | "status" | "value" | "unit" | "currency" | "classification" | "provisional" | "reason"
+>;
+/** What the campaign page shows of `EmailMetricsOut`. */
+export interface CampaignNumbers {
+  as_of: string | null;
+  values: Metric[];
+  runs: Pick<Schemas["SyncRunOut"], "started_at">[];
+  source: Pick<Schemas["SourceOut"], "freshness" | "data_realm"> | null;
+}
+
+/** The campaign's rates, from the provider's counts (backlog 6.5.6). */
+export const EMAIL_KPI_LABEL: Record<string, string> = {
+  email_delivery_rate: "Delivered",
+  email_bounce_rate: "Bounced for good",
+  email_soft_bounce_rate: "Bounced for now",
+  email_complaint_rate: "Marked as spam",
+};
 
 /** Who may write a campaign (`creative.write`). */
 export const WRITER_ROLES: readonly string[] = ["owner", "admin", "marketer"];

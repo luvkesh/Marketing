@@ -127,4 +127,9 @@ anywhere: messages stay in this process's memory (`sent()`, `times_sent()` for t
   (UTC), each with a stable id, the message's key and the provider's message id, never the
   address. Connecting a twin account creates its data source, so the scheduled sync reads
   them hourly.
+- Numbers (6.5.6): the same payload lists a `send` event per message taken, and the sync
+  reports per campaign (the message's `campaign_ref`, as SES message tags carry it) and
+  day `emails_sent`, `emails_delivered`, `emails_bounced`, `emails_soft_bounced` and
+  `emails_complained` (0 when none), entity `email_campaign`, read from the stored
+  payload; `settlement_days` 2. No opens or clicks: messages carry no tracking.
 

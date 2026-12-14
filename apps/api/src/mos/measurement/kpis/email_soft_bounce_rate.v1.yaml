@@ -1,0 +1,17 @@
+key: email_soft_bounce_rate
+version: 1
+name: Email soft bounce rate
+category: operations
+unit: percent
+direction: lower_is_better
+formula: emails_soft_bounced / emails_sent * 100
+inputs:
+  emails_soft_bounced: count
+  emails_sent: count
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: false
+classification: calculated
+decimals: 2
+notes: >-
+  Transient bounces (a full mailbox, a server not answering): the address is not suppressed and may receive
+  later mail. Hard bounces are email_bounce_rate.

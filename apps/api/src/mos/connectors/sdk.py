@@ -453,6 +453,9 @@ class EmailMessage:
     headers: Mapping[str, str]
     preheader: str = ""
     reply_to: str | None = None
+    # The campaign it belongs to. Providers tag the message with it (SES message tags) and
+    # report their numbers per campaign (backlog 6.5.6).
+    campaign_ref: str = ""
 
 
 @dataclass(frozen=True)

@@ -291,6 +291,7 @@ async def _messages(
                 headers=link.headers(),
                 preheader=content["preheader"],
                 reply_to=row.reply_to,
+                campaign_ref=str(row.id),
             )
         )
     return tuple(built)

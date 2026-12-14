@@ -36,13 +36,21 @@ bounce, the message not delivered) or ``complain+…`` (delivered, then a compla
 later). A message whose answer was lost (``lost+…``) is still delivered, so its event
 settles it. Events are read by the day they happened (UTC), the sync window's days, and carry
 the message's key, never the address.
+
+Numbers (backlog 6.5.6): the same payload also lists a ``send`` event for each message
+taken, and the sync reports, per campaign (the message's ``campaign_ref``, as SES message
+tags carry it) and day, how many were sent, delivered, bounced for good, bounced for now
+and complained of (``emails_sent``, ``emails_delivered``, ``emails_bounced``,
+``emails_soft_bounced``, ``emails_complained``), read from the stored payload. A day with
+none of one kind reports 0: the provider counts every message it took. Opens and clicks
+are not reported: messages carry no tracking pixel or tracked links.
 """
 
 import hashlib
 import json
 from collections import Counter
 from dataclasses import dataclass, field
-from datetime import UTC, datetime, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Final, Literal
 
 from mos.connectors.ratelimit import BucketSpec
@@ -57,6 +65,7 @@ from mos.connectors.sdk import (
     ExecutionResult,
     Health,
     MessageResult,
+    ObservationDraft,
     PermanentError,
     RateLimitedError,
     SendingDomain,
@@ -92,6 +101,7 @@ class Sent:
     action_request_id: str
     batch: int
     at: datetime
+    campaign_ref: str = ""
 
 
 @dataclass
@@ -132,6 +142,57 @@ def _events(sent: Sent) -> list[EmailEvent]:
     return [delivered]
 
 
+METRICS: Final = (
+    "emails_sent",
+    "emails_delivered",
+    "emails_bounced",
+    "emails_soft_bounced",
+    "emails_complained",
+)
+CAMPAIGN_ENTITY: Final = "email_campaign"
+
+
+def _metric(event: dict[str, object]) -> str | None:
+    kind = event["kind"]
+    if kind == "send":
+        return "emails_sent"
+    if kind == "delivery":
+        return "emails_delivered"
+    if kind == "complaint":
+        return "emails_complained"
+    if kind == "bounce":
+        return "emails_bounced" if event["bounce_type"] == "permanent" else "emails_soft_bounced"
+    return None
+
+
+def _numbers(raw: bytes) -> list[ObservationDraft]:
+    """Each campaign's counts per day, from the stored payload only."""
+    counts: Counter[tuple[str, str, str]] = Counter()
+    days: set[tuple[str, str]] = set()
+    for event in json.loads(raw):
+        campaign = str(event["campaign"])
+        metric = _metric(event)
+        if not campaign or metric is None:
+            continue
+        day = str(event["at"])[:10]
+        days.add((campaign, day))
+        counts[(campaign, day, metric)] += 1
+    return [
+        ObservationDraft(
+            metric_key=metric,
+            period_start=date.fromisoformat(day),
+            period_end=date.fromisoformat(day),
+            grain="day",
+            value=counts[(campaign, day, metric)],
+            channel="email",
+            entity_type=CAMPAIGN_ENTITY,
+            entity_id=campaign,
+        )
+        for campaign, day in sorted(days)
+        for metric in METRICS
+    ]
+
+
 def _flag(account_ref: str) -> str:
     return account_ref.rsplit(":", 1)[1] if ":" in account_ref else ""
 
@@ -151,13 +212,15 @@ class SimulatedEmail:
             channel="email",
             simulated=True,
             sync_resources=(EVENTS,),
-            metrics=(),
+            metrics=METRICS,
             actions=("email.send",),
             # As SES's default sending rate (14 a second once out of the sandbox) allows.
             rate_limit=BucketSpec(capacity=20, refill_per_second=2.0),
             # Events are read often: a bounce or complaint should stop later batches.
             sync_interval_hours=1,
             freshness_sla_hours=6,
+            # Events can reach the event destination late; the last two days are read again.
+            settlement_days=2,
             email=PROFILE_EMAIL,
         )
 
@@ -202,19 +265,33 @@ class SimulatedEmail:
             if start <= e.occurred_at < end
         ]
         found.sort(key=lambda e: (e.occurred_at, e.provider_event_id))
-        raw = json.dumps(
-            [
-                {
-                    "id": e.provider_event_id,
-                    "message_key": e.message_key,
-                    "kind": e.kind,
-                    "bounce_type": e.bounce_type,
-                    "at": e.occurred_at.isoformat(),
-                }
-                for e in found
-            ]
-        ).encode()
-        return SyncResult(raw, "application/json", (), email_events=tuple(found))
+        campaign_of = {s.key: s.campaign_ref for s in self.sent(account.account_ref)}
+        sends = [
+            {
+                "id": f"simev_send_{s.provider_ref}",
+                "message_key": s.key,
+                "campaign": s.campaign_ref,
+                "kind": "send",
+                "bounce_type": None,
+                "at": s.at.isoformat(),
+            }
+            for s in self.sent(account.account_ref)
+            if start <= s.at < end
+        ]
+        listed = sends + [
+            {
+                "id": e.provider_event_id,
+                "message_key": e.message_key,
+                "campaign": campaign_of.get(e.message_key, ""),
+                "kind": e.kind,
+                "bounce_type": e.bounce_type,
+                "at": e.occurred_at.isoformat(),
+            }
+            for e in found
+        ]
+        listed.sort(key=lambda e: (str(e["at"]), str(e["id"])))
+        raw = json.dumps(listed, sort_keys=True, separators=(",", ":")).encode()
+        return SyncResult(raw, "application/json", tuple(_numbers(raw)), email_events=tuple(found))
 
     async def execute(self, account: Account, action: ApprovedAction) -> ExecutionResult:
         raise PermanentError("email goes out in batches of messages, through send")
@@ -281,6 +358,7 @@ class SimulatedEmail:
                     str(action.action_request_id),
                     action.batch,
                     datetime.now(UTC),
+                    message.campaign_ref,
                 )
             )
             if action.payload.get("simulate") == "transient" and index == 0:

@@ -1,0 +1,17 @@
+key: email_complaint_rate
+version: 1
+name: Email complaint rate
+category: reputation
+unit: percent
+direction: lower_is_better
+formula: emails_complained / emails_delivered * 100
+inputs:
+  emails_complained: count
+  emails_delivered: count
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: false
+classification: calculated
+decimals: 3
+notes: >-
+  Recipients who marked the email as spam, as the provider's feedback loops report them, over the messages
+  delivered. Not every mailbox provider reports complaints, so this is a lower bound.

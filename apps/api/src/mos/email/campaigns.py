@@ -22,7 +22,7 @@ import hashlib
 import json
 import re
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any, Final, cast
 from uuid import UUID
 
@@ -53,6 +53,7 @@ from mos.governance import service as gateway
 from mos.integrations import service as integrations
 from mos.integrations.credentials import CredentialAccess
 from mos.integrations.models import IntegrationAccount
+from mos.measurement import emails as email_numbers
 from mos.outbox import service as outbox
 from mos.planning.models import CalendarEntry
 from mos.tenancy.models import Brand
@@ -267,6 +268,27 @@ async def audience(session: AsyncSession, row: EmailCampaign) -> list[UUID]:
     """The contacts the campaign would go to now."""
     return await contacts.reachable_ids(
         session, row.brand_id, "email", row.audience_tags, realm=row.data_realm
+    )
+
+
+async def numbers(
+    session: AsyncSession, brand_id: UUID, campaign_id: UUID, *, today: date
+) -> email_numbers.CampaignNumbers:
+    """A campaign's delivery, bounce and complaint rates (backlog 6.5.6), from the provider
+    account's measurement source. A campaign that has not sent anything has none, and says
+    why."""
+    row = await get(session, brand_id, campaign_id)
+    if row.batches == 0:
+        return email_numbers.none_read("Numbers are read once the campaign's first batch goes.")
+    account = await session.get(IntegrationAccount, row.integration_account_id)
+    if account is None or account.data_source_id is None:
+        return email_numbers.none_read("This provider account does not report numbers.")
+    return await email_numbers.campaign_numbers(
+        session,
+        brand_id,
+        data_source_id=account.data_source_id,
+        campaign_ref=str(row.id),
+        today=today,
     )
 
 

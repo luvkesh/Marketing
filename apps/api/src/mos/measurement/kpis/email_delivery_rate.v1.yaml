@@ -1,0 +1,17 @@
+key: email_delivery_rate
+version: 1
+name: Email delivery rate
+category: reach
+unit: percent
+direction: higher_is_better
+formula: emails_delivered / emails_sent * 100
+inputs:
+  emails_delivered: count
+  emails_sent: count
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: false
+classification: calculated
+decimals: 2
+notes: >-
+  Messages the email provider delivered to the receiving mail server, over the messages it took, as its
+  events report them per campaign and day. Delivered is not opened: opens are not measured.

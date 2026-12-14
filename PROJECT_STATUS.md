@@ -38,7 +38,7 @@ Last updated: 2026-12-14 · Current phase: **P6 Website, SEO and owned channels 
   - Not done:
     - a live evaluation: the agent stays a draft, so requests fail until one passes (the evals thread runs it);
     - the Studio page.
-- P6 PR "Studio technical audit": backlog 6.3.3, the rest.
+- P6 PR "Studio technical audit" (merged): backlog 6.3.3, the rest.
   - A "Technical audit" card on each site's page: the latest audit (from the read of when, pages checked and not checked, issues found, new and fixed), its open issues most severe first (High, Medium, Low badges with words; the issue, the page, what was found), and what the latest read found fixed. Without an audit it says that one is made each time the site is read in Research, and links there; "Read the site again" checks fixes.
   - An issue a page change can fix (titles, descriptions, canonicals, broken links) on a page the product may change links to "Draft a change" of that page; status, noindex and sitemap issues do not (they are fixed in the CMS's settings or on the server).
   - Verified: `e2e/website-audit.spec.ts` (no audit yet; a read of the simulated site with a 404 page and a page without a description gives 3 issues with their severities and details, only the page issue offers a draft, which opens the draft of /about; a re-read after fixes shows no open issues and the 3 fixed), helper `tests/e2e_site_audit.py`; vitest `audit.test.ts` (labels, paths, which issues offer a draft, summaries); the other website browser tests.

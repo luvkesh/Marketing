@@ -11,21 +11,28 @@ Drafting a site change and sending it for review need ``creative.write``; decidi
 ``content.approve`` (and not being its writer). Asking to publish an approved change, or to
 roll back a published one, needs ``actions.execute``: the SiteChange workflow sends it
 through the Action Gateway as that person (6.1.4).
+
+A site's Core Web Vitals (6.3.1) are read with ``analytics.read``. Connecting the account
+that reads them needs ``integrations.manage``; choosing the pages it tracks and asking for a
+lab run need ``data.manage``, as measurement inputs do.
 """
 
-from datetime import datetime
+from datetime import UTC, date, datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, Field
 
-from mos.api.deps import BrandScope, Maker, RecentSignIn, brand_scope
+from mos.api.deps import BrandScope, Maker, RecentSignIn, Store, brand_scope
+from mos.api.integration_routes import Limiter, Tokens
 from mos.connectors.sdk import Website
 from mos.core.db import tenant_session
 from mos.core.errors import not_found
 from mos.integrations import service as integrations
-from mos.website import changes, publishing, sites, zones
+from mos.measurement import web_vitals as numbers
+from mos.measurement.values import MetricValue
+from mos.website import changes, publishing, sites, vitals, zones
 from mos.website.models import CHANGE_KINDS, CHANGE_STATUSES, Site, SiteChange, SiteZone
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["website"])
@@ -35,6 +42,8 @@ Govern = Annotated[BrandScope, Depends(brand_scope("governance.manage"))]
 Write = Annotated[BrandScope, Depends(brand_scope("creative.write"))]
 Approve = Annotated[BrandScope, Depends(brand_scope("content.approve"))]
 Execute = Annotated[BrandScope, Depends(brand_scope("actions.execute"))]
+Numbers = Annotated[BrandScope, Depends(brand_scope("analytics.read"))]
+Data = Annotated[BrandScope, Depends(brand_scope("data.manage"))]
 IdemKey = Annotated[str, Field(min_length=8, max_length=200, pattern=r"^[A-Za-z0-9._:-]+$")]
 ZoneKind = Literal["path", "resource"]
 ChangeKind = Literal[CHANGE_KINDS]  # type: ignore[valid-type]
@@ -539,3 +548,196 @@ async def roll_back_site_change(
     if not done.created:
         response.status_code = 200
     return out
+
+
+# --- Core Web Vitals (backlog 6.3.1) -----------------------------------------------------------
+
+
+class VitalsReadingOut(BaseModel):
+    """One form factor's field or lab numbers for one address. Field and lab readings are
+    separate lists, and no value combines them or the two form factors."""
+
+    form_factor: Literal["phone", "desktop"]
+    values: list[MetricValue]
+    as_of: date | None = Field(
+        description="Field: the last of the 28 days the numbers cover. Lab: the run's day."
+    )
+    first_date: date | None = Field(description="Field only: the first of the 28 days.")
+    analysed_at: datetime | None = Field(description="Lab only: when the run was made.")
+    sync_run_id: UUID | None = Field(description="The stored service answer they came from.")
+
+
+class VitalsAddressOut(BaseModel):
+    url: str
+    kind: Literal["origin", "page"] = Field(
+        description="origin: every page of the site together; page: that page alone."
+    )
+    field: list[VitalsReadingOut] = Field(
+        description="What real Chrome users experienced (Chrome UX Report, p75, 28 days)."
+    )
+    lab: list[VitalsReadingOut] = Field(
+        description="One synthetic load, run on request (PageSpeed Insights)."
+    )
+
+
+class VitalsAccountOut(BaseModel):
+    id: UUID
+    platform: str
+    name: str = Field(description="The service, as people know it.")
+    status: str
+    data_realm: str
+    last_error: str | None
+    connected_at: datetime
+    last_synced_at: datetime | None
+    tracked_urls: list[str]
+    max_tracked: int
+    lab: bool = Field(description="Lab runs can be asked for.")
+
+
+class SiteVitalsOut(BaseModel):
+    site_id: UUID
+    origin: str
+    account: VitalsAccountOut | None
+    reason: str | None = Field(description="Why there are no numbers, when there are none.")
+    addresses: list[VitalsAddressOut] = Field(description="The origin first, then its pages.")
+
+
+class VitalsConnectIn(BaseModel):
+    platform: str = Field(min_length=1, max_length=40)
+    idempotency_key: IdemKey | None = None
+
+
+class TrackIn(BaseModel):
+    urls: list[str] = Field(
+        max_length=50, description="Pages of the site (full HTTPS addresses or paths)."
+    )
+
+
+class LabRunIn(BaseModel):
+    url: str = Field(min_length=1, max_length=300)
+    form_factor: Literal["phone", "desktop"]
+
+
+def _reading_out(r: numbers.Reading) -> VitalsReadingOut:
+    return VitalsReadingOut(
+        form_factor=r.form_factor,
+        values=r.values,
+        as_of=r.as_of,
+        first_date=r.first_date,
+        analysed_at=r.analysed_at,
+        sync_run_id=r.sync_run_id,
+    )
+
+
+def _vitals_out(found: vitals.SiteVitals) -> SiteVitalsOut:
+    account, profile = found.account, found.profile
+    return SiteVitalsOut(
+        site_id=found.site.id,
+        origin=found.origin,
+        account=VitalsAccountOut(
+            id=account.id,
+            platform=account.platform,
+            name=profile.name,
+            status=account.status,
+            data_realm=account.data_realm,
+            last_error=account.last_error,
+            connected_at=account.connected_at,
+            last_synced_at=found.source.last_synced_at if found.source is not None else None,
+            tracked_urls=list(account.tracked_urls or ()),
+            max_tracked=profile.max_tracked,
+            lab=profile.lab,
+        )
+        if account is not None and profile is not None
+        else None,
+        reason=found.reason,
+        addresses=[
+            VitalsAddressOut(
+                url=a.url,
+                kind="origin" if a.kind == "origin" else "page",
+                field=[_reading_out(r) for r in a.field],
+                lab=[_reading_out(r) for r in a.lab],
+            )
+            for a in found.addresses
+        ],
+    )
+
+
+async def _read_vitals(s: BrandScope, maker: Maker, site_id: UUID) -> SiteVitalsOut:
+    async with tenant_session(s.ctx, maker) as session:
+        site = await sites.get(session, s.brand_id, site_id)
+        return _vitals_out(await vitals.read(session, site, datetime.now(UTC).date()))
+
+
+@router.get("/brands/{brand_id}/sites/{site_id}/vitals", response_model=SiteVitalsOut)
+async def get_site_vitals(site_id: UUID, s: Numbers, maker: Maker) -> Any:
+    """The site's Core Web Vitals: field numbers (real Chrome users, 75th percentile over 28
+    days) and lab runs (one synthetic load), kept apart, for the origin and tracked pages."""
+    return await _read_vitals(s, maker, site_id)
+
+
+@router.post(
+    "/brands/{brand_id}/sites/{site_id}/vitals", response_model=SiteVitalsOut, status_code=201
+)
+async def connect_site_vitals(
+    site_id: UUID,
+    body: VitalsConnectIn,
+    s: Manage,
+    maker: Maker,
+    store: Store,
+    tokens: Tokens,
+    response: Response,
+) -> Any:
+    """Connects a Core Web Vitals account for the site's domain (``integration.connect``
+    through the Action Gateway). Its field numbers are read each day from then on."""
+    async with tenant_session(s.ctx, maker) as session:
+        site = await sites.get(session, s.brand_id, site_id)
+        outcome = await vitals.connect(
+            session,
+            s.ctx,
+            store,
+            tokens,
+            site,
+            platform=body.platform,
+            idempotency_key=body.idempotency_key,
+        )
+    # Raised only after the session committed, so the gateway decision is kept.
+    if outcome.problem is not None:
+        raise outcome.problem
+    if not outcome.created:
+        response.status_code = 200
+    return await _read_vitals(s, maker, site_id)
+
+
+@router.put("/brands/{brand_id}/sites/{site_id}/vitals/pages", response_model=SiteVitalsOut)
+async def track_site_pages(site_id: UUID, body: TrackIn, s: Data, maker: Maker) -> Any:
+    """Sets the pages read each day beside the origin: addresses on the site, without a
+    query or a fragment, at most the service's limit."""
+    async with tenant_session(s.ctx, maker) as session:
+        site = await sites.get(session, s.brand_id, site_id)
+        await vitals.track(session, s.ctx, site, body.urls)
+    return await _read_vitals(s, maker, site_id)
+
+
+@router.post(
+    "/brands/{brand_id}/sites/{site_id}/vitals/lab-runs",
+    response_model=SiteVitalsOut,
+    status_code=201,
+)
+async def run_site_lab(
+    site_id: UUID, body: LabRunIn, s: Data, maker: Maker, store: Store, limiter: Limiter
+) -> Any:
+    """Runs the lab on one page of the site, as a phone or a desktop loads it, and stores
+    the numbers as lab data. Reading a public page changes nothing on the site, so it is not
+    an Action Gateway action."""
+    async with tenant_session(s.ctx, maker) as session:
+        site = await sites.get(session, s.brand_id, site_id)
+        await vitals.lab_run(
+            session,
+            s.ctx,
+            store,
+            site,
+            url=body.url,
+            form_factor=body.form_factor,
+            limiter=limiter,
+        )
+    return await _read_vitals(s, maker, site_id)

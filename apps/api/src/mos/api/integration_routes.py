@@ -70,6 +70,9 @@ class ConnectorOut(BaseModel):
     connectable: bool = Field(
         description="True when it can be connected here: simulated, or its sign-in is set up."
     )
+    web_vitals: bool = Field(
+        False, description="It reads a site's Core Web Vitals (connected from the site)."
+    )
 
 
 @router.get("/connectors", response_model=list[ConnectorOut])
@@ -86,6 +89,7 @@ async def list_connectors(ctx: OrgRead, deps: SignIns) -> list[ConnectorOut]:
             unavailable_markets=list(p.unavailable_markets),
             sign_in=p.oauth_provider,
             connectable=p.simulated or p.oauth_provider in deps.apps,
+            web_vitals=p.web_vitals is not None,
         )
         for p in (c.profile for c in connectors.connectors().values())
     ]

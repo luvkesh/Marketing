@@ -1,0 +1,15 @@
+key: lab_tbt_phone
+version: 1
+name: Total Blocking Time, phones (lab)
+category: site_health
+unit: milliseconds
+direction: lower_is_better
+formula: lab_tbt_phone
+inputs:
+  lab_tbt_phone: milliseconds
+aggregation: not_additive
+cross_channel_sum_allowed: false
+classification: measured
+decimals: 0
+notes: >-
+  Lab data from PageSpeed Insights (Lighthouse): how long the main thread was blocked in one synthetic load, as a phone loads it. A lab run has no INP, since nobody interacts with it; this is the lab's own measure, not a stand-in value for INP. One run of one page on one day; never mixed with field data.

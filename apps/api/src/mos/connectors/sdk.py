@@ -24,6 +24,8 @@ DEFAULT_RATE_LIMIT = BucketSpec(capacity=60, refill_per_second=1.0)
 
 
 PublishMode = Literal["api", "assisted"]
+# The devices Core Web Vitals are read for (CrUX's PHONE and DESKTOP; tablets are left out).
+FormFactor = Literal["phone", "desktop"]
 
 
 @dataclass(frozen=True)
@@ -117,6 +119,29 @@ class Email:
 
 
 @dataclass(frozen=True)
+class WebVitals:
+    """How a connector reads a website's Core Web Vitals (backlog 6.3.1).
+
+    Field numbers are what real Chrome users experienced: the Chrome UX Report's 75th
+    percentile over a rolling 28 days, read daily for the account's origin
+    (``https://<account_ref>``) and its tracked pages. Lab numbers are one synthetic load
+    of one page, run when a person asks (PageSpeed Insights). The two have separate metric
+    keys (``field_*`` and ``lab_*``, ``mos.connectors.web_vitals``), so no value ever
+    mixes them, and phones and desktops are never combined either.
+    """
+
+    # The service's name as people know it ("Chrome UX Report and PageSpeed Insights").
+    name: str
+    form_factors: tuple[FormFactor, ...] = ("phone", "desktop")
+    # Days each field number covers (CrUX's collection period).
+    window_days: int = 28
+    # Pages of the origin read each day beside the origin itself.
+    max_tracked: int = 25
+    # Lab runs on demand (``VitalsReader.lab_run``).
+    lab: bool = True
+
+
+@dataclass(frozen=True)
 class CapabilityProfile:
     platform: str
     version: str
@@ -156,6 +181,8 @@ class CapabilityProfile:
     website: Website | None = None
     # How it sends email campaigns (backlog 6.5.5); None for everything but email providers.
     email: Email | None = None
+    # How it reads Core Web Vitals (backlog 6.3.1); None for everything else.
+    web_vitals: WebVitals | None = None
 
 
 # Makes the proof a provider wants with each call made with an access token (Meta's
@@ -177,6 +204,9 @@ class Account:
     account_ref: str
     realm: Realm
     currency: str = "INR"
+    # Pages of the account's site its reads cover beside the site itself (Core Web Vitals'
+    # tracked pages, backlog 6.3.1), as full HTTPS URLs.
+    tracked_urls: tuple[str, ...] = ()
     access_token: SecretStr | None = field(default=None, repr=False, compare=False)
     prove: TokenProver | None = field(default=None, repr=False, compare=False)
 
@@ -477,6 +507,16 @@ class EmailSender(Connector, Protocol):
     ) -> tuple[MessageResult, ...]:
         """Sends one batch of an allowed ``email.send``: a result for each message, in order.
         Raises ``RateLimitedError`` or ``AuthExpiredError`` before sending anything."""
+        ...
+
+
+class VitalsReader(Connector, Protocol):
+    """A Core Web Vitals connector (``profile.web_vitals`` is set). Field numbers come with
+    the account's sync; a lab run is one synthetic load of one page, on demand."""
+
+    async def lab_run(self, account: Account, url: str, form_factor: FormFactor) -> SyncResult:
+        """One lab run of ``url`` (on the account's origin) as a phone or a desktop loads it:
+        lab observations for the day it ran, and the service's answer as the raw payload."""
         ...
 
 

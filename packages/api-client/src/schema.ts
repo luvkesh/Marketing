@@ -3537,6 +3537,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/vitals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Site Vitals
+         * @description The site's Core Web Vitals: field numbers (real Chrome users, 75th percentile over 28
+         *     days) and lab runs (one synthetic load), kept apart, for the origin and tracked pages.
+         */
+        get: operations["get_site_vitals_api_v1_orgs__org_id__brands__brand_id__sites__site_id__vitals_get"];
+        put?: never;
+        /**
+         * Connect Site Vitals
+         * @description Connects a Core Web Vitals account for the site's domain (``integration.connect``
+         *     through the Action Gateway). Its field numbers are read each day from then on.
+         */
+        post: operations["connect_site_vitals_api_v1_orgs__org_id__brands__brand_id__sites__site_id__vitals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/vitals/lab-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run Site Lab
+         * @description Runs the lab on one page of the site, as a phone or a desktop loads it, and stores
+         *     the numbers as lab data. Reading a public page changes nothing on the site, so it is not
+         *     an Action Gateway action.
+         */
+        post: operations["run_site_lab_api_v1_orgs__org_id__brands__brand_id__sites__site_id__vitals_lab_runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/vitals/pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Track Site Pages
+         * @description Sets the pages read each day beside the origin: addresses on the site, without a
+         *     query or a fragment, at most the service's limit.
+         */
+        put: operations["track_site_pages_api_v1_orgs__org_id__brands__brand_id__sites__site_id__vitals_pages_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/zones": {
         parameters: {
             query?: never;
@@ -6685,6 +6754,12 @@ export interface components {
             unavailable_markets: string[];
             /** Version */
             version: string;
+            /**
+             * Web Vitals
+             * @description It reads a site's Core Web Vitals (connected from the site).
+             * @default false
+             */
+            web_vitals: boolean;
         };
         /** ConsentIn */
         ConsentIn: {
@@ -8014,6 +8089,16 @@ export interface components {
             unit: string;
             /** Version */
             version: number;
+        };
+        /** LabRunIn */
+        LabRunIn: {
+            /**
+             * Form Factor
+             * @enum {string}
+             */
+            form_factor: "phone" | "desktop";
+            /** Url */
+            url: string;
         };
         /**
          * Layout
@@ -11791,6 +11876,27 @@ export interface components {
              */
             zones: components["schemas"]["ZoneOut"][];
         };
+        /** SiteVitalsOut */
+        SiteVitalsOut: {
+            account: components["schemas"]["VitalsAccountOut"] | null;
+            /**
+             * Addresses
+             * @description The origin first, then its pages.
+             */
+            addresses: components["schemas"]["VitalsAddressOut"][];
+            /** Origin */
+            origin: string;
+            /**
+             * Reason
+             * @description Why there are no numbers, when there are none.
+             */
+            reason: string | null;
+            /**
+             * Site Id
+             * Format: uuid
+             */
+            site_id: string;
+        };
         /** SnapshotOut */
         SnapshotOut: {
             /** Url */
@@ -12358,6 +12464,14 @@ export interface components {
             /** Y */
             y: number;
         };
+        /** TrackIn */
+        TrackIn: {
+            /**
+             * Urls
+             * @description Pages of the site (full HTTPS addresses or paths).
+             */
+            urls: string[];
+        };
         /** TranscriptMessageOut */
         TranscriptMessageOut: {
             /** Role */
@@ -12570,6 +12684,105 @@ export interface components {
              * @default []
              */
             types: string[];
+        };
+        /** VitalsAccountOut */
+        VitalsAccountOut: {
+            /**
+             * Connected At
+             * Format: date-time
+             */
+            connected_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Lab
+             * @description Lab runs can be asked for.
+             */
+            lab: boolean;
+            /** Last Error */
+            last_error: string | null;
+            /** Last Synced At */
+            last_synced_at: string | null;
+            /** Max Tracked */
+            max_tracked: number;
+            /**
+             * Name
+             * @description The service, as people know it.
+             */
+            name: string;
+            /** Platform */
+            platform: string;
+            /** Status */
+            status: string;
+            /** Tracked Urls */
+            tracked_urls: string[];
+        };
+        /** VitalsAddressOut */
+        VitalsAddressOut: {
+            /**
+             * Field
+             * @description What real Chrome users experienced (Chrome UX Report, p75, 28 days).
+             */
+            field: components["schemas"]["VitalsReadingOut"][];
+            /**
+             * Kind
+             * @description origin: every page of the site together; page: that page alone.
+             * @enum {string}
+             */
+            kind: "origin" | "page";
+            /**
+             * Lab
+             * @description One synthetic load, run on request (PageSpeed Insights).
+             */
+            lab: components["schemas"]["VitalsReadingOut"][];
+            /** Url */
+            url: string;
+        };
+        /** VitalsConnectIn */
+        VitalsConnectIn: {
+            /** Idempotency Key */
+            idempotency_key?: string | null;
+            /** Platform */
+            platform: string;
+        };
+        /**
+         * VitalsReadingOut
+         * @description One form factor's field or lab numbers for one address. Field and lab readings are
+         *     separate lists, and no value combines them or the two form factors.
+         */
+        VitalsReadingOut: {
+            /**
+             * Analysed At
+             * @description Lab only: when the run was made.
+             */
+            analysed_at: string | null;
+            /**
+             * As Of
+             * @description Field: the last of the 28 days the numbers cover. Lab: the run's day.
+             */
+            as_of: string | null;
+            /**
+             * First Date
+             * @description Field only: the first of the 28 days.
+             */
+            first_date: string | null;
+            /**
+             * Form Factor
+             * @enum {string}
+             */
+            form_factor: "phone" | "desktop";
+            /**
+             * Sync Run Id
+             * @description The stored service answer they came from.
+             */
+            sync_run_id: string | null;
+            /** Values */
+            values: components["schemas"]["MetricValue"][];
         };
         /** WeightItem */
         WeightItem: {
@@ -21097,6 +21310,150 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProtectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_site_vitals_api_v1_orgs__org_id__brands__brand_id__sites__site_id__vitals_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteVitalsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    connect_site_vitals_api_v1_orgs__org_id__brands__brand_id__sites__site_id__vitals_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VitalsConnectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteVitalsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_site_lab_api_v1_orgs__org_id__brands__brand_id__sites__site_id__vitals_lab_runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabRunIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteVitalsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    track_site_pages_api_v1_orgs__org_id__brands__brand_id__sites__site_id__vitals_pages_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrackIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteVitalsOut"];
                 };
             };
             /** @description Validation Error */

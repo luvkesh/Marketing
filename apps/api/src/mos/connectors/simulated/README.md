@@ -133,3 +133,26 @@ anywhere: messages stay in this process's memory (`sent()`, `times_sent()` for t
   `emails_complained` (0 when none), entity `email_campaign`, read from the stored
   payload; `settlement_days` 2. No opens or clicks: messages carry no tracking.
 
+
+## Core Web Vitals twin (`simulated_web_vitals`, P6 6.3.1)
+
+Stands in for the Chrome UX Report API (field numbers) and the PageSpeed Insights API
+(lab runs), whose answers it mirrors as documented (read 2026-12-14:
+https://developer.chrome.com/docs/crux/api and
+https://developers.google.com/speed/docs/insights/rest/v5/pagespeedapi/runpagespeed;
+`mos.connectors.web_vitals` reads both). Demo realm only, no network calls.
+
+- The account reference is the site's domain, read as the origin `https://<domain>`;
+  a site's Core Web Vitals account is the one whose reference is the site's domain.
+- The sync (resource `field_vitals`, daily, freshness 72 hours) reads one CrUX record per
+  address (the origin and the tracked pages) and form factor (phone, desktop), its 28 days
+  ending on the window's last day. Numbers are made up from a hash of the address and the
+  day; phones are 1.4 times slower than desktops.
+- A lab run (`lab_run`) is one PageSpeed answer for one page: LCP, CLS and total blocking
+  time from `lighthouseResult.audits`, on the day it ran. The answer also carries an
+  absurd `loadingExperience` (field data PageSpeed still includes), which is never read.
+- No data: a 404 NOT_FOUND answer (the standard Google API error body; the CrUX page does
+  not show it, so the live connector confirms it) for the account `:no_data` and for pages
+  whose path contains `nodata`; a record without INP for paths containing `no-inp`; both
+  are stored as missing, never zero. A lab run of a path containing `lab-fails` is refused.
+  `:auth_expired` and `:rate_limited` accounts refuse every call.

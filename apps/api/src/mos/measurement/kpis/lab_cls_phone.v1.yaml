@@ -1,0 +1,15 @@
+key: lab_cls_phone
+version: 1
+name: Cumulative Layout Shift, phones (lab)
+category: site_health
+unit: score
+direction: lower_is_better
+formula: lab_cls_phone
+inputs:
+  lab_cls_phone: score
+aggregation: not_additive
+cross_channel_sum_allowed: false
+classification: measured
+decimals: 3
+notes: >-
+  Lab data from PageSpeed Insights (Lighthouse): how much the page moved in one synthetic load (unitless), as a phone loads it. One run of one page on one day; not what real users experienced, so never mixed with field data.

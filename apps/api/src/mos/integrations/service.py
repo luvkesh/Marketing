@@ -9,7 +9,7 @@ import json
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
-from typing import Literal
+from typing import Literal, cast
 from uuid import UUID
 
 from sqlalchemy import select, update
@@ -26,14 +26,18 @@ from mos.connectors.sdk import (
     Connector,
     EmailEvent,
     ExecutionResult,
+    FormFactor,
     Health,
     PermanentError,
     RateLimitedError,
     Realm,
+    SyncResult,
     SyncWindow,
     TransientError,
     Verification,
+    VitalsReader,
 )
+from mos.connectors.web_vitals import LAB_RESOURCE, AddressError, origin_of, page_url
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
@@ -121,7 +125,13 @@ def _realm(value: str) -> Realm:
 
 
 def account_for(row: IntegrationAccount) -> Account:
-    return Account(row.organization_id, row.brand_id, row.account_ref, _realm(row.data_realm))
+    return Account(
+        row.organization_id,
+        row.brand_id,
+        row.account_ref,
+        _realm(row.data_realm),
+        tracked_urls=tuple(row.tracked_urls or ()),
+    )
 
 
 def _refused(request: ActionRequest) -> ProblemError:
@@ -640,3 +650,94 @@ async def read[T](
         raise ProblemError(503, "platform_unavailable", str(exc)[:300]) from None
     except PermanentError as exc:
         raise ProblemError(422, "platform_refused", str(exc)[:300]) from None
+
+
+# --- Core Web Vitals (backlog 6.3.1) -----------------------------------------------------------
+
+
+def _vitals(row: IntegrationAccount) -> tuple[VitalsReader, int]:
+    connector = connector_for(row.platform)
+    vitals = connector.profile.web_vitals
+    if vitals is None:
+        raise ProblemError(422, "not_web_vitals", f"{row.platform} does not read Core Web Vitals")
+    return cast("VitalsReader", connector), vitals.max_tracked
+
+
+async def track(
+    session: AsyncSession, ctx: OrgContext, row: IntegrationAccount, urls: list[str]
+) -> IntegrationAccount:
+    """Set the pages a Core Web Vitals account reads each day beside its origin: HTTPS
+    addresses on the origin, without a query or a fragment, at most the connector's limit.
+    Paths ("/flights") are taken as pages of the origin."""
+    _, limit = _vitals(row)
+    if row.status == "revoked":
+        raise ProblemError(409, "integration_not_connected", "this account is revoked")
+    origin = origin_of(row.account_ref)
+    pages: list[str] = []
+    for value in urls:
+        try:
+            page = page_url(origin, value)
+        except AddressError as exc:
+            raise ProblemError(422, "invalid_page", str(exc), {"url": value[:200]}) from None
+        if page not in pages:
+            pages.append(page)
+    if len(pages) > limit:
+        raise ProblemError(422, "too_many_pages", f"at most {limit} pages are read each day")
+    if pages == list(row.tracked_urls or ()):
+        return row
+    row.tracked_urls = pages
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        "integration.pages_tracked",
+        "integration_account",
+        row.id,
+        {"platform": row.platform, "pages": pages},
+    )
+    return row
+
+
+async def lab_run(
+    session: AsyncSession,
+    ctx: OrgContext,
+    store: ObjectStore,
+    row: IntegrationAccount,
+    *,
+    url: str,
+    form_factor: FormFactor,
+    limiter: RateLimiter | None = None,
+) -> measurement.SyncIngest:
+    """One lab run of a page on the account's origin, stored in measurement with the
+    service's answer. It reads the page as any visitor would and changes nothing, so it is
+    not an Action Gateway action."""
+    connector, _ = _vitals(row)
+    if connector.profile.web_vitals is None or not connector.profile.web_vitals.lab:
+        raise ProblemError(422, "no_lab_runs", f"{row.platform} has no lab runs")
+    origin = origin_of(row.account_ref)
+    try:
+        page = origin if url.strip() == origin else page_url(origin, url)
+    except AddressError as exc:
+        raise ProblemError(422, "invalid_page", str(exc), {"url": url[:200]}) from None
+    if row.data_source_id is None:
+        raise ProblemError(409, "no_data_source", "this integration does not report numbers")
+    source = await session.get(DataSource, row.data_source_id)
+    if source is None:
+        raise not_found("data source")
+
+    async def run(found: Connector, account: Account) -> SyncResult:
+        return await cast("VitalsReader", found).lab_run(account, page, form_factor)
+
+    result = await read(session, ctx, row, run, limiter=limiter)
+    days = sorted({o.period_end for o in result.observations})
+    if not days:
+        raise ProblemError(502, "connector_output_invalid", "the lab run reported nothing")
+    return await measurement.ingest_connector_sync(
+        session,
+        ctx,
+        store,
+        source,
+        resource=LAB_RESOURCE,
+        window=SyncWindow(days[0], days[-1]),
+        result=result,
+    )

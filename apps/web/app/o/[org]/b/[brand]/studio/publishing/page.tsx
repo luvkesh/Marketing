@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { api, data } from "@/lib/api";
 import { placement } from "@/lib/calendar";
-import { NEEDS_ATTENTION, byUrgency, inZone, publicationStatus } from "@/lib/publishing";
+import { NEEDS_ATTENTION, attemptsText, byUrgency, inZone, publicationStatus } from "@/lib/publishing";
 
 /** Every scheduled, published and hand-posted publication of the brand (backlog 5.4.7). */
 export default async function Publishing({ params }: { params: Promise<{ org: string; brand: string }> }) {
@@ -77,9 +77,18 @@ export default async function Publishing({ params }: { params: Promise<{ org: st
                     </td>
                     <td className="px-4 py-2">
                       <Badge tone={status.tone}>{status.label}</Badge>
+                      {attemptsText(p) ? <span className="block text-[12px] text-fg-muted">{attemptsText(p)}</span> : null}
                     </td>
                     <td className="px-4 py-2 text-[13px]">
                       {p.reason ?? (p.mode === "assisted" ? p.mode_reason : null) ?? ""}
+                      {p.status === "awaiting_person" ? (
+                        <>
+                          {" "}
+                          <Link className="text-accent hover:underline" href={`${base}/adaptations/${p.adaptation_id}`}>
+                            Copy and media to post
+                          </Link>
+                        </>
+                      ) : null}
                       {p.url ? (
                         <>
                           {" "}

@@ -30,9 +30,11 @@ from mos.integrations import service as integrations
 from mos.integrations.models import IntegrationAccount
 from mos.measurement import posts as post_numbers
 from mos.outbox import service as outbox
+from mos.planning import calendar
 from mos.planning.models import CalendarEntry
 from mos.publishing import capabilities
 from mos.publishing.models import LIVE, OPEN, Publication
+from mos.tenancy.models import Brand
 
 DEPARTMENT = "organic_social"
 EARLIEST = timedelta(minutes=-1)
@@ -77,13 +79,28 @@ async def listed(
     *,
     adaptation_id: UUID | None = None,
     status: str | None = None,
+    calendar_from: date | None = None,
+    calendar_to: date | None = None,
     limit: int = 200,
 ) -> list[Publication]:
+    """Newest time first. ``calendar_from`` and ``calendar_to`` (both or neither) keep the
+    publications whose calendar entry is planned between those days of the brand's calendar,
+    as the calendar lists its entries (backlog 5.4.7)."""
     query = select(Publication).where(Publication.brand_id == brand_id)
     if adaptation_id is not None:
         query = query.where(Publication.adaptation_id == adaptation_id)
     if status is not None:
         query = query.where(Publication.status == status)
+    if (calendar_from is None) != (calendar_to is None):
+        raise ProblemError(422, "invalid_period", "give both calendar_from and calendar_to")
+    if calendar_from is not None and calendar_to is not None:
+        brand = await session.get(Brand, brand_id)
+        if brand is None:
+            raise not_found("brand")
+        low, high = calendar.local_range(calendar.zone(brand), calendar_from, calendar_to)
+        query = query.join(CalendarEntry, CalendarEntry.id == Publication.calendar_entry_id).where(
+            CalendarEntry.planned_at >= low, CalendarEntry.planned_at < high
+        )
     query = query.order_by(Publication.scheduled_at.desc(), Publication.id.desc()).limit(limit)
     return list(await session.scalars(query))
 
@@ -206,6 +223,7 @@ async def schedule(
         organization_id=ctx.org_id,
         brand_id=brand_id,
         adaptation_id=adaptation.id,
+        calendar_entry_id=adaptation.calendar_entry_id,
         integration_account_id=account.id if account is not None else None,
         channel=adaptation.channel,
         format=adaptation.format,

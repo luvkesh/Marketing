@@ -12,6 +12,12 @@ Last updated: 2026-12-14 · Current phase: **P5 Multichannel organic publishing 
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P5 PR "Studio publishing, part 2": backlog 5.4.7 (the rest).
+  - `publication.calendar_entry_id` (migration 0066: the adaptation's calendar entry, filled for existing rows, then required) and `GET /brands/{b}/publications?calendar_from=&calendar_to=` (the posts of the entries planned between two days of the brand's calendar).
+  - Calendar: the month, week and list views mark each entry with its most urgent post ("Post needs a person", "To post by hand", "Post awaiting approval", "Post scheduled", "Posted"; cancelled and deleted ones do not count).
+  - Studio: a post to make by hand shows "What to post": the time, each copy field to copy exactly as approved, and each medium to download (or "No media: text only"); tries are shown when there was more than one or the outcome is in doubt, on the card and in `/studio/publishing`.
+  - Verified: `tests/test_publications.py` (the entry on each publication, the calendar range, a one-sided range refused; the raw-insert isolation test now names the column), the publishing, P5 exit and community suites; vitest `publishing.test.ts`; e2e `studio-publishing.spec.ts` (what to post, the calendar marker), `calendar.spec.ts`, `calendar-proposals.spec.ts`. Migration up, down, up and `alembic check` clean.
+  - Not done: edit and delete of published posts from the Studio, an email notice.
 - P5 PR "Adaptation modes checked": backlog 5.2.1.
   - QA check `adaptation_mode@1` (adaptations): `reuse` keeps the master content's headline, core message, body and CTA words as written (spacing aside); `minor` may change at most 25% of each field's words (in order; cutting is allowed); `convert`, `redevelop` and `original` are free. Tags and buttons are not checked; a thread's posts are. Findings name the field.
   - The Studio's adaptation editor now defaults to "Convert to another form" and its hint says what QA checks; the check shows as "Text matches how it was adapted". Test fixtures that wrote unrelated text as "minor" now say "convert".

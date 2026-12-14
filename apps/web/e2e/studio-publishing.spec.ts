@@ -41,6 +41,10 @@ test("studio publishing: schedule to a simulated account, post one by hand, move
   await expect(panel.getByText("Added to the posts a person makes by hand.")).toBeVisible();
   const byHand = panel.getByTestId("publication").filter({ hasText: "By hand" });
   await expect(byHand.getByText("to post by hand")).toBeVisible();
+  // The person sees what to post, exactly as approved: the copy to paste and the media.
+  const task = byHand.getByTestId("post-by-hand");
+  await expect(task.getByLabel("Text")).toHaveValue("Escape to the hills this monsoon. #monsoon");
+  await expect(task.getByText("No media: text only.")).toBeVisible();
 
   // Marking it posted needs a link to a LinkedIn post.
   await byHand.getByLabel("Link to the post").fill("https://example.com/post/1");
@@ -68,4 +72,10 @@ test("studio publishing: schedule to a simulated account, post one by hand, move
   await expect(rows).toHaveCount(2);
   await expect(rows.filter({ hasText: "By hand" }).getByText("posted by hand")).toBeVisible();
   await expect(rows.filter({ hasText: "Company page" }).getByText("cancelled")).toBeVisible();
+
+  // The calendar marks the entry with its post (the cancelled one does not count).
+  const brandBase = /^\/o\/[^/]+\/b\/[^/]+/.exec(new URL(writer.url()).pathname)![0];
+  await writer.goto(`${brandBase}/calendar?view=list&date=${dayFromNow(30)}`);
+  const entryRow = writer.getByRole("row").filter({ hasText: "Monsoon getaways" });
+  await expect(entryRow.getByTestId("post-mark")).toHaveText("Posted");
 });

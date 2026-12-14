@@ -184,6 +184,7 @@ class PublicationOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: UUID
     adaptation_id: UUID
+    calendar_entry_id: UUID = Field(description="The adaptation's calendar entry.")
     integration_account_id: UUID | None
     channel: str
     format: str
@@ -215,10 +216,19 @@ async def list_publications(
     maker: Maker,
     adaptation_id: UUID | None = None,
     status: Annotated[Status | None, Query()] = None,
+    calendar_from: date | None = None,
+    calendar_to: date | None = None,
 ) -> Any:
+    """Newest first (at most 200). With ``calendar_from`` and ``calendar_to``: the posts of
+    the calendar entries planned between those days, as the calendar shows them."""
     async with tenant_session(s.ctx, maker) as session:
         return await publications.listed(
-            session, s.brand_id, adaptation_id=adaptation_id, status=status
+            session,
+            s.brand_id,
+            adaptation_id=adaptation_id,
+            status=status,
+            calendar_from=calendar_from,
+            calendar_to=calendar_to,
         )
 
 

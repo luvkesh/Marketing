@@ -1,6 +1,7 @@
 """Comments on the brand's posts (backlog 5.6.1), read from the platforms into an inbox."""
 
 from datetime import datetime
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import (
@@ -12,7 +13,9 @@ from sqlalchemy import (
     Integer,
     String,
     UniqueConstraint,
+    Uuid,
 )
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
@@ -24,6 +27,7 @@ CATEGORIES = ("question", "praise", "complaint", "spam", "escalate")
 # Who put it in its category: a deterministic rule, an agent's suggestion or a person.
 CATEGORIZED_BY = ("rule", "agent", "person")
 MAX_TEXT = 10_000
+CONFIDENCES = ("low", "medium", "high")
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -69,6 +73,23 @@ class CommunityComment(IdMixin, TimestampMixin, Base):
             "status NOT IN ('handled', 'dismissed') OR decided_at IS NOT NULL",
             name="decision_has_time",
         ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "triage_id"],
+            [
+                "community_triage.organization_id",
+                "community_triage.brand_id",
+                "community_triage.id",
+            ],
+        ),
+        CheckConstraint(
+            "(suggested_reply IS NULL AND suggestion_note IS NULL "
+            "AND suggestion_confidence IS NULL) OR triage_id IS NOT NULL",
+            name="suggestion_has_triage",
+        ),
+        CheckConstraint(
+            f"suggestion_confidence IS NULL OR {_in('suggestion_confidence', CONFIDENCES)}",
+            name="suggestion_confidence_valid",
+        ),
         Index("ix_community_comment_brand_time", "brand_id", "commented_at"),
     )
 
@@ -96,6 +117,68 @@ class CommunityComment(IdMixin, TimestampMixin, Base):
     note: Mapped[str | None] = mapped_column(String(1000))
     decided_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # The community manager's suggestion (backlog 5.6.1 part 2, 5.6.2 part 2): the request
+    # that made it, why it chose the category, how sure it was, and a reply for a person to
+    # edit and send. Agents never send replies.
+    triage_id: Mapped[UUID | None]
+    suggestion_note: Mapped[str | None] = mapped_column(String(500))
+    suggestion_confidence: Mapped[str | None] = mapped_column(String(6))
+    suggested_reply: Mapped[str | None] = mapped_column(String(MAX_TEXT))
+
+
+# requested: waiting for the workflow. analysing: the agent is reading. answered: its
+# suggestions were applied to the comments still waiting. failed: it could not answer.
+TRIAGE_STATUSES = ("requested", "analysing", "answered", "failed")
+OPEN_TRIAGE = ("requested", "analysing")
+MAX_TRIAGE_COMMENTS = 50
+
+
+class CommunityTriage(IdMixin, TimestampMixin, Base):
+    """A person's request for the community manager agent to sort the new comments and
+    suggest replies. The comments it covers are chosen when the person asks: new ones that
+    nobody (no rule, agent or person) has categorized. Escalated comments are never sent to
+    the agent. What it suggested for each comment is kept in ``results``."""
+
+    __tablename__ = "community_triage"
+    __table_args__ = (
+        brand_fk(),
+        # The target of the comments' brand-scoped reference to it.
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "agent_execution_id"],
+            ["agent_execution.organization_id", "agent_execution.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "workflow_instance_id"],
+            ["workflow_instance.organization_id", "workflow_instance.id"],
+        ),
+        CheckConstraint(_in("status", TRIAGE_STATUSES), name="status_valid"),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        CheckConstraint(
+            "status <> 'answered' OR agent_execution_id IS NOT NULL", name="answered_has_run"
+        ),
+        CheckConstraint("status <> 'failed' OR reason IS NOT NULL", name="failed_has_reason"),
+        CheckConstraint(
+            f"cardinality(comment_ids) BETWEEN 1 AND {MAX_TRIAGE_COMMENTS}",
+            name="comments_range",
+        ),
+        Index("ix_community_triage_brand", "brand_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    status: Mapped[str] = mapped_column(String(10))
+    requested_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    comment_ids: Mapped[list[UUID]] = mapped_column(ARRAY(Uuid()))
+    workflow_instance_id: Mapped[UUID | None]
+    agent_execution_id: Mapped[UUID | None]
+    # One item per comment the agent answered: "comment_id", "category", "confidence",
+    # "applied" (false when the comment had moved on or the suggestion was refused) and
+    # "note" (why not, or what was dropped).
+    results: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    reason: Mapped[str | None] = mapped_column(String(1000))
+    data_realm: Mapped[str] = mapped_column(String(10))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 # queued: waiting for the reply workflow. awaiting_approval: the gateway asked for an

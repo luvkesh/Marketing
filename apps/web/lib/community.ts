@@ -74,3 +74,35 @@ export function repliesByComment<T extends { comment_id: string; created_at: str
   }
   return grouped;
 }
+
+/** The community manager's latest request, in one line (backlog 5.6.1 part 2). */
+export interface TriageLike {
+  status: string;
+  comment_ids: readonly string[];
+  results: readonly { applied: boolean; category: string; reply: boolean }[];
+  reason?: string | null;
+}
+
+export const OPEN_TRIAGE: ReadonlySet<string> = new Set(["requested", "analysing"]);
+
+function plural(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+export function triageText(t: TriageLike): { text: string; tone: "info" | "danger" | "success" } {
+  if (OPEN_TRIAGE.has(t.status)) {
+    return { text: `Reading ${plural(t.comment_ids.length, "new comment", "new comments")}.`, tone: "info" };
+  }
+  if (t.status === "failed") return { text: `Could not sort the comments: ${t.reason ?? "no reason given"}`, tone: "danger" };
+  const applied = t.results.filter((r) => r.applied);
+  const escalated = applied.filter((r) => r.category === "escalate").length;
+  const replies = applied.filter((r) => r.reply).length;
+  const skipped = t.results.length - applied.length;
+  const parts = [
+    `Sorted ${plural(applied.length, "comment", "comments")}`,
+    `sent ${escalated} to a person`,
+    `suggested ${plural(replies, "reply", "replies")}`,
+  ];
+  const tail = skipped ? ` ${plural(skipped, "comment was", "comments were")} sorted by people first.` : "";
+  return { text: `${parts.join(", ")}.${tail}`, tone: "success" };
+}

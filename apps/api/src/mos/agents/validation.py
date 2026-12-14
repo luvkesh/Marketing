@@ -64,6 +64,7 @@ from mos.agents.contracts import (
     BrandProfileRequest,
     BrandReview,
     CalculationSummary,
+    CommunityTriage,
     CopyRequest,
     KeywordClusters,
     KeywordRequest,
@@ -75,6 +76,7 @@ from mos.agents.contracts import (
     ResearchFindings,
     ResearchRequest,
     TaskGraphProposal,
+    TriageRequest,
 )
 from mos.agents.hybrid import figure_spans, normal, unapproved_figures
 from mos.agents.registry import registry
@@ -589,6 +591,42 @@ def _is_finding_ref(ref: str) -> bool:
     return True
 
 
+def _triage(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
+    """Every comment given is answered once, and only those. No reply is suggested for spam
+    or for a comment a person must answer, a reply fits the platform, and a figure in a
+    reply (a price, a discount, a date) is flagged for the person who sends it."""
+    assert isinstance(output, CommunityTriage)  # noqa: S101 (registered for this contract)
+    assert isinstance(given, TriageRequest)  # noqa: S101
+    known = {c.ref: c for c in given.comments}
+    issues = _links(
+        [c.ref for c in output.comments],
+        set(known),
+        "comments",
+        "unknown_comment",
+        "duplicate_comment",
+    )
+    answered = {c.ref for c in output.comments}
+    for ref in sorted(set(known) - answered):
+        issues.append(Issue("missing_comment", "block", "comments", ref))
+    for i, item in enumerate(output.comments):
+        at = f"comments[{i}].reply"
+        if item.reply is None:
+            continue
+        if item.category in ("spam", "escalate"):
+            issues.append(Issue("reply_not_allowed", "block", at, item.category))
+            continue
+        if not item.reply.strip():
+            issues.append(Issue("empty_reply", "block", at, "the reply is empty"))
+        comment = known.get(item.ref)
+        if comment is not None and len(item.reply) > comment.reply_limit:
+            issues.append(
+                Issue("too_long", "block", at, f"{len(item.reply)} > {comment.reply_limit}")
+            )
+        if numbers(item.reply):
+            issues.append(Issue("reply_figure", "flag", at, ", ".join(numbers(item.reply))))
+    return issues
+
+
 CHECKS: Final[dict[str, Check]] = {
     "data_analyst.narrative@1": _narrative,
     "cmo.task_graph@1": _task_graph,
@@ -600,6 +638,7 @@ CHECKS: Final[dict[str, Check]] = {
     "brand_profile.proposals@1": _profile,
     "creative.master_copy@1": _master_copy,
     "creative.adaptations@1": _adaptations,
+    "community.triage@1": _triage,
 }
 
 

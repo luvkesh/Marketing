@@ -19,6 +19,7 @@ with workflow.unsafe.imports_passed_through():
         ApprovalActivities,
         AuditActivities,
         CaptureActivities,
+        CommunityTriageActivities,
         ContentProductionActivities,
         DeletionActivities,
         ExportActivities,
@@ -54,6 +55,9 @@ with workflow.unsafe.imports_passed_through():
         ApprovalOutcome,
         ApprovalWaitRequest,
         AuditVerifyReport,
+        CommunityTriageReport,
+        CommunityTriageRequest,
+        CommunityTriageStep,
         ContentProductionReport,
         ContentProductionRunRequest,
         ContentProductionStep,
@@ -859,6 +863,45 @@ class OpportunitySuggestionWorkflow:
             )
         return OpportunitySuggestionReport(
             suggestion_id=request.suggestion_id, status=step.status, reason=step.reason
+        )
+
+
+TRIAGE_FAILED = "The comment sorting workflow failed. Ask for suggestions again."
+
+
+@workflow.defn(name="CommunityTriage")
+class CommunityTriageWorkflow:
+    """Sorts one person's batch of new comments (community_triage.py, backlog 5.6.1 part 2),
+    started by the outbox relay under ``request.workflow_id``: the community manager suggests
+    categories and replies, which people change and send. A step that fails fails the
+    request, so a person can ask again."""
+
+    @workflow.run
+    async def run(self, request: CommunityTriageRequest) -> CommunityTriageReport:
+        try:
+            step: CommunityTriageStep = await workflow.execute_activity_method(
+                CommunityTriageActivities.prepare,
+                request,
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            if step.next == "sort" and step.task_id is not None:
+                await _agent_task(request.org_id, step.task_id)
+                step = await workflow.execute_activity_method(
+                    CommunityTriageActivities.record,
+                    args=[request, step.task_id],
+                    start_to_close_timeout=DB_TIMEOUT,
+                    retry_policy=DB_RETRY,
+                )
+        except (ActivityError, ChildWorkflowError):
+            step = await workflow.execute_activity_method(
+                CommunityTriageActivities.fail,
+                args=[request, TRIAGE_FAILED],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+        return CommunityTriageReport(
+            triage_id=request.triage_id, status=step.status, reason=step.reason
         )
 
 

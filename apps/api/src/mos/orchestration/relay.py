@@ -39,6 +39,8 @@ turned into Temporal calls:
   publication again (signal-with-start, so a rescheduled hold starts a new run);
 - ``community.reply.requested`` starts ``Reply``, which sends a person's reply to a comment
   through the gateway and the connector worker (once, verified);
+- ``community.triage_requested`` starts ``CommunityTriage``, which has the community manager
+  sort the new comments and suggest replies once (people then send them, or it fails);
 - ``org.deletion_scheduled`` starts ``OrgDeletion``, which purges the organization when the
   deletion is due, and ``org.deletion_cancelled`` signals it to read the deletion again;
 - events about a workflow run that a ``TaskGraph`` drives (the event names it as the run's
@@ -78,6 +80,7 @@ from mos.orchestration.types import (
     AccountSyncRequest,
     AdaptationProductionRunRequest,
     ApprovalWaitRequest,
+    CommunityTriageRequest,
     ContentProductionRunRequest,
     DataExportRequest,
     GraphRequest,
@@ -96,6 +99,7 @@ from mos.orchestration.workflows import (
     AccountSyncWorkflow,
     AdaptationProductionWorkflow,
     ApprovalWaitWorkflow,
+    CommunityTriageWorkflow,
     ContentProductionWorkflow,
     DataExportWorkflow,
     MonthlyPlanWorkflow,
@@ -154,6 +158,7 @@ class Relay:
             "publishing.publication.rescheduled": self._start_publish,
             "publishing.publication.cancelled": self._signal_publish,
             "community.reply.requested": self._start_reply,
+            "community.triage_requested": self._start_community_triage,
         }
 
     async def deliver(self, event: OutboxEvent) -> None:
@@ -312,6 +317,18 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # analysed once already
             await self._client.start_workflow(
                 OpportunitySuggestionWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_community_triage(self, event: OutboxEvent) -> None:
+        request = CommunityTriageRequest(org_id=event.organization_id, triage_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # sorted once already
+            await self._client.start_workflow(
+                CommunityTriageWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

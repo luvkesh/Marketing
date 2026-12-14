@@ -81,4 +81,12 @@ test("community: comments come in, a rule sends some to a person, people decide 
   await expect(reply).toHaveCount(1);
   await expect(reply.getByText("Sending", { exact: true })).toBeVisible();
   await expect(reply.getByText("Thank you, we have sent you a message.")).toBeVisible();
+
+  // The community manager (an AI agent) is asked to sort the new comments; with no worker
+  // here it stays reading, and nothing is sent.
+  const triage = page.getByTestId("triage");
+  await expect(triage.getByText("AI suggestions", { exact: true })).toBeVisible();
+  await triage.getByRole("button", { name: "Suggest categories and replies" }).click();
+  await expect(triage.getByText(/^Reading \d+ new comments?\.$/)).toBeVisible();
+  await expect(triage.getByRole("button", { name: "Suggest categories and replies" })).toHaveCount(0);
 });

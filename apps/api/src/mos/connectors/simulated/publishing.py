@@ -60,6 +60,7 @@ from mos.connectors.sdk import (
     TransientError,
     Verification,
 )
+from mos.core.text_length import length
 
 ACTIONS = ("content.publish", "content.edit_published", "content.delete", "community.reply")
 # The longest reply each platform takes (X counts a reply as a post).
@@ -477,7 +478,8 @@ class SimulatedPublisher:
             raise PermanentError("no comment to reply to")
         if not isinstance(text, str) or not text.strip():
             raise PermanentError("nothing to say: the reply is empty")
-        if len(text) > REPLY_LIMIT[self.channel]:
+        weighted = length(text, "x_weighted") if self.channel == "x" else len(text)
+        if weighted > REPLY_LIMIT[self.channel]:
             raise PermanentError(f"a reply takes at most {REPLY_LIMIT[self.channel]} characters")
         digest = hashlib.sha256(f"{account.account_ref}|{_sent_as(action)}|{n}|r".encode())
         reply = _Reply(

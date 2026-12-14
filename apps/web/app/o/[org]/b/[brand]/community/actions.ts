@@ -57,3 +57,20 @@ export async function replyToComment(
   revalidatePath(root);
   return { ok: "Queued: it goes out through the Action Gateway as you, and shows Sent once the platform returns it." };
 }
+
+/** Ask the community manager to sort the new comments and suggest replies; nothing is sent. */
+export async function askForTriage(
+  org: string,
+  brand: string,
+  _prev: FormState,
+  _form: FormData,
+): Promise<FormState> {
+  const root = `/o/${org}/b/${brand}/community`;
+  const client = await api(root);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/comment-triages", {
+    params: { path: { org_id: org, brand_id: brand } },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(root);
+  return { ok: "Asked: the suggestions appear on the comments when the agent has read them." };
+}

@@ -35,6 +35,7 @@ from mos.measurement import service as measurement
 from mos.orchestration import (
     adaptation_production,
     agent_tasks,
+    community_triage,
     content_production,
     monthly_plan,
     opportunity_suggestion,
@@ -53,6 +54,8 @@ from mos.orchestration.types import (
     ApprovalOutcome,
     AuditChainBreak,
     AuditVerifyReport,
+    CommunityTriageRequest,
+    CommunityTriageStep,
     ContentProductionRunRequest,
     ContentProductionStep,
     DataExportReport,
@@ -461,6 +464,41 @@ class ResearchQuestionActivities:
         ctx = _system(request.org_id)
         async with tenant_session(ctx, self.maker) as session:
             return await research_question.fail(session, ctx, request, reason)
+
+
+@dataclass
+class CommunityTriageActivities:
+    """The community triage's database steps (community_triage.py), each its own
+    transaction."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="community_triage_prepare")
+    async def prepare(self, request: CommunityTriageRequest) -> CommunityTriageStep:
+        info = activity.info()
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await community_triage.prepare(
+                    session, ctx, request, f"{info.workflow_id}/{info.workflow_run_id}"
+                )
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="community_triage_record")
+    async def record(self, request: CommunityTriageRequest, task_id: UUID) -> CommunityTriageStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await community_triage.record(session, ctx, request, task_id)
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="community_triage_fail")
+    async def fail(self, request: CommunityTriageRequest, reason: str) -> CommunityTriageStep:
+        ctx = _system(request.org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            return await community_triage.fail(session, ctx, request, reason)
 
 
 @dataclass

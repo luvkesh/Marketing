@@ -16,14 +16,17 @@ from temporalio.exceptions import ApplicationError
 from mos.connectors.ratelimit import RateLimiter
 from mos.connectors.sdk import SyncWindow
 from mos.core.db import OrgContext, tenant_session
-from mos.core.errors import ProblemError
+from mos.core.errors import ProblemError, not_found
 from mos.core.storage import ObjectStore
+from mos.governance import approvals
+from mos.governance.models import Approval
 from mos.integrations import service as integrations
 from mos.orchestration import agent_tasks, weekly_review
 from mos.orchestration.agent_tasks import AgentServices
 from mos.orchestration.types import (
     AgentTaskReport,
     AgentTaskRequest,
+    ApprovalOutcome,
     ReviewPlan,
     ReviewRequest,
     SyncReport,
@@ -177,6 +180,32 @@ class ReviewActivities:
         ctx = _system(org_id)
         async with tenant_session(ctx, self.maker) as session:
             return await weekly_review.finish(session, ctx, instance_id)
+
+
+@dataclass
+class ApprovalActivities:
+    """Reads and expires approvals for ``ApprovalWait`` (governance/approvals.py)."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="approval_check")
+    async def check(self, org_id: UUID, approval_id: UUID) -> ApprovalOutcome:
+        async with tenant_session(_system(org_id), self.maker) as session:
+            row = await session.get(Approval, approval_id)
+            if row is None:
+                raise as_application_error(not_found("approval"))
+            return ApprovalOutcome(approval_id=row.id, status=row.status, expires_at=row.expires_at)
+
+    @activity.defn(name="approval_expire")
+    async def expire(self, org_id: UUID, approval_id: UUID, at: datetime) -> ApprovalOutcome:
+        """Expires the approval as of ``at`` (the workflow's timer), unless a person decided
+        first; the row is locked, so the two cannot both win."""
+        ctx = _system(org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            row = await approvals.expire(session, ctx, approval_id, now=at)
+            if row is None:
+                raise as_application_error(not_found("approval"))
+            return ApprovalOutcome(approval_id=row.id, status=row.status, expires_at=row.expires_at)
 
 
 @asynccontextmanager

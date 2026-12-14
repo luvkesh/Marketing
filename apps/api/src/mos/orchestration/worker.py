@@ -21,11 +21,17 @@ from mos.core.storage import ObjectStore, S3ObjectStore
 from mos.knowledge.embeddings import embedder_from_settings
 from mos.model_gateway.service import build_gateway
 from mos.orchestration import client as temporal
-from mos.orchestration.activities import AgentActivities, ReviewActivities, SyncActivities
+from mos.orchestration.activities import (
+    AgentActivities,
+    ApprovalActivities,
+    ReviewActivities,
+    SyncActivities,
+)
 from mos.orchestration.agent_tasks import AgentServices
 from mos.orchestration.queues import POOLS, Pool, task_queue
 from mos.orchestration.workflows import (
     AgentTaskWorkflow,
+    ApprovalWaitWorkflow,
     IntegrationSyncWorkflow,
     WeeklyReviewWorkflow,
 )
@@ -50,11 +56,20 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
     register the same types."""
     if pool == "orchestration":
         review = ReviewActivities(deps.maker)
-        return [IntegrationSyncWorkflow, AgentTaskWorkflow, WeeklyReviewWorkflow], [
+        waits = ApprovalActivities(deps.maker)
+        workflows: list[type] = [
+            IntegrationSyncWorkflow,
+            AgentTaskWorkflow,
+            WeeklyReviewWorkflow,
+            ApprovalWaitWorkflow,
+        ]
+        return workflows, [
             review.prepare,
             review.add_review,
             review.apply_review,
             review.finish,
+            waits.check,
+            waits.expire,
         ]
     if pool == "agents":
         if deps.agents is None:

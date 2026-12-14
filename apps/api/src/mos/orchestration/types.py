@@ -1,7 +1,7 @@
 """Workflow and activity inputs and results. Plain Pydantic models: workflow code imports
 them, so they must not import anything with side effects."""
 
-from datetime import date
+from datetime import date, datetime
 from typing import Literal
 from uuid import UUID
 
@@ -96,3 +96,27 @@ class ReviewReport(BaseModel):
     # The Brand Guardian's verdict on the narrative, when it gave one.
     verdict: str | None = None
     skipped: list[str] = []
+
+
+APPROVAL_DECIDED = "approval_decided"
+
+
+class ApprovalWaitRequest(BaseModel):
+    """Wait for a person's decision on one approval (``ApprovalWait``)."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    approval_id: UUID
+    # How often the approval is read again in case a decision's signal was missed.
+    recheck_seconds: int = Field(default=900, ge=1, le=86_400)
+
+    @property
+    def workflow_id(self) -> str:
+        return f"approval:{self.approval_id}"
+
+
+class ApprovalOutcome(BaseModel):
+    approval_id: UUID
+    # approved, rejected, expired or void; pending only between checks.
+    status: str
+    expires_at: datetime

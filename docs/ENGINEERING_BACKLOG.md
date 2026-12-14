@@ -247,6 +247,66 @@ Started 2026-12-14, after the P3 exit criteria passed in tests (3.6.1) and the P
 |---|---|---|---|---|
 | 4.6.1 | (built 2026-12-14: part 1 `GET /asset-versions/{id}/qa-history` and the asset page's QA history; part 2 `tests/test_p4_exit.py` and `e2e/p4-exit.spec.ts` show the three exit criteria) P4 exit demo: an approved brief → master content → three channel adaptations with assets → QA with one failed cycle and its revision; asset versions show cost, model, licence and QA history; a repeated generation is refused as a duplicate (API test + e2e) | M | all above | the three P4 exit criteria are each shown by a test |
 
+## Phase 5 — Multichannel organic (task level, 2026-12-14)
+Planned 2026-12-14, once the P4 backlog was built and its three exit criteria passed in tests (4.6.1), by the owner's standing instruction to continue straight into later phases. P5 exit criteria are in DEVELOPMENT_ROADMAP.md. Platform order follows OD-05 (India first): Instagram, YouTube, Facebook Pages, LinkedIn Pages, X; WhatsApp Business (OD-15) sends templates to opted-in contacts, which is messaging rather than posting, so it follows in P6 with email consent (E6.5).
+
+**Ground rules for P5.**
+- **Every publish is an `ActionRequest`** (`content.publish`, `content.edit_published`, `content.delete`) evaluated by the Action Gateway with the brand's autonomy, policies and pause switches; connectors run only with an execution token the gateway issued (CLAUDE.md constraint 2). The first publish on a new channel account always needs a person (AUTONOMY_POLICY.md).
+- **Published means verified**: a post is `published` only once the platform's own read returns it (id and permalink); a send that timed out is `unknown` and is reconciled by reading before any retry (constraint 9).
+- **One post per publication**: the idempotency key is the publication's id, unique in the database; retries, double clicks and replays read before they write.
+- **Approved and checked on the day**: only an approved adaptation whose newest QA passed can be scheduled, and a `pre_publish` QA review runs again at the due time (claims and licences valid that day, prohibited terms as they are then); a failure holds the publication for a person.
+- **Simulated first, live when credentials exist**: every connector has a simulated twin (`data_realm='demo'`, badged) with injectable failures; live calls need the platform apps the owner registers (Meta, Google, LinkedIn, X) and their reviews. Nothing scrapes or automates a browser against platform terms; without API access the publication goes to assisted mode.
+- **Docs before code**: each connector's README lists the official pages read and the date (constraint 14); platform costs (X charges per post) go to COST_MODEL.md and the usage ledger.
+
+**Read 2026-12-14 (official docs).** Instagram: container → `media_publish`, JPEG only at a public URL, containers expire after 24 hours, 100 API-published posts per account per moving 24 hours (`content_publishing_limit`), carousels up to 10, no native scheduling ([content publishing](https://developers.facebook.com/docs/instagram-platform/content-publishing/)). Facebook Pages: `/{page}/feed` and `/{page}/photos` with a Page token and `pages_manage_posts`; native scheduling 10 minutes to 30 days ahead; delete by post id ([posts](https://developers.facebook.com/docs/pages-api/posts)). LinkedIn: `POST /rest/posts` with `Linkedin-Version` (202611) and `w_organization_social`, images through `/rest/images?action=initializeUpload`, the post URN in `x-restli-id`, idempotent deletes ([Posts API](https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/posts-api), [Images API](https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/images-api)). YouTube: `videos.insert` costs 1 unit of a separate 100-uploads-a-day bucket per project; uploads from unverified projects are no longer locked private ([videos.insert](https://developers.google.com/youtube/v3/docs/videos/insert), [quota and audits](https://developers.google.com/youtube/data/guides/quota_and_compliance_audits)). X: `POST /2/tweets` (OAuth 2.0 user context, `tweet.write`), images through `POST /2/media/upload` (JPG, PNG, GIF or WEBP up to 5 MB), pay-per-use at USD 0.015 a post and USD 0.20 for a post with a URL ([create post](https://docs.x.com/x-api/posts/create-post), [media upload](https://docs.x.com/x-api/media/upload-media), [pricing](https://docs.x.com/x-api/getting-started/pricing)).
+
+### E5.1 Capability profiles
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 5.1.1 | Publishing capabilities in each platform's versioned `CapabilityProfile`: the channel formats it publishes, media it accepts, native scheduling or ours, edit and delete support, how a post is verified, documented caps (Instagram 100 a day, YouTube 100 uploads a day per project), per-post cost, unavailable markets, docs and date; `GET /capabilities` | M | 4.2.1, 2.5.1 | every calendar placement maps to a profile that publishes it by API, by assisted mode, or not at all, with the reason |
+| 5.1.2 | Publish mode per connected account: `api` when the account's sign-in granted the publishing scopes and the profile publishes the format, else `assisted`; shown wherever an account is chosen | S | 5.1.1, 2.5.3 | a missing scope or format shows assisted mode with the reason, never a failing publish |
+
+### E5.2 Channel adaptation
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 5.2.1 | Adaptation modes checked: `reuse` must equal the master's text, `minor` stays within a small edit distance of it, the others are free; QA check `adaptation_mode@1`; text-only formats (X, LinkedIn, Facebook text posts) need no media | S | 4.2.2, 4.4.1 | a "reuse" that changed the text fails QA naming the field |
+
+### E5.3 Publishing engine
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 5.3.1 | `publication`: one approved adaptation to one connected account at a time in the brand's time zone (stored UTC); states planned → scheduled → publishing → published / failed / unknown / held / cancelled / deleted, assisted_pending; unique idempotency key; external id, permalink, verified_at, attempts; API to schedule, reschedule, cancel; audit | M | 4.2.2, 2.4.1 | only an approved adaptation whose newest QA passed can be scheduled; one open publication per adaptation and account |
+| 5.3.2 | `PublishWorkflow` (Temporal): at the due time a `pre_publish` QA review, then an `ActionRequest` `content.publish`; on allow, the connector runs with the execution token and the publication's idempotency key; `unknown` reconciles by reading before any retry; `published` only after the platform's read verifies it | L | 5.3.1, 2.4.1, 2.2.3 | a timeout after send never posts twice; a QA or policy refusal holds the publication with the reason |
+| 5.3.3 | Failures: transient errors retry with backoff inside the slot; an expired or revoked sign-in flags the account `reauth_required`, holds its open publications and notifies the owner; a permanent error fails with the platform's reason; delete and edit of published posts through the gateway | M | 5.3.2, 2.5.3 | P5 exit 3 shown by a test with the simulated connector |
+| 5.3.4 | Duplicate protection: the same publication submitted twice, retried after a crash, replayed by Temporal or clicked twice yields one post (the simulated connector counts sends) | S | 5.3.2 | P5 exit 2 shown by a test |
+| 5.3.5 | Assisted mode: when the account or format cannot publish by API, a task for a person with the final copy, downloads and the time; the person pastes the post's URL, which must match the platform's URL pattern; marked "assisted, unverified" until a connected read finds it | M | 5.3.1, 5.1.2 | P5 exit 4: the UI says why it is assisted |
+
+### E5.4 Platform connectors
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 5.4.1 | Simulated publishing for Instagram, Facebook, LinkedIn, YouTube and X: deterministic ids and permalinks, reads that verify, injectable transient, auth-expired, rate-limited and unknown-after-send failures | M | 5.3.2 | the engine's tests run on it; its posts are demo and badged |
+| 5.4.2 | Instagram publishing (Facebook Login path): image and carousel containers from short-lived presigned JPEG URLs, container status polling, `media_publish`, the publishing limit read first, verify by reading the media's permalink; reels once video assets exist | L | 5.4.1, 2.6.5, app review | a container that errors or expires fails with Meta's reason |
+| 5.4.3 | Facebook Page publishing: text and photo posts with the Page token, Meta's scheduling not used (ours is), verify by reading the post, delete | M | 5.4.1, 2.6.5, app review | a post is verified with its permalink |
+| 5.4.4 | LinkedIn organization posts: LinkedIn sign-in provider (`w_organization_social`, `r_organization_social`), Images API upload, Posts API with the pinned `Linkedin-Version`, verify by reading the post URN, delete | L | 5.4.1, 2.5.3, Community Management API access | the version header is pinned and checked against LinkedIn's sunset dates |
+| 5.4.5 | X posts: OAuth 2.0 with PKCE (`tweet.read`, `tweet.write`, `users.read`, `media.write`, `offline.access`), media upload, create post, verify by reading it, delete; the per-post charge recorded in the usage ledger before the send and reconciled after | M | 5.4.1, 2.5.3, X developer account | a post with a URL is priced at the URL rate |
+| 5.4.6 | YouTube uploads: video assets (MP4 inspected for duration, size and frame rate) in the asset library, resumable `videos.insert` with privacy and our scheduling, verify by `videos.list`; quota per project tracked | L | 5.4.1, 4.3.1, Google verification of `youtube.upload` | an upload over the day's quota waits for the next day instead of failing |
+| 5.4.7 | Publishing in the Studio and calendar: schedule an approved adaptation to a connected account, see its state, verified link, attempts and reason, cancel or reschedule; calendar entries show scheduled and published posts; assisted tasks with copy and downloads | L | 5.3.x, 4.5.2 | simulated accounts and posts are badged |
+
+### E5.5 Post analytics
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 5.5.1 | Per-post metrics (Instagram media insights, Facebook post insights, LinkedIn share statistics, X public metrics, YouTube Analytics) synced into measurement for each verified post, by post entity, with the raw response kept; shown on the publication with provenance and freshness | L | 5.4.x, 2.6.5 | P5 exit 5: a post's numbers trace to the stored response; missing is not zero |
+
+### E5.6 Community foundations
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 5.6.1 | Comments on the brand's verified posts read into an inbox (read-only sync), classified by a draft agent (question, praise, complaint, spam, escalate) | M | 5.4.x | nothing is replied to automatically |
+| 5.6.2 | Routine replies drafted by an agent, sent only as `community.reply` through the gateway after approval; escalation topics (AUTONOMY_POLICY.md) always go to a person | M | 5.6.1, 2.4.1 | a reply on an escalation topic is never sent without a person |
+
+### E5.7 Exit
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 5.7.1 | P5 exit demo: approved adaptations published to three platforms (simulated in CI, live where the apps are approved) with verified ids and links; duplicates yield one post; an expired sign-in holds publications and notifies the owner; an unsupported format goes to assisted mode; post metrics shown with provenance (API test + e2e) | M | all above | the five P5 exit criteria are each shown by a test; live publishing waits on the platform apps |
+
 ## Phases 3–9 (epic level)
 | Epic | Features | Depends on |
 |---|---|---|

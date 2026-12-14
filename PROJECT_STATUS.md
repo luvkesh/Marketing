@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #59 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #60 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,11 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "task graphs carry on" (stacked on live updates): finishes what 2.2.3 left to the relay. A run carries on by itself after a review and when it is resumed.
+  - A `TaskGraph` claims its workflow instance on its first round (`temporal_workflow_id`, audited); runs another workflow drives are left alone. Outbox events about a claimed run name its graph as `driver`.
+  - The outbox relay wakes the graph (signal-with-start, `graph_changed`) when a task is approved or moves on, a task fails, is rejected or cancelled, a task is added, or the run is resumed from a hold. A running graph reads its graph again before ending; an ended one starts again.
+  - Verified: 17 tests of which events wake which graph, 2 database tests (claiming, events naming the driver, one audit; a weekly-review run is left alone), 1 against the Temporal dev server (a paused run's graph stops at once; resuming runs the first task; approving it runs the second, with no one restarting anything; run 3 times). Full API suite: 1,053 passed.
+  - Not yet: keeping a graph's own limits across restarts (they fall back to the defaults, which are stricter), a page to review a task's output (task reviews happen in workflows only, such as the weekly review's Brand Guardian).
 - P2 PR "workflow live updates" (stacked on workflow runs): backlog 2.2.6, second part (acceptance: live via SSE).
   - `GET /orgs/{o}/brands/{b}/workflows/events` streams server-sent events from the organization's Redis stream (written by the outbox relay), filtered to the brand or one run: what changed (type, run, entity, state), never the event's data. A new listener starts at now; a reconnect continues after `Last-Event-ID`. Each connection ends after `MOS_EVENTS_STREAM_SECONDS` (300) so access is checked again; idle ones send comments every 15 seconds. No database connection is held while streaming.
   - Stream reading and publishing moved to `mos.outbox.stream`, shared by the relay and the API. Agent execution events now carry their workflow run.
@@ -22,7 +27,7 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
   - API: `GET /orgs/{o}/brands/{b}/workflows` (runs by status, newest first, task counts per state), `GET …/workflows/{id}` (tasks by depth with their dependencies, agent runs, spend in exact nanos and last outcome), `POST …/pause` and `…/resume` (`governance.manage`, a reason to pause, refused if the run changed since it was shown). Pausing and resuming are state machine transitions with audit and outbox events; a paused run starts no new tasks.
   - Web: Workflows page (new nav entry) with tabs All, Running, Paused or blocked, Ended; a run's page shows the task graph in columns by depth and, for owners and admins, Pause and Resume.
   - Verified: 7 API tests (listing and filters, the graph with dependencies and spend, brand and organization isolation incl. brand-limited members, pause/resume with audit and outbox events, stale versions, refused moves, permissions), 5 web unit tests, 1 browser test (a seeded weekly-review-shaped run: graph, pause with a reason, resume, tabs). Full API suite: 1,027 passed; web: 68 unit tests, 17 browser tests.
-  - Not yet: cancelling a run from the page, restarting the task graph on resume or after a review (relay), filtering by workflow type.
+  - Not yet: cancelling a run from the page, filtering by workflow type.
 - P2 PR "autonomy settings" (stacked on MFA step-up): backlog 2.4.3 (acceptance: resolution rules tested).
   - Resolution moved into one pure function (`mos.governance.autonomy`) that the gateway and the new preview share. The preview lists every place whose effective level would move, with what agents may do before and after and whether it unlocks more.
   - `POST /governance/autonomy/preview` and `PUT /governance/autonomy`: raising any effective level needs the preview's hash (so the person saw exactly what it unlocks; a preview made stale by another change is refused) and MFA step-up. Lowering applies at once; the same level again changes nothing. Brand-limited admins change only their brands.

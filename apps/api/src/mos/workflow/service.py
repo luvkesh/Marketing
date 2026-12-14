@@ -148,13 +148,14 @@ async def add_task(
         "depends_on": len(parents),
     }
     await audit.record(session, ctx, "task.created", "task", task.id, data)
+    driver = {"driver": instance.temporal_workflow_id} if instance.temporal_workflow_id else {}
     await outbox.emit(
         session,
         ctx,
         "task.created",
         "task",
         task.id,
-        {**data, "state": "draft"},
+        {**data, "state": "draft", **driver},
         brand_id=instance.brand_id,
     )
     return task
@@ -214,10 +215,30 @@ async def transition(
     await audit.record(
         session, ctx, f"{prefix}.transition", kind, item.id, {**data, "reason": evidence.reason}
     )
+    driver = await _driver(session, item)
     await outbox.emit(
-        session, ctx, f"{prefix}.state_changed", kind, item.id, data, brand_id=item.brand_id
+        session,
+        ctx,
+        f"{prefix}.state_changed",
+        kind,
+        item.id,
+        {**data, "driver": driver} if driver else data,
+        brand_id=item.brand_id,
     )
     return item
+
+
+async def _driver(session: AsyncSession, item: WorkflowInstance | Task) -> str | None:
+    """The Temporal workflow that drives the item's run, if one claimed it: events carry it,
+    so the relay can wake that workflow without reading the database."""
+    if isinstance(item, WorkflowInstance):
+        return item.temporal_workflow_id
+    driver: str | None = await session.scalar(
+        select(WorkflowInstance.temporal_workflow_id).where(
+            WorkflowInstance.id == item.workflow_instance_id
+        )
+    )
+    return driver
 
 
 async def _not_allowed(

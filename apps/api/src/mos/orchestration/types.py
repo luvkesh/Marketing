@@ -139,6 +139,10 @@ class GraphRequest(BaseModel):
         return f"task-graph:{self.instance_id}"
 
 
+# Tells a running TaskGraph to read its graph again before it ends (outbox relay).
+GRAPH_CHANGED = "graph_changed"
+
+
 class GraphStep(BaseModel):
     ready: list[UUID] = []
     waiting: int = 0

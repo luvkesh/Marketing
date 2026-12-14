@@ -1,1 +1,13 @@
-{}
+{
+  "cmo.monthly_planner@1": {
+    "baseline": null,
+    "baseline_score": null,
+    "cases": 5,
+    "cost_nanos": 177573200,
+    "definition_hash": "c3468554d9cf15b53fbb59fb781ed55e6a19ac88fbaf78474a1683d02c30f1cf",
+    "eval_set_digest": "fffccece7e7e0de210c325f649417e32a31dfbc565e5ca7b32de04ebd9792285",
+    "route": "anthropic/claude-opus-5-5 (routing v2)",
+    "run_on": "2026-12-14",
+    "score": 1.0
+  }
+}

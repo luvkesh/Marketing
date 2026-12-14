@@ -148,6 +148,7 @@ async def _agents_eval(
     this environment's model gateway. Costs are recorded under ``org_id``."""
     from uuid import UUID
 
+    import mos.registry  # noqa: F401  (every model's table, for the agent_execution foreign keys)
     from mos.agent_context.tools import catalogue
     from mos.agents import evaluation
     from mos.agents.registry import registry

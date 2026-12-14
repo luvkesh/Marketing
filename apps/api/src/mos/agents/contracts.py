@@ -484,6 +484,92 @@ class MasterCopy(_Contract):
     confidence: Confidence
 
 
+# --- d4.social_writer (backlog 4.2.2) -------------------------------------------------------
+
+AdaptationMode = Literal["reuse", "minor", "convert", "redevelop", "original"]
+TextCounting = Literal["characters", "x_weighted", "youtube_tags"]
+
+
+class TargetField(_Contract):
+    """One copy field of a target format and its limit, counted as the platform counts it
+    (``x_weighted``: links 23, emoji and most non-Latin scripts 2; ``youtube_tags``: the
+    total of all tags with separators, and quotes around a tag with a space)."""
+
+    name: str = Field(max_length=30)
+    # A list of texts (tags, buttons, thread posts) rather than one text.
+    many: bool = False
+    max_length: int | None = Field(default=None, ge=1)
+    counting: TextCounting = "characters"
+    max_items: int | None = Field(default=None, ge=1)
+    forbidden: str = Field(default="", max_length=20)
+
+
+class AdaptTarget(_Contract):
+    """A channel format to adapt to; no fields means it carries no copy (a story)."""
+
+    channel: str = Field(max_length=30)
+    format: str = Field(max_length=30)
+    fields: list[TargetField] = Field(default_factory=list, max_length=10)
+    max_hashtags: int | None = Field(default=None, ge=0)
+    max_mentions: int | None = Field(default=None, ge=0)
+    notes: list[Annotated[str, Field(max_length=500)]] = Field(default_factory=list, max_length=10)
+
+
+class AdaptMaster(_Contract):
+    """The approved master content to adapt."""
+
+    concept: str = Field(max_length=2_000)
+    headline: str = Field(max_length=200)
+    core_message: str = Field(max_length=1_000)
+    body: str = Field(max_length=20_000)
+    cta: str | None = Field(default=None, max_length=200)
+
+
+class AdaptText(_Contract):
+    """One field's copy: ``text`` for a one-text field, ``items`` for a list field."""
+
+    name: str = Field(max_length=30)
+    text: str | None = Field(default=None, max_length=20_000)
+    items: list[Annotated[str, Field(max_length=5_000)]] | None = Field(default=None, max_length=50)
+
+
+class AdaptRevision(_Contract):
+    """An earlier adaptation to improve and what was wrong with it."""
+
+    channel: str = Field(max_length=30)
+    format: str = Field(max_length=30)
+    texts: list[AdaptText] = Field(max_length=10)
+    problems: list[Annotated[str, Field(max_length=500)]] = Field(min_length=1, max_length=20)
+
+
+class AdaptationRequest(_Contract):
+    brand_name: str = Field(max_length=200)
+    # BCP 47, e.g. en-IN.
+    language: str = Field(max_length=20)
+    audience: str | None = Field(default=None, max_length=1_000)
+    master: AdaptMaster
+    # The master content's claims, the only source of figures, prices and promises.
+    claims: list[CopyClaim] = Field(default_factory=list, max_length=20)
+    targets: list[AdaptTarget] = Field(min_length=1, max_length=10)
+    revise: list[AdaptRevision] = Field(default_factory=list, max_length=10)
+
+
+class Adaptation(_Contract):
+    channel: str = Field(max_length=30)
+    format: str = Field(max_length=30)
+    mode: AdaptationMode
+    texts: list[AdaptText] = Field(default_factory=list, max_length=10)
+    # What changed from the master and why, for the people who review it.
+    rationale: str = Field(min_length=3, max_length=600)
+
+
+class Adaptations(_Contract):
+    """One adaptation per target format; nothing is published or decided by the agent."""
+
+    adaptations: list[Adaptation] = Field(min_length=1, max_length=10)
+    confidence: Confidence
+
+
 CONTRACTS: dict[str, type[BaseModel]] = {
     "data_analyst.request@1": AnalysisRequest,
     "data_analyst.narrative@1": AnalysisNarrative,
@@ -503,4 +589,6 @@ CONTRACTS: dict[str, type[BaseModel]] = {
     "brand_profile.proposals@1": BrandProfileProposals,
     "creative.copy_request@1": CopyRequest,
     "creative.master_copy@1": MasterCopy,
+    "creative.adaptation_request@1": AdaptationRequest,
+    "creative.adaptations@1": Adaptations,
 }

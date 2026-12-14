@@ -58,7 +58,12 @@ _ADDED_LATER = ("actions_requested",)
 
 
 def fingerprint(definition: AgentDefinition) -> str:
+    """What a version does, for the lock and eval records. ``status`` is where the version is
+    in its life, not what it does: it is hashed as ``draft`` whatever it is, so promoting an
+    evaluated draft keeps both its lock entry and its eval record (and drafts kept the hash
+    they were locked with when this rule came in)."""
     body = definition.model_dump(mode="json")
+    body["status"] = "draft"
     for name in _ADDED_LATER:
         if not body[name]:
             del body[name]

@@ -164,3 +164,12 @@ def test_delegation_comes_from_active_definitions(tmp_path: Path) -> None:
     )
     changed = published.model_copy(update={"actions_requested": ("calendar.revise_future",)})
     assert registry.fingerprint(changed) != registry.fingerprint(published)
+
+
+def test_promoting_a_draft_keeps_its_fingerprint() -> None:
+    """The lock entry and eval record of an evaluated draft still name it once active."""
+    published = registry.load().get("d10.data_analyst", 1)
+    assert published is not None
+    for status in ("draft", "retired"):
+        moved = published.model_copy(update={"status": status})
+        assert registry.fingerprint(moved) == registry.fingerprint(published)

@@ -52,12 +52,32 @@ async def _bootstrap(app_user: str, password: str, owner_url: str | None = None)
     await engine.dispose()
 
 
+def _kpi_lock() -> None:
+    """Adds new KPI versions to the lock. A published version is never re-locked: change
+    it by adding a new version file instead."""
+    from mos.measurement.registry import LOCK_FILE, load, lock_entries
+
+    current = lock_entries(load())
+    locked: dict[str, str] = json.loads(LOCK_FILE.read_text()) if LOCK_FILE.exists() else {}
+    changed = sorted(k for k in locked.keys() & current.keys() if locked[k] != current[k])
+    removed = sorted(locked.keys() - current.keys())
+    if changed or removed:
+        raise SystemExit(
+            f"published KPI versions cannot change or disappear: {changed + removed}; "
+            "add a new version file instead"
+        )
+    added = sorted(current.keys() - locked.keys())
+    LOCK_FILE.write_text(json.dumps(current, indent=2, sort_keys=True) + "\n")
+    sys.stdout.write(f"locked {len(added)} new version(s): {', '.join(added) or '-'}\n")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="mos")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("migrate", help="alembic upgrade head")
     sub.add_parser("storage-bootstrap", help="create the local MinIO bucket (local/CI)")
     sub.add_parser("openapi", help="print the OpenAPI document (source of the web API client)")
+    sub.add_parser("kpi-lock", help="record new KPI versions in the registry lock file")
     boot = sub.add_parser("db-bootstrap", help="create or update the app login role")
     boot.add_argument("--app-user", default="mos_app_user")
     boot.add_argument("--password-env", default="MOS_APP_DB_PASSWORD")
@@ -77,6 +97,8 @@ def main() -> None:
 
         document = create_app(Settings(environment="ci")).openapi()
         sys.stdout.write(json.dumps(document, indent=2, sort_keys=True) + "\n")
+    if args.command == "kpi-lock":
+        _kpi_lock()
     if args.command == "storage-bootstrap":
         settings = get_settings()
         if settings.environment not in ("local", "ci"):

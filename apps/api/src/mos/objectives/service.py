@@ -9,15 +9,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
-from mos.objectives.kpis import KPIS
+from mos.measurement.registry import registry
 from mos.objectives.models import BusinessObjective, KpiTarget, ObjectiveWeight, ObjectiveWeightSet
 from mos.objectives.weights import WeightError, display_percentages, normalize
 
 
 def validate_target(fields: dict[str, Any]) -> None:
-    spec = KPIS.get(fields["kpi_key"])
+    spec = registry().get(fields["kpi_key"])
     if spec is None:
-        raise ProblemError(422, "unknown_kpi", f"unknown KPI '{fields['kpi_key']}'", sorted(KPIS))
+        known = [k.key for k in registry().latest()]
+        raise ProblemError(422, "unknown_kpi", f"unknown KPI '{fields['kpi_key']}'", known)
     baseline, target, floor = (
         fields.get("baseline_value"),
         fields["target_value"],

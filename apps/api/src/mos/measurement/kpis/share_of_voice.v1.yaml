@@ -1,0 +1,14 @@
+key: share_of_voice
+version: 1
+name: Share of voice
+category: reach
+unit: percent
+direction: higher_is_better
+formula: brand_mentions / category_mentions * 100
+inputs:
+  brand_mentions: count
+  category_mentions: count
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: true
+classification: calculated
+decimals: 2

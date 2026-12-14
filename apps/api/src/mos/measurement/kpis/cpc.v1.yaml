@@ -1,0 +1,14 @@
+key: cpc
+version: 1
+name: Cost per click
+category: efficiency
+unit: currency
+direction: lower_is_better
+formula: spend / clicks
+inputs:
+  spend: currency
+  clicks: count
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: true
+classification: calculated
+decimals: 2

@@ -1,0 +1,15 @@
+key: payback_days
+version: 1
+name: CAC payback period
+category: efficiency
+unit: days
+direction: lower_is_better
+formula: acquisition_costs / new_customers / daily_contribution_per_customer
+inputs:
+  acquisition_costs: currency
+  new_customers: count
+  daily_contribution_per_customer: currency
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: true
+classification: calculated
+decimals: 0

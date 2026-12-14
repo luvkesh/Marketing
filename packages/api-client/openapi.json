@@ -1456,8 +1456,20 @@
       "JsonValue": {},
       "KpiOut": {
         "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "classification": {
+            "title": "Classification",
+            "type": "string"
+          },
           "direction": {
             "title": "Direction",
+            "type": "string"
+          },
+          "formula": {
+            "title": "Formula",
             "type": "string"
           },
           "key": {
@@ -1468,16 +1480,36 @@
             "title": "Name",
             "type": "string"
           },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
           "unit": {
             "title": "Unit",
             "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
           }
         },
         "required": [
           "key",
+          "version",
           "name",
+          "category",
           "unit",
-          "direction"
+          "direction",
+          "formula",
+          "classification",
+          "notes"
         ],
         "title": "KpiOut",
         "type": "object"

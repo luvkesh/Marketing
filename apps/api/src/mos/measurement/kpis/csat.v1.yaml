@@ -1,0 +1,14 @@
+key: csat
+version: 1
+name: Customer satisfaction
+category: reputation
+unit: percent
+direction: higher_is_better
+formula: satisfied_responses / responses * 100
+inputs:
+  satisfied_responses: count
+  responses: count
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: true
+classification: calculated
+decimals: 1

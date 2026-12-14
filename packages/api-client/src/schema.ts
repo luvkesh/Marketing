@@ -1332,14 +1332,24 @@ export interface components {
         JsonValue: unknown;
         /** KpiOut */
         KpiOut: {
+            /** Category */
+            category: string;
+            /** Classification */
+            classification: string;
             /** Direction */
             direction: string;
+            /** Formula */
+            formula: string;
             /** Key */
             key: string;
             /** Name */
             name: string;
+            /** Notes */
+            notes: string | null;
             /** Unit */
             unit: string;
+            /** Version */
+            version: number;
         };
         /** MarginOut */
         MarginOut: {

@@ -1,0 +1,15 @@
+key: contribution_margin
+version: 1
+name: Contribution margin
+category: revenue
+unit: currency
+direction: higher_is_better
+formula: contribution_margin
+inputs:
+  contribution_margin: currency
+aggregation: sum
+cross_channel_sum_allowed: true
+classification: measured
+decimals: 2
+notes: >-
+  Revenue minus variable costs, from the finance source.

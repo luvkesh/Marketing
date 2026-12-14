@@ -1,0 +1,15 @@
+key: qualified_leads
+version: 1
+name: Qualified leads
+category: leads
+unit: count
+direction: higher_is_better
+formula: qualified_leads
+inputs:
+  qualified_leads: count
+aggregation: sum
+cross_channel_sum_allowed: true
+classification: measured
+decimals: 0
+notes: >-
+  Qualified per the organization's definition (OD-11), from the CRM or form source.

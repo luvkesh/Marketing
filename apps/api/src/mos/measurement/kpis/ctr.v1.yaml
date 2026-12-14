@@ -1,0 +1,16 @@
+key: ctr
+version: 1
+name: Click-through rate
+category: engagement
+unit: percent
+direction: higher_is_better
+formula: clicks / impressions * 100
+inputs:
+  clicks: count
+  impressions: count
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: true
+classification: calculated
+decimals: 2
+notes: >-
+  Link clicks and all clicks are separate metric keys. Impression definitions differ by platform; compare within channel and format.

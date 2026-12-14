@@ -1,0 +1,15 @@
+key: branded_search_impressions
+version: 1
+name: Branded search impressions
+category: search
+unit: count
+direction: higher_is_better
+formula: branded_search_impressions
+inputs:
+  branded_search_impressions: count
+aggregation: sum
+cross_channel_sum_allowed: true
+classification: measured
+decimals: 0
+notes: >-
+  Search Console impressions for queries matching the brand's branded-query rules.

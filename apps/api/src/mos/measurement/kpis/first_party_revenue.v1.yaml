@@ -1,0 +1,15 @@
+key: first_party_revenue
+version: 1
+name: Revenue (first-party)
+category: revenue
+unit: currency
+direction: higher_is_better
+formula: first_party_revenue
+inputs:
+  first_party_revenue: currency
+aggregation: sum
+cross_channel_sum_allowed: true
+classification: measured
+decimals: 2
+notes: >-
+  From orders or CRM, net of refunds when a refund source is connected; otherwise flagged as gross revenue.

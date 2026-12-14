@@ -1,0 +1,17 @@
+key: roas
+version: 1
+name: Return on ad spend (attributed)
+category: efficiency
+unit: ratio
+direction: higher_is_better
+formula: attributed_revenue / spend
+inputs:
+  attributed_revenue: currency
+  spend: currency
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: true
+classification: calculated
+decimals: 2
+requires_context: [attribution_model, attribution_window]
+notes: >-
+  Always reported with its attribution model and window. Attributed revenue is not incremental revenue.

@@ -1,0 +1,14 @@
+key: er_impressions
+version: 1
+name: Engagement rate by impressions
+category: engagement
+unit: percent
+direction: higher_is_better
+formula: engagements / impressions * 100
+inputs:
+  engagements: count
+  impressions: count
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: false
+classification: calculated
+decimals: 2

@@ -1,0 +1,14 @@
+key: cpm
+version: 1
+name: Cost per thousand impressions
+category: efficiency
+unit: currency
+direction: lower_is_better
+formula: spend / impressions * 1000
+inputs:
+  spend: currency
+  impressions: count
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: true
+classification: calculated
+decimals: 2

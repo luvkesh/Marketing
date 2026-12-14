@@ -1,0 +1,16 @@
+key: avg_search_position
+version: 1
+name: Average search position
+category: search
+unit: position
+direction: lower_is_better
+formula: position_impressions / impressions
+inputs:
+  position_impressions: position
+  impressions: count
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: true
+classification: calculated
+decimals: 1
+notes: >-
+  Impression-weighted: sum of (position x impressions) over impressions, as Search Console aggregates it.

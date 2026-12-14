@@ -1,0 +1,17 @@
+key: marketing_roi
+version: 1
+name: Marketing ROI (incremental)
+category: efficiency
+unit: ratio
+direction: higher_is_better
+formula: (incremental_contribution - marketing_cost) / marketing_cost
+inputs:
+  incremental_contribution: currency
+  marketing_cost: currency
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: true
+classification: estimated
+decimals: 2
+requires_context: [incrementality_method]
+notes: >-
+  Only from a measured incrementality method (experiment or holdout); never from attributed revenue.

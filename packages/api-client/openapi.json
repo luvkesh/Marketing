@@ -2421,7 +2421,7 @@
             "type": "string"
           },
           "connectable": {
-            "description": "False until the platform's sign-in flow is built.",
+            "description": "True when it can be connected here: simulated, or its sign-in is set up.",
             "title": "Connectable",
             "type": "boolean"
           },
@@ -2435,6 +2435,18 @@
           "platform": {
             "title": "Platform",
             "type": "string"
+          },
+          "sign_in": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The provider a person signs in with to connect it (None: simulated).",
+            "title": "Sign In"
           },
           "simulated": {
             "title": "Simulated",
@@ -2468,6 +2480,7 @@
           "metrics",
           "actions",
           "unavailable_markets",
+          "sign_in",
           "connectable"
         ],
         "title": "ConnectorOut",
@@ -6937,6 +6950,227 @@
         "title": "SeasonalPattern",
         "type": "object"
       },
+      "SignInAccountOut": {
+        "properties": {
+          "account_ref": {
+            "title": "Account Ref",
+            "type": "string"
+          },
+          "connected_account_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The brand's connected account for it, if there is one.",
+            "title": "Connected Account Id"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_ref",
+          "display_name",
+          "detail",
+          "connected_account_id"
+        ],
+        "title": "SignInAccountOut",
+        "type": "object"
+      },
+      "SignInCompleteIn": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "state": {
+            "maxLength": 200,
+            "minLength": 16,
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "title": "SignInCompleteIn",
+        "type": "object"
+      },
+      "SignInConnectIn": {
+        "additionalProperties": false,
+        "properties": {
+          "account_ref": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Account Ref",
+            "type": "string"
+          },
+          "idempotency_key": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 8,
+                "pattern": "^[A-Za-z0-9._:-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idempotency Key"
+          }
+        },
+        "required": [
+          "account_ref"
+        ],
+        "title": "SignInConnectIn",
+        "type": "object"
+      },
+      "SignInOut": {
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/SignInAccountOut"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "expires_at": {
+            "description": "Started: when the return from the provider stops being accepted. Signed in: until when accounts can be connected from it.",
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Scopes",
+            "type": "array"
+          },
+          "signed_in_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed In At"
+          },
+          "status": {
+            "description": "started, signed_in, failed or expired.",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "platform",
+          "provider",
+          "status",
+          "scopes",
+          "expires_at",
+          "signed_in_at",
+          "error",
+          "accounts"
+        ],
+        "title": "SignInOut",
+        "type": "object"
+      },
+      "SignInStartIn": {
+        "additionalProperties": false,
+        "properties": {
+          "platform": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Platform",
+            "type": "string"
+          }
+        },
+        "required": [
+          "platform"
+        ],
+        "title": "SignInStartIn",
+        "type": "object"
+      },
+      "SignInStartOut": {
+        "properties": {
+          "authorization_url": {
+            "description": "Send the person here to sign in.",
+            "title": "Authorization Url",
+            "type": "string"
+          },
+          "sign_in": {
+            "$ref": "#/components/schemas/SignInOut"
+          }
+        },
+        "required": [
+          "sign_in",
+          "authorization_url"
+        ],
+        "title": "SignInStartOut",
+        "type": "object"
+      },
       "SourceIn": {
         "additionalProperties": false,
         "properties": {
@@ -10790,6 +11024,309 @@
           }
         ],
         "summary": "Connect",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/sign-ins": {
+      "post": {
+        "operationId": "start_sign_in_api_v1_orgs__org_id__brands__brand_id__integrations_sign_ins_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignInStartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInStartOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Sign In",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/sign-ins/{sign_in_id}": {
+      "get": {
+        "operationId": "get_sign_in_api_v1_orgs__org_id__brands__brand_id__integrations_sign_ins__sign_in_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sign_in_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Sign In Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Sign In",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/sign-ins/{sign_in_id}/complete": {
+      "post": {
+        "description": "Called by the web app's callback page with what the provider sent back.",
+        "operationId": "complete_sign_in_api_v1_orgs__org_id__brands__brand_id__integrations_sign_ins__sign_in_id__complete_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sign_in_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Sign In Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignInCompleteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Complete Sign In",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/sign-ins/{sign_in_id}/connect": {
+      "post": {
+        "operationId": "connect_from_sign_in_api_v1_orgs__org_id__brands__brand_id__integrations_sign_ins__sign_in_id__connect_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sign_in_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Sign In Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignInConnectIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountOut"
+                }
+              }
+            },
+            "description": "Already connected with this sign-in."
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Connect From Sign In",
         "tags": [
           "integrations"
         ]

@@ -1,4 +1,5 @@
-"""``integration_account``: one platform account connected to a brand.
+"""``integration_account``: one platform account connected to a brand; ``integration_sign_in``:
+one person's sign-in with a platform, while they choose which accounts to connect.
 
 The row holds no credentials: a real platform's sign-in is sealed in
 ``integration_credential`` (mos.vault); simulated accounts need none. Rows are revoked,
@@ -15,6 +16,7 @@ from sqlalchemy import (
     String,
     UniqueConstraint,
 )
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
@@ -64,3 +66,50 @@ class IntegrationAccount(IdMixin, TimestampMixin, Base):
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     revoke_action_id: Mapped[UUID | None]
     last_error: Mapped[str | None] = mapped_column(String(500))
+
+
+SIGN_IN_STATUSES = ("started", "signed_in", "failed", "expired")
+
+
+class IntegrationSignIn(IdMixin, TimestampMixin, Base):
+    """One person's sign-in with a platform, from the redirect to choosing accounts.
+
+    Started: the person was sent to the provider with a single-use ``state`` (only its hash
+    is kept) and a PKCE verifier. Signed in: the code was exchanged, the grant sealed in
+    the vault, and the accounts it reaches listed; the person connects some of them before
+    ``expires_at``. A sign-in no account was connected from is deleted from the vault when
+    it expires.
+    """
+
+    __tablename__ = "integration_sign_in"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "credential_id"],
+            ["integration_credential.organization_id", "integration_credential.id"],
+            name="fk_integration_sign_in_credential",
+        ),
+        CheckConstraint(
+            "status IN ('started', 'signed_in', 'failed', 'expired')", name="status_valid"
+        ),
+        CheckConstraint(
+            "(status = 'started') = (code_verifier IS NOT NULL)", name="verifier_only_while_started"
+        ),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    platform: Mapped[str] = mapped_column(String(40))
+    provider: Mapped[str] = mapped_column(String(40))
+    started_by: Mapped[UUID]
+    status: Mapped[str] = mapped_column(String(20))
+    state_hash: Mapped[str] = mapped_column(String(64))
+    # Cleared once used: it is only worth anything with the code, for a few minutes.
+    code_verifier: Mapped[str | None] = mapped_column(String(128))
+    scopes: Mapped[list[str]] = mapped_column(ARRAY(String(300)))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    signed_in_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    credential_id: Mapped[UUID | None]
+    # The accounts the provider listed for this sign-in: [{account_ref, display_name, detail}].
+    accounts: Mapped[list[dict[str, str]]] = mapped_column(JSONB, default=list)
+    error: Mapped[str | None] = mapped_column(String(300))

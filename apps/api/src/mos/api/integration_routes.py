@@ -1,6 +1,7 @@
-"""Integrations: available connectors and a brand's connected accounts (backlog 2.5.x)."""
+"""Integrations: available connectors, a brand's connected accounts, and connecting a
+platform with a person's sign-in (backlog 2.5.x)."""
 
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from typing import Annotated, Any
 from uuid import UUID
 
@@ -15,7 +16,10 @@ from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError
 from mos.integrations import service
+from mos.integrations import sign_in as sign_ins
+from mos.integrations.models import IntegrationSignIn
 from mos.integrations.service import Outcome, TokenConfig
+from mos.integrations.sign_in import SignInDeps
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["integrations"])
 OrgRead = Annotated[OrgContext, Depends(require("org.read"))]
@@ -41,6 +45,14 @@ def get_limiter(request: Request) -> RateLimiter:
 Limiter = Annotated[RateLimiter, Depends(get_limiter)]
 
 
+def get_sign_in_deps(request: Request) -> SignInDeps:
+    state = request.app.state
+    return SignInDeps(state.oauth_http, state.sealer, state.oauth_apps)
+
+
+SignIns = Annotated[SignInDeps, Depends(get_sign_in_deps)]
+
+
 class ConnectorOut(BaseModel):
     platform: str
     version: str
@@ -50,11 +62,16 @@ class ConnectorOut(BaseModel):
     metrics: list[str]
     actions: list[str]
     unavailable_markets: list[str]
-    connectable: bool = Field(description="False until the platform's sign-in flow is built.")
+    sign_in: str | None = Field(
+        description="The provider a person signs in with to connect it (None: simulated)."
+    )
+    connectable: bool = Field(
+        description="True when it can be connected here: simulated, or its sign-in is set up."
+    )
 
 
 @router.get("/connectors", response_model=list[ConnectorOut])
-async def list_connectors(ctx: OrgRead) -> list[ConnectorOut]:
+async def list_connectors(ctx: OrgRead, deps: SignIns) -> list[ConnectorOut]:
     return [
         ConnectorOut(
             platform=p.platform,
@@ -65,7 +82,8 @@ async def list_connectors(ctx: OrgRead) -> list[ConnectorOut]:
             metrics=list(p.metrics),
             actions=list(p.actions),
             unavailable_markets=list(p.unavailable_markets),
-            connectable=p.simulated,
+            sign_in=p.oauth_provider,
+            connectable=p.simulated or p.oauth_provider in deps.apps,
         )
         for p in (c.profile for c in connectors.connectors().values())
     ]
@@ -211,3 +229,155 @@ async def sync(
         written=outcome.ingest.written,
         unchanged=outcome.ingest.unchanged,
     )
+
+
+# --- connecting with a sign-in -----------------------------------------------------------------
+
+
+class SignInStartIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    platform: str = Field(min_length=1, max_length=40)
+
+
+class SignInAccountOut(BaseModel):
+    account_ref: str
+    display_name: str
+    detail: str
+    connected_account_id: UUID | None = Field(
+        description="The brand's connected account for it, if there is one."
+    )
+
+
+class SignInOut(BaseModel):
+    id: UUID
+    platform: str
+    provider: str
+    status: str = Field(description="started, signed_in, failed or expired.")
+    scopes: list[str]
+    expires_at: datetime = Field(
+        description="Started: when the return from the provider stops being accepted. "
+        "Signed in: until when accounts can be connected from it."
+    )
+    signed_in_at: datetime | None
+    error: str | None
+    accounts: list[SignInAccountOut]
+
+
+class SignInStartOut(BaseModel):
+    sign_in: SignInOut
+    authorization_url: str = Field(description="Send the person here to sign in.")
+
+
+class SignInCompleteIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    state: str = Field(min_length=16, max_length=200)
+    code: str | None = Field(default=None, min_length=1, max_length=2000)
+    error: str | None = Field(default=None, min_length=1, max_length=200)
+
+
+class SignInConnectIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    account_ref: str = Field(min_length=1, max_length=200)
+    idempotency_key: IdemKey | None = None
+
+
+async def _sign_in_out(session: Any, row: IntegrationSignIn) -> SignInOut:
+    connected = await sign_ins.connected_refs(session, row.brand_id, row.platform)
+    return SignInOut(
+        id=row.id,
+        platform=row.platform,
+        provider=row.provider,
+        status=row.status,
+        scopes=list(row.scopes),
+        expires_at=row.expires_at,
+        signed_in_at=row.signed_in_at,
+        error=row.error,
+        accounts=[
+            SignInAccountOut(
+                account_ref=a["account_ref"],
+                display_name=a["display_name"],
+                detail=a.get("detail", ""),
+                connected_account_id=connected.get(a["account_ref"]),
+            )
+            for a in row.accounts
+        ],
+    )
+
+
+@router.post(
+    "/brands/{brand_id}/integrations/sign-ins", response_model=SignInStartOut, status_code=201
+)
+async def start_sign_in(
+    body: SignInStartIn, s: Manage, maker: Maker, deps: SignIns
+) -> SignInStartOut:
+    async with tenant_session(s.ctx, maker) as session:
+        row, url = await sign_ins.start(
+            session, s.ctx, deps, s.brand_id, body.platform, datetime.now(UTC)
+        )
+        out = await _sign_in_out(session, row)
+    return SignInStartOut(sign_in=out, authorization_url=url)
+
+
+@router.get("/brands/{brand_id}/integrations/sign-ins/{sign_in_id}", response_model=SignInOut)
+async def get_sign_in(sign_in_id: UUID, s: Manage, maker: Maker) -> SignInOut:
+    async with tenant_session(s.ctx, maker) as session:
+        row = await sign_ins.get_sign_in(session, s.ctx, s.brand_id, sign_in_id)
+        return await _sign_in_out(session, row)
+
+
+@router.post(
+    "/brands/{brand_id}/integrations/sign-ins/{sign_in_id}/complete", response_model=SignInOut
+)
+async def complete_sign_in(
+    sign_in_id: UUID, body: SignInCompleteIn, s: Manage, maker: Maker, deps: SignIns
+) -> SignInOut:
+    """Called by the web app's callback page with what the provider sent back."""
+    async with tenant_session(s.ctx, maker) as session:
+        row = await sign_ins.get_sign_in(session, s.ctx, s.brand_id, sign_in_id)
+        done = await sign_ins.complete(
+            session,
+            s.ctx,
+            deps,
+            row,
+            state=body.state,
+            code=body.code,
+            error=body.error,
+            now=datetime.now(UTC),
+        )
+        out = await _sign_in_out(session, done.sign_in)
+    # Raised only after the session committed, so the failed sign-in is kept.
+    if done.problem is not None:
+        raise done.problem
+    return out
+
+
+@router.post(
+    "/brands/{brand_id}/integrations/sign-ins/{sign_in_id}/connect",
+    response_model=AccountOut,
+    status_code=201,
+    responses={200: {"model": AccountOut, "description": "Already connected with this sign-in."}},
+)
+async def connect_from_sign_in(
+    sign_in_id: UUID,
+    body: SignInConnectIn,
+    response: Response,
+    s: Manage,
+    maker: Maker,
+    store: Store,
+    tokens: Tokens,
+) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        row = await sign_ins.get_sign_in(session, s.ctx, s.brand_id, sign_in_id)
+        outcome = await sign_ins.connect_from(
+            session,
+            s.ctx,
+            store,
+            tokens,
+            row,
+            account_ref=body.account_ref,
+            idempotency_key=body.idempotency_key,
+            now=datetime.now(UTC),
+        )
+    if outcome.problem is None and not outcome.created:
+        response.status_code = 200
+    return _result(outcome)

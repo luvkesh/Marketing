@@ -63,6 +63,7 @@ async def make_client(
     scanner: Scanner | None = None,
     embedder: Embedder | None = None,
     settings: Settings | None = None,
+    oauth_http: httpx.AsyncClient | None = None,
 ) -> AsyncIterator[AsyncClient]:
     verifier = TokenVerifier(
         issuer=ISSUER, audience=AUDIENCE, key_resolver=lambda _t: KEY.public_key()
@@ -75,6 +76,7 @@ async def make_client(
         store=store,
         scanner=scanner,
         embedder=embedder,
+        oauth_http=oauth_http,
     )
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
         yield c

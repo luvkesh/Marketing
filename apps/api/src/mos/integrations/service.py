@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
@@ -21,6 +21,7 @@ from mos.connectors.sdk import (
     AuthExpiredError,
     Connector,
     ExecutionResult,
+    Health,
     PermanentError,
     RateLimitedError,
     Realm,
@@ -36,7 +37,7 @@ from mos.governance import execution
 from mos.governance import service as gateway
 from mos.governance.gateway import IntegrationState
 from mos.governance.models import ActionRequest
-from mos.integrations.models import IntegrationAccount
+from mos.integrations.models import IntegrationAccount, IntegrationSignIn
 from mos.measurement import service as measurement
 from mos.measurement.models import DataSource
 from mos.outbox import service as outbox
@@ -47,6 +48,16 @@ from mos.vault import service as vault
 class TokenConfig:
     key: bytes
     ttl_seconds: int
+
+
+@dataclass(frozen=True)
+class SignedIn:
+    """The completed sign-in an account is connected from (mos.integrations.sign_in)."""
+
+    sign_in_id: UUID
+    credential_id: UUID
+    provider_name: str
+    signed_in_at: datetime
 
 
 @dataclass(frozen=True)
@@ -162,14 +173,16 @@ async def connect(
     account_ref: str,
     display_name: str,
     idempotency_key: str | None = None,
+    sign_in: SignedIn | None = None,
 ) -> Outcome:
-    """Connect an account. Connecting one that is already connected returns it."""
+    """Connect an account. Connecting one that is already connected returns it, unless it
+    is reconnected with a new sign-in."""
     connector = connector_for(platform)
     profile = connector.profile
-    if not profile.simulated:
-        # Real platforms connect through their OAuth flow and the credential vault (2.5.3).
+    if not profile.simulated and sign_in is None:
+        # Real platforms connect from a completed sign-in (mos.integrations.sign_in).
         raise ProblemError(
-            422, "oauth_required", f"{platform} connects through its sign-in flow (not built yet)"
+            422, "oauth_required", f"{platform} connects with a sign-in; start one first"
         )
     existing = await session.scalar(
         select(IntegrationAccount).where(
@@ -178,7 +191,12 @@ async def connect(
             IntegrationAccount.account_ref == account_ref,
         )
     )
-    if existing is not None and existing.status == "connected":
+    credential_id = sign_in.credential_id if sign_in is not None else None
+    if (
+        existing is not None
+        and existing.status == "connected"
+        and (sign_in is None or existing.credential_id == credential_id)
+    ):
         return Outcome(existing)
 
     realm = "demo" if profile.simulated else "live"
@@ -198,13 +216,22 @@ async def connect(
                 "account_ref": account_ref,
                 "realm": realm,
                 "display_name": display_name,
+                **({"sign_in_id": str(sign_in.sign_in_id)} if sign_in is not None else {}),
             },
         ),
     )
     if isinstance(redeemed, ProblemError):
         return Outcome(existing, problem=redeemed)
     account = Account(ctx.org_id, brand_id, account_ref, _realm(realm))
-    health = await connector.verify_connection(account)
+    if sign_in is not None:
+        # The API cannot open the sealed tokens; the provider listing the account for this
+        # sign-in is the check. The first sync confirms it can be read.
+        health = Health(
+            True,
+            f"listed by {sign_in.provider_name} at sign-in ({sign_in.signed_in_at.isoformat()})",
+        )
+    else:
+        health = await connector.verify_connection(account)
     raw = json.dumps({"ok": health.ok, "detail": health.detail}).encode()
     await execution.record(
         session,
@@ -260,15 +287,24 @@ async def connect(
     row.connect_action_id = redeemed.request.id
     row.revoked_by = row.revoked_at = row.revoke_action_id = None
     row.last_error = None
+    previous_credential = row.credential_id
+    row.credential_id = credential_id
     session.add(row)
     await session.flush()
+    if previous_credential is not None and previous_credential != credential_id:
+        await _drop_if_unused(session, ctx, previous_credential, "replaced by a new sign-in")
     await audit.record(
         session,
         ctx,
         "integration.connected",
         "integration_account",
         row.id,
-        {"platform": platform, "realm": realm, "action_request_id": str(redeemed.request.id)},
+        {
+            "platform": platform,
+            "realm": realm,
+            "action_request_id": str(redeemed.request.id),
+            **({"sign_in_id": str(sign_in.sign_in_id)} if sign_in is not None else {}),
+        },
     )
     # The relay starts the account's scheduled syncs (AccountSync) on this event.
     await _changed(session, ctx, row, "integration.connected")
@@ -347,6 +383,12 @@ async def _release_credential(
         return False
     row.credential_id = None
     await session.flush()
+    return await _drop_if_unused(session, ctx, credential_id, "integration revoked")
+
+
+async def _drop_if_unused(
+    session: AsyncSession, ctx: OrgContext, credential_id: UUID, reason: str
+) -> bool:
     still_used = await session.scalar(
         select(IntegrationAccount.id)
         .where(IntegrationAccount.credential_id == credential_id)
@@ -354,7 +396,13 @@ async def _release_credential(
     )
     if still_used is not None:
         return False
-    return await vault.destroy(session, ctx, credential_id, reason="integration revoked")
+    # A sign-in record keeps pointing at it for traceability; detach it first.
+    await session.execute(
+        update(IntegrationSignIn)
+        .where(IntegrationSignIn.credential_id == credential_id)
+        .values(credential_id=None)
+    )
+    return await vault.destroy(session, ctx, credential_id, reason=reason)
 
 
 async def _changed(

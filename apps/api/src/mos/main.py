@@ -1,3 +1,4 @@
+import httpx
 from fastapi import FastAPI
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 from redis.asyncio import Redis
@@ -28,8 +29,10 @@ from mos.core.observability import (
 )
 from mos.core.storage import ObjectStore, S3ObjectStore
 from mos.iam.auth import TokenVerifier, verifier_from_settings
+from mos.integrations.sign_in import oauth_apps
 from mos.knowledge.embeddings import Embedder, embedder_from_settings
 from mos.outbox.stream import EventStream
+from mos.vault.keys import Sealer, build_sealer
 
 VERSION = "0.1.0"
 QUIET_PATHS = frozenset({"/healthz", "/readyz"})
@@ -46,6 +49,8 @@ def create_app(
     embedder: Embedder | None = None,
     rate_limiter: RateLimiter | None = None,
     events: EventStream | None = None,
+    sealer: Sealer | None = None,
+    oauth_http: httpx.AsyncClient | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.resolved_log_format, settings.log_level)
@@ -72,6 +77,12 @@ def create_app(
     app.state.rate_limiter = rate_limiter or RateLimiter(Redis.from_url(str(settings.redis_url)))
     # Organization event streams for live updates; a separate client, because readers block.
     app.state.events = events or EventStream(Redis.from_url(str(settings.redis_url)))
+    # Platform sign-in: the API seals new sign-ins and never opens them (mos.vault).
+    app.state.sealer = sealer or build_sealer(settings)
+    app.state.oauth_apps = oauth_apps(settings)
+    app.state.oauth_http = oauth_http or httpx.AsyncClient(
+        timeout=settings.oauth_timeout_seconds, follow_redirects=False
+    )
     install_handlers(app)
     app.include_router(build_router(settings, checks))
     app.include_router(api_router)

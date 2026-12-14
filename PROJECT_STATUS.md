@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #72 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #73 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,9 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "signed Meta calls" (stacked on Instagram): every Graph API call made with a token carries Meta's `appsecret_proof` (HMAC-SHA256 of the token keyed with the app secret), so the Meta app can turn on "Require App Secret".
+  - The connectors never hold the app secret: the sign-in service and the connector worker give them a prover (`Account.prove`, and a second argument to `accounts`) from `mos.connectors.oauth.token_prover`, which signs any token, including the Page token Facebook Pages reads during a sync. Google asks for no proof, so its calls are unchanged.
+  - Verified: the HMAC against a known test value; each call signed for the token it uses (the fake Graph API checks every proof); and through the API and worker for Facebook Pages and Instagram, every call with a token after sign-in was signed. Full API suite passes.
 - P2 PR "Instagram account insights" (stacked on Facebook Page insights): the Instagram part of backlog 2.6.5.
   - `mos.connectors.instagram` (platform `instagram`, channel `instagram`, fills `meta_insights` sources), built from the official docs read 2026-12-13 (links on the profile and in its README). Meta sign-in (Instagram API with Facebook Login) with `instagram_basic`, `instagram_manage_insights`, `pages_show_list`, `pages_read_engagement`; it lists the Instagram professional accounts linked to the person's Pages. A sync (`daily_account`, at most 30 days) reads the account's daily `reach` as a time series with the person's token, keeps the answer without its paging links and maps each value to the day before its `end_time`, as for Page insights. Meta's empty answers are missing, not zero. Settlement 3 days (Meta's data may be 48 hours late), every 12 hours.
   - Facebook Pages and Instagram now share the day and count rules in `mos.connectors.meta_api`. The web app names it "Instagram".
@@ -22,7 +25,7 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
   - `mos.connectors.facebook_pages` (platform `facebook_pages`, channel `facebook`, fills `meta_insights` sources via the new profile field `source_kind`): lists the Pages the person works on; a sync reads the Page's own token for the call and daily `page_media_view` (views, Meta's replacement for impressions) → `impressions`, `page_total_media_view_unique` → `reach`, `page_post_engagements` → `engagements`. Paging links (which carry the token) are not stored. `mos.connectors.meta_api` maps Meta's documented error codes (sign in again, throttled with Meta's regain estimate, retry, refused) without passing on Meta's messages.
   - Web: "Sign in with Facebook" for Facebook Pages.
   - Verified: 21 tests against recorded Meta answers (dialog without PKCE and with a business configuration; code → long-lived token with granted permissions; error text never passed on; conformance kit; Page listing over cursors; the Page token used for insights and never stored; day mapping from `end_time`; refusals; every error class; and through the API and worker: a declined permission stores nothing, a Page connected and synced into a live `meta_insights` source, and an expiring Meta sign-in marks the account expired).
-  - Not yet: a run against a real Page (needs the user's Meta app after App Review), `appsecret_proof`, revoking at Meta.
+  - Not yet: a run against a real Page (needs the user's Meta app after App Review), revoking at Meta.
 - P2 PR "Search Console connector" (stacked on the sign-in pages): backlog 2.6.5, the Search Console part.
   - `mos.connectors.search_console` (platform `search_console`, channel `organic_search`, Google sign-in with `webmasters.readonly`), built from the official docs read 2026-12-13 (links on the profile and in its README). At sign-in it lists the sites the person can read (owners, full and restricted users; domain properties shown as "example.com (domain)"). A sync (`daily_search`, at most 92 days) asks Search Analytics for final data grouped by date, keeps the answer as the raw payload and parses `clicks`, `impressions` and `position_impressions` (average position times impressions, so the `avg_search_position` KPI weights by impressions).
   - Missing is not zero: Google omits days without data and only final data is read, so a day with no row has no number. Fractional or negative counts, positions below 1 and days outside the window are refused. 429 without Retry-After waits the documented 15 minutes. Syncs every 12 hours and re-reads the last five days (`settlement_days` 4).

@@ -19,6 +19,7 @@ from mos.connectors.sdk import (
     AuthExpiredError,
     CapabilityProfile,
     PermanentError,
+    TokenProver,
     TransientError,
 )
 from mos.connectors.simulated import SimulatedSocial
@@ -69,7 +70,9 @@ class FakeAnalytics(SimulatedSocial):
         self.seen: list[str] = []
         self.error: Exception | None = None
 
-    async def accounts(self, access_token: SecretStr) -> tuple[AccountChoice, ...]:
+    async def accounts(
+        self, access_token: SecretStr, prove: TokenProver | None = None
+    ) -> tuple[AccountChoice, ...]:
         self.seen.append(access_token.get_secret_value())
         if self.error is not None:
             raise self.error

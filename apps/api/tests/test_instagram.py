@@ -7,7 +7,7 @@ profile). No test reaches Meta.
 
 import json
 from collections.abc import AsyncIterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
@@ -40,7 +40,7 @@ from tests.conftest import DbHandles
 from tests.connector_conformance import check_profile, check_sync
 from tests.helpers import auth, make_client
 from tests.test_api_integrations import make_org
-from tests.test_meta_pages import GRAPH, LONG, SETTINGS, SHORT
+from tests.test_meta_pages import GRAPH, LONG, SETTINGS, SHORT, proof, take_proof
 
 IG = "17841405822304914"
 SCOPES = (
@@ -92,6 +92,7 @@ class Meta:
     insights: dict[str, Any] = field(default_factory=lambda: DEFAULT_INSIGHTS)
     error: tuple[int, int] | None = None
     requests: list[httpx.Request] = field(default_factory=list)
+    signed: list[tuple[str, bool]] = field(default_factory=list)
 
     def handler(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
@@ -100,6 +101,7 @@ class Meta:
         assert url.host == "graph.facebook.com"
         q = dict(url.params)
         path = url.path.removeprefix("/v26.0/")
+        take_proof(q, self.signed, path)
         if path == "oauth/access_token":
             if q.get("grant_type") == "fb_exchange_token":
                 return httpx.Response(
@@ -247,6 +249,23 @@ async def test_sync_reads_daily_reach_and_keeps_no_token() -> None:
     assert {(d.metric_key, d.channel) for d in drafts} == {("reach", "instagram")}
 
 
+async def test_every_call_is_signed() -> None:
+    meta = Meta()
+    prove = oauth.token_prover(oauth.META, oauth.configured_apps(SETTINGS)["meta"])
+    ig = instagram(meta)
+    signed = replace(account(), prove=prove)
+    await ig.accounts(SecretStr(LONG), prove)
+    assert (await ig.verify_connection(signed)).ok
+    result = await ig.sync(signed, "daily_account", WINDOW)
+    assert meta.signed == [
+        ("me/accounts", True),
+        ("me/accounts", True),
+        (IG, True),
+        (f"{IG}/insights", True),
+    ]
+    assert proof(LONG) not in result.raw.decode()
+
+
 async def test_an_empty_answer_is_missing_not_zero() -> None:
     result = await instagram(Meta(insights={"data": []})).sync(account(), "daily_account", WINDOW)
     assert [v[2] for v in values(list(result.observations))] == ["missing"] * 3
@@ -379,6 +398,9 @@ async def test_an_account_is_connected_with_a_meta_sign_in_and_synced_by_the_wor
         )
     )
     assert (report.created, report.written) == (True, 3)
+    # Every Graph call made with a token, at sign-in and in the worker, was signed.
+    assert {path for path, _ in meta.signed} == {"me/permissions", "me/accounts", f"{IG}/insights"}
+    assert all(ok for _, ok in meta.signed)
 
     ctx = OrgContext(org.org_id, "system", None)
     async with tenant_session(ctx, test_db.app_maker) as s:

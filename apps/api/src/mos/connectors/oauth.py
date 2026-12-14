@@ -10,6 +10,7 @@ layer cannot reach: connectors only ever see an access token handed to them for 
 
 import base64
 import hashlib
+import hmac
 import secrets
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
@@ -20,7 +21,7 @@ from urllib.parse import quote, urlencode
 import httpx
 from pydantic import SecretStr
 
-from mos.connectors.sdk import AuthExpiredError, PermanentError, TransientError
+from mos.connectors.sdk import AuthExpiredError, PermanentError, TokenProver, TransientError
 from mos.core.config import Settings
 
 GOOGLE_DOCS = (
@@ -36,6 +37,7 @@ META_DOCS = (
     "https://developers.facebook.com/documentation/facebook-login/facebook-login-for-business",
     "https://developers.facebook.com/docs/graph-api/reference/user/permissions/",
     "https://developers.facebook.com/docs/graph-api/changelog/versions",
+    "https://developers.facebook.com/docs/graph-api/securing-requests",
 )
 
 
@@ -53,6 +55,8 @@ class OAuthProvider:
     pkce: bool = True
     # Google takes a form POST at its token endpoint; Meta documents a GET.
     exchange_via: Literal["POST", "GET"] = "POST"
+    # Calls made with a token carry a proof of the app secret (Meta's appsecret_proof).
+    proves_calls: bool = False
 
 
 GOOGLE = OAuthProvider(
@@ -79,6 +83,7 @@ META = OAuthProvider(
     docs_reviewed_on=date(2026, 12, 13),
     pkce=False,
     exchange_via="GET",
+    proves_calls=True,
 )
 
 PROVIDERS: dict[str, OAuthProvider] = {GOOGLE.key: GOOGLE, META.key: META}
@@ -117,6 +122,25 @@ def configured_apps(settings: Settings) -> dict[str, OAuthApp]:
             {"config_id": config} if config else {},
         )
     return apps
+
+
+def token_prover(provider: OAuthProvider, app: OAuthApp) -> TokenProver | None:
+    """Signs calls for providers that want it. Meta: "The app secret proof is a sha256 hash
+    of your access token, using your app secret as the key", sent as ``appsecret_proof`` with
+    each call; with it on every call, the app can turn on "Require App Secret"."""
+    if not provider.proves_calls:
+        return None
+
+    def prove(token: SecretStr) -> SecretStr:
+        return _app_secret_proof(app, token)
+
+    return prove
+
+
+def _app_secret_proof(app: OAuthApp, token: SecretStr) -> SecretStr:
+    key = app.client_secret.get_secret_value().encode()
+    digest = hmac.new(key, token.get_secret_value().encode(), hashlib.sha256)
+    return SecretStr(digest.hexdigest())
 
 
 @dataclass(frozen=True)
@@ -280,7 +304,11 @@ async def _meta_long_lived(
     try:
         response = await http.get(
             f"{GRAPH}/me/permissions",
-            params={"access_token": long.access_token.get_secret_value(), "limit": "200"},
+            params={
+                "access_token": long.access_token.get_secret_value(),
+                "appsecret_proof": _app_secret_proof(app, long.access_token).get_secret_value(),
+                "limit": "200",
+            },
             headers={"Accept": "application/json"},
         )
     except httpx.HTTPError as exc:

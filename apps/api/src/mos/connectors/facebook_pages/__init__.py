@@ -30,6 +30,7 @@ from mos.connectors.sdk import (
     RateLimitedError,
     SyncResult,
     SyncWindow,
+    TokenProver,
     TransientError,
     Verification,
 )
@@ -80,11 +81,13 @@ class FacebookPages:
     def __init__(self, http: httpx.AsyncClient | None = None) -> None:
         self._api = GraphApi("Facebook", http)
 
-    async def accounts(self, access_token: SecretStr) -> tuple[AccountChoice, ...]:
+    async def accounts(
+        self, access_token: SecretStr, prove: TokenProver | None = None
+    ) -> tuple[AccountChoice, ...]:
         choices: list[AccountChoice] = []
         params = {"fields": "id,name,category", "limit": "100"}
         for _ in range(MAX_PAGES):
-            page = await self._api.get("me/accounts", access_token, params, "list Pages")
+            page = await self._api.get("me/accounts", access_token, params, "list Pages", prove)
             for entry in page.get("data", []):
                 page_id = str(entry.get("id") or "")
                 if not page_id.isdigit():
@@ -108,7 +111,11 @@ class FacebookPages:
 
     async def _page_token(self, account: Account) -> SecretStr:
         answer = await self._api.get(
-            account.account_ref, self._token(account), {"fields": "access_token"}, "Page access"
+            account.account_ref,
+            self._token(account),
+            {"fields": "access_token"},
+            "Page access",
+            account.prove,
         )
         token = answer.get("access_token")
         if not isinstance(token, str) or not token:
@@ -137,8 +144,9 @@ class FacebookPages:
             "since": window.start.isoformat(),
             "until": (window.end + timedelta(days=1)).isoformat(),
         }
+        # Signed with a proof for the Page token, made without the app secret reaching here.
         answer = await self._api.get(
-            f"{account.account_ref}/insights", page_token, request, "Page insights"
+            f"{account.account_ref}/insights", page_token, request, "Page insights", account.prove
         )
         # Paging links carry the access token, so they are not kept.
         response = {k: v for k, v in answer.items() if k != "paging"}

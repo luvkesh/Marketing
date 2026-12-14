@@ -31,6 +31,7 @@ from mos.connectors.sdk import (
     RateLimitedError,
     SyncResult,
     SyncWindow,
+    TokenProver,
     TransientError,
     Verification,
 )
@@ -90,7 +91,9 @@ class SearchConsole:
     def __init__(self, http: httpx.AsyncClient | None = None) -> None:
         self._api = GoogleApi("Search Console", http, retry_seconds=LOAD_QUOTA_WAIT_SECONDS)
 
-    async def accounts(self, access_token: SecretStr) -> tuple[AccountChoice, ...]:
+    async def accounts(
+        self, access_token: SecretStr, prove: TokenProver | None = None
+    ) -> tuple[AccountChoice, ...]:
         answer = await self._api.get(SITES, access_token, None, "list sites")
         choices: list[AccountChoice] = []
         for entry in answer.get("siteEntry", []):

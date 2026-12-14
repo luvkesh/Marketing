@@ -5,9 +5,11 @@ Meta's answers follow the official shapes (manual login flow, long-lived tokens,
 connector profile). No test reaches Meta.
 """
 
+import hashlib
+import hmac
 import json
 from collections.abc import AsyncIterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
@@ -60,6 +62,22 @@ WINDOW = SyncWindow(date(2026, 11, 1), date(2026, 11, 3))
 GRAPH = "https://graph.facebook.com/v26.0"
 
 
+def proof(token: str) -> str:
+    """Meta's appsecret_proof: HMAC-SHA256 of the token keyed with the app secret."""
+    secret = SETTINGS.meta_app_secret
+    assert secret is not None
+    return hmac.new(secret.get_secret_value().encode(), token.encode(), hashlib.sha256).hexdigest()
+
+
+def take_proof(q: dict[str, str], signed: list[tuple[str, bool]], path: str) -> None:
+    """Checks a call's proof against its own token and notes whether it was signed."""
+    given = q.pop("appsecret_proof", None)
+    if given is not None:
+        assert given == proof(q["access_token"]), "a proof for another token"
+    if "access_token" in q and path != "oauth/access_token":
+        signed.append((path, given is not None))
+
+
 def insights(*values: tuple[str, list[tuple[str, Any]]], period: str = "day") -> dict[str, Any]:
     return {
         "data": [
@@ -105,6 +123,7 @@ class Meta:
     error: tuple[int, int] | None = None
     headers: dict[str, str] = field(default_factory=dict)
     requests: list[httpx.Request] = field(default_factory=list)
+    signed: list[tuple[str, bool]] = field(default_factory=list)
 
     def handler(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
@@ -113,6 +132,7 @@ class Meta:
         assert url.host == "graph.facebook.com"
         q = dict(url.params)
         path = url.path.removeprefix("/v26.0/")
+        take_proof(q, self.signed, path)
         if path == "oauth/access_token":
             if q.get("grant_type") == "fb_exchange_token":
                 assert q["fb_exchange_token"] == SHORT
@@ -245,6 +265,21 @@ async def test_a_meta_code_becomes_a_long_lived_token_with_the_granted_permissio
     }
     assert dict(extend.url.params)["grant_type"] == "fb_exchange_token"
     assert permissions.url.path == "/v26.0/me/permissions"
+    # Signed, so the app can require the app secret proof on every call.
+    assert dict(permissions.url.params)["appsecret_proof"] == proof(LONG)
+
+
+def test_the_app_secret_proof_is_an_hmac_of_the_token() -> None:
+    # The well-known HMAC-SHA256 example: key "key", the quick brown fox.
+    app = oauth.OAuthApp("1", SecretStr("key"), "https://example.test/cb")
+    prove = oauth.token_prover(oauth.META, app)
+    assert prove is not None
+    assert prove(SecretStr("The quick brown fox jumps over the lazy dog")).get_secret_value() == (
+        "f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8"
+    )
+    assert "key" not in repr(prove(SecretStr("token")))
+    # Google asks for no proof.
+    assert oauth.token_prover(oauth.GOOGLE, app) is None
 
 
 async def test_meta_token_errors_name_only_the_type_and_code() -> None:
@@ -290,6 +325,23 @@ async def test_lists_every_page_following_cursors() -> None:
     first, second = meta.requests
     assert dict(first.url.params)["fields"] == "id,name,category"
     assert dict(second.url.params)["after"] == "cursor-2"
+
+
+async def test_every_call_is_signed_for_its_own_token() -> None:
+    meta = Meta()
+    prove = oauth.token_prover(oauth.META, oauth.configured_apps(SETTINGS)["meta"])
+    fb = pages(meta)
+    await fb.accounts(SecretStr(LONG), prove)
+    result = await fb.sync(replace(account(), prove=prove), "daily_page", WINDOW)
+    # The Page token is read with the person's token, and insights with the Page token: each
+    # call carries the proof for the token it uses (the fake checks which).
+    assert meta.signed == [
+        ("me/accounts", True),
+        ("me/accounts", True),
+        (PAGE, True),
+        (f"{PAGE}/insights", True),
+    ]
+    assert proof(PAGE_TOKEN) not in result.raw.decode()
 
 
 async def test_sync_reads_with_the_pages_own_token_and_keeps_no_token() -> None:
@@ -487,6 +539,14 @@ async def test_a_page_is_connected_with_a_meta_sign_in_and_synced_by_the_worker(
     )
     report = await worker.sync(request)
     assert (report.created, report.written) == (True, 9)
+    # Every Graph call made with a token, at sign-in and in the worker, was signed.
+    assert {path for path, _ in meta.signed} == {
+        "me/permissions",
+        "me/accounts",
+        PAGE,
+        f"{PAGE}/insights",
+    }
+    assert all(ok for _, ok in meta.signed)
 
     ctx = OrgContext(org.org_id, "system", None)
     async with tenant_session(ctx, test_db.app_maker) as s:

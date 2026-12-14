@@ -6,7 +6,7 @@ reach (``SignInConnector``; the OAuth flow itself is in ``mos.connectors.oauth``
 Webhooks and reconciliation are added with the first platform connector that needs them.
 """
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
@@ -59,11 +59,19 @@ class CapabilityProfile:
     source_kind: str | None = None
 
 
+# Makes the proof a provider wants with each call made with an access token (Meta's
+# ``appsecret_proof``, an HMAC of the token keyed with the app secret), so a connector can
+# sign its calls, including with tokens it reads during the call (a Page's own token),
+# without ever holding the app secret.
+TokenProver = Callable[[SecretStr], SecretStr]
+
+
 @dataclass(frozen=True)
 class Account:
     """The account a call is for. It carries at most a short-lived access token, which the
     connector worker opens from the vault for this one call; never a refresh token, and
-    connectors cannot reach the vault themselves."""
+    connectors cannot reach the vault themselves. ``prove`` is set when the provider wants
+    each call signed."""
 
     organization_id: UUID
     brand_id: UUID
@@ -71,6 +79,7 @@ class Account:
     realm: Realm
     currency: str = "INR"
     access_token: SecretStr | None = field(default=None, repr=False, compare=False)
+    prove: TokenProver | None = field(default=None, repr=False, compare=False)
 
 
 @dataclass(frozen=True)
@@ -197,6 +206,8 @@ class Connector(Protocol):
 class SignInConnector(Connector, Protocol):
     """A connector reached with a person's sign-in (``profile.oauth_provider`` is set)."""
 
-    async def accounts(self, access_token: SecretStr) -> tuple[AccountChoice, ...]:
+    async def accounts(
+        self, access_token: SecretStr, prove: TokenProver | None = None
+    ) -> tuple[AccountChoice, ...]:
         """The accounts this sign-in can reach, for the person to choose from."""
         ...

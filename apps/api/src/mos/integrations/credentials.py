@@ -15,7 +15,7 @@ from pydantic import SecretStr
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.connectors import oauth
-from mos.connectors.sdk import AuthExpiredError, TransientError
+from mos.connectors.sdk import AuthExpiredError, TokenProver, TransientError
 from mos.core.config import Settings
 from mos.core.db import OrgContext
 from mos.integrations.models import IntegrationAccount
@@ -43,6 +43,15 @@ def worker_access(settings: Settings) -> CredentialAccess:
         httpx.AsyncClient(timeout=settings.oauth_timeout_seconds, follow_redirects=False),
         oauth.configured_apps(settings),
     )
+
+
+def call_prover(access: CredentialAccess, provider_key: str) -> TokenProver | None:
+    """Signs the connector's calls when the provider wants each one signed (Meta)."""
+    provider = oauth.PROVIDERS.get(provider_key)
+    app = access.apps.get(provider_key)
+    if provider is None or app is None:
+        return None
+    return oauth.token_prover(provider, app)
 
 
 async def access_token(

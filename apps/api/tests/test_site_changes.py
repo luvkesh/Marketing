@@ -278,7 +278,7 @@ async def test_a_change_is_never_edited(t: Team, site: dict[str, Any], test_db: 
         "UPDATE site_change SET status = 'in_review' WHERE id = :id",
         "UPDATE site_change SET decision_note = 'later' WHERE id = :id",
     ):
-        with pytest.raises(DBAPIError, match=r"cannot be changed|never edited"):
+        with pytest.raises(DBAPIError, match=r"never edited|cannot go from|keeps its decision"):
             async with tenant_session(ctx, test_db.app_maker) as session:
                 await session.execute(text(statement), {"id": change["id"]})
     with pytest.raises(DBAPIError, match="permission denied"):

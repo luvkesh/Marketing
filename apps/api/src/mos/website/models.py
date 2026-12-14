@@ -10,6 +10,7 @@ from sqlalchemy import (
     ForeignKey,
     ForeignKeyConstraint,
     Index,
+    Integer,
     String,
     UniqueConstraint,
     Uuid,
@@ -24,13 +25,34 @@ from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
 MODES = ("cms", "assisted")
 STATUSES = ("active", "archived")
 ZONE_KINDS = ("path", "resource")
-# A site change: an update of a page the CMS has, or a new page.
-CHANGE_KINDS = ("update", "new")
+# A site change: an update of a page the CMS has, a new page, or the rollback of a
+# published change (the page as it was written back, or a new page taken off the site).
+CHANGE_KINDS = ("update", "new", "rollback")
 # draft: written, not yet sent for review. in_review: its checks ran; a person decides.
-# approved: may be published (6.1.4). rejected, superseded: final.
-CHANGE_STATUSES = ("draft", "in_review", "approved", "rejected", "superseded")
+# approved: may be published. rejected, superseded: final. queued: a person asked to publish
+# it (6.1.4); awaiting_approval: the gateway wants an approval first; unknown: sent, the
+# outcome not known yet. published: the CMS's read and the public address show it. failed:
+# refused or not verified, with the reason. rolled_back: its rollback was published.
+CHANGE_STATUSES = (
+    "draft",
+    "in_review",
+    "approved",
+    "rejected",
+    "superseded",
+    "queued",
+    "awaiting_approval",
+    "unknown",
+    "published",
+    "failed",
+    "rolled_back",
+)
 CHANGE_OPEN = ("draft", "in_review", "approved")
+IN_FLIGHT = ("queued", "awaiting_approval", "unknown")
+SENT = (*IN_FLIGHT, "published", "failed", "rolled_back")
+# Nothing more for the SiteChange workflow to do.
+SETTLED = ("rejected", "superseded", "published", "failed", "rolled_back")
 MAX_CHANGE_CLAIMS = 20
+MAX_PUBLISH_ATTEMPTS = 5
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -159,12 +181,39 @@ class SiteChange(IdMixin, TimestampMixin, Base):
         CheckConstraint(_in("status", CHANGE_STATUSES), name="status_valid"),
         CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
         CheckConstraint("jsonb_typeof(fields) = 'object'", name="fields_object"),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "rollback_of_id"],
+            ["site_change.organization_id", "site_change.brand_id", "site_change.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "action_request_id"],
+            ["action_request.organization_id", "action_request.id"],
+        ),
+        UniqueConstraint("organization_id", "idempotency_key"),
         CheckConstraint(
-            "(kind = 'update') = (page_ref IS NOT NULL AND before IS NOT NULL"
+            "(kind IN ('update', 'rollback')) = (page_ref IS NOT NULL AND before IS NOT NULL"
             " AND before_version IS NOT NULL AND before_hash IS NOT NULL)"
-            " AND (kind = 'new') = (slug IS NOT NULL)",
+            " AND (kind = 'new') = (slug IS NOT NULL)"
+            " AND (kind = 'rollback') = (rollback_of_id IS NOT NULL)",
             name="kind_has_its_page",
         ),
+        CheckConstraint(
+            f"kind = 'rollback' OR NOT {_in('status', SENT)} OR decided_at IS NOT NULL",
+            name="sent_was_approved",
+        ),
+        CheckConstraint(
+            f"NOT {_in('status', SENT)}"
+            " OR (requested_by IS NOT NULL AND idempotency_key IS NOT NULL)",
+            name="sent_has_requester",
+        ),
+        CheckConstraint(
+            "status <> 'published' OR (verified_at IS NOT NULL AND published_ref IS NOT NULL)",
+            name="published_is_verified",
+        ),
+        CheckConstraint(
+            "status NOT IN ('failed', 'unknown') OR reason IS NOT NULL", name="says_why"
+        ),
+        CheckConstraint(f"attempts BETWEEN 0 AND {MAX_PUBLISH_ATTEMPTS}", name="attempts_range"),
         CheckConstraint(
             "status NOT IN ('in_review', 'approved', 'rejected') OR qa IS NOT NULL",
             name="reviewed_has_checks",
@@ -190,6 +239,14 @@ class SiteChange(IdMixin, TimestampMixin, Base):
             postgresql_where=text(_in("status", CHANGE_OPEN)),
         ),
         CheckConstraint(f"cardinality(claim_ids) <= {MAX_CHANGE_CLAIMS}", name="claims_limited"),
+        # One change on its way to the site per page.
+        Index(
+            "uq_site_change_in_flight",
+            "site_id",
+            "path",
+            unique=True,
+            postgresql_where=text(_in("status", IN_FLIGHT)),
+        ),
         Index("ix_site_change_site", "site_id", "created_at"),
     )
 
@@ -213,7 +270,7 @@ class SiteChange(IdMixin, TimestampMixin, Base):
     before: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     before_version: Mapped[str | None] = mapped_column(String(200))
     before_hash: Mapped[str | None] = mapped_column(String(64))
-    status: Mapped[str] = mapped_column(String(12))
+    status: Mapped[str] = mapped_column(String(20))
     # The newest run of its checks (mos.website.checks): {stage, outcome, checks, registry,
     # at}.
     qa: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
@@ -225,3 +282,17 @@ class SiteChange(IdMixin, TimestampMixin, Base):
     superseded_by_id: Mapped[UUID | None]
     superseded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     data_realm: Mapped[str] = mapped_column(String(10))
+    # Publishing (6.1.4): the change this one rolls back; who asked to publish it, when, and
+    # the key of that request; one gateway request per attempt (the newest kept); the page
+    # as the CMS returned it once published (its id, version marker and public address).
+    rollback_of_id: Mapped[UUID | None]
+    idempotency_key: Mapped[str | None] = mapped_column(String(200))
+    requested_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+    requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    attempts: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    action_request_id: Mapped[UUID | None]
+    published_ref: Mapped[str | None] = mapped_column(String(200))
+    published_version: Mapped[str | None] = mapped_column(String(200))
+    url: Mapped[str | None] = mapped_column(String(2000))
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reason: Mapped[str | None] = mapped_column(String(1000))

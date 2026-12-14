@@ -1,6 +1,6 @@
 """Site changes (backlog 6.1.2, 6.1.3): versioned drafts of one page, checked, and decided
-by a person other than the writer. Publishing them comes with the SiteChange workflow
-(6.1.4).
+by a person other than the writer. Publishing them, with verification and rollback, is
+``mos.website.publishing`` (6.1.4).
 
 An update reads the page from the CMS when it is drafted and keeps it as it was (its fields,
 the CMS's version marker and a hash): publishing later sends that marker so the CMS refuses
@@ -63,7 +63,7 @@ class ChangeIn:
     claim_ids: tuple[UUID, ...] = ()
 
 
-def _person(ctx: OrgContext) -> UUID:
+def person(ctx: OrgContext) -> UUID:
     if ctx.user_id is None:
         raise ProblemError(403, "person_required", "a person drafts and decides site changes")
     return ctx.user_id
@@ -91,7 +91,7 @@ def _clean(raw: dict[str, str]) -> dict[str, str]:
     return out
 
 
-async def _cms(session: AsyncSession, site: Site) -> tuple[IntegrationAccount, Website]:
+async def cms(session: AsyncSession, site: Site) -> tuple[IntegrationAccount, Website]:
     if site.status != "active":
         raise ProblemError(409, "site_archived", "the site is archived")
     if site.mode != "cms" or site.integration_account_id is None:
@@ -107,7 +107,7 @@ async def _cms(session: AsyncSession, site: Site) -> tuple[IntegrationAccount, W
     return account, website
 
 
-async def _read_page(
+async def read_page(
     session: AsyncSession, ctx: OrgContext, account: IntegrationAccount, ref: str
 ) -> PageRead:
     async def reading(connector: Connector, acct: Account) -> PageRead | None:
@@ -119,7 +119,7 @@ async def _read_page(
     return page
 
 
-async def _existing(
+async def page_at(
     session: AsyncSession, ctx: OrgContext, account: IntegrationAccount, path: str
 ) -> PageRead | None:
     async def listing(connector: Connector, acct: Account) -> tuple[PageRead, ...]:
@@ -127,6 +127,16 @@ async def _existing(
 
     pages = await integrations.read(session, ctx, account, listing)
     return next((p for p in pages if p.path == path), None)
+
+
+def _settable(website: Website, fields: dict[str, str]) -> None:
+    other = sorted(set(fields) - set(website.fields))
+    if other:
+        raise ProblemError(
+            422,
+            "field_not_writable",
+            f"{website.name or 'The CMS'} does not take {', '.join(other)} from the product",
+        )
 
 
 def _writable(website: Website, kind: str) -> None:
@@ -174,15 +184,16 @@ async def _supersede_open(
 
 
 async def draft(session: AsyncSession, ctx: OrgContext, site: Site, body: ChangeIn) -> SiteChange:
-    user = _person(ctx)
-    account, website = await _cms(session, site)
+    user = person(ctx)
+    account, website = await cms(session, site)
     every = await sites.zones_of(session, site)
     proposed = _clean(body.fields)
+    _settable(website, proposed)
     if len(body.claim_ids) > MAX_CHANGE_CLAIMS:
         raise ProblemError(422, "validation_failed", f"name at most {MAX_CHANGE_CLAIMS} claims")
     before: dict[str, Any] | None = None
     if body.page_ref is not None:
-        page = await _read_page(session, ctx, account, body.page_ref)
+        page = await read_page(session, ctx, account, body.page_ref)
         path = zones.refuse_if_protected(every, page.kind, page.path)
         _writable(website, page.kind)
         fields = {k: v for k, v in {**page.fields, **proposed}.items() if v}
@@ -212,7 +223,7 @@ async def draft(session: AsyncSession, ctx: OrgContext, site: Site, body: Change
         fields = {k: v for k, v in proposed.items() if v}
         if not fields.get("title"):
             raise ProblemError(422, "validation_failed", "a new page needs a title")
-        if await _existing(session, ctx, account, path) is not None:
+        if await page_at(session, ctx, account, path) is not None:
             raise ProblemError(
                 409, "page_exists", f"the site already has a page at {path}; change that page"
             )
@@ -314,7 +325,7 @@ async def check(
     return result
 
 
-async def _locked(session: AsyncSession, brand_id: UUID, change_id: UUID) -> SiteChange:
+async def locked(session: AsyncSession, brand_id: UUID, change_id: UUID) -> SiteChange:
     row = await session.scalar(
         select(SiteChange)
         .where(SiteChange.id == change_id, SiteChange.brand_id == brand_id)
@@ -328,8 +339,8 @@ async def _locked(session: AsyncSession, brand_id: UUID, change_id: UUID) -> Sit
 async def submit(session: AsyncSession, ctx: OrgContext, site: Site, change_id: UUID) -> SiteChange:
     """Sends a draft for review: its checks run and are kept, failed or not, so the reviewer
     sees them; a failed one cannot be approved."""
-    _person(ctx)
-    row = await _locked(session, site.brand_id, change_id)
+    person(ctx)
+    row = await locked(session, site.brand_id, change_id)
     if row.status != "draft":
         raise ProblemError(409, "not_a_draft", f"the change is {row.status}")
     # The zones may have grown since it was drafted.
@@ -358,8 +369,8 @@ async def decide(
     note: str | None = None,
 ) -> SiteChange:
     """A person other than its writer approves (newest checks passed) or rejects it."""
-    user = _person(ctx)
-    row = await _locked(session, site.brand_id, change_id)
+    user = person(ctx)
+    row = await locked(session, site.brand_id, change_id)
     if row.status != "in_review":
         raise ProblemError(409, "not_in_review", f"the change is {row.status}")
     if row.created_by == user:

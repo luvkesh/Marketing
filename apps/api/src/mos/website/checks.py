@@ -8,8 +8,9 @@ and the rule, in the shape of the creative checks (``mos.creative.checks``). A c
 - ``html_allowed@1``: the body uses only an allowlist of tags and attributes: no script,
   iframe, style, form or embedded objects, no ``style`` or event (``on…``) attributes.
 - ``links_safe@1``: every link and image address is HTTPS or a path on the site; no
-  ``javascript:``, ``data:`` or plain HTTP. Whether the links answer is checked when the
-  change is published, which needs the network.
+  ``javascript:``, ``data:`` or plain HTTP. Whether the links to the site's own pages
+  answer is checked when the change is published (:func:`site_links`, read through the CMS
+  connector's public address); links to other sites are never fetched.
 - ``one_h1@1``: at most one H1 in the body (the CMS shows the title as the page's H1).
 - ``images_alt@1``: every image has alt text.
 - ``canonical_same_site@1``: a canonical address, when given, is HTTPS on the site.
@@ -158,6 +159,26 @@ def _safe_url(value: str, *, relative: bool = True) -> bool:
         return True
     parts = urlsplit(text)
     return parts.scheme == "https" and bool(parts.hostname) and not parts.username
+
+
+def site_links(body: str, domain: str) -> list[str]:
+    """The paths on the site that the body links to (``<a href>``), in order, once each:
+    site-relative paths and HTTPS addresses on the site's domain, without their query or
+    fragment."""
+    found: dict[str, None] = {}
+    for tag in parse(body).tags:
+        if tag.name != "a":
+            continue
+        href = (dict(tag.attributes).get("href") or "").strip()
+        if not href or href.startswith(("#", "//")):
+            continue
+        parts = urlsplit(href)
+        if parts.scheme:
+            host = (parts.hostname or "").lower().removeprefix("www.")
+            if parts.scheme != "https" or host != domain:
+                continue
+        found.setdefault(parts.path or "/", None)
+    return list(found)
 
 
 def _links_safe(m: Material) -> list[Finding]:

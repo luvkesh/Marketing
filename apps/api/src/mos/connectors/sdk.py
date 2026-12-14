@@ -92,6 +92,9 @@ class Website:
     verified_by: str = ""
     # The CMS's name as people know it ("WordPress").
     name: str = ""
+    # The page fields it writes (of title, body, excerpt, meta_title, meta_description,
+    # canonical): a draft that sets another is refused.
+    fields: tuple[str, ...] = ("title", "body")
 
 
 @dataclass(frozen=True)

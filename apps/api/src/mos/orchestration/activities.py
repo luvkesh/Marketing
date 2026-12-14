@@ -97,6 +97,7 @@ from mos.publishing import engine as publishing
 from mos.research import capture as captures
 from mos.research import site as sites
 from mos.research.fetch import FetchUnavailableError, PageFetcher
+from mos.website import publishing as site_publishing
 
 logger = logging.getLogger(__name__)
 
@@ -1012,3 +1013,50 @@ class ChangeActivities:
                 session, ctx, self.store, self.tokens, change_id, self.limiter
             )
         return _change_state(found)
+
+
+def _site_state(found: site_publishing.SiteAttempt) -> ChangeState:
+    return ChangeState(
+        status=found.status, retry_after_seconds=found.retry_after_seconds, final=found.final
+    )
+
+
+@dataclass
+class SiteChangeCheckActivities:
+    """Where a site change on its way to the site stands (orchestration pool)."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="site_change_check")
+    async def check(self, org_id: UUID, change_id: UUID) -> ChangeState:
+        async with tenant_session(_system(org_id), self.maker) as session:
+            return _site_state(await site_publishing.check(session, change_id))
+
+
+@dataclass
+class SiteChangeActivities:
+    """One attempt to publish a site change or its rollback (connectors pool, like
+    publishing): checks, the gateway request, the CMS write and its verification."""
+
+    maker: async_sessionmaker[AsyncSession]
+    store: ObjectStore
+    limiter: RateLimiter | None
+    tokens: TokenConfig | None
+    credentials: CredentialAccess | None = None
+
+    @activity.defn(name="site_change_attempt")
+    async def attempt(self, org_id: UUID, change_id: UUID) -> ChangeState:
+        if self.tokens is None:
+            raise ApplicationError("execution tokens are not configured", type="publish_setup")
+        ctx = _system(org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            found = await site_publishing.attempt(
+                session,
+                ctx,
+                self.store,
+                self.tokens,
+                change_id,
+                self.limiter,
+                self.credentials,
+            )
+        return _site_state(found)

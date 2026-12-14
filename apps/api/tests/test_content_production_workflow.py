@@ -31,7 +31,7 @@ from mos.core.storage import S3ObjectStore
 from mos.creative.models import ContentProduction, MasterContent
 from mos.knowledge.embeddings import LocalHashingEmbedder
 from mos.model_gateway.service import Gateway
-from mos.model_gateway.types import Completion, ModelRequest, Route
+from mos.model_gateway.types import Completion, ModelRequest, Provider, Route
 from mos.orchestration import agent_tasks
 from mos.orchestration import client as temporal
 from mos.orchestration.agent_tasks import AgentServices
@@ -137,7 +137,7 @@ def workers(
     settings: Settings,
     test_db: DbHandles,
     s3_store: S3ObjectStore,
-    provider: Scripted,
+    provider: Provider,
 ) -> tuple[Worker, Worker]:
     gateway = Gateway({"anthropic": provider, "backup": provider}, ROUTES, BACKUP_PRICES)
     deps = Dependencies(

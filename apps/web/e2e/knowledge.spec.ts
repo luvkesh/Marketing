@@ -39,7 +39,7 @@ test("knowledge: upload, scan, search and download a document", async ({ browser
 
   await page.getByRole("link", { name: "Search", exact: true }).click();
   await page.getByLabel("Search", { exact: true }).fill("refund cancelled bookings");
-  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.getByRole("listitem").filter({ hasText: "Refund policy" }).first()).toBeVisible();
   await expect(page.getByText("lexical, local development only")).toBeVisible();
 

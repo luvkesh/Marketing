@@ -1158,6 +1158,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Brand
+         * @description Products, markets, competitors, audiences, objectives and approved claims (with
+         *     ``company.read``), knowledge documents and confirmed facts (with ``knowledge.read``)
+         *     whose name contains ``q``, best matches first.
+         */
+        get: operations["search_brand_api_v1_orgs__org_id__brands__brand_id__search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/workflows": {
         parameters: {
             query?: never;
@@ -4412,16 +4434,24 @@ export interface components {
             /** Trust */
             trust: string;
         };
-        /** SearchOut */
-        SearchOut: {
-            /** Embedding Model */
-            embedding_model: string;
-            /** Mode */
-            mode: string;
-            /** Query */
-            query: string;
-            /** Results */
-            results: components["schemas"]["SearchHit"][];
+        /** SearchHitOut */
+        SearchHitOut: {
+            /** Detail */
+            detail: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "product" | "market" | "competitor" | "audience" | "objective" | "claim" | "document" | "fact";
+            /** Status */
+            status: string | null;
+            /** Title */
+            title: string;
         };
         /** SeasonalPattern */
         SeasonalPattern: {
@@ -4970,6 +5000,24 @@ export interface components {
         mos__api__knowledge_routes__DecisionIn: {
             /** Accept */
             accept: boolean;
+        };
+        /** SearchOut */
+        mos__api__knowledge_routes__SearchOut: {
+            /** Embedding Model */
+            embedding_model: string;
+            /** Mode */
+            mode: string;
+            /** Query */
+            query: string;
+            /** Results */
+            results: components["schemas"]["SearchHit"][];
+        };
+        /** SearchOut */
+        mos__api__search_routes__SearchOut: {
+            /** Query */
+            query: string;
+            /** Results */
+            results: components["schemas"]["SearchHitOut"][];
         };
     };
     responses: never;
@@ -6928,7 +6976,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SearchOut"];
+                    "application/json": components["schemas"]["mos__api__knowledge_routes__SearchOut"];
                 };
             };
             /** @description Validation Error */
@@ -7866,6 +7914,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProfileVersionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_brand_api_v1_orgs__org_id__brands__brand_id__search_get: {
+        parameters: {
+            query: {
+                q: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__search_routes__SearchOut"];
                 };
             };
             /** @description Validation Error */

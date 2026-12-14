@@ -1,0 +1,186 @@
+import { Badge, Button, Card, Field, Input, PageHeader } from "@mos/ui";
+import Image from "next/image";
+import Link from "next/link";
+
+import { ActionForm } from "@/components/action-form";
+import { QaPanel } from "@/components/qa-panel";
+import { MODES, fieldLabel } from "@/lib/adaptation";
+import { api, data } from "@/lib/api";
+import { placement } from "@/lib/calendar";
+import { CONTENT_TONE, STATUS_LABEL } from "@/lib/studio";
+
+import { moveAdaptation } from "../../actions";
+
+export default async function AdaptationPage({
+  params,
+}: {
+  params: Promise<{ org: string; brand: string; adaptation: string }>;
+}) {
+  const { org, brand, adaptation: adaptationId } = await params;
+  const base = `/o/${org}/b/${brand}/studio`;
+  const client = await api(`${base}/adaptations/${adaptationId}`);
+  const path = { org_id: org, brand_id: brand };
+  const adaptation = data(
+    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}", {
+      params: { path: { ...path, adaptation_id: adaptationId } },
+    }),
+  );
+  const [reviews, siblings] = await Promise.all([
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/qa-reviews", {
+        params: { path, query: { subject_type: "channel_adaptation", subject_id: adaptation.id } },
+      })
+      .then(data),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations", {
+        params: { path, query: { brief_id: adaptation.brief_id, limit: 100 } },
+      })
+      .then(data),
+  ]);
+  const versions = siblings.filter((a) => a.channel === adaptation.channel && a.format === adaptation.format);
+  const open = versions.find((v) => v.status === "draft" || v.status === "in_qa");
+  const move = (status: "draft" | "in_qa" | "approved" | "rejected") =>
+    moveAdaptation.bind(null, org, brand, adaptation.id, status);
+  const revise = `${base}/content/${adaptation.master_content_id}/adapt?from=${adaptation.id}`;
+  const copy = Object.entries(adaptation.copy as Record<string, string | string[]>);
+  const mode = MODES.find((m) => m.value === adaptation.mode)?.label ?? adaptation.mode;
+  return (
+    <>
+      <PageHeader
+        title={`${placement(adaptation)} v${adaptation.version}`}
+        description={`${mode} · written by ${adaptation.author_type === "agent" ? "the social writer agent" : "a person"}`}
+        actions={
+          <Badge tone={CONTENT_TONE[adaptation.status] ?? "neutral"}>{STATUS_LABEL[adaptation.status] ?? adaptation.status}</Badge>
+        }
+      />
+      <p className="mb-4 text-[13px]">
+        <Link className="text-accent hover:underline" href={`${base}/content/${adaptation.master_content_id}`}>
+          ← Master content
+        </Link>
+      </p>
+      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+        <div className="flex flex-col gap-6">
+          <Card className="flex flex-col gap-3" data-testid="adaptation-detail">
+            {adaptation.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+            {copy.length === 0 ? <p className="text-fg-muted">No copy.</p> : null}
+            {copy.map(([field, value]) => (
+              <section key={field}>
+                <h2 className="text-[13px] font-medium text-fg-muted">{fieldLabel(field)}</h2>
+                {Array.isArray(value) ? (
+                  <ol className="list-decimal pl-5">
+                    {value.map((v, i) => (
+                      <li key={i} className="whitespace-pre-line">
+                        {v}
+                      </li>
+                    ))}
+                  </ol>
+                ) : (
+                  <p className="whitespace-pre-line">{value}</p>
+                )}
+              </section>
+            ))}
+            {adaptation.decision_note ? (
+              <p className="text-[13px]">
+                <span className="font-medium">Decision note:</span> {adaptation.decision_note}
+              </p>
+            ) : null}
+          </Card>
+          {adaptation.asset_version_ids.length ? (
+            <Card className="flex flex-col gap-3">
+              <h2 className="font-medium">Media, in order</h2>
+              <ol className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                {adaptation.asset_version_ids.map((id, i) => (
+                  <li key={id} className="flex flex-col gap-1 text-[12px]">
+                    <span className="text-fg-muted">#{i + 1}</span>
+                    <span className="relative block aspect-square overflow-hidden rounded bg-surface-muted">
+                      <Image
+                        src={`/o/${org}/b/${brand}/assets/versions/${id}/file`}
+                        alt={`Media ${i + 1}`}
+                        fill
+                        unoptimized
+                        sizes="200px"
+                        className="object-cover"
+                      />
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </Card>
+          ) : null}
+        </div>
+        <div className="flex flex-col gap-6">
+          <Card className="flex flex-col gap-3">
+            <h2 className="font-medium">Decision</h2>
+            {adaptation.status === "draft" ? (
+              <>
+                <ActionForm action={move("in_qa")} submitLabel="Send to QA">
+                  <p className="text-[13px] text-fg-muted">
+                    QA checks the format&apos;s limits, the media and their licences, claims and disclosures at once.
+                  </p>
+                </ActionForm>
+                <Button asChild variant="secondary">
+                  <Link href={revise}>Edit as a new version</Link>
+                </Button>
+              </>
+            ) : null}
+            {adaptation.status === "in_qa" ? (
+              <>
+                <ActionForm action={move("approved")} submitLabel="Approve adaptation">
+                  <Field id="approve-note" label="Note (optional)">
+                    <Input id="approve-note" name="note" maxLength={2000} />
+                  </Field>
+                </ActionForm>
+                <ActionForm action={move("rejected")} submitLabel="Reject" variant="secondary">
+                  <Field id="reject-note" label="Why">
+                    <Input id="reject-note" name="note" maxLength={2000} required />
+                  </Field>
+                </ActionForm>
+                <ActionForm action={move("draft")} submitLabel="Back to draft" variant="secondary">
+                  <Field id="return-note" label="What to change" hint="Needed when it is someone else's version.">
+                    <Input id="return-note" name="note" maxLength={2000} />
+                  </Field>
+                </ActionForm>
+              </>
+            ) : null}
+            {adaptation.status === "approved" ? (
+              <p className="text-[13px] text-fg-muted">Approved for this channel.</p>
+            ) : null}
+            {(adaptation.status === "approved" || adaptation.status === "rejected") && !open ? (
+              <Button asChild variant="secondary">
+                <Link href={revise}>Start a new version</Link>
+              </Button>
+            ) : null}
+            {adaptation.status === "superseded" && adaptation.superseded_by_id ? (
+              <Link
+                className="text-[13px] text-accent hover:underline"
+                href={`${base}/adaptations/${adaptation.superseded_by_id}`}
+              >
+                Open the newer version
+              </Link>
+            ) : null}
+          </Card>
+          <QaPanel reviews={reviews} />
+          {versions.length > 1 ? (
+            <Card>
+              <h2 className="mb-2 font-medium">Versions</h2>
+              <ul className="flex flex-col gap-1 text-[13px]">
+                {versions.map((v) => (
+                  <li key={v.id} className="flex items-center justify-between gap-2">
+                    {v.id === adaptation.id ? (
+                      <span className="font-medium">v{v.version}</span>
+                    ) : (
+                      <Link className="text-accent hover:underline" href={`${base}/adaptations/${v.id}`}>
+                        v{v.version}
+                      </Link>
+                    )}
+                    <Badge tone={CONTENT_TONE[v.status] ?? "neutral"}>{STATUS_LABEL[v.status] ?? v.status}</Badge>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          ) : null}
+        </div>
+      </div>
+    </>
+  );
+}

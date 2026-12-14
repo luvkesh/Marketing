@@ -240,7 +240,7 @@ Started 2026-12-14, after the P3 exit criteria passed in tests (3.6.1) and the P
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
 | 4.5.1 | (built 2026-12-14: `/studio` brief list and start from a calendar entry; `/studio/briefs/:id` edit, send for review, approve, reject, back to draft, new version) Briefs pages: start a brief from a calendar entry, review and approve | M | 4.1.1 | the creator cannot approve their own brief |
-| 4.5.2 | Studio: master content editor with versions, adaptations per channel with previews and limit counters, QA panel with each check, asset picker | L | 4.1.4, 4.2.2, 4.3.3, 4.4.2 | keyboard accessible; demo content badged |
+| 4.5.2 | (built 2026-12-14: master content write/revise, Send to QA, approve, reject, back to draft; QA panel with each check's findings; adaptation editor with live limit counters mirroring `mos.core.text_length` and an ordered image picker with licence state; adaptation pages with media in order. Platform-styled previews not built: copy and media are shown as saved) Studio: master content editor with versions, adaptations per channel with previews and limit counters, QA panel with each check, asset picker | L | 4.1.4, 4.2.2, 4.3.3, 4.4.2 | keyboard accessible; demo content badged |
 
 ### E4.6 Exit
 | ID | Task | Size | → | AC |

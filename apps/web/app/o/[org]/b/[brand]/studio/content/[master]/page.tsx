@@ -1,0 +1,202 @@
+import { Badge, Button, Card, Field, Input, PageHeader } from "@mos/ui";
+import Link from "next/link";
+
+import { ActionForm } from "@/components/action-form";
+import { QaPanel } from "@/components/qa-panel";
+import { api, data } from "@/lib/api";
+import { placement } from "@/lib/calendar";
+import { CONTENT_TONE, STATUS_LABEL } from "@/lib/studio";
+
+import { moveMaster } from "../../actions";
+
+export default async function MasterContentPage({
+  params,
+}: {
+  params: Promise<{ org: string; brand: string; master: string }>;
+}) {
+  const { org, brand, master: masterId } = await params;
+  const base = `/o/${org}/b/${brand}/studio`;
+  const client = await api(`${base}/content/${masterId}`);
+  const path = { org_id: org, brand_id: brand };
+  const master = data(
+    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/master-content/{master_id}", {
+      params: { path: { ...path, master_id: masterId } },
+    }),
+  );
+  const [brief, reviews, versions, adaptations] = await Promise.all([
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs/{brief_id}", {
+        params: { path: { ...path, brief_id: master.brief_id } },
+      })
+      .then(data),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/qa-reviews", {
+        params: { path, query: { subject_type: "master_content", subject_id: master.id } },
+      })
+      .then(data),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/master-content", {
+        params: { path, query: { brief_id: master.brief_id, limit: 50 } },
+      })
+      .then(data),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations", {
+        params: { path, query: { master_content_id: master.id, limit: 100 } },
+      })
+      .then(data),
+  ]);
+  const move = (status: "draft" | "in_qa" | "approved" | "rejected") =>
+    moveMaster.bind(null, org, brand, master.id, status);
+  const revise = `${base}/briefs/${master.brief_id}/write?from=${master.id}`;
+  const open = versions.find((v) => v.status === "draft" || v.status === "in_qa");
+  return (
+    <>
+      <PageHeader
+        title={master.headline}
+        description={`Master content v${master.version} for "${brief.topic}" · written by ${master.author_type === "agent" ? "the copywriter agent" : "a person"}`}
+        actions={<Badge tone={CONTENT_TONE[master.status] ?? "neutral"}>{STATUS_LABEL[master.status] ?? master.status}</Badge>}
+      />
+      <p className="mb-4 text-[13px]">
+        <Link className="text-accent hover:underline" href={`${base}/briefs/${master.brief_id}`}>
+          ← Brief
+        </Link>
+      </p>
+      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+        <div className="flex flex-col gap-6">
+          <Card className="flex flex-col gap-3" data-testid="master-detail">
+            {master.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+            <section>
+              <h2 className="text-[13px] font-medium text-fg-muted">Concept</h2>
+              <p className="whitespace-pre-line">{master.concept}</p>
+            </section>
+            <section>
+              <h2 className="text-[13px] font-medium text-fg-muted">Core message</h2>
+              <p className="whitespace-pre-line">{master.core_message}</p>
+            </section>
+            <section>
+              <h2 className="text-[13px] font-medium text-fg-muted">Body</h2>
+              <p className="whitespace-pre-line">{master.body}</p>
+            </section>
+            {master.cta ? (
+              <p>
+                <span className="text-[13px] font-medium text-fg-muted">Call to action:</span> {master.cta}
+              </p>
+            ) : null}
+            <section>
+              <h2 className="text-[13px] font-medium text-fg-muted">Claims used</h2>
+              {master.claims.length ? (
+                <ul className="list-disc pl-5">
+                  {master.claims.map((c) => (
+                    <li key={c.id}>{c.claim_text}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-fg-muted">None.</p>
+              )}
+            </section>
+            {master.decision_note ? (
+              <p className="text-[13px]">
+                <span className="font-medium">Decision note:</span> {master.decision_note}
+              </p>
+            ) : null}
+          </Card>
+          {master.status === "approved" || adaptations.length ? (
+            <Card className="flex flex-col gap-3" data-testid="adaptations">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-medium">Channel adaptations</h2>
+                {master.status === "approved" ? (
+                  <Button asChild size="sm">
+                    <Link href={`${base}/content/${master.id}/adapt`}>Adapt for a channel</Link>
+                  </Button>
+                ) : null}
+              </div>
+              {adaptations.length ? (
+                <ul className="flex flex-col gap-1 text-[13px]">
+                  {adaptations.map((a) => (
+                    <li key={a.id} className="flex items-center justify-between gap-2" data-testid="adaptation">
+                      <Link className="text-accent hover:underline" href={`${base}/adaptations/${a.id}`}>
+                        {placement(a)} v{a.version}
+                      </Link>
+                      <Badge tone={CONTENT_TONE[a.status] ?? "neutral"}>{STATUS_LABEL[a.status] ?? a.status}</Badge>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-[13px] text-fg-muted">None yet. Each channel format gets its own copy and media.</p>
+              )}
+            </Card>
+          ) : null}
+        </div>
+        <div className="flex flex-col gap-6">
+          <Card className="flex flex-col gap-3">
+            <h2 className="font-medium">Decision</h2>
+            {master.status === "draft" ? (
+              <>
+                <ActionForm action={move("in_qa")} submitLabel="Send to QA">
+                  <p className="text-[13px] text-fg-muted">
+                    QA runs the brand&apos;s checks at once. Someone with approval rights who did not write it decides.
+                  </p>
+                </ActionForm>
+                <Button asChild variant="secondary">
+                  <Link href={revise}>Edit as a new version</Link>
+                </Button>
+              </>
+            ) : null}
+            {master.status === "in_qa" ? (
+              <>
+                <ActionForm action={move("approved")} submitLabel="Approve content">
+                  <Field id="approve-note" label="Note (optional)">
+                    <Input id="approve-note" name="note" maxLength={2000} />
+                  </Field>
+                </ActionForm>
+                <ActionForm action={move("rejected")} submitLabel="Reject" variant="secondary">
+                  <Field id="reject-note" label="Why">
+                    <Input id="reject-note" name="note" maxLength={2000} required />
+                  </Field>
+                </ActionForm>
+                <ActionForm action={move("draft")} submitLabel="Back to draft" variant="secondary">
+                  <Field id="return-note" label="What to change" hint="Needed when it is someone else's version.">
+                    <Input id="return-note" name="note" maxLength={2000} />
+                  </Field>
+                </ActionForm>
+              </>
+            ) : null}
+            {master.status === "approved" ? (
+              <p className="text-[13px] text-fg-muted">Approved. It can now be adapted for channels.</p>
+            ) : null}
+            {(master.status === "approved" || master.status === "rejected") && !open ? (
+              <Button asChild variant="secondary">
+                <Link href={revise}>Start a new version</Link>
+              </Button>
+            ) : null}
+            {master.status === "superseded" && master.superseded_by_id ? (
+              <Link className="text-[13px] text-accent hover:underline" href={`${base}/content/${master.superseded_by_id}`}>
+                Open the newer version
+              </Link>
+            ) : null}
+          </Card>
+          <QaPanel reviews={reviews} />
+          {versions.length > 1 ? (
+            <Card>
+              <h2 className="mb-2 font-medium">Versions</h2>
+              <ul className="flex flex-col gap-1 text-[13px]">
+                {versions.map((v) => (
+                  <li key={v.id} className="flex items-center justify-between gap-2">
+                    {v.id === master.id ? (
+                      <span className="font-medium">v{v.version}</span>
+                    ) : (
+                      <Link className="text-accent hover:underline" href={`${base}/content/${v.id}`}>
+                        v{v.version}
+                      </Link>
+                    )}
+                    <Badge tone={CONTENT_TONE[v.status] ?? "neutral"}>{STATUS_LABEL[v.status] ?? v.status}</Badge>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          ) : null}
+        </div>
+      </div>
+    </>
+  );
+}

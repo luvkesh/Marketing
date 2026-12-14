@@ -49,3 +49,40 @@ const isoDay = (date: Date): string => date.toISOString().slice(0, 10);
 export function entryWindow(now: Date): { from: string; to: string } {
   return { from: isoDay(new Date(now.getTime() - 7 * DAY)), to: isoDay(new Date(now.getTime() + 180 * DAY)) };
 }
+
+export const PRODUCTION_TONE: Record<string, Tone> = {
+  requested: "info",
+  writing: "info",
+  reviewing: "info",
+  ready: "success",
+  escalated: "warning",
+  failed: "danger",
+};
+
+/** What each QA check looks at, in words; AI reviews are named by their agent. */
+const CHECK_LABEL: Record<string, string> = {
+  prohibited_terms: "No prohibited terms",
+  claims_usable: "Claims approved and valid on the day",
+  figures_from_claims: "Figures come from approved claims",
+  format_limits: "Within the format's limits",
+  assets_usable: "Assets stored and usable",
+  disclosures_present: "Required disclosures present",
+  licences_valid: "Asset licences valid on the day",
+  text_contrast: "Readable text contrast",
+  logo_present: "Brand logo on rendered images",
+};
+
+export function checkLabel(check: { check: string; verdict?: string | null }): string {
+  if (check.verdict) return "AI brand review";
+  return CHECK_LABEL[check.check] ?? check.check.replaceAll("_", " ");
+}
+
+type Review = { stage: string; created_at: string };
+
+/** The newest deterministic review and the newest AI review (stage `final`), which together
+ * decide whether a version can be approved; the rest is history. Reviews come newest first. */
+export function currentReviews<T extends Review>(reviews: readonly T[]): { checks?: T; ai?: T; older: T[] } {
+  const checks = reviews.find((r) => r.stage !== "final");
+  const ai = reviews.find((r) => r.stage === "final");
+  return { checks, ai, older: reviews.filter((r) => r !== checks && r !== ai) };
+}

@@ -1,0 +1,109 @@
+import { Card, Field, Input, InlineAlert, PageHeader, Textarea } from "@mos/ui";
+import Link from "next/link";
+
+import { ActionForm } from "@/components/action-form";
+import { api, data } from "@/lib/api";
+
+import { writeMaster } from "../../../actions";
+
+/** Master content for an approved brief: a first version, or a new one from `?from=`. */
+export default async function WriteMasterPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ org: string; brand: string; brief: string }>;
+  searchParams: Promise<{ from?: string }>;
+}) {
+  const { org, brand, brief: briefId } = await params;
+  const { from } = await searchParams;
+  const base = `/o/${org}/b/${brand}/studio`;
+  const client = await api(`${base}/briefs/${briefId}/write`);
+  const path = { org_id: org, brand_id: brand };
+  const brief = data(
+    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs/{brief_id}", {
+      params: { path: { ...path, brief_id: briefId } },
+    }),
+  );
+  const start = from
+    ? data(
+        await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/master-content/{master_id}", {
+          params: { path: { ...path, master_id: from } },
+        }),
+      )
+    : null;
+  const used = new Set(start ? start.claim_ids : brief.claim_ids);
+  // A claim's required disclosure must appear in the content wherever the claim is used.
+  const disclosures = new Map(
+    data(await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/claims", { params: { path } })).map((c) => [
+      c.id,
+      c.disclosure,
+    ]),
+  );
+  return (
+    <>
+      <PageHeader
+        title={start ? `New version of "${start.headline}"` : "Write master content"}
+        description={`For the brief "${brief.topic}" (${brief.channel} ${brief.format}). Master content is channel-neutral: each channel gets its own adaptation once it is approved.`}
+      />
+      <p className="mb-4 text-[13px]">
+        <Link className="text-accent hover:underline" href={`${base}/briefs/${brief.id}`}>
+          ← Brief
+        </Link>
+      </p>
+      {brief.status !== "approved" ? (
+        <InlineAlert tone="warning" title="The brief is not approved">
+          Master content is written for an approved brief.
+        </InlineAlert>
+      ) : (
+        <Card className="max-w-3xl">
+          {start?.status === "draft" ? (
+            <p className="mb-4 text-[13px] text-fg-muted">Saving replaces draft v{start.version} with this version.</p>
+          ) : null}
+          <ActionForm action={writeMaster.bind(null, org, brand, brief.id, start?.id ?? null)} submitLabel="Save version">
+            <Field id="concept" label="Concept" hint="The idea behind the piece, in a few sentences.">
+              <Textarea id="concept" name="concept" rows={3} maxLength={2000} defaultValue={start?.concept} required />
+            </Field>
+            <Field id="headline" label="Headline">
+              <Input id="headline" name="headline" maxLength={200} defaultValue={start?.headline} required />
+            </Field>
+            <Field id="core-message" label="Core message" hint="What a reader should take away.">
+              <Textarea
+                id="core-message"
+                name="core_message"
+                rows={2}
+                maxLength={1000}
+                defaultValue={start?.core_message}
+                required
+              />
+            </Field>
+            <Field id="body" label="Body">
+              <Textarea id="body" name="body" rows={10} maxLength={20000} defaultValue={start?.body} required />
+            </Field>
+            <fieldset className="flex flex-col gap-1.5">
+              <legend className="mb-1 text-[13px] font-medium">Claims it uses</legend>
+              {brief.claims.length === 0 ? (
+                <p className="text-[13px] text-fg-muted">The brief allows no claims, so the content makes no factual claims.</p>
+              ) : (
+                brief.claims.map((c) => (
+                  <label key={c.id} className="flex items-start gap-2 text-[13px]">
+                    <input type="checkbox" name="claim_ids" value={c.id} defaultChecked={used.has(c.id)} />
+                    <span>
+                      {c.claim_text}
+                      {disclosures.get(c.id) ? (
+                        <span className="block text-fg-muted">Required disclosure: {disclosures.get(c.id)}</span>
+                      ) : null}
+                    </span>
+                  </label>
+                ))
+              )}
+              <p className="text-[12px] text-fg-muted">Figures in the text must come from these claims, or QA stops it.</p>
+            </fieldset>
+            <Field id="cta" label="Call to action" hint="Left empty, the brief's call to action is used.">
+              <Input id="cta" name="cta" maxLength={200} defaultValue={start?.cta ?? brief.cta ?? ""} />
+            </Field>
+          </ActionForm>
+        </Card>
+      )}
+    </>
+  );
+}

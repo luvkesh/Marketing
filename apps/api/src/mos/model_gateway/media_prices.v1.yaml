@@ -1,0 +1,12 @@
+# Media price table v1 (backlog 4.2.4). Price per generated image in USD. Only the fake
+# provider (local and CI) until the image provider is chosen (OD-16); its price is made up,
+# so tests see a cost. A published version never changes; new prices are a new file and
+# version, and every model_usage row stores the version it was priced with.
+version: 1
+currency: USD
+read_on: "2026-12-14"
+models:
+  - provider: fake
+    model: fake-image-1
+    per_image: "0.04"
+    source: made up for tests

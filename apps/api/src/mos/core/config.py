@@ -139,6 +139,10 @@ class Settings(BaseSettings):
     model_monthly_quota_minor: int = Field(default=50_000, ge=0)
     # Store each model attempt's request and answer, redacted (model_transcript).
     model_transcripts: bool = True
+    # Image generation (backlog 4.2.4). The provider is open decision OD-16; until it is
+    # chosen there is none, except the deterministic fake, which is the default in local
+    # and CI runs and refused in staging and production.
+    media_provider: Literal["none", "fake"] | None = None
     # Web page capture for research (backlog 3.1.3) refuses private addresses. Local and CI
     # runs serve their test pages on this machine, so they may turn the check off; refused
     # in staging and production.

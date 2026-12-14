@@ -19959,6 +19959,195 @@
         "title": "SignInStartOut",
         "type": "object"
       },
+      "SiteAuditIssueOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "first_audit_id": {
+            "format": "uuid",
+            "title": "First Audit Id",
+            "type": "string"
+          },
+          "fixed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fixed At"
+          },
+          "fixed_audit_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fixed Audit Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "last_audit_id": {
+            "format": "uuid",
+            "title": "Last Audit Id",
+            "type": "string"
+          },
+          "path": {
+            "description": "The page's path on the site, to draft its fix as a change.",
+            "title": "Path",
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "fixed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it points to: a link's target, a redirect's destination, a canonical address, a page missing from the sitemaps.",
+            "title": "Subject"
+          },
+          "url": {
+            "description": "The page it is on, as the read fetched it.",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "severity",
+          "status",
+          "url",
+          "path",
+          "subject",
+          "detail",
+          "first_audit_id",
+          "last_audit_id",
+          "fixed_audit_id",
+          "fixed_at",
+          "created_at"
+        ],
+        "title": "SiteAuditIssueOut",
+        "type": "object"
+      },
+      "SiteAuditOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "fixed": {
+            "description": "Open issues this read no longer showed.",
+            "title": "Fixed",
+            "type": "integer"
+          },
+          "found": {
+            "description": "Issues this read showed.",
+            "title": "Found",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "opened": {
+            "description": "Of those, issues no earlier audit had open.",
+            "title": "Opened",
+            "type": "integer"
+          },
+          "pages_audited": {
+            "description": "Pages whose HTML was checked.",
+            "title": "Pages Audited",
+            "type": "integer"
+          },
+          "pages_unread": {
+            "description": "Pages of the read with no HTML to check: refused, failed, answered an error, or without readable text.",
+            "title": "Pages Unread",
+            "type": "integer"
+          },
+          "read_finished_at": {
+            "format": "date-time",
+            "title": "Read Finished At",
+            "type": "string"
+          },
+          "site_read_id": {
+            "description": "The read of the site it audited (Research).",
+            "format": "uuid",
+            "title": "Site Read Id",
+            "type": "string"
+          },
+          "sitemap_read": {
+            "title": "Sitemap Read",
+            "type": "boolean"
+          },
+          "truncated": {
+            "description": "Kinds with more issues than are kept; none of their open issues closed.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Truncated",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "site_read_id",
+          "read_finished_at",
+          "pages_audited",
+          "pages_unread",
+          "sitemap_read",
+          "found",
+          "opened",
+          "fixed",
+          "truncated",
+          "created_at"
+        ],
+        "title": "SiteAuditOut",
+        "type": "object"
+      },
       "SiteChangeIn": {
         "properties": {
           "claim_ids": {
@@ -40533,6 +40722,166 @@
           }
         ],
         "summary": "Archive Site",
+        "tags": [
+          "website"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/audit-issues": {
+      "get": {
+        "description": "The site's audit issues, most severe first (at most 500). An open issue is fixed\nwhen a later read checks its page again and no longer finds it; fixes are made as site\nchanges.",
+        "operationId": "list_site_audit_issues_api_v1_orgs__org_id__brands__brand_id__sites__site_id__audit_issues_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Site Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "open",
+              "enum": [
+                "open",
+                "fixed"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SiteAuditIssueOut"
+                  },
+                  "title": "Response List Site Audit Issues Api V1 Orgs  Org Id  Brands  Brand Id  Sites  Site Id  Audit Issues Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Site Audit Issues",
+        "tags": [
+          "website"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/audits": {
+      "get": {
+        "description": "The site's technical audits, newest read first (at most 10). An audit is made when a\nread of the site (Research) finishes.",
+        "operationId": "list_site_audits_api_v1_orgs__org_id__brands__brand_id__sites__site_id__audits_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Site Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SiteAuditOut"
+                  },
+                  "title": "Response List Site Audits Api V1 Orgs  Org Id  Brands  Brand Id  Sites  Site Id  Audits Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Site Audits",
         "tags": [
           "website"
         ]

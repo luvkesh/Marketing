@@ -661,3 +661,63 @@ class ContentProduction(IdMixin, TimestampMixin, Base):
     reason: Mapped[str | None] = mapped_column(String(1000))
     data_realm: Mapped[str] = mapped_column(String(10))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+TARGET_STATES = ("pending", "reviewing", "passed")
+MAX_PRODUCTION_TARGETS = 10
+
+
+class AdaptationProduction(IdMixin, TimestampMixin, Base):
+    """One run of the ``AdaptationProduction`` workflow for approved master content (backlog
+    4.2.2): the social writer adapts it to each target format, the QA checks and the Brand
+    Guardian review each adaptation, and failed targets are revised until the third cycle,
+    which goes to a person. ``targets`` holds, per format, the asset versions to show, the
+    newest adaptation written, its state (``pending``: to write, again with the problems
+    found when they are listed; ``reviewing``: checks passed, the Brand Guardian is next;
+    ``passed``) and the run that wrote it. One open per master content version."""
+
+    __tablename__ = "adaptation_production"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "master_content_id"],
+            ["master_content.organization_id", "master_content.brand_id", "master_content.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "workflow_instance_id"],
+            ["workflow_instance.organization_id", "workflow_instance.id"],
+        ),
+        CheckConstraint(_in("status", PRODUCTION_STATUSES), name="status_valid"),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        CheckConstraint(f"cycles BETWEEN 0 AND {MAX_PRODUCTION_CYCLES}", name="cycles_range"),
+        CheckConstraint(
+            "jsonb_typeof(targets) = 'array' AND jsonb_array_length(targets)"
+            f" BETWEEN 1 AND {MAX_PRODUCTION_TARGETS}",
+            name="targets_listed",
+        ),
+        CheckConstraint(
+            "(status IN ('ready', 'escalated', 'failed')) = (finished_at IS NOT NULL)",
+            name="finished_when_closed",
+        ),
+        Index(
+            "uq_adaptation_production_open",
+            "master_content_id",
+            unique=True,
+            postgresql_where=text("status IN ('requested', 'writing', 'reviewing')"),
+        ),
+        Index("ix_adaptation_production_brand", "brand_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    master_content_id: Mapped[UUID]
+    status: Mapped[str] = mapped_column(String(10), default="requested")
+    requested_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    workflow_instance_id: Mapped[UUID | None]
+    cycles: Mapped[int] = mapped_column(Integer, default=0)
+    # [{channel, format, asset_version_ids, adaptation_id, state, problems, attempt,
+    #   execution_id, note}]
+    targets: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    reason: Mapped[str | None] = mapped_column(String(1000))
+    data_realm: Mapped[str] = mapped_column(String(10))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

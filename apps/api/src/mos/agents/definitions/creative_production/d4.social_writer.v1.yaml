@@ -1,8 +1,7 @@
 id: d4.social_writer
 version: 1
-# Draft until a recorded eval of at least 80% (P4 ground rule: agents are drafts until
-# evaluated, which needs a live model run).
-status: draft
+# Active since its live eval of 2026-12-14 (score 1.0, eval_results.json).
+status: active
 department: creative_production
 role: Adapts approved master content to each channel format it is given, in the brand's voice, within each format's limits and using only the master content's claims.
 responsibilities:

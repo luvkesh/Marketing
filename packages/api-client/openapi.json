@@ -754,6 +754,141 @@
         "title": "AdaptationOut",
         "type": "object"
       },
+      "AdaptationProductionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "master_content_id": {
+            "description": "Approved master content.",
+            "format": "uuid",
+            "title": "Master Content Id",
+            "type": "string"
+          },
+          "targets": {
+            "items": {
+              "$ref": "#/components/schemas/mos__api__adaptation_production_routes__TargetIn"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Targets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "master_content_id",
+          "targets"
+        ],
+        "title": "AdaptationProductionIn",
+        "type": "object"
+      },
+      "AdaptationProductionOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "cycles": {
+            "description": "Cycles of writing so far (at most 3).",
+            "title": "Cycles",
+            "type": "integer"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "master_content_id": {
+            "format": "uuid",
+            "title": "Master Content Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it escalated or failed.",
+            "title": "Reason"
+          },
+          "requested_by": {
+            "format": "uuid",
+            "title": "Requested By",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "requested",
+              "writing",
+              "reviewing",
+              "ready",
+              "escalated",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "targets": {
+            "items": {
+              "$ref": "#/components/schemas/mos__api__adaptation_production_routes__TargetOut"
+            },
+            "title": "Targets",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "workflow_instance_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workflow Instance Id"
+          }
+        },
+        "required": [
+          "id",
+          "master_content_id",
+          "status",
+          "cycles",
+          "targets",
+          "reason",
+          "workflow_instance_id",
+          "requested_by",
+          "data_realm",
+          "created_at",
+          "updated_at",
+          "finished_at"
+        ],
+        "title": "AdaptationProductionOut",
+        "type": "object"
+      },
       "AgentDetailOut": {
         "properties": {
           "activity": {
@@ -9518,7 +9653,7 @@
           "targets": {
             "default": [],
             "items": {
-              "$ref": "#/components/schemas/TargetOut"
+              "$ref": "#/components/schemas/mos__api__objective_routes__TargetOut"
             },
             "title": "Targets",
             "type": "array"
@@ -16844,216 +16979,6 @@
         "title": "SyncRunOut",
         "type": "object"
       },
-      "TargetIn": {
-        "properties": {
-          "baseline_period_end": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Baseline Period End"
-          },
-          "baseline_period_start": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Baseline Period Start"
-          },
-          "baseline_unavailable_reason": {
-            "anyOf": [
-              {
-                "maxLength": 300,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Baseline Unavailable Reason"
-          },
-          "baseline_value": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Baseline Value"
-          },
-          "currency": {
-            "anyOf": [
-              {
-                "pattern": "^[A-Z]{3}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Currency"
-          },
-          "floor_value": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Floor Value"
-          },
-          "is_primary": {
-            "default": false,
-            "title": "Is Primary",
-            "type": "boolean"
-          },
-          "kpi_key": {
-            "title": "Kpi Key",
-            "type": "string"
-          },
-          "target_value": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "title": "Target Value"
-          }
-        },
-        "required": [
-          "kpi_key",
-          "target_value"
-        ],
-        "title": "TargetIn",
-        "type": "object"
-      },
-      "TargetOut": {
-        "properties": {
-          "baseline_period_end": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Baseline Period End"
-          },
-          "baseline_period_start": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Baseline Period Start"
-          },
-          "baseline_unavailable_reason": {
-            "anyOf": [
-              {
-                "maxLength": 300,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Baseline Unavailable Reason"
-          },
-          "baseline_value": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Baseline Value"
-          },
-          "currency": {
-            "anyOf": [
-              {
-                "pattern": "^[A-Z]{3}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Currency"
-          },
-          "floor_value": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Floor Value"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "is_primary": {
-            "default": false,
-            "title": "Is Primary",
-            "type": "boolean"
-          },
-          "kpi_key": {
-            "title": "Kpi Key",
-            "type": "string"
-          },
-          "kpi_version": {
-            "title": "Kpi Version",
-            "type": "integer"
-          },
-          "target_value": {
-            "title": "Target Value",
-            "type": "string"
-          }
-        },
-        "required": [
-          "kpi_key",
-          "target_value",
-          "id",
-          "kpi_version"
-        ],
-        "title": "TargetOut",
-        "type": "object"
-      },
       "TaskOut": {
         "properties": {
           "agent_key": {
@@ -17743,6 +17668,110 @@
         "title": "WorkforceOut",
         "type": "object"
       },
+      "mos__api__adaptation_production_routes__TargetIn": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_version_ids": {
+            "description": "Stored versions of the brand's active assets to show, in order.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Asset Version Ids",
+            "type": "array"
+          },
+          "channel": {
+            "maxLength": 30,
+            "title": "Channel",
+            "type": "string"
+          },
+          "format": {
+            "maxLength": 30,
+            "title": "Format",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel",
+          "format"
+        ],
+        "title": "TargetIn",
+        "type": "object"
+      },
+      "mos__api__adaptation_production_routes__TargetOut": {
+        "properties": {
+          "adaptation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The newest adaptation written.",
+            "title": "Adaptation Id"
+          },
+          "asset_version_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Asset Version Ids",
+            "type": "array"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "format": {
+            "title": "Format",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it passed without an AI review.",
+            "title": "Note"
+          },
+          "problems": {
+            "description": "What the last attempt's checks or review found.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Problems",
+            "type": "array"
+          },
+          "state": {
+            "description": "pending: to write (again, when problems are listed); reviewing: its checks passed and the Brand Guardian reviews it next; passed: it waits in QA.",
+            "enum": [
+              "pending",
+              "reviewing",
+              "passed"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel",
+          "format",
+          "asset_version_ids",
+          "adaptation_id",
+          "state",
+          "problems"
+        ],
+        "title": "TargetOut",
+        "type": "object"
+      },
       "mos__api__governance_routes__DecisionIn": {
         "additionalProperties": false,
         "properties": {
@@ -17816,6 +17845,216 @@
           "results"
         ],
         "title": "SearchOut",
+        "type": "object"
+      },
+      "mos__api__objective_routes__TargetIn": {
+        "properties": {
+          "baseline_period_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Period End"
+          },
+          "baseline_period_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Period Start"
+          },
+          "baseline_unavailable_reason": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Unavailable Reason"
+          },
+          "baseline_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Value"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z]{3}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "floor_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floor Value"
+          },
+          "is_primary": {
+            "default": false,
+            "title": "Is Primary",
+            "type": "boolean"
+          },
+          "kpi_key": {
+            "title": "Kpi Key",
+            "type": "string"
+          },
+          "target_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Target Value"
+          }
+        },
+        "required": [
+          "kpi_key",
+          "target_value"
+        ],
+        "title": "TargetIn",
+        "type": "object"
+      },
+      "mos__api__objective_routes__TargetOut": {
+        "properties": {
+          "baseline_period_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Period End"
+          },
+          "baseline_period_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Period Start"
+          },
+          "baseline_unavailable_reason": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Unavailable Reason"
+          },
+          "baseline_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Value"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z]{3}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "floor_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floor Value"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_primary": {
+            "default": false,
+            "title": "Is Primary",
+            "type": "boolean"
+          },
+          "kpi_key": {
+            "title": "Kpi Key",
+            "type": "string"
+          },
+          "kpi_version": {
+            "title": "Kpi Version",
+            "type": "integer"
+          },
+          "target_value": {
+            "title": "Target Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kpi_key",
+          "target_value",
+          "id",
+          "kpi_version"
+        ],
+        "title": "TargetOut",
         "type": "object"
       },
       "mos__api__search_routes__SearchOut": {
@@ -18646,6 +18885,257 @@
         "summary": "List Action Requests",
         "tags": [
           "governance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptation-productions": {
+      "get": {
+        "description": "Newest first.",
+        "operationId": "list_adaptation_productions_api_v1_orgs__org_id__brands__brand_id__adaptation_productions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "master_content_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Master Content Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "requested",
+                    "writing",
+                    "reviewing",
+                    "ready",
+                    "escalated",
+                    "failed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AdaptationProductionOut"
+                  },
+                  "title": "Response List Adaptation Productions Api V1 Orgs  Org Id  Brands  Brand Id  Adaptation Productions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Adaptation Productions",
+        "tags": [
+          "adaptation production"
+        ]
+      },
+      "post": {
+        "description": "Asks for adaptations; 422 ``unknown_format``, ``duplicate_target``,\n``asset_not_usable`` or ``assets_unfit`` (the assets break the format's media limits or\nhave no licence for the day it goes out; ``detail`` names each), 409\n``master_not_approved``, ``entry_cancelled``, ``production_in_progress`` or\n``adaptation_in_progress``. The workflow starts from the outbox event.",
+        "operationId": "request_adaptation_production_api_v1_orgs__org_id__brands__brand_id__adaptation_productions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdaptationProductionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdaptationProductionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Request Adaptation Production",
+        "tags": [
+          "adaptation production"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptation-productions/{production_id}": {
+      "get": {
+        "operationId": "get_adaptation_production_api_v1_orgs__org_id__brands__brand_id__adaptation_productions__production_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "production_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Production Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdaptationProductionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Adaptation Production",
+        "tags": [
+          "adaptation production"
         ]
       }
     },
@@ -27359,7 +27849,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/TargetIn"
+                "$ref": "#/components/schemas/mos__api__objective_routes__TargetIn"
               }
             }
           },
@@ -27370,7 +27860,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TargetOut"
+                  "$ref": "#/components/schemas/mos__api__objective_routes__TargetOut"
                 }
               }
             },

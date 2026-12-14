@@ -1,7 +1,7 @@
 """The gateway's provider-neutral request, response and error types."""
 
 from dataclasses import dataclass
-from typing import Literal, Protocol
+from typing import Any, Literal, Protocol
 
 Role = Literal["user", "assistant"]
 Effort = Literal["low", "medium", "high", "xhigh", "max"]
@@ -20,6 +20,9 @@ class ModelRequest:
     messages: tuple[Message, ...]
     # None means the route's default.
     max_tokens: int | None = None
+    # JSON Schema the answer must match (structured output). The gateway validates every
+    # answer itself; providers that can constrain decoding to the schema do so.
+    output_schema: dict[str, Any] | None = None
 
 
 @dataclass(frozen=True)

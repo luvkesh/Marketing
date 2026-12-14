@@ -19,7 +19,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from mos.core.db import Base, IdMixin, brand_fk
 
-USAGE_STATUSES = ("succeeded", "refused", "failed", "rejected")
+USAGE_STATUSES = ("succeeded", "refused", "invalid", "failed", "rejected")
 REQUESTER_TYPES = ("user", "agent", "system")
 
 
@@ -40,8 +40,10 @@ class ModelUsage(IdMixin, Base):
         ),
         CheckConstraint("cost_nanos >= 0", name="cost_not_negative"),
         CheckConstraint("attempt >= 1", name="attempt_positive"),
+        # An error kind exactly when there is no usable answer (invalid: schema_mismatch).
         CheckConstraint(
-            "(status IN ('failed', 'rejected')) = (error_kind IS NOT NULL)", name="error_iff_failed"
+            "(status IN ('failed', 'rejected', 'invalid')) = (error_kind IS NOT NULL)",
+            name="error_iff_failed",
         ),
         Index("ix_model_usage_org_created", "organization_id", "created_at"),
     )

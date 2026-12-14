@@ -8,6 +8,8 @@ classes, retries, request ids) and https://platform.claude.com/docs/en/about-cla
 - No sampling parameters (``temperature``/``top_p``/``top_k``): API version 2026-10-21 rejects
   them, and the SDK sends that version.
 - Top-level ``cache_control`` turns on automatic prompt caching (5-minute writes).
+- Structured output: ``output_config.format`` with a JSON schema (docs read 2026-12-13:
+  https://platform.claude.com/docs/en/build-with-claude/structured-outputs).
 - The SDK retries 408/409/429/5xx and connection errors ``max_retries`` times; what reaches
   this module is a failure the SDK gave up on.
 """
@@ -16,6 +18,7 @@ import anthropic
 from anthropic.types import (
     AssistantMessageParam,
     CacheControlEphemeralParam,
+    JSONOutputFormatParam,
     OutputConfigParam,
     UserMessageParam,
 )
@@ -53,7 +56,7 @@ class AnthropicProvider:
                 max_tokens=request.max_tokens or route.max_tokens,
                 system=request.system,
                 messages=messages,
-                output_config=OutputConfigParam(effort=route.effort),
+                output_config=_output_config(route, request),
                 cache_control=CacheControlEphemeralParam(type="ephemeral"),
             )
         except anthropic.RateLimitError as exc:
@@ -96,6 +99,18 @@ class AnthropicProvider:
             provider_request_id=message._request_id,
             refusal_category=refusal,
         )
+
+
+def _output_config(route: Route, request: ModelRequest) -> OutputConfigParam:
+    config = OutputConfigParam(effort=route.effort)
+    if request.output_schema is not None:
+        # Constrained decoding to the schema. The SDK's transform drops keywords the API
+        # does not enforce (lengths, bounds) into descriptions; the gateway still validates
+        # the answer against the full schema.
+        config["format"] = JSONOutputFormatParam(
+            type="json_schema", schema=anthropic.transform_schema(request.output_schema)
+        )
+    return config
 
 
 def _detail(exc: anthropic.APIStatusError) -> str:

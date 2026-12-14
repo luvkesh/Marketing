@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #25 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #26 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,12 +12,18 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "structured output" (stacked on the model gateway): backlog 2.1.2 (structured output enforcement and repair loop; acceptance: invalid JSON never reaches the caller).
+  - `Gateway.generate(..., output=SomeModel)` sends the model's JSON Schema to the provider (Claude API `output_config.format`) and validates every answer with Pydantic. An invalid answer is sent back once on the same route with the problems by field path; if it is still invalid the call ends as `invalid` with no answer. Refusals are not repaired; a repair outage starts over on the next route. ADR-018 addendum.
+  - `model_usage` status `invalid` with error kind `schema_mismatch` (migration 0011; downgrade stops while invalid rows exist). Problems never include the offending values.
+  - The fake provider answers with a schema-valid instance, so local and CI flows that need structured output work offline.
+  - Verified locally: 9 structured-output tests (schema sent and transformed, fake instances for nested models and bounds, valid → parsed, repair succeeds, repair exhausted → invalid with nothing returned and no fallback, refusal not repaired, repair outage → next route). API suite 703 passed; mypy strict, ruff, import-linter, Semgrep project rules clean; alembic up/down/up and `alembic check` clean.
+  - Not yet: streaming, per-task repair limits, eval harness (2.1.6).
 - P2 PR "model gateway v1" (stacked on the analytics page): backlog 2.1.1 (provider interface, fallback) and 2.1.4 (cost ledger); P2 exit criterion 7 with one real provider.
   - `mos.model_gateway`: `Gateway.generate(task_type, system, messages)` tries the task type's routes in order (`routes.v1.yaml`) and falls back only when a provider is unavailable (5xx, 529, 429, 402, timeouts, connection, credentials, model not offered). Invalid requests and refusals stop the call; refusals are returned for a person to handle.
   - Providers: Claude API through the official `anthropic` SDK (Claude Opus 5.5, medium effort, automatic prompt caching, no sampling parameters) and a deterministic fake for local/CI (refused in staging and production).
   - `model_usage` ledger: one append-only, RLS row per attempt with tokens by kind and an exact `cost_nanos` from the versioned price table (`prices.v1.yaml`, Claude pricing page read 2026-12-13). One audit event per call. No prompt text stored. ADR-018.
   - Verified locally: 25 gateway tests (pricing page worked examples reproduced exactly, Haiku 5.5 long-prompt tier, SDK error mapping against a mocked transport, fallback, no fallback after a refusal or invalid request, ledger append-only and isolated). API suite 694 passed; pip-audit clean.
-  - Not yet: Claude on Amazon Bedrock as the second route (needs AWS access and Bedrock pricing for ap-south-1), structured output enforcement (2.1.2), per-org quotas (2.1.3), logging with redaction (2.1.5), eval harness (2.1.6), the hosted secret for the API key (added when the first hosted worker calls the gateway).
+  - Not yet: Claude on Amazon Bedrock as the second route (needs AWS access and Bedrock pricing for ap-south-1), per-org quotas (2.1.3), logging with redaction (2.1.5), eval harness (2.1.6), the hosted secret for the API key (added when the first hosted worker calls the gateway).
 - P2 PR "analytics page, MetricValue and inspector" (stacked on the integrations page): backlog 2.6.6.
   - `MetricValue` component renders all six classifications per UI_UX_DESIGN_SYSTEM.md §5 (unavailable is "—" with its reason, never 0; estimated, forecast and proxy carry a text chip) plus Provisional and Demo data badges. Values are formatted from exact decimal strings; money inputs from minor units without floats.
   - `/o/{org}/b/{brand}/analytics`: calculate any registry KPI for a period, realm (live or demo), optional channel and source. The result is stored and linked as `?calculation={id}`.

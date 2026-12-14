@@ -1,0 +1,112 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+
+import { api } from "@/lib/api";
+import { tagsOf } from "@/lib/contacts";
+import { type FormState, optional, problemState, text } from "@/lib/form";
+
+const root = (org: string, brand: string) => `/o/${org}/b/${brand}/contacts`;
+const realm = (form: FormData): "live" | "demo" => (form.get("demo") === "on" ? "demo" : "live");
+const METHODS = ["manual", "form", "double_opt_in"] as const;
+const method = (form: FormData): (typeof METHODS)[number] =>
+  METHODS.find((m) => m === text(form, "method")) ?? "manual";
+// A phone number without its country code is taken as Indian.
+const CALLING_CODE = "91";
+
+/** Adds one person, with their opt-in to email when they gave one and we can say how. */
+export async function addContact(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const agreed = form.get("email_opt_in") === "on";
+  const evidence = text(form, "evidence");
+  const notice = optional(form, "notice_version");
+  if (agreed && (!evidence || !notice)) {
+    return { error: "Say how they agreed to email and which notice they saw, or leave the opt-in unticked." };
+  }
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body: {
+      email: optional(form, "email"),
+      phone: optional(form, "phone"),
+      name: optional(form, "name"),
+      tags: tagsOf(text(form, "tags")),
+      data_realm: realm(form),
+      default_calling_code: CALLING_CODE,
+      consent: agreed
+        ? [{ channel: "email", status: "opted_in", method: method(form), evidence, notice_version: notice }]
+        : [],
+    },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(root(org, brand));
+  redirect(`${root(org, brand)}/${result.data.id}`);
+}
+
+/** A CSV file's contacts; the counts say what happened to every row. */
+export async function importContacts(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const file = form.get("file");
+  const csv = file instanceof File && file.size > 0 ? await file.text() : text(form, "csv");
+  if (!csv) return { error: "Choose a CSV file." };
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/import", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body: {
+      csv,
+      tags: tagsOf(text(form, "tags")),
+      notice_version: optional(form, "notice_version"),
+      data_realm: realm(form),
+      default_calling_code: CALLING_CODE,
+    },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(root(org, brand));
+  const r = result.data;
+  const details = [
+    `${r.created} added, ${r.updated} updated, ${r.unchanged} unchanged.`,
+    ...(r.without_evidence ? [`${r.without_evidence} rows had an opt-in without evidence or a notice: not reachable.`] : []),
+    ...(r.suppressed ? [`${r.suppressed} rows are on the suppression list and stay there.`] : []),
+    ...(r.ignored_columns.length ? [`Columns not read: ${r.ignored_columns.join(", ")}.`] : []),
+    ...r.invalid.map((p) => `Line ${p.line} skipped: ${p.reason}.`),
+  ];
+  return { ok: `Imported ${r.rows} ${r.rows === 1 ? "row" : "rows"}.`, details };
+}
+
+/** Puts an address on the organization's suppression list: nothing is sent to it again. */
+export async function suppressAddress(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const channel = text(form, "channel") === "whatsapp" ? "whatsapp" : "email";
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/suppressions", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body: { channel, address: text(form, "address"), note: text(form, "note"), default_calling_code: CALLING_CODE },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(root(org, brand));
+  return { ok: result.data.added ? "Suppressed. Nothing will be sent to it again." : "It was suppressed already." };
+}
+
+/** Records a consent event: an opt-in with how we know, or an opt-out (which also suppresses). */
+export async function recordConsent(
+  org: string,
+  brand: string,
+  contact: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const channel = text(form, "channel") === "whatsapp" ? "whatsapp" : "email";
+  const status = text(form, "status") === "opted_in" ? "opted_in" : "opted_out";
+  const client = await api(`${root(org, brand)}/${contact}`);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/{contact_id}/consent", {
+    params: { path: { org_id: org, brand_id: brand, contact_id: contact } },
+    body: {
+      channel,
+      status,
+      method: method(form),
+      evidence: text(form, "evidence"),
+      notice_version: optional(form, "notice_version"),
+    },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(`${root(org, brand)}/${contact}`);
+  return { ok: status === "opted_out" ? "Opt-out recorded. The address is suppressed." : "Opt-in recorded." };
+}

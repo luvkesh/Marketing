@@ -1,0 +1,75 @@
+/**
+ * Email campaigns (backlog 6.5.3, 6.5.4): an approved email sent from the brand's email
+ * provider account to the contacts who agreed to email, in batches through the Action
+ * Gateway. Each batch reads consent and the suppression list again, every message carries
+ * its own unsubscribe link, and a message whose answer was lost is never sent again.
+ */
+import type { Schemas } from "@mos/api-client";
+import type { Tone } from "@mos/ui";
+
+export type EmailCampaign = Schemas["EmailCampaignOut"];
+export type CampaignStatus = EmailCampaign["status"];
+export type Sender = Schemas["EmailSenderOut"];
+export type Recipient = Schemas["CampaignMessageOut"];
+export type Counts = Schemas["EmailCountsOut"];
+
+/** Who may write a campaign (`creative.write`). */
+export const WRITER_ROLES: readonly string[] = ["owner", "admin", "marketer"];
+/** Who may send or cancel one (`actions.execute`). */
+export const SENDER_ROLES: readonly string[] = ["owner", "admin", "marketer"];
+
+export const CAMPAIGN_STATUS: Record<string, { label: string; tone: Tone }> = {
+  draft: { label: "Draft", tone: "neutral" },
+  queued: { label: "Queued", tone: "info" },
+  awaiting_approval: { label: "Waiting for approval", tone: "warning" },
+  sending: { label: "Sending", tone: "info" },
+  sent: { label: "Sent", tone: "success" },
+  failed: { label: "Failed", tone: "danger" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
+};
+
+export const campaignStatus = (status: string): { label: string; tone: Tone } =>
+  CAMPAIGN_STATUS[status] ?? { label: status, tone: "neutral" };
+
+/** Statuses the workflow is still working on. */
+export const IN_FLIGHT: ReadonlySet<string> = new Set(["queued", "awaiting_approval", "sending"]);
+
+export const MESSAGE_STATUS: Record<keyof Counts, { label: string; tone: Tone }> = {
+  pending: { label: "Waiting", tone: "neutral" },
+  sending: { label: "Sending", tone: "info" },
+  sent: { label: "Sent", tone: "success" },
+  failed: { label: "Failed", tone: "danger" },
+  unknown: { label: "Unknown", tone: "warning" },
+  skipped: { label: "Skipped", tone: "neutral" },
+};
+
+export const messageStatus = (status: string): { label: string; tone: Tone } =>
+  MESSAGE_STATUS[status as keyof Counts] ?? { label: status, tone: "neutral" };
+
+const ORDER: (keyof Counts)[] = ["sent", "unknown", "failed", "skipped", "sending", "pending"];
+
+/** "3 sent, 1 unknown, 2 skipped": only the statuses that have recipients. */
+export function countsLine(counts: Counts | null | undefined): string {
+  if (!counts) return "";
+  const parts = ORDER.filter((k) => counts[k] > 0).map(
+    (k) => `${counts[k].toLocaleString("en-IN")} ${MESSAGE_STATUS[k].label.toLowerCase()}`,
+  );
+  return parts.length ? parts.join(", ") : "No recipients yet";
+}
+
+/** What the domain check says, for the sender list and the campaign page. */
+export function domainLine(domain: Schemas["SendingDomainOut"] | null | undefined): { label: string; tone: Tone } {
+  if (!domain) return { label: "The sending domain could not be read", tone: "danger" };
+  if (domain.ready) return { label: `${domain.domain}: SPF, DKIM and DMARC in place`, tone: "success" };
+  return { label: `${domain.domain}: ${domain.detail}`, tone: "danger" };
+}
+
+/** A sender account a new campaign can use: connected, with its domain read. */
+export const usableSender = (s: Sender): boolean => s.status === "connected" && s.domain !== null;
+
+/** An approved email adaptation's name in the campaign form: its subject and format. */
+export function adaptationLabel(a: { format: string; copy: Record<string, string | string[]> }): string {
+  const subject = a.copy.subject;
+  const title = typeof subject === "string" && subject ? subject : "Untitled email";
+  return `${title} (${a.format === "newsletter" ? "newsletter" : "campaign email"})`;
+}

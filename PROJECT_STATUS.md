@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #11); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #12); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,11 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P1 PR "claims, products and audiences pages" (stacked on the knowledge pages): completes backlog 1.4.6.
+  - Approved claims: draft → send for approval → approve/reject with a note → retire; rejected claims can be edited and resent. Approval without evidence or an explicit "no evidence" tick is refused by the API and explained in the page.
+  - Products: add one, or import a CSV (any bad line rejects the whole file and the page lists each line's problem); archive and restore. Money is parsed from text to integer minor units without floats (`lib/money.ts` mirrors `mos.core.money`) and shown with Indian digit grouping; gross margin shows "unavailable: unit cost missing" instead of a number when cost is unknown.
+  - Audiences: structured fields limited to the API's allowed attributes; sensitive attributes are refused with the matched words shown.
+  - Verified locally: 27 web unit tests; 10 Playwright e2e tests.
 - P1 PR "knowledge pages" (stacked on the objectives/company/guideline pages): backlog 1.4.6 (part), UI for 1.5.1-1.5.5.
   - Documents: list with pipeline status, scan result ("not scanned (local)" is shown, never implied clean) and passage count; upload goes from the browser straight to object storage with the API's presigned POST, then the API verifies, scans and indexes it while the page polls. Download is a short-lived signed link.
   - Facts: confirm (new version each time), accept or reject proposals, retract. Search: hybrid, keyword or semantic, and the page says when the local lexical embedder is in use.
@@ -70,7 +75,7 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress
 - Aertrip review of Phase 0 documents and the open decisions below.
 
 ## Outstanding
-- P1 still to build: pages for claims and catalog (1.4.6), invitations (1.2.5), MFA step-up (1.2.8), admin/export/delete (1.7.x), SAST and container images (1.1.3), staging IaC (1.1.4), observability (1.1.5).
+- P1 still to build: invitations (1.2.5), MFA step-up (1.2.8), admin/export/delete (1.7.x), SAST and container images (1.1.3), staging IaC (1.1.4), observability (1.1.5).
 - P0-05 register developer apps and start business verification with Meta, Google (Ads developer token, OAuth consent), LinkedIn and X. These reviews are the longest external lead time.
 - Each ADR moves from Proposed to Accepted after review.
 

@@ -23,18 +23,38 @@ const MESSAGES: Record<string, string> = {
   file_too_large: "The file is larger than the upload limit.",
   upload_missing: "The file did not reach storage. Try again.",
   invalid_state: "This document has already moved on. Refresh the page.",
+  claim_locked: "Only draft or rejected claims can be edited.",
+  invalid_transition: "This claim has already moved on. Refresh the page.",
+  evidence_required: "Add evidence, or tick that there is none, before approving.",
+  import_invalid: "The file was rejected and nothing was imported.",
+  sensitive_attribute: "Audiences cannot use sensitive personal attributes such as religion, caste, health or sexuality.",
+  conflict: "That conflicts with an existing record, for example a SKU already in use.",
 };
 
 /** Turns an API problem into a message a person can act on. */
 export function problemState(error: unknown, fallback = "That did not work. Try again."): FormState {
   if (!isProblem(error)) return { error: fallback };
-  const details =
-    error.code === "validation_failed" && Array.isArray(error.detail)
-      ? (error.detail as { loc?: unknown[]; msg?: string }[]).map(
-          (d) => `${(d.loc ?? []).filter((p) => p !== "body").join(".")}: ${d.msg ?? ""}`,
-        )
-      : undefined;
-  return { error: MESSAGES[error.code] ?? error.title ?? fallback, details };
+  return { error: MESSAGES[error.code] ?? error.title ?? fallback, details: problemDetails(error.code, error.detail) };
+}
+
+/** Per-item reasons the API attaches: field errors, CSV lines, sensitive-attribute findings. */
+function problemDetails(code: string, detail: unknown): string[] | undefined {
+  if (!Array.isArray(detail)) return undefined;
+  const items = detail as Record<string, unknown>[];
+  if (code === "validation_failed") {
+    return items.map(
+      (d) => `${((d.loc as unknown[] | undefined) ?? []).filter((p) => p !== "body").join(".")}: ${String(d.msg ?? "")}`,
+    );
+  }
+  if (code === "import_invalid") return items.map((d) => `Line ${String(d.line)}: ${String(d.error)}`);
+  if (code === "sensitive_attribute") {
+    return items.map((d) =>
+      d.category === "unknown_attribute"
+        ? `${String(d.path)}: not an allowed attribute`
+        : `${String(d.path)}: "${String(d.match)}" (${String(d.category).replaceAll("_", " ")})`,
+    );
+  }
+  return undefined;
 }
 
 export const text = (form: FormData, key: string): string => String(form.get(key) ?? "").trim();

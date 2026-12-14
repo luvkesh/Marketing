@@ -1,0 +1,47 @@
+/**
+ * Money as integer minor units with an ISO 4217 currency (ADR-010), mirroring
+ * `mos.core.money`. Amounts are parsed as strings so no value ever passes through a float.
+ */
+const EXPONENTS: Record<string, number> = {
+  JPY: 0,
+  KRW: 0,
+  VND: 0,
+  CLP: 0,
+  ISK: 0,
+  BHD: 3,
+  KWD: 3,
+  OMR: 3,
+  JOD: 3,
+};
+
+export const exponent = (currency: string): number => EXPONENTS[currency.toUpperCase()] ?? 2;
+
+/** "1,299.50" INR → 129950. Returns null for anything that is not an exact amount. */
+export function toMinor(amount: string, currency: string): number | null {
+  const cleaned = amount.replaceAll(",", "").trim();
+  const match = /^(-?)(\d+)(?:\.(\d+))?$/.exec(cleaned);
+  if (!match) return null;
+  const [, sign, whole, fraction = ""] = match;
+  const digits = exponent(currency);
+  const significant = fraction.replace(/0+$/, "");
+  if (significant.length > digits) return null;
+  const minor = BigInt(whole! + fraction.padEnd(digits, "0").slice(0, digits));
+  if (minor > BigInt(Number.MAX_SAFE_INTEGER)) return null;
+  return Number(sign === "-" ? -minor : minor);
+}
+
+/** 129950 INR → "₹1,299.50" in Indian digit grouping. */
+export function formatMinor(minor: number, currency: string, locale = "en-IN"): string {
+  const digits = exponent(currency);
+  const negative = minor < 0;
+  const raw = BigInt(Math.abs(minor)).toString().padStart(digits + 1, "0");
+  const decimal = digits ? `${raw.slice(0, -digits)}.${raw.slice(-digits)}` : raw;
+  const formatter = new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency,
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+  // Intl formats decimal strings exactly (no float conversion).
+  return formatter.format(`${negative ? "-" : ""}${decimal}` as unknown as number);
+}

@@ -66,6 +66,9 @@ class AgentExecution(IdMixin, Base):
         CheckConstraint("cost_nanos >= 0 AND cost_limit_nanos > 0", name="costs_valid"),
         CheckConstraint("agent_version >= 1", name="version_positive"),
         CheckConstraint("steps >= 0 AND steps <= 50", name="steps_valid"),
+        CheckConstraint(
+            "(runtime_template = 'hybrid') = (checks IS NOT NULL)", name="checks_iff_hybrid"
+        ),
         Index("ix_agent_execution_org_created", "organization_id", "created_at"),
         Index("ix_agent_execution_org_agent", "organization_id", "agent_id", "created_at"),
     )
@@ -101,6 +104,9 @@ class AgentExecution(IdMixin, Base):
     validation: Mapped[dict[str, Any]] = mapped_column(
         JSONB, server_default=text("""'{"version": 1, "issues": []}'::jsonb""")
     )
+    # Hybrid template (hybrid.py): {"version", "findings": [the deterministic issues, in the
+    # output contract's shape], "changes": [what merging them changed]}. None otherwise.
+    checks: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
     # The tools the model called, in order: tool, outcome (ok, refused, invalid_arguments,
     # error), and for ok calls ms and truncated. Never the arguments or results.
     tool_calls: Mapped[list[dict[str, Any]]] = mapped_column(

@@ -306,10 +306,9 @@ async def test_only_runnable_definitions_run(test_db: DbHandles, org: Org) -> No
         test_db, org, Scripted(done(NARRATIVE)), definition=draft, allow_draft=True
     )
     assert execution.status == "succeeded"
-    guardian = registry().get("d5.brand_guardian")
-    assert guardian is not None
-    with pytest.raises(AgentNotRunnableError, match="hybrid"):
-        await execute(test_db, org, Scripted(), definition=guardian)
+    deterministic = analyst().model_copy(update={"runtime_template": "deterministic"})
+    with pytest.raises(AgentNotRunnableError, match="deterministic"):
+        await execute(test_db, org, Scripted(), definition=deterministic)
     assert await count(test_db, org, AgentExecution) == 1
 
 

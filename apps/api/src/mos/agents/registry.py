@@ -10,6 +10,7 @@ from pathlib import Path
 
 import yaml
 
+from mos.agents import hybrid
 from mos.agents.definition import AgentDefinition
 from mos.model_gateway import routing
 
@@ -75,6 +76,10 @@ def check(registry: Registry, tables: list[routing.RoutingTable] | None = None) 
             if target == d.id:
                 raise ValueError(f"{d.ref}: cannot escalate to itself")
         d.cost_limits.per_execution_nanos  # noqa: B018 (raises when not whole nanos)
+        if d.runtime_template == "hybrid" and not hybrid.rules_for(
+            d.input_contract, d.output_contract
+        ):
+            raise ValueError(f"{d.ref}: no hybrid checks for its contracts")
 
 
 def lock_entries(registry: Registry) -> dict[str, str]:

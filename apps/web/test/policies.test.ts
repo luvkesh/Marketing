@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import {
   changeNote,
+  compareWithCurrent,
   conditionLabel,
   daysLabel,
   edited,
   parseRule,
   readDraft,
+  restoreSummary,
   type Rule,
   ruleId,
   ruleValues,
@@ -142,5 +144,35 @@ describe("policy rules", () => {
     expect(parseRule(JSON.stringify(a))).toEqual(a);
     expect(parseRule("[1]")).toBeNull();
     expect(parseRule("{")).toBeNull();
+  });
+
+  it("compares an earlier version with the current rules", () => {
+    const a = rule("a", TERMS);
+    const b = rule("b", { kind: "cost_above", amount_minor: 100, currency: "INR" });
+    const c = rule("c", TERMS, { mode: "dry_run" });
+    // Key order does not matter, only content.
+    const sameA: Rule = {
+      mode: "enforce",
+      effect: "deny",
+      when: { terms: ["guaranteed", "risk-free"], kind: "contains_terms" },
+      scope: EVERYWHERE,
+      description: "Rule a",
+      id: "a",
+    };
+    const changedB = { ...b, effect: "require_approval" as const };
+    const d = rule("d", TERMS);
+    const comparison = compareWithCurrent([a, b, c], [sameA, changedB, d]);
+    expect(comparison.rules.map((r) => [r.rule.id, r.change])).toEqual([
+      ["a", "same"],
+      ["b", "changed"],
+      ["c", "gone"],
+    ]);
+    expect(comparison.added.map((r) => r.id)).toEqual(["d"]);
+    expect(restoreSummary(comparison)).toBe(
+      "Restoring it would bring back 1 rule, put 1 rule back as they were and remove 1 rule added since.",
+    );
+    expect(restoreSummary(compareWithCurrent([a, c], [a]))).toBe("Restoring it would bring back 1 rule.");
+    expect(restoreSummary(compareWithCurrent([], [a, b]))).toBe("Restoring it would remove 2 rules added since.");
+    expect(restoreSummary(compareWithCurrent([a], [sameA]))).toBe("These are the same rules as the current version.");
   });
 });

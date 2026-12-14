@@ -6818,6 +6818,35 @@
         "title": "ReleaseIn",
         "type": "object"
       },
+      "RestoreIn": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "description": "The current version when the person chose to restore. If another version was saved since, 409 concurrent_change and nothing changes.",
+            "minimum": 0.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Defaults to \"Restored version N\".",
+            "title": "Note"
+          }
+        },
+        "required": [
+          "expected_version"
+        ],
+        "title": "RestoreIn",
+        "type": "object"
+      },
       "ResumeIn": {
         "additionalProperties": false,
         "properties": {
@@ -16221,6 +16250,146 @@
           }
         ],
         "summary": "Save Policies",
+        "tags": [
+          "governance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/governance/policies/{version}": {
+      "get": {
+        "description": "One saved version, current or not, with its rules: what decisions that named it saw.\n404 when the organization has no such version.",
+        "operationId": "get_policy_version_api_v1_orgs__org_id__governance_policies__version__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Version",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicySetOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Policy Version",
+        "tags": [
+          "governance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/governance/policies/{version}/restore": {
+      "post": {
+        "description": "Saves an earlier version's rules as a new version; history is never rewritten. Like\nany new version it needs MFA step-up, and it is audited as ``governance.policy.changed``\nwith ``restored_from``. 404 for an unknown version; 409 ``concurrent_change`` when\nanother version was saved since ``expected_version``, or ``policy_version_unreadable``\nwhen the version's rules are in a format this release cannot read.",
+        "operationId": "restore_policy_version_api_v1_orgs__org_id__governance_policies__version__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Version",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestoreIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicySetOut"
+                }
+              }
+            },
+            "description": "Those rules were already current."
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicySetOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Restore Policy Version",
         "tags": [
           "governance"
         ]

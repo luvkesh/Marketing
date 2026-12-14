@@ -376,3 +376,89 @@ async def test_versions_cannot_be_rewritten(
         with pytest.raises(DBAPIError, match="permission denied"):
             async with tenant_session(org.ctx(), test_db.app_maker) as session:
                 await session.execute(text(statement))
+
+
+@pytest.mark.integration
+async def test_an_earlier_version_is_shown_and_restored(
+    client: AsyncClient, test_db: DbHandles, org: Org
+) -> None:
+    url, h = f"{org.base}/governance/policies", auth(org.owner, mfa=True)
+    ids = [r["id"] for r in RULES]
+    await client.put(url, json={"rules": RULES, "expected_version": 0}, headers=h)
+    await client.put(url, json={"rules": RULES[:1], "expected_version": 1}, headers=h)
+
+    # Any member reads any version, current or not.
+    viewer, _ = await add_member(test_db, org.org_id, org.owner_id, "viewer")
+    old = await client.get(f"{url}/1", headers=auth(viewer))
+    assert old.status_code == 200, old.text
+    assert old.json()["version"] == 1
+    assert [r["id"] for r in old.json()["rules"]] == ids
+    assert old.json()["superseded_at"] is not None
+    assert (await client.get(f"{url}/2", headers=h)).json()["superseded_at"] is None
+    assert (await client.get(f"{url}/3", headers=h)).status_code == 404
+    assert (await client.get(f"{url}/0", headers=h)).status_code == 422
+
+    # Only people who may change the rules restore them, with a recent second factor.
+    restore = f"{url}/1/restore"
+    assert (
+        await client.post(restore, json={"expected_version": 2}, headers=auth(viewer, mfa=True))
+    ).status_code == 403
+    limited, _ = await add_member(
+        test_db, org.org_id, org.owner_id, "admin", brand_ids=[org.brand_id]
+    )
+    assert (
+        await client.post(restore, json={"expected_version": 2}, headers=auth(limited, mfa=True))
+    ).status_code == 403
+    no_mfa = await client.post(restore, json={"expected_version": 2}, headers=auth(org.owner))
+    assert (no_mfa.status_code, no_mfa.json()["code"]) == (401, "insufficient_user_authentication")
+    # From a version that is no longer current: refused, like any stale edit.
+    stale = await client.post(restore, json={"expected_version": 1}, headers=h)
+    assert (stale.status_code, stale.json()["code"]) == (409, "concurrent_change")
+    assert (
+        await client.post(f"{url}/7/restore", json={"expected_version": 2}, headers=h)
+    ).status_code == 404
+    assert (await client.get(url, headers=h)).json()["current"]["version"] == 2
+
+    restored = await client.post(restore, json={"expected_version": 2}, headers=h)
+    assert restored.status_code == 201, restored.text
+    assert (restored.json()["version"], restored.json()["note"]) == (3, "Restored version 1")
+    assert [r["id"] for r in restored.json()["rules"]] == ids
+    # Again: already current, nothing new and no second factor needed.
+    again = await client.post(restore, json={"expected_version": 3}, headers=auth(org.owner))
+    assert (again.status_code, again.json()["version"]) == (200, 3)
+    listed = (await client.get(url, headers=h)).json()
+    assert [v["version"] for v in listed["versions"]] == [3, 2, 1]
+
+    events = (await client.get(f"{org.base}/audit", headers=h)).json()["items"]
+    changes = [e["data"] for e in events if e["action"] == "governance.policy.changed"]
+    assert sorted((c["version"], c.get("restored_from")) for c in changes) == [
+        (1, None),
+        (2, None),
+        (3, 1),
+    ]
+
+    # Another organization's numbers are its own.
+    other = new_sub()
+    created = await new_org(client, other)
+    assert (
+        await client.get(f"/api/v1/orgs/{created['id']}/governance/policies/1", headers=auth(other))
+    ).status_code == 404
+
+
+@pytest.mark.integration
+async def test_a_version_in_an_unreadable_format_is_not_restored(
+    client: AsyncClient, test_db: DbHandles, org: Org
+) -> None:
+    url, h = f"{org.base}/governance/policies", auth(org.owner, mfa=True)
+    await client.put(url, json={"rules": RULES[:1], "expected_version": 0}, headers=h)
+    async with test_db.owner_engine.begin() as conn:  # as if saved by an older release
+        await conn.execute(
+            text(
+                "INSERT INTO policy_set (id, organization_id, version, rules, created_by, "
+                "superseded_at) VALUES (gen_random_uuid(), :o, 9, CAST(:r AS jsonb), :u, now())"
+            ),
+            {"o": org.org_id, "u": org.owner_id, "r": '{"rules": [{"id": "x", "when": 1}]}'},
+        )
+    refused = await client.post(f"{url}/9/restore", json={"expected_version": 1}, headers=h)
+    assert (refused.status_code, refused.json()["code"]) == (409, "policy_version_unreadable")
+    assert (await client.get(url, headers=h)).json()["current"]["version"] == 1

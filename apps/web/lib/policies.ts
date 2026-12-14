@@ -303,3 +303,60 @@ export function changeNote(
         : `${words(change)} ${quoted}`;
   return note.length > 500 ? `${note.slice(0, 499)}…` : note;
 }
+
+/** How a rule of an earlier version stands in the current version. */
+export type RuleChange = "same" | "changed" | "gone";
+
+export const RULE_CHANGE: Record<RuleChange, { label: string; tone: "neutral" | "warning" | "danger" }> = {
+  same: { label: "Same as now", tone: "neutral" },
+  changed: { label: "Different now", tone: "warning" },
+  gone: { label: "Not in the current version", tone: "danger" },
+};
+
+/** JSON with object keys sorted, so two copies of a rule compare equal whatever their key order. */
+function canonical(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
+  if (value !== null && typeof value === "object") {
+    const entries = Object.entries(value as Record<string, unknown>)
+      .filter(([, v]) => v !== undefined)
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonical(v)}`).join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+export type VersionComparison = {
+  rules: { rule: Rule; change: RuleChange }[];
+  /** Current rules the earlier version lacks: restoring it removes them. */
+  added: Rule[];
+};
+
+/** An earlier version's rules against the current ones, matched by rule id. */
+export function compareWithCurrent(earlier: readonly Rule[], current: readonly Rule[]): VersionComparison {
+  const now = new Map(current.map((r) => [r.id, canonical(r)]));
+  const ids = new Set(earlier.map((r) => r.id));
+  return {
+    rules: earlier.map((rule) => {
+      const there = now.get(rule.id);
+      return { rule, change: there === undefined ? "gone" : there === canonical(rule) ? "same" : "changed" };
+    }),
+    added: current.filter((r) => !ids.has(r.id)),
+  };
+}
+
+const rulesWord = (n: number) => `${n} rule${n === 1 ? "" : "s"}`;
+
+/** What restoring the earlier version would do, in one sentence. */
+export function restoreSummary(comparison: VersionComparison): string {
+  const back = comparison.rules.filter((r) => r.change === "gone").length;
+  const changed = comparison.rules.filter((r) => r.change === "changed").length;
+  const removed = comparison.added.length;
+  if (back + changed + removed === 0) return "These are the same rules as the current version.";
+  const parts = [
+    back ? `bring back ${rulesWord(back)}` : null,
+    changed ? `put ${rulesWord(changed)} back as they were` : null,
+    removed ? `remove ${rulesWord(removed)} added since` : null,
+  ].filter((p): p is string => p !== null);
+  const last = parts.pop() as string;
+  return `Restoring it would ${parts.length ? `${parts.join(", ")} and ${last}` : last}.`;
+}

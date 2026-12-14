@@ -1540,6 +1540,51 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/governance/policies/{version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Policy Version
+         * @description One saved version, current or not, with its rules: what decisions that named it saw.
+         *     404 when the organization has no such version.
+         */
+        get: operations["get_policy_version_api_v1_orgs__org_id__governance_policies__version__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/governance/policies/{version}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore Policy Version
+         * @description Saves an earlier version's rules as a new version; history is never rewritten. Like
+         *     any new version it needs MFA step-up, and it is audited as ``governance.policy.changed``
+         *     with ``restored_from``. 404 for an unknown version; 409 ``concurrent_change`` when
+         *     another version was saved since ``expected_version``, or ``policy_version_unreadable``
+         *     when the version's rules are in a format this release cannot read.
+         */
+        post: operations["restore_policy_version_api_v1_orgs__org_id__governance_policies__version__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/invitations": {
         parameters: {
             query?: never;
@@ -4205,6 +4250,19 @@ export interface components {
         ReleaseIn: {
             /** Reason */
             reason?: string | null;
+        };
+        /** RestoreIn */
+        RestoreIn: {
+            /**
+             * Expected Version
+             * @description The current version when the person chose to restore. If another version was saved since, 409 concurrent_change and nothing changes.
+             */
+            expected_version: number;
+            /**
+             * Note
+             * @description Defaults to "Restored version N".
+             */
+            note?: string | null;
         };
         /** ResumeIn */
         ResumeIn: {
@@ -8732,6 +8790,83 @@ export interface operations {
         };
         responses: {
             /** @description The rules were already current. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicySetOut"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicySetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_policy_version_api_v1_orgs__org_id__governance_policies__version__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version: number;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicySetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_policy_version_api_v1_orgs__org_id__governance_policies__version__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version: number;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RestoreIn"];
+            };
+        };
+        responses: {
+            /** @description Those rules were already current. */
             200: {
                 headers: {
                     [name: string]: unknown;

@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, Path, Query, Response
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import select
 
@@ -436,6 +436,63 @@ async def save_policies(
     async with tenant_session(ctx, maker) as session:
         row, created = await policy_store.save(
             session, ctx, rules, body.note, body.expected_version
+        )
+        if created:
+            # Raising rolls the new version back.
+            sign_in.require("governance.policy_change")
+        else:
+            response.status_code = 200
+        return _policy_out(row)
+
+
+VersionNumber = Annotated[int, Path(ge=1, le=2_147_483_647)]
+
+
+@router.get("/governance/policies/{version}", response_model=PolicySetOut)
+async def get_policy_version(version: VersionNumber, ctx: OrgRead, maker: Maker) -> PolicySetOut:
+    """One saved version, current or not, with its rules: what decisions that named it saw.
+    404 when the organization has no such version."""
+    async with tenant_session(ctx, maker) as session:
+        row = await policy_store.version(session, version)
+        if row is None:
+            raise not_found("policy version")
+        return _policy_out(row)
+
+
+class RestoreIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    expected_version: int = Field(
+        ge=0,
+        description="The current version when the person chose to restore. If another "
+        "version was saved since, 409 concurrent_change and nothing changes.",
+    )
+    note: str | None = Field(
+        default=None, max_length=500, description='Defaults to "Restored version N".'
+    )
+
+
+@router.post(
+    "/governance/policies/{version}/restore",
+    response_model=PolicySetOut,
+    status_code=201,
+    responses={200: {"model": PolicySetOut, "description": "Those rules were already current."}},
+)
+async def restore_policy_version(
+    version: VersionNumber,
+    body: RestoreIn,
+    response: Response,
+    ctx: Govern,
+    maker: Maker,
+    sign_in: RecentSignIn,
+) -> Any:
+    """Saves an earlier version's rules as a new version; history is never rewritten. Like
+    any new version it needs MFA step-up, and it is audited as ``governance.policy.changed``
+    with ``restored_from``. 404 for an unknown version; 409 ``concurrent_change`` when
+    another version was saved since ``expected_version``, or ``policy_version_unreadable``
+    when the version's rules are in a format this release cannot read."""
+    async with tenant_session(ctx, maker) as session:
+        row, created = await policy_store.restore(
+            session, ctx, version, body.expected_version, body.note
         )
         if created:
             # Raising rolls the new version back.

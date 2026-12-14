@@ -69,3 +69,21 @@ export async function removeRule(org: string, brand: string, id: string, seen: n
 export async function setRuleMode(org: string, brand: string, id: string, seen: number, mode: Mode): Promise<FormState> {
   return apply(org, brand, seen, { id, mode }, (rules) => changeNote(mode, rules.find((r) => r.id === id) ?? { description: id }));
 }
+
+/**
+ * Makes an earlier version's rules current again, as a new version, from the current version
+ * the person was looking at (`seen`). Needs MFA step-up like any new version.
+ */
+export async function restoreVersion(org: string, brand: string, version: number, seen: number): Promise<FormState> {
+  if (!Number.isInteger(seen) || seen < 0 || !Number.isInteger(version) || version < 1) {
+    return { error: "This page is out of date. Refresh it." };
+  }
+  const client: ApiClient = await api(`${path(org, brand)}/versions/${version}`);
+  const result = await client.POST("/api/v1/orgs/{org_id}/governance/policies/{version}/restore", {
+    params: { path: { org_id: org, version } },
+    body: { expected_version: seen },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(path(org, brand));
+  redirect(`${path(org, brand)}?saved=${result.data.version}&changed=${result.response.status === 201 ? 1 : 0}`);
+}

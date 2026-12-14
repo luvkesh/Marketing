@@ -2312,6 +2312,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/publications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Publications */
+        get: operations["list_publications_api_v1_orgs__org_id__brands__brand_id__publications_get"];
+        put?: never;
+        /** Schedule Publication */
+        post: operations["schedule_publication_api_v1_orgs__org_id__brands__brand_id__publications_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Publication */
+        get: operations["get_publication_api_v1_orgs__org_id__brands__brand_id__publications__publication_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Publication */
+        post: operations["cancel_publication_api_v1_orgs__org_id__brands__brand_id__publications__publication_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}/reschedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reschedule Publication */
+        post: operations["reschedule_publication_api_v1_orgs__org_id__brands__brand_id__publications__publication_id__reschedule_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/publishing/accounts": {
         parameters: {
             query?: never;
@@ -8052,6 +8121,111 @@ export interface components {
             source_ref?: string | null;
             value: components["schemas"]["JsonValue"];
         };
+        /** PublicationIn */
+        PublicationIn: {
+            /**
+             * Adaptation Id
+             * Format: uuid
+             */
+            adaptation_id: string;
+            /** Idempotency Key */
+            idempotency_key: string;
+            /**
+             * Integration Account Id
+             * @description None: a person posts it (assisted mode).
+             */
+            integration_account_id?: string | null;
+            /**
+             * Scheduled At
+             * @description With its UTC offset. Default: the calendar entry's planned time.
+             */
+            scheduled_at?: string | null;
+        };
+        /** PublicationOut */
+        PublicationOut: {
+            /**
+             * Action Request Id
+             * @description The newest attempt's gateway request.
+             */
+            action_request_id: string | null;
+            /**
+             * Adaptation Id
+             * Format: uuid
+             */
+            adaptation_id: string;
+            /** Attempts */
+            attempts: number;
+            /** Cancelled At */
+            cancelled_at: string | null;
+            /** Cancelled By */
+            cancelled_by: string | null;
+            /** Channel */
+            channel: string;
+            /**
+             * Content
+             * @description What is sent, as approved.
+             */
+            content: {
+                [key: string]: unknown;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** External Id */
+            external_id: string | null;
+            /** Format */
+            format: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Integration Account Id */
+            integration_account_id: string | null;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "api" | "assisted";
+            /** Mode Reason */
+            mode_reason: string | null;
+            /** Posted By */
+            posted_by: string | null;
+            /** Published At */
+            published_at: string | null;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Scheduled At
+             * Format: date-time
+             */
+            scheduled_at: string;
+            /**
+             * Scheduled By
+             * Format: uuid
+             */
+            scheduled_by: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "awaiting_approval" | "scheduled" | "publishing" | "published" | "failed" | "unknown" | "held" | "cancelled" | "deleted" | "awaiting_person" | "posted_by_person";
+            /** Timezone */
+            timezone: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Url */
+            url: string | null;
+            /** Verified At */
+            verified_at: string | null;
+        };
         /** PublishFormatOut */
         PublishFormatOut: {
             /** Format */
@@ -8363,6 +8537,14 @@ export interface components {
              */
             reused: boolean;
             version: components["schemas"]["AssetVersionOut"];
+        };
+        /** RescheduleIn */
+        RescheduleIn: {
+            /**
+             * Scheduled At
+             * Format: date-time
+             */
+            scheduled_at: string;
         };
         /** RescoreOut */
         RescoreOut: {
@@ -15966,6 +16148,189 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProfileVersionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_publications_api_v1_orgs__org_id__brands__brand_id__publications_get: {
+        parameters: {
+            query?: {
+                adaptation_id?: string | null;
+                status?: ("awaiting_approval" | "scheduled" | "publishing" | "published" | "failed" | "unknown" | "held" | "cancelled" | "deleted" | "awaiting_person" | "posted_by_person") | null;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    schedule_publication_api_v1_orgs__org_id__brands__brand_id__publications_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublicationIn"];
+            };
+        };
+        responses: {
+            /** @description Replay of the same request. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationOut"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_publication_api_v1_orgs__org_id__brands__brand_id__publications__publication_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publication_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_publication_api_v1_orgs__org_id__brands__brand_id__publications__publication_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publication_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reschedule_publication_api_v1_orgs__org_id__brands__brand_id__publications__publication_id__reschedule_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publication_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RescheduleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationOut"];
                 };
             };
             /** @description Validation Error */

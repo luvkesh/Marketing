@@ -158,9 +158,15 @@ async def activate_pause(body: PauseIn, response: Response, ctx: Govern, maker: 
 
 
 @router.post("/governance/pauses/{pause_id}/release", response_model=PauseOut)
-async def release_pause(pause_id: UUID, body: ReleaseIn, ctx: Govern, maker: Maker) -> Any:
+async def release_pause(
+    pause_id: UUID, body: ReleaseIn, ctx: Govern, maker: Maker, sign_in: RecentSignIn
+) -> Any:
+    """Lets agents act again in the pause's scope, so it needs MFA step-up (checked once the
+    release is otherwise valid; refusing rolls it back)."""
     async with tenant_session(ctx, maker) as session:
-        return await service.release(session, ctx, pause_id, body.reason)
+        released = await service.release(session, ctx, pause_id, body.reason)
+        sign_in.require("governance.pause_release")
+        return released
 
 
 # --- autonomy ------------------------------------------------------------------------------

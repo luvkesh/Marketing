@@ -1161,7 +1161,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Release Pause */
+        /**
+         * Release Pause
+         * @description Lets agents act again in the pause's scope, so it needs MFA step-up (checked once the
+         *     release is otherwise valid; refusing rolls it back).
+         */
         post: operations["release_pause_api_v1_orgs__org_id__governance_pauses__pause_id__release_post"];
         delete?: never;
         options?: never;

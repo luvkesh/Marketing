@@ -10,7 +10,7 @@ pre-publish QA are checked again then. Everything else is assisted mode: a perso
 
 import re
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
@@ -28,6 +28,7 @@ from mos.creative.models import AssetVersion
 from mos.governance import service as gateway
 from mos.integrations import service as integrations
 from mos.integrations.models import IntegrationAccount
+from mos.measurement import posts as post_numbers
 from mos.outbox import service as outbox
 from mos.planning.models import CalendarEntry
 from mos.publishing import capabilities
@@ -427,6 +428,34 @@ async def posted(
     return row
 
 
+async def metrics(
+    session: AsyncSession, brand_id: UUID, publication_id: UUID, *, today: date
+) -> post_numbers.PostMetrics:
+    """A published post's numbers (backlog 5.5.1), from the account's measurement source.
+    A post a person made, or one not verified yet, has none: each says why."""
+    row = await get(session, brand_id, publication_id)
+    if row.status == "posted_by_person":
+        return post_numbers.none_read(
+            "A person posted it, so no connected account reads its numbers."
+        )
+    if row.status != "published" or row.external_id is None:
+        return post_numbers.none_read("Numbers are read once the post is published and verified.")
+    account = (
+        await session.get(IntegrationAccount, row.integration_account_id)
+        if row.integration_account_id is not None
+        else None
+    )
+    if account is None or account.data_source_id is None:
+        return post_numbers.none_read("This account does not report post numbers.")
+    return await post_numbers.post_metrics(
+        session,
+        brand_id,
+        data_source_id=account.data_source_id,
+        post_ref=row.external_id,
+        today=today,
+    )
+
+
 __all__ = [
     "OPEN",
     "Publication",
@@ -436,6 +465,7 @@ __all__ = [
     "get",
     "link_fits",
     "listed",
+    "metrics",
     "posted",
     "reschedule",
     "schedule",

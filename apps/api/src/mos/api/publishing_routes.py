@@ -1,9 +1,10 @@
 """Publishing (backlog 5.1.1, 5.1.2, 5.3.1): how each calendar placement is published, how
 each of a brand's accounts publishes each format of its channel, and publications.
 Reading needs ``org.read`` or ``brand.read``; scheduling, rescheduling and cancelling need
-``actions.execute``, the permission the Action Gateway checks for ``content.publish``."""
+``actions.execute``, the permission the Action Gateway checks for ``content.publish``; a
+post's numbers (5.5.1) need ``analytics.read``."""
 
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
@@ -11,9 +12,11 @@ from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from mos.api.deps import BrandScope, Maker, brand_scope, require
+from mos.api.measurement_routes import ObservationOut, SourceOut, SyncRunOut, source_out
 from mos.connectors import registry
 from mos.connectors.sdk import Publishing
 from mos.core.db import OrgContext, tenant_session
+from mos.measurement.values import MetricValue
 from mos.publishing import capabilities
 from mos.publishing import service as publications
 from mos.publishing.models import STATUSES
@@ -21,6 +24,7 @@ from mos.publishing.models import STATUSES
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["publishing"])
 OrgRead = Annotated[OrgContext, Depends(require("org.read"))]
 Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
+Analytics = Annotated[BrandScope, Depends(brand_scope("analytics.read"))]
 Publish = Annotated[BrandScope, Depends(brand_scope("actions.execute"))]
 IdemKey = Annotated[str, Field(min_length=8, max_length=200, pattern=r"^[A-Za-z0-9._:-]+$")]
 Status = Literal[STATUSES]  # type: ignore[valid-type]
@@ -282,4 +286,32 @@ async def mark_posted(publication_id: UUID, body: PostedIn, s: Publish, maker: M
     async with tenant_session(s.ctx, maker) as session:
         return await publications.posted(
             session, s.ctx, s.brand_id, publication_id, body.url, body.posted_at
+        )
+
+
+class PostMetricsOut(BaseModel):
+    """A published post's numbers (backlog 5.5.1): each a ``MetricValue`` computed in code
+    from the registry, with the observations it used and the stored platform responses
+    they came from."""
+
+    as_of: date | None = Field(description="The day the platform's numbers are as of.")
+    values: list[MetricValue]
+    observations: list[ObservationOut]
+    runs: list[SyncRunOut] = Field(description="The platform responses, stored unchanged.")
+    source: SourceOut | None
+
+
+@router.get(
+    "/brands/{brand_id}/publications/{publication_id}/metrics", response_model=PostMetricsOut
+)
+async def publication_metrics(publication_id: UUID, s: Analytics, maker: Maker) -> Any:
+    now = datetime.now(UTC)
+    async with tenant_session(s.ctx, maker) as session:
+        found = await publications.metrics(session, s.brand_id, publication_id, today=now.date())
+        return PostMetricsOut(
+            as_of=found.as_of,
+            values=found.values,
+            observations=[ObservationOut.model_validate(o) for o in found.observations],
+            runs=[SyncRunOut.model_validate(r) for r in found.runs],
+            source=source_out(found.source, now) if found.source is not None else None,
         )

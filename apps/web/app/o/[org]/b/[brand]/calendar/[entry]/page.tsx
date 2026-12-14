@@ -1,20 +1,29 @@
-import { Badge, Card, Field, Input, PageHeader } from "@mos/ui";
+import { Badge, Card, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import {
   actorLabel,
+  channelLabel,
+  type Entry,
   ENTRY_MOVES,
   ENTRY_STATUS,
+  fieldName,
+  formatLabel,
+  gatewayNote,
   placement,
+  type Proposal,
+  proposalAgent,
+  proposedFields,
+  PROPOSAL_STATUS,
   type Revision,
   revisionSummary,
   when,
 } from "@/lib/calendar";
 import { dayLabel } from "@/lib/periods";
 
-import { editEntry, moveEntry } from "../actions";
+import { decideProposal, editEntry, moveEntry } from "../actions";
 import { loadChoices, type Names } from "../choices";
 import { EntryFields } from "../entry-fields";
 
@@ -28,10 +37,15 @@ export default async function CalendarEntryPage({
   const returnTo = `${base}/calendar/${id}`;
   const path = { org_id: org, brand_id: brand, entry_id: id };
   const client = await api(returnTo);
-  const [e, revisions, { choices, names }] = await Promise.all([
+  const [e, revisions, proposals, { choices, names }] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries/{entry_id}", { params: { path } }).then((r) => data(r, returnTo)),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries/{entry_id}/revisions", { params: { path } })
+      .then((r) => data(r, returnTo)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-proposals", {
+        params: { path: { org_id: org, brand_id: brand }, query: { entry_id: id } },
+      })
       .then((r) => data(r, returnTo)),
     loadChoices(client, org, brand, returnTo),
   ]);
@@ -94,6 +108,25 @@ export default async function CalendarEntryPage({
               )}
             </div>
           </Card>
+
+          {proposals.length > 0 ? (
+            <section aria-labelledby="proposals" className="flex flex-col gap-3">
+              <h2 id="proposals" className="font-medium">
+                Changes proposed by AI agents
+              </h2>
+              <p className="max-w-prose text-[13px] text-fg-muted">
+                Agents never change the calendar themselves. The Action Gateway lets an agent make a change only more than
+                48 hours ahead and at an autonomy level that allows it; otherwise a person accepts or rejects it here.
+              </p>
+              <ol className="flex flex-col gap-2">
+                {[...proposals]
+                  .sort((a, b) => Number(b.status === "pending") - Number(a.status === "pending"))
+                  .map((p) => (
+                    <ProposalItem key={p.id} p={p} e={e} names={names} org={org} brand={brand} />
+                  ))}
+              </ol>
+            </section>
+          ) : null}
 
           <section aria-labelledby="history" className="flex flex-col gap-3">
             <h2 id="history" className="font-medium">
@@ -160,6 +193,12 @@ function shown(field: string, value: unknown, names: Names, timezone: string): s
       }).format(new Date(v));
       return local;
     }
+    case "planned_local":
+      return `${dayLabel(v.slice(0, 10))}, ${v.slice(11, 16)}`;
+    case "channel":
+      return channelLabel(v);
+    case "format":
+      return formatLabel(v);
     case "status":
       return ENTRY_STATUS[v as keyof typeof ENTRY_STATUS]?.label ?? v;
     default:
@@ -202,6 +241,72 @@ function RevisionItem({ r, names }: { r: Revision; names: Names }) {
           ))}
         </ul>
       ) : null}
+    </li>
+  );
+}
+
+function ProposalItem({ p, e, names, org, brand }: { p: Proposal; e: Entry; names: Names; org: string; brand: string }) {
+  const status = PROPOSAL_STATUS[p.status];
+  const pending = p.status === "pending";
+  const current: Record<string, unknown> = { ...e };
+  return (
+    <li>
+      <article aria-label={`Proposal: ${p.reason}`} className="rounded-md border border-border p-3 text-[13px]">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="font-medium">{proposalAgent(p.agent_ref)}</span>
+          <Badge tone={status.tone}>{status.label}</Badge>
+          <span className="text-fg-muted">{dayLabel(p.created_at.slice(0, 10))}</span>
+        </div>
+        <p className="mt-1">Why: {p.reason}</p>
+        <ul className="mt-1 flex flex-col gap-0.5">
+          {proposedFields(p).map(([field, value]) => (
+            <li key={field}>
+              {fieldName(field)}:{" "}
+              {pending ? `${shown(field, current[field], names, e.timezone)} → ` : ""}
+              {shown(field, value, names, e.timezone)}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-1 text-fg-muted">{gatewayNote(p)}</p>
+        {p.decided_at ? (
+          <p className="mt-1 text-fg-muted">
+            {status.label} by a person on {dayLabel(p.decided_at.slice(0, 10))}
+            {p.note ? `: ${p.note}` : "."}
+          </p>
+        ) : null}
+        {pending && p.outdated ? (
+          <div className="mt-2">
+            <InlineAlert tone="warning" title="The entry changed after this was proposed">
+              It can only be rejected now. The agent can propose again on the current version.
+            </InlineAlert>
+          </div>
+        ) : null}
+        {pending ? (
+          <div className="mt-3 flex flex-wrap items-start gap-3">
+            {p.outdated ? null : (
+              <ActionForm
+                action={decideProposal.bind(null, org, brand, e.id, p.id, true)}
+                submitLabel="Accept"
+                className="flex flex-col gap-2"
+              />
+            )}
+            <details className="w-full">
+              <summary className="cursor-pointer text-accent">Reject…</summary>
+              <div className="mt-3">
+                <ActionForm
+                  action={decideProposal.bind(null, org, brand, e.id, p.id, false)}
+                  submitLabel="Reject proposal"
+                  variant="secondary"
+                >
+                  <Field id={`reject-note-${p.id}`} label="Why (optional)" hint="The agent's workflow sees it.">
+                    <Input id={`reject-note-${p.id}`} name="note" maxLength={1000} />
+                  </Field>
+                </ActionForm>
+              </div>
+            </details>
+          </div>
+        ) : null}
+      </article>
     </li>
   );
 }

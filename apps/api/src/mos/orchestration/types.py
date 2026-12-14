@@ -452,6 +452,37 @@ class ContentProductionReport(BaseModel):
     reason: str | None = None
 
 
+class AdaptationProductionRunRequest(BaseModel):
+    """Adapt approved master content to the formats a person asked for
+    (``AdaptationProduction``, backlog 4.2.2)."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    production_id: UUID
+
+    @property
+    def workflow_id(self) -> str:
+        return f"adaptation-production:{self.production_id}"
+
+
+class AdaptationProductionStep(BaseModel):
+    """What runs next: the social writer's task, the Brand Guardian's task on one
+    adaptation, or nothing."""
+
+    next: Literal["write", "review", "done"]
+    task_id: UUID | None = None
+    status: str
+    cycles: int = 0
+    reason: str | None = None
+
+
+class AdaptationProductionReport(BaseModel):
+    production_id: UUID
+    status: str
+    cycles: int
+    reason: str | None = None
+
+
 class ResearchQuestionRunRequest(BaseModel):
     """Research one question a person asked (``ResearchQuestion``, backlog 3.1.5)."""
 

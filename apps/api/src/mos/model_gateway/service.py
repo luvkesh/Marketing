@@ -6,6 +6,12 @@ escalates it to a person), and a request one provider rejects as invalid is not 
 another. Nothing here raises after writing: the caller commits the session, so failed
 attempts are kept in the ledger, then reports the outcome.
 
+With a ``ledger`` sessionmaker (every process sets one), each attempt's ``model_usage`` row
+is committed in its own transaction as soon as the provider answers. Spend that happened is
+then never lost when the caller's transaction is not committed (a crashed worker, an error
+after the call), and quotas see it at once. Transcripts and the audit event stay in the
+caller's transaction.
+
 With an output model (structured output), every answer is validated against it, except a
 turn that only calls tools (``ModelRequest.tools``): the caller runs them and asks again. An answer
 that does not validate is sent back on the same route with the problems listed, up to
@@ -33,11 +39,11 @@ from uuid import UUID
 
 import anthropic
 from pydantic import BaseModel, ValidationError
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from mos.audit import service as audit
 from mos.core.config import Settings
-from mos.core.db import OrgContext
+from mos.core.db import OrgContext, tenant_session
 from mos.core.ids import uuid7
 from mos.model_gateway import pricing, quota, redaction, routing
 from mos.model_gateway.models import ModelTranscript, ModelUsage
@@ -159,6 +165,7 @@ class Gateway:
         max_repairs: int = 1,
         quotas: quota.QuotaDefaults | None = None,
         transcripts: bool = True,
+        ledger: async_sessionmaker[AsyncSession] | None = None,
     ) -> None:
         missing = sorted({r.provider for r in table.all_routes()} - set(providers))
         if missing:
@@ -172,6 +179,7 @@ class Gateway:
         self._max_repairs = max_repairs
         self._quotas = quotas or quota.QuotaDefaults()
         self._transcripts = transcripts
+        self._ledger = ledger
         if self._quotas.currency != prices.currency:
             raise ValueError("quotas and prices must use the same currency")
 
@@ -350,8 +358,12 @@ class Gateway:
             requested_by_type=ctx.actor_type if ctx.actor_type in ("user", "agent") else "system",
             requested_by_ref=str(ctx.actor_id) if ctx.actor_id else None,
         )
-        call.session.add(row)
-        await call.session.flush()
+        if self._ledger is not None:
+            async with tenant_session(ctx, self._ledger) as own:
+                own.add(row)
+        else:
+            call.session.add(row)
+            await call.session.flush()
         if self._transcripts:
             call.session.add(_transcript(row, request, completion))
             await call.session.flush()
@@ -456,8 +468,11 @@ def _problems(exc: ValidationError) -> str:
     return "\n".join(lines)
 
 
-def build_gateway(settings: Settings) -> Gateway:
-    """The gateway for this process. The fake provider is for local and CI only."""
+def build_gateway(
+    settings: Settings, ledger: async_sessionmaker[AsyncSession] | None = None
+) -> Gateway:
+    """The gateway for this process. The fake provider is for local and CI only. ``ledger``
+    commits each attempt's cost on its own (see the module docstring)."""
     if settings.model_gateway == "fake":
         if settings.environment in {"staging", "production"}:
             raise ValueError("the fake model provider is for local and CI only")
@@ -467,6 +482,7 @@ def build_gateway(settings: Settings) -> Gateway:
             pricing.standard_prices(),
             quotas=_quotas(settings),
             transcripts=settings.model_transcripts,
+            ledger=ledger,
         )
     if settings.anthropic_api_key is None:
         raise ValueError("MOS_ANTHROPIC_API_KEY is required for the anthropic model gateway")
@@ -481,6 +497,7 @@ def build_gateway(settings: Settings) -> Gateway:
         pricing.standard_prices(),
         quotas=_quotas(settings),
         transcripts=settings.model_transcripts,
+        ledger=ledger,
     )
 
 

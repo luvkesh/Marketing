@@ -67,6 +67,9 @@ const MESSAGES: Record<string, string> = {
   invitation_revoked: "This invitation was already withdrawn.",
   invitation_expired: "This invitation has expired. Ask for a new link.",
   wrong_account: "This invitation is for another email address. Sign in with that address.",
+  export_in_progress: "An export is already being made. Wait for it to finish.",
+  export_not_ready: "This export is not ready to download.",
+  export_expired: "This export has expired and its file is deleted. Make a new one.",
 };
 
 /** Turns an API problem into a message a person can act on. */

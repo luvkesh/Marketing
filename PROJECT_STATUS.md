@@ -12,12 +12,15 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P1 PR "data export page" (stacked on data export): the web half of the export part of backlog 1.7.2.
+  - Data export (`/o/{o}/b/{b}/export`), in the navigation for owners only: says what an export holds and leaves out, asks for one ("Export all data", which needs a recent second factor), lists exports with status, who asked, size, record count and SHA-256, refreshes itself every 5 seconds while one is being made, and downloads a ready one through a fresh 5-minute link (a server action, so each download is recorded). Other roles who open the address are told only owners can export.
+  - Verified: 5 web unit tests (owners-only navigation, refreshing only while in progress, status words, sizes and record counts, messages); a browser test (step-up refused then confirmed, queued, built as the worker would by `tests/e2e_build_export.py`, the page turns ready by itself, the downloaded file is a ZIP with a manifest, and the audit log shows requested, ready and downloaded). Full browser suite: 27 passed.
 - P1 PR "data export" (stacked on the team page): the export half of backlog 1.7.2 (export bundle produced).
   - Owners (new permission `org.export`; admins do not have it) ask for an export with a recent second factor (step-up `org.export`); one export at a time. Table `data_export` (migration 0030, RLS) keeps every export and its outcome. The outbox relay starts a `DataExport` workflow (orchestration pool) whose activity builds one ZIP: `manifest.json` (format version, rows per table, what is left out) and `data/<table>.jsonl` for every table holding the organization's rows, found in the database catalog so new tables are included without code changes, plus `data/people.jsonl` (id, email and name of members).
   - Left out: sealed platform sign-ins and hashes of single-use secrets, search embeddings and indexes, and uploaded files themselves (their rows with storage keys are included). The file is written once under `exports/`, kept 7 days; each download is a 5-minute link and audited (`data_export.requested`, `.ready`, `.failed`, `.downloaded`). The staging bucket deletes export files after 8 days (lifecycle rule).
   - Limits: the ZIP is built in memory and refused above 256 MB (the owner is told so); a streamed build comes when an organization needs it. A failed build tells the owner only "try again later", never internal error text.
   - Verified: 8 tests (the whole flow, files hold only this organization's rows and no withheld column, people, audit trail; owners only with step-up and nothing queued without it; other organizations get 404; one at a time and asking again after a failure; expiry; a retried build changes nothing; too large; the relay starting the workflow; failures recorded with a safe reason).
-  - Not yet: the web page for it (next PR), organization deletion (1.7.2's other half).
+  - Not yet: organization deletion (1.7.2's other half).
 - P1 PR "team page" (stacked on invitations): the web half of backlog 1.2.5.
   - Team (`/o/{o}/b/{b}/team`) now lets owners and admins invite someone (email, role with what it allows, all brands or chosen ones; brand-limited people only their brands) and shows the invitation link once to copy, since no email is sent yet. It lists open and expired invitations with a Withdraw button, and lets them change a member's role, remove a member and restore a removed one. Owner rows and owner invitations are changed only by owners; granting owner, admin or approver asks for the second factor as before.
   - The link leads to `/invitations/{org}/{invitation}?token=`: after signing in, the person sees the organization, role, brands, who invited them and when it expires, and accepts; signed in with another address, they are told which one to use. Used, withdrawn, expired or broken links say so in words.
@@ -421,7 +424,7 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 - Aertrip review of Phase 0 documents and the open decisions below.
 
 ## Outstanding
-- P1 still to build: platform admin (1.7.1), organization deletion and the export page (1.7.2), applying the staging stack (needs AWS access, domain, login provider).
+- P1 still to build: platform admin (1.7.1), organization deletion (1.7.2), applying the staging stack (needs AWS access, domain, login provider).
 - P0-05 register developer apps and start business verification with Meta, Google (Ads developer token, OAuth consent), LinkedIn and X. These reviews are the longest external lead time.
 - Each ADR moves from Proposed to Accepted after review.
 

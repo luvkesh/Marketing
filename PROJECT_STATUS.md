@@ -12,7 +12,12 @@ Last updated: 2026-12-14 · Current phase: **P4 Creative production & QA (starte
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
-- P4 PR "Generated images": backlog 4.2.4 part 2 and 4.3.2.
+- P4 PR "Brand templates, part 1": backlog 4.2.3, part 1.
+  - `mos.creative.templates`: a `Layout` (canvas size and brand background, then text, image, logo and colour slots drawn in order) is the editable source of a template. Layouts are JSON, not SVG as the backlog first said: no markup parser and no external references to guard.
+  - `render()` checks the inputs (each names a slot of its kind, required slots filled, text at most 2,000 characters) and draws in `python -I -m mos.creative.render` with an empty environment and the image inspector's limits. Text wraps by words in the slot's box and alignment; text that needs more lines than the slot takes, or a word wider than the box, refuses the render naming the slot. Images fill (`cover`) or fit (`contain`) their box; logos fit. The same layout and inputs give the same bytes.
+  - Contrast: for each text slot the pixels behind its box are sampled before the text is drawn, and the 5th percentile of their WCAG contrast ratio with the text colour is compared with 4.5:1 (3:1 at 24 px and above). A shortfall is a finding naming the slot; QA will decide on it (part 2).
+  - Verified: 8 tests (layout and input refusals, identical bytes for identical inputs, each slot drawn where expected, overflow and unreadable images refused, a pale headline flagged, the darkest part decides contrast, word wrap).
+- P4 PR "Generated images" (merged): backlog 4.2.4 part 2 and 4.3.2.
   - `POST /assets/generations`: a person who can write creative work describes an image (prompt, negative prompt, aspect ratio, seed, PNG or JPEG, an optional cost limit) for a new image asset or the next version of one. The media gateway makes it within the organization's quotas; the bytes are stored and go through the same checks as an upload (type, malware, hash, size, perceptual hash). The version records how it was made (provider, model, prompts, settings, the request's key, the gateway's generation id, price version) and its cost; an asset without a licence gets one with basis generated naming the provider and its terms.
   - Dedup (4.3.2): the same request on the same model returns the brand's version already made (stored or still being checked) with `reused` and cost 0; another seed asks for another take. Nothing is kept from a refused request.
   - Until the provider is chosen (OD-16) staging and production answer 503 `no_media_provider`.

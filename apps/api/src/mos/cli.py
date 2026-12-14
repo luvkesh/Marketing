@@ -100,6 +100,24 @@ async def _global_pause(active: bool, reason: str, actor: str) -> str:
         await engine.dispose()
 
 
+def _agents_lock() -> None:
+    """Adds new agent definition versions to the lock; published versions never change."""
+    from mos.agents.registry import LOCK_FILE, load, lock_entries, lock_problems
+
+    registry = load()
+    locked: dict[str, str] = json.loads(LOCK_FILE.read_text()) if LOCK_FILE.exists() else {}
+    problems = lock_problems(registry, locked)
+    if problems:
+        raise SystemExit(
+            f"published agent versions cannot change or disappear: {problems}; "
+            "add a new version file instead"
+        )
+    current = lock_entries(registry)
+    added = sorted(current.keys() - locked.keys())
+    LOCK_FILE.write_text(json.dumps(current, indent=2, sort_keys=True) + "\n")
+    sys.stdout.write(f"locked {len(added)} new version(s): {', '.join(added) or '-'}\n")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="mos")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -107,6 +125,7 @@ def main() -> None:
     sub.add_parser("storage-bootstrap", help="create the local MinIO bucket (local/CI)")
     sub.add_parser("openapi", help="print the OpenAPI document (source of the web API client)")
     sub.add_parser("kpi-lock", help="record new KPI versions in the registry lock file")
+    sub.add_parser("agents-lock", help="record new agent definition versions in the lock file")
     work = sub.add_parser("worker", help="run a Temporal worker for one pool")
     work.add_argument("--pool", required=True, choices=["orchestration", "connectors"])
     boot = sub.add_parser("db-bootstrap", help="create or update the app login role")
@@ -142,6 +161,8 @@ def main() -> None:
         sys.stdout.write(message + "\n")
     if args.command == "kpi-lock":
         _kpi_lock()
+    if args.command == "agents-lock":
+        _agents_lock()
     if args.command == "worker":
         from mos.orchestration import worker  # imported here so other commands skip Temporal
 

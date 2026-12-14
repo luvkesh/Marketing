@@ -163,6 +163,14 @@ class PublicationIn(BaseModel):
     idempotency_key: IdemKey
 
 
+class PostedIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    url: str = Field(min_length=12, max_length=1000, description="The post's https link.")
+    posted_at: datetime | None = Field(
+        default=None, description="With its UTC offset. Default: now."
+    )
+
+
 class RescheduleIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     scheduled_at: datetime
@@ -263,3 +271,15 @@ async def reschedule_publication(
 async def cancel_publication(publication_id: UUID, s: Publish, maker: Maker) -> Any:
     async with tenant_session(s.ctx, maker) as session:
         return await publications.cancel(session, s.ctx, s.brand_id, publication_id)
+
+
+@router.post(
+    "/brands/{brand_id}/publications/{publication_id}/posted", response_model=PublicationOut
+)
+async def mark_posted(publication_id: UUID, body: PostedIn, s: Publish, maker: Maker) -> Any:
+    """Assisted mode (5.3.5): a person posted it and gives its link, which must look like a
+    post on the publication's channel. It stays unverified (``verified_at`` empty)."""
+    async with tenant_session(s.ctx, maker) as session:
+        return await publications.posted(
+            session, s.ctx, s.brand_id, publication_id, body.url, body.posted_at
+        )

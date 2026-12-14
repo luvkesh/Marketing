@@ -199,6 +199,17 @@ const MESSAGES: Record<string, string> = {
   asset_not_usable: "A chosen image is not a stored version of one of the brand's active assets.",
   too_many_assets: "Too many media for one adaptation.",
   duplicate_asset: "Each image can be used once.",
+  adaptation_not_approved: "Only an approved adaptation can go out.",
+  already_scheduled: "This adaptation is already going out there. Cancel that one first.",
+  channel_mismatch: "That account is on another channel.",
+  realm_mismatch: "Content made on demo data goes only to demo accounts.",
+  account_revoked: "That account is no longer connected.",
+  scheduled_in_past: "Choose a time that has not passed.",
+  scheduled_too_far: "Schedule at most 400 days ahead.",
+  not_reschedulable: "This publication can no longer be moved.",
+  not_cancellable: "This publication has already gone out, or is going out now.",
+  link_not_for_channel: "That is not a link to a post on this channel.",
+  not_awaiting_person: "This publication is not waiting to be posted by hand.",
 };
 
 /** Turns an API problem into a message a person can act on. */

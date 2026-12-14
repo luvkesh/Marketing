@@ -17,6 +17,7 @@ from mos.core.storage import ObjectStore
 from mos.iam import service as iam
 from mos.iam import step_up
 from mos.iam.auth import TokenVerifier
+from mos.model_gateway.media import MediaGateway
 from mos.tenancy.models import Organization
 
 bearer = HTTPBearer(auto_error=False)
@@ -43,6 +44,15 @@ def get_maker(request: Request) -> async_sessionmaker[AsyncSession]:
 
 
 Maker = Annotated[async_sessionmaker[AsyncSession], Depends(get_maker)]
+
+
+def get_media(request: Request) -> MediaGateway | None:
+    """The image generation gateway, or None while no provider is chosen (OD-16)."""
+    media: MediaGateway | None = request.app.state.media
+    return media
+
+
+Media = Annotated[MediaGateway | None, Depends(get_media)]
 
 
 async def get_principal(

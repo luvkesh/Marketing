@@ -66,7 +66,7 @@ def _text(value: Any) -> str:
     return text
 
 
-async def _confirmed_facts(session: AsyncSession, brand_id: UUID, day: date) -> list[ContextItem]:
+async def confirmed_facts(session: AsyncSession, brand_id: UUID, day: date) -> list[ContextItem]:
     confirmed, _ = await facts.overview(session, brand_id)
     return [
         ContextItem(
@@ -76,7 +76,7 @@ async def _confirmed_facts(session: AsyncSession, brand_id: UUID, day: date) -> 
     ]
 
 
-async def _proposals(session: AsyncSession, brand_id: UUID, day: date) -> list[ContextItem]:
+async def proposals(session: AsyncSession, brand_id: UUID, day: date) -> list[ContextItem]:
     _, proposed = await facts.overview(session, brand_id)
     items = [
         ContextItem(
@@ -98,7 +98,7 @@ async def _proposals(session: AsyncSession, brand_id: UUID, day: date) -> list[C
     return items
 
 
-async def _guidelines(session: AsyncSession, brand_id: UUID, day: date) -> list[ContextItem]:
+async def guidelines(session: AsyncSession, brand_id: UUID, day: date) -> list[ContextItem]:
     confirmed, _ = await brand_service.guidelines_overview(session, brand_id)
     return [
         ContextItem(
@@ -112,7 +112,7 @@ async def _guidelines(session: AsyncSession, brand_id: UUID, day: date) -> list[
     ]
 
 
-async def _claims(session: AsyncSession, brand_id: UUID, day: date) -> list[ContextItem]:
+async def approved_claims(session: AsyncSession, brand_id: UUID, day: date) -> list[ContextItem]:
     rows = await session.scalars(
         select(ApprovedClaim)
         .where(
@@ -138,7 +138,7 @@ async def _claims(session: AsyncSession, brand_id: UUID, day: date) -> list[Cont
     return items
 
 
-async def _audiences(session: AsyncSession, brand_id: UUID, day: date) -> list[ContextItem]:
+async def audiences(session: AsyncSession, brand_id: UUID, day: date) -> list[ContextItem]:
     rows = await session.scalars(
         select(AudienceSegment)
         .where(
@@ -167,9 +167,9 @@ async def _audiences(session: AsyncSession, brand_id: UUID, day: date) -> list[C
 
 
 SOURCES: Final[dict[str, Source]] = {
-    "confirmed_knowledge": _confirmed_facts,
-    "proposed_knowledge": _proposals,
-    "brand_guidelines": _guidelines,
-    "approved_claims": _claims,
-    "audience_insights": _audiences,
+    "confirmed_knowledge": confirmed_facts,
+    "proposed_knowledge": proposals,
+    "brand_guidelines": guidelines,
+    "approved_claims": approved_claims,
+    "audience_insights": audiences,
 }

@@ -1,0 +1,16 @@
+key: search_query_ctr
+version: 1
+name: Search query click-through rate
+category: search
+unit: percent
+direction: higher_is_better
+formula: query_clicks / query_impressions * 100
+inputs:
+  query_clicks: count
+  query_impressions: count
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: true
+classification: calculated
+decimals: 2
+notes: >-
+  Over the queries Search Console lists; a query's own rate when calculated for one query.

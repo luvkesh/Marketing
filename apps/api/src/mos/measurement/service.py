@@ -438,6 +438,9 @@ async def ingest_connector_sync(
         for o in await session.scalars(
             select(MetricObservation).where(
                 MetricObservation.data_source_id == source.id,
+                # A source with several resources (daily totals, per-query rows) compares
+                # only the metrics this sync reports.
+                MetricObservation.metric_key.in_(sorted({d["metric_key"] for d in drafts})),
                 MetricObservation.period_start >= window.start,
                 MetricObservation.period_end <= window.end,
                 ~exists().where(newer.supersedes_id == MetricObservation.id),

@@ -73,6 +73,21 @@ def _write(tmp_path: Path, changes: dict[str, Any], folder: str = "analytics") -
         ({"memory_scopes": ["all_customer_data"]}, "unknown memory scopes"),
         ({"actions_prohibited": ["rockets.*"]}, "matches no action type"),
         ({"actions_prohibited": []}, "at least 1 item"),
+        ({"actions_requested": ["rockets.launch"]}, "unknown action type"),
+        ({"actions_requested": ["integration.connect"]}, "always done by a person"),
+        ({"actions_requested": ["calendar.revise_future"]}, "analytics cannot request"),
+        (
+            {
+                "department": "content_strategy",
+                "actions_requested": ["calendar.revise_future", "calendar.revise_future"],
+                "actions_prohibited": ["ads.*"],
+            },
+            "lists an action type twice",
+        ),
+        (
+            {"department": "content_strategy", "actions_requested": ["calendar.revise_future"]},
+            "both requested and prohibited",
+        ),
         ({"escalation": {"on_invalid_output": "human.ceo"}}, "is not a role"),
         ({"escalation": {"on_invalid_output": "d4.copywriter"}}, "unknown agent"),
         ({"escalation": {"on_invalid_output": "d10.data_analyst"}}, "itself"),
@@ -116,3 +131,33 @@ def test_a_published_version_cannot_change(tmp_path: Path) -> None:
     assert registry.lock_problems(registry.load(tmp_path), locked) == ["d10.data_analyst@1 changed"]
     (tmp_path / "analytics" / "d10.data_analyst.v1.yaml").unlink()
     assert registry.lock_problems(registry.load(tmp_path), locked) == ["d10.data_analyst@1 removed"]
+
+
+def test_delegation_comes_from_active_definitions(tmp_path: Path) -> None:
+    """What the gateway lets a workflow request for an agent (step 3, authority)."""
+    folder = tmp_path / "content_strategy"
+    folder.mkdir()
+    base = {
+        **yaml.safe_load(SOURCE.read_text()),
+        "department": "content_strategy",
+        "actions_requested": ["calendar.revise_future"],
+        "actions_prohibited": ["ads.*", "content.*"],
+    }
+    for version, status in ((1, "active"), (2, "draft")):
+        (folder / f"d10.data_analyst.v{version}.yaml").write_text(
+            yaml.safe_dump({**base, "version": version, "status": status})
+        )
+    reg = registry.load(tmp_path)
+    assert reg.delegated("d10.data_analyst@1") == {"calendar.revise_future"}
+    assert reg.delegated("d10.data_analyst@2") == frozenset()  # drafts are delegated nothing
+    assert reg.delegated("d10.data_analyst@3") == frozenset()
+    assert reg.delegated("d10.data_analyst") == frozenset()
+    # Published versions keep their fingerprint while the field is unset; setting it counts.
+    published = registry.load().get("d10.data_analyst", 1)
+    assert published is not None
+    assert (
+        registry.fingerprint(published)
+        == json.loads(registry.LOCK_FILE.read_text())["d10.data_analyst@1"]
+    )
+    changed = published.model_copy(update={"actions_requested": ("calendar.revise_future",)})
+    assert registry.fingerprint(changed) != registry.fingerprint(published)

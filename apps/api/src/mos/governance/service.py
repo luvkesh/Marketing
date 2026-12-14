@@ -446,12 +446,19 @@ async def submit(
     *,
     integrations: Integrations | None = None,
     delegations: Delegations | None = None,
+    routine: bool = False,
+    open_approval: bool = True,
 ) -> Submitted:
     """Decide on one action request and record the decision with an audit event.
 
     The same idempotency key with the same content returns the first decision; with
     different content it is refused, so a retry can never smuggle in a changed action.
-    ``needs_approval`` opens an approval in the same transaction.
+    ``needs_approval`` opens an approval in the same transaction, unless ``open_approval`` is
+    False because the calling module keeps the request as its own reviewable proposal (an
+    agent's calendar change waits on the entry, AUTONOMY_POLICY.md §8).
+
+    ``routine`` is the action type's routine rule (AUTONOMY_POLICY.md §3) as the calling
+    module checked it in code; it only matters for agents at L4 and above.
     """
     if ctx.brand_ids is not None and req.brand_id not in ctx.brand_ids:
         raise not_found("brand")
@@ -508,6 +515,7 @@ async def submit(
         autonomy_level=await resolve_autonomy(
             session, req.brand_id, req.department, req.channel, req.action_type
         ),
+        routine=routine,
         policy_version=rules.version,
         policy_denials=rules.denials,
         policy_approvals=rules.approvals,
@@ -539,7 +547,7 @@ async def submit(
     )
     session.add(row)
     await session.flush()
-    if verdict.decision == "needs_approval":
+    if verdict.decision == "needs_approval" and open_approval:
         await approvals.open_for(session, ctx, row)
     await audit.record(
         session,
@@ -554,6 +562,7 @@ async def submit(
             "requester": f"{requester.type}:{requester.ref}",
             "policy_version": rules.version,
             "dry_run": [r.code for r in rules.dry_run],
+            "routine": routine,
         },
     )
     return Submitted(row, replayed=False)

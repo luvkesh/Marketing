@@ -43,6 +43,9 @@ class ActionType:
     allow_from_level: int = 4
     # Never "routine" (AUTONOMY_POLICY.md §3), so L4 still needs approval.
     never_routine: bool = False
+    # Runs without a person only when routine, at L5 too (calendar.revise_future: nothing
+    # within 48 hours changes without a person).
+    routine_only: bool = False
 
     @property
     def sensitive(self) -> bool:
@@ -131,6 +134,7 @@ ACTION_TYPES: Final[dict[str, ActionType]] = {
             frozenset({"content_strategy"}),
             _PUBLISH,
             needs_integration=False,
+            routine_only=True,
         ),
         ActionType(
             "integration.connect",

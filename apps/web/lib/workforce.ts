@@ -155,6 +155,10 @@ export function escalationLabel(target: string): string {
 export const prohibitedLabel = (patterns: readonly string[]): string =>
   patterns.includes("*") ? "Every action" : patterns.join(", ");
 
+/** Actions a workflow may submit to the gateway for the agent; the gateway still decides. */
+export const requestedLabel = (keys: readonly string[]): string =>
+  keys.length ? keys.join(", ") : "Nothing";
+
 /** "Workflow", "Weekly review (workflow)" and the like, from who asked for an execution. */
 export function requesterLabel(type: string, ref: string | null): string {
   const kind = words(type);

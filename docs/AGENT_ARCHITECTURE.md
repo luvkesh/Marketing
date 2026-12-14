@@ -54,6 +54,8 @@ Stored in DB as `agent_definition` (immutable per version) + `agent_configuratio
 
 Built in P2 (ADR-020): definitions are `mos/agents/definitions/<department>/<id>.v<version>.yaml` with `status` (draft, active, retired), contracts by name (`data_analyst.narrative@1`), the prompt in `instructions`, `escalation.on_invalid_output` required, and cost limits in USD (exact nanos). First definitions: `cmo.planner@1`, `d10.data_analyst@1`, `d5.brand_guardian@1`. The `agent_definition` and `agent_configuration` tables come with agent executions (backlog 2.3.3).
 
+Delegation (P3, backlog 3.5.3): `actions_requested` lists the action types a workflow may submit to the Action Gateway on the agent's behalf; it is the agent's delegation at gateway step 3 (`Registry.delegated("<id>@<version>")`, active versions only). The registry refuses an unknown or always-human action type, one the agent's department may not request, one listed twice, and one that `actions_prohibited` also matches. The gateway still decides every request at the place's autonomy level; agents never execute anything themselves. The field is left out of the version fingerprint while empty, so published versions stay locked.
+
 ## 4. Runtime templates
 | Template | Use | Notes |
 |---|---|---|

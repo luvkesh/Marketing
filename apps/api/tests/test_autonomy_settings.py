@@ -62,6 +62,8 @@ def test_the_most_specific_setting_wins_except_where_lower_is_safer() -> None:
         ("content.publish", ["advisory", "prepare", "approval", "routine", "autonomous"]),
         ("ads.create_campaign", ["advisory", "prepare", "approval", "approval", "autonomous"]),
         ("strategy.revise", ["advisory", "prepare", "approval", "approval", "autonomous"]),
+        # Entries within 48 hours always need a person, so L5 adds nothing.
+        ("calendar.revise_future", ["advisory", "prepare", "approval", "routine", "routine"]),
     ],
 )
 def test_what_each_level_lets_agents_do(action: str, levels: list[str]) -> None:

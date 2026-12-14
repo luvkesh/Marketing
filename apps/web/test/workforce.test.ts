@@ -13,6 +13,7 @@ import {
   issues,
   paragraphs,
   prohibitedLabel,
+  requestedLabel,
   redactionLabel,
   requesterLabel,
   shownVersion,
@@ -34,6 +35,8 @@ describe("workforce", () => {
     expect(escalationLabel("d4.creative_director")).toBe("Creative director");
     expect(prohibitedLabel(["*"])).toBe("Every action");
     expect(prohibitedLabel(["ads.*", "budget.*"])).toBe("ads.*, budget.*");
+    expect(requestedLabel([])).toBe("Nothing");
+    expect(requestedLabel(["calendar.revise_future"])).toBe("calendar.revise_future");
     expect(requesterLabel("workflow", null)).toBe("Workflow");
     expect(requesterLabel("user", "u-1")).toBe("User: u-1");
     expect(

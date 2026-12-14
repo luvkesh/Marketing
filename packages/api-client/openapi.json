@@ -530,6 +530,14 @@
             "title": "Actions Prohibited",
             "type": "array"
           },
+          "actions_requested": {
+            "description": "Action types a workflow may submit to the Action Gateway for this agent.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Actions Requested",
+            "type": "array"
+          },
           "cost_currency": {
             "title": "Cost Currency",
             "type": "string"
@@ -627,6 +635,7 @@
           "memory_scopes",
           "tools_allowed",
           "actions_prohibited",
+          "actions_requested",
           "cost_limit_nanos",
           "cost_currency",
           "escalation",

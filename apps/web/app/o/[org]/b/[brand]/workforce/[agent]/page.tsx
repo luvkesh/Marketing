@@ -14,6 +14,7 @@ import {
   handovers,
   paragraphs,
   prohibitedLabel,
+  requestedLabel,
   requesterLabel,
   RUNTIME_LABEL,
   shownVersion,
@@ -264,6 +265,8 @@ export default async function Agent({
                 <dd className="font-mono text-[12px]">
                   {list(shown.tools_allowed)}
                 </dd>
+                <dt className="text-fg-muted">May ask for</dt>
+                <dd>{requestedLabel(shown.actions_requested)}</dd>
                 <dt className="text-fg-muted">Never asks for</dt>
                 <dd>{prohibitedLabel(shown.actions_prohibited)}</dd>
                 <dt className="text-fg-muted">Cost limit</dt>

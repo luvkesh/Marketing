@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.cli import _global_pause
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError
-from mos.governance import service
+from mos.governance import approvals, service
 from mos.governance.gateway import IntegrationState, Requester
 from mos.iam.permissions import permissions_for
 from tests import helpers
@@ -100,6 +100,8 @@ async def submit(
             requester or service.user_requester(ctx),
             integrations=ports.get("integrations", Connected()),
             delegations=ports.get("delegations"),
+            routine=ports.get("routine", False),
+            open_approval=ports.get("open_approval", True),
         )
 
 
@@ -347,6 +349,42 @@ async def test_agent_requests_follow_autonomy(test_db: DbHandles, org: Org) -> N
         delegations=Delegated("integration.connect"),
     )
     assert connect.request.reasons[-1]["code"] == "always_human"
+
+
+async def test_routine_comes_from_the_submitting_module(test_db: DbHandles, org: Org) -> None:
+    """calendar.revise_future runs alone only when its routine rule holds, at L5 too, and
+    the calendar can keep a waiting change as its own proposal instead of an approval."""
+    ctx = org.ctx()
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        await helpers.set_level(session, ctx, 5, department="content_strategy")
+    bot = Requester("agent", "d7.content_strategist@1")
+    delegated = Delegated("calendar.revise_future")
+
+    def revise(key: str) -> service.ActionRequestIn:
+        return publish(
+            org,
+            key,
+            action_type="calendar.revise_future",
+            department="content_strategy",
+            payload={"entry_id": "e-1", "topic": "Monsoon weekend"},
+        )
+
+    ahead = await submit(test_db, org, revise("c-1"), bot, delegations=delegated, routine=True)
+    assert ahead.request.decision == "allow"
+    near = await submit(test_db, org, revise("c-2"), bot, delegations=delegated)
+    assert (near.request.decision, near.request.reasons[-1]["code"]) == (
+        "needs_approval",
+        "not_routine",
+    )
+    kept = await submit(
+        test_db, org, revise("c-3"), bot, delegations=delegated, open_approval=False
+    )
+    assert kept.request.decision == "needs_approval"
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        opened = await approvals.for_request(session, near.request.id)
+        not_opened = await approvals.for_request(session, kept.request.id)
+    assert opened is not None
+    assert not_opened is None
 
 
 async def test_spending_is_refused_until_the_budget_ledger_exists(

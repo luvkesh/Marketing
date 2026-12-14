@@ -63,6 +63,10 @@ class AgentDefinition(BaseModel):
     # Action-type patterns ("*", "ads.*"). Agents never execute actions; this documents and
     # enforces what a workflow may not submit on the agent's behalf.
     actions_prohibited: tuple[str, ...] = Field(min_length=1)
+    # Action types a workflow may submit to the Action Gateway on the agent's behalf (its
+    # delegation, gateway step 3). The gateway still decides each request; an agent never
+    # executes anything itself.
+    actions_requested: tuple[str, ...] = ()
     cost_limits: CostLimits
     escalation: Escalation
     performance_objectives: tuple[str, ...] = ()
@@ -107,6 +111,19 @@ class AgentDefinition(BaseModel):
                 raise ValueError(f"{pattern!r} matches no action type")
         return value
 
+    @field_validator("actions_requested")
+    @classmethod
+    def _requested(cls, value: tuple[str, ...]) -> tuple[str, ...]:
+        for key in value:
+            action = ACTION_TYPES.get(key)
+            if action is None:
+                raise ValueError(f"unknown action type {key!r}")
+            if action.always_human:
+                raise ValueError(f"{key} is always done by a person")
+        if len(set(value)) != len(value):
+            raise ValueError("actions_requested lists an action type twice")
+        return value
+
     @field_validator("escalation")
     @classmethod
     def _humans(cls, value: Escalation) -> Escalation:
@@ -114,6 +131,15 @@ class AgentDefinition(BaseModel):
             if target.startswith("human.") and target.removeprefix("human.") not in ROLES:
                 raise ValueError(f"{target!r} is not a role")
         return value
+
+    @model_validator(mode="after")
+    def _delegation(self) -> "AgentDefinition":
+        for key in self.actions_requested:
+            if self.department not in ACTION_TYPES[key].departments:
+                raise ValueError(f"{self.department} cannot request {key}")
+            if self.prohibits(key):
+                raise ValueError(f"{key} is both requested and prohibited")
+        return self
 
     @model_validator(mode="after")
     def _tool_scopes(self) -> "AgentDefinition":

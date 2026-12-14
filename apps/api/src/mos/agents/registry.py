@@ -36,9 +36,33 @@ class Registry:
     def ids(self) -> set[str]:
         return {i for i, _ in self._all}
 
+    def by_ref(self, ref: str) -> AgentDefinition | None:
+        """``<id>@<version>``, as action requests name agents."""
+        agent_id, _, version = ref.partition("@")
+        return self.get(agent_id, int(version)) if version.isdigit() else None
+
+    def delegated(self, agent_ref: str) -> frozenset[str]:
+        """What the gateway lets a workflow request for this agent (governance Delegations).
+
+        Only active versions are delegated anything; draft and retired versions get nothing.
+        """
+        definition = self.by_ref(agent_ref)
+        if definition is None or definition.status != "active":
+            return frozenset()
+        return frozenset(definition.actions_requested)
+
+
+# Fields added after versions were published. Left out of the fingerprint while unset, so
+# a published version stays valid; setting one changes the definition (a new version).
+_ADDED_LATER = ("actions_requested",)
+
 
 def fingerprint(definition: AgentDefinition) -> str:
-    canonical = json.dumps(definition.model_dump(mode="json"), sort_keys=True, ensure_ascii=False)
+    body = definition.model_dump(mode="json")
+    for name in _ADDED_LATER:
+        if not body[name]:
+            del body[name]
+    canonical = json.dumps(body, sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(canonical.encode()).hexdigest()
 
 

@@ -1,0 +1,167 @@
+/**
+ * The Studio's adaptation editor: which copy fields a channel format takes, how full each
+ * is, and the starting copy from master content. The API's format limits decide when the
+ * adaptation is saved and in QA; these counters only guide the person typing.
+ */
+import type { components } from "@mos/api-client";
+
+import { hashtags, mentions, textLength, type Counting } from "./text-length";
+
+export type Limits = components["schemas"]["FormatLimits"];
+type TextLimit = components["schemas"]["TextLimit"];
+type Master = components["schemas"]["MasterContentOut"];
+export type Copy = Record<string, string | string[]>;
+
+/** Fields that hold a list (one item per line in the editor). */
+export const LIST_FIELDS = new Set(["tags", "buttons", "posts"]);
+
+export const MODES = [
+  { value: "reuse", label: "Reuse as is" },
+  { value: "minor", label: "Minor edits" },
+  { value: "convert", label: "Convert to another form" },
+  { value: "redevelop", label: "Rewritten for the channel" },
+  { value: "original", label: "Made for the channel" },
+] as const;
+
+const FIELD_LABEL: Record<string, string> = {
+  text: "Text",
+  title: "Title",
+  description: "Description",
+  tags: "Tags",
+  header: "Header",
+  footer: "Footer",
+  buttons: "Buttons",
+  posts: "Posts",
+  subject: "Subject",
+  preheader: "Preheader",
+};
+
+export const fieldLabel = (field: string): string =>
+  FIELD_LABEL[field] ?? field.charAt(0).toUpperCase() + field.slice(1).replaceAll("_", " ");
+
+/** Every copy field the format takes, limited ones first (as `FormatLimits.fields()`). */
+export function fieldsOf(limits: Limits): string[] {
+  return [...new Set([...(limits.texts ?? []).map((t) => t.field), ...(limits.unlimited_fields ?? [])])];
+}
+
+export const placementKey = (l: { channel: string; format: string }): string => `${l.channel}/${l.format}`;
+
+/** The items of a list field as typed: one per line, blank lines dropped. */
+export const items = (value: string): string[] =>
+  value
+    .split("\n")
+    .map((v) => v.trim())
+    .filter(Boolean);
+
+export interface Usage {
+  /** e.g. "212 / 280" or "3 / 5 items"; null for a field without a limit. */
+  label: string | null;
+  over: boolean;
+  /** Characters the format does not allow, found in the text. */
+  forbidden: string[];
+}
+
+function counted(limit: TextLimit, value: string | string[]): number {
+  return textLength(value, (limit.counting ?? "characters") as Counting);
+}
+
+/** How full one field is, against its limit; list fields check each item when the limit says so. */
+export function usage(limits: Limits, field: string, raw: string): Usage {
+  const limit = (limits.texts ?? []).find((t) => t.field === field);
+  if (!limit) return { label: null, over: false, forbidden: [] };
+  const list = LIST_FIELDS.has(field);
+  const values = list ? items(raw) : [raw];
+  const forbidden = [...new Set([...values.join("")].filter((c) => (limit.forbidden ?? "").includes(c)))];
+  const unit = limit.counting === "x_weighted" ? "weighted characters" : "characters";
+  if (limit.counting === "youtube_tags" || !limit.each) {
+    const used = counted(limit, list ? values : raw);
+    const tooMany = limit.max_items != null && list && values.length > limit.max_items;
+    return {
+      label: `${used} / ${limit.max_length} ${unit}${limit.max_items != null && list ? `, ${values.length} / ${limit.max_items} items` : ""}`,
+      over: used > limit.max_length || tooMany,
+      forbidden,
+    };
+  }
+  const longest = values.reduce((m, v) => Math.max(m, counted(limit, v)), 0);
+  const tooMany = limit.max_items != null && values.length > limit.max_items;
+  return {
+    label: `longest ${longest} / ${limit.max_length} ${unit} each${limit.max_items != null ? `, ${values.length} / ${limit.max_items} items` : ""}`,
+    over: longest > limit.max_length || tooMany,
+    forbidden,
+  };
+}
+
+/** Hashtags and mentions over all copy except tags, as the format check counts them. */
+export function tagUsage(limits: Limits, copy: Record<string, string>): { label: string; over: boolean }[] {
+  const flat = Object.entries(copy)
+    .filter(([k]) => k !== "tags")
+    .map(([, v]) => v.replaceAll("\n", " "))
+    .join(" ");
+  const out: { label: string; over: boolean }[] = [];
+  if (limits.max_hashtags != null) {
+    const n = hashtags(flat);
+    out.push({ label: `${n} / ${limits.max_hashtags} hashtags`, over: n > limits.max_hashtags });
+  }
+  if (limits.max_mentions != null) {
+    const n = mentions(flat);
+    out.push({ label: `${n} / ${limits.max_mentions} mentions`, over: n > limits.max_mentions });
+  }
+  return out;
+}
+
+/** The copy the API takes: list fields as lists, empty fields left out. */
+export function copyOf(fields: readonly string[], value: (field: string) => string): Copy {
+  const out: Copy = {};
+  for (const field of fields) {
+    const raw = value(field);
+    if (LIST_FIELDS.has(field)) {
+      const list = items(raw);
+      if (list.length) out[field] = list;
+    } else if (raw.trim()) {
+      out[field] = raw;
+    }
+  }
+  return out;
+}
+
+/** The editor's text for a field: lists one item per line. */
+export const editable = (value: string | string[] | undefined): string =>
+  Array.isArray(value) ? value.join("\n") : (value ?? "");
+
+/** A first draft from master content, for a new adaptation: the person edits it to fit. */
+export function startingCopy(fields: readonly string[], master: Pick<Master, "headline" | "core_message" | "body" | "cta">): Record<string, string> {
+  const main = [master.headline, master.body, master.cta].filter(Boolean).join("\n\n");
+  const by: Record<string, string> = {
+    text: main,
+    title: master.headline,
+    subject: master.headline,
+    header: master.headline,
+    description: master.core_message,
+    preheader: master.core_message,
+    posts: main
+      .split(/\n{2,}/)
+      .map((p) => p.replaceAll("\n", " ").trim())
+      .filter(Boolean)
+      .join("\n"),
+  };
+  return Object.fromEntries(fields.map((f) => [f, by[f] ?? ""]));
+}
+
+/** "1 to 10 images or videos; JPEG only" from the format's media limits. */
+export function mediaRule(limits: Limits): string {
+  const min = limits.min_media ?? 0;
+  const max = limits.max_media;
+  const one = max === 1;
+  const kinds = [
+    limits.images && (one ? "image" : "images"),
+    limits.videos && (one ? "video" : "videos"),
+    limits.documents && (one ? "document" : "documents"),
+  ].filter(Boolean);
+  if (!kinds.length) return "No media.";
+  const count = max == null ? (min ? `At least ${min}` : "Any number of") : min === max ? `${max}` : `${min} to ${max}`;
+  const names = (limits.images?.types ?? []).map((t) => t.replace("image/", "").toUpperCase());
+  const types = names.length
+    ? `; images as ${names.length > 1 ? `${names.slice(0, -1).join(", ")} or ${names.at(-1)}` : names[0]}`
+    : "";
+  return `${count} ${kinds.join(" or ")}${types}.`;
+}

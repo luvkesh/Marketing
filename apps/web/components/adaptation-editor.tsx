@@ -1,0 +1,161 @@
+"use client";
+
+import { Badge, Field, Select, Textarea, type Tone } from "@mos/ui";
+import Image from "next/image";
+import { useState } from "react";
+
+import { ActionForm } from "@/components/action-form";
+import {
+  LIST_FIELDS,
+  MODES,
+  fieldLabel,
+  mediaRule,
+  tagUsage,
+  usage,
+  type Limits,
+} from "@/lib/adaptation";
+import type { FormState } from "@/lib/form";
+
+export interface AssetChoice {
+  versionId: string;
+  title: string;
+  src: string;
+  type: string | null;
+  size: string | null;
+  licence: { tone: Tone; label: string };
+}
+
+function Counter({ label, over }: { label: string; over: boolean }) {
+  return (
+    <span className={over ? "font-medium text-danger" : "text-fg-muted"} data-over={over || undefined}>
+      {label}
+      {over ? " (over the limit)" : ""}
+    </span>
+  );
+}
+
+/**
+ * Copy and media for one channel format, with live counts against the format's limits.
+ * The API checks the same limits on save (nothing is cut) and again in QA.
+ */
+export function AdaptationEditor({
+  action,
+  limits,
+  fields,
+  initial,
+  mode,
+  assets,
+  selected,
+}: {
+  action: (state: FormState, form: FormData) => Promise<FormState>;
+  limits: Limits;
+  fields: string[];
+  initial: Record<string, string>;
+  mode: string;
+  assets: AssetChoice[];
+  selected: string[];
+}) {
+  const [copy, setCopy] = useState<Record<string, string>>(initial);
+  const [chosen, setChosen] = useState<string[]>(selected);
+  const tags = tagUsage(limits, copy);
+  const types = limits.images?.types ?? [];
+  const max = limits.max_media;
+  const toggle = (id: string) =>
+    setChosen((now) => (now.includes(id) ? now.filter((v) => v !== id) : [...now, id]));
+  const count = chosen.length;
+  const mediaOver = (max != null && count > max) || count < (limits.min_media ?? 0);
+  return (
+    <ActionForm action={action} submitLabel="Save adaptation">
+      <Field id="mode" label="How it was adapted">
+        <Select id="mode" name="mode" defaultValue={mode}>
+          {MODES.map((m) => (
+            <option key={m.value} value={m.value}>
+              {m.label}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      {fields.map((field) => {
+        const value = copy[field] ?? "";
+        const use = usage(limits, field, value);
+        const list = LIST_FIELDS.has(field);
+        return (
+          <div key={field} className="flex flex-col gap-1">
+            <Field id={`copy-${field}`} label={fieldLabel(field)} hint={list ? "One per line." : undefined}>
+              <Textarea
+                id={`copy-${field}`}
+                name={`copy.${field}`}
+                rows={field === "text" || field === "posts" ? 8 : list ? 4 : 2}
+                value={value}
+                aria-invalid={use.over || use.forbidden.length > 0 || undefined}
+                onChange={(e) => setCopy((now) => ({ ...now, [field]: e.target.value }))}
+              />
+            </Field>
+            <p className="text-[12px]" data-testid={`count-${field}`}>
+              {use.label ? <Counter label={use.label} over={use.over} /> : <span className="text-fg-muted">No limit</span>}
+              {use.forbidden.length ? (
+                <span className="block font-medium text-danger">Not allowed here: {use.forbidden.join(" ")}</span>
+              ) : null}
+            </p>
+          </div>
+        );
+      })}
+      {tags.length ? (
+        <p className="flex gap-3 text-[12px]" data-testid="count-tags">
+          {tags.map((t) => (
+            <Counter key={t.label} label={t.label} over={t.over} />
+          ))}
+        </p>
+      ) : null}
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1 text-[13px] font-medium">Media</legend>
+        <p className="text-[12px]" data-testid="count-media">
+          <Counter label={`${count} chosen. ${mediaRule(limits)}`} over={mediaOver} />
+        </p>
+        {chosen.map((id) => (
+          <input key={id} type="hidden" name="asset_version_ids" value={id} />
+        ))}
+        {assets.length === 0 ? (
+          <p className="text-[13px] text-fg-muted">The brand has no stored images yet. Add them under Assets.</p>
+        ) : (
+          <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
+            {assets.map((a) => {
+              const position = chosen.indexOf(a.versionId);
+              const wrongType = types.length > 0 && a.type !== null && !types.includes(a.type);
+              return (
+                <li key={a.versionId}>
+                  <label
+                    className={`flex cursor-pointer flex-col gap-1 rounded-md border p-2 text-[12px] ${position >= 0 ? "border-accent" : "border-border"}`}
+                  >
+                    <span className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={position >= 0}
+                        onChange={() => toggle(a.versionId)}
+                        aria-label={`Use ${a.title}`}
+                      />
+                      <span className="truncate font-medium">{a.title}</span>
+                      {position >= 0 ? <span className="ml-auto text-fg-muted">#{position + 1}</span> : null}
+                    </span>
+                    <span className="relative block aspect-square w-full overflow-hidden rounded bg-surface-muted">
+                      <Image src={a.src} alt="" fill unoptimized sizes="200px" className="object-cover" />
+                    </span>
+                    <span className="flex flex-wrap items-center gap-1">
+                      <Badge tone={a.licence.tone}>{a.licence.label}</Badge>
+                      {a.size ? <span className="text-fg-muted">{a.size}</span> : null}
+                    </span>
+                    {wrongType ? (
+                      <span className="text-danger">
+                        {a.type?.replace("image/", "").toUpperCase()} is not accepted here
+                      </span>
+                    ) : null}
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </fieldset>
+    </ActionForm>
+  );
+}

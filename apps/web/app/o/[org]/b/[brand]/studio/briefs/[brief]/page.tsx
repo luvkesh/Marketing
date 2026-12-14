@@ -1,11 +1,14 @@
-import { Badge, Card, Field, Input, PageHeader, Textarea } from "@mos/ui";
+import { Badge, Button, Card, Field, Input, PageHeader, Textarea } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
-import { BRIEF_TONE, STATUS_LABEL } from "@/lib/studio";
+import { BRIEF_TONE, CONTENT_TONE, PRODUCTION_TONE, STATUS_LABEL } from "@/lib/studio";
 
-import { editBrief, moveBrief, newBriefVersion } from "../../actions";
+import { askCopywriter, editBrief, moveBrief, newBriefVersion } from "../../actions";
+
+const WORKING = new Set(["requested", "writing", "reviewing"]);
 
 export default async function BriefPage({ params }: { params: Promise<{ org: string; brand: string; brief: string }> }) {
   const { org, brand, brief: briefId } = await params;
@@ -25,6 +28,18 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
       params: { path, query: { calendar_entry_id: brief.calendar_entry_id, limit: 50 } },
     }),
   );
+  const masters = data(
+    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/master-content", {
+      params: { path, query: { brief_id: brief.id, limit: 50 } },
+    }),
+  );
+  const productions = data(
+    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/content-productions", {
+      params: { path, query: { brief_id: brief.id, limit: 10 } },
+    }),
+  );
+  const open = masters.find((m) => m.status === "draft" || m.status === "in_qa");
+  const working = productions.some((p) => WORKING.has(p.status));
   const move = (status: "draft" | "in_review" | "approved" | "rejected") =>
     moveBrief.bind(null, org, brand, brief.id, status);
   return (
@@ -115,6 +130,66 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
                   <Textarea id="notes" name="notes" rows={3} defaultValue={brief.notes ?? ""} maxLength={4000} />
                 </Field>
               </ActionForm>
+            </Card>
+          ) : null}
+          {brief.status === "approved" || masters.length ? (
+            <Card className="flex flex-col gap-3" data-testid="master-content">
+              {working ? <PollRefresh seconds={5} /> : null}
+              <h2 className="font-medium">Master content</h2>
+              {masters.length ? (
+                <ul className="flex flex-col gap-1 text-[13px]">
+                  {masters.map((m) => (
+                    <li key={m.id} className="flex items-center justify-between gap-2">
+                      <Link className="text-accent hover:underline" href={`${base}/content/${m.id}`}>
+                        v{m.version}: {m.headline}
+                      </Link>
+                      <span className="flex items-center gap-2">
+                        <span className="text-fg-muted">{m.author_type === "agent" ? "copywriter" : "person"}</span>
+                        <Badge tone={CONTENT_TONE[m.status] ?? "neutral"}>{STATUS_LABEL[m.status] ?? m.status}</Badge>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-[13px] text-fg-muted">None yet.</p>
+              )}
+              {brief.status === "approved" && !open && !working ? (
+                <div className="flex flex-wrap items-start gap-3">
+                  <Button asChild>
+                    <Link href={`${base}/briefs/${brief.id}/write${masters[0] ? `?from=${masters[0].id}` : ""}`}>
+                      {masters.length ? "Write a new version" : "Write master content"}
+                    </Link>
+                  </Button>
+                  <ActionForm
+                    action={askCopywriter.bind(null, org, brand, brief.id)}
+                    submitLabel="Ask the copywriter"
+                    pendingLabel="Asking…"
+                    variant="secondary"
+                  />
+                </div>
+              ) : null}
+              {open ? (
+                <p className="text-[13px] text-fg-muted">
+                  Version {open.version} is {STATUS_LABEL[open.status]}. Work on it before starting another.
+                </p>
+              ) : null}
+              {productions.length ? (
+                <section>
+                  <h3 className="mb-1 text-[13px] font-medium text-fg-muted">Copywriter requests</h3>
+                  <ul className="flex flex-col gap-1 text-[13px]">
+                    {productions.map((p) => (
+                      <li key={p.id} className="flex items-center justify-between gap-2" data-testid="production">
+                        <span>
+                          {new Date(p.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}
+                          {p.cycles ? ` · ${p.cycles} cycle${p.cycles > 1 ? "s" : ""}` : ""}
+                          {p.reason ? <span className="block text-fg-muted">{p.reason}</span> : null}
+                        </span>
+                        <Badge tone={PRODUCTION_TONE[p.status] ?? "neutral"}>{p.status}</Badge>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
             </Card>
           ) : null}
         </div>

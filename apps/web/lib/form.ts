@@ -119,8 +119,8 @@ const MESSAGES: Record<string, string> = {
   strategy_in_progress: "A version of this period is already being written or reviewed. Work on that one.",
   strategy_not_draft: "Only drafts can be edited. Start the next version instead.",
   creator_cannot_approve: "You wrote this version, so someone else must approve it.",
-  person_required: "Only a person can approve a strategy.",
-  note_required: "Say why the version goes back to draft.",
+  person_required: "Only a person can make this decision.",
+  note_required: "Add a note saying why.",
   too_many_pillars: "A strategy has at most 8 pillars.",
   duplicate_pillar: "Two pillars have the same name.",
   invalid_pillar_key: "A pillar name needs at least one letter.",
@@ -180,6 +180,25 @@ const MESSAGES: Record<string, string> = {
   ambiguous_sources: "Two sources report the same queries. Choose one source.",
   period_too_long: "A report covers at most 366 days.",
   query_report_required: "The keyword analyst reads one cited query report. Cite the report first.",
+  brief_not_approved: "The brief is not approved, so content cannot be written or approved for it.",
+  content_in_progress: "Another version of this content is being written or is in QA. Work on that one.",
+  production_in_progress: "The copywriter is already writing for this brief.",
+  claim_not_in_brief: "Content can use only the brief's claims.",
+  claim_not_usable: "A claim is no longer approved, or not valid on the planned day.",
+  duplicate_claim: "Each claim can be used once.",
+  qa_not_passed: "This version has not passed QA, so it cannot be approved. Send a new version to QA.",
+  master_not_approved: "The master content is no longer approved.",
+  adaptation_in_progress: "Another version for this format is being written or is in QA. Work on that one.",
+  other_brief: "A new version starts from this brief's own content.",
+  other_adaptation: "A new version starts from an adaptation of the same brief and format.",
+  over_format_limit: "This breaks the format's limits. Nothing was cut: change the copy or media.",
+  unknown_format: "That format is not available.",
+  unknown_field: "This format does not take one of the fields.",
+  unknown_mode: "Choose how it was adapted.",
+  copy_too_long: "A field is too long to keep.",
+  asset_not_usable: "A chosen image is not a stored version of one of the brand's active assets.",
+  too_many_assets: "Too many media for one adaptation.",
+  duplicate_asset: "Each image can be used once.",
 };
 
 /** Turns an API problem into a message a person can act on. */
@@ -216,6 +235,10 @@ function problemDetails(code: string, detail: unknown): string[] | undefined {
     );
   }
   if (code === "import_invalid") return items.map((d) => `Line ${String(d.line)}: ${String(d.error)}`);
+  if (code === "over_format_limit") return items.map((d) => `${String(d.field)}: ${String(d.rule)}`);
+  if (code === "inputs_unusable" || code === "inputs_invalid") {
+    return items.map((d) => `${String(d.slot)}: ${String(d.rule)}`);
+  }
   if (code === "sensitive_attribute") {
     return items.map((d) =>
       d.category === "unknown_attribute"

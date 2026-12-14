@@ -441,3 +441,62 @@ class SiteAuditIssue(IdMixin, Base):
     fixed_audit_id: Mapped[UUID | None]
     fixed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+SEO_STATUSES = ("requested", "analysing", "answered", "failed")
+OPEN_SEO = ("requested", "analysing")
+MAX_SEO_PAGES = 10
+
+
+class SeoSuggestion(IdMixin, TimestampMixin, Base):
+    """A person's request for the SEO strategist (backlog 6.3.4). What the agent is given is
+    kept as asked (``request``: the pages' fields as the CMS returned them and the evidence
+    about them), and so is its answer: each proposal becomes a site change draft only when a
+    person accepts it (``mos.website.seo``), and is checked, reviewed and published like any
+    other change."""
+
+    __tablename__ = "seo_suggestion"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "site_id"],
+            ["site.organization_id", "site.brand_id", "site.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "agent_execution_id"],
+            ["agent_execution.organization_id", "agent_execution.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "workflow_instance_id"],
+            ["workflow_instance.organization_id", "workflow_instance.id"],
+        ),
+        CheckConstraint(_in("status", SEO_STATUSES), name="status_valid"),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        CheckConstraint(
+            "status <> 'answered' OR agent_execution_id IS NOT NULL", name="answered_has_run"
+        ),
+        CheckConstraint("status <> 'failed' OR reason IS NOT NULL", name="failed_has_reason"),
+        CheckConstraint(f"pages BETWEEN 1 AND {MAX_SEO_PAGES}", name="pages_range"),
+        Index("ix_seo_suggestion_site", "site_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    site_id: Mapped[UUID]
+    status: Mapped[str] = mapped_column(String(10), default="requested")
+    requested_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    # The agent's input (agents.contracts.SeoRequest) as it was when the person asked.
+    request: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    pages: Mapped[int] = mapped_column(Integer)
+    workflow_instance_id: Mapped[UUID | None]
+    agent_execution_id: Mapped[UUID | None]
+    gaps: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    confidence: Mapped[str | None] = mapped_column(String(6))
+    # The agent's proposals, each with "status" (pending, accepted, rejected), "warnings"
+    # (flags of its checks, for the person who decides) and, once a person decided,
+    # "change_id", "decided_by", "decided_at" and "note".
+    proposals: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    reason: Mapped[str | None] = mapped_column(String(1000))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    data_realm: Mapped[str] = mapped_column(String(10))

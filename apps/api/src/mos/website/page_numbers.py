@@ -75,6 +75,12 @@ def page_of(row: IntegrationAccount, url: str) -> str | None:
         return None
 
 
+def kpis_of(row: IntegrationAccount) -> list[KpiDefinition]:
+    """The page KPIs the account gives: none when it reads no pages."""
+    found = _reader(row)
+    return measurement.kpis_for(found[0].profile.metrics) if found is not None else []
+
+
 def max_tracked(row: IntegrationAccount) -> int:
     found = _reader(row)
     return found[1].max_tracked if found is not None else 0

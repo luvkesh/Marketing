@@ -604,6 +604,67 @@ class CommunityTriage(_Contract):
     comments: list[TriagedComment] = Field(max_length=50)
 
 
+# --- d7.seo_strategist (backlog 6.3.4) -------------------------------------------------------
+
+EvidenceKind = Literal["audit_issue", "search", "query", "vitals"]
+
+
+class SeoEvidence(_Contract):
+    """One thing the product measured or found, for the agent to cite by ``ref``."""
+
+    ref: str = Field(min_length=1, max_length=160)
+    kind: EvidenceKind
+    text: str = Field(min_length=1, max_length=600)
+
+
+class SeoField(_Contract):
+    """A field of the page as the CMS returns it now, and the longest value proposed."""
+
+    name: str = Field(min_length=1, max_length=40)
+    value: str = Field(max_length=5_000)
+    limit: int = Field(ge=1, le=5_000)
+
+
+class SeoPage(_Contract):
+    ref: str = Field(min_length=1, max_length=200)
+    path: str = Field(min_length=1, max_length=2_000)
+    kind: str = Field(max_length=40)
+    fields: list[SeoField] = Field(min_length=1, max_length=6)
+    evidence: list[SeoEvidence] = Field(default_factory=list, max_length=30)
+
+
+class SeoRequest(_Contract):
+    brand_name: str = Field(min_length=1, max_length=200)
+    language: str = Field(min_length=2, max_length=35)
+    site: str = Field(min_length=1, max_length=300)
+    pages: list[SeoPage] = Field(min_length=1, max_length=10)
+    # About the whole site: its search queries and Core Web Vitals.
+    site_evidence: list[SeoEvidence] = Field(default_factory=list, max_length=40)
+
+
+class ProposedField(_Contract):
+    name: str = Field(min_length=1, max_length=40)
+    value: str = Field(min_length=1, max_length=5_000)
+
+
+class SeoProposal(_Contract):
+    """New values for fields of one page, with the evidence they answer. A person accepts
+    it into a site change draft, which is checked, reviewed and published as any other."""
+
+    page_ref: str = Field(min_length=1, max_length=200)
+    fields: list[ProposedField] = Field(min_length=1, max_length=4)
+    evidence: list[str] = Field(min_length=1, max_length=10)
+    rationale: str = Field(min_length=3, max_length=600)
+    confidence: Confidence
+
+
+class SeoProposals(_Contract):
+    proposals: list[SeoProposal] = Field(default_factory=list, max_length=10)
+    # What more evidence would have helped, for the person who reads the proposals.
+    gaps: list[str] = Field(default_factory=list, max_length=5)
+    confidence: Confidence
+
+
 CONTRACTS: dict[str, type[BaseModel]] = {
     "data_analyst.request@1": AnalysisRequest,
     "data_analyst.narrative@1": AnalysisNarrative,
@@ -627,4 +688,6 @@ CONTRACTS: dict[str, type[BaseModel]] = {
     "creative.adaptations@1": Adaptations,
     "community.triage_request@1": TriageRequest,
     "community.triage@1": CommunityTriage,
+    "website.seo_request@1": SeoRequest,
+    "website.seo_proposals@1": SeoProposals,
 }

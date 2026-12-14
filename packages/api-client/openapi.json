@@ -5314,6 +5314,63 @@
         "title": "ChangeableOut",
         "type": "object"
       },
+      "ChannelStateOut": {
+        "properties": {
+          "consent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConsentOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The newest consent event, which decides."
+          },
+          "reachable": {
+            "title": "Reachable",
+            "type": "boolean"
+          },
+          "suppressed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The suppression reason, when suppressed.",
+            "title": "Suppressed"
+          },
+          "why": {
+            "anyOf": [
+              {
+                "enum": [
+                  "no_address",
+                  "no_consent",
+                  "opted_out",
+                  "suppressed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the contact cannot be reached on this channel now.",
+            "title": "Why"
+          }
+        },
+        "required": [
+          "reachable",
+          "why",
+          "consent",
+          "suppressed"
+        ],
+        "title": "ChannelStateOut",
+        "type": "object"
+      },
       "CheckOut": {
         "properties": {
           "check": {
@@ -6521,6 +6578,154 @@
         "title": "ConnectorOut",
         "type": "object"
       },
+      "ConsentIn": {
+        "properties": {
+          "channel": {
+            "enum": [
+              "email",
+              "whatsapp"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "evidence": {
+            "default": "",
+            "description": "How we know: the form, the checkbox, the event. Required to opt in.",
+            "maxLength": 500,
+            "title": "Evidence",
+            "type": "string"
+          },
+          "method": {
+            "description": "manual: a person told you; form: a sign-up form; double_opt_in: they confirmed by a link sent to them.",
+            "enum": [
+              "manual",
+              "form",
+              "double_opt_in"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "notice_version": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The privacy notice they agreed to. Required to opt in.",
+            "title": "Notice Version"
+          },
+          "occurred_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When they agreed or withdrew; now when not given.",
+            "title": "Occurred At"
+          },
+          "status": {
+            "enum": [
+              "opted_in",
+              "opted_out"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel",
+          "status",
+          "method"
+        ],
+        "title": "ConsentIn",
+        "type": "object"
+      },
+      "ConsentOut": {
+        "properties": {
+          "channel": {
+            "enum": [
+              "email",
+              "whatsapp"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "evidence": {
+            "title": "Evidence",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "notice_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice Version"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "source_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Ref"
+          },
+          "status": {
+            "enum": [
+              "opted_in",
+              "opted_out"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "channel",
+          "status",
+          "method",
+          "evidence",
+          "notice_version",
+          "occurred_at",
+          "recorded_at",
+          "source_ref"
+        ],
+        "title": "ConsentOut",
+        "type": "object"
+      },
       "Constraint": {
         "additionalProperties": false,
         "properties": {
@@ -6550,6 +6755,281 @@
           "description"
         ],
         "title": "Constraint",
+        "type": "object"
+      },
+      "ContactDetailOut": {
+        "properties": {
+          "channels": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ChannelStateOut"
+            },
+            "title": "Channels",
+            "type": "object"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "history": {
+            "description": "Every consent event, newest first.",
+            "items": {
+              "$ref": "#/components/schemas/ConsentOut"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "phone",
+          "name",
+          "tags",
+          "source",
+          "data_realm",
+          "channels",
+          "created_at",
+          "history"
+        ],
+        "title": "ContactDetailOut",
+        "type": "object"
+      },
+      "ContactIn": {
+        "properties": {
+          "consent": {
+            "items": {
+              "$ref": "#/components/schemas/ConsentIn"
+            },
+            "maxItems": 4,
+            "title": "Consent",
+            "type": "array"
+          },
+          "default_calling_code": {
+            "default": "91",
+            "description": "For a phone number given without its country code.",
+            "pattern": "^[1-9][0-9]{0,2}$",
+            "title": "Default Calling Code",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 320,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "tags": {
+            "items": {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Tags",
+            "type": "array"
+          }
+        },
+        "title": "ContactIn",
+        "type": "object"
+      },
+      "ContactOut": {
+        "properties": {
+          "channels": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ChannelStateOut"
+            },
+            "title": "Channels",
+            "type": "object"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "phone",
+          "name",
+          "tags",
+          "source",
+          "data_realm",
+          "channels",
+          "created_at"
+        ],
+        "title": "ContactOut",
+        "type": "object"
+      },
+      "ContactUpdate": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 40,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tags"
+          }
+        },
+        "title": "ContactUpdate",
         "type": "object"
       },
       "ContainsTerms": {
@@ -8744,31 +9224,49 @@
         "title": "ImageSlot",
         "type": "object"
       },
-      "ImportOut": {
+      "ImportIn": {
         "properties": {
-          "created": {
-            "title": "Created",
-            "type": "integer"
+          "csv": {
+            "description": "The file's text. Columns: email, phone, name, tags, email_opt_in_at, whatsapp_opt_in_at, consent_evidence, notice_version.",
+            "minLength": 1,
+            "title": "Csv",
+            "type": "string"
           },
-          "errors": {
+          "default_calling_code": {
+            "default": "91",
+            "pattern": "^[1-9][0-9]{0,2}$",
+            "title": "Default Calling Code",
+            "type": "string"
+          },
+          "notice_version": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The notice every row agreed to, unless its own column says otherwise.",
+            "title": "Notice Version"
+          },
+          "tags": {
+            "description": "Added to every contact in the file.",
             "items": {
-              "additionalProperties": true,
-              "type": "object"
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
             },
-            "title": "Errors",
+            "maxItems": 5,
+            "title": "Tags",
             "type": "array"
-          },
-          "updated": {
-            "title": "Updated",
-            "type": "integer"
           }
         },
         "required": [
-          "created",
-          "updated",
-          "errors"
+          "csv"
         ],
-        "title": "ImportOut",
+        "title": "ImportIn",
         "type": "object"
       },
       "InvitationCreate": {
@@ -16992,6 +17490,24 @@
         "title": "RevokeIn",
         "type": "object"
       },
+      "RowProblemOut": {
+        "properties": {
+          "line": {
+            "title": "Line",
+            "type": "integer"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line",
+          "reason"
+        ],
+        "title": "RowProblemOut",
+        "type": "object"
+      },
       "Rule-Input": {
         "additionalProperties": false,
         "properties": {
@@ -19680,6 +20196,141 @@
         "title": "StrategyPatch",
         "type": "object"
       },
+      "SummaryOut": {
+        "properties": {
+          "reachable": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Contacts each channel can reach now.",
+            "title": "Reachable",
+            "type": "object"
+          },
+          "tags": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "The 100 most used tags and their contacts.",
+            "title": "Tags",
+            "type": "object"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "reachable",
+          "tags"
+        ],
+        "title": "SummaryOut",
+        "type": "object"
+      },
+      "SuppressIn": {
+        "properties": {
+          "address": {
+            "description": "An email address, or a phone number.",
+            "maxLength": 320,
+            "minLength": 3,
+            "title": "Address",
+            "type": "string"
+          },
+          "channel": {
+            "enum": [
+              "email",
+              "whatsapp"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "default_calling_code": {
+            "default": "91",
+            "pattern": "^[1-9][0-9]{0,2}$",
+            "title": "Default Calling Code",
+            "type": "string"
+          },
+          "note": {
+            "description": "Why it is suppressed.",
+            "maxLength": 180,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel",
+          "address",
+          "note"
+        ],
+        "title": "SuppressIn",
+        "type": "object"
+      },
+      "SuppressedOut": {
+        "properties": {
+          "added": {
+            "description": "False when the address was suppressed already.",
+            "title": "Added",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "added"
+        ],
+        "title": "SuppressedOut",
+        "type": "object"
+      },
+      "SuppressionOut": {
+        "properties": {
+          "channel": {
+            "enum": [
+              "email",
+              "whatsapp"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "contact": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The brand's contact with this address, when there is one; the list keeps a keyed hash, not the address."
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "channel",
+          "reason",
+          "source",
+          "created_at",
+          "contact"
+        ],
+        "title": "SuppressionOut",
+        "type": "object"
+      },
       "SyncIn": {
         "additionalProperties": false,
         "properties": {
@@ -21139,6 +21790,110 @@
           "problems"
         ],
         "title": "TargetOut",
+        "type": "object"
+      },
+      "mos__api__bi_schemas__ImportOut": {
+        "properties": {
+          "created": {
+            "title": "Created",
+            "type": "integer"
+          },
+          "errors": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Errors",
+            "type": "array"
+          },
+          "updated": {
+            "title": "Updated",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "created",
+          "updated",
+          "errors"
+        ],
+        "title": "ImportOut",
+        "type": "object"
+      },
+      "mos__api__contacts_routes__ImportOut": {
+        "properties": {
+          "consented": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "New opt-ins recorded, by channel.",
+            "title": "Consented",
+            "type": "object"
+          },
+          "created": {
+            "title": "Created",
+            "type": "integer"
+          },
+          "ignored_columns": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Ignored Columns",
+            "type": "array"
+          },
+          "import_id": {
+            "format": "uuid",
+            "title": "Import Id",
+            "type": "string"
+          },
+          "invalid": {
+            "description": "The first 100 rows skipped, and why.",
+            "items": {
+              "$ref": "#/components/schemas/RowProblemOut"
+            },
+            "title": "Invalid",
+            "type": "array"
+          },
+          "invalid_count": {
+            "title": "Invalid Count",
+            "type": "integer"
+          },
+          "rows": {
+            "title": "Rows",
+            "type": "integer"
+          },
+          "suppressed": {
+            "description": "Rows whose address is on the suppression list.",
+            "title": "Suppressed",
+            "type": "integer"
+          },
+          "unchanged": {
+            "title": "Unchanged",
+            "type": "integer"
+          },
+          "updated": {
+            "title": "Updated",
+            "type": "integer"
+          },
+          "without_evidence": {
+            "description": "Rows with an opt-in date but no evidence or notice: imported, not reachable until consent is recorded.",
+            "title": "Without Evidence",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "import_id",
+          "rows",
+          "created",
+          "updated",
+          "unchanged",
+          "consented",
+          "without_evidence",
+          "suppressed",
+          "invalid",
+          "invalid_count",
+          "ignored_columns"
+        ],
+        "title": "ImportOut",
         "type": "object"
       },
       "mos__api__governance_routes__DecisionIn": {
@@ -27583,6 +28338,567 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/contacts": {
+      "get": {
+        "description": "Newest first. ``reachable_on`` keeps only contacts that channel can reach now.",
+        "operationId": "list_contacts_api_v1_orgs__org_id__brands__brand_id__contacts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tag"
+            }
+          },
+          {
+            "in": "query",
+            "name": "reachable_on",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "email",
+                    "whatsapp"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reachable On"
+            }
+          },
+          {
+            "description": "An exact email address or phone number.",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 320,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "An exact email address or phone number.",
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 100000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ContactOut"
+                  },
+                  "title": "Response List Contacts Api V1 Orgs  Org Id  Brands  Brand Id  Contacts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Contacts",
+        "tags": [
+          "contacts"
+        ]
+      },
+      "post": {
+        "description": "409 ``contact_exists`` when the brand has a contact with this address already.",
+        "operationId": "add_contact_api_v1_orgs__org_id__brands__brand_id__contacts_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Contact",
+        "tags": [
+          "contacts"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/import": {
+      "post": {
+        "description": "A CSV file's contacts. An opt-in needs its evidence and a notice version; a file\nnever removes consent or lifts a suppression. 413 ``file_too_large``,\n``too_many_rows``; 422 ``address_column_required``, ``unreadable_file``.",
+        "operationId": "import_contacts_api_v1_orgs__org_id__brands__brand_id__contacts_import_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mos__api__contacts_routes__ImportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Import Contacts",
+        "tags": [
+          "contacts"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/summary": {
+      "get": {
+        "operationId": "contacts_summary_api_v1_orgs__org_id__brands__brand_id__contacts_summary_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SummaryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Contacts Summary",
+        "tags": [
+          "contacts"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/{contact_id}": {
+      "get": {
+        "operationId": "get_contact_api_v1_orgs__org_id__brands__brand_id__contacts__contact_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "contact_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Contact Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Contact",
+        "tags": [
+          "contacts"
+        ]
+      },
+      "patch": {
+        "description": "Name and tags; a contact's addresses never change.",
+        "operationId": "update_contact_api_v1_orgs__org_id__brands__brand_id__contacts__contact_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "contact_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Contact Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Contact",
+        "tags": [
+          "contacts"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/{contact_id}/consent": {
+      "post": {
+        "description": "Appends a consent event. An opt-out also suppresses the address for the whole\norganization. 409 ``no_address``; 422 ``consent_evidence_required``,\n``consent_in_future``.",
+        "operationId": "record_consent_api_v1_orgs__org_id__brands__brand_id__contacts__contact_id__consent_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "contact_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Contact Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Consent",
+        "tags": [
+          "contacts"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/content-productions": {
       "get": {
         "description": "Newest first.",
@@ -33428,7 +34744,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ImportOut"
+                  "$ref": "#/components/schemas/mos__api__bi_schemas__ImportOut"
                 }
               }
             },
@@ -38624,6 +39940,160 @@
         "summary": "Move Strategy",
         "tags": [
           "strategy"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/suppressions": {
+      "get": {
+        "description": "The organization's suppression list, newest first.",
+        "operationId": "list_suppressions_api_v1_orgs__org_id__brands__brand_id__suppressions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 100000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SuppressionOut"
+                  },
+                  "title": "Response List Suppressions Api V1 Orgs  Org Id  Brands  Brand Id  Suppressions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Suppressions",
+        "tags": [
+          "contacts"
+        ]
+      },
+      "post": {
+        "description": "Never send marketing to this address on this channel, in any of the organization's\nbrands. 422 ``invalid_email`` or ``invalid_phone``.",
+        "operationId": "suppress_api_v1_orgs__org_id__brands__brand_id__suppressions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuppressIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuppressedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Suppress",
+        "tags": [
+          "contacts"
         ]
       }
     },

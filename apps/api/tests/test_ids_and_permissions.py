@@ -37,11 +37,20 @@ def test_role_matrix_key_properties() -> None:
     # Executing actions (through the Action Gateway) and connecting integrations.
     holders = {
         key: {r for r, p in ROLE_PERMISSIONS.items() if key in p}
-        for key in ("actions.execute", "ads.manage", "integrations.manage")
+        for key in (
+            "actions.execute",
+            "ads.manage",
+            "integrations.manage",
+            "contacts.read",
+            "contacts.manage",
+        )
     }
     assert holders == {
         "actions.execute": {"owner", "admin", "marketer"},
         "ads.manage": {"owner", "admin", "marketer"},
         "integrations.manage": {"owner", "admin"},
+        # People's details: not approvers, analysts or viewers.
+        "contacts.read": {"owner", "admin", "marketer"},
+        "contacts.manage": {"owner", "admin", "marketer"},
     }
     assert permissions_for("unknown") == frozenset()

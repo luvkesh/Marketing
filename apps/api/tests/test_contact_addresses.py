@@ -1,0 +1,110 @@
+"""Addresses in one form and their keyed hashes (backlog 6.5.1)."""
+
+from datetime import UTC, datetime
+from uuid import uuid4
+
+import pytest
+from pydantic import SecretStr
+
+from mos.contacts import addresses
+from mos.contacts.imports import _when
+from mos.core.config import Settings
+from mos.core.errors import ProblemError
+
+
+@pytest.mark.parametrize(
+    ("given", "kept"),
+    [
+        (" Asha.Rao@Example.COM ", "asha.rao@example.com"),
+        ("a+news@mail.example.in", "a+news@mail.example.in"),
+        ("ravi@bücher.de", "ravi@xn--bcher-kva.de"),
+        ("ops@example.com.", "ops@example.com"),
+    ],
+)
+def test_an_email_address_is_kept_in_one_form(given: str, kept: str) -> None:
+    assert addresses.email(given) == kept
+
+
+@pytest.mark.parametrize(
+    "given",
+    [
+        "",
+        "Asha <asha@example.com>",
+        "asha@example",
+        "asha..rao@example.com",
+        "@example.com",
+        "asha@-example.com",
+        "asha@example.c0m",
+        "as ha@example.com",
+        f"{'a' * 65}@example.com",
+        f"a@{'b' * 250}.com",
+    ],
+)
+def test_an_address_that_is_not_plain_is_refused(given: str) -> None:
+    with pytest.raises(addresses.AddressError):
+        addresses.email(given)
+
+
+@pytest.mark.parametrize(
+    ("given", "code", "kept"),
+    [
+        ("+91 98765 43210", "91", "+919876543210"),
+        ("098765-43210", "91", "+919876543210"),
+        ("9876543210", "91", "+919876543210"),
+        ("919876543210", "91", "+919876543210"),
+        ("0044 20 7946 0958", "91", "+442079460958"),
+        ("(415) 555-2671", "1", "+14155552671"),
+    ],
+)
+def test_a_phone_number_is_kept_in_e164(given: str, code: str, kept: str) -> None:
+    assert addresses.phone(given, code) == kept
+
+
+@pytest.mark.parametrize("given", ["12345", "+0123456789", "phone me", "+91 98", "12345678"])
+def test_a_phone_number_without_a_country_code_or_digits_is_refused(given: str) -> None:
+    with pytest.raises(addresses.AddressError):
+        addresses.phone(given)
+
+
+def test_a_request_gets_a_problem_naming_the_kind() -> None:
+    with pytest.raises(ProblemError) as caught:
+        addresses.parse("email", "not an address")
+    assert (caught.value.status, caught.value.code) == (422, "invalid_email")
+    with pytest.raises(ProblemError) as caught:
+        addresses.parse("phone", "123")
+    assert caught.value.code == "invalid_phone"
+
+
+def test_hashes_are_keyed_by_organization_and_kind() -> None:
+    org, other = uuid4(), uuid4()
+    one = addresses.address_hash(org, "email", "asha@example.com")
+    assert one == addresses.address_hash(org, "email", "asha@example.com")
+    assert len(one) == 64
+    assert one != addresses.address_hash(other, "email", "asha@example.com")
+    assert one != addresses.address_hash(org, "phone", "asha@example.com")
+    assert "asha" not in one
+
+
+def test_import_dates_without_a_zone_are_utc() -> None:
+    assert _when("2026-03-01") == datetime(2026, 3, 1, tzinfo=UTC)
+    assert _when("2026-03-01T10:30:00") == datetime(2026, 3, 1, 10, 30, tzinfo=UTC)
+    assert _when("2026-03-01T10:30:00+05:30") == datetime(2026, 3, 1, 5, 0, tzinfo=UTC)
+    with pytest.raises(addresses.AddressError):
+        _when("1st March")
+
+
+def test_hosted_environments_need_their_own_hash_key() -> None:
+    hosted = {
+        "environment": "staging",
+        "av_scanner": "clamd",
+        "embedding_provider": "bedrock_cohere",
+        "execution_token_secret": SecretStr("x" * 40),
+    }
+    with pytest.raises(ValueError, match="MOS_CONTACT_HASH_KEY is required"):
+        _ = Settings(**hosted).contact_hash_secret  # type: ignore[arg-type]
+    short = Settings(**hosted, contact_hash_key=SecretStr("short"))  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="32"):
+        _ = short.contact_hash_secret
+    ok = Settings(**hosted, contact_hash_key=SecretStr("k" * 40))  # type: ignore[arg-type]
+    assert ok.contact_hash_secret == b"k" * 40
+    assert Settings(environment="ci").contact_hash_secret  # a development key, local and CI

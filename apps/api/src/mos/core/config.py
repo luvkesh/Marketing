@@ -125,6 +125,13 @@ class Settings(BaseSettings):
     # sign-in is ever revoked at the provider (only deleted here). Never rotate it: hashes
     # made under another key would not match, and a shared grant could be revoked.
     sign_in_subject_key: SecretStr | None = None
+    # Keys the hashes that find a contact's email address or phone number (backlog 6.5.1)
+    # and that the suppression list keeps instead of the address, so an unsubscribed
+    # address stays suppressed after its contact is gone. Required in staging and
+    # production; local and CI fall back to a fixed development key. Never rotate it:
+    # hashes made under another key would not match, and suppressed addresses would be
+    # mailed again.
+    contact_hash_key: SecretStr | None = None
     # Model gateway (ADR-005, ADR-018). "fake" is deterministic and refused outside local/CI
     # when a gateway is built; "anthropic" needs the Claude API key.
     model_gateway: Literal["anthropic", "fake"] = "fake"
@@ -164,6 +171,18 @@ class Settings(BaseSettings):
         if self.environment in {"staging", "production"}:
             raise ValueError("MOS_EXECUTION_TOKEN_SECRET is required")
         return b"local-and-ci-only-execution-token-key"
+
+    @property
+    def contact_hash_secret(self) -> bytes:
+        hosted = self.environment in {"staging", "production"}
+        if self.contact_hash_key is not None:
+            key = self.contact_hash_key.get_secret_value()
+            if hosted and len(key) < 32:
+                raise ValueError("MOS_CONTACT_HASH_KEY must hold 32+ characters")
+            return key.encode()
+        if hosted:
+            raise ValueError("MOS_CONTACT_HASH_KEY is required")
+        return b"local-and-ci-only-contact-hash-key"
 
     @property
     def resolved_log_format(self) -> str:

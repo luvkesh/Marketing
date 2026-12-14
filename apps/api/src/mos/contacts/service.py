@@ -1,0 +1,580 @@
+"""Contacts, their consent and the suppression list (backlog 6.5.1, 6.5.2).
+
+A contact can be reached on a channel only when all of these hold, checked again by every
+send (6.5.3):
+
+- it has an address for the channel (email for email, a phone number for WhatsApp);
+- its newest consent event for the channel and purpose ``marketing`` is an opt-in, which
+  names the notice the person agreed to and how we know (evidence);
+- the address is not on the organization's suppression list for the channel.
+
+Recording an opt-out also suppresses the address for the whole organization, so a later
+import or another brand cannot mail it again. Audit events never carry an address.
+"""
+
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
+from typing import Any, Literal
+from uuid import UUID
+
+from sqlalchemy import ColumnElement, and_, exists, func, or_, select
+from sqlalchemy.dialects.postgresql import distinct_on, insert
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from mos.audit import service as audit
+from mos.contacts import addresses
+from mos.contacts.models import (
+    CHANNELS,
+    MAX_TAG,
+    MAX_TAGS,
+    ConsentEvent,
+    Contact,
+    Suppression,
+)
+from mos.core.db import OrgContext
+from mos.core.errors import ProblemError, not_found
+
+Channel = Literal["email", "whatsapp"]
+PURPOSE = "marketing"
+MAX_NAME = 200
+MAX_EVIDENCE = 500
+MAX_NOTICE = 60
+# Clocks differ a little; an event further ahead than this is refused as in the future.
+FUTURE_SLACK = timedelta(minutes=5)
+# Ways a person records consent for one contact. Imports, unsubscribe links and WhatsApp
+# replies record their own.
+PERSON_METHODS = ("manual", "form", "double_opt_in")
+OPT_OUT_REASON: dict[str, str] = {"email": "unsubscribe", "whatsapp": "whatsapp_opt_out"}
+
+
+@dataclass(frozen=True)
+class ConsentIn:
+    channel: str
+    status: str
+    method: str
+    evidence: str
+    occurred_at: datetime | None = None
+    notice_version: str | None = None
+
+
+@dataclass(frozen=True)
+class ContactIn:
+    email: str | None = None
+    phone: str | None = None
+    name: str | None = None
+    tags: tuple[str, ...] = ()
+    consent: tuple[ConsentIn, ...] = ()
+    default_calling_code: str = "91"
+
+
+@dataclass(frozen=True)
+class ChannelState:
+    """Whether a contact can be reached on a channel now, and if not, why."""
+
+    channel: str
+    reachable: bool
+    # no_address, no_consent, opted_out or suppressed; None when reachable.
+    why: str | None
+    consent: ConsentEvent | None
+    suppressed: str | None = None
+
+
+@dataclass
+class Summary:
+    total: int
+    reachable: dict[str, int]
+    tags: dict[str, int] = field(default_factory=dict)
+
+
+def person(ctx: OrgContext) -> UUID:
+    if ctx.user_id is None:
+        raise ProblemError(403, "person_required", "a person keeps the brand's contacts")
+    return ctx.user_id
+
+
+def _check(condition: bool, code: str, title: str) -> None:
+    if not condition:
+        raise ProblemError(422, code, title)
+
+
+def tags_of(values: Iterable[str]) -> list[str]:
+    """Lower-case, trimmed, each once, in the order given."""
+    tags: list[str] = []
+    for value in values:
+        tag = " ".join(value.split()).lower()
+        if not tag:
+            continue
+        _check(len(tag) <= MAX_TAG, "invalid_tag", f"a tag has at most {MAX_TAG} characters")
+        if tag not in tags:
+            tags.append(tag)
+    _check(len(tags) <= MAX_TAGS, "invalid_tag", f"a contact has at most {MAX_TAGS} tags")
+    return tags
+
+
+def _name(value: str | None) -> str | None:
+    if value is None:
+        return None
+    name = " ".join(value.split())
+    _check(len(name) <= MAX_NAME, "validation_failed", f"a name has at most {MAX_NAME} letters")
+    return name or None
+
+
+def address_column(channel: str) -> Any:
+    """The hash a channel reaches a contact by: email, or the phone number for WhatsApp."""
+    return Contact.email_hash if channel == "email" else Contact.phone_hash
+
+
+def _latest(channel: str) -> Any:
+    return (
+        select(ConsentEvent.status)
+        .where(
+            ConsentEvent.contact_id == Contact.id,
+            ConsentEvent.channel == channel,
+            ConsentEvent.purpose == PURPOSE,
+        )
+        .order_by(
+            ConsentEvent.occurred_at.desc(),
+            ConsentEvent.recorded_at.desc(),
+            ConsentEvent.id.desc(),
+        )
+        .limit(1)
+        .scalar_subquery()
+    )
+
+
+def _suppressed(channel: str) -> ColumnElement[bool]:
+    return exists().where(
+        Suppression.organization_id == Contact.organization_id,
+        Suppression.channel == channel,
+        Suppression.address_hash == address_column(channel),
+    )
+
+
+def reachable_clause(channel: str) -> ColumnElement[bool]:
+    """SQL for "this contact can be reached on the channel now" (the three rules above)."""
+    return and_(
+        address_column(channel).is_not(None),
+        _latest(channel) == "opted_in",
+        ~_suppressed(channel),
+    )
+
+
+def _consent_row(
+    ctx: OrgContext,
+    contact: Contact,
+    body: ConsentIn,
+    now: datetime,
+    *,
+    methods: Sequence[str],
+    source_ref: str | None,
+) -> ConsentEvent:
+    _check(body.channel in CHANNELS, "validation_failed", "consent is for email or whatsapp")
+    _check(body.status in ("opted_in", "opted_out"), "validation_failed", "opted in or out")
+    _check(body.method in methods, "validation_failed", f"record it as one of {list(methods)}")
+    if body.channel == "email" and contact.email is None:
+        raise ProblemError(409, "no_address", "the contact has no email address")
+    if body.channel == "whatsapp" and contact.phone is None:
+        raise ProblemError(409, "no_address", "the contact has no phone number")
+    evidence = " ".join(body.evidence.split())
+    notice = (body.notice_version or "").strip() or None
+    _check(len(evidence) <= MAX_EVIDENCE, "validation_failed", "evidence is at most 500 letters")
+    _check(
+        notice is None or len(notice) <= MAX_NOTICE,
+        "validation_failed",
+        f"a notice version has at most {MAX_NOTICE} characters",
+    )
+    if body.status == "opted_in" and (not evidence or notice is None):
+        raise ProblemError(
+            422,
+            "consent_evidence_required",
+            "an opt-in needs the notice they agreed to and how we know they agreed",
+        )
+    occurred = body.occurred_at or now
+    if occurred.tzinfo is None:
+        raise ProblemError(422, "validation_failed", "give when it happened with its time zone")
+    if occurred > now + FUTURE_SLACK:
+        raise ProblemError(422, "consent_in_future", "consent cannot be dated in the future")
+    return ConsentEvent(
+        organization_id=ctx.org_id,
+        brand_id=contact.brand_id,
+        contact_id=contact.id,
+        channel=body.channel,
+        purpose=PURPOSE,
+        status=body.status,
+        occurred_at=occurred,
+        recorded_at=now,
+        notice_version=notice,
+        method=body.method,
+        evidence=evidence,
+        source_ref=source_ref,
+        recorded_by=ctx.user_id,
+    )
+
+
+async def record_consent(
+    session: AsyncSession,
+    ctx: OrgContext,
+    contact: Contact,
+    body: ConsentIn,
+    *,
+    methods: Sequence[str] = PERSON_METHODS,
+    source_ref: str | None = None,
+    audited: bool = True,
+) -> ConsentEvent:
+    """Appends a consent event. An opt-out also suppresses the address for the whole
+    organization on that channel."""
+    now = datetime.now(UTC)
+    row = _consent_row(ctx, contact, body, now, methods=methods, source_ref=source_ref)
+    session.add(row)
+    await session.flush()
+    if audited:
+        await audit.record(
+            session,
+            ctx,
+            "contacts.consent_recorded",
+            "contact",
+            contact.id,
+            {"channel": row.channel, "status": row.status, "method": row.method},
+        )
+    if row.status == "opted_out":
+        address_hash = contact.email_hash if row.channel == "email" else contact.phone_hash
+        if address_hash is None:  # _consent_row checked the address; never here
+            raise ProblemError(409, "no_address", "the contact has no address on that channel")
+        await suppress(
+            session,
+            ctx,
+            row.channel,
+            address_hash,
+            OPT_OUT_REASON[row.channel],
+            f"opt-out recorded ({row.method})",
+            contact.brand_id,
+        )
+    return row
+
+
+async def add(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    body: ContactIn,
+    *,
+    realm: str = "live",
+) -> Contact:
+    user = person(ctx)
+    email = addresses.parse("email", body.email) if body.email else None
+    phone = addresses.parse("phone", body.phone, body.default_calling_code) if body.phone else None
+    if email is None and phone is None:
+        raise ProblemError(422, "address_required", "give an email address, a phone number or both")
+    contact = Contact(
+        organization_id=ctx.org_id,
+        brand_id=brand_id,
+        email=email,
+        email_hash=addresses.address_hash(ctx.org_id, "email", email) if email else None,
+        phone=phone,
+        phone_hash=addresses.address_hash(ctx.org_id, "phone", phone) if phone else None,
+        name=_name(body.name),
+        tags=tags_of(body.tags),
+        source="manual",
+        data_realm=realm,
+        created_by=user,
+    )
+    try:
+        async with session.begin_nested():
+            session.add(contact)
+            await session.flush()
+    except IntegrityError:
+        raise ProblemError(
+            409, "contact_exists", "the brand already has a contact with this address"
+        ) from None
+    await audit.record(
+        session,
+        ctx,
+        "contacts.contact_added",
+        "contact",
+        contact.id,
+        {"email": email is not None, "phone": phone is not None, "tags": len(contact.tags)},
+    )
+    for consent in body.consent:
+        await record_consent(session, ctx, contact, consent)
+    return contact
+
+
+async def get(session: AsyncSession, brand_id: UUID, contact_id: UUID) -> Contact:
+    contact = await session.get(Contact, contact_id)
+    if contact is None or contact.brand_id != brand_id:
+        raise not_found("contact")
+    return contact
+
+
+async def update(
+    session: AsyncSession,
+    ctx: OrgContext,
+    contact: Contact,
+    *,
+    name: str | None = None,
+    tags: Sequence[str] | None = None,
+) -> Contact:
+    """Name and tags only: a contact's addresses do not change (add another contact)."""
+    person(ctx)
+    changed: list[str] = []
+    if name is not None and _name(name) != contact.name:
+        contact.name = _name(name)
+        changed.append("name")
+    if tags is not None:
+        new_tags = tags_of(tags)
+        if new_tags != contact.tags:
+            contact.tags = new_tags
+            changed.append("tags")
+    if changed:
+        await session.flush()
+        await audit.record(
+            session, ctx, "contacts.contact_updated", "contact", contact.id, {"fields": changed}
+        )
+    return contact
+
+
+async def history(session: AsyncSession, contact: Contact) -> list[ConsentEvent]:
+    rows = await session.scalars(
+        select(ConsentEvent)
+        .where(ConsentEvent.contact_id == contact.id)
+        .order_by(
+            ConsentEvent.occurred_at.desc(),
+            ConsentEvent.recorded_at.desc(),
+            ConsentEvent.id.desc(),
+        )
+    )
+    return list(rows)
+
+
+async def current_consent(
+    session: AsyncSession, contact_ids: Sequence[UUID], channel: str
+) -> dict[UUID, ConsentEvent]:
+    """Each contact's newest consent event for the channel (marketing)."""
+    if not contact_ids:
+        return {}
+    rows = await session.scalars(
+        select(ConsentEvent)
+        .where(
+            ConsentEvent.contact_id.in_(contact_ids),
+            ConsentEvent.channel == channel,
+            ConsentEvent.purpose == PURPOSE,
+        )
+        .order_by(
+            ConsentEvent.contact_id,
+            ConsentEvent.occurred_at.desc(),
+            ConsentEvent.recorded_at.desc(),
+            ConsentEvent.id.desc(),
+        )
+        .ext(distinct_on(ConsentEvent.contact_id))
+    )
+    return {row.contact_id: row for row in rows}
+
+
+async def suppressed(session: AsyncSession, channel: str, hashes: Iterable[str]) -> dict[str, str]:
+    """The suppression reason of each of these address hashes that is suppressed."""
+    wanted = list(set(hashes))
+    if not wanted:
+        return {}
+    rows = await session.execute(
+        select(Suppression.address_hash, Suppression.reason).where(
+            Suppression.channel == channel, Suppression.address_hash.in_(wanted)
+        )
+    )
+    return {address_hash: reason for address_hash, reason in rows}
+
+
+async def states(
+    session: AsyncSession, contacts: Sequence[Contact]
+) -> dict[UUID, dict[str, ChannelState]]:
+    """Each contact's state on each channel, read in a few queries."""
+    out: dict[UUID, dict[str, ChannelState]] = {c.id: {} for c in contacts}
+    ids = [c.id for c in contacts]
+    for channel in CHANNELS:
+        consent = await current_consent(session, ids, channel)
+        hashes = {c.id: c.email_hash if channel == "email" else c.phone_hash for c in contacts}
+        blocked = await suppressed(session, channel, (h for h in hashes.values() if h))
+        for contact in contacts:
+            address_hash = hashes[contact.id]
+            event = consent.get(contact.id)
+            reason = blocked.get(address_hash) if address_hash else None
+            why: str | None
+            if address_hash is None:
+                why = "no_address"
+            elif reason is not None:
+                why = "suppressed"
+            elif event is None:
+                why = "no_consent"
+            elif event.status != "opted_in":
+                why = "opted_out"
+            else:
+                why = None
+            out[contact.id][channel] = ChannelState(channel, why is None, why, event, reason)
+    return out
+
+
+async def find(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, query: str
+) -> Contact | None:
+    """The brand's contact with exactly this email address or phone number."""
+    text = query.strip()
+    kind: addresses.Kind = "email" if "@" in text else "phone"
+    try:
+        value = addresses.email(text) if kind == "email" else addresses.phone(text)
+    except addresses.AddressError:
+        return None
+    column = Contact.email_hash if kind == "email" else Contact.phone_hash
+    found: Contact | None = await session.scalar(
+        select(Contact).where(
+            Contact.brand_id == brand_id,
+            column == addresses.address_hash(ctx.org_id, kind, value),
+        )
+    )
+    return found
+
+
+async def listed(
+    session: AsyncSession,
+    brand_id: UUID,
+    *,
+    tag: str | None = None,
+    reachable_on: str | None = None,
+    limit: int = 50,
+    offset: int = 0,
+) -> list[Contact]:
+    """Newest first. ``reachable_on``: only contacts that can be reached on that channel."""
+    stmt = select(Contact).where(Contact.brand_id == brand_id)
+    if tag:
+        stmt = stmt.where(Contact.tags.contains([tag.strip().lower()]))
+    if reachable_on is not None:
+        stmt = stmt.where(reachable_clause(reachable_on))
+    rows = await session.scalars(
+        stmt.order_by(Contact.created_at.desc(), Contact.id.desc()).limit(limit).offset(offset)
+    )
+    return list(rows)
+
+
+async def reachable_ids(
+    session: AsyncSession, brand_id: UUID, channel: str, tags: Sequence[str] = ()
+) -> list[UUID]:
+    """Contacts a send may go to now; each send reads this again before every batch."""
+    stmt = select(Contact.id).where(Contact.brand_id == brand_id, reachable_clause(channel))
+    if tags:
+        stmt = stmt.where(Contact.tags.overlap(list(tags)))
+    return list(await session.scalars(stmt.order_by(Contact.id)))
+
+
+async def summary(session: AsyncSession, brand_id: UUID) -> Summary:
+    total = await session.scalar(select(func.count()).where(Contact.brand_id == brand_id))
+    reachable: dict[str, int] = {}
+    for channel in CHANNELS:
+        reachable[channel] = (
+            await session.scalar(
+                select(func.count()).where(Contact.brand_id == brand_id, reachable_clause(channel))
+            )
+            or 0
+        )
+    tag = func.unnest(Contact.tags).label("tag")
+    tagged = select(tag).where(Contact.brand_id == brand_id).subquery()
+    rows = await session.execute(
+        select(tagged.c.tag, func.count())
+        .group_by(tagged.c.tag)
+        .order_by(func.count().desc(), tagged.c.tag)
+        .limit(100)
+    )
+    return Summary(total or 0, reachable, {t: n for t, n in rows})
+
+
+async def suppress(
+    session: AsyncSession,
+    ctx: OrgContext,
+    channel: str,
+    address_hash: str,
+    reason: str,
+    source: str,
+    brand_id: UUID | None,
+) -> bool:
+    """Adds the address to the organization's suppression list; True when it was not on it
+    already (the first reason is kept)."""
+    inserted = await session.scalar(
+        insert(Suppression)
+        .values(
+            organization_id=ctx.org_id,
+            channel=channel,
+            address_hash=address_hash,
+            reason=reason,
+            source=source[:200],
+            brand_id=brand_id,
+            created_by=ctx.user_id,
+        )
+        .on_conflict_do_nothing(index_elements=["organization_id", "channel", "address_hash"])
+        .returning(Suppression.id)
+    )
+    if inserted is None:
+        return False
+    await audit.record(
+        session,
+        ctx,
+        "contacts.suppressed",
+        "suppression",
+        inserted,
+        {"channel": channel, "reason": reason},
+    )
+    return True
+
+
+async def suppress_address(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    channel: Channel,
+    value: str,
+    note: str,
+    default_calling_code: str = "91",
+) -> bool:
+    """A person suppresses an address by hand, whether or not it is a contact."""
+    person(ctx)
+    kind: addresses.Kind = "email" if channel == "email" else "phone"
+    address = addresses.parse(kind, value, default_calling_code)
+    note = " ".join(note.split())
+    _check(0 < len(note) <= 180, "validation_failed", "say why, in at most 180 letters")
+    return await suppress(
+        session,
+        ctx,
+        channel,
+        addresses.address_hash(ctx.org_id, kind, address),
+        "manual",
+        f"manual: {note}",
+        brand_id,
+    )
+
+
+async def suppressions(
+    session: AsyncSession, brand_id: UUID, *, limit: int = 100, offset: int = 0
+) -> list[tuple[Suppression, Contact | None]]:
+    """The organization's suppression list, newest first, each with the brand's contact
+    that has the address, when there is one (the list keeps hashes only)."""
+    rows = await session.execute(
+        select(Suppression, Contact)
+        .outerjoin(
+            Contact,
+            and_(
+                Contact.brand_id == brand_id,
+                or_(
+                    and_(
+                        Suppression.channel == "email",
+                        Contact.email_hash == Suppression.address_hash,
+                    ),
+                    and_(
+                        Suppression.channel == "whatsapp",
+                        Contact.phone_hash == Suppression.address_hash,
+                    ),
+                ),
+            ),
+        )
+        .order_by(Suppression.created_at.desc(), Suppression.id.desc())
+        .limit(limit)
+        .offset(offset)
+    )
+    return [(s, c) for s, c in rows]

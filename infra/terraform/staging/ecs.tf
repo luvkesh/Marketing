@@ -176,6 +176,7 @@ resource "aws_ecs_task_definition" "api" {
       { name = "MOS_DATABASE_URL", valueFrom = local.secret["database-url"] },
       { name = "MOS_REDIS_URL", valueFrom = local.secret["redis-url"] },
       { name = "MOS_EXECUTION_TOKEN_SECRET", valueFrom = local.secret["execution-token-secret"] },
+      { name = "MOS_CONTACT_HASH_KEY", valueFrom = local.secret["contact-hash-key"] },
     ]
     healthCheck = {
       command     = ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]

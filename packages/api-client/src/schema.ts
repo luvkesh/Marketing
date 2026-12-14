@@ -1257,6 +1257,112 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Contacts
+         * @description Newest first. ``reachable_on`` keeps only contacts that channel can reach now.
+         */
+        get: operations["list_contacts_api_v1_orgs__org_id__brands__brand_id__contacts_get"];
+        put?: never;
+        /**
+         * Add Contact
+         * @description 409 ``contact_exists`` when the brand has a contact with this address already.
+         */
+        post: operations["add_contact_api_v1_orgs__org_id__brands__brand_id__contacts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Contacts
+         * @description A CSV file's contacts. An opt-in needs its evidence and a notice version; a file
+         *     never removes consent or lifts a suppression. 413 ``file_too_large``,
+         *     ``too_many_rows``; 422 ``address_column_required``, ``unreadable_file``.
+         */
+        post: operations["import_contacts_api_v1_orgs__org_id__brands__brand_id__contacts_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Contacts Summary */
+        get: operations["contacts_summary_api_v1_orgs__org_id__brands__brand_id__contacts_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/{contact_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Contact */
+        get: operations["get_contact_api_v1_orgs__org_id__brands__brand_id__contacts__contact_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Contact
+         * @description Name and tags; a contact's addresses never change.
+         */
+        patch: operations["update_contact_api_v1_orgs__org_id__brands__brand_id__contacts__contact_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/{contact_id}/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Consent
+         * @description Appends a consent event. An opt-out also suppresses the address for the whole
+         *     organization. 409 ``no_address``; 422 ``consent_evidence_required``,
+         *     ``consent_in_future``.
+         */
+        post: operations["record_consent_api_v1_orgs__org_id__brands__brand_id__contacts__contact_id__consent_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/content-productions": {
         parameters: {
             query?: never;
@@ -3392,6 +3498,31 @@ export interface paths {
         put?: never;
         /** Move Strategy */
         post: operations["move_strategy_api_v1_orgs__org_id__brands__brand_id__strategies__strategy_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/suppressions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Suppressions
+         * @description The organization's suppression list, newest first.
+         */
+        get: operations["list_suppressions_api_v1_orgs__org_id__brands__brand_id__suppressions_get"];
+        put?: never;
+        /**
+         * Suppress
+         * @description Never send marketing to this address on this channel, in any of the organization's
+         *     brands. 422 ``invalid_email`` or ``invalid_phone``.
+         */
+        post: operations["suppress_api_v1_orgs__org_id__brands__brand_id__suppressions_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5885,6 +6016,23 @@ export interface components {
             /** @description The newer approved version an edit would send. */
             edit_version: components["schemas"]["VersionRef"] | null;
         };
+        /** ChannelStateOut */
+        ChannelStateOut: {
+            /** @description The newest consent event, which decides. */
+            consent: components["schemas"]["ConsentOut"] | null;
+            /** Reachable */
+            reachable: boolean;
+            /**
+             * Suppressed
+             * @description The suppression reason, when suppressed.
+             */
+            suppressed: string | null;
+            /**
+             * Why
+             * @description Why the contact cannot be reached on this channel now.
+             */
+            why: ("no_address" | "no_consent" | "opted_out" | "suppressed") | null;
+        };
         /** CheckOut */
         CheckOut: {
             /** Check */
@@ -6308,6 +6456,77 @@ export interface components {
             /** Version */
             version: string;
         };
+        /** ConsentIn */
+        ConsentIn: {
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "email" | "whatsapp";
+            /**
+             * Evidence
+             * @description How we know: the form, the checkbox, the event. Required to opt in.
+             * @default
+             */
+            evidence: string;
+            /**
+             * Method
+             * @description manual: a person told you; form: a sign-up form; double_opt_in: they confirmed by a link sent to them.
+             * @enum {string}
+             */
+            method: "manual" | "form" | "double_opt_in";
+            /**
+             * Notice Version
+             * @description The privacy notice they agreed to. Required to opt in.
+             */
+            notice_version?: string | null;
+            /**
+             * Occurred At
+             * @description When they agreed or withdrew; now when not given.
+             */
+            occurred_at?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "opted_in" | "opted_out";
+        };
+        /** ConsentOut */
+        ConsentOut: {
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "email" | "whatsapp";
+            /** Evidence */
+            evidence: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Method */
+            method: string;
+            /** Notice Version */
+            notice_version: string | null;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Source Ref */
+            source_ref: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "opted_in" | "opted_out";
+        };
         /** Constraint */
         Constraint: {
             /** Description */
@@ -6317,6 +6536,95 @@ export interface components {
              * @enum {string}
              */
             kind: "budget" | "brand" | "legal" | "channel" | "market" | "inventory" | "timing" | "other";
+        };
+        /** ContactDetailOut */
+        ContactDetailOut: {
+            /** Channels */
+            channels: {
+                [key: string]: components["schemas"]["ChannelStateOut"];
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Email */
+            email: string | null;
+            /**
+             * History
+             * @description Every consent event, newest first.
+             */
+            history: components["schemas"]["ConsentOut"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string | null;
+            /** Phone */
+            phone: string | null;
+            /** Source */
+            source: string;
+            /** Tags */
+            tags: string[];
+        };
+        /** ContactIn */
+        ContactIn: {
+            /** Consent */
+            consent?: components["schemas"]["ConsentIn"][];
+            /**
+             * Default Calling Code
+             * @description For a phone number given without its country code.
+             * @default 91
+             */
+            default_calling_code: string;
+            /** Email */
+            email?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Tags */
+            tags?: string[];
+        };
+        /** ContactOut */
+        ContactOut: {
+            /** Channels */
+            channels: {
+                [key: string]: components["schemas"]["ChannelStateOut"];
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Email */
+            email: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string | null;
+            /** Phone */
+            phone: string | null;
+            /** Source */
+            source: string;
+            /** Tags */
+            tags: string[];
+        };
+        /** ContactUpdate */
+        ContactUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Tags */
+            tags?: string[] | null;
         };
         /**
          * ContainsTerms
@@ -7129,16 +7437,28 @@ export interface components {
             /** Y */
             y: number;
         };
-        /** ImportOut */
-        ImportOut: {
-            /** Created */
-            created: number;
-            /** Errors */
-            errors: {
-                [key: string]: unknown;
-            }[];
-            /** Updated */
-            updated: number;
+        /** ImportIn */
+        ImportIn: {
+            /**
+             * Csv
+             * @description The file's text. Columns: email, phone, name, tags, email_opt_in_at, whatsapp_opt_in_at, consent_evidence, notice_version.
+             */
+            csv: string;
+            /**
+             * Default Calling Code
+             * @default 91
+             */
+            default_calling_code: string;
+            /**
+             * Notice Version
+             * @description The notice every row agreed to, unless its own column says otherwise.
+             */
+            notice_version?: string | null;
+            /**
+             * Tags
+             * @description Added to every contact in the file.
+             */
+            tags?: string[];
         };
         /** InvitationCreate */
         InvitationCreate: {
@@ -10222,6 +10542,13 @@ export interface components {
             /** Idempotency Key */
             idempotency_key?: string | null;
         };
+        /** RowProblemOut */
+        RowProblemOut: {
+            /** Line */
+            line: number;
+            /** Reason */
+            reason: string;
+        };
         /** Rule */
         "Rule-Input": {
             /** Description */
@@ -11227,6 +11554,80 @@ export interface components {
             /** Title */
             title?: string | null;
         };
+        /** SummaryOut */
+        SummaryOut: {
+            /**
+             * Reachable
+             * @description Contacts each channel can reach now.
+             */
+            reachable: {
+                [key: string]: number;
+            };
+            /**
+             * Tags
+             * @description The 100 most used tags and their contacts.
+             */
+            tags: {
+                [key: string]: number;
+            };
+            /** Total */
+            total: number;
+        };
+        /** SuppressIn */
+        SuppressIn: {
+            /**
+             * Address
+             * @description An email address, or a phone number.
+             */
+            address: string;
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "email" | "whatsapp";
+            /**
+             * Default Calling Code
+             * @default 91
+             */
+            default_calling_code: string;
+            /**
+             * Note
+             * @description Why it is suppressed.
+             */
+            note: string;
+        };
+        /** SuppressedOut */
+        SuppressedOut: {
+            /**
+             * Added
+             * @description False when the address was suppressed already.
+             */
+            added: boolean;
+        };
+        /** SuppressionOut */
+        SuppressionOut: {
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "email" | "whatsapp";
+            /** @description The brand's contact with this address, when there is one; the list keeps a keyed hash, not the address. */
+            contact: components["schemas"]["ContactOut"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Reason */
+            reason: string;
+            /** Source */
+            source: string;
+        };
         /** SyncIn */
         SyncIn: {
             /** Resource */
@@ -11832,6 +12233,59 @@ export interface components {
              * @enum {string}
              */
             state: "pending" | "reviewing" | "passed";
+        };
+        /** ImportOut */
+        mos__api__bi_schemas__ImportOut: {
+            /** Created */
+            created: number;
+            /** Errors */
+            errors: {
+                [key: string]: unknown;
+            }[];
+            /** Updated */
+            updated: number;
+        };
+        /** ImportOut */
+        mos__api__contacts_routes__ImportOut: {
+            /**
+             * Consented
+             * @description New opt-ins recorded, by channel.
+             */
+            consented: {
+                [key: string]: number;
+            };
+            /** Created */
+            created: number;
+            /** Ignored Columns */
+            ignored_columns: string[];
+            /**
+             * Import Id
+             * Format: uuid
+             */
+            import_id: string;
+            /**
+             * Invalid
+             * @description The first 100 rows skipped, and why.
+             */
+            invalid: components["schemas"]["RowProblemOut"][];
+            /** Invalid Count */
+            invalid_count: number;
+            /** Rows */
+            rows: number;
+            /**
+             * Suppressed
+             * @description Rows whose address is on the suppression list.
+             */
+            suppressed: number;
+            /** Unchanged */
+            unchanged: number;
+            /** Updated */
+            updated: number;
+            /**
+             * Without Evidence
+             * @description Rows with an opt-in date but no evidence or notice: imported, not reachable until consent is recorded.
+             */
+            without_evidence: number;
         };
         /** DecisionIn */
         mos__api__governance_routes__DecisionIn: {
@@ -14808,6 +15262,256 @@ export interface operations {
             };
         };
     };
+    list_contacts_api_v1_orgs__org_id__brands__brand_id__contacts_get: {
+        parameters: {
+            query?: {
+                tag?: string | null;
+                reachable_on?: ("email" | "whatsapp") | null;
+                /** @description An exact email address or phone number. */
+                q?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_contact_api_v1_orgs__org_id__brands__brand_id__contacts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_contacts_api_v1_orgs__org_id__brands__brand_id__contacts_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__contacts_routes__ImportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    contacts_summary_api_v1_orgs__org_id__brands__brand_id__contacts_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SummaryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_contact_api_v1_orgs__org_id__brands__brand_id__contacts__contact_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contact_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_contact_api_v1_orgs__org_id__brands__brand_id__contacts__contact_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contact_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_consent_api_v1_orgs__org_id__brands__brand_id__contacts__contact_id__consent_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contact_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_productions_api_v1_orgs__org_id__brands__brand_id__content_productions_get: {
         parameters: {
             query?: {
@@ -17584,7 +18288,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ImportOut"];
+                    "application/json": components["schemas"]["mos__api__bi_schemas__ImportOut"];
                 };
             };
             /** @description Validation Error */
@@ -19937,6 +20641,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StrategyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_suppressions_api_v1_orgs__org_id__brands__brand_id__suppressions_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuppressionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suppress_api_v1_orgs__org_id__brands__brand_id__suppressions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuppressIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuppressedOut"];
                 };
             };
             /** @description Validation Error */

@@ -21,6 +21,7 @@ from mos.core.db import tenant_session
 from mos.model_gateway import pricing, routing
 from mos.model_gateway.models import ModelUsage
 from mos.model_gateway.providers.anthropic import AnthropicProvider
+from mos.model_gateway.providers.bedrock import BedrockProvider
 from mos.model_gateway.service import Gateway, UnknownTaskTypeError, build_gateway
 from mos.model_gateway.types import (
     Completion,
@@ -121,6 +122,18 @@ def test_fake_gateway_is_local_and_ci_only() -> None:
         update={"model_gateway": "anthropic", "anthropic_api_key": SecretStr("sk-test")}
     )
     assert build_gateway(keyed) is not None
+
+
+def test_claude_on_bedrock_backs_up_the_claude_api_at_the_same_price() -> None:
+    """OD-08 (decided 2026-12-14): the Claude API first, Claude on Amazon Bedrock second."""
+    table = routing.standard_table()
+    assert [(r.provider, r.model) for r in table.for_task("default")] == [
+        ("anthropic", "claude-opus-5-5"),
+        ("bedrock", "global.anthropic.claude-opus-5-5"),
+    ]
+    assert PRICES.price("bedrock", "global.anthropic.claude-opus-5-5") == PRICES.price(
+        "anthropic", "claude-opus-5-5"
+    )
 
 
 # --- the Claude API provider -------------------------------------------------------------
@@ -243,6 +256,123 @@ async def test_invalid_requests_are_rejected_without_fallback(status: int, kind:
     with pytest.raises(ProviderRejectedError) as exc:
         await AnthropicProvider(_client(_error(status, kind))).complete(OPUS, REQUEST)
     assert exc.value.kind == f"status_{status}"
+
+
+# --- Claude on Amazon Bedrock --------------------------------------------------------------
+
+BEDROCK_OPUS = Route("bedrock", "global.anthropic.claude-opus-5-5", effort="high", max_tokens=8_000)
+
+
+def _bedrock(handler: Callable[[httpx2.Request], httpx2.Response]) -> BedrockProvider:
+    return BedrockProvider(
+        anthropic.AsyncAnthropicBedrock(
+            aws_access_key="AKIDEXAMPLE",
+            aws_secret_key="not-a-real-secret",  # noqa: S106 - signs requests to a mock
+            aws_region="ap-south-1",
+            max_retries=0,
+            http_client=anthropic.DefaultAsyncHttpxClient(transport=httpx2.MockTransport(handler)),
+        )
+    )
+
+
+async def test_bedrock_signs_and_sends_the_messages_request_to_the_global_profile() -> None:
+    sent: list[httpx2.Request] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        sent.append(request)
+        return httpx2.Response(200, json=_message(), headers={"x-amzn-requestid": "aws-req-1"})
+
+    completion = await _bedrock(handler).complete(BEDROCK_OPUS, REQUEST)
+    assert completion.text == "Monsoon fares to Goa"
+    assert completion.usage.cache_read_tokens == 2_000
+    (request,) = sent
+    assert request.url.host == "bedrock-runtime.ap-south-1.amazonaws.com"
+    assert request.url.path == "/model/global.anthropic.claude-opus-5-5/invoke"
+    assert request.headers["authorization"].startswith("AWS4-HMAC-SHA256 ")
+    body = json.loads(request.content)
+    assert body["anthropic_version"] == "2026-10-21"
+    assert "model" not in body
+    # No automatic caching on bedrock-runtime: the system prompt carries the breakpoint.
+    assert "cache_control" not in body
+    assert body["system"] == [
+        {
+            "type": "text",
+            "text": "You write marketing copy.",
+            "cache_control": {"type": "ephemeral"},
+        }
+    ]
+    assert body["output_config"] == {"effort": "high"}
+    assert body["max_tokens"] == 8_000
+
+
+def _aws_error(status: int, kind: str) -> Callable[[httpx2.Request], httpx2.Response]:
+    body = {"message": "Malformed input: You write marketing copy. Hello"}
+    headers = {
+        "x-amzn-errortype": f"{kind}:http://internal.amazon.com/coral/",
+        "x-amzn-requestid": "aws-err",
+    }
+    return lambda request: httpx2.Response(status, json=body, headers=headers)
+
+
+@pytest.mark.parametrize(
+    ("status", "kind", "expected"),
+    [
+        (429, "ThrottlingException", "rate_limited"),
+        (429, "ModelNotReadyException", "rate_limited"),
+        (408, "ModelTimeoutException", "status_408"),
+        (424, "ModelErrorException", "model_error"),
+        (500, "InternalServerException", "server_error"),
+        (503, "ServiceUnavailableException", "server_error"),
+        (403, "AccessDeniedException", "credentials"),
+        (404, "ResourceNotFoundException", "model_not_found"),
+        (400, "ServiceQuotaExceededException", "quota"),
+    ],
+)
+async def test_bedrock_outages_are_unavailable(status: int, kind: str, expected: str) -> None:
+    with pytest.raises(ProviderUnavailableError) as exc:
+        await _bedrock(_aws_error(status, kind)).complete(BEDROCK_OPUS, REQUEST)
+    assert exc.value.kind == expected
+    assert exc.value.detail == f"{status} {kind} request_id=aws-err"
+
+
+async def test_bedrock_validation_errors_are_rejected_without_quoting_the_prompt() -> None:
+    with pytest.raises(ProviderRejectedError) as exc:
+        await _bedrock(_aws_error(400, "ValidationException")).complete(BEDROCK_OPUS, REQUEST)
+    assert exc.value.kind == "status_400"
+    assert "marketing copy" not in str(exc.value)
+
+
+async def test_bedrock_without_aws_credentials_is_unavailable(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Any
+) -> None:
+    for name in (
+        "AWS_ACCESS_KEY_ID",
+        "AWS_SECRET_ACCESS_KEY",
+        "AWS_SESSION_TOKEN",
+        "AWS_PROFILE",
+        "AWS_BEARER_TOKEN_BEDROCK",
+        "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI",
+        "AWS_CONTAINER_CREDENTIALS_FULL_URI",
+        "AWS_WEB_IDENTITY_TOKEN_FILE",
+    ):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("AWS_EC2_METADATA_DISABLED", "true")
+    monkeypatch.setenv("AWS_CONFIG_FILE", str(tmp_path / "config"))
+    monkeypatch.setenv("AWS_SHARED_CREDENTIALS_FILE", str(tmp_path / "credentials"))
+
+    def never(request: httpx2.Request) -> httpx2.Response:
+        raise AssertionError("nothing is sent unsigned")
+
+    provider = BedrockProvider(
+        anthropic.AsyncAnthropicBedrock(
+            aws_region="eu-west-3",  # a region no other test signs for (the SDK caches sessions)
+            max_retries=0,
+            http_client=anthropic.DefaultAsyncHttpxClient(transport=httpx2.MockTransport(never)),
+        )
+    )
+    with pytest.raises(ProviderUnavailableError) as exc:
+        await provider.complete(BEDROCK_OPUS, REQUEST)
+    assert exc.value.kind == "credentials"
 
 
 @pytest.mark.parametrize(

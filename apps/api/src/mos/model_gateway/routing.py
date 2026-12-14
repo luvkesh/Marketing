@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from mos.model_gateway.types import Route
 
-ROUTES_FILE = Path(__file__).parent / "routes.v1.yaml"
+ROUTES_FILE = Path(__file__).parent / "routes.v2.yaml"
 
 
 class _RouteIn(BaseModel):

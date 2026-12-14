@@ -88,6 +88,7 @@ class Settings(BaseSettings):
     # Embeddings (provisional client until the P2 model gateway). "local_hashing" is
     # lexical only and refused outside local/CI.
     embedding_provider: Literal["bedrock_cohere", "local_hashing"] = "local_hashing"
+    # Amazon Bedrock: embeddings, and the model gateway's backup route (Claude on Bedrock).
     bedrock_region: str = "ap-south-1"
     embedding_model_id: str = "cohere.embed-multilingual-v3"
     # Observability. Logs are JSON outside local unless set. Traces export over OTLP/HTTP

@@ -56,8 +56,11 @@ _UNAVAILABLE_STATUSES = frozenset({402, 408, 409, 429})
 
 class AnthropicProvider:
     name = "anthropic"
+    # Top-level ``cache_control`` (automatic prompt caching). Where a platform lacks it, the
+    # system prompt carries an explicit breakpoint instead.
+    automatic_caching = True
 
-    def __init__(self, client: anthropic.AsyncAnthropic) -> None:
+    def __init__(self, client: anthropic.AsyncAnthropic | anthropic.AsyncAnthropicBedrock) -> None:
         self._client = client
 
     async def complete(self, route: Route, request: ModelRequest) -> Completion:
@@ -66,30 +69,26 @@ class AnthropicProvider:
             ToolParam(name=t.name, description=t.description, input_schema=t.input_schema)
             for t in request.tools
         ]
+        cache = CacheControlEphemeralParam(type="ephemeral")
+        system: str | list[TextBlockParam] | anthropic.Omit = request.system
+        if not self.automatic_caching:
+            system = (
+                [TextBlockParam(type="text", text=request.system, cache_control=cache)]
+                if request.system
+                else anthropic.omit
+            )
         try:
             message = await self._client.messages.create(
                 model=route.model,
                 max_tokens=request.max_tokens or route.max_tokens,
-                system=request.system,
+                system=system,
                 messages=messages,
                 output_config=_output_config(route, request),
-                cache_control=CacheControlEphemeralParam(type="ephemeral"),
+                cache_control=cache if self.automatic_caching else anthropic.omit,
                 tools=tools if tools else anthropic.omit,
             )
-        except anthropic.RateLimitError as exc:
-            raise ProviderUnavailableError("rate_limited", _detail(exc)) from None
-        except anthropic.OverloadedError as exc:
-            raise ProviderUnavailableError("overloaded", _detail(exc)) from None
-        except anthropic.InternalServerError as exc:
-            raise ProviderUnavailableError("server_error", _detail(exc)) from None
-        except (anthropic.AuthenticationError, anthropic.PermissionDeniedError) as exc:
-            raise ProviderUnavailableError("credentials", _detail(exc)) from None
-        except anthropic.NotFoundError as exc:
-            raise ProviderUnavailableError("model_not_found", _detail(exc)) from None
         except anthropic.APIStatusError as exc:
-            if exc.status_code in _UNAVAILABLE_STATUSES:
-                raise ProviderUnavailableError(f"status_{exc.status_code}", _detail(exc)) from None
-            raise ProviderRejectedError(f"status_{exc.status_code}", _detail(exc)) from None
+            raise self._status_error(exc) from None
         except anthropic.APITimeoutError:
             raise ProviderUnavailableError("timeout") from None
         except anthropic.APIConnectionError:
@@ -158,6 +157,31 @@ class AnthropicProvider:
             return AssistantMessageParam(role="assistant", content=parts)
         return AssistantMessageParam(role="assistant", content=m.text)
 
+    def _status_error(
+        self, exc: anthropic.APIStatusError
+    ) -> ProviderUnavailableError | ProviderRejectedError:
+        detail = self._detail(exc)
+        if isinstance(exc, anthropic.RateLimitError):
+            return ProviderUnavailableError("rate_limited", detail)
+        if isinstance(exc, anthropic.OverloadedError):
+            return ProviderUnavailableError("overloaded", detail)
+        if isinstance(exc, anthropic.InternalServerError):
+            return ProviderUnavailableError("server_error", detail)
+        if isinstance(exc, (anthropic.AuthenticationError, anthropic.PermissionDeniedError)):
+            return ProviderUnavailableError("credentials", detail)
+        if isinstance(exc, anthropic.NotFoundError):
+            return ProviderUnavailableError("model_not_found", detail)
+        if exc.status_code in _UNAVAILABLE_STATUSES:
+            return ProviderUnavailableError(f"status_{exc.status_code}", detail)
+        return ProviderRejectedError(f"status_{exc.status_code}", detail)
+
+    def _detail(self, exc: anthropic.APIStatusError) -> str:
+        # Never the prompt: only the status, the provider's error type and its request id.
+        body = exc.body if isinstance(exc.body, dict) else {}
+        error = body.get("error") if isinstance(body.get("error"), dict) else {}
+        kind = error.get("type", "") if isinstance(error, dict) else ""
+        return f"{exc.status_code} {kind} request_id={exc.request_id}".strip()[:300]
+
 
 def _output_config(route: Route, request: ModelRequest) -> OutputConfigParam:
     config = OutputConfigParam(effort=route.effort)
@@ -169,11 +193,3 @@ def _output_config(route: Route, request: ModelRequest) -> OutputConfigParam:
             type="json_schema", schema=anthropic.transform_schema(request.output_schema)
         )
     return config
-
-
-def _detail(exc: anthropic.APIStatusError) -> str:
-    # Never the prompt: only the status, the provider's error type and its request id.
-    body = exc.body if isinstance(exc.body, dict) else {}
-    error = body.get("error") if isinstance(body.get("error"), dict) else {}
-    kind = error.get("type", "") if isinstance(error, dict) else ""
-    return f"{exc.status_code} {kind} request_id={exc.request_id}".strip()[:300]

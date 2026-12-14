@@ -48,6 +48,7 @@ from mos.core.ids import uuid7
 from mos.model_gateway import pricing, quota, redaction, routing
 from mos.model_gateway.models import ModelTranscript, ModelUsage
 from mos.model_gateway.providers.anthropic import AnthropicProvider
+from mos.model_gateway.providers.bedrock import BedrockProvider
 from mos.model_gateway.providers.fake import FakeProvider
 from mos.model_gateway.types import (
     NO_ATTRIBUTION,
@@ -508,8 +509,15 @@ def build_gateway(
         timeout=settings.model_timeout_seconds,
         max_retries=settings.model_max_retries,
     )
+    # The backup route signs with the process's AWS credentials (the ECS task role), or
+    # AWS_BEARER_TOKEN_BEDROCK when set; without either it is reported as unavailable.
+    backup = anthropic.AsyncAnthropicBedrock(
+        aws_region=settings.bedrock_region,
+        timeout=settings.model_timeout_seconds,
+        max_retries=settings.model_max_retries,
+    )
     return Gateway(
-        {"anthropic": AnthropicProvider(client)},
+        {"anthropic": AnthropicProvider(client), "bedrock": BedrockProvider(backup)},
         routing.standard_table(),
         pricing.standard_prices(),
         quotas=_quotas(settings),

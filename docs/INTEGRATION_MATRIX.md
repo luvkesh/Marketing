@@ -60,7 +60,7 @@ Legend: ✅ supported via official API (verify) · 🟡 supported with app revie
 | Webflow | ✅ Data API | — | — | — | Publish is site-level; staging via draft items |
 | CRM (HubSpot, Salesforce) | — | ✅ | — | — | Field mapping per org; PII minimization |
 | Email ESP (TBD) | ✅ send | ✅ | — | — | Consent + unsubscribe; sender domain auth |
-| AI providers | — | — | — | — | via model gateway; per-provider data-retention terms per tenant (OD-08) |
+| AI providers | — | — | — | — | via model gateway: Claude API first, Claude on Amazon Bedrock (ap-south-1, global profile) as the backup (OD-08, decided 2026-12-14); per-provider data-retention terms per tenant |
 
 ## 4. Market availability
 TikTok, X and others vary by country (e.g. TikTok is unavailable in India). Capability profiles carry `market_availability`, checked when a brand's markets are set. **Aertrip-relevant**: if India is a launch market, TikTok is excluded there (verify current status).

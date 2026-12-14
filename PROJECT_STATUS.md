@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #27 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #28 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,12 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "model transcripts with redaction" (stacked on model spend quotas): backlog 2.1.5 (acceptance: PII fixtures redacted).
+  - Every model attempt (outages, repairs and fallbacks included) stores its request and answer in `model_transcript`, linked one-to-one to its `model_usage` row. Texts are redacted first; the provider still receives the request as written.
+  - `redaction.py` v1: secrets (API keys, bearer tokens, JWTs, AWS keys), email, UPI IDs, card numbers (Luhn), Aadhaar (Verhoeff), phone numbers (Indian and +country), PAN, IPv4. Counts per kind are stored with the version. Texts over 200,000 characters are cut and flagged. `MOS_MODEL_TRANSCRIPTS=false` turns storage off.
+  - Migration 0013 (RLS, append-only, composite FK to the usage row of the same organization). ADR-018 addendum, SECURITY_AND_GOVERNANCE, DATABASE_SCHEMA.
+  - Verified locally: 23 tests (15 PII fixtures redacted, 4 marketing texts unchanged including invalid card and Aadhaar checksums, counts, every attempt stored redacted with no raw PII anywhere in the row, off switch, truncation, isolation, append-only, cross-organization link refused). API suite 750 passed.
+  - Not yet: names and street addresses (needs an entity recognizer, redaction v2), the 18-month retention job, a transcript viewer (with the workforce pages, 2.3.6).
 - P2 PR "model spend quotas" (stacked on structured output): backlog 2.1.3 (acceptance: quota exceeded → typed error). Routing by task type already exists (#25).
   - Each organization has a daily and a monthly model spend limit in US cents: its newest `model_quota` row per period, or the platform default ($25 a day, $500 a month; `MOS_MODEL_DAILY_QUOTA_MINOR`, `MOS_MODEL_MONTHLY_QUOTA_MINOR`; placeholders until plan pricing, OD-03).
   - `Gateway.generate` raises `QuotaExceededError` (period, limit, spend, reset time) before calling any provider once spend since the UTC day or month start has reached a limit. Nothing is written for a refused call. 0 turns model calls off.
@@ -29,7 +35,7 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
   - Providers: Claude API through the official `anthropic` SDK (Claude Opus 5.5, medium effort, automatic prompt caching, no sampling parameters) and a deterministic fake for local/CI (refused in staging and production).
   - `model_usage` ledger: one append-only, RLS row per attempt with tokens by kind and an exact `cost_nanos` from the versioned price table (`prices.v1.yaml`, Claude pricing page read 2026-12-13). One audit event per call. No prompt text stored. ADR-018.
   - Verified locally: 25 gateway tests (pricing page worked examples reproduced exactly, Haiku 5.5 long-prompt tier, SDK error mapping against a mocked transport, fallback, no fallback after a refusal or invalid request, ledger append-only and isolated). API suite 694 passed; pip-audit clean.
-  - Not yet: Claude on Amazon Bedrock as the second route (needs AWS access and Bedrock pricing for ap-south-1), logging with redaction (2.1.5), eval harness (2.1.6), the hosted secret for the API key (added when the first hosted worker calls the gateway).
+  - Not yet: Claude on Amazon Bedrock as the second route (needs AWS access and Bedrock pricing for ap-south-1), eval harness (2.1.6), the hosted secret for the API key (added when the first hosted worker calls the gateway).
 - P2 PR "analytics page, MetricValue and inspector" (stacked on the integrations page): backlog 2.6.6.
   - `MetricValue` component renders all six classifications per UI_UX_DESIGN_SYSTEM.md §5 (unavailable is "—" with its reason, never 0; estimated, forecast and proxy carry a text chip) plus Provisional and Demo data badges. Values are formatted from exact decimal strings; money inputs from minor units without floats.
   - `/o/{org}/b/{brand}/analytics`: calculate any registry KPI for a period, realm (live or demo), optional channel and source. The result is stored and linked as `?calculation={id}`.

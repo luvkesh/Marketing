@@ -67,6 +67,8 @@ class Settings(BaseSettings):
     # mos.model_gateway.quota.QuotaDefaults.
     model_daily_quota_minor: int = Field(default=2_500, ge=0)
     model_monthly_quota_minor: int = Field(default=50_000, ge=0)
+    # Store each model attempt's request and answer, redacted (model_transcript).
+    model_transcripts: bool = True
 
     @property
     def execution_token_key(self) -> bytes:

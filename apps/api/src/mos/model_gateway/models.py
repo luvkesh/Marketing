@@ -3,6 +3,7 @@ per provider attempt, including failed ones, priced with the stored price-table 
 Prompts and answers are not stored here (logging with redaction is backlog 2.1.5)."""
 
 from datetime import datetime
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import (
@@ -10,12 +11,16 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    ForeignKeyConstraint,
     Index,
     Integer,
     SmallInteger,
     String,
+    Text,
+    UniqueConstraint,
     func,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from mos.core.db import Base, IdMixin, brand_fk
@@ -48,6 +53,8 @@ class ModelUsage(IdMixin, Base):
             name="error_iff_failed",
         ),
         Index("ix_model_usage_org_created", "organization_id", "created_at"),
+        # Target of model_transcript's composite FK (same organization guaranteed).
+        UniqueConstraint("organization_id", "id"),
     )
 
     # Indexed with created_at below (ledger reads are per organization and period).
@@ -101,4 +108,36 @@ class ModelQuota(IdMixin, Base):
     currency: Mapped[str] = mapped_column(String(3))
     reason: Mapped[str] = mapped_column(String(500))
     set_by: Mapped[UUID]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ModelTranscript(IdMixin, Base):
+    """What one attempt sent and received, redacted (backlog 2.1.5, ``redaction.py``).
+    Append-only for the app; kept 18 months (DATABASE_SCHEMA.md §4)."""
+
+    __tablename__ = "model_transcript"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "usage_id"],
+            ["model_usage.organization_id", "model_usage.id"],
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("usage_id"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID | None]
+    usage_id: Mapped[UUID]
+    system: Mapped[str] = mapped_column(Text)
+    # [{"role": "user" | "assistant", "text": ...}], as sent.
+    messages: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    # None when the provider gave no answer (outage, rejected request).
+    answer: Mapped[str | None] = mapped_column(Text)
+    structured: Mapped[bool]
+    # Replacements by kind, e.g. {"email": 2}.
+    redactions: Mapped[dict[str, int]] = mapped_column(JSONB)
+    redaction_version: Mapped[int] = mapped_column(SmallInteger)
+    # A text was longer than the stored limit and was cut.
+    truncated: Mapped[bool]
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

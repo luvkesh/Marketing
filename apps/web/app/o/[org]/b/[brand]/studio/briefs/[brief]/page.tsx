@@ -1,0 +1,190 @@
+import { Badge, Card, Field, Input, PageHeader, Textarea } from "@mos/ui";
+import Link from "next/link";
+
+import { ActionForm } from "@/components/action-form";
+import { api, data } from "@/lib/api";
+import { BRIEF_TONE, STATUS_LABEL } from "@/lib/studio";
+
+import { editBrief, moveBrief, newBriefVersion } from "../../actions";
+
+export default async function BriefPage({ params }: { params: Promise<{ org: string; brand: string; brief: string }> }) {
+  const { org, brand, brief: briefId } = await params;
+  const base = `/o/${org}/b/${brand}/studio`;
+  const client = await api(`${base}/briefs/${briefId}`);
+  const path = { org_id: org, brand_id: brand };
+  const brief = data(
+    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs/{brief_id}", {
+      params: { path: { ...path, brief_id: briefId } },
+    }),
+  );
+  const claims = data(await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/claims", { params: { path } })).filter(
+    (c) => c.status === "approved",
+  );
+  const history = data(
+    await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/briefs", {
+      params: { path, query: { calendar_entry_id: brief.calendar_entry_id, limit: 50 } },
+    }),
+  );
+  const move = (status: "draft" | "in_review" | "approved" | "rejected") =>
+    moveBrief.bind(null, org, brand, brief.id, status);
+  return (
+    <>
+      <PageHeader
+        title={brief.topic}
+        description={`Brief v${brief.version} · ${brief.channel} ${brief.format} · KPI ${brief.kpi_key}${brief.due_on ? ` · due ${brief.due_on}` : ""}`}
+        actions={<Badge tone={BRIEF_TONE[brief.status] ?? "neutral"}>{STATUS_LABEL[brief.status] ?? brief.status}</Badge>}
+      />
+      <p className="mb-4 text-[13px]">
+        <Link className="text-accent hover:underline" href={base}>
+          ← Studio
+        </Link>
+      </p>
+      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+        <div className="flex flex-col gap-6">
+          <Card className="flex flex-col gap-3" data-testid="brief-detail">
+            {brief.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+            <section>
+              <h2 className="text-[13px] font-medium text-fg-muted">Key messages</h2>
+              {brief.key_messages.length ? (
+                <ul className="list-disc pl-5">
+                  {brief.key_messages.map((m, i) => (
+                    <li key={i}>{m}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-fg-muted">None yet.</p>
+              )}
+            </section>
+            <section>
+              <h2 className="text-[13px] font-medium text-fg-muted">Claims it may use</h2>
+              {brief.claims.length ? (
+                <ul className="list-disc pl-5">
+                  {brief.claims.map((c) => (
+                    <li key={c.id}>
+                      {c.claim_text}
+                      {c.valid_to ? <span className="text-fg-muted"> (valid to {c.valid_to})</span> : null}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-fg-muted">No claims: the content makes no factual claims.</p>
+              )}
+            </section>
+            {brief.cta ? (
+              <p>
+                <span className="text-[13px] font-medium text-fg-muted">Call to action:</span> {brief.cta}
+              </p>
+            ) : null}
+            {brief.notes ? <p className="whitespace-pre-line text-[13px]">{brief.notes}</p> : null}
+            {brief.decision_note ? (
+              <p className="text-[13px]">
+                <span className="font-medium">Decision note:</span> {brief.decision_note}
+              </p>
+            ) : null}
+          </Card>
+          {brief.status === "draft" ? (
+            <Card>
+              <h2 className="mb-4 font-medium">Edit the brief</h2>
+              <ActionForm action={editBrief.bind(null, org, brand, brief.id)} submitLabel="Save brief">
+                <Field id="topic" label="Topic">
+                  <Input id="topic" name="topic" defaultValue={brief.topic} maxLength={300} required />
+                </Field>
+                <Field id="key-messages" label="Key messages" hint="One per line.">
+                  <Textarea id="key-messages" name="key_messages" rows={4} defaultValue={brief.key_messages.join("\n")} />
+                </Field>
+                <fieldset className="flex flex-col gap-1.5">
+                  <legend className="mb-1 text-[13px] font-medium">Claims it may use</legend>
+                  {claims.length === 0 ? (
+                    <p className="text-[13px] text-fg-muted">The brand has no approved claims.</p>
+                  ) : (
+                    claims.map((c) => (
+                      <label key={c.id} className="flex items-start gap-2 text-[13px]">
+                        <input type="checkbox" name="claim_ids" value={c.id} defaultChecked={brief.claim_ids.includes(c.id)} />
+                        <span>{c.claim_text}</span>
+                      </label>
+                    ))
+                  )}
+                </fieldset>
+                <Field id="cta" label="Call to action">
+                  <Input id="cta" name="cta" defaultValue={brief.cta ?? ""} maxLength={200} />
+                </Field>
+                <Field id="due-on" label="Due on" hint="On or before the planned day.">
+                  <Input id="due-on" name="due_on" type="date" defaultValue={brief.due_on ?? ""} />
+                </Field>
+                <Field id="notes" label="Notes">
+                  <Textarea id="notes" name="notes" rows={3} defaultValue={brief.notes ?? ""} maxLength={4000} />
+                </Field>
+              </ActionForm>
+            </Card>
+          ) : null}
+        </div>
+        <div className="flex flex-col gap-6">
+          <Card className="flex flex-col gap-3">
+            <h2 className="font-medium">Decision</h2>
+            {brief.status === "draft" ? (
+              <ActionForm action={move("in_review")} submitLabel="Send for review">
+                <p className="text-[13px] text-fg-muted">Someone with approval rights who did not write it decides.</p>
+              </ActionForm>
+            ) : null}
+            {brief.status === "in_review" ? (
+              <>
+                <ActionForm action={move("approved")} submitLabel="Approve brief">
+                  <Field id="approve-note" label="Note (optional)">
+                    <Input id="approve-note" name="note" maxLength={2000} />
+                  </Field>
+                </ActionForm>
+                <ActionForm action={move("rejected")} submitLabel="Reject" variant="secondary">
+                  <Field id="reject-note" label="Why">
+                    <Input id="reject-note" name="note" maxLength={2000} required />
+                  </Field>
+                </ActionForm>
+                <ActionForm action={move("draft")} submitLabel="Back to draft" variant="secondary">
+                  <Field id="return-note" label="Note" hint="Needed when it is someone else's version.">
+                    <Input id="return-note" name="note" maxLength={2000} />
+                  </Field>
+                </ActionForm>
+              </>
+            ) : null}
+            {brief.status === "approved" ? (
+              <p className="text-[13px] text-fg-muted">Approved. Master content can be written for it.</p>
+            ) : null}
+            {brief.status === "rejected" || brief.status === "approved" ? (
+              <ActionForm
+                action={async () => {
+                  "use server";
+                  return newBriefVersion(org, brand, brief.calendar_entry_id, brief.id);
+                }}
+                submitLabel="Start a new version"
+                variant="secondary"
+              />
+            ) : null}
+            {brief.status === "superseded" && brief.superseded_by_id ? (
+              <Link className="text-[13px] text-accent hover:underline" href={`${base}/briefs/${brief.superseded_by_id}`}>
+                Open the newer version
+              </Link>
+            ) : null}
+          </Card>
+          {history.length > 1 ? (
+            <Card>
+              <h2 className="mb-2 font-medium">Versions</h2>
+              <ul className="flex flex-col gap-1 text-[13px]">
+                {history.map((b) => (
+                  <li key={b.id} className="flex items-center justify-between gap-2">
+                    {b.id === brief.id ? (
+                      <span className="font-medium">v{b.version}</span>
+                    ) : (
+                      <Link className="text-accent hover:underline" href={`${base}/briefs/${b.id}`}>
+                        v{b.version}
+                      </Link>
+                    )}
+                    <Badge tone={BRIEF_TONE[b.status] ?? "neutral"}>{STATUS_LABEL[b.status] ?? b.status}</Badge>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          ) : null}
+        </div>
+      </div>
+    </>
+  );
+}

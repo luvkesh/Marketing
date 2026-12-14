@@ -13,7 +13,7 @@ from mos.agent_context import tools
 from mos.agents import runtime
 from mos.agents.catalog import TOOL_SCOPES, TOOLS
 from mos.agents.context import LABELS
-from mos.agents.tools import ToolContext
+from mos.agents.tools import ToolContext, answer_of
 from mos.core.db import OrgContext, tenant_session
 from mos.core.ids import uuid7
 from mos.core.storage import S3ObjectStore
@@ -54,7 +54,7 @@ async def call(
     tool = CATALOGUE[name]
     args = tool.arguments.model_validate(arguments)
     async with tenant_session(ctx, test_db.app_maker) as session:
-        return await tool.handler(ToolContext(session, ctx, brand_id), args)
+        return answer_of(await tool.handler(ToolContext(session, ctx, brand_id), args)).text
 
 
 def test_every_catalogue_tool_has_a_handler_and_a_scope_rule() -> None:

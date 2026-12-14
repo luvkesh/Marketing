@@ -15,6 +15,11 @@ be part of a cited calculation's period (its year, month or day). Anything else 
 ``unsupported_number``. Numbers in the summary and caveats may use any calculation cited by
 a finding. Models never compute KPIs (CLAUDE.md rule 5), so a derived number (a difference, a
 percentage change, a rounded value) is unsupported by design.
+
+The citation guard for research (backlog 3.1.5): a finding may cite only a source listed in
+the input that the agent read through its tools in the same execution (the runtime passes
+what the tools showed as ``read``), and may not be graded above the strongest grade its
+sources support. A finding without a citation does not fit the contract at all.
 """
 
 import re
@@ -33,6 +38,8 @@ from mos.agents.contracts import (
     CalculationSummary,
     MonthlyPlan,
     MonthlyPlanRequest,
+    ResearchFindings,
+    ResearchRequest,
     TaskGraphProposal,
 )
 from mos.agents.registry import registry
@@ -56,13 +63,18 @@ class Issue:
         return asdict(self)
 
 
-Check = Callable[[BaseModel, BaseModel], list[Issue]]
+# (output, input, refs of what the agent's tools showed it) -> issues
+Check = Callable[[BaseModel, BaseModel, frozenset[str]], list[Issue]]
+GRADES: Final = ("A", "B", "C", "D")
 
 
-def validate(contract: str, output: BaseModel, given: BaseModel) -> list[Issue]:
-    """The issues of ``output`` (of contract ``contract``) for the input ``given``."""
+def validate(
+    contract: str, output: BaseModel, given: BaseModel, *, read: frozenset[str] = frozenset()
+) -> list[Issue]:
+    """The issues of ``output`` (of contract ``contract``) for the input ``given``, when the
+    agent's tools showed it ``read`` (refs such as "source:<id>")."""
     check = CHECKS.get(contract)
-    return check(output, given) if check is not None else []
+    return check(output, given, read) if check is not None else []
 
 
 def blocking(issues: Iterable[Issue]) -> bool:
@@ -121,7 +133,7 @@ def _unsupported(text: str, allowed: _Allowed, path: str) -> list[Issue]:
     return issues
 
 
-def _narrative(output: BaseModel, given: BaseModel) -> list[Issue]:
+def _narrative(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
     assert isinstance(output, AnalysisNarrative)  # noqa: S101 (registered for this contract)
     assert isinstance(given, AnalysisRequest)  # noqa: S101
     by_id = {c.calculation_id: c for c in given.calculations}
@@ -145,7 +157,7 @@ def _narrative(output: BaseModel, given: BaseModel) -> list[Issue]:
     return issues
 
 
-def _task_graph(output: BaseModel, given: BaseModel) -> list[Issue]:
+def _task_graph(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
     assert isinstance(output, TaskGraphProposal)  # noqa: S101 (registered for this contract)
     agents = registry()
     issues: list[Issue] = []
@@ -199,7 +211,7 @@ def _cycle(edges: dict[str, list[str]]) -> list[str]:
     return []
 
 
-def _review(output: BaseModel, given: BaseModel) -> list[Issue]:
+def _review(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
     assert isinstance(output, BrandReview)  # noqa: S101 (registered for this contract)
     blockers = [i for i, issue in enumerate(output.issues) if issue.severity == "blocking"]
     if output.verdict == "pass" and blockers:
@@ -207,7 +219,7 @@ def _review(output: BaseModel, given: BaseModel) -> list[Issue]:
     return []
 
 
-def _monthly_plan(output: BaseModel, given: BaseModel) -> list[Issue]:
+def _monthly_plan(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
     """Keys name items, so they must be unique. Everything else about an item is checked by
     the planning module against the database, item by item, so one wrong item does not
     throw the plan away (it goes back to the planner once)."""
@@ -225,11 +237,47 @@ def _monthly_plan(output: BaseModel, given: BaseModel) -> list[Issue]:
     return issues
 
 
+def _research(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
+    """Citations must name a listed source the agent read; a finding's grade may not be
+    stronger than the best grade its cited sources support (as ``research.service`` refuses
+    when the finding is recorded)."""
+    assert isinstance(output, ResearchFindings)  # noqa: S101 (registered for this contract)
+    assert isinstance(given, ResearchRequest)  # noqa: S101
+    caps = {s.source_id: s.max_grade for s in given.sources}
+    issues: list[Issue] = []
+    for i, finding in enumerate(output.findings):
+        seen: set[object] = set()
+        grades = []
+        for j, citation in enumerate(finding.citations):
+            path = f"findings[{i}].citations[{j}].source_id"
+            source = str(citation.source_id)
+            if citation.source_id in seen:
+                issues.append(Issue("duplicate_source", "block", path, source))
+                continue
+            seen.add(citation.source_id)
+            cap = caps.get(citation.source_id)
+            if cap is None:
+                issues.append(Issue("unknown_source", "block", path, source))
+            elif f"source:{source}" not in read:
+                issues.append(Issue("source_not_read", "block", path, source))
+            else:
+                grades.append(cap)
+        if grades:
+            best = min(grades, key=GRADES.index)
+            if GRADES.index(finding.evidence_grade) < GRADES.index(best):
+                detail = f"{finding.evidence_grade}, sources support {best}"
+                issues.append(
+                    Issue("grade_above_sources", "block", f"findings[{i}].evidence_grade", detail)
+                )
+    return issues
+
+
 CHECKS: Final[dict[str, Check]] = {
     "data_analyst.narrative@1": _narrative,
     "cmo.task_graph@1": _task_graph,
     "brand_guardian.review@1": _review,
     "cmo.monthly_plan@1": _monthly_plan,
+    "research.findings@1": _research,
 }
 
 

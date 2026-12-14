@@ -148,9 +148,11 @@ async def _agents_eval(
     this environment's model gateway. Costs are recorded under ``org_id``."""
     from uuid import UUID
 
+    from mos.agent_context.tools import catalogue
     from mos.agents import evaluation
     from mos.agents.registry import registry
     from mos.core.db import OrgContext, get_sessionmaker, tenant_session
+    from mos.knowledge.embeddings import LocalHashingEmbedder
     from mos.model_gateway.service import build_gateway
 
     reg = registry()
@@ -163,12 +165,14 @@ async def _agents_eval(
     eval_set = evaluation.eval_sets()[definition.id]
     ctx = OrgContext(org_id=UUID(org_id), actor_type="system", actor_id=None)
     previous = evaluation.previous_version(reg, definition)
+    # Only the tools' argument models are used: in evals, tools answer from the case stubs.
+    tools = catalogue(LocalHashingEmbedder())
     reports = []
     for target in [definition, previous] if previous else [definition]:
         async with tenant_session(ctx, maker) as session:
             reports.append(
                 await evaluation.run(
-                    session, ctx, gateway, target, eval_set, brand_id=UUID(brand_id)
+                    session, ctx, gateway, target, eval_set, brand_id=UUID(brand_id), tools=tools
                 )
             )
     route = gateway.primary_route(definition.model_policy.task_type)

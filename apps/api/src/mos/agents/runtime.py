@@ -10,7 +10,9 @@ Templates:
   provides (``tools.AgentTool``). A call to any other tool is not run: the model gets an
   error result, and the refusal is logged (an ``agent.tool_refused`` audit event and the
   execution's tool log). Arguments are validated before a handler runs, and handlers run in
-  a savepoint. The cost limit covers every step together.
+  a savepoint. The cost limit covers every step together. What the tools showed the model
+  (their refs, e.g. "source:<id>") is logged and handed to the output checks, so a check can
+  refuse a citation of something the agent never read.
 - ``hybrid``: deterministic checks registered for the contracts (``hybrid.RULES``) run first;
   the model gets their findings and makes one structured call, and the findings are merged
   into its output (the model cannot drop them). The findings are recorded in ``checks`` even
@@ -48,7 +50,7 @@ from mos.agents.contracts import CONTRACTS
 from mos.agents.definition import AgentDefinition
 from mos.agents.models import AgentExecution
 from mos.agents.registry import fingerprint
-from mos.agents.tools import AgentTool, ToolContext
+from mos.agents.tools import AgentTool, ToolContext, answer_of
 from mos.agents.validation import Issue, as_record, blocking, validate
 from mos.audit import service as audit
 from mos.core.db import OrgContext
@@ -78,6 +80,8 @@ TEMPLATES: Final = frozenset({"llm_structured", "llm_tool_loop", "hybrid"})
 # Model calls per tool-loop execution (AGENT_ARCHITECTURE.md §4).
 MAX_STEPS: Final = 12
 MAX_RESULT_CHARS: Final = 20_000
+# Refs one tool answer may record (a ref the log leaves out does not count as read).
+MAX_LOGGED_REFS: Final = 50
 TOOL_FAILED: Final = "The tool failed. Try another way, or answer with what you have."
 
 
@@ -124,6 +128,8 @@ class _Run:
     offered: dict[str, AgentTool]
     generations: list[Generation] = field(default_factory=list)
     tool_log: list[dict[str, Any]] = field(default_factory=list)
+    # Refs of everything the tools showed the model.
+    read: set[str] = field(default_factory=set)
 
     @property
     def cost(self) -> int:
@@ -231,7 +237,11 @@ async def run(
     changes: list[str] = []
     if checks is not None and output is not None:
         output, changes = checks.merge(output, findings)
-    issues = validate(definition.output_contract, output, data) if output is not None else []
+    issues = (
+        validate(definition.output_contract, output, data, read=frozenset(state.read))
+        if output is not None
+        else []
+    )
     if status == "succeeded" and blocking(issues):
         status, reason = "escalated", "validation_failed"
 
@@ -361,8 +371,8 @@ async def _call_tool(state: _Run, call: ToolCall) -> ToolResult:
     started = time.monotonic()
     try:
         async with state.session.begin_nested():
-            content = await tool.handler(
-                ToolContext(state.session, state.ctx, state.brand_id), arguments
+            answer = answer_of(
+                await tool.handler(ToolContext(state.session, state.ctx, state.brand_id), arguments)
             )
     except Exception:
         logger.exception(
@@ -371,14 +381,18 @@ async def _call_tool(state: _Run, call: ToolCall) -> ToolResult:
         )
         state.tool_log.append({"tool": tool.name, "outcome": "error"})
         return ToolResult(call.id, TOOL_FAILED, is_error=True)
-    state.tool_log.append(
-        {
-            "tool": tool.name,
-            "outcome": "ok",
-            "ms": int((time.monotonic() - started) * 1000),
-            "truncated": len(content) > MAX_RESULT_CHARS,
-        }
-    )
+    content = answer.text
+    refs = sorted(set(answer.refs))[:MAX_LOGGED_REFS]
+    state.read.update(refs)
+    entry: dict[str, Any] = {
+        "tool": tool.name,
+        "outcome": "ok",
+        "ms": int((time.monotonic() - started) * 1000),
+        "truncated": len(content) > MAX_RESULT_CHARS,
+    }
+    if refs:
+        entry["refs"] = refs
+    state.tool_log.append(entry)
     return ToolResult(call.id, content[:MAX_RESULT_CHARS])
 
 

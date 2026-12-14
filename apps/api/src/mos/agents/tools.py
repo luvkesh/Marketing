@@ -1,7 +1,10 @@
 """Read-only tools for ``llm_tool_loop`` agents (backlog 2.3.3).
 
 A tool is a name from the catalogue (``catalog.TOOLS``), a Pydantic model for its
-arguments and a handler that reads, under the caller's tenant session, and returns text. The
+arguments and a handler that reads, under the caller's tenant session, and returns text, or
+a ``ToolAnswer``: text with the refs of what it read ("source:<id>"), which the runtime
+records and hands to the output checks (a research finding may cite only a source the agent
+read). The
 runtime offers a tool only when the agent's definition allows it, validates every call's
 arguments, and runs the handler inside a savepoint so a failing read cannot spoil the
 execution's transaction. Handlers live with the modules they read and are passed in by the
@@ -33,7 +36,19 @@ class ToolContext:
     brand_id: UUID | None
 
 
-Handler = Callable[[ToolContext, Any], Awaitable[str]]
+@dataclass(frozen=True)
+class ToolAnswer:
+    text: str
+    # What the answer showed the model, e.g. "source:<id>": the runtime logs these and passes
+    # them to the output checks (``validation.validate(read=...)``).
+    refs: tuple[str, ...] = ()
+
+
+Handler = Callable[[ToolContext, Any], Awaitable[str | ToolAnswer]]
+
+
+def answer_of(value: str | ToolAnswer) -> ToolAnswer:
+    return value if isinstance(value, ToolAnswer) else ToolAnswer(value)
 
 
 @dataclass(frozen=True)

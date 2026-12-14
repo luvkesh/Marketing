@@ -360,3 +360,26 @@ async def citations(session: AsyncSession, finding_ids: Sequence[UUID]) -> dict[
     for link, source in rows:
         result[link.finding_id].append(Cited(link, source))
     return result
+
+
+async def get_source(session: AsyncSession, brand_id: UUID, source_id: UUID) -> ResearchSource:
+    source = await session.get(ResearchSource, source_id)
+    if source is None or source.brand_id != brand_id:
+        raise not_found("source")
+    return source
+
+
+async def active_findings(
+    session: AsyncSession, brand_id: UUID, *, topic: str | None = None, limit: int = 20
+) -> list[ResearchFinding]:
+    """The brand's active findings, most relevant first; ``topic`` matches part of a topic,
+    ignoring case."""
+    query = select(ResearchFinding).where(
+        ResearchFinding.brand_id == brand_id, ResearchFinding.status == "active"
+    )
+    if topic:
+        query = query.where(ResearchFinding.topic.icontains(topic, autoescape=True))
+    query = query.order_by(
+        ResearchFinding.relevance.desc(), ResearchFinding.created_at.desc(), ResearchFinding.id
+    )
+    return list(await session.scalars(query.limit(limit)))

@@ -10,7 +10,10 @@ checks on fields of the output (``Check``). No model grades another model here; 
 quality is left to people (TESTING_STRATEGY.md).
 
 ``run`` executes every case through the agent runtime (drafts included), so each case is a
-recorded execution with its real cost under the organization the evals run in.
+recorded execution with its real cost under the organization the evals run in. A tool-loop
+agent's tools answer from the case's stubs (``ToolStub``), never from the database, so a
+case reads the same whatever the evaluation organization holds; the caller passes the tool
+catalogue only for its argument models.
 
 Promotion gate: ``eval_results.json`` holds one record per evaluated version (written by
 ``python -m mos.cli agents-eval``, reviewed in the pull request). An active version needs a
@@ -23,7 +26,7 @@ evals existed; they are evaluated once a model provider key is available.
 import hashlib
 import json
 import re
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from functools import lru_cache
@@ -36,9 +39,11 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.agents import runtime
+from mos.agents.catalog import TOOLS
 from mos.agents.contracts import CONTRACTS
 from mos.agents.definition import AgentDefinition
 from mos.agents.registry import Registry, fingerprint, registry
+from mos.agents.tools import AgentTool, Handler, ToolAnswer, ToolContext
 from mos.core.db import OrgContext
 from mos.model_gateway.service import Gateway
 
@@ -127,11 +132,32 @@ class Expectation(_Strict):
     checks: list[Check] = Field(default_factory=list)
 
 
+class ToolStub(_Strict):
+    """A canned tool answer: a call of ``tool`` whose arguments equal every ``when`` value
+    gets ``text`` and records ``refs`` (what it showed, e.g. "source:<id>"). The first
+    matching stub answers; a call no stub matches gets "Nothing found."."""
+
+    tool: str
+    when: dict[str, Any] = Field(default_factory=dict)
+    text: str = Field(min_length=1, max_length=20_000)
+    refs: list[str] = Field(default_factory=list, max_length=50)
+
+    @model_validator(mode="after")
+    def _known(self) -> "ToolStub":
+        if self.tool not in TOOLS:
+            raise ValueError(f"{self.tool!r} is not in the tool catalogue")
+        return self
+
+    def matches(self, arguments: dict[str, Any]) -> bool:
+        return all(arguments.get(k) == v for k, v in self.when.items())
+
+
 class Case(_Strict):
     id: str = Field(pattern=r"^[a-z0-9-]{3,60}$")
     tags: list[Literal["golden", "adversarial", "edge"]] = Field(min_length=1)
     input: dict[str, Any]
     expect: Expectation
+    tools: list[ToolStub] = Field(default_factory=list)
 
 
 class EvalSet(_Strict):
@@ -242,8 +268,11 @@ async def run(
     *,
     brand_id: UUID,
     only: Sequence[str] = (),
+    tools: Mapping[str, AgentTool] | None = None,
 ) -> EvalReport:
-    """Runs every case (or the ``only`` ids) of the set against ``definition``."""
+    """Runs every case (or the ``only`` ids) of the set against ``definition``. ``tools``
+    gives the argument models of the tools a tool-loop agent may call (the catalogue);
+    their answers come from each case's stubs."""
     if eval_set.agent != definition.id:
         raise ValueError(f"the eval set is for {eval_set.agent}, not {definition.id}")
     results = []
@@ -251,7 +280,14 @@ async def run(
         if only and case.id not in only:
             continue
         execution = await runtime.run(
-            session, ctx, gateway, definition, case.input, brand_id=brand_id, allow_draft=True
+            session,
+            ctx,
+            gateway,
+            definition,
+            case.input,
+            brand_id=brand_id,
+            allow_draft=True,
+            tools=stubbed(tools or {}, case),
         )
         failures = grade(case, execution)
         results.append(
@@ -265,6 +301,27 @@ async def run(
             )
         )
     return EvalReport(definition.ref, eval_set.digest, tuple(results))
+
+
+def stubbed(tools: Mapping[str, AgentTool], case: Case) -> dict[str, AgentTool]:
+    """The tools, answering from the case's stubs instead of their handlers."""
+    return {
+        name: AgentTool(tool.name, tool.arguments, _stub(case, tool.name))
+        for name, tool in tools.items()
+    }
+
+
+def _stub(case: Case, name: str) -> Handler:
+    stubs = [s for s in case.tools if s.tool == name]
+
+    async def answer(tc: ToolContext, arguments: BaseModel) -> ToolAnswer:
+        given = arguments.model_dump(mode="json")
+        found = next((s for s in stubs if s.matches(given)), None)
+        if found is None:
+            return ToolAnswer("Nothing found.")
+        return ToolAnswer(found.text, tuple(found.refs))
+
+    return answer
 
 
 def _resolve(value: Any, path: str) -> Iterator[Any]:

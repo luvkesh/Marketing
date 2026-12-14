@@ -56,6 +56,18 @@ async def get_document(session: AsyncSession, brand_id: UUID, doc_id: UUID) -> D
     return doc
 
 
+async def passages(session: AsyncSession, brand_id: UUID, doc_id: UUID) -> list[KnowledgeChunk]:
+    """A document's extracted text as stored for search, in order (consecutive passages
+    overlap by a few words; empty until the document is processed)."""
+    doc = await get_document(session, brand_id, doc_id)
+    rows = await session.scalars(
+        select(KnowledgeChunk)
+        .where(KnowledgeChunk.document_id == doc.id)
+        .order_by(KnowledgeChunk.ordinal)
+    )
+    return list(rows)
+
+
 async def list_documents(session: AsyncSession, brand_id: UUID) -> list[Doc]:
     rows = await session.scalars(
         select(Doc).where(Doc.brand_id == brand_id).order_by(Doc.created_at.desc())

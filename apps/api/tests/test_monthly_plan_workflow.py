@@ -92,7 +92,7 @@ def settings() -> Settings:
 
 
 def activate_planner(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The real definitions, with the planner active (it is a draft until a live eval)."""
+    """The real definitions, with the planner active and delegated ``calendar.plan_month``."""
     real = [d for d in registry.registry().versions() if d.id != svc.PLANNER]
     agents = registry.Registry(real + planners().versions())
     monkeypatch.setattr(agent_tasks, "registry", lambda: agents)
@@ -327,7 +327,11 @@ async def test_without_an_active_planner_the_plan_fails_and_says_why(
     test_db: DbHandles,
     s3_store: S3ObjectStore,
     client: AsyncClient,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    real = [d for d in registry.registry().versions() if d.id != svc.PLANNER]
+    agents = registry.Registry(real + planners(active=False).versions())
+    monkeypatch.setattr(agent_tasks, "registry", lambda: agents)
     d = await desk(client, test_db)
     asked = await d.ask(entries_wanted=2)
     provider = Scripted()

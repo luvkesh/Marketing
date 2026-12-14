@@ -9,8 +9,8 @@ const monthName = (iso: string) =>
   new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", month: "long", year: "numeric" }).format(new Date(`${iso}T00:00:00Z`));
 
 /**
- * The planner stays a draft until a live evaluation, so the product cannot draft plans yet:
- * have the test helper do what the monthly plan workflow does. Returns the plan's month.
+ * The planner's drafting needs a live model, so the test helper does what the monthly plan
+ * workflow does with a scripted planner. Returns the plan's month.
  */
 function planDrafted(page: Page, kind: "proposed" | "escalated"): { status: string; month: string } {
   const match = /\/o\/([^/]+)\/b\/([^/]+)\//.exec(new URL(page.url()).pathname);
@@ -33,7 +33,7 @@ test("monthly plans: a person approves the planner's month or rejects an escalat
   await page.getByRole("button", { name: "Create objective" }).click();
   await expect(page.getByText('Objective "Bookings" created.')).toBeVisible();
 
-  // Until the planner passes a live evaluation, nobody can ask it for a month.
+  // The planner is active (live evaluation of 2026-12-14), so a person may ask it for a month.
   await page.getByRole("link", { name: "Calendar", exact: true }).click();
   await page.waitForURL(/\/calendar$/);
   const plans = page.getByRole("region", { name: "Monthly plans" });
@@ -42,8 +42,8 @@ test("monthly plans: a person approves the planner's month or rejects an escalat
   await expect(page.getByRole("heading", { name: "Monthly plans", level: 1 })).toBeVisible();
   await expect(page.getByText("No monthly plans yet")).toBeVisible();
   const ask = page.getByRole("region", { name: "Plan a month" });
-  await expect(ask).toContainText("The planner is not active yet");
-  await expect(ask.getByRole("button", { name: "Ask the planner" })).toHaveCount(0);
+  await expect(ask).not.toContainText("The planner is not active yet");
+  await expect(ask.getByRole("button", { name: "Ask the planner" })).toBeVisible();
 
   // A drafted plan waits for a person at the default autonomy (L1).
   const proposed = planDrafted(page, "proposed");

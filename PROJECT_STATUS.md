@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #49 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #50 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,7 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "approved decisions run" (stacked on policy rules): the workflow guard on `approved → scheduled/executing` accepted only `allow`, so an item whose action needed approval could never move on after a person approved it. It now also accepts `needs_approval` with an approved approval of the same payload, using the same rule as execution tokens. Verified: 1 new test (refused while waiting, moves once approved); workflow suite 24 passed.
 - P2 PR "policy rules" (stacked on the approvals page): backlog 2.4.4 (acceptance: versioned rules, dry-run mode).
   - `mos.governance.policy`: typed rules with a scope (action types, departments, channels, brands), a condition (`cost_above`, `outside_hours` in a time zone, `contains_terms` that resists case, spacing, hyphens, look-alike and hidden characters, `number_above` at a payload path) and an effect (`deny` or `require_approval`). Conditions fail safe. `dry_run` rules are recorded on the decision (`action_request.policy_dry_run`, migration 0022) and change nothing.
   - `policy_set`: one current version per organization, saved as a whole with `PUT /orgs/{o}/governance/policies` (people with `governance.manage` and access to every brand; the same rules return the current version). Versions cannot be rewritten or deleted. The gateway evaluates the current set at step 5 for people and agents and records `v<n>`.

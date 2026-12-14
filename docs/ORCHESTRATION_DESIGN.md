@@ -21,7 +21,7 @@ Transition table is code (`mos/workflow/state_machine.py`, built in P2: a pure f
 - `approved → scheduled/executing` requires Action Gateway decision `allow`.
 - `executing → completed` requires external verification (publication confirmed, spend confirmed, website change verified).
 - Any → `paused` when a covering pause switch is active; resume restores prior state.
-- Built guards (P2): creator ≠ approver on `qa_review → approved`; `awaiting_approval → approved` only by a person with `approvals.decide` who is not the creator; `approved → scheduled/executing` needs an `allow` ActionRequest for the same brand; `executing → completed` needs a `verification_ref`; holds, exits, rejections and revisions need a reason; a task's fourth revision is refused (escalate). Not yet: QA review records and deterministic checks for `qa_review → approved` (P4), pausing items automatically when a pause switch covers them.
+- Built guards (P2): creator ≠ approver on `qa_review → approved`; `awaiting_approval → approved` only by a person with `approvals.decide` who is not the creator; `approved → scheduled/executing` needs an ActionRequest for the same brand that was allowed, or that needed approval and a person approved that payload; `executing → completed` needs a `verification_ref`; holds, exits, rejections and revisions need a reason; a task's fourth revision is refused (escalate). Not yet: QA review records and deterministic checks for `qa_review → approved` (P4), pausing items automatically when a pause switch covers them.
 
 ## 4. Planning hierarchy
 ```

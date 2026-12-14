@@ -1,0 +1,238 @@
+import { Badge, Button, Card, EmptyState, Field, Input, PageHeader, Select } from "@mos/ui";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import { ActionForm } from "@/components/action-form";
+import { api, data } from "@/lib/api";
+import { CONTACT_ROLES, reach, summaryLine, suppressionLabel } from "@/lib/contacts";
+
+import { addContact, importContacts, suppressAddress } from "./actions";
+
+const when = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium" });
+const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
+
+/** The brand's contacts, their consent and the organization's suppression list (6.5.1, 6.5.2). */
+export default async function Contacts({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ org: string; brand: string }>;
+  searchParams: Promise<{ tag?: string | string[]; q?: string | string[] }>;
+}) {
+  const { org, brand } = await params;
+  const query = await searchParams;
+  const tag = first(query.tag).trim().toLowerCase();
+  const q = first(query.q).trim();
+  const base = `/o/${org}/b/${brand}`;
+  const client = await api(`${base}/contacts`);
+  const me = await client.GET("/api/v1/me").then(data);
+  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
+  // People's details: the page is not listed for other roles, and the API refuses them.
+  if (!CONTACT_ROLES.includes(role)) notFound();
+  const path = { org_id: org, brand_id: brand };
+  const [summary, contacts, suppressions] = await Promise.all([
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts/summary", { params: { path } }).then(data),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/contacts", {
+        params: { path, query: { limit: 100, ...(tag ? { tag } : {}), ...(q ? { q } : {}) } },
+      })
+      .then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/suppressions", { params: { path, query: { limit: 50 } } }).then(data),
+  ]);
+  const tags = Object.entries(summary.tags);
+  return (
+    <>
+      <PageHeader
+        title="Contacts"
+        description="The people this brand may email. Someone is emailed only with an address, a recorded opt-in that says how we know, and an address that is not on the organization's suppression list. Consent is recorded, never edited: an opt-out suppresses the address for every brand."
+      />
+      <Card className="mb-4 flex flex-wrap items-center gap-3">
+        <span className="font-medium" data-testid="contacts-summary">
+          {summaryLine(summary.total, summary.reachable)}
+        </span>
+        {tags.length ? (
+          <span className="flex flex-wrap gap-2 text-[13px]">
+            {tags.slice(0, 12).map(([t, n]) => (
+              <Link key={t} className="text-accent hover:underline" href={`${base}/contacts?tag=${encodeURIComponent(t)}`}>
+                {t} ({n})
+              </Link>
+            ))}
+          </span>
+        ) : null}
+      </Card>
+
+      <Card className="mb-4 flex flex-col gap-3">
+        <form className="flex flex-wrap items-end gap-3" method="get">
+          <Field id="q" label="Find an address">
+            <Input id="q" name="q" defaultValue={q} placeholder="name@example.com or +91…" maxLength={320} />
+          </Field>
+          <Field id="tag" label="Tag">
+            <Input id="tag" name="tag" defaultValue={tag} maxLength={40} />
+          </Field>
+          <Button type="submit" variant="secondary">
+            Show
+          </Button>
+          {tag || q ? (
+            <Link className="text-sm underline" href={`${base}/contacts`}>
+              Show everyone
+            </Link>
+          ) : null}
+        </form>
+        {contacts.length === 0 ? (
+          <EmptyState title={tag || q ? "No contacts match" : "No contacts yet"}>
+            Add people below, or import a CSV file with how each agreed to hear from you.
+          </EmptyState>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm" data-testid="contacts">
+              <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+                <tr>
+                  <th className="px-3 py-2 font-medium">Contact</th>
+                  <th className="px-3 py-2 font-medium">Email</th>
+                  <th className="px-3 py-2 font-medium">Tags</th>
+                  <th className="px-3 py-2 font-medium">Added</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {contacts.map((c) => {
+                  const email = reach(c.channels.email);
+                  return (
+                    <tr key={c.id}>
+                      <td className="px-3 py-2">
+                        <Link className="font-medium text-accent hover:underline" href={`${base}/contacts/${c.id}`}>
+                          {c.name || c.email || c.phone}
+                        </Link>
+                        {c.name && c.email ? <div className="text-[13px] text-fg-muted">{c.email}</div> : null}
+                        {c.data_realm === "demo" ? (
+                          <span className="ml-2">
+                            <Badge tone="warning">demo</Badge>
+                          </span>
+                        ) : null}
+                      </td>
+                      <td className="px-3 py-2">
+                        <Badge tone={email.tone}>{email.label}</Badge>
+                      </td>
+                      <td className="px-3 py-2 text-[13px]">{c.tags.join(", ")}</td>
+                      <td className="px-3 py-2 text-[13px] text-fg-muted">{when(c.created_at)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+
+      <div className="mb-4 grid gap-4 lg:grid-cols-2">
+        <Card role="region" className="flex flex-col gap-3" aria-labelledby="add-contact">
+          <h2 id="add-contact" className="font-medium">
+            Add a contact
+          </h2>
+          <ActionForm action={addContact.bind(null, org, brand)} submitLabel="Add contact">
+            <Field id="email" label="Email">
+              <Input id="email" name="email" type="email" maxLength={320} />
+            </Field>
+            <Field id="phone" label="Phone (optional)" hint="Without a country code it is taken as Indian (+91).">
+              <Input id="phone" name="phone" maxLength={40} />
+            </Field>
+            <Field id="name" label="Name (optional)">
+              <Input id="name" name="name" maxLength={120} />
+            </Field>
+            <Field id="tags" label="Tags (optional)" hint="Comma separated, for example monsoon, delhi.">
+              <Input id="tags" name="tags" maxLength={400} />
+            </Field>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="email_opt_in" /> Agreed to marketing email
+            </label>
+            <Field id="method" label="How they agreed">
+              <Select id="method" name="method" defaultValue="form">
+                <option value="form">Sign-up form</option>
+                <option value="double_opt_in">Confirmed by email</option>
+                <option value="manual">Told us (recorded by a person)</option>
+              </Select>
+            </Field>
+            <Field id="evidence" label="How we know" hint="For example: newsletter box on the fares page, 12 Dec 2026.">
+              <Input id="evidence" name="evidence" maxLength={300} />
+            </Field>
+            <Field id="notice_version" label="Notice they saw" hint="The version of the privacy notice, for example 2026-12.">
+              <Input id="notice_version" name="notice_version" maxLength={60} />
+            </Field>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="demo" /> Sample contact, for trying the simulated email provider
+            </label>
+          </ActionForm>
+        </Card>
+
+        <Card role="region" className="flex flex-col gap-3" aria-labelledby="import-contacts">
+          <h2 id="import-contacts" className="font-medium">
+            Import a CSV file
+          </h2>
+          <p className="text-[13px] text-fg-muted">
+            Columns: email, phone, name, tags, email_opt_in_at, whatsapp_opt_in_at, consent_evidence, notice_version. An
+            opt-in counts only with its evidence and a notice version; rows without them are imported but not reachable.
+            A file never removes consent or lifts a suppression. Up to 2 MB and 10,000 rows.
+          </p>
+          <ActionForm action={importContacts.bind(null, org, brand)} submitLabel="Import" pendingLabel="Importing…">
+            <Field id="file" label="CSV file">
+              <Input id="file" name="file" type="file" accept=".csv,text/csv" />
+            </Field>
+            <Field id="import-tags" label="Tags for everyone in the file (optional)">
+              <Input id="import-tags" name="tags" maxLength={400} />
+            </Field>
+            <Field id="import-notice" label="Notice every row agreed to (optional)" hint="Unless a row's own column says otherwise.">
+              <Input id="import-notice" name="notice_version" maxLength={60} />
+            </Field>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="demo" /> Sample contacts, for trying the simulated email provider
+            </label>
+          </ActionForm>
+        </Card>
+      </div>
+
+      <Card role="region" className="flex flex-col gap-3" aria-labelledby="suppressions">
+        <h2 id="suppressions" className="font-medium">
+          Suppression list
+        </h2>
+        <p className="text-[13px] text-fg-muted">
+          Addresses the organization never sends marketing to, for every brand: unsubscribes, addresses that bounced for
+          good, spam complaints and the ones people add. It keeps a keyed hash, not the address; nothing lifts an entry.
+        </p>
+        {suppressions.length === 0 ? (
+          <p className="text-sm">No suppressed addresses.</p>
+        ) : (
+          <ul className="divide-y divide-border text-sm" data-testid="suppressions">
+            {suppressions.map((s) => (
+              <li key={s.id} className="flex flex-wrap items-center gap-3 py-2">
+                <Badge tone="danger">{suppressionLabel(s.reason)}</Badge>
+                <span>{s.contact ? s.contact.email || s.contact.phone : "An address no contact of this brand has"}</span>
+                <span className="text-[13px] text-fg-muted">
+                  {s.channel === "email" ? "Email" : "WhatsApp"} · {when(s.created_at)} · {s.source}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <ActionForm
+          action={suppressAddress.bind(null, org, brand)}
+          submitLabel="Suppress"
+          variant="secondary"
+          resetOnSuccess
+          className="flex flex-wrap items-end gap-3"
+        >
+          <Field id="suppress-channel" label="Channel">
+            <Select id="suppress-channel" name="channel" defaultValue="email">
+              <option value="email">Email</option>
+              <option value="whatsapp">WhatsApp</option>
+            </Select>
+          </Field>
+          <Field id="suppress-address" label="Address">
+            <Input id="suppress-address" name="address" required maxLength={320} />
+          </Field>
+          <Field id="suppress-note" label="Why">
+            <Input id="suppress-note" name="note" required maxLength={180} placeholder="Asked us by phone to stop" />
+          </Field>
+        </ActionForm>
+      </Card>
+    </>
+  );
+}

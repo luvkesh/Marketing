@@ -1,0 +1,179 @@
+import { randomUUID } from "node:crypto";
+
+import { Badge, Card, InlineAlert, PageHeader } from "@mos/ui";
+import Link from "next/link";
+
+import { ActionForm } from "@/components/action-form";
+import { PollRefresh } from "@/components/poll-refresh";
+import { api, data } from "@/lib/api";
+import { CONTACT_ROLES } from "@/lib/contacts";
+import { campaignStatus, countsLine, domainLine, IN_FLIGHT, messageStatus, SENDER_ROLES } from "@/lib/email";
+
+import { cancelCampaign, sendCampaign } from "../actions";
+
+export const dynamic = "force-dynamic";
+
+const when = (iso: string | null | undefined) =>
+  iso ? new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : "";
+
+/** One campaign: what it sends, from where, to whom, and what happened to each message. */
+export default async function CampaignPage({ params }: { params: Promise<{ org: string; brand: string; campaign: string }> }) {
+  const { org, brand, campaign } = await params;
+  const base = `/o/${org}/b/${brand}`;
+  const here = `${base}/email/${campaign}`;
+  const client = await api(here);
+  const path = { org_id: org, brand_id: brand, campaign_id: campaign };
+  const [me, row] = await Promise.all([
+    client.GET("/api/v1/me").then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}", { params: { path } }).then((r) => data(r, here)),
+  ]);
+  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
+  const people = CONTACT_ROLES.includes(role);
+  const sender = SENDER_ROLES.includes(role);
+  const [preflight, recipients] = people
+    ? await Promise.all([
+        row.status === "draft"
+          ? client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}/preflight", { params: { path } }).then(data)
+          : Promise.resolve(null),
+        row.recipient_count
+          ? client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns/{campaign_id}/messages", { params: { path } }).then(data)
+          : Promise.resolve([]),
+      ])
+    : [null, []];
+  const status = campaignStatus(row.status);
+  const flying = IN_FLIGHT.has(row.status);
+  const domain = preflight ? domainLine(preflight.domain) : null;
+  return (
+    <>
+      {flying ? <PollRefresh seconds={5} /> : null}
+      <PageHeader title={row.name} description={`From ${row.from_name} <${row.from_address}>`} />
+      <Link className="mb-4 inline-block text-sm text-accent hover:underline" href={`${base}/email`}>
+        All campaigns
+      </Link>
+      <Card className="mb-4 flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <span data-testid="campaign-status">
+            <Badge tone={status.tone}>{status.label}</Badge>
+          </span>
+          {row.data_realm === "demo" ? <Badge tone="warning">demo: simulated provider, sample contacts</Badge> : null}
+        </div>
+        {row.reason ? <InlineAlert tone={row.status === "failed" ? "danger" : "warning"} title={row.reason} /> : null}
+        <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[9rem_1fr]">
+          <dt className="text-fg-muted">Email</dt>
+          <dd>
+            <Link className="text-accent hover:underline" href={`${base}/studio/adaptations/${row.adaptation_id}`}>
+              The approved adaptation
+            </Link>
+          </dd>
+          <dt className="text-fg-muted">Reply-to</dt>
+          <dd>{row.reply_to ?? "The sender"}</dd>
+          <dt className="text-fg-muted">Audience</dt>
+          <dd>{row.audience_tags.length ? `Contacts tagged ${row.audience_tags.join(" or ")}` : "Everyone who agreed to email"}</dd>
+          {row.requested_at ? (
+            <>
+              <dt className="text-fg-muted">Asked to send</dt>
+              <dd>{when(row.requested_at)}</dd>
+              <dt className="text-fg-muted">Recipients</dt>
+              <dd data-testid="campaign-counts">
+                {row.recipient_count.toLocaleString("en-IN")}: {countsLine(row.counts)}
+              </dd>
+              <dt className="text-fg-muted">Batches</dt>
+              <dd>{row.batches}</dd>
+            </>
+          ) : null}
+          {row.finished_at ? (
+            <>
+              <dt className="text-fg-muted">Finished</dt>
+              <dd>{when(row.finished_at)}</dd>
+            </>
+          ) : null}
+        </dl>
+      </Card>
+
+      {row.status === "draft" && preflight && domain ? (
+        <Card role="region" aria-labelledby="send-campaign" className="mb-4 flex flex-col gap-3">
+          <h2 id="send-campaign" className="font-medium">
+            Send
+          </h2>
+          <ul className="flex flex-col gap-1 text-sm">
+            <li>
+              <Badge tone={domain.tone}>{domain.label}</Badge>
+            </li>
+            <li data-testid="campaign-audience">
+              {preflight.audience.toLocaleString("en-IN")} {preflight.audience === 1 ? "contact agrees" : "contacts agree"} to
+              email now.
+            </li>
+          </ul>
+          {sender ? (
+            <ActionForm
+              action={sendCampaign.bind(null, org, brand, campaign, randomUUID())}
+              submitLabel="Send campaign"
+              pendingLabel="Asking…"
+            >
+              <p className="text-[13px] text-fg-muted">
+                The recipients are chosen now and the Action Gateway decides once; a policy rule can ask for an approval
+                first. Anyone who opts out or is suppressed before their batch goes is skipped.
+              </p>
+            </ActionForm>
+          ) : null}
+        </Card>
+      ) : null}
+
+      {flying && sender ? (
+        <Card className="mb-4">
+          <ActionForm
+            action={cancelCampaign.bind(null, org, brand, campaign)}
+            submitLabel="Cancel campaign"
+            pendingLabel="Cancelling…"
+            variant="danger"
+          >
+            <p className="text-[13px] text-fg-muted">Recipients not reached yet are skipped. What went cannot be called back.</p>
+          </ActionForm>
+        </Card>
+      ) : null}
+
+      {people && recipients.length ? (
+        <Card role="region" aria-labelledby="recipients" className="flex flex-col gap-3">
+          <h2 id="recipients" className="font-medium">
+            Recipients
+          </h2>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm" data-testid="recipients">
+              <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+                <tr>
+                  <th className="px-3 py-2 font-medium">Contact</th>
+                  <th className="px-3 py-2 font-medium">Status</th>
+                  <th className="px-3 py-2 font-medium">Batch</th>
+                  <th className="px-3 py-2 font-medium">Note</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {recipients.map((m) => {
+                  const s = messageStatus(m.status);
+                  return (
+                    <tr key={m.id}>
+                      <td className="px-3 py-2">
+                        <Link className="text-accent hover:underline" href={`${base}/contacts/${m.contact_id}`}>
+                          {m.email ?? m.name ?? "Contact"}
+                        </Link>
+                      </td>
+                      <td className="px-3 py-2">
+                        <Badge tone={s.tone}>{s.label}</Badge>
+                      </td>
+                      <td className="px-3 py-2">{m.batch ?? ""}</td>
+                      <td className="px-3 py-2 text-[13px] text-fg-muted">
+                        {m.skip_reason ??
+                          m.error ??
+                          (m.status === "unknown" ? "The provider's answer was lost; it is never sent again." : when(m.sent_at))}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      ) : null}
+    </>
+  );
+}

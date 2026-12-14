@@ -232,6 +232,17 @@ const MESSAGES: Record<string, string> = {
   not_published: "Only a published change can be rolled back.",
   not_rollbackable: "A rollback is not rolled back. Draft the page again instead.",
   page_changed: "The page changed on the site since this was published. Draft the page again instead.",
+  not_an_email: "Choose an email adaptation (a newsletter or a campaign email).",
+  not_an_email_provider: "Choose an email provider account.",
+  email_incomplete: "The email needs a subject and a text.",
+  invalid_sender: "The sender is the part before the @, in letters, digits, dots, dashes or underscores.",
+  domain_not_ready: "The sending domain needs SPF, DKIM and DMARC before anything is sent.",
+  domain_changed: "The account's sending domain changed. Write the campaign again.",
+  no_recipients: "Nobody in this audience agrees to email now.",
+  too_many_recipients: "A campaign reaches at most 100,000 contacts. Narrow the audience with tags.",
+  already_sent: "This campaign was sent already. Write a new one to send again.",
+  content_changed: "The email changed since this campaign was written. Write the campaign again.",
+  account_not_connected: "The provider account is not connected. Reconnect it under Integrations.",
 };
 
 /** Turns an API problem into a message a person can act on. */

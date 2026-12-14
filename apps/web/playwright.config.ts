@@ -15,6 +15,10 @@ const env = {
   // Object storage: moto's S3 server stands in for S3/MinIO; browsers upload to it directly.
   MOS_S3_ENDPOINT_URL: "http://localhost:9000",
   MOS_UPLOAD_ORIGIN: "http://localhost:9000",
+  // A Google OAuth client that exists only here: tests answer Google's pages themselves
+  // and never reach Google (e2e/platform-sign-in.spec.ts).
+  MOS_GOOGLE_OAUTH_CLIENT_ID: "e2e-client.apps.googleusercontent.com",
+  MOS_GOOGLE_OAUTH_CLIENT_SECRET: "e2e-placeholder",
 };
 
 export default defineConfig({

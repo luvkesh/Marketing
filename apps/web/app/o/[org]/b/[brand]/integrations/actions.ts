@@ -1,12 +1,68 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api";
+import { config } from "@/lib/config";
 import { type FormState, problemState, text } from "@/lib/form";
 import { platformLabel, syncSummary } from "@/lib/integrations";
+import { PLATFORM_CALLBACK_PATH, PLATFORM_SIGN_IN_COOKIE, type PlatformSignIn, seal } from "@/lib/session";
 
 const base = (org: string, brand: string) => `/o/${org}/b/${brand}/integrations`;
+const signInPage = (org: string, brand: string, signIn: string) => `${base(org, brand)}/sign-ins/${signIn}`;
+
+/**
+ * Starts a platform sign-in and sends the person to the provider. A sealed cookie, sent
+ * only to the callback, remembers which brand and sign-in the provider's answer is for;
+ * the API checks the single-use state in that answer.
+ */
+export async function startSignIn(org: string, brand: string, platform: string, _prev: FormState): Promise<FormState> {
+  const client = await api(base(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/sign-ins", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body: { platform },
+  });
+  if (result.error) return problemState(result.error);
+  const target = result.data.authorization_url;
+  if (!target.startsWith("https://")) return { error: "The sign-in address was not secure, so it was not opened." };
+  const cfg = config();
+  const expiresAt = Math.floor(new Date(result.data.sign_in.expires_at).getTime() / 1000);
+  const pending: PlatformSignIn = { org, brand, signInId: result.data.sign_in.id };
+  (await cookies()).set(
+    PLATFORM_SIGN_IN_COOKIE,
+    await seal(pending, cfg.sessionSecret, PLATFORM_SIGN_IN_COOKIE, expiresAt),
+    {
+      httpOnly: true,
+      secure: cfg.webUrl.startsWith("https://"),
+      // Lax: sent on the provider's top-level redirect back, never on cross-site requests.
+      sameSite: "lax",
+      path: PLATFORM_CALLBACK_PATH,
+      expires: new Date(expiresAt * 1000),
+    },
+  );
+  redirect(target);
+}
+
+export async function connectFromSignIn(
+  org: string,
+  brand: string,
+  signIn: string,
+  accountRef: string,
+  _prev: FormState,
+): Promise<FormState> {
+  const client = await api(signInPage(org, brand, signIn));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/sign-ins/{sign_in_id}/connect", {
+    params: { path: { org_id: org, brand_id: brand, sign_in_id: signIn } },
+    body: { account_ref: accountRef },
+  });
+  revalidatePath(signInPage(org, brand, signIn));
+  revalidatePath(base(org, brand));
+  if (result.error) return problemState(result.error);
+  const verb = result.response.status === 201 ? "connected" : "was already connected";
+  return { ok: `${platformLabel(result.data.platform)} account "${result.data.display_name}" ${verb}.` };
+}
 
 export async function connectAccount(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const client = await api(base(org, brand));

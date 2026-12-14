@@ -354,6 +354,29 @@ class SiteReadRequest(BaseModel):
         return f"site-read:{self.site_read_id}"
 
 
+class SiteAuditRequest(BaseModel):
+    """Audit the brand's site from a finished read of it (``SiteAudit``, backlog 6.3.3)."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    site_read_id: UUID
+
+    @property
+    def workflow_id(self) -> str:
+        return f"site-audit:{self.site_read_id}"
+
+
+class SiteAuditReport(BaseModel):
+    """The audit made, or None when there was nothing to audit (no active site at the
+    read's domain, or a newer read audited already)."""
+
+    site_read_id: UUID
+    audit_id: UUID | None = None
+    found: int = 0
+    opened: int = 0
+    fixed: int = 0
+
+
 class SiteReadPlan(BaseModel):
     """The site's pages to read, as captures in reading order."""
 

@@ -51,6 +51,7 @@ from mos.orchestration.activities import (
     ReplyCheckActivities,
     ResearchQuestionActivities,
     ReviewActivities,
+    SiteAuditActivities,
     SiteChangeActivities,
     SiteChangeCheckActivities,
     SiteReadActivities,
@@ -79,6 +80,7 @@ from mos.orchestration.workflows import (
     ReplyWorkflow,
     ResearchQuestionWorkflow,
     SignInReleaseWorkflow,
+    SiteAuditWorkflow,
     SiteChangeWorkflow,
     SiteReadWorkflow,
     TaskGraphWorkflow,
@@ -129,6 +131,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         audits = AuditActivities(deps.auditor_maker)
         captures = CaptureActivities(deps.maker, deps.store)
         site_reads = SiteReadActivities(deps.maker)
+        site_audits = SiteAuditActivities(deps.maker, deps.store)
         plans = MonthlyPlanActivities(deps.maker)
         productions = ContentProductionActivities(deps.maker)
         adapting = AdaptationProductionActivities(deps.maker)
@@ -155,6 +158,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             SignInReleaseWorkflow,
             WebCaptureWorkflow,
             SiteReadWorkflow,
+            SiteAuditWorkflow,
             MonthlyPlanWorkflow,
             ContentProductionWorkflow,
             AdaptationProductionWorkflow,
@@ -187,6 +191,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             captures.fail,
             site_reads.finish,
             site_reads.fail,
+            site_audits.run,
             plans.prepare,
             plans.check,
             plans.decide,
@@ -227,7 +232,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
     sync = SyncActivities(deps.maker, deps.store, deps.limiter, deps.credentials)
     release = ReleaseActivities(deps.maker, deps.credentials)
     pages = CaptureActivities(deps.maker, deps.store, deps.fetcher)
-    sites = SiteReadActivities(deps.maker, deps.fetcher)
+    sites = SiteReadActivities(deps.maker, deps.fetcher, deps.store)
     publish = PublishActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     reply = ReplyActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     change = ChangeActivities(deps.maker, deps.store, deps.limiter, deps.tokens)

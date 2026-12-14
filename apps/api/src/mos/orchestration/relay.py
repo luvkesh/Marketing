@@ -21,6 +21,8 @@ turned into Temporal calls:
   propose guideline sections from a site read once (they then wait for people);
 - ``research.site_read_requested`` starts ``SiteRead``, which reads the brand's own website
   (robots.txt, the sitemaps, then at most 50 pages one at a time) into research once;
+- ``research.site_read_finished`` starts ``SiteAudit``, which audits the brand's site at
+  that domain from what the read stored (backlog 6.3.3) once;
 - ``planning.monthly_plan_requested`` starts ``MonthlyPlan``, which has the CMO monthly
   planner draft the plan once (it ends proposed, applied, escalated, refused or failed);
 - ``creative.production_requested`` starts ``ContentProduction``, which has the copywriter
@@ -103,6 +105,7 @@ from mos.orchestration.types import (
     ReplyRequest,
     ResearchQuestionRunRequest,
     SignInReleaseRequest,
+    SiteAuditRequest,
     SiteChangeRequest,
     SiteReadRequest,
     SyncRequest,
@@ -126,6 +129,7 @@ from mos.orchestration.workflows import (
     ReplyWorkflow,
     ResearchQuestionWorkflow,
     SignInReleaseWorkflow,
+    SiteAuditWorkflow,
     SiteChangeWorkflow,
     SiteReadWorkflow,
     TaskGraphWorkflow,
@@ -166,6 +170,7 @@ class Relay:
             "integration.sign_in_released": self._start_sign_in_release,
             "research.capture_requested": self._start_web_capture,
             "research.site_read_requested": self._start_site_read,
+            "research.site_read_finished": self._start_site_audit,
             "research.profile_draft_requested": self._start_profile_draft,
             "planning.monthly_plan_requested": self._start_monthly_plan,
             "creative.production_requested": self._start_content_production,
@@ -259,6 +264,18 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # read once already
             await self._client.start_workflow(
                 SiteReadWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_site_audit(self, event: OutboxEvent) -> None:
+        request = SiteAuditRequest(org_id=event.organization_id, site_read_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # audited once already
+            await self._client.start_workflow(
+                SiteAuditWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

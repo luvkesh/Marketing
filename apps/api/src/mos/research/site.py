@@ -8,6 +8,8 @@ allows, the home page first and then the shallowest paths. Each page becomes a
 ``ResearchCapture`` naming the read, which the workflow captures one at a time with the
 same fetcher and rules as any capture (``mos.research.capture``); ``finish`` closes the
 read once every page has an outcome. Without a readable sitemap only the home page is read.
+The pages the sitemaps listed are kept in object storage, and a finished read emits
+``research.site_read_finished``, from which the brand's site is audited (backlog 6.3.3).
 
 Sitemaps are read with a pattern for ``<loc>`` elements, never an XML parser, so a hostile
 file cannot expand entities or reach other files. Reading public pages changes nothing
@@ -18,6 +20,8 @@ Source: sitemaps.org protocol (read 2026-12-14): https://www.sitemaps.org/protoc
 (``<urlset>``/``<sitemapindex>``, ``<loc>``, entity escaping, 50,000 URLs per file).
 """
 
+import contextlib
+import hashlib
 import html
 import re
 from collections.abc import Sequence
@@ -34,6 +38,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from mos.audit import service as audit
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
+from mos.core.storage import ObjectExistsError, ObjectStore
 from mos.outbox import service as outbox
 from mos.research.capture import MAX_URL
 from mos.research.fetch import (
@@ -162,7 +167,8 @@ def sitemap_locations(body: bytes) -> tuple[bool, list[str]]:
     return bool(_INDEX.search(text)), found[:MAX_LISTED]
 
 
-def _is_file(path: str) -> bool:
+def is_file(path: str) -> bool:
+    """Whether the path names a file (a PDF, an image...) rather than a page."""
     name = path.rsplit("/", 1)[-1]
     return "." in name and name.rpartition(".")[2].lower() in _FILES
 
@@ -187,7 +193,7 @@ def choose(domain: str, listed: Sequence[str], rules: Protego | None, limit: int
             not same_site(at.host, domain)
             or len(canonical) > MAX_URL
             or canonical in picked
-            or _is_file(path)
+            or is_file(path)
             or (rules is not None and not rules.can_fetch(canonical, AGENT))
         ):
             continue
@@ -239,16 +245,36 @@ async def _capture_ids(session: AsyncSession, site_read_id: UUID) -> list[UUID]:
     return list(rows)
 
 
+def listed_pages(domain: str, listed: Sequence[str]) -> list[str]:
+    """The site's pages among the URLs the sitemaps listed, as the fetcher writes them,
+    each once, in the sitemaps' order."""
+    found: dict[str, None] = {}
+    for url in listed:
+        try:
+            at = target(url)
+        except FetchRefusedError:
+            continue
+        if same_site(at.host, domain) and len(at.url) <= MAX_URL:
+            found.setdefault(at.url)
+    return list(found)
+
+
+def listed_key(org_id: UUID, brand_id: UUID, site_read_id: UUID, digest: str) -> str:
+    return f"org/{org_id}/brand/{brand_id}/research/site-reads/{site_read_id}/{digest}/listed.txt"
+
+
 async def discover(
     maker: async_sessionmaker[AsyncSession],
     fetcher: PageFetcher,
     org_id: UUID,
     site_read_id: UUID,
+    store: ObjectStore | None = None,
 ) -> list[UUID]:
     """Finds the pages to read and queues each as a capture of this read; returns their
     capture ids in reading order. Run again for a read past this step, it returns the same
     ids. ``FetchUnavailableError`` propagates, for a retry; a site that must not or cannot
-    be read (unknown host, a private address) fails the read with the reason."""
+    be read (unknown host, a private address) fails the read with the reason. With a
+    ``store``, the site's pages the sitemaps listed are kept there for audits (6.3.3)."""
     ctx = _system(org_id)
     async with tenant_session(ctx, maker) as session:
         row = await session.get(ResearchSiteRead, site_read_id)
@@ -256,7 +282,7 @@ async def discover(
             raise not_found("site read")
         if row.status != "requested":
             return await _capture_ids(session, site_read_id)
-        domain, limit = row.domain, row.max_pages
+        domain, limit, brand_id = row.domain, row.max_pages, row.brand_id
     try:
         rules = await fetcher.robots(f"https://{domain}/")
         read, listed = await _sitemaps(fetcher, domain, rules)
@@ -264,6 +290,13 @@ async def discover(
         await fail(maker, org_id, site_read_id, err.code, err.detail)
         return []
     pages = choose(domain, listed, rules, limit)
+    kept: str | None = None
+    if store is not None and read:
+        body = "\n".join(listed_pages(domain, listed)).encode("utf-8")
+        kept = listed_key(org_id, brand_id, site_read_id, hashlib.sha256(body).hexdigest())
+        # A retry after the database step failed finds the same list stored already.
+        with contextlib.suppress(ObjectExistsError):
+            await store.put_once(kept, body, "text/plain; charset=utf-8")
     async with tenant_session(ctx, maker) as session:
         row = await session.get(ResearchSiteRead, site_read_id, with_for_update=True)
         if row is None:
@@ -293,6 +326,7 @@ async def discover(
                 continue
         row.status = "reading"
         row.sitemaps = read
+        row.listed_storage_key = kept
         row.pages_listed = len({u for u in listed if _on_site(u, domain)})
         await audit.record(
             session,
@@ -338,6 +372,16 @@ async def finish(
             "research_site_read",
             site_read_id,
             {"brand_id": str(row.brand_id), "pages": counts.get(site_read_id, {})},
+        )
+        # The brand's sites at this domain are audited from it (backlog 6.3.3).
+        await outbox.emit(
+            session,
+            ctx,
+            "research.site_read_finished",
+            "research_site_read",
+            site_read_id,
+            {"domain": row.domain},
+            brand_id=row.brand_id,
         )
         return row
 

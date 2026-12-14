@@ -120,7 +120,7 @@ async def list_integrations(s: Read, maker: Maker) -> Any:
     "/brands/{brand_id}/integrations",
     response_model=AccountOut,
     status_code=201,
-    responses={200: {"description": "The account was already connected."}},
+    responses={200: {"model": AccountOut, "description": "The account was already connected."}},
 )
 async def connect(
     body: ConnectIn, response: Response, s: Manage, maker: Maker, store: Store, tokens: Tokens
@@ -176,7 +176,7 @@ class SyncOut(BaseModel):
     "/brands/{brand_id}/integrations/{account_id}/sync",
     response_model=SyncOut,
     status_code=201,
-    responses={200: {"description": "The same payload was already stored."}},
+    responses={200: {"model": SyncOut, "description": "The same payload was already stored."}},
 )
 async def sync(
     account_id: UUID,

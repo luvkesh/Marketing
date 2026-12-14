@@ -157,7 +157,12 @@ class ObservationOut(BaseModel):
     "/measurement/sources/{source_id}/sync-runs",
     response_model=SyncRunOut,
     status_code=201,
-    responses={200: {"description": "Replay of an earlier run with the same idempotency key."}},
+    responses={
+        200: {
+            "model": SyncRunOut,
+            "description": "Replay of an earlier run with the same idempotency key.",
+        }
+    },
 )
 async def upload_metrics(
     source_id: UUID,

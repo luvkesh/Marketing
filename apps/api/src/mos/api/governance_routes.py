@@ -125,7 +125,7 @@ async def list_pauses(ctx: OrgRead, maker: Maker) -> PausesOut:
     "/governance/pauses",
     response_model=PauseOut,
     status_code=201,
-    responses={200: {"description": "The same pause was already active."}},
+    responses={200: {"model": PauseOut, "description": "The same pause was already active."}},
 )
 async def activate_pause(body: PauseIn, response: Response, ctx: Govern, maker: Maker) -> Any:
     # Pausing more is always safe, so brand-limited members may pause any scope; they may

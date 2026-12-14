@@ -17,7 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from mos.model_gateway.types import Route, Usage
 
-PRICES_FILE = Path(__file__).parent / "prices.v1.yaml"
+PRICES_FILE = Path(__file__).parent / "prices.v2.yaml"
 NANOS_PER_MAJOR = 10**9
 TOKENS_PER_PRICE_UNIT = 10**6
 
@@ -34,6 +34,9 @@ class _RatesIn(BaseModel):
 class _ModelIn(_RatesIn):
     provider: str
     model: str
+    # Where this model's prices come from, when not the table's own source.
+    source: str | None = None
+    read_on: str | None = None
     long_prompt_threshold: int | None = Field(default=None, ge=1)
     long_prompt: _RatesIn | None = None
 

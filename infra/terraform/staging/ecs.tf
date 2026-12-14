@@ -59,6 +59,10 @@ resource "aws_iam_role" "api" {
   assume_role_policy = data.aws_iam_policy_document.ecs_tasks_trust.json
 }
 
+locals {
+  claude_backup_profile = "arn:aws:bedrock:${var.region}:${data.aws_caller_identity.current.account_id}:inference-profile/global.anthropic.claude-opus-5-5"
+}
+
 resource "aws_iam_role_policy" "api" {
   role = aws_iam_role.api.id
   policy = jsonencode({
@@ -82,6 +86,35 @@ resource "aws_iam_role_policy" "api" {
         Effect   = "Allow"
         Action   = "bedrock:InvokeModel"
         Resource = "arn:aws:bedrock:${var.region}::foundation-model/cohere.embed-multilingual-v3"
+      },
+      # The model gateway's backup route: Claude Opus 5.5 through the global cross-Region
+      # inference profile (AWS docs, "Global cross-Region inference", read 2026-12-14).
+      {
+        Sid       = "ClaudeBackupProfile"
+        Effect    = "Allow"
+        Action    = "bedrock:InvokeModel"
+        Resource  = local.claude_backup_profile
+        Condition = { StringEquals = { "aws:RequestedRegion" = var.region } }
+      },
+      {
+        Sid      = "ClaudeBackupRegionalModel"
+        Effect   = "Allow"
+        Action   = "bedrock:InvokeModel"
+        Resource = "arn:aws:bedrock:${var.region}::foundation-model/anthropic.claude-opus-5-5"
+        Condition = { StringEquals = {
+          "aws:RequestedRegion"         = var.region
+          "bedrock:InferenceProfileArn" = local.claude_backup_profile
+        } }
+      },
+      {
+        Sid      = "ClaudeBackupGlobalModel"
+        Effect   = "Allow"
+        Action   = "bedrock:InvokeModel"
+        Resource = "arn:aws:bedrock:::foundation-model/anthropic.claude-opus-5-5"
+        Condition = { StringEquals = {
+          "aws:RequestedRegion"         = "unspecified"
+          "bedrock:InferenceProfileArn" = local.claude_backup_profile
+        } }
       },
     ]
   })

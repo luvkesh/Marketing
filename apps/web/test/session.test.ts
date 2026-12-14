@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { safeReturnTo, seal, unseal } from "@/lib/session";
+import { ADMIN_SESSION_COOKIE, SESSION_COOKIE, adminExpiry, safeReturnTo, seal, unseal } from "@/lib/session";
 
 const SECRET = "x".repeat(40);
 const later = () => Math.floor(Date.now() / 1000) + 600;
@@ -43,5 +43,20 @@ describe("safeReturnTo", () => {
     [null, "/o"],
   ])("%s -> %s", (input, expected) => {
     expect(safeReturnTo(input)).toBe(expected);
+  });
+});
+
+describe("platform admin session", () => {
+  it("ends before the admin API stops accepting the second factor", () => {
+    // Token for 8 hours, second factor accepted for 1 hour: a minute short of the hour.
+    expect(adminExpiry(1_000 + 8 * 3600, 1_000, 3600)).toBe(1_000 + 3600 - 60);
+    // A token that expires sooner wins.
+    expect(adminExpiry(1_000 + 600, 1_000, 3600)).toBe(1_600);
+  });
+
+  it("cannot be read as the product session, or the other way round", async () => {
+    const token = await seal({ accessToken: "t" }, SECRET, ADMIN_SESSION_COOKIE, later());
+    expect(await unseal(token, SECRET, SESSION_COOKIE)).toBeNull();
+    expect(await unseal(token, SECRET, ADMIN_SESSION_COOKIE)).toEqual({ accessToken: "t" });
   });
 });

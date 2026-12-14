@@ -3343,7 +3343,7 @@ export interface components {
              */
             id: string;
             /** Memberships */
-            memberships: components["schemas"]["MembershipSummary"][];
+            memberships: components["schemas"]["MyMembership"][];
         };
         /** MemberOut */
         MemberOut: {
@@ -3504,6 +3504,26 @@ export interface components {
             task_type: string;
             /** @description None when transcripts are withheld from the caller or were not stored. */
             transcript: components["schemas"]["TranscriptOut"] | null;
+        };
+        /** MyMembership */
+        MyMembership: {
+            /**
+             * Organization Id
+             * Format: uuid
+             */
+            organization_id: string;
+            /** Organization Name */
+            organization_name: string;
+            /**
+             * Organization Status
+             * @enum {string}
+             */
+            organization_status: "active" | "suspended";
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "owner" | "admin" | "marketer" | "approver" | "analyst" | "viewer";
         };
         /**
          * NumberAbove

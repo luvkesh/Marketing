@@ -74,6 +74,7 @@ const MESSAGES: Record<string, string> = {
   deletion_scheduled: "A deletion is already scheduled.",
   no_deletion: "No deletion is scheduled.",
   purge_started: "The deletion has started and can no longer be cancelled.",
+  organization_suspended: "This organization is suspended by the platform. Nothing can change until it is resumed; contact support.",
 };
 
 /** Turns an API problem into a message a person can act on. */

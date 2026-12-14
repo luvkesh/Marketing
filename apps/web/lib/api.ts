@@ -17,10 +17,14 @@ export async function api(returnTo: string): Promise<ApiClient> {
   return createApiClient(config().apiUrl, session.accessToken);
 }
 
+/** Where members land when the platform operator has suspended their organization. */
+export const SUSPENDED_NOTICE = "/o?notice=suspended";
+
 /**
  * Unwraps an openapi-fetch result. 401 sends the user to sign in again, 404 renders the
- * not-found page (the API answers 404 for anything outside the caller's organizations),
- * and any other problem is raised for the nearest error boundary or form to show.
+ * not-found page (the API answers 404 for anything outside the caller's organizations), a
+ * suspended organization sends them back to their organizations with an explanation, and
+ * any other problem is raised for the nearest error boundary or form to show.
  */
 export function data<T>(
   result: { data?: T; error?: unknown; response: Response },
@@ -30,6 +34,9 @@ export function data<T>(
   const status = result.response.status;
   if (status === 401) redirect(`/auth/login?returnTo=${encodeURIComponent(returnTo)}`);
   if (status === 404) notFound();
+  if (status === 403 && isProblem(result.error) && result.error.code === "organization_suspended") {
+    redirect(SUSPENDED_NOTICE);
+  }
   const problem: Problem = isProblem(result.error)
     ? result.error
     : { title: "Unexpected API response", status, code: "unexpected" };

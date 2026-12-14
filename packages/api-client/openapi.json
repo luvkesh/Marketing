@@ -4542,7 +4542,7 @@
           },
           "memberships": {
             "items": {
-              "$ref": "#/components/schemas/MembershipSummary"
+              "$ref": "#/components/schemas/MyMembership"
             },
             "title": "Memberships",
             "type": "array"
@@ -5016,6 +5016,47 @@
           "transcript"
         ],
         "title": "ModelCallOut",
+        "type": "object"
+      },
+      "MyMembership": {
+        "properties": {
+          "organization_id": {
+            "format": "uuid",
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "organization_name": {
+            "title": "Organization Name",
+            "type": "string"
+          },
+          "organization_status": {
+            "enum": [
+              "active",
+              "suspended"
+            ],
+            "title": "Organization Status",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "owner",
+              "admin",
+              "marketer",
+              "approver",
+              "analyst",
+              "viewer"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organization_id",
+          "organization_name",
+          "role",
+          "organization_status"
+        ],
+        "title": "MyMembership",
         "type": "object"
       },
       "NumberAbove-Input": {

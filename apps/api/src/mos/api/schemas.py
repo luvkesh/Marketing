@@ -55,10 +55,15 @@ class MembershipSummary(BaseModel):
     role: RoleName
 
 
+class MyMembership(MembershipSummary):
+    # "suspended" while the platform operator has closed the organization.
+    organization_status: Literal["active", "suspended"]
+
+
 class MeOut(BaseModel):
     id: UUID
     email: str
-    memberships: list[MembershipSummary]
+    memberships: list[MyMembership]
 
 
 class MemberOut(BaseModel):

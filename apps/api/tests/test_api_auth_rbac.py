@@ -67,7 +67,12 @@ async def test_first_login_provisions_user_and_org_flow(client: AsyncClient) -> 
     org = await new_org(client, sub)
     me = (await client.get("/api/v1/me", headers=auth(sub))).json()
     assert me["memberships"] == [
-        {"organization_id": org["id"], "organization_name": org["name"], "role": "owner"}
+        {
+            "organization_id": org["id"],
+            "organization_name": org["name"],
+            "role": "owner",
+            "organization_status": "active",
+        }
     ]
     brands = (await client.get(f"/api/v1/orgs/{org['id']}/brands", headers=auth(sub))).json()
     assert [b["name"] for b in brands] == ["Main"]

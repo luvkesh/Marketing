@@ -93,6 +93,9 @@ async def test_suspension_closes_the_organization_until_it_is_resumed(
     # Members, owners included, are shut out; other organizations carry on.
     shut = await client.get(f"{org.base}/brands", headers=auth(org.owner))
     assert (shut.status_code, shut.json()["code"]) == (403, "organization_suspended")
+    # They still see it listed, marked suspended, so the web app can explain.
+    me = (await client.get("/api/v1/me", headers=auth(org.owner))).json()
+    assert [m["organization_status"] for m in me["memberships"]] == ["suspended"]
     assert (await client.get(f"{other.base}/brands", headers=auth(other.owner))).status_code == 200
     # The Action Gateway refuses new requests and the execution of earlier ones.
     ctx = org.ctx()
@@ -147,6 +150,9 @@ async def test_unknown_and_deleted_organizations(client: AsyncClient, test_db: D
     gone = await change(client, org.org_id, "suspend")
     assert (gone.status_code, gone.json()["code"]) == (409, "organization_deleted")
     assert (await client.get(f"{org.base}/brands", headers=auth(org.owner))).status_code == 404
+    # Former members no longer see a deleted organization at all.
+    me = (await client.get("/api/v1/me", headers=auth(org.owner))).json()
+    assert me["memberships"] == []
 
 
 async def test_the_reason_is_required(client: AsyncClient) -> None:

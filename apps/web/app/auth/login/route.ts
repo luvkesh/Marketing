@@ -3,26 +3,32 @@ import * as client from "openid-client";
 
 import { config } from "@/lib/config";
 import { callbackUrl, oidcConfiguration } from "@/lib/oidc";
-import { LOGIN_COOKIE, type LoginTransaction, safeReturnTo, seal } from "@/lib/session";
+import { ADMIN_PATH, LOGIN_COOKIE, type LoginTransaction, safeReturnTo, seal } from "@/lib/session";
 import { parseMaxAge } from "@/lib/step-up";
 
 /**
  * Starts an OIDC authorization-code + PKCE sign-in with any compliant provider (OD-06).
  * `step_up=1` signs the person in again for a sensitive change (RFC 9470): the provider is
  * asked to prompt again, within `max_age`, with the configured `acr_values`.
+ * `admin=1` signs an operator in to the platform admin area: always a fresh sign-in with
+ * the step-up `acr_values`, for the admin API's audience.
  */
 export async function GET(request: NextRequest) {
   const cfg = config();
   const search = request.nextUrl.searchParams;
-  const returnTo = safeReturnTo(search.get("returnTo"));
-  const stepUp = search.get("step_up") === "1";
+  const admin = search.get("admin") === "1";
+  const returnTo = admin ? ADMIN_PATH : safeReturnTo(search.get("returnTo"));
+  const stepUp = admin || search.get("step_up") === "1";
   if (!cfg.oidc) {
     if (cfg.devAuthSecret) {
-      const dev = new URLSearchParams({ returnTo });
-      if (stepUp) dev.set("step_up", "1");
+      const dev = new URLSearchParams(admin ? { admin: "1" } : { returnTo });
+      if (stepUp && !admin) dev.set("step_up", "1");
       return NextResponse.redirect(new URL(`/auth/dev?${dev.toString()}`, cfg.webUrl));
     }
     return new NextResponse("Sign-in is not configured.", { status: 503 });
+  }
+  if (admin && !cfg.oidc.adminAudience) {
+    return new NextResponse("Platform admin sign-in is not configured.", { status: 503 });
   }
   const oidc = await oidcConfiguration();
   const transaction: LoginTransaction = {
@@ -30,6 +36,7 @@ export async function GET(request: NextRequest) {
     nonce: client.randomNonce(),
     codeVerifier: client.randomPKCECodeVerifier(),
     returnTo,
+    ...(admin ? { admin: true } : {}),
   };
   const params: Record<string, string> = {
     redirect_uri: callbackUrl(),
@@ -39,10 +46,11 @@ export async function GET(request: NextRequest) {
     state: transaction.state,
     nonce: transaction.nonce,
   };
-  if (cfg.oidc.audience) params.audience = cfg.oidc.audience;
+  const audience = admin ? cfg.oidc.adminAudience : cfg.oidc.audience;
+  if (audience) params.audience = audience;
   if (stepUp) {
     params.prompt = "login";
-    params.max_age = String(parseMaxAge(search.get("max_age")));
+    params.max_age = admin ? "0" : String(parseMaxAge(search.get("max_age")));
     if (cfg.oidc.stepUpAcrValues) params.acr_values = cfg.oidc.stepUpAcrValues;
   }
   const response = NextResponse.redirect(client.buildAuthorizationUrl(oidc, params));

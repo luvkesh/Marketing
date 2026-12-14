@@ -1,0 +1,46 @@
+"use server";
+
+import { isProblem } from "@mos/api-client";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+
+import { ADMIN_SIGN_IN, adminApi, clearAdminSession } from "@/lib/admin";
+import { type FormState, text } from "@/lib/form";
+import { ADMIN_MESSAGES } from "@/lib/tenants";
+
+function refused(error: unknown): FormState {
+  const code = isProblem(error) ? error.code : "";
+  return { error: ADMIN_MESSAGES[code] ?? "That did not work. Try again." };
+}
+
+/** Suspends or resumes one organization, with the reason kept in its audit log. */
+export async function changeTenant(
+  orgId: string,
+  change: "suspend" | "resume",
+  _state: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const reason = text(form, "reason");
+  if (reason.length < 3) return { error: ADMIN_MESSAGES.validation_failed };
+  const client = await adminApi();
+  const options = { params: { path: { org_id: orgId } }, body: { reason } };
+  const { error, response } =
+    change === "suspend"
+      ? await client.POST("/admin/v1/tenants/{org_id}/suspend", options)
+      : await client.POST("/admin/v1/tenants/{org_id}/resume", options);
+  // The sign-in is too old for the admin API: sign in again (always with a second factor).
+  if (response.status === 401) redirect(ADMIN_SIGN_IN);
+  if (error !== undefined) return refused(error);
+  revalidatePath("/admin");
+  return {
+    ok:
+      change === "suspend"
+        ? "Suspended. Its members are shut out and nothing it does reaches a platform until you resume it."
+        : "Resumed. Its members have access again; pauses they set stay as they were.",
+  };
+}
+
+export async function signOutAdmin(): Promise<void> {
+  await clearAdminSession();
+  redirect("/");
+}

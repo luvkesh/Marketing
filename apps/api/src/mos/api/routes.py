@@ -21,6 +21,7 @@ from mos.api.schemas import (
     MembershipSummary,
     MemberUpdate,
     MeOut,
+    MyMembership,
     OrganizationCreate,
     OrganizationOut,
     OrganizationUpdate,
@@ -44,9 +45,19 @@ async def me(principal: CurrentPrincipal, maker: Maker) -> MeOut:
     async with user_session(principal.user_id, maker) as session:
         rows = (
             await session.execute(
-                select(Membership.organization_id, Organization.name, Membership.role)
+                select(
+                    Membership.organization_id,
+                    Organization.name,
+                    Membership.role,
+                    Organization.status,
+                )
                 .join(Organization, Organization.id == Membership.organization_id)
-                .where(Membership.user_id == principal.user_id, Membership.status == "active")
+                .where(
+                    Membership.user_id == principal.user_id,
+                    Membership.status == "active",
+                    # A deleted organization is gone for its former members.
+                    Organization.status != "deleted",
+                )
                 .order_by(Organization.name)
             )
         ).all()
@@ -54,7 +65,13 @@ async def me(principal: CurrentPrincipal, maker: Maker) -> MeOut:
         id=principal.user_id,
         email=principal.email,
         memberships=[
-            MembershipSummary(organization_id=o, organization_name=n, role=r) for o, n, r in rows
+            MyMembership(
+                organization_id=o,
+                organization_name=n,
+                role=r,
+                organization_status="suspended" if status == "suspended" else "active",
+            )
+            for o, n, r, status in rows
         ],
     )
 

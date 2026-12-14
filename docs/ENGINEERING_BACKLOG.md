@@ -305,7 +305,7 @@ Planned 2026-12-14, once the P4 backlog was built and its three exit criteria pa
 ### E5.7 Exit
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| 5.7.1 | P5 exit demo: approved adaptations published to three platforms (simulated in CI, live where the apps are approved) with verified ids and links; duplicates yield one post; an expired sign-in holds publications and notifies the owner; an unsupported format goes to assisted mode; post metrics shown with provenance (API test + e2e) | M | all above | the five P5 exit criteria are each shown by a test; live publishing waits on the platform apps |
+| 5.7.1 | **Built on the simulated platforms: `tests/test_p5_exit.py` shows the five criteria end to end (relay, Temporal, connector worker); the browser tests cover scheduling, assisted posting and the home page's notices, but publish nothing (the e2e job runs no Temporal worker); live publishing waits on the platform apps.** P5 exit demo: approved adaptations published to three platforms (simulated in CI, live where the apps are approved) with verified ids and links; duplicates yield one post; an expired sign-in holds publications and notifies the owner; an unsupported format goes to assisted mode; post metrics shown with provenance (API test + e2e) | M | all above | the five P5 exit criteria are each shown by a test; live publishing waits on the platform apps |
 
 ## Phases 3–9 (epic level)
 | Epic | Features | Depends on |

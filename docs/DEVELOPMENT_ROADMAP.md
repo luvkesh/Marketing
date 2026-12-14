@@ -71,6 +71,8 @@ Planned 2026-12-14 after the P4 exit criteria passed in tests; tasks in ENGINEER
 4. Unsupported capability → assisted mode, transparent in UI.
 5. Post analytics ingested and shown with provenance.
 
+Status 2026-12-14: the five criteria pass in tests on the simulated platforms (`apps/api/tests/test_p5_exit.py`, through the outbox relay, Temporal and the connector worker; the Studio's scheduling, assisted posting and the home page's notices in `e2e/studio-publishing.spec.ts` and `e2e/integrations.spec.ts`). Criterion 1 on live platforms waits on the platform apps and their reviews (Meta app review, Google verification for `youtube.upload`, LinkedIn Community Management API, an X developer account with credits), then each real connector (5.4.2 to 5.4.6). Open in the P5 backlog: those connectors, adaptation-mode checks (5.2.1), community (5.6), calendar markers (rest of 5.4.7), edit and delete of published posts, and an email notice.
+
 ### P6 — Website/SEO
 1. WordPress + Shopify change: draft → preview → stage → approve → publish → verify → rollback, all audited.
 2. Protected zones cannot be modified (negative tests).

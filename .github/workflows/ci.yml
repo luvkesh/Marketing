@@ -41,7 +41,7 @@ jobs:
       run:
         working-directory: apps/api
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Start a Temporal dev server
         # Temporal CLI 1.10.2 (server 1.32.3), pinned by digest. Services cannot take a command.
         run: |
@@ -91,7 +91,7 @@ jobs:
       run:
         working-directory: apps/api
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
@@ -119,7 +119,7 @@ jobs:
     name: Web (lint, types, build)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v7
         with:
@@ -166,7 +166,7 @@ jobs:
       MOS_AUTH_DEV_SECRET: ci-e2e-dev-secret-0123456789abcdef
       MOS_SESSION_SECRET: ci-e2e-session-secret-0123456789abcdef
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
@@ -192,7 +192,7 @@ jobs:
     name: SAST (Semgrep)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v6
       - name: Project rules match their examples
         run: uvx semgrep@1.189.0 --metrics off --disable-version-check --test tools/semgrep
@@ -207,7 +207,7 @@ jobs:
     name: Terraform (format, validate)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.17.3
@@ -241,7 +241,7 @@ jobs:
       DB_OWNER: postgresql+asyncpg://mos:mos@localhost:5432/mos
       DB_APP: postgresql+asyncpg://mos_app_user:mos_app@localhost:5432/mos
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build API image
         run: docker build -f apps/api/Dockerfile -t mos-api:ci .
       - name: Build web image
@@ -296,7 +296,7 @@ jobs:
     name: Security (secrets, dependency audit)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Secret scan (gitleaks)

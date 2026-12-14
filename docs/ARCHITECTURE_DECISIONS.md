@@ -43,3 +43,9 @@ Simpler than WebSockets for one-way activity/progress streams; upgrade if collab
 
 ### ADR-014 Organization → Brand two-level tenancy
 Isolation and billing at organization; planning, channels, knowledge at brand. Agency/white-label (multiple client orgs per operator) via cross-org membership later, never by mixing brands of different companies into one org.
+
+### ADR-015 Untrusted document parsing in a sandboxed child process (Proposed, 2026-12-13)
+PDF, DOCX and HTML parsers run in `python -I -m mos.knowledge.extract` with an empty environment (no database or cloud credentials), memory, CPU, file-write and process-creation limits, and a wall-clock timeout. Parser failures become `unparseable`, never a crash of the API or worker. A container-level sandbox (gVisor/Firecracker task) can replace this when media processing arrives in P4.
+
+### ADR-016 Provisional embeddings: Cohere Embed Multilingual v3 on Amazon Bedrock (Proposed, 2026-12-13)
+Chosen for in-region availability in ap-south-1 (customer data stays in the AWS account and region decided in OD-09), Hindi + English coverage, and no new vendor contract. 1,024 dimensions, stored per chunk with the model name so a later model change re-embeds instead of mixing vector spaces. Local/CI use a lexical hashing embedder that is refused in staging/production. The P2 model gateway takes over routing, budgets and metering; OD-08 (allowed AI providers per tenant) can still change the provider.

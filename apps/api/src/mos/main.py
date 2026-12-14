@@ -12,6 +12,7 @@ from mos.core.health import CheckFn, build_router
 from mos.core.malware import Scanner, scanner_from_settings
 from mos.core.storage import ObjectStore, S3ObjectStore
 from mos.iam.auth import TokenVerifier, verifier_from_settings
+from mos.knowledge.embeddings import Embedder, embedder_from_settings
 
 
 def create_app(
@@ -22,6 +23,7 @@ def create_app(
     maker: async_sessionmaker[AsyncSession] | None = None,
     store: ObjectStore | None = None,
     scanner: Scanner | None = None,
+    embedder: Embedder | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     app = FastAPI(title="AI Marketing & Growth OS API", version="0.1.0")
@@ -31,6 +33,9 @@ def create_app(
     app.state.store = store or S3ObjectStore.from_settings(settings)
     app.state.scanner = scanner or scanner_from_settings(
         settings.av_scanner, settings.clamd_host, settings.clamd_port
+    )
+    app.state.embedder = embedder or embedder_from_settings(
+        settings.embedding_provider, settings.bedrock_region, settings.embedding_model_id
     )
     install_handlers(app)
     app.include_router(build_router(settings, checks))

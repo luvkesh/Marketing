@@ -1,71 +1,35 @@
 import base64
 import json
-import socket
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import AsyncIterator
 from uuid import UUID
 
-import boto3
 import httpx
 import pytest
-from botocore.config import Config
 from httpx import AsyncClient
-from moto.server import ThreadedMotoServer
 
-from mos.core.malware import ScanError, ScanResult
 from mos.core.storage import S3ObjectStore
 from tests.conftest import DbHandles
-from tests.helpers import add_member, auth, first_brand, make_client, new_org, new_sub, user_id_of
-from tests.test_malware import EICAR
+from tests.helpers import (
+    EICAR,
+    ScriptedScanner,
+    add_member,
+    auth,
+    first_brand,
+    make_client,
+    new_org,
+    new_sub,
+    upload_document,
+    user_id_of,
+)
 
 pytestmark = pytest.mark.integration
 
 
-class ScriptedScanner:
-    """Test double: flags the EICAR test string, or fails on demand."""
-
-    def __init__(self) -> None:
-        self.down = False
-
-    async def scan(self, data: bytes) -> ScanResult:
-        if self.down:
-            raise ScanError("clamd unavailable: test")
-        if EICAR in data:
-            return ScanResult("infected", "clamd", "Eicar-Test-Signature")
-        return ScanResult("clean", "clamd")
-
-
-@pytest.fixture(scope="session")
-def store() -> Iterator[S3ObjectStore]:
-    sock = socket.socket()
-    sock.bind(("127.0.0.1", 0))
-    port = sock.getsockname()[1]
-    sock.close()
-    server = ThreadedMotoServer(ip_address="127.0.0.1", port=port, verbose=False)
-    server.start()
-    client = boto3.client(
-        "s3",
-        region_name="ap-south-1",
-        endpoint_url=f"http://127.0.0.1:{port}",
-        aws_access_key_id="test",
-        aws_secret_access_key="test",  # noqa: S106 - local fake S3
-        config=Config(signature_version="s3v4", s3={"addressing_style": "path"}),
-    )
-    s3 = S3ObjectStore(client, "mos-test")
-    s3.ensure_bucket()
-    yield s3
-    server.stop()
-
-
-@pytest.fixture
-def scanner() -> ScriptedScanner:
-    return ScriptedScanner()
-
-
 @pytest.fixture
 async def client(
-    test_db: DbHandles, store: S3ObjectStore, scanner: ScriptedScanner
+    test_db: DbHandles, s3_store: S3ObjectStore, scanner: ScriptedScanner
 ) -> AsyncIterator[AsyncClient]:
-    async for c in make_client(test_db, store=store, scanner=scanner):
+    async for c in make_client(test_db, store=s3_store, scanner=scanner):
         yield c
 
 
@@ -147,48 +111,13 @@ async def test_fact_validation(
 # --- documents ---------------------------------------------------------------------------
 
 
-async def _upload(
-    client: AsyncClient,
-    base: str,
-    owner: str,
-    data: bytes,
-    content_type: str = "text/plain",
-    *,
-    declared_size: int | None = None,
-) -> dict[str, object]:
-    r = await client.post(
-        f"{base}/knowledge/documents",
-        json={
-            "title": "Doc",
-            "filename": "doc.txt",
-            "content_type": content_type,
-            "size_bytes": declared_size or len(data),
-        },
-        headers=auth(owner),
-    )
-    assert r.status_code == 201, r.text
-    ticket = r.json()["upload"]
-    async with httpx.AsyncClient() as s3:
-        put = await s3.post(
-            ticket["url"], data=ticket["fields"], files={"file": ("doc", data, content_type)}
-        )
-    assert put.status_code in {200, 201, 204}, put.text
-    doc_id = r.json()["document"]["id"]
-    done = await client.post(f"{base}/knowledge/documents/{doc_id}/complete", headers=auth(owner))
-    assert done.status_code == 202, done.text
-    doc: dict[str, object] = (
-        await client.get(f"{base}/knowledge/documents/{doc_id}", headers=auth(owner))
-    ).json()
-    return doc
-
-
-async def test_clean_upload_is_stored_and_downloadable(
-    client: AsyncClient, store: S3ObjectStore, brand: tuple[str, str, str]
+async def test_clean_upload_is_ingested_and_downloadable(
+    client: AsyncClient, s3_store: S3ObjectStore, brand: tuple[str, str, str]
 ) -> None:
     owner, _, base = brand
-    doc = await _upload(client, base, owner, "Aertrip भारत travel FAQ".encode())
+    doc = await upload_document(client, base, owner, "Aertrip भारत travel FAQ".encode())
     assert (doc["status"], doc["scan_status"], doc["detected_type"]) == (
-        "stored",
+        "ready",
         "clean",
         "text/plain",
     )
@@ -208,7 +137,7 @@ async def test_html_is_never_served_as_html(
 ) -> None:
     owner, _, base = brand
     page = b"<html><body><script>alert(1)</script>About us</body></html>"
-    doc = await _upload(client, base, owner, page, "text/html")
+    doc = await upload_document(client, base, owner, page, "text/html")
     assert doc["detected_type"] == "text/html"
     url = (
         await client.get(f"{base}/knowledge/documents/{doc['id']}/download", headers=auth(owner))
@@ -219,17 +148,17 @@ async def test_html_is_never_served_as_html(
 
 
 async def test_malware_is_quarantined_and_deleted(
-    client: AsyncClient, store: S3ObjectStore, brand: tuple[str, str, str]
+    client: AsyncClient, s3_store: S3ObjectStore, brand: tuple[str, str, str]
 ) -> None:
     owner, _, base = brand
-    doc = await _upload(client, base, owner, b"harmless start " + EICAR)
+    doc = await upload_document(client, base, owner, b"harmless start " + EICAR)
     assert (doc["status"], doc["scan_status"], doc["scan_signature"]) == (
         "quarantined",
         "infected",
         "Eicar-Test-Signature",
     )
     key = f"org/{base.split('/')[4]}/brand/{base.split('/')[6]}/knowledge/{doc['id']}/original"
-    assert await store.head(key) is None
+    assert await s3_store.head(key) is None
     dl = await client.get(f"{base}/knowledge/documents/{doc['id']}/download", headers=auth(owner))
     assert dl.json()["code"] == "not_downloadable"
 
@@ -249,7 +178,7 @@ async def test_disguised_files_are_rejected(
     reason: str,
 ) -> None:
     owner, _, base = brand
-    doc = await _upload(client, base, owner, data, content_type)
+    doc = await upload_document(client, base, owner, data, content_type)
     assert (doc["status"], doc["status_reason"]) == ("rejected", reason)
 
 
@@ -258,14 +187,14 @@ async def test_size_must_match_declaration(
 ) -> None:
     owner, _, base = brand
     # The storage policy also enforces this on real S3/MinIO; the API re-checks regardless.
-    doc = await _upload(client, base, owner, b"0123456789", declared_size=4)
+    doc = await upload_document(client, base, owner, b"0123456789", declared_size=4)
     assert (doc["status"], doc["status_reason"]) == ("rejected", "size_mismatch")
 
 
 async def test_duplicates_are_rejected(client: AsyncClient, brand: tuple[str, str, str]) -> None:
     owner, _, base = brand
-    first = await _upload(client, base, owner, b"same bytes")
-    second = await _upload(client, base, owner, b"same bytes")
+    first = await upload_document(client, base, owner, b"same bytes")
+    second = await upload_document(client, base, owner, b"same bytes")
     assert second["status"] == "rejected"
     assert second["status_reason"] == f"duplicate_of:{first['id']}"
 
@@ -275,7 +204,7 @@ async def test_scanner_outage_fails_closed_and_can_retry(
 ) -> None:
     owner, _, base = brand
     scanner.down = True
-    doc = await _upload(client, base, owner, b"waiting for the scanner")
+    doc = await upload_document(client, base, owner, b"waiting for the scanner")
     assert (doc["status"], doc["status_reason"], doc["scan_status"]) == (
         "failed",
         "scan_unavailable",
@@ -289,7 +218,7 @@ async def test_scanner_outage_fails_closed_and_can_retry(
     after = (
         await client.get(f"{base}/knowledge/documents/{doc['id']}", headers=auth(owner))
     ).json()
-    assert (after["status"], after["scan_status"]) == ("stored", "clean")
+    assert (after["status"], after["scan_status"]) == ("ready", "clean")
 
 
 async def test_upload_limits_and_states(client: AsyncClient, brand: tuple[str, str, str]) -> None:
@@ -314,8 +243,8 @@ async def test_upload_limits_and_states(client: AsyncClient, brand: tuple[str, s
     assert early.json()["code"] == "upload_missing"
 
 
-async def test_presigned_policy_pins_type_and_size(store: S3ObjectStore) -> None:
-    ticket = await store.presign_upload("k/1", "application/pdf", 1234, 60)
+async def test_presigned_policy_pins_type_and_size(s3_store: S3ObjectStore) -> None:
+    ticket = await s3_store.presign_upload("k/1", "application/pdf", 1234, 60)
     policy = json.loads(base64.b64decode(ticket.fields["policy"]))
     assert {"Content-Type": "application/pdf"} in policy["conditions"]
     assert ["content-length-range", 1, 1234] in policy["conditions"]

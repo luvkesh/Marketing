@@ -1,17 +1,18 @@
-"""Secure document upload (backlog 1.5.1).
+"""Secure document upload and ingest (backlog 1.5.1-1.5.3).
 
 Flow: ``start_upload`` issues a presigned POST limited to one key, one content type and a
 size range. The browser uploads straight to object storage. ``complete_upload`` confirms
 the object exists, then ``verify`` (run after the response; a Temporal activity from P2)
 re-checks size, detects the real type from the bytes, hashes, malware-scans and dedupes.
-A file that fails any check is deleted from storage and the row records why.
+A file that fails any check is deleted from storage and the row records why. ``process``
+then extracts text in a sandboxed child process, chunks it and embeds the chunks.
 """
 
 import hashlib
 from dataclasses import dataclass
 from uuid import UUID
 
-from sqlalchemy import select, text
+from sqlalchemy import delete, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from mos.audit import service as audit
@@ -21,15 +22,27 @@ from mos.core.ids import uuid7
 from mos.core.malware import ScanError, Scanner, ScanResult
 from mos.core.storage import ObjectStore, PresignedUpload
 from mos.knowledge import sniff
+from mos.knowledge.chunking import chunk_segments
+from mos.knowledge.embeddings import Embedder, EmbeddingError
+from mos.knowledge.extract import ExtractError, extract
+from mos.knowledge.models import VERIFIED_STATUSES, KnowledgeChunk
 from mos.knowledge.models import KnowledgeDocument as Doc
 
-DOWNLOADABLE = frozenset({"stored"})
+DOWNLOADABLE = frozenset(VERIFIED_STATUSES)
 
 
 @dataclass(frozen=True)
 class UploadLimits:
     max_bytes: int
     url_ttl_seconds: int
+
+
+@dataclass(frozen=True)
+class IngestDeps:
+    store: ObjectStore
+    scanner: Scanner
+    embedder: Embedder
+    limits: UploadLimits
 
 
 def storage_key(org_id: UUID, brand_id: UUID, doc_id: UUID) -> str:
@@ -229,3 +242,107 @@ async def download_url(
         else (doc.detected_type)
     )
     return await store.presign_download(doc.storage_key, doc.filename, served, ttl_seconds)
+
+
+async def ingest(
+    maker: async_sessionmaker[AsyncSession],
+    ctx: OrgContext,
+    deps: IngestDeps,
+    brand_id: UUID,
+    doc_id: UUID,
+) -> None:
+    """The whole pipeline after ``complete_upload``. Each step is a no-op unless the
+    document is in that step's starting state, so a rerun resumes safely."""
+    await verify(maker, ctx, deps.store, deps.scanner, deps.limits, brand_id, doc_id)
+    await process(maker, ctx, deps, brand_id, doc_id)
+
+
+async def _finish(
+    maker: async_sessionmaker[AsyncSession],
+    ctx: OrgContext,
+    brand_id: UUID,
+    doc_id: UUID,
+    status: str,
+    reason: str | None,
+) -> None:
+    async with tenant_session(ctx, maker) as session:
+        doc = await get_document(session, brand_id, doc_id)
+        doc.status, doc.status_reason = status, reason
+        await session.flush()
+        await audit.record(
+            session,
+            ctx,
+            f"knowledge_document.{status}",
+            "knowledge_document",
+            doc.id,
+            {"reason": reason},
+        )
+
+
+async def process(
+    maker: async_sessionmaker[AsyncSession],
+    ctx: OrgContext,
+    deps: IngestDeps,
+    brand_id: UUID,
+    doc_id: UUID,
+) -> None:
+    async with tenant_session(ctx, maker) as session:
+        doc = await get_document(session, brand_id, doc_id)
+        if doc.status != "stored" or doc.detected_type is None:
+            return
+        doc.status = "processing"
+        key, mime = doc.storage_key, doc.detected_type
+
+    data = await deps.store.read(key, deps.limits.max_bytes)
+    try:
+        extracted = await extract(data, mime)
+    except ExtractError as exc:
+        await _finish(maker, ctx, brand_id, doc_id, "unparseable", exc.code)
+        return
+    chunks = chunk_segments(extracted.segments)
+    if not chunks:
+        # e.g. a scanned PDF with no text layer. OCR is not in scope yet.
+        await _finish(maker, ctx, brand_id, doc_id, "unparseable", "no_text_found")
+        return
+    try:
+        vectors = await deps.embedder.embed_documents([c.text for c in chunks])
+    except EmbeddingError:
+        await _finish(maker, ctx, brand_id, doc_id, "failed", "embedding_unavailable")
+        return
+
+    async with tenant_session(ctx, maker) as session:
+        doc = await get_document(session, brand_id, doc_id)
+        if doc.status != "processing":
+            return
+        await session.execute(delete(KnowledgeChunk).where(KnowledgeChunk.document_id == doc_id))
+        session.add_all(
+            KnowledgeChunk(
+                id=uuid7(),
+                organization_id=ctx.org_id,
+                brand_id=brand_id,
+                document_id=doc_id,
+                ordinal=c.ordinal,
+                text=c.text,
+                page_start=c.page_start,
+                page_end=c.page_end,
+                embedding=v,
+                embedding_model=deps.embedder.model,
+            )
+            for c, v in zip(chunks, vectors, strict=True)
+        )
+        doc.status, doc.status_reason = "ready", None
+        doc.chunk_count, doc.text_truncated = len(chunks), extracted.truncated
+        doc.embedding_model = deps.embedder.model
+        await session.flush()
+        await audit.record(
+            session,
+            ctx,
+            "knowledge_document.ready",
+            "knowledge_document",
+            doc.id,
+            {
+                "chunks": len(chunks),
+                "embedding_model": deps.embedder.model,
+                "truncated": extracted.truncated,
+            },
+        )

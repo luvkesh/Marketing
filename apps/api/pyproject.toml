@@ -14,6 +14,9 @@ dependencies = [
   "alembic>=1.20.1",
   "pyjwt[crypto]>=2.15.1",
   "boto3>=1.44.23",
+  "pgvector>=0.5.1",
+  "pypdf>=7.3.1",
+  "defusedxml>=0.7.1",
 ]
 
 [dependency-groups]
@@ -26,7 +29,8 @@ dev = [
   "import-linter>=2.0",
   "hypothesis>=6.173.2",
   "moto[s3,server]>=5.2.7",
-  "boto3-stubs[s3]>=1.44.23",
+  "boto3-stubs[bedrock-runtime,s3]>=1.44.23",
+  "types-defusedxml>=0.7.0.20260504",
 ]
 
 [build-system]

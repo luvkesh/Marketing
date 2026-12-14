@@ -49,7 +49,12 @@ async def test_rejects_missing_or_invalid_tokens(client: AsyncClient, bad: str |
 def test_dev_secret_refused_outside_local_and_ci() -> None:
     with pytest.raises(RuntimeError):
         verifier_from_settings(
-            Settings(environment="production", av_scanner="clamd", auth_dev_secret=SecretStr("x"))
+            Settings(
+                environment="production",
+                av_scanner="clamd",
+                embedding_provider="bedrock_cohere",
+                auth_dev_secret=SecretStr("x"),
+            )
         )
 
 

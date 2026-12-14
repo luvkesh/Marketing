@@ -40,11 +40,19 @@ class Settings(BaseSettings):
     av_scanner: Literal["clamd", "disabled"] = "disabled"
     clamd_host: str = "localhost"
     clamd_port: int = 3310
+    # Embeddings (provisional client until the P2 model gateway). "local_hashing" is
+    # lexical only and refused outside local/CI.
+    embedding_provider: Literal["bedrock_cohere", "local_hashing"] = "local_hashing"
+    bedrock_region: str = "ap-south-1"
+    embedding_model_id: str = "cohere.embed-multilingual-v3"
 
     @model_validator(mode="after")
     def _hosted_environments_scan_uploads(self) -> "Settings":
-        if self.environment in {"staging", "production"} and self.av_scanner != "clamd":
-            raise ValueError("uploads must be malware-scanned in staging and production")
+        if self.environment in {"staging", "production"}:
+            if self.av_scanner != "clamd":
+                raise ValueError("uploads must be malware-scanned in staging and production")
+            if self.embedding_provider == "local_hashing":
+                raise ValueError("the local hashing embedder is for local and CI only")
         return self
 
 

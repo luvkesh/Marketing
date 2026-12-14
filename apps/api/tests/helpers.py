@@ -4,6 +4,7 @@ import time
 from collections.abc import AsyncIterator
 from uuid import UUID
 
+import httpx
 import jwt
 from cryptography.hazmat.primitives.asymmetric import rsa
 from httpx import ASGITransport, AsyncClient
@@ -15,8 +16,12 @@ from mos.core.malware import Scanner
 from mos.core.storage import ObjectStore
 from mos.iam.auth import TokenVerifier
 from mos.iam.models import Membership
+from mos.knowledge.embeddings import Embedder
 from mos.main import create_app
 from tests.conftest import DbHandles, make_user
+from tests.doubles import EICAR, ScriptedScanner, SwitchableEmbedder
+
+__all__ = ["EICAR", "ScriptedScanner", "SwitchableEmbedder"]
 
 ISSUER, AUDIENCE = "https://idp.test", "mos-api"
 KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
@@ -51,6 +56,7 @@ async def make_client(
     *,
     store: ObjectStore | None = None,
     scanner: Scanner | None = None,
+    embedder: Embedder | None = None,
     settings: Settings | None = None,
 ) -> AsyncIterator[AsyncClient]:
     verifier = TokenVerifier(
@@ -63,6 +69,7 @@ async def make_client(
         maker=test_db.app_maker,
         store=store,
         scanner=scanner,
+        embedder=embedder,
     )
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
         yield c
@@ -105,3 +112,39 @@ async def add_member(
             {"i": ISSUER, "s": sub, "u": user.id},
         )
     return sub, membership_id
+
+
+async def upload_document(
+    client: AsyncClient,
+    base: str,
+    owner: str,
+    data: bytes,
+    content_type: str = "text/plain",
+    *,
+    declared_size: int | None = None,
+    filename: str = "doc.txt",
+) -> dict[str, object]:
+    r = await client.post(
+        f"{base}/knowledge/documents",
+        json={
+            "title": "Doc",
+            "filename": filename,
+            "content_type": content_type,
+            "size_bytes": declared_size or len(data),
+        },
+        headers=auth(owner),
+    )
+    assert r.status_code == 201, r.text
+    ticket = r.json()["upload"]
+    async with httpx.AsyncClient() as s3:
+        put = await s3.post(
+            ticket["url"], data=ticket["fields"], files={"file": ("doc", data, content_type)}
+        )
+    assert put.status_code in {200, 201, 204}, put.text
+    doc_id = r.json()["document"]["id"]
+    done = await client.post(f"{base}/knowledge/documents/{doc_id}/complete", headers=auth(owner))
+    assert done.status_code == 202, done.text
+    doc: dict[str, object] = (
+        await client.get(f"{base}/knowledge/documents/{doc_id}", headers=auth(owner))
+    ).json()
+    return doc

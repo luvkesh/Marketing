@@ -22,6 +22,7 @@ from mos.knowledge.embeddings import embedder_from_settings
 from mos.model_gateway.service import build_gateway
 from mos.orchestration import client as temporal
 from mos.orchestration.activities import (
+    AccountSyncActivities,
     AgentActivities,
     ApprovalActivities,
     GraphActivities,
@@ -31,6 +32,7 @@ from mos.orchestration.activities import (
 from mos.orchestration.agent_tasks import AgentServices
 from mos.orchestration.queues import POOLS, Pool, task_queue
 from mos.orchestration.workflows import (
+    AccountSyncWorkflow,
     AgentTaskWorkflow,
     ApprovalWaitWorkflow,
     IntegrationSyncWorkflow,
@@ -60,7 +62,9 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         review = ReviewActivities(deps.maker)
         waits = ApprovalActivities(deps.maker)
         graph = GraphActivities(deps.maker)
+        accounts = AccountSyncActivities(deps.maker)
         workflows: list[type] = [
+            AccountSyncWorkflow,
             IntegrationSyncWorkflow,
             AgentTaskWorkflow,
             WeeklyReviewWorkflow,
@@ -75,6 +79,8 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             waits.check,
             waits.expire,
             graph.step,
+            accounts.plan,
+            accounts.review,
         ]
     if pool == "agents":
         if deps.agents is None:

@@ -7,7 +7,7 @@ with the decision. Nothing here can be reached by an agent.
 
 import json
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta
 from uuid import UUID
 
 from sqlalchemy import select
@@ -39,6 +39,7 @@ from mos.governance.models import ActionRequest
 from mos.integrations.models import IntegrationAccount
 from mos.measurement import service as measurement
 from mos.measurement.models import DataSource
+from mos.outbox import service as outbox
 
 
 @dataclass(frozen=True)
@@ -268,6 +269,8 @@ async def connect(
         row.id,
         {"platform": platform, "realm": realm, "action_request_id": str(redeemed.request.id)},
     )
+    # The relay starts the account's scheduled syncs (AccountSync) on this event.
+    await _changed(session, ctx, row, "integration.connected")
     return Outcome(row, created=True)
 
 
@@ -325,7 +328,63 @@ async def revoke(
         row.id,
         {"platform": row.platform, "action_request_id": str(redeemed.request.id)},
     )
+    await _changed(session, ctx, row, "integration.revoked")
     return Outcome(row)
+
+
+async def _changed(
+    session: AsyncSession, ctx: OrgContext, row: IntegrationAccount, event_type: str
+) -> None:
+    await outbox.emit(
+        session,
+        ctx,
+        event_type,
+        "integration_account",
+        row.id,
+        {"platform": row.platform, "status": row.status, "realm": row.data_realm},
+        brand_id=row.brand_id,
+    )
+
+
+@dataclass(frozen=True)
+class ScheduledSync:
+    """What an account's scheduled syncs do next (the AccountSync workflow)."""
+
+    status: str
+    # False ends them: the account was revoked, never connected, or reports no numbers.
+    active: bool
+    # True while connected. An expired account is not synced, but its source's freshness is
+    # still reviewed, so the stale alert says it needs reconnecting.
+    sync: bool
+    resources: tuple[str, ...]
+    window: SyncWindow | None
+    interval_hours: int
+    data_source_id: UUID | None
+
+
+async def scheduled_sync(
+    session: AsyncSession, brand_id: UUID, account_id: UUID, today: date
+) -> ScheduledSync:
+    """The latest complete days, reaching back over the source's settlement window so
+    numbers the platform revises are read again (re-syncing never double counts)."""
+    row = await get_account(session, brand_id, account_id)
+    profile = connector_for(row.platform).profile
+    source = await session.get(DataSource, row.data_source_id) if row.data_source_id else None
+    if row.status in ("revoked", "error") or source is None or not profile.sync_resources:
+        return ScheduledSync(
+            row.status, False, False, (), None, profile.sync_interval_hours, row.data_source_id
+        )
+    end = today - timedelta(days=1)
+    window = SyncWindow(end - timedelta(days=max(source.settlement_days, 1)), end)
+    return ScheduledSync(
+        row.status,
+        True,
+        row.status == "connected",
+        profile.sync_resources,
+        window,
+        profile.sync_interval_hours,
+        source.id,
+    )
 
 
 @dataclass(frozen=True)
@@ -381,6 +440,7 @@ async def sync(
         row.last_error = "credential expired; reconnect the account"
         await session.flush()
         await audit.record(session, ctx, "integration.expired", "integration_account", row.id, {})
+        await _changed(session, ctx, row, "integration.expired")
         return SyncOutcome(
             problem=ProblemError(409, "integration_expired", "reconnect this account")
         )

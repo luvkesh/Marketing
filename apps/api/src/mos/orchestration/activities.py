@@ -21,16 +21,20 @@ from mos.core.storage import ObjectStore
 from mos.governance import approvals
 from mos.governance.models import Approval
 from mos.integrations import service as integrations
+from mos.measurement import service as measurement
 from mos.orchestration import agent_tasks, task_graph, weekly_review
 from mos.orchestration.agent_tasks import AgentServices
 from mos.orchestration.types import (
+    AccountSyncRequest,
     AgentTaskReport,
     AgentTaskRequest,
     ApprovalOutcome,
+    FreshnessOutcome,
     GraphRequest,
     GraphStep,
     ReviewPlan,
     ReviewRequest,
+    SyncPlan,
     SyncReport,
     SyncRequest,
 )
@@ -234,6 +238,47 @@ class ApprovalActivities:
             if row is None:
                 raise as_application_error(not_found("approval"))
             return ApprovalOutcome(approval_id=row.id, status=row.status, expires_at=row.expires_at)
+
+
+@dataclass
+class AccountSyncActivities:
+    """Plans an account's scheduled syncs and reviews its source's freshness."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="account_sync_plan")
+    async def plan(self, request: AccountSyncRequest) -> SyncPlan:
+        today = datetime.now(UTC).date()
+        async with tenant_session(_system(request.org_id), self.maker) as session:
+            try:
+                next_sync = await integrations.scheduled_sync(
+                    session, request.brand_id, request.account_id, today
+                )
+            except ProblemError as problem:
+                raise as_application_error(problem) from None
+        window = next_sync.window
+        return SyncPlan(
+            status=next_sync.status,
+            active=next_sync.active,
+            sync=next_sync.sync,
+            resources=list(next_sync.resources),
+            window_start=window.start if window else None,
+            window_end=window.end if window else None,
+            interval_seconds=request.interval_seconds or next_sync.interval_hours * 3600,
+            data_source_id=next_sync.data_source_id,
+        )
+
+    @activity.defn(name="source_freshness_review")
+    async def review(self, org_id: UUID, source_id: UUID) -> FreshnessOutcome:
+        ctx = _system(org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            try:
+                found = await measurement.review_freshness(
+                    session, ctx, source_id, datetime.now(UTC)
+                )
+            except ProblemError as problem:
+                raise as_application_error(problem) from None
+        return FreshnessOutcome(freshness=found.freshness.status, alert=found.alert)
 
 
 @asynccontextmanager

@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #53 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #54 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,11 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "scheduled syncs" (stacked on source freshness): backlog 2.6.7, second part (stale alerts), and the scheduled syncs INTEGRATION_MATRIX promised for 2.2.x.
+  - `AccountSync` workflow per connected account: every 6 hours (the connector's `sync_interval_hours`) it syncs the latest complete days, back over the settlement window, as `IntegrationSync` children, then reviews the source's freshness. One `measurement.source.stale` alert per stale spell (a source that never synced counts from its creation) and `measurement.source.resolved` when it ends (`data_source.stale_alerted_at`, migration 0025), each audited. Expired accounts are reviewed, not synced; a revoke ends the run.
+  - Integrations now emit `integration.connected` / `revoked` / `expired` outbox events. The relay starts `AccountSync` on connect (signal-with-start) and signals it on revoke and expiry, so it reacts at once.
+  - Verified: 3 tests on the database (the next sync's window and settlement, expired accounts, one alert per spell, resolved on sync and on revoke, integration events), 2 against the Temporal dev server (the relay starts syncs on connect and a relayed revoke ends them; an account that cannot sync raises one stale alert over several rounds and through continue-as-new). Run 3 times. Full API suite: 981 passed.
+  - Not yet: notifications for alerts (email, in-app), per-account sync settings, ECS services for workers and the relay (OD-09), backfill of older history on connect.
 - P2 PR "source freshness" (stacked on the outbox relay): backlog 2.6.7, first part (acceptance: stale badge).
   - `data_source.last_synced_at` (migration 0024, filled from earlier runs): set by every new sync run and by a connector sync that finds nothing new (audit `measurement.sync_run.unchanged`); a retried upload leaves it alone. `mos.measurement.freshness` turns it and the SLA into `fresh`, `stale` (with `stale_since`), `never_synced` or `no_sla` when read. Connected accounts' sources take the connector's SLA (36 hours).
   - API: sources (list, create, explain) carry `last_synced_at`, `freshness` and `stale_since`. Web: a freshness badge and a sentence per account on Integrations and per source in the Inspector, and a "Stale data" warning on a KPI result fed by a stale source.

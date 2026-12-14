@@ -9,7 +9,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from sqlalchemy import exists, select, text
@@ -23,9 +23,11 @@ from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
 from mos.core.storage import ObjectStore
 from mos.measurement.engine import InputRow, calculate, unavailable
+from mos.measurement.freshness import SourceFreshness, assess
 from mos.measurement.models import DataSource, MetricCalculation, MetricObservation, SyncRun
 from mos.measurement.registry import KpiDefinition, registry
 from mos.measurement.values import MetricValue
+from mos.outbox import service as outbox
 
 MAX_OBSERVATIONS = 10_000
 # Sources filled by API upload. Connector sources are filled by their sync workers.
@@ -115,6 +117,50 @@ async def set_source_status(
             {"from": previous, "to": status},
         )
     return source
+
+
+@dataclass(frozen=True)
+class FreshnessReview:
+    freshness: SourceFreshness
+    # The alert this review sent, if any.
+    alert: Literal["stale", "resolved"] | None = None
+
+
+async def review_freshness(
+    session: AsyncSession, ctx: OrgContext, source_id: UUID, now: datetime
+) -> FreshnessReview:
+    """One alert when an active source goes stale (``measurement.source.stale``) and one
+    when that is over (``measurement.source.resolved``: it synced, or it was deactivated),
+    each with an audit event and an outbox event. A source that never synced is overdue
+    once its SLA has passed since it was created."""
+    source = await session.get(DataSource, source_id, with_for_update=True)
+    if source is None:
+        raise not_found("data source")
+    state = assess(source.last_synced_at, source.freshness_sla_hours, now)
+    sla = source.freshness_sla_hours
+    due = (source.last_synced_at or source.created_at) + timedelta(hours=sla or 0)
+    overdue = sla is not None and source.status == "active" and now > due
+    alert: Literal["stale", "resolved"] | None = None
+    if overdue and source.stale_alerted_at is None:
+        alert, source.stale_alerted_at = "stale", now
+    elif not overdue and source.stale_alerted_at is not None:
+        alert, source.stale_alerted_at = "resolved", None
+    if alert is not None:
+        await session.flush()
+        data = {
+            "source_id": str(source.id),
+            "freshness": state.status,
+            "last_synced_at": source.last_synced_at.isoformat() if source.last_synced_at else None,
+            "due": due.isoformat(),
+            "sla_hours": sla,
+            "source_status": source.status,
+        }
+        event = f"measurement.source.{alert}"
+        await audit.record(session, ctx, event, "data_source", source.id, data)
+        await outbox.emit(
+            session, ctx, event, "data_source", source.id, data, brand_id=source.brand_id
+        )
+    return FreshnessReview(state, alert)
 
 
 async def get_source(session: AsyncSession, brand_id: UUID, source_id: UUID) -> DataSource:

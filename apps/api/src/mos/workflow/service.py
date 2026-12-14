@@ -3,7 +3,7 @@ one transaction with its audit event and its outbox event."""
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from sqlalchemy import func, select
@@ -236,3 +236,103 @@ async def _not_allowed(
     if request.decision != "allow":
         return f"the Action Gateway decided {request.decision}"
     return None
+
+
+# --- runs: reading and holding (backlog 2.2.6) ---------------------------------------------
+
+RunStatus = Literal["active", "held", "ended", "all"]
+
+
+@dataclass(frozen=True)
+class RunSummary:
+    instance: WorkflowInstance
+    # Tasks per state.
+    tasks: dict[str, int]
+
+
+def _status_filter(status: RunStatus) -> list[Any]:
+    if status == "active":
+        return [WorkflowInstance.state.in_(sorted(sm.ACTIVE))]
+    if status == "held":
+        return [WorkflowInstance.state.in_(sorted(sm.HOLDS))]
+    if status == "ended":
+        return [WorkflowInstance.state.in_(sorted(sm.TERMINAL))]
+    return []
+
+
+async def list_runs(
+    session: AsyncSession, brand_id: UUID, status: RunStatus = "all", limit: int = 50
+) -> list[RunSummary]:
+    """A brand's workflow runs, newest first, with how many tasks are in each state."""
+    instances = list(
+        await session.scalars(
+            select(WorkflowInstance)
+            .where(WorkflowInstance.brand_id == brand_id, *_status_filter(status))
+            .order_by(WorkflowInstance.created_at.desc(), WorkflowInstance.id.desc())
+            .limit(limit)
+        )
+    )
+    counts: dict[UUID, dict[str, int]] = {i.id: {} for i in instances}
+    if instances:
+        rows = await session.execute(
+            select(Task.workflow_instance_id, Task.state, func.count())
+            .where(Task.workflow_instance_id.in_(list(counts)))
+            .group_by(Task.workflow_instance_id, Task.state)
+        )
+        for instance_id, state, n in rows:
+            counts[instance_id][state] = n
+    return [RunSummary(i, counts[i.id]) for i in instances]
+
+
+@dataclass(frozen=True)
+class RunGraph:
+    instance: WorkflowInstance
+    # By depth, then key: the order the graph view lays them out in.
+    tasks: list[Task]
+    # Task id -> the ids of the tasks it waits for.
+    depends_on: dict[UUID, list[UUID]]
+
+
+async def load_run(session: AsyncSession, brand_id: UUID, instance_id: UUID) -> RunGraph | None:
+    instance = await session.get(WorkflowInstance, instance_id)
+    if instance is None or instance.brand_id != brand_id:
+        return None
+    tasks = list(
+        await session.scalars(
+            select(Task)
+            .where(Task.workflow_instance_id == instance_id)
+            .order_by(Task.depth, Task.key)
+        )
+    )
+    depends_on: dict[UUID, list[UUID]] = {t.id: [] for t in tasks}
+    if tasks:
+        edges = await session.execute(
+            select(TaskDependency.task_id, TaskDependency.depends_on_task_id).where(
+                TaskDependency.task_id.in_(list(depends_on))
+            )
+        )
+        for task_id, parent in edges:
+            depends_on[task_id].append(parent)
+    return RunGraph(instance, tasks, depends_on)
+
+
+async def pause_run(
+    session: AsyncSession, ctx: OrgContext, instance: WorkflowInstance, reason: str
+) -> WorkflowInstance:
+    """Holds a run: the task graph starts nothing new until it is resumed. Tasks already
+    running finish (their model calls are paid for); the Action Gateway's pause switches
+    are what stop external actions."""
+    moved = await transition(session, ctx, instance, "paused", Evidence(reason=reason))
+    assert isinstance(moved, WorkflowInstance)  # noqa: S101
+    return moved
+
+
+async def resume_run(
+    session: AsyncSession, ctx: OrgContext, instance: WorkflowInstance, reason: str | None
+) -> WorkflowInstance:
+    """Returns a paused run to the state it was paused in."""
+    if instance.state != "paused" or instance.held_from is None:
+        raise sm.InvalidTransitionError(instance.state, "resume", "only a paused run resumes")
+    moved = await transition(session, ctx, instance, instance.held_from, Evidence(reason=reason))
+    assert isinstance(moved, WorkflowInstance)  # noqa: S101
+    return moved

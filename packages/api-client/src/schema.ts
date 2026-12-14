@@ -3066,6 +3066,90 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Site Changes
+         * @description Newest first.
+         */
+        get: operations["list_site_changes_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes_get"];
+        put?: never;
+        /**
+         * Draft Site Change
+         * @description Drafts a change of one page: an update (``page_ref``; the page is read from the CMS
+         *     and kept as it was) or a new page (``page_kind`` and ``slug``). Refused with
+         *     ``protected_zone`` when a zone covers the page. It supersedes the page's open change.
+         */
+        post: operations["draft_site_change_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Site Change */
+        get: operations["get_site_change_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide Site Change
+         * @description Approves (its newest checks passed) or rejects (with a note) a change in review; its
+         *     writer cannot decide it.
+         */
+        post: operations["decide_site_change_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit Site Change
+         * @description Sends a draft for review: its checks run and are kept with it.
+         */
+        post: operations["submit_site_change_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/pages": {
         parameters: {
             query?: never;
@@ -4920,6 +5004,25 @@ export interface components {
             preview: components["schemas"]["AutonomyPreviewOut"];
             setting: components["schemas"]["AutonomyOut"];
         };
+        /**
+         * BeforeOut
+         * @description The page as the CMS returned it when the change was drafted.
+         */
+        BeforeOut: {
+            /** Fields */
+            fields: {
+                [key: string]: string;
+            };
+            /**
+             * Read At
+             * Format: date-time
+             */
+            read_at: string;
+            /** Url */
+            url: string | null;
+            /** Version */
+            version: string;
+        };
         /** BrandCreate */
         BrandCreate: {
             /**
@@ -5713,6 +5816,44 @@ export interface components {
             edit_reason: string;
             /** @description The newer approved version an edit would send. */
             edit_version: components["schemas"]["VersionRef"] | null;
+        };
+        /** CheckOut */
+        CheckOut: {
+            /** Check */
+            check: string;
+            /** Findings */
+            findings: components["schemas"]["FindingOut"][];
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "passed" | "failed" | "warned";
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "error" | "warning";
+            /** Version */
+            version: number;
+        };
+        /** ChecksOut */
+        ChecksOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Checks */
+            checks: components["schemas"]["CheckOut"][];
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "passed" | "failed";
+            /** Registry */
+            registry: string[];
+            /** Stage */
+            stage: string;
         };
         /** ClaimAction */
         ClaimAction: {
@@ -6660,6 +6801,15 @@ export interface components {
             confirmed: components["schemas"]["FactOut"][];
             /** Proposals */
             proposals: components["schemas"]["FactOut"][];
+        };
+        /** FindingOut */
+        FindingOut: {
+            /** Excerpt */
+            excerpt: string | null;
+            /** Field */
+            field: string;
+            /** Rule */
+            rule: string;
         };
         /**
          * FormatLimits
@@ -10565,6 +10715,101 @@ export interface components {
             authorization_url: string;
             sign_in: components["schemas"]["SignInOut"];
         };
+        /** SiteChangeIn */
+        SiteChangeIn: {
+            /** Claim Ids */
+            claim_ids?: string[];
+            /**
+             * Fields
+             * @description title, body (HTML from the allowlist), excerpt, meta_title, meta_description, canonical. An update keeps the page's other fields.
+             */
+            fields: {
+                [key: string]: string;
+            };
+            /**
+             * Page Kind
+             * @description A new page.
+             */
+            page_kind?: string | null;
+            /**
+             * Page Ref
+             * @description An update: the CMS's id of the page.
+             */
+            page_ref?: string | null;
+            /**
+             * Slug
+             * @description A new page.
+             */
+            slug?: string | null;
+        };
+        /** SiteChangeOut */
+        SiteChangeOut: {
+            before: components["schemas"]["BeforeOut"] | null;
+            /** Before Version */
+            before_version: string | null;
+            /** Claim Ids */
+            claim_ids: string[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decided By */
+            decided_by: string | null;
+            /** Decision Note */
+            decision_note: string | null;
+            /**
+             * Fields
+             * @description The page's text after the change.
+             */
+            fields: {
+                [key: string]: string;
+            };
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "update" | "new";
+            /** Page Kind */
+            page_kind: string;
+            /** Page Ref */
+            page_ref: string | null;
+            /** Path */
+            path: string;
+            qa: components["schemas"]["ChecksOut"] | null;
+            /**
+             * Site Id
+             * Format: uuid
+             */
+            site_id: string;
+            /** Slug */
+            slug: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "in_review" | "approved" | "rejected" | "superseded";
+            /** Submitted At */
+            submitted_at: string | null;
+            /** Superseded At */
+            superseded_at: string | null;
+            /** Superseded By Id */
+            superseded_by_id: string | null;
+        };
         /** SiteIn */
         SiteIn: {
             /**
@@ -11532,6 +11777,16 @@ export interface components {
             query: string;
             /** Results */
             results: components["schemas"]["SearchHitOut"][];
+        };
+        /** DecisionIn */
+        mos__api__website_routes__DecisionIn: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "approved" | "rejected";
+            /** Note */
+            note?: string | null;
         };
     };
     responses: never;
@@ -18860,6 +19115,184 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SiteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_site_changes_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes_get: {
+        parameters: {
+            query?: {
+                status?: ("draft" | "in_review" | "approved" | "rejected" | "superseded") | null;
+            };
+            header?: never;
+            path: {
+                site_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteChangeOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_site_change_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteChangeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_site_change_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                change_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_site_change_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                change_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["mos__api__website_routes__DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_site_change_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__submit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                change_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteChangeOut"];
                 };
             };
             /** @description Validation Error */

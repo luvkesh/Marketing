@@ -226,7 +226,7 @@ Started 2026-12-14, after the P3 exit criteria passed in tests (3.6.1) and the P
 ### E4.3 Asset library
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| 4.3.1 | `creative_asset`, `asset_version`, `asset_license`: upload through a presigned S3 URL and the malware scan (as knowledge documents, 1.5.1), SHA-256 unique per brand, perceptual hash for images, licence with scope and expiry, origin and generation metadata; API, audit, isolation, export and purge | L | 1.5.1 | uploading the same bytes again returns the existing version; a near-duplicate image is flagged |
+| 4.3.1 | `creative_asset`, `asset_version`, `asset_license` (part 1 built 2026-12-14: assets and versions, image upload with type, malware, size, hash and perceptual-hash checks, dedup per brand, search and archive; licences next): upload through a presigned S3 URL and the malware scan (as knowledge documents, 1.5.1), SHA-256 unique per brand, perceptual hash for images, licence with scope and expiry, origin and generation metadata; API, audit, isolation, export and purge | L | 1.5.1 | uploading the same bytes again returns the existing version; a near-duplicate image is flagged |
 | 4.3.2 | Generation dedup: a generation or render request keyed by a hash of provider, model, prompt and inputs returns the existing version instead of generating again | S | 4.3.1, 4.2.4 | a repeated request costs nothing and says it reused a version |
 | 4.3.3 | Asset library page: grid and list, search by title, tag, kind and licence, versions with their metadata, licence and expiry badges, upload | M | 4.3.1 | an expired licence is shown and blocks use in new adaptations |
 

@@ -268,6 +268,7 @@ async def test_the_plan_deletes_children_before_parents(purge_maker: Maker) -> N
     for child, parent in [
         ("approval", "action_request"),
         ("knowledge_chunk", "knowledge_document"),
+        ("asset_version", "creative_asset"),
         ("task_dependency", "task"),
         ("integration_account", "integration_credential"),
         ("membership", "organization"),
@@ -278,6 +279,7 @@ async def test_the_plan_deletes_children_before_parents(purge_maker: Maker) -> N
     keyed = {t.name: t.key_columns for t in await _plan(purge_maker) if t.key_columns}
     assert keyed == {
         "action_execution": ("raw_storage_key",),
+        "asset_version": ("storage_key", "editable_source_storage_key"),
         "data_export": ("storage_key",),
         "knowledge_document": ("storage_key",),
         "research_source": ("snapshot_storage_key", "text_storage_key"),

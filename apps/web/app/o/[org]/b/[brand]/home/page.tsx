@@ -1,6 +1,8 @@
 import { Badge, Card, PageHeader } from "@mos/ui";
+import Link from "next/link";
 
 import { api, data } from "@/lib/api";
+import { attentionItems } from "@/lib/attention";
 
 interface Step {
   label: string;
@@ -16,7 +18,7 @@ export default async function BrandHome({
   const { org, brand } = await params;
   const client = await api(`/o/${org}/b/${brand}/home`);
   const path = { params: { path: { org_id: org, brand_id: brand } } };
-  const [profile, guidelines, objectives, weights, documents, facts] = await Promise.all([
+  const [profile, guidelines, objectives, weights, documents, facts, publications, accounts] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/guidelines", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", path).then((r) => data(r)),
@@ -27,7 +29,10 @@ export default async function BrandHome({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/knowledge/documents", path)
       .then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/facts", path).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", path).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", path).then((r) => data(r)),
   ]);
+  const attention = attentionItems(publications, accounts, `/o/${org}/b/${brand}`);
   const ready = documents.filter((d) => d.status === "ready").length;
   const incomplete = objectives.filter((o) => o.missing.length > 0).length;
   const steps: Step[] = [
@@ -73,6 +78,24 @@ export default async function BrandHome({
             : `${remaining} setup steps remain before agents can plan for this brand.`
         }
       />
+      {attention.length ? (
+        <Card className="mb-6" role="region" aria-label="Needs attention">
+          <h2 className="mb-3 font-medium">Needs attention</h2>
+          <ul className="flex flex-col gap-2 text-[13px]">
+            {attention.map((item) => (
+              <li key={item.key} className="flex flex-wrap items-center justify-between gap-2">
+                <span className="flex flex-wrap items-center gap-2">
+                  <Badge tone={item.tone}>{item.label}</Badge>
+                  {item.text}
+                </span>
+                <Link className="text-accent hover:underline" href={item.href}>
+                  Open
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
       <Card>
         <h2 className="mb-4 font-medium">Brand setup</h2>
         <ol className="flex flex-col divide-y divide-border">

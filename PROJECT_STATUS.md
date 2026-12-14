@@ -12,6 +12,10 @@ Last updated: 2026-12-14 · Current phase: **P5 Multichannel organic publishing 
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P5 PR "Needs attention on the home page": backlog 5.3.3 (the in-app notice; P5 exit criterion 3 in part).
+  - The brand's home lists first what waits on a person: held, failed and unknown publications and posts to make by hand (with the API's reason, linked to the Studio's publishing list), and accounts whose sign-in expired or failed (linked to Integrations). `lib/attention.ts`.
+  - Not done: an email or push notice (no notification channel exists yet).
+  - Verified: vitest `test/attention.test.ts`; e2e `integrations.spec.ts` (an expired simulated account shows on the home page and links to Integrations); web types and lint.
 - P5 PR "Post numbers": backlog 5.5.1 (P5 exit criterion 5), on the simulated platforms.
   - The twins sync `post_metrics`: each live post made in the window, with lifetime numbers as of the window's last day, stored as `post` observations by the platform's post id (grain `lifetime`), raw response kept. Each reports only what its platform does (Instagram no link clicks) and sometimes withholds reach. Connecting a twin now creates its measurement source (28 settlement days).
   - `mos.measurement.posts.post_metrics`: the post's newest snapshot, KPIs `impressions`, `er_impressions`, `er_reach`, `ctr` from the registry in code (no calculation stored), each with the observations used and the sync runs they came from; a metric the platform withheld or does not report makes the KPI unavailable with the reason, never zero.

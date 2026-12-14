@@ -4,6 +4,7 @@ const NAMES: Record<string, string> = {
   ga4: "Google Analytics 4",
   search_console: "Google Search Console",
   facebook_pages: "Facebook Pages",
+  instagram: "Instagram",
 };
 
 /** "ga4" → "Google Analytics 4"; otherwise "simulated_social" → "Simulated social". */

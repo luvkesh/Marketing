@@ -9,6 +9,7 @@ code, never Meta's message or the token.
 
 import json
 from collections.abc import Mapping
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 import httpx
@@ -30,6 +31,8 @@ THROTTLE_CODES = {4, 17, 32, 613, 80001, 80002}
 SIGN_IN_CODES = {3, 10, 102, 190}
 # The guide gives no fixed wait; platform limits use a rolling one-hour window.
 DEFAULT_WAIT_SECONDS = 15 * 60
+# Most result pages read when following ``after`` cursors.
+MAX_PAGES = 20
 
 
 def _regain_seconds(response: httpx.Response) -> float:
@@ -91,3 +94,19 @@ class GraphApi:
             raise TransientError(f"{self.product} could not be reached") from exc
         raise_for(response, self.product, what)
         return response.json()
+
+
+def insights_day(end_time: Any) -> date:
+    """A daily insights value's ``end_time`` is the end of the day it covers (Page insights:
+    the first value of a query is ``since`` plus one), so the day is the date before it."""
+    try:
+        moment = datetime.fromisoformat(str(end_time).replace("+0000", "+00:00"))
+    except ValueError:
+        raise PermanentError(f"Meta returned an unreadable end_time: {end_time!r}") from None
+    return moment.astimezone(UTC).date() - timedelta(days=1)
+
+
+def insights_count(value: Any) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise PermanentError(f"Meta returned a value that is not a whole count: {value!r}")
+    return value

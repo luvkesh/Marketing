@@ -366,6 +366,33 @@ class SiteReadReport(BaseModel):
     reason: str | None = None
 
 
+class ProfileDraftRunRequest(BaseModel):
+    """Draft guideline proposals from a site read (``ProfileDraft``, backlog 3.2.1)."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    draft_id: UUID
+
+    @property
+    def workflow_id(self) -> str:
+        return f"profile-draft:{self.draft_id}"
+
+
+class ProfileDraftStep(BaseModel):
+    """What runs next: the brand profiler's task, or nothing."""
+
+    next: Literal["draft", "done"]
+    task_id: UUID | None = None
+    status: str
+    reason: str | None = None
+
+
+class ProfileDraftReport(BaseModel):
+    draft_id: UUID
+    status: str
+    reason: str | None = None
+
+
 class MonthlyPlanRunRequest(BaseModel):
     """Draft one requested monthly plan (``MonthlyPlan``, backlog 3.4.3)."""
 

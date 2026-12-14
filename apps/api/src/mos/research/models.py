@@ -59,6 +59,11 @@ CAPTURE_STATUSES = ("requested", "captured", "refused", "failed")
 # (the site could not be read: unknown host, robots.txt unreachable...).
 SITE_READ_STATUSES = ("requested", "reading", "read", "failed")
 OPEN_SITE_READ = ("requested", "reading")
+# Guideline proposals from a site read (backlog 3.2.1): requested (waiting for the workflow),
+# drafting (the brand profiler is reading), proposed (its proposals wait on the Guidelines
+# page), failed (with the reason; ask again).
+PROFILE_DRAFT_STATUSES = ("requested", "drafting", "proposed", "failed")
+OPEN_PROFILE_DRAFT = ("requested", "drafting")
 # A question for the research agent: requested (waiting for the workflow), researching,
 # answered (its findings are proposals people accept or reject one by one), failed (with
 # the reason; ask again).
@@ -371,4 +376,62 @@ class ResearchQuestion(IdMixin, TimestampMixin, Base):
     proposals: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
     reason: Mapped[str | None] = mapped_column(String(1000))
     data_realm: Mapped[str] = mapped_column(String(10))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class ResearchProfileDraft(IdMixin, TimestampMixin, Base):
+    """A person's request for guideline proposals from a read of the brand's own site
+    (backlog 3.2.1). The brand profiler reads the site's pages and proposes guideline
+    sections; each becomes an AI-proposed section (``brand.service.propose_section``) that a
+    person confirms or rejects on the Guidelines page. Nothing is confirmed here."""
+
+    __tablename__ = "research_profile_draft"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "site_read_id"],
+            [
+                "research_site_read.organization_id",
+                "research_site_read.brand_id",
+                "research_site_read.id",
+            ],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "agent_execution_id"],
+            ["agent_execution.organization_id", "agent_execution.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "workflow_instance_id"],
+            ["workflow_instance.organization_id", "workflow_instance.id"],
+        ),
+        CheckConstraint(_in("status", PROFILE_DRAFT_STATUSES), name="status_valid"),
+        CheckConstraint(
+            "status <> 'proposed' OR agent_execution_id IS NOT NULL", name="proposed_has_run"
+        ),
+        CheckConstraint("status <> 'failed' OR reason IS NOT NULL", name="failed_has_reason"),
+        Index("ix_research_profile_draft_brand", "brand_id", "created_at"),
+        Index(
+            "uq_research_profile_draft_open",
+            "organization_id",
+            "brand_id",
+            unique=True,
+            postgresql_where=text("status IN ('requested', 'drafting')"),
+        ),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    site_read_id: Mapped[UUID]
+    status: Mapped[str] = mapped_column(String(10), default="requested")
+    requested_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    workflow_instance_id: Mapped[UUID | None]
+    agent_execution_id: Mapped[UUID | None]
+    summary: Mapped[str | None] = mapped_column(Text)
+    gaps: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    confidence: Mapped[str | None] = mapped_column(String(6))
+    # The agent's proposals as kept: section, text, rationale, citations (source_id, quote,
+    # title, url), warnings, and guideline_id, the AI-proposed guideline section version.
+    proposals: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    reason: Mapped[str | None] = mapped_column(String(1000))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

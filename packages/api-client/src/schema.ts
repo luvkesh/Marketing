@@ -1826,6 +1826,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/research/profile-drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Profile Drafts */
+        get: operations["list_profile_drafts_api_v1_orgs__org_id__brands__brand_id__research_profile_drafts_get"];
+        put?: never;
+        /**
+         * Request Profile Draft
+         * @description Asks the brand profiler for guideline proposals from a finished site read. Its
+         *     proposals wait on the Guidelines page; none is confirmed without a person.
+         */
+        post: operations["request_profile_draft_api_v1_orgs__org_id__brands__brand_id__research_profile_drafts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/research/profile-drafts/{draft_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Profile Draft */
+        get: operations["get_profile_draft_api_v1_orgs__org_id__brands__brand_id__research_profile_drafts__draft_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/research/questions": {
         parameters: {
             query?: never;
@@ -6416,6 +6455,98 @@ export interface components {
              * @enum {string}
              */
             kind: "metric_calculation";
+        };
+        /** ResearchProfileCitationOut */
+        ResearchProfileCitationOut: {
+            /** Quote */
+            quote: string;
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+            /** Title */
+            title: string | null;
+            /** Url */
+            url: string | null;
+        };
+        /** ResearchProfileDraftIn */
+        ResearchProfileDraftIn: {
+            /**
+             * Site Read Id
+             * Format: uuid
+             * @description A finished read of the brand's own website.
+             */
+            site_read_id: string;
+        };
+        /**
+         * ResearchProfileDraftOut
+         * @description A request for guideline proposals from a site read, and the brand profiler's answer.
+         *     ``reason`` says why it failed (no active agent version, no usable answer...).
+         */
+        ResearchProfileDraftOut: {
+            /** Confidence */
+            confidence: ("low" | "medium" | "high") | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /** Gaps */
+            gaps: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Proposals */
+            proposals: components["schemas"]["ResearchProfileProposalOut"][];
+            /** Reason */
+            reason: string | null;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /**
+             * Site Read Id
+             * Format: uuid
+             */
+            site_read_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "requested" | "drafting" | "proposed" | "failed";
+            /** Summary */
+            summary: string | null;
+        };
+        /**
+         * ResearchProfileProposalOut
+         * @description One proposed guideline section; it waits on the Guidelines page as ``guideline_id``
+         *     until a person confirms or rejects it.
+         */
+        ResearchProfileProposalOut: {
+            /** Citations */
+            citations: components["schemas"]["ResearchProfileCitationOut"][];
+            /**
+             * Guideline Id
+             * Format: uuid
+             */
+            guideline_id: string;
+            /** Rationale */
+            rationale: string;
+            /** Section */
+            section: string;
+            /** Text */
+            text: string;
+            /**
+             * Warnings
+             * @description What a person should check before accepting it.
+             */
+            warnings: string[];
         };
         /** ResearchProposalCitationOut */
         ResearchProposalCitationOut: {
@@ -12597,6 +12728,109 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResearchFindingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_profile_drafts_api_v1_orgs__org_id__brands__brand_id__research_profile_drafts_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchProfileDraftOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_profile_draft_api_v1_orgs__org_id__brands__brand_id__research_profile_drafts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResearchProfileDraftIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchProfileDraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_profile_draft_api_v1_orgs__org_id__brands__brand_id__research_profile_drafts__draft_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchProfileDraftOut"];
                 };
             };
             /** @description Validation Error */

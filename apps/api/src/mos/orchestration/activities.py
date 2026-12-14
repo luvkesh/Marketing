@@ -33,6 +33,7 @@ from mos.orchestration import (
     agent_tasks,
     monthly_plan,
     opportunity_suggestion,
+    profile_draft,
     research_question,
     task_graph,
     weekly_review,
@@ -57,6 +58,8 @@ from mos.orchestration.types import (
     OrgDeletionCheck,
     OrgDeletionReport,
     OrgDeletionRequest,
+    ProfileDraftRunRequest,
+    ProfileDraftStep,
     ResearchQuestionRunRequest,
     ResearchQuestionStep,
     RetentionReport,
@@ -381,6 +384,40 @@ class OpportunitySuggestionActivities:
         ctx = _system(request.org_id)
         async with tenant_session(ctx, self.maker) as session:
             return await opportunity_suggestion.fail(session, ctx, request, reason)
+
+
+@dataclass
+class ProfileDraftActivities:
+    """The profile draft's database steps (profile_draft.py), each its own transaction."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="profile_draft_prepare")
+    async def prepare(self, request: ProfileDraftRunRequest) -> ProfileDraftStep:
+        info = activity.info()
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await profile_draft.prepare(
+                    session, ctx, request, f"{info.workflow_id}/{info.workflow_run_id}"
+                )
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="profile_draft_record")
+    async def record(self, request: ProfileDraftRunRequest, task_id: UUID) -> ProfileDraftStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await profile_draft.record(session, ctx, request, task_id)
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="profile_draft_fail")
+    async def fail(self, request: ProfileDraftRunRequest, reason: str) -> ProfileDraftStep:
+        ctx = _system(request.org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            return await profile_draft.fail(session, ctx, request, reason)
 
 
 @dataclass

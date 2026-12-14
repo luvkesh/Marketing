@@ -34,6 +34,7 @@ from mos.orchestration.activities import (
     GraphActivities,
     MonthlyPlanActivities,
     OpportunitySuggestionActivities,
+    ProfileDraftActivities,
     ReleaseActivities,
     ResearchQuestionActivities,
     ReviewActivities,
@@ -53,6 +54,7 @@ from mos.orchestration.workflows import (
     MonthlyPlanWorkflow,
     OpportunitySuggestionWorkflow,
     OrgDeletionWorkflow,
+    ProfileDraftWorkflow,
     ResearchQuestionWorkflow,
     SignInReleaseWorkflow,
     SiteReadWorkflow,
@@ -103,6 +105,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         plans = MonthlyPlanActivities(deps.maker)
         questions = ResearchQuestionActivities(deps.maker)
         suggestions = OpportunitySuggestionActivities(deps.maker)
+        drafts = ProfileDraftActivities(deps.maker)
         workflows: list[type] = [
             AccountSyncWorkflow,
             IntegrationSyncWorkflow,
@@ -120,6 +123,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             MonthlyPlanWorkflow,
             ResearchQuestionWorkflow,
             OpportunitySuggestionWorkflow,
+            ProfileDraftWorkflow,
         ]
         return workflows, [
             review.prepare,
@@ -150,6 +154,9 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             suggestions.prepare,
             suggestions.record,
             suggestions.fail,
+            drafts.prepare,
+            drafts.record,
+            drafts.fail,
         ]
     if pool == "agents":
         if deps.agents is None:

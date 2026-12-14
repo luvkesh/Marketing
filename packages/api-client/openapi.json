@@ -10383,6 +10383,226 @@
         "title": "ResearchMetricIn",
         "type": "object"
       },
+      "ResearchProfileCitationOut": {
+        "properties": {
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "source_id": {
+            "format": "uuid",
+            "title": "Source Id",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "source_id",
+          "quote",
+          "title",
+          "url"
+        ],
+        "title": "ResearchProfileCitationOut",
+        "type": "object"
+      },
+      "ResearchProfileDraftIn": {
+        "additionalProperties": false,
+        "properties": {
+          "site_read_id": {
+            "description": "A finished read of the brand's own website.",
+            "format": "uuid",
+            "title": "Site Read Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "site_read_id"
+        ],
+        "title": "ResearchProfileDraftIn",
+        "type": "object"
+      },
+      "ResearchProfileDraftOut": {
+        "description": "A request for guideline proposals from a site read, and the brand profiler's answer.\n``reason`` says why it failed (no active agent version, no usable answer...).",
+        "properties": {
+          "confidence": {
+            "anyOf": [
+              {
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "gaps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "proposals": {
+            "items": {
+              "$ref": "#/components/schemas/ResearchProfileProposalOut"
+            },
+            "title": "Proposals",
+            "type": "array"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "requested_by": {
+            "format": "uuid",
+            "title": "Requested By",
+            "type": "string"
+          },
+          "site_read_id": {
+            "format": "uuid",
+            "title": "Site Read Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "requested",
+              "drafting",
+              "proposed",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          }
+        },
+        "required": [
+          "id",
+          "site_read_id",
+          "status",
+          "reason",
+          "summary",
+          "gaps",
+          "confidence",
+          "proposals",
+          "requested_by",
+          "created_at",
+          "finished_at"
+        ],
+        "title": "ResearchProfileDraftOut",
+        "type": "object"
+      },
+      "ResearchProfileProposalOut": {
+        "description": "One proposed guideline section; it waits on the Guidelines page as ``guideline_id``\nuntil a person confirms or rejects it.",
+        "properties": {
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/ResearchProfileCitationOut"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "guideline_id": {
+            "format": "uuid",
+            "title": "Guideline Id",
+            "type": "string"
+          },
+          "rationale": {
+            "title": "Rationale",
+            "type": "string"
+          },
+          "section": {
+            "title": "Section",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "warnings": {
+            "description": "What a person should check before accepting it.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "section",
+          "text",
+          "rationale",
+          "citations",
+          "warnings",
+          "guideline_id"
+        ],
+        "title": "ResearchProfileProposalOut",
+        "type": "object"
+      },
       "ResearchProposalCitationOut": {
         "properties": {
           "locator": {
@@ -24021,6 +24241,215 @@
           }
         ],
         "summary": "Archive Finding",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/research/profile-drafts": {
+      "get": {
+        "operationId": "list_profile_drafts_api_v1_orgs__org_id__brands__brand_id__research_profile_drafts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ResearchProfileDraftOut"
+                  },
+                  "title": "Response List Profile Drafts Api V1 Orgs  Org Id  Brands  Brand Id  Research Profile Drafts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Profile Drafts",
+        "tags": [
+          "research"
+        ]
+      },
+      "post": {
+        "description": "Asks the brand profiler for guideline proposals from a finished site read. Its\nproposals wait on the Guidelines page; none is confirmed without a person.",
+        "operationId": "request_profile_draft_api_v1_orgs__org_id__brands__brand_id__research_profile_drafts_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResearchProfileDraftIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResearchProfileDraftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Request Profile Draft",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/research/profile-drafts/{draft_id}": {
+      "get": {
+        "operationId": "get_profile_draft_api_v1_orgs__org_id__brands__brand_id__research_profile_drafts__draft_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "draft_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Draft Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResearchProfileDraftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Profile Draft",
         "tags": [
           "research"
         ]

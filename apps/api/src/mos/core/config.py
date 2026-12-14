@@ -55,6 +55,13 @@ class Settings(BaseSettings):
     # staging and production; local and CI fall back to a fixed development key.
     execution_token_secret: SecretStr | None = None
     execution_token_ttl_seconds: int = Field(default=300, ge=30, le=900)
+    # Model gateway (ADR-005, ADR-018). "fake" is deterministic and refused outside local/CI
+    # when a gateway is built; "anthropic" needs the Claude API key.
+    model_gateway: Literal["anthropic", "fake"] = "fake"
+    anthropic_api_key: SecretStr | None = None
+    model_timeout_seconds: float = Field(default=120.0, gt=0, le=600)
+    # SDK retries per route before the gateway moves to the next route.
+    model_max_retries: int = Field(default=1, ge=0, le=5)
 
     @property
     def execution_token_key(self) -> bytes:

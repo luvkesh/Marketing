@@ -22,6 +22,7 @@ dependencies = [
   "opentelemetry-exporter-otlp-proto-http>=1.46.1",
   "opentelemetry-instrumentation-fastapi>=0.67b1",
   "pyyaml>=6.0.2",
+  "anthropic>=1",
 ]
 
 [dependency-groups]
@@ -86,7 +87,7 @@ layers = [
   "mos.api",
   "mos.tenancy | mos.brand | mos.catalog | mos.audience | mos.objectives | mos.knowledge | mos.integrations",
   "mos.measurement | mos.governance",
-  "mos.connectors",
+  "mos.connectors | mos.model_gateway",
   "mos.iam",
   "mos.audit",
   "mos.core",

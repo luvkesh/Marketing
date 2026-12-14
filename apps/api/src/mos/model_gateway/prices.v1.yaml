@@ -1,0 +1,45 @@
+# Model price table v1 (backlog 2.1.4). USD per million tokens, as published.
+# Source: https://platform.claude.com/docs/en/about-claude/pricing (read 2026-12-13).
+# A published version never changes; new prices are a new file and version, and every
+# model_usage row stores the version it was priced with. Global routing (no inference_geo).
+version: 1
+currency: USD
+source: https://platform.claude.com/docs/en/about-claude/pricing
+read_on: "2026-12-13"
+models:
+  - provider: anthropic
+    model: claude-opus-5-5
+    input: "4"
+    cache_write_5m: "5"
+    cache_write_1h: "8"
+    cache_read: "0.20"
+    output: "20"
+  - provider: anthropic
+    model: claude-sonnet-5-5
+    input: "2"
+    cache_write_5m: "2.50"
+    cache_write_1h: "4"
+    cache_read: "0.10"
+    output: "10"
+  - provider: anthropic
+    model: claude-haiku-5-5
+    input: "0.10"
+    cache_write_5m: "0.125"
+    cache_write_1h: "0.20"
+    cache_read: "0.01"
+    output: "0.50"
+    # Prompts over 100,000 tokens (cache reads and writes included) pay these instead.
+    long_prompt_threshold: 100000
+    long_prompt:
+      input: "0.50"
+      cache_write_5m: "0.625"
+      cache_write_1h: "1"
+      cache_read: "0.05"
+      output: "2.50"
+  - provider: fake
+    model: fake-echo
+    input: "0"
+    cache_write_5m: "0"
+    cache_write_1h: "0"
+    cache_read: "0"
+    output: "0"

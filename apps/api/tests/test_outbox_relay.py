@@ -17,10 +17,11 @@ from temporalio.client import Client
 
 from mos.core.config import get_settings
 from mos.core.db import OrgContext, tenant_session
-from mos.orchestration.relay import Relay, backoff, stream_key
+from mos.orchestration.relay import Relay, backoff
 from mos.outbox import service as outbox
 from mos.outbox.models import OutboxEvent
 from mos.outbox.relay import envelope, relay_batch
+from mos.outbox.stream import stream_key
 from mos.tenancy.service import CreatedOrganization
 from tests.conftest import DbHandles, TwoTenants
 

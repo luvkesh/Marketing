@@ -5,12 +5,23 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { onboard } from "./helpers";
 
+const API_DIR = path.join(__dirname, "..", "..", "api");
+
 /** Nothing in the web app starts a workflow yet: seed a run (apps/api/tests/e2e_seed_workflow.py). */
-function seedRun(page: Page): void {
+function seedRun(page: Page): { org: string; run: string } {
   const match = /\/o\/([^/]+)\/b\/([^/]+)\//.exec(new URL(page.url()).pathname);
   if (!match) throw new Error(`not on a brand page: ${page.url()}`);
-  execFileSync("uv", ["run", "python", "-m", "tests.e2e_seed_workflow", match[1]!, match[2]!], {
-    cwd: path.join(__dirname, "..", "..", "api"),
+  const run = execFileSync("uv", ["run", "python", "-m", "tests.e2e_seed_workflow", match[1]!, match[2]!], {
+    cwd: API_DIR,
+    encoding: "utf8",
+  });
+  return { org: match[1]!, run: run.trim() };
+}
+
+/** Moves a task and publishes its event as the outbox relay would (apps/api/tests/e2e_live_change.py). */
+function moveTask(org: string, run: string, key: string, target: string): void {
+  execFileSync("uv", ["run", "python", "-m", "tests.e2e_live_change", org, run, key, target], {
+    cwd: API_DIR,
     encoding: "utf8",
   });
 }
@@ -59,4 +70,26 @@ test("workflows: a run shows its task graph and can be paused and resumed", asyn
   await page.getByRole("link", { name: "Workflows", exact: true }).first().click();
   await page.getByRole("link", { name: "Paused or blocked" }).click();
   await expect(page.getByText("No paused or blocked runs")).toBeVisible();
+});
+
+test("workflows: the pages update without a reload when a task moves", async ({ browser }) => {
+  const page = await onboard(browser, `workflows-live-${Date.now()}@example.test`, "Lively Co", "Main");
+  await page.getByRole("link", { name: "Workflows" }).click();
+  const { org, run } = seedRun(page);
+  await page.reload();
+  await page.getByRole("link", { name: "Weekly review (version 1)" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Live: this page updates as work moves." })).toBeVisible();
+
+  const graph = page.getByRole("region", { name: "Task graph" });
+  const review = graph.getByRole("listitem", { name: "Task brand-review" });
+  await expect(review.getByText("Draft", { exact: true })).toBeVisible();
+  moveTask(org, run, "brand-review", "planned");
+  await expect(review.getByText("Planned", { exact: true })).toBeVisible({ timeout: 10_000 });
+
+  await page.getByRole("link", { name: "Workflows", exact: true }).first().click();
+  const row = page.getByRole("row", { name: /Weekly review \(version 1\)/ });
+  await expect(row).toContainText("3 tasks: 1 draft, 1 planned, 1 qa review");
+  await expect(page.getByRole("status").filter({ hasText: "Live: this page updates as work moves." })).toBeVisible();
+  moveTask(org, run, "sign-off", "planned");
+  await expect(row).toContainText("3 tasks: 2 planned, 1 qa review", { timeout: 10_000 });
 });

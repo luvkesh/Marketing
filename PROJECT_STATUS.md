@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #58 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #59 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,11 +12,17 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "workflow live updates" (stacked on workflow runs): backlog 2.2.6, second part (acceptance: live via SSE).
+  - `GET /orgs/{o}/brands/{b}/workflows/events` streams server-sent events from the organization's Redis stream (written by the outbox relay), filtered to the brand or one run: what changed (type, run, entity, state), never the event's data. A new listener starts at now; a reconnect continues after `Last-Event-ID`. Each connection ends after `MOS_EVENTS_STREAM_SECONDS` (300) so access is checked again; idle ones send comments every 15 seconds. No database connection is held while streaming.
+  - Stream reading and publishing moved to `mos.outbox.stream`, shared by the relay and the API. Agent execution events now carry their workflow run.
+  - Web: the Workflows list and a run's page show "Live" and re-render when events arrive (once per burst); the web server passes the stream through with the session's token, so the browser never holds it.
+  - Verified: 5 API tests (framing, filtering by brand, run and event type, replay after an id in order, a new listener starts at now, isolation), 3 web unit tests, 1 browser test (a task moved outside the browser shows on the run's page and the list without a reload; also passed with 2-second connections, so reconnects work). Full API suite: 1,032 passed; web: 71 unit tests, 18 browser tests.
+  - Not yet: live updates on other pages (approvals, integrations), a relay lag metric.
 - P2 PR "workflow runs" (stacked on autonomy settings): backlog 2.2.6, first part (list, DAG view, pause/resume; live updates follow).
   - API: `GET /orgs/{o}/brands/{b}/workflows` (runs by status, newest first, task counts per state), `GET …/workflows/{id}` (tasks by depth with their dependencies, agent runs, spend in exact nanos and last outcome), `POST …/pause` and `…/resume` (`governance.manage`, a reason to pause, refused if the run changed since it was shown). Pausing and resuming are state machine transitions with audit and outbox events; a paused run starts no new tasks.
   - Web: Workflows page (new nav entry) with tabs All, Running, Paused or blocked, Ended; a run's page shows the task graph in columns by depth and, for owners and admins, Pause and Resume.
   - Verified: 7 API tests (listing and filters, the graph with dependencies and spend, brand and organization isolation incl. brand-limited members, pause/resume with audit and outbox events, stale versions, refused moves, permissions), 5 web unit tests, 1 browser test (a seeded weekly-review-shaped run: graph, pause with a reason, resume, tabs). Full API suite: 1,027 passed; web: 68 unit tests, 17 browser tests.
-  - Not yet: live updates over SSE from the Redis streams, cancelling a run from the page, restarting the task graph on resume or after a review (relay), filtering by workflow type.
+  - Not yet: cancelling a run from the page, restarting the task graph on resume or after a review (relay), filtering by workflow type.
 - P2 PR "autonomy settings" (stacked on MFA step-up): backlog 2.4.3 (acceptance: resolution rules tested).
   - Resolution moved into one pure function (`mos.governance.autonomy`) that the gateway and the new preview share. The preview lists every place whose effective level would move, with what agents may do before and after and whether it unlocks more.
   - `POST /governance/autonomy/preview` and `PUT /governance/autonomy`: raising any effective level needs the preview's hash (so the person saw exactly what it unlocks; a preview made stale by another change is refused) and MFA step-up. Lowering applies at once; the same level again changes nothing. Brand-limited admins change only their brands.

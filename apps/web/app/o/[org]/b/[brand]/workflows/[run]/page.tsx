@@ -2,7 +2,9 @@ import { Badge, Card, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { LiveRefresh } from "@/components/live-refresh";
 import { api, data } from "@/lib/api";
+import { eventsUrl } from "@/lib/live";
 import {
   assigneeLabel,
   executionLabel,
@@ -55,6 +57,7 @@ export default async function WorkflowRun({
         title={runLabel(run.definition_key, run.definition_version)}
         description="The tasks of this run and the order they run in. A task starts once every task it waits for has finished."
       />
+      <LiveRefresh url={eventsUrl(org, brand, run.id)} />
       <div className="flex max-w-5xl flex-col gap-4">
         {held ? <InlineAlert tone="success" title={held} /> : null}
         <Card role="region" aria-label="Run" className="flex flex-col gap-4">

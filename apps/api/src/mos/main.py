@@ -28,6 +28,7 @@ from mos.core.observability import (
 from mos.core.storage import ObjectStore, S3ObjectStore
 from mos.iam.auth import TokenVerifier, verifier_from_settings
 from mos.knowledge.embeddings import Embedder, embedder_from_settings
+from mos.outbox.stream import EventStream
 
 VERSION = "0.1.0"
 QUIET_PATHS = frozenset({"/healthz", "/readyz"})
@@ -43,6 +44,7 @@ def create_app(
     scanner: Scanner | None = None,
     embedder: Embedder | None = None,
     rate_limiter: RateLimiter | None = None,
+    events: EventStream | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.resolved_log_format, settings.log_level)
@@ -67,6 +69,8 @@ def create_app(
     )
     # Shared platform rate limits; the Redis client connects lazily on first use.
     app.state.rate_limiter = rate_limiter or RateLimiter(Redis.from_url(str(settings.redis_url)))
+    # Organization event streams for live updates; a separate client, because readers block.
+    app.state.events = events or EventStream(Redis.from_url(str(settings.redis_url)))
     install_handlers(app)
     app.include_router(build_router(settings, checks))
     app.include_router(api_router)

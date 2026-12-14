@@ -18,12 +18,10 @@ the Temporal calls are idempotent.
 """
 
 import asyncio
-import json
 import logging
 import signal
 from collections.abc import Awaitable, Callable
 from contextlib import suppress
-from uuid import UUID
 
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
@@ -43,17 +41,14 @@ from mos.orchestration.types import (
     ApprovalWaitRequest,
 )
 from mos.orchestration.workflows import AccountSyncWorkflow, ApprovalWaitWorkflow
+from mos.outbox import stream
 from mos.outbox.models import OutboxEvent
-from mos.outbox.relay import envelope, relay_batch
+from mos.outbox.relay import relay_batch
 
 logger = logging.getLogger("mos.orchestration.relay")
 
 # Longest pause between attempts while the database, Redis or Temporal is failing.
 MAX_BACKOFF_SECONDS = 60.0
-
-
-def stream_key(org_id: UUID) -> str:
-    return f"mos:events:{org_id}"
 
 
 class Relay:
@@ -73,12 +68,7 @@ class Relay:
         }
 
     async def deliver(self, event: OutboxEvent) -> None:
-        await self._redis.xadd(
-            stream_key(event.organization_id),
-            {"id": str(event.id), "event": json.dumps(envelope(event), sort_keys=True)},
-            maxlen=self._maxlen,
-            approximate=True,
-        )
+        await stream.publish(self._redis, event, self._maxlen)
         handler = self._handlers.get(event.event_type)
         if handler is not None:
             await handler(event)

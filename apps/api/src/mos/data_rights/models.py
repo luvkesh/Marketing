@@ -46,3 +46,42 @@ class DataExport(IdMixin, TimestampMixin, Base):
     error: Mapped[str | None] = mapped_column(String(300))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class OrgDeletion(IdMixin, TimestampMixin, Base):
+    """A request to delete an organization (backlog 1.7.2, DATABASE_SCHEMA.md §5 retention).
+
+    An owner schedules it; the organization is paused at once and its data is purged once
+    ``purge_after`` passes (30 days), unless an owner cancels first. The row and the audit
+    log outlive the purge, so the deletion stays traceable. Kept, never deleted.
+    """
+
+    __tablename__ = "org_deletion"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('scheduled', 'cancelled', 'purging', 'purged')", name="status_valid"
+        ),
+        CheckConstraint(
+            "(status = 'cancelled') = (cancelled_at IS NOT NULL AND cancelled_by IS NOT NULL)",
+            name="cancelled_has_who",
+        ),
+        CheckConstraint("(status = 'purged') = (purged_at IS NOT NULL)", name="purged_has_time"),
+        # One open request per organization.
+        Index(
+            "uq_org_deletion_open",
+            "organization_id",
+            unique=True,
+            postgresql_where=text("status IN ('scheduled', 'purging')"),
+        ),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(
+        ForeignKey("organization.id", ondelete="CASCADE"), index=True
+    )
+    requested_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    status: Mapped[str] = mapped_column(String(20), default="scheduled")
+    reason: Mapped[str | None] = mapped_column(String(500))
+    purge_after: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    cancelled_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+    cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    purged_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

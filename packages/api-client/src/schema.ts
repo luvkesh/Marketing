@@ -1450,6 +1450,103 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/strategies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Strategies
+         * @description Newest period first, then newest version first.
+         */
+        get: operations["list_strategies_api_v1_orgs__org_id__brands__brand_id__strategies_get"];
+        put?: never;
+        /** Draft Strategy */
+        post: operations["draft_strategy_api_v1_orgs__org_id__brands__brand_id__strategies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/strategies/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Copy Strategy
+         * @description A new draft for the same period with the content of ``from_id``.
+         */
+        post: operations["copy_strategy_api_v1_orgs__org_id__brands__brand_id__strategies_copy_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/strategies/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Current Strategies
+         * @description The approved strategies covering a day (today in UTC by default), shortest period
+         *     first: a quarter's strategy before the year's.
+         */
+        get: operations["current_strategies_api_v1_orgs__org_id__brands__brand_id__strategies_current_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/strategies/{strategy_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Strategy */
+        get: operations["get_strategy_api_v1_orgs__org_id__brands__brand_id__strategies__strategy_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit Strategy */
+        patch: operations["edit_strategy_api_v1_orgs__org_id__brands__brand_id__strategies__strategy_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/strategies/{strategy_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move Strategy */
+        post: operations["move_strategy_api_v1_orgs__org_id__brands__brand_id__strategies__strategy_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/workflows": {
         parameters: {
             query?: never;
@@ -4553,6 +4650,34 @@ export interface components {
             /** Pauses */
             pauses: components["schemas"]["PauseOut"][];
         };
+        /** PillarIn */
+        PillarIn: {
+            /** Description */
+            description?: string | null;
+            /**
+             * Key
+             * @description lower_snake_case, unique.
+             */
+            key: string;
+            /**
+             * Mix Target Pct
+             * @description Share of content; on every pillar or none.
+             */
+            mix_target_pct?: number | null;
+            /** Name */
+            name: string;
+        };
+        /** PillarOut */
+        PillarOut: {
+            /** Description */
+            description: string | null;
+            /** Key */
+            key: string;
+            /** Mix Target Pct */
+            mix_target_pct: number | null;
+            /** Name */
+            name: string;
+        };
         /** PoliciesOut */
         PoliciesOut: {
             /**
@@ -5566,6 +5691,133 @@ export interface components {
         StatusChange: {
             /** Reason */
             reason: string;
+        };
+        /**
+         * StrategyCopyIn
+         * @description Starts the next version of a period from an existing version's content.
+         */
+        StrategyCopyIn: {
+            /**
+             * From Id
+             * Format: uuid
+             */
+            from_id: string;
+        };
+        /** StrategyIn */
+        StrategyIn: {
+            /**
+             * Based On Id
+             * @description The version this draft starts from (history and diff).
+             */
+            based_on_id?: string | null;
+            /** Objective Ids */
+            objective_ids?: string[];
+            /**
+             * Period End
+             * Format: date
+             * @description Included.
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /** Pillars */
+            pillars?: components["schemas"]["PillarIn"][];
+            /** Summary */
+            summary: string;
+            /** Title */
+            title: string;
+        };
+        /** StrategyMoveIn */
+        StrategyMoveIn: {
+            /**
+             * Note
+             * @description Required to send someone else's version back to draft.
+             */
+            note?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "in_review" | "approved";
+        };
+        /** StrategyOut */
+        StrategyOut: {
+            /** Approved At */
+            approved_at: string | null;
+            /** Approved By Id */
+            approved_by_id: string | null;
+            /** Based On Id */
+            based_on_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By Id */
+            created_by_id: string | null;
+            /** Created By Type */
+            created_by_type: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Objective Ids */
+            objective_ids: string[];
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /** Pillars */
+            pillars: components["schemas"]["PillarOut"][];
+            /** Review Note */
+            review_note: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "in_review" | "approved" | "superseded";
+            /** Submitted At */
+            submitted_at: string | null;
+            /** Submitted By Id */
+            submitted_by_id: string | null;
+            /** Summary */
+            summary: string;
+            /** Superseded At */
+            superseded_at: string | null;
+            /** Superseded By Id */
+            superseded_by_id: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version */
+            version: number;
+        };
+        /** StrategyPatch */
+        StrategyPatch: {
+            /** Objective Ids */
+            objective_ids?: string[] | null;
+            /** Pillars */
+            pillars?: components["schemas"]["PillarIn"][] | null;
+            /** Summary */
+            summary?: string | null;
+            /** Title */
+            title?: string | null;
         };
         /** SyncIn */
         SyncIn: {
@@ -9608,6 +9860,256 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["mos__api__search_routes__SearchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_strategies_api_v1_orgs__org_id__brands__brand_id__strategies_get: {
+        parameters: {
+            query?: {
+                period_start?: string | null;
+                period_end?: string | null;
+                status?: ("draft" | "in_review" | "approved" | "superseded") | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StrategyOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_strategy_api_v1_orgs__org_id__brands__brand_id__strategies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StrategyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StrategyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    copy_strategy_api_v1_orgs__org_id__brands__brand_id__strategies_copy_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StrategyCopyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StrategyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    current_strategies_api_v1_orgs__org_id__brands__brand_id__strategies_current_get: {
+        parameters: {
+            query?: {
+                on?: string | null;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StrategyOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_strategy_api_v1_orgs__org_id__brands__brand_id__strategies__strategy_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                strategy_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StrategyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_strategy_api_v1_orgs__org_id__brands__brand_id__strategies__strategy_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                strategy_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StrategyPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StrategyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    move_strategy_api_v1_orgs__org_id__brands__brand_id__strategies__strategy_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                strategy_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StrategyMoveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StrategyOut"];
                 };
             };
             /** @description Validation Error */

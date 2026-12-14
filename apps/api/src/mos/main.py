@@ -23,6 +23,7 @@ from mos.api.opportunity_routes import router as opportunity_router
 from mos.api.research_routes import router as research_router
 from mos.api.routes import router as api_router
 from mos.api.search_routes import router as search_router
+from mos.api.strategy_routes import router as strategy_router
 from mos.api.workflow_routes import router as workflow_router
 from mos.connectors.oauth import configured_apps
 from mos.connectors.ratelimit import RateLimiter
@@ -112,6 +113,7 @@ def create_app(
     app.include_router(knowledge_router)
     app.include_router(research_router)
     app.include_router(opportunity_router)
+    app.include_router(strategy_router)
     app.include_router(measurement_router)
     app.include_router(governance_router)
     app.include_router(integration_router)

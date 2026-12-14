@@ -20,6 +20,7 @@ PERMISSIONS: Final[frozenset[str]] = frozenset(
         "company.write",
         "guidelines.write",
         "claims.approve",
+        "strategy.approve",
         "catalog.write",
         "audience.write",
         "objectives.write",
@@ -62,7 +63,8 @@ ROLE_PERMISSIONS: Final[dict[str, frozenset[str]]] = {
     "admin": PERMISSIONS - {"org.delete", "org.export", "budget.manage"},
     # Marketers run publishing and ad actions themselves (still through the Action Gateway).
     "marketer": _READ | _WRITE_CONTENT | {"actions.execute", "ads.manage"},
-    "approver": _READ | {"approvals.decide", "claims.approve", "facts.confirm", "audit.read"},
+    "approver": _READ
+    | {"approvals.decide", "claims.approve", "strategy.approve", "facts.confirm", "audit.read"},
     # Analysts own measurement inputs: data sources and manual metric uploads.
     "analyst": _READ | {"audit.read", "data.manage"},
     "viewer": _READ,

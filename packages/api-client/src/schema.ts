@@ -965,6 +965,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/content-productions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Productions
+         * @description Newest first.
+         */
+        get: operations["list_productions_api_v1_orgs__org_id__brands__brand_id__content_productions_get"];
+        put?: never;
+        /**
+         * Request Production
+         * @description Asks for master content; 409 ``brief_not_approved``, ``production_in_progress`` or
+         *     ``content_in_progress``. The workflow starts from the outbox event.
+         */
+        post: operations["request_production_api_v1_orgs__org_id__brands__brand_id__content_productions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/content-productions/{production_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Production */
+        get: operations["get_production_api_v1_orgs__org_id__brands__brand_id__content_productions__production_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/facts": {
         parameters: {
             query?: never;
@@ -7407,6 +7449,69 @@ export interface components {
             /** Unit Cost Minor */
             unit_cost_minor?: number | null;
         };
+        /** ProductionIn */
+        ProductionIn: {
+            /**
+             * Brief Id
+             * Format: uuid
+             * @description An approved brief with no version being written.
+             */
+            brief_id: string;
+        };
+        /** ProductionOut */
+        ProductionOut: {
+            /**
+             * Brief Id
+             * Format: uuid
+             */
+            brief_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Cycles
+             * @description Versions written so far (at most 3).
+             */
+            cycles: number;
+            /** Data Realm */
+            data_realm: string;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Master Content Id
+             * @description The newest version written.
+             */
+            master_content_id: string | null;
+            /**
+             * Reason
+             * @description Why it escalated or failed.
+             */
+            reason: string | null;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "requested" | "writing" | "reviewing" | "ready" | "escalated" | "failed";
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Workflow Instance Id */
+            workflow_instance_id: string | null;
+        };
         /** ProfileDiffOut */
         ProfileDiffOut: {
             /** Changes */
@@ -11873,6 +11978,111 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_productions_api_v1_orgs__org_id__brands__brand_id__content_productions_get: {
+        parameters: {
+            query?: {
+                brief_id?: string | null;
+                status?: ("requested" | "writing" | "reviewing" | "ready" | "escalated" | "failed") | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_production_api_v1_orgs__org_id__brands__brand_id__content_productions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_production_api_v1_orgs__org_id__brands__brand_id__content_productions__production_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                production_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductionOut"];
+                };
             };
             /** @description Validation Error */
             422: {

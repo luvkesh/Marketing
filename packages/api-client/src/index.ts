@@ -22,6 +22,14 @@ export function createApiClient(baseUrl: string, accessToken: string): ApiClient
   });
 }
 
+/**
+ * For the few public routes that take no sign-in, such as the unsubscribe links in campaign
+ * email, where a signed token in the path is the only credential.
+ */
+export function createPublicApiClient(baseUrl: string): ApiClient {
+  return createClient<paths>({ baseUrl });
+}
+
 /** RFC 9457 problem details as returned by the API. */
 export interface Problem {
   type?: string;

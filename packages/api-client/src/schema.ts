@@ -4226,6 +4226,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/unsubscribe/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Unsubscribe Link
+         * @description Whose address the link is for and whether it is unsubscribed already. 404 for a link
+         *     that is not ours.
+         */
+        get: operations["read_unsubscribe_link_api_v1_unsubscribe__token__get"];
+        put?: never;
+        /**
+         * Unsubscribe By Link
+         * @description Opts the address out of the brand's email and suppresses it for the organization;
+         *     again changes nothing.
+         */
+        post: operations["unsubscribe_by_link_api_v1_unsubscribe__token__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/healthz": {
         parameters: {
             query?: never;
@@ -12396,6 +12422,27 @@ export interface components {
              * @description A reply was suggested and kept.
              */
             reply: boolean;
+        };
+        /** UnsubscribeIn */
+        UnsubscribeIn: {
+            /**
+             * One Click
+             * @description True for a mail client's one-click POST (RFC 8058).
+             * @default false
+             */
+            one_click: boolean;
+        };
+        /** UnsubscribeOut */
+        UnsubscribeOut: {
+            /**
+             * Address
+             * @description The address, most of it hidden.
+             */
+            address: string;
+            /** Brand */
+            brand: string;
+            /** Unsubscribed */
+            unsubscribed: boolean;
         };
         /** UploadIn */
         UploadIn: {
@@ -22532,6 +22579,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlatformPublishingOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_unsubscribe_link_api_v1_unsubscribe__token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnsubscribeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unsubscribe_by_link_api_v1_unsubscribe__token__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnsubscribeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnsubscribeOut"];
                 };
             };
             /** @description Validation Error */

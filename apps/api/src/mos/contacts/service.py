@@ -473,6 +473,16 @@ async def reachable_ids(
     return list(await session.scalars(stmt.order_by(Contact.id)))
 
 
+async def held_by_live_contact(session: AsyncSession, channel: str, address_hash: str) -> bool:
+    """Whether a live contact of the organization has this address: what a simulated
+    provider reports must not suppress it."""
+    column = Contact.email_hash if channel == "email" else Contact.phone_hash
+    found = await session.scalar(
+        select(Contact.id).where(column == address_hash, Contact.data_realm == "live").limit(1)
+    )
+    return found is not None
+
+
 async def still_reachable(
     session: AsyncSession, channel: str, contact_ids: Sequence[UUID]
 ) -> set[UUID]:

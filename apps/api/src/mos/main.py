@@ -40,6 +40,7 @@ from mos.api.routes import router as api_router
 from mos.api.search_query_routes import router as search_query_router
 from mos.api.search_routes import router as search_router
 from mos.api.strategy_routes import router as strategy_router
+from mos.api.unsubscribe_routes import router as unsubscribe_router
 from mos.api.website_routes import router as website_router
 from mos.api.workflow_routes import router as workflow_router
 from mos.connectors.oauth import configured_apps
@@ -142,6 +143,7 @@ def create_app(
     app.include_router(community_router)
     app.include_router(contacts_router)
     app.include_router(email_router)
+    app.include_router(unsubscribe_router)
     app.include_router(website_router)
     app.include_router(format_router)
     app.include_router(adaptation_router)

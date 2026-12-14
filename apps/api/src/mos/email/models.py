@@ -40,6 +40,10 @@ SETTLED = ("sent", "failed", "cancelled")
 # may have gone; never sent again (provider events settle it). skipped: not sent (no
 # longer reachable, or the campaign stopped).
 MESSAGE_STATUSES = ("pending", "sending", "sent", "failed", "unknown", "skipped")
+# What happened to a message after the provider took it (backlog 6.5.4): the provider's
+# events, and our own unsubscribe link.
+EVENT_KINDS = ("delivery", "bounce", "complaint", "unsubscribe")
+BOUNCE_TYPES = ("permanent", "transient")
 FORMATS = ("newsletter", "campaign_email")
 MAX_TAGS = 10
 MAX_RECIPIENTS = 100_000
@@ -126,8 +130,8 @@ class CampaignMessage(IdMixin, TimestampMixin, Base):
     """One recipient of a campaign: one message per contact per campaign, whatever the
     retries (unique). Its key for the provider is ``email-campaign:<campaign>:<contact>``.
     A message moves only forward: pending to sending or skipped, and sending back to
-    pending (when the batch never reached the provider) or on to its outcome; a trigger
-    keeps it so."""
+    pending (when the batch never reached the provider) or on to its outcome, and unknown
+    to sent once the provider reports on it; a trigger keeps it so."""
 
     __tablename__ = "email_message"
     __table_args__ = (
@@ -141,6 +145,8 @@ class CampaignMessage(IdMixin, TimestampMixin, Base):
             ["contact.organization_id", "contact.brand_id", "contact.id"],
         ),
         UniqueConstraint("campaign_id", "contact_id"),
+        # The target of its events' composite reference.
+        UniqueConstraint("organization_id", "brand_id", "id"),
         CheckConstraint(_in("status", MESSAGE_STATUSES), name="status_valid"),
         CheckConstraint(
             "(status IN ('pending', 'skipped')) = (batch IS NULL)", name="sent_has_batch"
@@ -167,6 +173,60 @@ class CampaignMessage(IdMixin, TimestampMixin, Base):
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+class MessageEvent(IdMixin, Base):
+    """One thing that happened to a message (backlog 6.5.4): delivered, bounced or
+    complained of (the provider's event, once per provider event id), or unsubscribed by
+    its link (once per message). Append-only."""
+
+    __tablename__ = "email_event"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "campaign_id"],
+            ["email_campaign.organization_id", "email_campaign.brand_id", "email_campaign.id"],
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "message_id"],
+            ["email_message.organization_id", "email_message.brand_id", "email_message.id"],
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("message_id", "provider_event_id"),
+        CheckConstraint(_in("kind", EVENT_KINDS), name="kind_valid"),
+        CheckConstraint(
+            f"(kind = 'bounce') = (bounce_type IS NOT NULL)"
+            f" AND (bounce_type IS NULL OR {_in('bounce_type', BOUNCE_TYPES)})",
+            name="bounce_has_type",
+        ),
+        Index("ix_email_event_campaign", "campaign_id", "kind"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    campaign_id: Mapped[UUID]
+    message_id: Mapped[UUID]
+    kind: Mapped[str] = mapped_column(String(12))
+    bounce_type: Mapped[str | None] = mapped_column(String(10))
+    # The provider's event id; ``unsubscribe:<message>`` for our own link.
+    provider_event_id: Mapped[str] = mapped_column(String(200))
+    occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=text("now()")
+    )
+    detail: Mapped[str | None] = mapped_column(String(300))
+
+
 def message_key(campaign_id: UUID, contact_id: UUID) -> str:
     """The message's key for the provider: one per contact per campaign."""
     return f"email-campaign:{campaign_id}:{contact_id}"
+
+
+def parse_key(key: str) -> tuple[UUID, UUID] | None:
+    """The campaign and contact a message key names, or None when it is not one of ours."""
+    prefix, _, rest = key.partition(":")
+    campaign, _, contact = rest.partition(":")
+    if prefix != "email-campaign":
+        return None
+    try:
+        return UUID(campaign), UUID(contact)
+    except ValueError:
+        return None

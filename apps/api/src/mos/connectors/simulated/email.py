@@ -28,13 +28,22 @@ Failure injection, for tests and demos:
   sent but its answer is lost (``unknown``);
 - the payload's ``"simulate": "transient"``: the batch raises a transient error after
   sending its first message, so the engine sees nothing and must treat it as unknown.
+
+Events (resource ``email_events``, backlog 6.5.4), for every message the twin took, as SES
+publishes them through its event destination: ``delivery`` a second after sending, unless
+the recipient's local part is ``bounce+…`` (a permanent bounce), ``soft+…`` (a transient
+bounce, the message not delivered) or ``complain+…`` (delivered, then a complaint a minute
+later). A message whose answer was lost (``lost+…``) is still delivered, so its event
+settles it. Events are read by the day they happened (UTC), the sync window's days, and carry
+the message's key, never the address.
 """
 
 import hashlib
+import json
 from collections import Counter
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
-from typing import Final
+from datetime import UTC, datetime, time, timedelta
+from typing import Final, Literal
 
 from mos.connectors.ratelimit import BucketSpec
 from mos.connectors.sdk import (
@@ -43,6 +52,7 @@ from mos.connectors.sdk import (
     AuthExpiredError,
     CapabilityProfile,
     Email,
+    EmailEvent,
     EmailMessage,
     ExecutionResult,
     Health,
@@ -57,6 +67,7 @@ from mos.connectors.sdk import (
 )
 
 PLATFORM: Final = "simulated_email"
+EVENTS: Final = "email_events"
 DOMAIN: Final = "mail.simulated.invalid"
 ONE_CLICK: Final = "List-Unsubscribe=One-Click"
 # HTTPS, as RFC 8058 asks; the local web app (plain HTTP on localhost) in local runs.
@@ -89,6 +100,38 @@ class _Provider:
     sends: Counter[tuple[str, str]] = field(default_factory=Counter)
 
 
+def _event(
+    sent: Sent,
+    kind: Literal["delivery", "bounce", "complaint"],
+    after: timedelta,
+    bounce_type: Literal["permanent", "transient"] | None = None,
+    detail: str | None = None,
+) -> EmailEvent:
+    digest = hashlib.sha256(f"{sent.provider_ref}|{kind}".encode()).hexdigest()
+    return EmailEvent(
+        provider_event_id=f"simev_{digest[:24]}",
+        message_key=sent.key,
+        kind=kind,
+        occurred_at=sent.at + after,
+        bounce_type=bounce_type,
+        detail=detail,
+        provider_ref=sent.provider_ref,
+    )
+
+
+def _events(sent: Sent) -> list[EmailEvent]:
+    """What the provider reports about one message it took."""
+    local = sent.to.partition("@")[0]
+    if local.startswith("bounce+"):
+        return [_event(sent, "bounce", timedelta(seconds=1), "permanent", "no such mailbox")]
+    if local.startswith("soft+"):
+        return [_event(sent, "bounce", timedelta(seconds=1), "transient", "the mailbox is full")]
+    delivered = _event(sent, "delivery", timedelta(seconds=1))
+    if local.startswith("complain+"):
+        return [delivered, _event(sent, "complaint", timedelta(minutes=1), None, "abuse")]
+    return [delivered]
+
+
 def _flag(account_ref: str) -> str:
     return account_ref.rsplit(":", 1)[1] if ":" in account_ref else ""
 
@@ -107,11 +150,14 @@ class SimulatedEmail:
             version="1",
             channel="email",
             simulated=True,
-            sync_resources=(),
+            sync_resources=(EVENTS,),
             metrics=(),
             actions=("email.send",),
             # As SES's default sending rate (14 a second once out of the sandbox) allows.
             rate_limit=BucketSpec(capacity=20, refill_per_second=2.0),
+            # Events are read often: a bounce or complaint should stop later batches.
+            sync_interval_hours=1,
+            freshness_sla_hours=6,
             email=PROFILE_EMAIL,
         )
 
@@ -144,7 +190,31 @@ class SimulatedEmail:
 
     async def sync(self, account: Account, resource: str, window: SyncWindow) -> SyncResult:
         self._demo_only(account)
-        raise PermanentError(f"unknown resource {resource!r}")
+        if resource != EVENTS:
+            raise PermanentError(f"unknown resource {resource!r}")
+        # The window's days, the first to the last, in UTC.
+        start = datetime.combine(window.start, time(), UTC)
+        end = datetime.combine(window.end + timedelta(days=1), time(), UTC)
+        found = [
+            e
+            for s in self.sent(account.account_ref)
+            for e in _events(s)
+            if start <= e.occurred_at < end
+        ]
+        found.sort(key=lambda e: (e.occurred_at, e.provider_event_id))
+        raw = json.dumps(
+            [
+                {
+                    "id": e.provider_event_id,
+                    "message_key": e.message_key,
+                    "kind": e.kind,
+                    "bounce_type": e.bounce_type,
+                    "at": e.occurred_at.isoformat(),
+                }
+                for e in found
+            ]
+        ).encode()
+        return SyncResult(raw, "application/json", (), email_events=tuple(found))
 
     async def execute(self, account: Account, action: ApprovedAction) -> ExecutionResult:
         raise PermanentError("email goes out in batches of messages, through send")

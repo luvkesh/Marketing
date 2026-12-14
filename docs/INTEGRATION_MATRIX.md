@@ -59,7 +59,7 @@ Legend: ✅ supported via official API (verify) · 🟡 supported with app revie
 | Shopify | ✅ Admin API | ✅ orders | — | — | Protected zones: checkout, payments, policies |
 | Webflow | ✅ Data API | — | — | — | Publish is site-level; staging via draft items |
 | CRM (HubSpot, Salesforce) | — | ✅ | — | — | Field mapping per org; PII minimization |
-| Email ESP (TBD, OD-12) | ✅ send | ✅ | — | — | Consent + unsubscribe; sender domain auth. **Simulated twin built (P6 6.5.5)**: `simulated_email` (connectors/simulated/README.md): SPF, DKIM and DMARC per account, one recipient per message, one-click unsubscribe headers required, no idempotency, per-recipient failures; the conformance kit's `check_email` runs on it. The real provider waits on OD-12 |
+| Email ESP (TBD, OD-12) | ✅ send | ✅ | — | — | Consent + unsubscribe; sender domain auth. **Simulated twin built (P6 6.5.5)**: `simulated_email` (connectors/simulated/README.md): SPF, DKIM and DMARC per account, one recipient per message, one-click unsubscribe headers required, no idempotency, per-recipient failures, delivery, bounce and complaint events read with the account's sync (6.5.4); the conformance kit's `check_email` runs on it. The real provider waits on OD-12 |
 | AI providers | — | — | — | — | via model gateway: Claude API first, Claude on Amazon Bedrock (ap-south-1, global profile) as the backup (OD-08, decided 2026-12-14); per-provider data-retention terms per tenant |
 
 ## 4. Market availability

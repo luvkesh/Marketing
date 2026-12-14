@@ -12,23 +12,40 @@ classes, retries, request ids) and https://platform.claude.com/docs/en/about-cla
   https://platform.claude.com/docs/en/build-with-claude/structured-outputs).
 - The SDK retries 408/409/429/5xx and connection errors ``max_retries`` times; what reaches
   this module is a failure the SDK gave up on.
+- Tool use (docs read 2026-12-13:
+  https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview and
+  .../tool-use/parallel-tool-use): tools go in ``tools`` with ``tool_choice`` left at auto
+  (forcing a call is a 400 on Claude Opus 5.5). A turn that calls tools ends with
+  ``stop_reason`` "tool_use" and ``tool_use`` blocks. The whole assistant turn, thinking
+  blocks included, is sent back unchanged, then one user message with a ``tool_result`` per
+  call, before any text.
 """
+
+from typing import Any, cast
 
 import anthropic
 from anthropic.types import (
     AssistantMessageParam,
     CacheControlEphemeralParam,
+    ContentBlockParam,
     JSONOutputFormatParam,
+    MessageParam,
     OutputConfigParam,
+    TextBlockParam,
+    ToolParam,
+    ToolResultBlockParam,
+    ToolUseBlockParam,
     UserMessageParam,
 )
 
 from mos.model_gateway.types import (
     Completion,
+    Message,
     ModelRequest,
     ProviderRejectedError,
     ProviderUnavailableError,
     Route,
+    ToolCall,
     Usage,
 )
 
@@ -44,11 +61,10 @@ class AnthropicProvider:
         self._client = client
 
     async def complete(self, route: Route, request: ModelRequest) -> Completion:
-        messages: list[UserMessageParam | AssistantMessageParam] = [
-            UserMessageParam(role="user", content=m.text)
-            if m.role == "user"
-            else AssistantMessageParam(role="assistant", content=m.text)
-            for m in request.messages
+        messages = [self._message(m) for m in request.messages]
+        tools = [
+            ToolParam(name=t.name, description=t.description, input_schema=t.input_schema)
+            for t in request.tools
         ]
         try:
             message = await self._client.messages.create(
@@ -58,6 +74,7 @@ class AnthropicProvider:
                 messages=messages,
                 output_config=_output_config(route, request),
                 cache_control=CacheControlEphemeralParam(type="ephemeral"),
+                tools=tools if tools else anthropic.omit,
             )
         except anthropic.RateLimitError as exc:
             raise ProviderUnavailableError("rate_limited", _detail(exc)) from None
@@ -85,6 +102,11 @@ class AnthropicProvider:
         refusal = None
         if message.stop_reason == "refusal" and message.stop_details is not None:
             refusal = message.stop_details.category
+        calls = tuple(
+            ToolCall(block.id, block.name, dict(block.input))
+            for block in message.content
+            if block.type == "tool_use"
+        )
         return Completion(
             text="".join(block.text for block in message.content if block.type == "text"),
             stop_reason=message.stop_reason or "unknown",
@@ -98,7 +120,43 @@ class AnthropicProvider:
             model=message.model,
             provider_request_id=message._request_id,
             refusal_category=refusal,
+            tool_calls=calls,
+            provider_content=(
+                tuple(block.to_dict(mode="json") for block in message.content) if calls else None
+            ),
         )
+
+    def _message(self, m: Message) -> MessageParam:
+        if m.role == "user":
+            if not m.tool_results:
+                return UserMessageParam(role="user", content=m.text)
+            # Every result in one message, before any text (parallel tool use rules).
+            blocks: list[ContentBlockParam] = [
+                ToolResultBlockParam(
+                    type="tool_result",
+                    tool_use_id=r.call_id,
+                    content=r.content,
+                    is_error=r.is_error,
+                )
+                for r in m.tool_results
+            ]
+            if m.text:
+                blocks.append(TextBlockParam(type="text", text=m.text))
+            return UserMessageParam(role="user", content=blocks)
+        if m.provider_content is not None and m.provider == self.name:
+            # Exactly as the API returned it, thinking blocks and signatures included.
+            replay = cast(Any, list(m.provider_content))
+            return AssistantMessageParam(role="assistant", content=replay)
+        if m.tool_calls:
+            parts: list[ContentBlockParam] = (
+                [TextBlockParam(type="text", text=m.text)] if m.text else []
+            )
+            parts += [
+                ToolUseBlockParam(type="tool_use", id=c.id, name=c.name, input=c.arguments)
+                for c in m.tool_calls
+            ]
+            return AssistantMessageParam(role="assistant", content=parts)
+        return AssistantMessageParam(role="assistant", content=m.text)
 
 
 def _output_config(route: Route, request: ModelRequest) -> OutputConfigParam:

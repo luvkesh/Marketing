@@ -1,37 +1,53 @@
 "use client";
 
 import { Button, InlineAlert, cn } from "@mos/ui";
-import { useActionState, useMemo, useState, useTransition } from "react";
+import { useActionState, useMemo, useRef, useState, useTransition } from "react";
 
 import type { FormState } from "@/lib/form";
-import { previewPercentages } from "@/lib/weights";
+import { type PreviewState, previewPercentages } from "@/lib/weights";
 
 const PALETTE = ["#2f5bea", "#1a7f4b", "#9a6200", "#c42b2b", "#2463a6", "#7a4cc2", "#0f7c80", "#a33d7a"];
 
-export interface AllocatorObjective {
+export interface AllocatorItem {
   id: string;
   name: string;
   raw: number;
+  /** What the item means, shown under its slider. */
+  hint?: string;
 }
 
 /**
  * Sliders capture raw importance (0-100 each). The bar shows the normalized split live;
- * a raw total above or below 100% is informational, never an error (UI_UX §6).
+ * a raw total above or below 100% is informational, never an error (UI_UX §6). With
+ * ``previewRanking``, a second button asks the server how the weights would rank things, saving
+ * nothing.
  */
 export function WeightAllocator({
   objectives,
   savedVersion,
   action,
+  noun = "objective",
+  savedLabel,
+  previewRanking,
 }: {
-  objectives: AllocatorObjective[];
+  objectives: AllocatorItem[];
   savedVersion: number | null;
   action: (state: FormState, formData: FormData) => Promise<FormState>;
+  noun?: string;
+  /** Replaces "Current: version N" / "Not saved yet". */
+  savedLabel?: string;
+  previewRanking?: (state: PreviewState, formData: FormData) => Promise<PreviewState>;
 }) {
   const [raw, setRaw] = useState<Record<string, number>>(
     Object.fromEntries(objectives.map((o) => [o.id, o.raw])),
   );
   const [state, formAction, pending] = useActionState(action, {});
+  const [previewed, previewAction, previewing] = useActionState(
+    previewRanking ?? (async (s: PreviewState) => s),
+    {},
+  );
   const [, startTransition] = useTransition();
+  const form = useRef<HTMLFormElement>(null);
   const total = Object.values(raw).reduce((a, b) => a + b, 0);
   const preview = useMemo(() => previewPercentages(raw), [raw]);
   const set = (id: string, value: number) =>
@@ -39,6 +55,7 @@ export function WeightAllocator({
 
   return (
     <form
+      ref={form}
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
@@ -72,6 +89,7 @@ export function WeightAllocator({
             <span className="text-right text-sm tabular-nums text-fg-muted">
               {preview ? `${(preview[o.id] ?? 0).toFixed(1)}%` : "-"}
             </span>
+            {o.hint ? <p className="col-span-2 text-[12px] text-fg-muted">{o.hint}</p> : null}
             <input
               id={`range-${o.id}`}
               type="range"
@@ -97,7 +115,7 @@ export function WeightAllocator({
       </ul>
       <p className={cn("text-[13px]", total === 0 ? "text-danger" : "text-fg-muted")}>
         {total === 0
-          ? "Give at least one objective some importance."
+          ? `Give at least one ${noun} some importance.`
           : `Raw total ${total}% → normalized to 100%. Saved weights are always normalized.`}
       </p>
       {state.error ? <InlineAlert tone="danger" title={state.error} /> : null}
@@ -106,10 +124,55 @@ export function WeightAllocator({
         <Button type="submit" disabled={pending || total === 0}>
           {pending ? "Saving…" : "Save weights"}
         </Button>
+        {previewRanking ? (
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={previewing || total === 0}
+            onClick={() => {
+              if (form.current) {
+                const data = new FormData(form.current);
+                startTransition(() => previewAction(data));
+              }
+            }}
+          >
+            {previewing ? "Previewing…" : "Preview ranking"}
+          </Button>
+        ) : null}
         <span className="text-[13px] text-fg-muted">
-          {savedVersion ? `Current: version ${savedVersion}` : "Not saved yet"}
+          {savedLabel ?? (savedVersion ? `Current: version ${savedVersion}` : "Not saved yet")}
         </span>
       </div>
+      {previewed.error ? <InlineAlert tone="danger" title={previewed.error} /> : null}
+      {previewed.rows ? (
+        <section aria-label="Preview" className="flex flex-col gap-2">
+          <h3 className="text-[13px] font-medium">With these weights (not saved)</h3>
+          {previewed.rows.length === 0 ? (
+            <p className="text-[13px] text-fg-muted">Nothing open to rank.</p>
+          ) : (
+            <table className="w-full text-[13px]">
+              <thead className="text-left text-fg-muted">
+                <tr>
+                  <th className="py-1 pr-2 font-medium">#</th>
+                  <th className="py-1 pr-2 font-medium">Opportunity</th>
+                  <th className="py-1 pr-2 text-right font-medium">Now</th>
+                  <th className="py-1 text-right font-medium">Preview</th>
+                </tr>
+              </thead>
+              <tbody>
+                {previewed.rows.map((row, i) => (
+                  <tr key={row.id}>
+                    <td className="py-1 pr-2 tabular-nums">{i + 1}</td>
+                    <td className="py-1 pr-2">{row.label}</td>
+                    <td className="py-1 pr-2 text-right tabular-nums">{row.now ?? "No score"}</td>
+                    <td className="py-1 text-right tabular-nums">{row.then ?? "No score"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+      ) : null}
     </form>
   );
 }

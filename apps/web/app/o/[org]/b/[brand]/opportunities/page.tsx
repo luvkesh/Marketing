@@ -1,0 +1,383 @@
+import { Badge, Card, EmptyState, Field, InlineAlert, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import Link from "next/link";
+
+import { ActionForm } from "@/components/action-form";
+import { WeightAllocator } from "@/components/weight-allocator";
+import { api, data } from "@/lib/api";
+import {
+  type Factor,
+  MOVES,
+  type Opportunity,
+  points,
+  RATING_LABEL,
+  RATINGS,
+  reasonText,
+  share,
+  STATUS,
+  VIEW_LABEL,
+  VIEWS,
+  view,
+} from "@/lib/opportunities";
+import { GRADE_TONE } from "@/lib/research";
+
+import { createOpportunity, move, previewFactorWeights, rate, rescore, saveFactorWeights } from "./actions";
+
+const LIMIT = 100;
+
+function RealmBadge({ realm }: { realm: string }) {
+  if (realm === "live") return null;
+  return <Badge tone="warning">{realm === "demo" ? "Demo data" : "Test data"}</Badge>;
+}
+
+function RatingSelect({ name, id, value }: { name: (typeof RATINGS)[number]; id: string; value?: number | null }) {
+  const { label, low, high } = RATING_LABEL[name];
+  return (
+    <Field id={id} label={label} hint={`1 (${low}) to 5 (${high})`}>
+      <Select id={id} name={name} defaultValue={value ? String(value) : ""}>
+        <option value="">Not assessed</option>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <option key={n} value={n}>
+            {n}
+          </option>
+        ))}
+      </Select>
+    </Field>
+  );
+}
+
+function Breakdown({ factors, scored }: { factors: Factor[]; scored: boolean }) {
+  return (
+    <table className="w-full text-[13px]">
+      <caption className="sr-only">Score breakdown</caption>
+      <thead className="text-left text-fg-muted">
+        <tr>
+          <th className="py-1 pr-2 font-medium">Factor</th>
+          <th className="py-1 pr-2 text-right font-medium">Value</th>
+          <th className="py-1 pr-2 text-right font-medium">Weight</th>
+          <th className="py-1 text-right font-medium">Points</th>
+        </tr>
+      </thead>
+      <tbody className="divide-y divide-border">
+        {factors.map((f) => (
+          <tr key={f.factor}>
+            <th scope="row" className="py-1 pr-2 text-left font-normal">
+              {f.label}
+            </th>
+            {f.status === "ok" ? (
+              <>
+                <td className="py-1 pr-2 text-right tabular-nums">{share(f.value)}</td>
+                <td className="py-1 pr-2 text-right tabular-nums text-fg-muted">{share(f.weight)}</td>
+                <td className="py-1 text-right tabular-nums">{scored ? points(f.contribution) : "-"}</td>
+              </>
+            ) : (
+              <td colSpan={3} className="py-1 text-right text-fg-muted">
+                Unavailable: {reasonText(f.reason)}
+              </td>
+            )}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+export default async function Opportunities({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ org: string; brand: string }>;
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
+  const { org, brand } = await params;
+  const current = view((await searchParams).view);
+  const base = `/o/${org}/b/${brand}`;
+  const path = { org_id: org, brand_id: brand };
+  const client = await api(`${base}/opportunities`);
+  const [opportunities, weights, objectives, audiences, findings] = await Promise.all([
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/opportunities", {
+        params: { path, query: { status: current, limit: LIMIT } },
+      })
+      .then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/opportunity-weights", { params: { path } }).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", { params: { path } }).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/audiences", { params: { path } }).then((r) => data(r)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/research/findings", {
+        params: { path, query: { status: "all", limit: 200 } },
+      })
+      .then((r) => data(r)),
+  ]);
+  const objectiveName = new Map(objectives.map((o) => [o.id, o.name]));
+  const audienceName = new Map(audiences.map((a) => [a.id, a.name]));
+  const findingById = new Map(findings.map((f) => [f.id, f]));
+  const activeObjectives = objectives.filter((o) => o.status === "active");
+  const liveAudiences = audiences.filter((a) => a.status !== "archived");
+  const activeFindings = findings.filter((f) => f.status === "active");
+  const stale = opportunities.filter((o) => o.score.stale).length;
+
+  return (
+    <>
+      <PageHeader
+        title="Opportunities"
+        description="Topics worth creating content about, ranked by a score computed in code from the brand's objective weights, the research behind each idea and a person's ratings. Prioritization, not prediction: the score says which ideas best match what the brand says matters, not what results they will get."
+      />
+      <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
+        <div className="flex flex-col gap-6">
+          <nav aria-label="Opportunity status" className="flex gap-4 text-sm">
+            {VIEWS.map((v) => (
+              <Link
+                key={v}
+                href={v === "open" ? `${base}/opportunities` : `${base}/opportunities?view=${v}`}
+                aria-current={v === current ? "page" : undefined}
+                className={v === current ? "font-medium text-fg" : "text-accent hover:underline"}
+              >
+                {VIEW_LABEL[v]}
+              </Link>
+            ))}
+          </nav>
+          <p className="text-[13px] text-fg-muted">
+            Scored with {weights.methodology}, factor weights{" "}
+            {weights.version === 0 ? "at their defaults" : `version ${weights.version}`}. A factor nobody has assessed
+            is left out, never counted as zero; the coverage says how much of the weight is known, and under{" "}
+            {share(weights.min_coverage)} there is no score.
+          </p>
+          {stale > 0 ? (
+            <InlineAlert
+              tone="warning"
+              title={`${stale === 1 ? "1 score is" : `${stale} scores are`} out of date: objective weights or findings changed since.`}
+            >
+              <ActionForm action={rescore.bind(null, org, brand)} submitLabel="Rescore now" variant="secondary" />
+            </InlineAlert>
+          ) : null}
+          {opportunities.length === 0 ? (
+            <Card>
+              <EmptyState title={current === "open" ? "No open opportunities" : `Nothing ${VIEW_LABEL[current].toLowerCase()}`}>
+                {current === "open"
+                  ? "Add an idea, link the objectives and research behind it, and rate it. It is scored straight away."
+                  : "Opportunities move here when they are planned or rejected."}
+              </EmptyState>
+            </Card>
+          ) : null}
+          {opportunities.map((o, i) => (
+            <OpportunityCard
+              key={o.id}
+              o={o}
+              rank={current === "open" && o.score.value !== null ? i + 1 : null}
+              org={org}
+              brand={brand}
+              names={{ objective: objectiveName, audience: audienceName }}
+              findingById={findingById}
+            />
+          ))}
+        </div>
+
+        <div className="flex flex-col gap-6">
+          <Card role="region" aria-labelledby="new-opportunity">
+            <h2 id="new-opportunity" className="mb-4 font-medium">
+              New opportunity
+            </h2>
+            <ActionForm action={createOpportunity.bind(null, org, brand)} submitLabel="Add opportunity" resetOnSuccess>
+              <Field id="topic" label="Topic">
+                <Input id="topic" name="topic" required maxLength={200} />
+              </Field>
+              <Field id="description" label="Description">
+                <Textarea id="description" name="description" maxLength={5000} />
+              </Field>
+              <Field id="risks" label="Risks" hint="One per line.">
+                <Textarea id="risks" name="risks" maxLength={3000} />
+              </Field>
+              <Choices legend="Objectives it serves" name="objective" empty="No active objectives yet.">
+                {activeObjectives.map((o) => ({ id: o.id, label: o.name }))}
+              </Choices>
+              <Choices legend="Audience segments" name="segment" empty="No audience segments yet.">
+                {liveAudiences.map((a) => ({ id: a.id, label: a.name }))}
+              </Choices>
+              <Choices legend="Research behind it" name="finding" empty="No active findings yet.">
+                {activeFindings.map((f) => ({ id: f.id, label: `${f.summary} (grade ${f.evidence_grade})` }))}
+              </Choices>
+              {RATINGS.map((r) => (
+                <RatingSelect key={r} name={r} id={`new-${r}`} />
+              ))}
+            </ActionForm>
+          </Card>
+
+          <Card role="region" aria-labelledby="factor-weights">
+            <h2 id="factor-weights" className="mb-1 font-medium">
+              Factor weights
+            </h2>
+            <p className="mb-4 text-[13px] text-fg-muted">
+              How much each factor counts. Saving makes a new version and rescores the open opportunities.
+            </p>
+            <WeightAllocator
+              objectives={weights.factors.map((f) => ({
+                id: f.factor,
+                name: f.label,
+                raw: f.raw_weight,
+                hint: f.definition,
+              }))}
+              savedVersion={weights.version}
+              savedLabel={weights.version === 0 ? "Using the defaults" : `Current: version ${weights.version}`}
+              noun="factor"
+              action={saveFactorWeights.bind(null, org, brand)}
+              previewRanking={previewFactorWeights.bind(null, org, brand)}
+            />
+          </Card>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function Choices({
+  legend,
+  name,
+  empty,
+  children,
+}: {
+  legend: string;
+  name: string;
+  empty: string;
+  children: { id: string; label: string }[];
+}) {
+  return (
+    <fieldset className="flex flex-col gap-1.5">
+      <legend className="mb-1 text-[13px] font-medium">{legend}</legend>
+      {children.length === 0 ? <p className="text-[13px] text-fg-muted">{empty}</p> : null}
+      <div className="flex max-h-48 flex-col gap-1.5 overflow-y-auto">
+        {children.map((c) => (
+          <label key={c.id} className="flex items-start gap-2 text-[13px]">
+            <input type="checkbox" name={name} value={c.id} className="mt-0.5" />
+            <span>{c.label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+function OpportunityCard({
+  o,
+  rank,
+  org,
+  brand,
+  names,
+  findingById,
+}: {
+  o: Opportunity;
+  rank: number | null;
+  org: string;
+  brand: string;
+  names: { objective: Map<string, string>; audience: Map<string, string> };
+  findingById: Map<string, { summary: string; evidence_grade: "A" | "B" | "C" | "D"; status: string }>;
+}) {
+  const score = points(o.score.value);
+  const open = o.status === "new" || o.status === "accepted";
+  return (
+    <Card role="article" aria-label={o.topic} className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <h2 className="font-medium">
+            {rank ? <span className="text-fg-muted tabular-nums">{rank}. </span> : null}
+            {o.topic}
+          </h2>
+          {o.description ? <p className="max-w-prose whitespace-pre-line text-sm">{o.description}</p> : null}
+        </div>
+        <div className="flex flex-col items-end gap-1">
+          <p aria-label="Score" className="text-right">
+            {score ? (
+              <>
+                <span className="text-2xl font-semibold tabular-nums">{score}</span>
+                <span className="text-[13px] text-fg-muted"> points</span>
+              </>
+            ) : (
+              <span className="text-sm text-fg-muted">No score</span>
+            )}
+          </p>
+          <p className="text-[12px] text-fg-muted">Coverage {share(o.score.coverage)}</p>
+          <div className="flex flex-wrap justify-end gap-1.5">
+            <Badge tone={STATUS[o.status].tone}>{STATUS[o.status].label}</Badge>
+            {o.score.stale ? <Badge tone="warning">Out of date</Badge> : null}
+            <RealmBadge realm={o.data_realm} />
+          </div>
+        </div>
+      </div>
+      {!score && o.score.reason ? <p className="text-[13px] text-fg-muted">{reasonText(o.score.reason)}</p> : null}
+      <Breakdown factors={o.score.factors} scored={score !== null} />
+      <dl className="grid gap-x-3 gap-y-1 text-[13px] sm:grid-cols-[9rem_1fr]">
+        <dt className="text-fg-muted">Objectives</dt>
+        <dd>{o.objective_ids.map((id) => names.objective.get(id) ?? "Unknown").join(", ") || "None"}</dd>
+        <dt className="text-fg-muted">Audiences</dt>
+        <dd>{o.audience_segment_ids.map((id) => names.audience.get(id) ?? "Unknown").join(", ") || "None"}</dd>
+        <dt className="text-fg-muted">Research</dt>
+        <dd>
+          {o.finding_ids.length === 0 ? (
+            "None"
+          ) : (
+            <ul className="flex flex-col gap-1">
+              {o.finding_ids.map((id) => {
+                const f = findingById.get(id);
+                return (
+                  <li key={id}>
+                    {f ? f.summary : "A finding"}{" "}
+                    {f ? <Badge tone={GRADE_TONE[f.evidence_grade]}>Grade {f.evidence_grade}</Badge> : null}{" "}
+                    {f?.status === "archived" ? <Badge>Archived: no longer counts</Badge> : null}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </dd>
+        {o.risks.length > 0 ? (
+          <>
+            <dt className="text-fg-muted">Risks</dt>
+            <dd>
+              <ul className="list-disc pl-4">
+                {o.risks.map((r) => (
+                  <li key={r}>{r}</li>
+                ))}
+              </ul>
+            </dd>
+          </>
+        ) : null}
+      </dl>
+      {o.status_reason ? <p className="text-[13px] text-fg-muted">Why: {o.status_reason}</p> : null}
+      <div className="flex flex-wrap items-start gap-3">
+        {MOVES[o.status].map((m) =>
+          m.to === "rejected" ? (
+            <details key={m.to} className="w-full">
+              <summary className="cursor-pointer text-[13px] text-accent">Reject…</summary>
+              <div className="mt-3">
+                <ActionForm action={move.bind(null, org, brand, o.id, "rejected")} submitLabel="Reject" variant="secondary">
+                  <Field id={`reason-${o.id}`} label="Why it is not pursued">
+                    <Input id={`reason-${o.id}`} name="reason" required minLength={3} maxLength={500} />
+                  </Field>
+                </ActionForm>
+              </div>
+            </details>
+          ) : (
+            <ActionForm
+              key={m.to}
+              action={move.bind(null, org, brand, o.id, m.to)}
+              submitLabel={m.label}
+              variant="secondary"
+              className="flex flex-col gap-2"
+            />
+          ),
+        )}
+      </div>
+      {open ? (
+        <details>
+          <summary className="cursor-pointer text-[13px] text-accent">Rate</summary>
+          <div className="mt-3">
+            <ActionForm action={rate.bind(null, org, brand, o.id)} submitLabel="Save ratings" variant="secondary">
+              {RATINGS.map((r) => (
+                <RatingSelect key={r} name={r} id={`${o.id}-${r}`} value={o[r]} />
+              ))}
+            </ActionForm>
+          </div>
+        </details>
+      ) : null}
+    </Card>
+  );
+}

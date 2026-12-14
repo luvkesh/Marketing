@@ -34,6 +34,13 @@ The copy guard (backlog 4.1.3): master copy names only the claims it was given, 
 A percentage, multiplier or price that is in none of the claims it names and none of the
 confirmed facts is an invented figure and blocks the output; any other number they do not
 contain (and the brief does not mention) is flagged for the reviewer.
+
+The adaptation guard (backlog 4.2.2): each adaptation answers a target format it was given,
+once, with only that format's fields in their shape (one text or a list). A text over its
+field's limit, as the platform counts it, a forbidden character, too many items, hashtags or
+mentions block the output: an adaptation is never cut to fit. Figures follow the copy
+guard, with the master content's claims as the only support; a target left unanswered is
+flagged.
 """
 
 import re
@@ -47,6 +54,10 @@ from uuid import UUID
 from pydantic import BaseModel
 
 from mos.agents.contracts import (
+    AdaptationRequest,
+    Adaptations,
+    AdaptTarget,
+    AdaptText,
     AnalysisNarrative,
     AnalysisRequest,
     BrandProfileProposals,
@@ -67,6 +78,7 @@ from mos.agents.contracts import (
 )
 from mos.agents.hybrid import figure_spans, normal, unapproved_figures
 from mos.agents.registry import registry
+from mos.core.text_length import hashtags, length, mentions, youtube_tags_length
 
 VERSION: Final = 1
 Severity = Literal["block", "flag"]
@@ -442,14 +454,23 @@ def _master_copy(output: BaseModel, given: BaseModel, read: frozenset[str]) -> l
     mentioned = " ".join(
         [brief.topic, *brief.key_messages, brief.cta or "", brief.notes or "", *support]
     )
-    fields = {
-        "concept": output.concept,
-        "headline": output.headline,
-        "core_message": output.core_message,
-        "body": output.body,
-        "cta": output.cta or "",
-    }
-    for name, value in fields.items():
+    fields = [
+        ("concept", output.concept),
+        ("headline", output.headline),
+        ("core_message", output.core_message),
+        ("body", output.body),
+        ("cta", output.cta or ""),
+    ]
+    return issues + _figure_issues(fields, support, mentioned)
+
+
+def _figure_issues(
+    fields: Iterable[tuple[str, str]], support: list[str], mentioned: str
+) -> list[Issue]:
+    """A percentage, multiplier or price not in ``support`` blocks; any other number that
+    ``mentioned`` does not contain is flagged."""
+    issues: list[Issue] = []
+    for name, value in fields:
         text = normal(value)
         spans = []
         for _, start, end in unapproved_figures(text, support):
@@ -461,6 +482,93 @@ def _master_copy(output: BaseModel, given: BaseModel, read: frozenset[str]) -> l
                 continue  # a figure: checked above
             if not _mentions(mentioned, match.group(0)):
                 issues.append(Issue("unsupported_number", "flag", name, match.group(0)))
+    return issues
+
+
+def _target_issues(target: AdaptTarget, texts: list[AdaptText], path: str) -> list[Issue]:
+    fields = {f.name: f for f in target.fields}
+    issues: list[Issue] = []
+    seen: set[str] = set()
+    social: list[str] = []
+    for j, entry in enumerate(texts):
+        at = f"{path}.texts[{j}]"
+        field = fields.get(entry.name)
+        if field is None:
+            issues.append(Issue("unknown_field", "block", at, entry.name))
+            continue
+        if entry.name in seen:
+            issues.append(Issue("duplicate_field", "block", at, entry.name))
+            continue
+        seen.add(entry.name)
+        if field.many != (entry.items is not None) or (entry.text is None) == (entry.items is None):
+            want = "items (a list)" if field.many else "text"
+            issues.append(Issue("wrong_shape", "block", at, f"{entry.name} takes {want}"))
+            continue
+        items = entry.items if entry.items is not None else [entry.text or ""]
+        if field.max_items is not None and len(items) > field.max_items:
+            issues.append(Issue("too_many_items", "block", at, f"{len(items)} > {field.max_items}"))
+        if field.max_length is not None:
+            if field.counting == "youtube_tags":
+                used = youtube_tags_length(items)
+                if used > field.max_length:
+                    issues.append(Issue("over_limit", "block", at, f"{used} > {field.max_length}"))
+            else:
+                for k, item in enumerate(items):
+                    used = length(item, field.counting)
+                    if used > field.max_length:
+                        where = f"{at}.items[{k}]" if field.many else at
+                        issues.append(
+                            Issue("over_limit", "block", where, f"{used} > {field.max_length}")
+                        )
+        bad = sorted({c for item in items for c in item if c in field.forbidden})
+        if bad:
+            issues.append(Issue("forbidden_character", "block", at, "".join(bad)))
+        if field.counting != "youtube_tags":
+            social += items
+    flat = " ".join(social)
+    for code, cap, count in (
+        ("too_many_hashtags", target.max_hashtags, hashtags(flat)),
+        ("too_many_mentions", target.max_mentions, mentions(flat)),
+    ):
+        if cap is not None and count > cap:
+            issues.append(Issue(code, "block", path, f"{count} > {cap}"))
+    return issues
+
+
+def _adaptations(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
+    """Answers only the targets given, each once, within each field's limit; figures only
+    from the master content's claims."""
+    del read
+    assert isinstance(output, Adaptations)  # noqa: S101 (registered for this contract)
+    assert isinstance(given, AdaptationRequest)  # noqa: S101
+    targets = {(t.channel, t.format): t for t in given.targets}
+    support = [c.text for c in given.claims]
+    m = given.master
+    master_texts = [m.concept, m.headline, m.core_message, m.body, m.cta or ""]
+    mentioned = " ".join([*master_texts, given.audience or "", *support])
+    issues: list[Issue] = []
+    answered: set[tuple[str, str]] = set()
+    for i, adaptation in enumerate(output.adaptations):
+        path = f"adaptations[{i}]"
+        key = (adaptation.channel, adaptation.format)
+        if key not in targets:
+            issues.append(Issue("unknown_target", "block", path, "/".join(key)))
+            continue
+        if key in answered:
+            issues.append(Issue("duplicate_target", "block", path, "/".join(key)))
+            continue
+        answered.add(key)
+        issues += _target_issues(targets[key], adaptation.texts, path)
+        pairs = []
+        for j, entry in enumerate(adaptation.texts):
+            if entry.text is not None:
+                pairs.append((f"{path}.texts[{j}]", entry.text))
+            for k, item in enumerate(entry.items or []):
+                pairs.append((f"{path}.texts[{j}].items[{k}]", item))
+        issues += _figure_issues(pairs, support, mentioned)
+    for key in targets:
+        if key not in answered:
+            issues.append(Issue("missing_target", "flag", "adaptations", "/".join(key)))
     return issues
 
 
@@ -491,6 +599,7 @@ CHECKS: Final[dict[str, Check]] = {
     "keyword.clusters@1": _keywords,
     "brand_profile.proposals@1": _profile,
     "creative.master_copy@1": _master_copy,
+    "creative.adaptations@1": _adaptations,
 }
 
 

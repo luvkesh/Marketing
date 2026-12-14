@@ -7,6 +7,8 @@ Temporal (self-hosted or Temporal Cloud, OD-09) for durable execution, timers, s
 
 Workflow code is deterministic; all IO (LLM, DB writes with side effects, connectors) is in activities.
 
+Built so far (P2, ADR-019): `mos.orchestration` with worker pools `orchestration` and `connectors`, the Pydantic data converter, and `IntegrationSync` (one connector sync window as a durable workflow; rate limits retried after the platform's wait, outages with backoff, final errors fail at once). A stopped worker's workflow is finished by the next worker (tested against the Temporal dev server in CI).
+
 ## 2. Domain state vs engine state
 Temporal holds execution state; Postgres holds **business state** (`workflow_instance`, `task`, `task_dependency`) so the UI, audit and reporting never query Temporal directly. Every state transition is written by an activity in the same transaction as an outbox event.
 

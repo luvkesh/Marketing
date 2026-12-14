@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #28 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #29 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,12 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "Temporal workers" (stacked on model transcripts): backlog 2.2.1 (acceptance: worker restart resumes). ADR-019.
+  - `mos.orchestration`: client (Pydantic data converter; TLS required in staging and production), worker pools `orchestration` and `connectors` on their own task queues (`<prefix>-<pool>`), `python -m mos.cli worker --pool <pool>` with graceful shutdown, `make worker`.
+  - First workflow `IntegrationSync`: one connector sync window, run by the connectors pool through the same service as the API. Rate limits retry after the platform's wait, outages retry with backoff, an expired sign-in or refused window fails at once after the account's new state is committed.
+  - CI starts the Temporal dev server (image pinned by digest, also in docker-compose) and runs the new `temporal` tests.
+  - Verified locally against Temporal server 1.32.3: 6 tests (error mapping, queue naming, TLS rule, sync across both pools with an idempotent repeat, a stopped worker's rate-limited sync finished by new workers, expired sign-in fails without retries and is recorded). API suite passed.
+  - Not yet: ECS services for the workers (need the Temporal Cloud namespace and API key, OD-09), schedules (daily syncs), business state tables and the state machine (2.2.2), worker traces.
 - P2 PR "model transcripts with redaction" (stacked on model spend quotas): backlog 2.1.5 (acceptance: PII fixtures redacted).
   - Every model attempt (outages, repairs and fallbacks included) stores its request and answer in `model_transcript`, linked one-to-one to its `model_usage` row. Texts are redacted first; the provider still receives the request as written.
   - `redaction.py` v1: secrets (API keys, bearer tokens, JWTs, AWS keys), email, UPI IDs, card numbers (Luhn), Aadhaar (Verhoeff), phone numbers (Indian and +country), PAN, IPv4. Counts per kind are stored with the version. Texts over 200,000 characters are cut and flagged. `MOS_MODEL_TRANSCRIPTS=false` turns storage off.

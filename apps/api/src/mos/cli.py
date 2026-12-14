@@ -107,6 +107,8 @@ def main() -> None:
     sub.add_parser("storage-bootstrap", help="create the local MinIO bucket (local/CI)")
     sub.add_parser("openapi", help="print the OpenAPI document (source of the web API client)")
     sub.add_parser("kpi-lock", help="record new KPI versions in the registry lock file")
+    work = sub.add_parser("worker", help="run a Temporal worker for one pool")
+    work.add_argument("--pool", required=True, choices=["orchestration", "connectors"])
     boot = sub.add_parser("db-bootstrap", help="create or update the app login role")
     boot.add_argument("--app-user", default="mos_app_user")
     boot.add_argument("--password-env", default="MOS_APP_DB_PASSWORD")
@@ -140,6 +142,10 @@ def main() -> None:
         sys.stdout.write(message + "\n")
     if args.command == "kpi-lock":
         _kpi_lock()
+    if args.command == "worker":
+        from mos.orchestration import worker  # imported here so other commands skip Temporal
+
+        asyncio.run(worker.run(get_settings(), args.pool))
     if args.command == "storage-bootstrap":
         settings = get_settings()
         if settings.environment not in ("local", "ci"):

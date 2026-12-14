@@ -1,4 +1,4 @@
-.PHONY: up down install migrate api web api-client lint typecheck test test-integration e2e sast images check
+.PHONY: up down install migrate api web worker api-client lint typecheck test test-integration test-temporal e2e sast images check
 
 up:            ## start local dependencies
 	docker compose -f infra/docker-compose.yml up -d --wait postgres redis minio clamav temporal mailpit
@@ -13,6 +13,8 @@ api:
 	cd apps/api && uv run uvicorn mos.main:app --reload --port 8000
 web:
 	pnpm dev:web
+worker:        ## run Temporal workers for every pool (needs `make up`)
+	cd apps/api && (uv run python -m mos.cli worker --pool orchestration & uv run python -m mos.cli worker --pool connectors & wait)
 api-client:    ## regenerate the typed web API client after API changes (CI checks it)
 	cd apps/api && uv run python -m mos.cli openapi > ../../packages/api-client/openapi.json
 	pnpm --filter @mos/api-client generate
@@ -23,10 +25,12 @@ typecheck:
 	cd apps/api && uv run mypy
 	pnpm -r typecheck
 test:
-	cd apps/api && uv run pytest -m "not integration and not clamd"
+	cd apps/api && uv run pytest -m "not integration and not clamd and not temporal"
 	pnpm -r test
 test-integration:
 	cd apps/api && uv run pytest -m integration
+test-temporal: ## workflow tests against the local Temporal dev server
+	cd apps/api && uv run pytest -m temporal
 e2e:           ## browser tests against the real API (needs `make up migrate` and a web build)
 	pnpm --filter @mos/web build && pnpm --filter @mos/web e2e
 check: lint typecheck test

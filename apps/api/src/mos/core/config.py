@@ -69,6 +69,15 @@ class Settings(BaseSettings):
     model_monthly_quota_minor: int = Field(default=50_000, ge=0)
     # Store each model attempt's request and answer, redacted (model_transcript).
     model_transcripts: bool = True
+    # Temporal (ADR-003, OD-09): a local dev server by default; Temporal Cloud in hosted
+    # environments, reached with TLS and an API key.
+    temporal_address: str = "localhost:7233"
+    temporal_namespace: str = "default"
+    temporal_api_key: SecretStr | None = None
+    # None means TLS exactly when an API key is set.
+    temporal_tls: bool | None = None
+    # Task queues are "<prefix>-<pool>", so environments sharing a namespace stay apart.
+    temporal_task_queue_prefix: str = Field(default="mos", pattern=r"^[a-z][a-z0-9-]{0,30}$")
 
     @property
     def execution_token_key(self) -> bytes:

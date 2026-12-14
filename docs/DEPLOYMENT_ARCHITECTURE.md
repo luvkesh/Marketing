@@ -12,7 +12,7 @@ Status: Phase 0 draft v0.1. **Cloud decided (OD-09): AWS, on Aertrip's existing 
 
 ## 2. Production topology (initial, single region)
 - **Compute**: Docker containers on ECS (Fargate, or the EC2 capacity Aertrip already runs); EKS later if needed — ADR-009 recommends managed containers in P1–P6, K8s when worker fleet diversity grows (GPU media workers).
-- Services: `web` (Next.js), `api`, `webhook-ingress`, worker deployments (`orchestration`, `agent`, `media`, `connector`, `measurement`) autoscaled on Temporal task-queue backlog.
+- Services: `web` (Next.js), `api`, `webhook-ingress`, worker deployments (`orchestration`, `agent`, `media`, `connector`, `measurement`) autoscaled on Temporal task-queue backlog. Built so far (P2, ADR-019): the `orchestration` and `connectors` pools, run from the API image with `python -m mos.cli worker --pool <pool>`; their ECS services are added once the Temporal Cloud namespace and API key exist (OD-09).
 - **Postgres**: RDS for PostgreSQL / Aurora, Multi-AZ, PITR, read replica for analytics pages. pgvector enabled.
 - **Redis**: managed, Multi-AZ.
 - **Temporal**: Temporal Cloud (recommended to avoid operating Cassandra/ES) or self-hosted on Postgres for small scale (OD-09).

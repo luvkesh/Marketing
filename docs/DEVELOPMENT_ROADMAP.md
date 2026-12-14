@@ -56,6 +56,7 @@ Started 2026-12-14 on demo data, before P2 criterion 4 (live sync) passed, by th
 4. Calendar revisions versioned and attributable (human/agent).
 
 ### P4 — Creative & QA
+Started 2026-12-14 once the P3 backlog was built and its exit criteria passed in tests; tasks in ENGINEERING_BACKLOG.md (Phase 4). The image and video provider is open (OD-16); until it is chosen, assets come from uploads and brand templates.
 1. From an approved brief, produce master content + ≥3 channel adaptations with assets.
 2. QA failures create revision tasks; 3 failed cycles escalate to human.
 3. Asset versions record cost, model, licence, QA history; duplicate generation prevented by hash.

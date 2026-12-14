@@ -12,6 +12,11 @@ Last updated: 2026-12-14 · Current phase: **P3 Research & planning (started 202
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P3 PR "KPI calculations as research sources" (stacked on the research store): backlog 3.1.2.
+  - A stored KPI calculation of the brand can be cited (`kind: metric_calculation`): its period in the title, its computed time as the retrieval date, and a SHA-256 of its value, scope, period, classification and inputs. An unavailable value is refused (`calculation_unavailable`): missing is not evidence.
+  - Each source now stores the strongest grade it supports (`max_grade`, migration 0038, existing rows backfilled): measured or calculated values A, provisional ones B, estimates and proxies C, forecasts D. A demo calculation is a demo source, so a finding citing it is demo.
+  - Search Console query sources moved to 3.1.6: the Search Console sync stores daily totals only, so per-query rows need a new connector resource first.
+  - Verified: 5 new tests (grade A from measured data; unavailable refused; provisional capped at B; demo makes the finding demo; another brand's calculation is not found). Migration down and up again; `alembic check` clean.
 - P3 PR "research store" (stacked on the Phase 3 plan): backlog 3.1.1; P3 exit criterion 1 (findings have at least one source with a retrieval date; unsourced findings are refused).
   - New module `mos.research` (its own import layer above the domain modules, so it may read knowledge documents and later measurement). Migration 0037: `research_source`, `research_finding`, `research_finding_source`, with RLS, purge grants and a deferred constraint trigger that refuses a finding without a source at commit. Sources and citations are append-only; findings are archived with a reason, never deleted.
   - Sources: a person's `reference` (link or publisher, and the date they read it, not in the future) or a verified `knowledge_document` of the brand (its upload time and SHA-256). Evidence grade capped by the best source (reference C, document B; measured data will allow A). Findings are `demo` when any source is (a demo organization's sources are demo).

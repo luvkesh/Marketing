@@ -158,11 +158,11 @@ Started on demo data before P2 exit criterion 4 (live GA4/GSC/Meta sync), by the
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
 | 3.1.1 | `research_source` (kind: knowledge_document, web_page, metric, search_console_query; retrieved_at, content_hash, storage_key, publisher, url) and `research_finding` (topic, summary, relevance 0–1, evidence_grade A–D, realm, created_by user or agent execution) with a source join; API list/create/read/archive; RLS and isolation tests | M | 2.6.1, 1.5.1 | a finding without a source, or with a source lacking `retrieved_at`, is refused (P3 exit 1); grade capped by its best source (a page alone cannot be A) |
-| 3.1.2 | Capture internal sources: cite a knowledge document (chunk + hash), a metric calculation (with its `explain`), a Search Console query row | S | 3.1.1 | citing a demo metric makes the finding demo |
+| 3.1.2 | Capture internal sources: cite a stored KPI calculation (its value, period, inputs and a hash; built 2026-12-14). Search Console query rows moved to 3.1.6, since the Search Console sync stores daily totals only | S | 3.1.1 | citing a demo metric makes the finding demo; an unavailable value cannot be cited |
 | 3.1.3 | Capture a public web page by URL: worker fetch with robots.txt, SSRF guard (no private ranges, no redirects to them), 2 MB cap, HTML-to-text, snapshot in S3, audit | M | 3.1.1, 2.2.1 | blocked by robots.txt → `refused` with the reason; never fetched twice for the same finding |
 | 3.1.4 | Research page: findings by topic with grade, sources and retrieval dates, demo badge, add a source, archive | M | 3.1.1, 1.3.1 | every finding shows its sources; unsourced cannot be saved |
 | 3.1.5 | Research agent v1 (D2 Market & Competitor, `llm_tool_loop`, read tools: knowledge search, source read, metrics, findings) emitting `research.findings@1`; eval set (golden, edge, adversarial) | L | 3.1.2, 2.3.3 | output findings cite only sources it read; uncited claims rejected by validation |
-| 3.1.6 | Keyword agent v1 from Search Console queries (clusters, branded/non-branded by brand-term rules, opportunities as findings) | M | 3.1.5, 2.6.5 GSC | numbers come from measurement, never from the model |
+| 3.1.6 | Search Console queries: sync per-query rows (a new connector resource) and cite them as sources; keyword agent v1 on them (clusters, branded/non-branded by brand-term rules, opportunities as findings) | M | 3.1.5, 2.6.5 GSC | numbers come from measurement, never from the model |
 
 ### E3.2 Brand profile from website
 | ID | Task | Size | → | AC |

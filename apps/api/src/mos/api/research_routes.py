@@ -44,7 +44,18 @@ class ResearchDocumentIn(BaseModel):
     excerpt: str | None = Field(default=None, max_length=4000)
 
 
-ResearchSourceIn = Annotated[ResearchReferenceIn | ResearchDocumentIn, Field(discriminator="kind")]
+class ResearchMetricIn(BaseModel):
+    """A stored KPI calculation of the brand (``POST …/measurement/calculations``)."""
+
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["metric_calculation"]
+    calculation_id: UUID
+    excerpt: str | None = Field(default=None, max_length=4000)
+
+
+ResearchSourceIn = Annotated[
+    ResearchReferenceIn | ResearchDocumentIn | ResearchMetricIn, Field(discriminator="kind")
+]
 
 
 class ResearchSourceOut(BaseModel):
@@ -58,6 +69,7 @@ class ResearchSourceOut(BaseModel):
     content_hash: str | None
     excerpt: str | None
     knowledge_document_id: UUID | None
+    metric_calculation_id: UUID | None
     data_realm: str
     created_at: datetime
     max_grade: Grade = Field(description="The strongest evidence grade this source supports.")
@@ -118,9 +130,10 @@ def _source_out(source: ResearchSource) -> ResearchSourceOut:
         content_hash=source.content_hash,
         excerpt=source.excerpt,
         knowledge_document_id=source.knowledge_document_id,
+        metric_calculation_id=source.metric_calculation_id,
         data_realm=source.data_realm,
         created_at=source.created_at,
-        max_grade=svc.GRADE_CAPS[source.kind],
+        max_grade=source.max_grade,
     )
 
 
@@ -150,7 +163,7 @@ def _finding_out(finding: ResearchFinding, cited: list[svc.Cited]) -> ResearchFi
 async def list_sources(
     s: Read,
     maker: Maker,
-    kind: Literal["reference", "knowledge_document"] | None = None,
+    kind: Literal["reference", "knowledge_document", "metric_calculation"] | None = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
 ) -> list[ResearchSourceOut]:
     query = select(ResearchSource).where(ResearchSource.brand_id == s.brand_id)
@@ -180,9 +193,13 @@ async def add_source(body: ResearchSourceIn, s: Write, maker: Maker) -> Research
                 excerpt=body.excerpt,
                 now=datetime.now(UTC),
             )
-        else:
+        elif isinstance(body, ResearchDocumentIn):
             source = await svc.add_document(
                 session, s.ctx, s.brand_id, document_id=body.document_id, excerpt=body.excerpt
+            )
+        else:
+            source = await svc.add_metric(
+                session, s.ctx, s.brand_id, calculation_id=body.calculation_id, excerpt=body.excerpt
             )
         return _source_out(source)
 

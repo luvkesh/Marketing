@@ -29,9 +29,10 @@ from sqlalchemy.orm import Mapped, mapped_column
 from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
 
 # reference: a citation a person records (a report, an article, a statistic) with the date
-# they read it. knowledge_document: a document in the brand's knowledge base. More kinds
-# (web pages, metrics, Search Console queries) arrive with their capture tasks (3.1.2, 3.1.3).
-SOURCE_KINDS = ("reference", "knowledge_document")
+# they read it. knowledge_document: a document in the brand's knowledge base.
+# metric_calculation: a stored KPI calculation (measurement), with its inputs. Web pages and
+# Search Console queries arrive with their capture tasks (3.1.3, 3.1.6).
+SOURCE_KINDS = ("reference", "knowledge_document", "metric_calculation")
 # A strongest; D weakest. A finding cannot be graded above its best source's cap.
 GRADES = ("A", "B", "C", "D")
 REALMS = ("live", "demo", "test")
@@ -52,6 +53,10 @@ class ResearchSource(IdMixin, Base):
             ["organization_id", "knowledge_document_id"],
             ["knowledge_document.organization_id", "knowledge_document.id"],
         ),
+        ForeignKeyConstraint(
+            ["organization_id", "metric_calculation_id"],
+            ["metric_calculation.organization_id", "metric_calculation.id"],
+        ),
         CheckConstraint(_in("kind", SOURCE_KINDS), name="kind_valid"),
         CheckConstraint(_in("data_realm", REALMS), name="realm_valid"),
         CheckConstraint(_in("created_by_type", CREATORS), name="creator_valid"),
@@ -60,9 +65,14 @@ class ResearchSource(IdMixin, Base):
             name="document_kind_has_document",
         ),
         CheckConstraint(
+            "(kind = 'metric_calculation') = (metric_calculation_id IS NOT NULL)",
+            name="metric_kind_has_calculation",
+        ),
+        CheckConstraint(
             "kind <> 'reference' OR url IS NOT NULL OR publisher IS NOT NULL",
             name="reference_says_where",
         ),
+        CheckConstraint(_in("max_grade", GRADES), name="max_grade_valid"),
         CheckConstraint("content_hash IS NULL OR content_hash ~ '^[0-9a-f]{64}$'", name="hash_hex"),
         Index("ix_research_source_brand", "brand_id", "created_at"),
     )
@@ -78,6 +88,10 @@ class ResearchSource(IdMixin, Base):
     content_hash: Mapped[str | None] = mapped_column(String(64))
     excerpt: Mapped[str | None] = mapped_column(Text)
     knowledge_document_id: Mapped[UUID | None]
+    metric_calculation_id: Mapped[UUID | None]
+    # The strongest evidence grade a finding may claim from this source, fixed when it is
+    # recorded (research.service.GRADE_CAPS and metric_grade).
+    max_grade: Mapped[str] = mapped_column(String(1))
     data_realm: Mapped[str] = mapped_column(String(10))
     created_by_type: Mapped[str] = mapped_column(String(10))
     created_by_id: Mapped[UUID | None]

@@ -4449,6 +4449,24 @@ export interface components {
             topic: string;
         };
         /**
+         * ResearchMetricIn
+         * @description A stored KPI calculation of the brand (``POST …/measurement/calculations``).
+         */
+        ResearchMetricIn: {
+            /**
+             * Calculation Id
+             * Format: uuid
+             */
+            calculation_id: string;
+            /** Excerpt */
+            excerpt?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "metric_calculation";
+        };
+        /**
          * ResearchReferenceIn
          * @description Something a person read: a report, an article, a published statistic.
          */
@@ -4501,6 +4519,8 @@ export interface components {
              * @enum {string}
              */
             max_grade: "A" | "B" | "C" | "D";
+            /** Metric Calculation Id */
+            metric_calculation_id: string | null;
             /** Publisher */
             publisher: string | null;
             /**
@@ -8506,7 +8526,7 @@ export interface operations {
     list_sources_api_v1_orgs__org_id__brands__brand_id__research_sources_get: {
         parameters: {
             query?: {
-                kind?: ("reference" | "knowledge_document") | null;
+                kind?: ("reference" | "knowledge_document" | "metric_calculation") | null;
                 limit?: number;
             };
             header?: never;
@@ -8550,7 +8570,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ResearchReferenceIn"] | components["schemas"]["ResearchDocumentIn"];
+                "application/json": components["schemas"]["ResearchReferenceIn"] | components["schemas"]["ResearchDocumentIn"] | components["schemas"]["ResearchMetricIn"];
             };
         };
         responses: {

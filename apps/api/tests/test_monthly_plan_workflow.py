@@ -91,12 +91,16 @@ def settings() -> Settings:
     return Settings(environment="ci", temporal_task_queue_prefix=f"t{uuid7().hex[-12:]}")
 
 
-@pytest.fixture
-def active_planner(monkeypatch: pytest.MonkeyPatch) -> None:
+def activate_planner(monkeypatch: pytest.MonkeyPatch) -> None:
     """The real definitions, with the planner active (it is a draft until a live eval)."""
     real = [d for d in registry.registry().versions() if d.id != svc.PLANNER]
     agents = registry.Registry(real + planners().versions())
     monkeypatch.setattr(agent_tasks, "registry", lambda: agents)
+
+
+@pytest.fixture
+def active_planner(monkeypatch: pytest.MonkeyPatch) -> None:
+    activate_planner(monkeypatch)
 
 
 def item(d: Desk, key: str, n: int, **fields: Any) -> dict[str, Any]:

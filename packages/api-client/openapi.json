@@ -7599,6 +7599,148 @@
         "title": "HoldIn",
         "type": "object"
       },
+      "ImageGenerationIn": {
+        "additionalProperties": false,
+        "description": "A new version of the image asset ``asset_id``, or the first of a new asset named\n``title``. The same request (prompts, ratio, seed, format) on the same model returns\nthe version already made, at no cost; give another seed for another take.",
+        "properties": {
+          "aspect_ratio": {
+            "default": "1:1",
+            "enum": [
+              "1:1",
+              "4:5",
+              "5:4",
+              "2:3",
+              "3:2",
+              "9:16",
+              "16:9",
+              "21:9",
+              "9:21"
+            ],
+            "title": "Aspect Ratio",
+            "type": "string"
+          },
+          "asset_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset Id"
+          },
+          "max_cost_minor": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The most this image may cost, in US cents.",
+            "title": "Max Cost Minor"
+          },
+          "negative_prompt": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Negative Prompt"
+          },
+          "output_format": {
+            "default": "png",
+            "enum": [
+              "png",
+              "jpeg"
+            ],
+            "title": "Output Format",
+            "type": "string"
+          },
+          "prompt": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Prompt",
+            "type": "string"
+          },
+          "seed": {
+            "default": 0,
+            "maximum": 4294967294.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "tags": {
+            "items": {
+              "maxLength": 50,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Tags",
+            "type": "array"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "title": "ImageGenerationIn",
+        "type": "object"
+      },
+      "ImageGenerationOut": {
+        "properties": {
+          "asset": {
+            "$ref": "#/components/schemas/AssetOut"
+          },
+          "cost_nanos": {
+            "description": "What this request cost (0 when reused).",
+            "title": "Cost Nanos",
+            "type": "integer"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "reused": {
+            "description": "An earlier version made from the same request.",
+            "title": "Reused",
+            "type": "boolean"
+          },
+          "version": {
+            "$ref": "#/components/schemas/AssetVersionOut"
+          }
+        },
+        "required": [
+          "asset",
+          "version",
+          "reused",
+          "cost_nanos",
+          "currency"
+        ],
+        "title": "ImageGenerationOut",
+        "type": "object"
+      },
       "ImageLimits": {
         "properties": {
           "max_bytes": {
@@ -19871,6 +20013,75 @@
           }
         ],
         "summary": "Start Asset Upload",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/assets/generations": {
+      "post": {
+        "description": "Makes an image (201; the version is ``verifying`` until its checks finish) or\nreturns the one made from the same request (``reused``). 503 ``no_media_provider``\nwhile none is chosen, 429 ``quota_exceeded``, 409 ``over_budget``, 422\n``generation_rejected``, 503 ``generation_unavailable``.",
+        "operationId": "generate_image_api_v1_orgs__org_id__brands__brand_id__assets_generations_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImageGenerationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImageGenerationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Generate Image",
         "tags": [
           "assets"
         ]

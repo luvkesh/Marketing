@@ -465,6 +465,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/assets/generations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate Image
+         * @description Makes an image (201; the version is ``verifying`` until its checks finish) or
+         *     returns the one made from the same request (``reused``). 503 ``no_media_provider``
+         *     while none is chosen, 429 ``quota_exceeded``, 409 ``over_budget``, 422
+         *     ``generation_rejected``, 503 ``generation_unavailable``.
+         */
+        post: operations["generate_image_api_v1_orgs__org_id__brands__brand_id__assets_generations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/assets/{asset_id}": {
         parameters: {
             query?: never;
@@ -5845,6 +5868,63 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /**
+         * ImageGenerationIn
+         * @description A new version of the image asset ``asset_id``, or the first of a new asset named
+         *     ``title``. The same request (prompts, ratio, seed, format) on the same model returns
+         *     the version already made, at no cost; give another seed for another take.
+         */
+        ImageGenerationIn: {
+            /**
+             * Aspect Ratio
+             * @default 1:1
+             * @enum {string}
+             */
+            aspect_ratio: "1:1" | "4:5" | "5:4" | "2:3" | "3:2" | "9:16" | "16:9" | "21:9" | "9:21";
+            /** Asset Id */
+            asset_id?: string | null;
+            /**
+             * Max Cost Minor
+             * @description The most this image may cost, in US cents.
+             */
+            max_cost_minor?: number | null;
+            /** Negative Prompt */
+            negative_prompt?: string | null;
+            /**
+             * Output Format
+             * @default png
+             * @enum {string}
+             */
+            output_format: "png" | "jpeg";
+            /** Prompt */
+            prompt: string;
+            /**
+             * Seed
+             * @default 0
+             */
+            seed: number;
+            /** Tags */
+            tags?: string[];
+            /** Title */
+            title?: string | null;
+        };
+        /** ImageGenerationOut */
+        ImageGenerationOut: {
+            asset: components["schemas"]["AssetOut"];
+            /**
+             * Cost Nanos
+             * @description What this request cost (0 when reused).
+             */
+            cost_nanos: number;
+            /** Currency */
+            currency: string;
+            /**
+             * Reused
+             * @description An earlier version made from the same request.
+             */
+            reused: boolean;
+            version: components["schemas"]["AssetVersionOut"];
+        };
         /** ImageLimits */
         ImageLimits: {
             /** Max Bytes */
@@ -10640,6 +10720,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AssetUploadStarted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_image_api_v1_orgs__org_id__brands__brand_id__assets_generations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImageGenerationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImageGenerationOut"];
                 };
             };
             /** @description Validation Error */

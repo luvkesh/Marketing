@@ -383,7 +383,8 @@ export interface paths {
         };
         /**
          * List Assets
-         * @description Newest first; ``q`` matches the title or a tag.
+         * @description Newest first; ``q`` matches the title or a tag; ``licence`` keeps assets whose
+         *     licence is in that state today.
          */
         get: operations["list_assets_api_v1_orgs__org_id__brands__brand_id__assets_get"];
         put?: never;
@@ -410,6 +411,31 @@ export interface paths {
         get: operations["get_asset_api_v1_orgs__org_id__brands__brand_id__assets__asset_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/assets/{asset_id}/licences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Asset Licences
+         * @description Newest first; the first is the asset's licence.
+         */
+        get: operations["list_asset_licences_api_v1_orgs__org_id__brands__brand_id__assets__asset_id__licences_get"];
+        put?: never;
+        /**
+         * Record Asset Licence
+         * @description Record the terms the asset is used under. It becomes the asset's licence; earlier
+         *     ones stay in its history.
+         */
+        post: operations["record_asset_licence_api_v1_orgs__org_id__brands__brand_id__assets__asset_id__licences_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3170,6 +3196,14 @@ export interface components {
              * @enum {string}
              */
             kind: "image" | "logo" | "video" | "template";
+            /** @description The newest licence recorded. */
+            licence: components["schemas"]["AssetLicenceOut"] | null;
+            /**
+             * Licence State
+             * @description Today, in the brand's time zone; expiring = ends within 30 days.
+             * @enum {string}
+             */
+            licence_state: "valid" | "expiring" | "expired" | "not_started" | "missing";
             /**
              * Status
              * @enum {string}
@@ -3184,6 +3218,82 @@ export interface components {
              * @description Newest first.
              */
             versions: components["schemas"]["AssetVersionOut"][];
+        };
+        /**
+         * AssetLicenceIn
+         * @description ``licensed`` needs ``licensor`` and ``terms``; ``generated`` names the provider in
+         *     ``licensor``.
+         */
+        AssetLicenceIn: {
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "owned" | "licensed" | "generated" | "public_domain";
+            /**
+             * Expires On
+             * @description The licence's last day.
+             */
+            expires_on?: string | null;
+            /** Licensor */
+            licensor?: string | null;
+            /**
+             * Reference
+             * @description The licence's number or order reference.
+             */
+            reference?: string | null;
+            /**
+             * Scope
+             * @description Where and how the asset may be used.
+             */
+            scope?: string | null;
+            /** Source Url */
+            source_url?: string | null;
+            /** Starts On */
+            starts_on?: string | null;
+            /** Terms */
+            terms?: string | null;
+        };
+        /** AssetLicenceOut */
+        AssetLicenceOut: {
+            /**
+             * Asset Id
+             * Format: uuid
+             */
+            asset_id: string;
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "owned" | "licensed" | "generated" | "public_domain";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By Id */
+            created_by_id: string | null;
+            /** Created By Type */
+            created_by_type: string;
+            /** Expires On */
+            expires_on: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Licensor */
+            licensor: string | null;
+            /** Reference */
+            reference: string | null;
+            /** Scope */
+            scope: string | null;
+            /** Source Url */
+            source_url: string | null;
+            /** Starts On */
+            starts_on: string | null;
+            /** Terms */
+            terms: string | null;
         };
         /** AssetOut */
         AssetOut: {
@@ -3213,6 +3323,14 @@ export interface components {
              * @enum {string}
              */
             kind: "image" | "logo" | "video" | "template";
+            /** @description The newest licence recorded. */
+            licence: components["schemas"]["AssetLicenceOut"] | null;
+            /**
+             * Licence State
+             * @description Today, in the brand's time zone; expiring = ends within 30 days.
+             * @enum {string}
+             */
+            licence_state: "valid" | "expiring" | "expired" | "not_started" | "missing";
             /**
              * Status
              * @enum {string}
@@ -9246,6 +9364,7 @@ export interface operations {
                 kind?: ("image" | "logo" | "video" | "template") | null;
                 q?: string | null;
                 tag?: string | null;
+                licence?: ("valid" | "expiring" | "expired" | "not_started" | "missing") | null;
                 limit?: number;
             };
             header?: never;
@@ -9333,6 +9452,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AssetDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_asset_licences_api_v1_orgs__org_id__brands__brand_id__assets__asset_id__licences_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetLicenceOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_asset_licence_api_v1_orgs__org_id__brands__brand_id__assets__asset_id__licences_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetLicenceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetLicenceOut"];
                 };
             };
             /** @description Validation Error */

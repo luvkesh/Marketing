@@ -28,6 +28,7 @@ from mos.core.ids import uuid7
 from mos.core.malware import ScanError, Scanner, ScanResult
 from mos.core.storage import ObjectStore, PresignedUpload
 from mos.creative import inspect as images
+from mos.creative import licences
 from mos.creative.models import AssetVersion, CreativeAsset
 from mos.knowledge.documents import UploadLimits
 
@@ -116,9 +117,11 @@ async def list_assets(
     kind: str | None = None,
     q: str | None = None,
     tag: str | None = None,
+    licence: licences.LicenceState | None = None,
     limit: int = 50,
 ) -> list[CreativeAsset]:
-    """Newest first. ``q`` matches the title or a tag, in any case."""
+    """Newest first. ``q`` matches the title or a tag, in any case; ``licence`` keeps assets
+    whose current licence is in that state today, in the brand's time zone."""
     query = select(CreativeAsset).where(
         CreativeAsset.brand_id == brand_id, CreativeAsset.status == status
     )
@@ -135,6 +138,8 @@ async def list_assets(
                 CreativeAsset.tags.contains([words]),
             )
         )
+    if licence is not None:
+        query = licences.where_state(query, licence, await licences.today(session, brand_id))
     rows = await session.scalars(
         query.order_by(CreativeAsset.created_at.desc(), CreativeAsset.id.desc()).limit(limit)
     )

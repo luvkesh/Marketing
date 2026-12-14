@@ -1,19 +1,21 @@
-"""The asset library (backlog 4.3.1): upload, verify, list and download a brand's assets."""
+"""The asset library (backlog 4.3.1): upload, verify, license, list and download a brand's
+assets."""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Query, Response
 from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.api.deps import BrandScope, Maker, Store, brand_scope
 from mos.api.knowledge_routes import AvScanner, Limits
 from mos.core.db import tenant_session
 from mos.core.errors import not_found
-from mos.creative import assets
+from mos.creative import assets, licences
 from mos.creative.inspect import IMAGE_TYPES
-from mos.creative.models import MAX_TAGS, AssetVersion, CreativeAsset
+from mos.creative.models import MAX_TAGS, AssetLicense, AssetVersion, CreativeAsset
 from mos.tenancy.models import Brand
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["assets"])
@@ -76,6 +78,46 @@ class AssetVersionOut(BaseModel):
     verified_at: datetime | None
 
 
+LicenceBasis = Literal["owned", "licensed", "generated", "public_domain"]
+LicenceStateOut = Literal["valid", "expiring", "expired", "not_started", "missing"]
+
+
+class AssetLicenceIn(BaseModel):
+    """``licensed`` needs ``licensor`` and ``terms``; ``generated`` names the provider in
+    ``licensor``."""
+
+    model_config = ConfigDict(extra="forbid")
+    basis: LicenceBasis
+    licensor: str | None = Field(default=None, max_length=200)
+    terms: str | None = Field(default=None, max_length=4000)
+    scope: str | None = Field(
+        default=None, max_length=1000, description="Where and how the asset may be used."
+    )
+    source_url: str | None = Field(default=None, max_length=2000, pattern=r"^https?://\S+$")
+    reference: str | None = Field(
+        default=None, max_length=200, description="The licence's number or order reference."
+    )
+    starts_on: date | None = None
+    expires_on: date | None = Field(default=None, description="The licence's last day.")
+
+
+class AssetLicenceOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    asset_id: UUID
+    basis: LicenceBasis
+    licensor: str | None
+    terms: str | None
+    scope: str | None
+    source_url: str | None
+    reference: str | None
+    starts_on: date | None
+    expires_on: date | None
+    created_by_type: str
+    created_by_id: UUID | None
+    created_at: datetime
+
+
 class AssetOut(BaseModel):
     id: UUID
     kind: Literal["image", "logo", "video", "template"]
@@ -88,6 +130,11 @@ class AssetOut(BaseModel):
     created_at: datetime
     current_version: AssetVersionOut | None = Field(
         description="The newest stored version; none until one passes its checks."
+    )
+    licence: AssetLicenceOut | None = Field(description="The newest licence recorded.")
+    licence_state: LicenceStateOut = Field(
+        description=f"Today, in the brand's time zone; expiring = ends within "
+        f"{licences.EXPIRING_DAYS} days."
     )
 
 
@@ -121,7 +168,9 @@ class DownloadOut(BaseModel):
     url: str
 
 
-def _asset_out(asset: CreativeAsset, current: AssetVersion | None) -> AssetOut:
+def _asset_out(
+    asset: CreativeAsset, current: AssetVersion | None, licence: AssetLicense | None, on: date
+) -> AssetOut:
     return AssetOut(
         id=asset.id,
         kind=asset.kind,
@@ -133,7 +182,16 @@ def _asset_out(asset: CreativeAsset, current: AssetVersion | None) -> AssetOut:
         created_by_id=asset.created_by_id,
         created_at=asset.created_at,
         current_version=AssetVersionOut.model_validate(current) if current else None,
+        licence=AssetLicenceOut.model_validate(licence) if licence else None,
+        licence_state=licences.state(licence, on),
     )
+
+
+async def _one(session: AsyncSession, asset: CreativeAsset) -> AssetOut:
+    current = await assets.current_versions(session, [asset.id])
+    licence = await licences.current(session, [asset.id])
+    on = await licences.today(session, asset.brand_id)
+    return _asset_out(asset, current.get(asset.id), licence.get(asset.id), on)
 
 
 @router.get("/assets", response_model=list[AssetOut])
@@ -144,15 +202,27 @@ async def list_assets(
     kind: Literal["image", "logo", "video", "template"] | None = None,
     q: Annotated[str | None, Query(min_length=1, max_length=200)] = None,
     tag: Annotated[str | None, Query(min_length=1, max_length=50)] = None,
+    licence: LicenceStateOut | None = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
 ) -> list[AssetOut]:
-    """Newest first; ``q`` matches the title or a tag."""
+    """Newest first; ``q`` matches the title or a tag; ``licence`` keeps assets whose
+    licence is in that state today."""
     async with tenant_session(s.ctx, maker) as session:
         rows = await assets.list_assets(
-            session, s.brand_id, status=status, kind=kind, q=q, tag=tag, limit=limit
+            session,
+            s.brand_id,
+            status=status,
+            kind=kind,
+            q=q,
+            tag=tag,
+            licence=licence,
+            limit=limit,
         )
-        current = await assets.current_versions(session, [a.id for a in rows])
-        return [_asset_out(a, current.get(a.id)) for a in rows]
+        ids = [a.id for a in rows]
+        current = await assets.current_versions(session, ids)
+        current_licences = await licences.current(session, ids)
+        on = await licences.today(session, s.brand_id)
+        return [_asset_out(a, current.get(a.id), current_licences.get(a.id), on) for a in rows]
 
 
 @router.post("/assets", response_model=AssetUploadStarted, status_code=201)
@@ -179,7 +249,7 @@ async def start_asset_upload(
         )
         await session.refresh(asset)
         return AssetUploadStarted(
-            asset=_asset_out(asset, None),
+            asset=await _one(session, asset),
             version=AssetVersionOut.model_validate(version),
             upload=UploadTicket(url=upload.url, fields=upload.fields, expires_at=upload.expires_at),
         )
@@ -190,9 +260,8 @@ async def get_asset(asset_id: UUID, s: Read, maker: Maker) -> AssetDetailOut:
     async with tenant_session(s.ctx, maker) as session:
         asset = await assets.get_asset(session, s.brand_id, asset_id)
         rows = await assets.versions(session, asset.id)
-        current = next((v for v in rows if v.status == "stored"), None)
         return AssetDetailOut(
-            **_asset_out(asset, current).model_dump(),
+            **(await _one(session, asset)).model_dump(),
             versions=[AssetVersionOut.model_validate(v) for v in rows],
         )
 
@@ -203,8 +272,31 @@ async def set_asset_status(asset_id: UUID, body: AssetStatusIn, s: Write, maker:
     restore it."""
     async with tenant_session(s.ctx, maker) as session:
         asset = await assets.set_status(session, s.ctx, s.brand_id, asset_id, body.status)
-        current = await assets.current_versions(session, [asset.id])
-        return _asset_out(asset, current.get(asset.id))
+        return await _one(session, asset)
+
+
+@router.post("/assets/{asset_id}/licences", response_model=AssetLicenceOut, status_code=201)
+async def record_asset_licence(
+    asset_id: UUID, body: AssetLicenceIn, s: Write, maker: Maker
+) -> AssetLicenceOut:
+    """Record the terms the asset is used under. It becomes the asset's licence; earlier
+    ones stay in its history."""
+    async with tenant_session(s.ctx, maker) as session:
+        row = await licences.record(
+            session, s.ctx, s.brand_id, asset_id, licences.Terms(**body.model_dump())
+        )
+        await session.refresh(row)
+        return AssetLicenceOut.model_validate(row)
+
+
+@router.get("/assets/{asset_id}/licences", response_model=list[AssetLicenceOut])
+async def list_asset_licences(asset_id: UUID, s: Read, maker: Maker) -> list[AssetLicenceOut]:
+    """Newest first; the first is the asset's licence."""
+    async with tenant_session(s.ctx, maker) as session:
+        asset = await assets.get_asset(session, s.brand_id, asset_id)
+        return [
+            AssetLicenceOut.model_validate(r) for r in await licences.history(session, asset.id)
+        ]
 
 
 @router.post(

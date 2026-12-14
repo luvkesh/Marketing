@@ -22,9 +22,10 @@ from mos.research.models import GRADES, ResearchFinding, ResearchFindingSource, 
 from mos.tenancy.models import Organization
 
 # The best grade a finding may claim from a source of each kind: a person's citation of
-# something they read is secondary evidence at best (C); the brand's own documents are B;
-# a KPI calculation depends on how its value was obtained (``metric_grade``).
-GRADE_CAPS: dict[str, str] = {"reference": "C", "knowledge_document": "B"}
+# something they read, or a public page the worker fetched for them, is secondary evidence
+# at best (C); the brand's own documents are B; a KPI calculation depends on how its value
+# was obtained (``metric_grade``).
+GRADE_CAPS: dict[str, str] = {"reference": "C", "knowledge_document": "B", "web_page": "C"}
 # Measured or calculated from measured inputs: primary evidence (A). Estimates and proxies
 # are weaker (C), forecasts weakest (D). A provisional value (the platform may still revise
 # it) is at most B.
@@ -91,14 +92,14 @@ def realm_of(sources: Sequence[ResearchSource]) -> str:
     return "demo" if "demo" in realms else "test"
 
 
-async def _org_realm(session: AsyncSession, ctx: OrgContext) -> str:
+async def org_realm(session: AsyncSession, ctx: OrgContext) -> str:
     org = await session.get(Organization, ctx.org_id)
     if org is None:
         raise not_found("organization")
     return org.data_realm
 
 
-async def _record_source(
+async def record_source(
     session: AsyncSession, ctx: OrgContext, source: ResearchSource
 ) -> ResearchSource:
     session.add(source)
@@ -131,7 +132,7 @@ async def add_reference(
         raise ProblemError(422, "source_needs_origin", "give the source's link or publisher")
     if retrieved_at > now + CLOCK_SKEW:
         raise ProblemError(422, "retrieved_in_future", "the retrieval date is in the future")
-    return await _record_source(
+    return await record_source(
         session,
         ctx,
         ResearchSource(
@@ -144,7 +145,7 @@ async def add_reference(
             publisher=publisher,
             retrieved_at=retrieved_at,
             excerpt=excerpt,
-            data_realm=await _org_realm(session, ctx),
+            data_realm=await org_realm(session, ctx),
             created_by_type="user",
             created_by_id=ctx.user_id,
         ),
@@ -167,7 +168,7 @@ async def add_document(
         raise ProblemError(
             409, "document_not_verified", "only a verified document can be cited", document.status
         )
-    return await _record_source(
+    return await record_source(
         session,
         ctx,
         ResearchSource(
@@ -180,7 +181,7 @@ async def add_document(
             content_hash=document.sha256,
             excerpt=excerpt,
             knowledge_document_id=document.id,
-            data_realm=await _org_realm(session, ctx),
+            data_realm=await org_realm(session, ctx),
             created_by_type="user",
             created_by_id=ctx.user_id,
         ),
@@ -210,7 +211,7 @@ async def add_metric(
     kpi = registry().get(calculation.kpi_key, calculation.kpi_version)
     name = kpi.name if kpi is not None else calculation.kpi_key
     period = f"{calculation.period_start.isoformat()} to {calculation.period_end.isoformat()}"
-    return await _record_source(
+    return await record_source(
         session,
         ctx,
         ResearchSource(

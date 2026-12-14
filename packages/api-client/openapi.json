@@ -6834,6 +6834,110 @@
         "title": "ResearchArchiveIn",
         "type": "object"
       },
+      "ResearchCaptureIn": {
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "description": "A public http(s) page.",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "ResearchCaptureIn",
+        "type": "object"
+      },
+      "ResearchCaptureOut": {
+        "description": "A request to read a web page into research. ``reason`` says why it was refused\n(robots_txt, private_address, too_large, unsupported_type, http_status, no_text, ...)\nor failed (unreachable, timeout, dns, robots_unreachable, capture_error).",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          },
+          "status": {
+            "enum": [
+              "requested",
+              "captured",
+              "refused",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "status",
+          "reason",
+          "detail",
+          "source_id",
+          "created_at",
+          "finished_at"
+        ],
+        "title": "ResearchCaptureOut",
+        "type": "object"
+      },
       "ResearchCitationIn": {
         "additionalProperties": false,
         "properties": {
@@ -7234,6 +7338,11 @@
             ],
             "title": "Excerpt"
           },
+          "has_snapshot": {
+            "description": "A captured web page: its text and bytes can be downloaded (\u2026/snapshot).",
+            "title": "Has Snapshot",
+            "type": "boolean"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -7323,7 +7432,8 @@
           "metric_calculation_id",
           "data_realm",
           "created_at",
-          "max_grade"
+          "max_grade",
+          "has_snapshot"
         ],
         "title": "ResearchSourceOut",
         "type": "object"
@@ -8380,6 +8490,19 @@
           "authorization_url"
         ],
         "title": "SignInStartOut",
+        "type": "object"
+      },
+      "SnapshotOut": {
+        "properties": {
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "SnapshotOut",
         "type": "object"
       },
       "SourceIn": {
@@ -15530,6 +15653,215 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/research/captures": {
+      "get": {
+        "operationId": "list_captures_api_v1_orgs__org_id__brands__brand_id__research_captures_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ResearchCaptureOut"
+                  },
+                  "title": "Response List Captures Api V1 Orgs  Org Id  Brands  Brand Id  Research Captures Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Captures",
+        "tags": [
+          "research"
+        ]
+      },
+      "post": {
+        "description": "Queues the page; the worker reads it once. Poll the capture until it leaves\n``requested``.",
+        "operationId": "request_capture_api_v1_orgs__org_id__brands__brand_id__research_captures_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResearchCaptureIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResearchCaptureOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Request Capture",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/research/captures/{capture_id}": {
+      "get": {
+        "operationId": "get_capture_api_v1_orgs__org_id__brands__brand_id__research_captures__capture_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "capture_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Capture Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResearchCaptureOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Capture",
+        "tags": [
+          "research"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/research/findings": {
       "get": {
         "operationId": "list_findings_api_v1_orgs__org_id__brands__brand_id__research_findings_get",
@@ -15903,7 +16235,8 @@
                   "enum": [
                     "reference",
                     "knowledge_document",
-                    "metric_calculation"
+                    "metric_calculation",
+                    "web_page"
                   ],
                   "type": "string"
                 },
@@ -16044,6 +16377,89 @@
           }
         ],
         "summary": "Add Source",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/research/sources/{source_id}/snapshot": {
+      "get": {
+        "description": "A five-minute link to a captured page as it was read: its text, or the bytes as\nfetched (as a plain-text attachment).",
+        "operationId": "download_snapshot_api_v1_orgs__org_id__brands__brand_id__research_sources__source_id__snapshot_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Source Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "form",
+            "required": false,
+            "schema": {
+              "default": "text",
+              "enum": [
+                "text",
+                "original"
+              ],
+              "title": "Form",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapshotOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Download Snapshot",
         "tags": [
           "research"
         ]

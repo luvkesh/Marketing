@@ -139,6 +139,10 @@ class Settings(BaseSettings):
     model_monthly_quota_minor: int = Field(default=50_000, ge=0)
     # Store each model attempt's request and answer, redacted (model_transcript).
     model_transcripts: bool = True
+    # Web page capture for research (backlog 3.1.3) refuses private addresses. Local and CI
+    # runs serve their test pages on this machine, so they may turn the check off; refused
+    # in staging and production.
+    research_fetch_allow_private: bool = False
     # Temporal (ADR-003, OD-09): a local dev server by default; Temporal Cloud in hosted
     # environments, reached with TLS and an API key.
     temporal_address: str = "localhost:7233"
@@ -183,6 +187,12 @@ class Settings(BaseSettings):
             secret = self.execution_token_secret
             if secret is None or len(secret.get_secret_value()) < 32:
                 raise ValueError("MOS_EXECUTION_TOKEN_SECRET must hold 32+ characters")
+        return self
+
+    @model_validator(mode="after")
+    def _research_fetches_public_pages_only(self) -> "Settings":
+        if self.research_fetch_allow_private and self.environment in {"staging", "production"}:
+            raise ValueError("MOS_RESEARCH_FETCH_ALLOW_PRIVATE is for local and CI only")
         return self
 
     @model_validator(mode="after")

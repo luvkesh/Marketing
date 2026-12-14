@@ -28,6 +28,7 @@ const source = (over: Partial<Source> = {}): Source => ({
   data_realm: "live",
   created_at: "2026-12-10T00:00:00Z",
   max_grade: "C",
+  has_snapshot: false,
   ...over,
 });
 

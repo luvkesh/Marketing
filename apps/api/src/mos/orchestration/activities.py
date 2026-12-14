@@ -54,8 +54,12 @@ from mos.orchestration.types import (
     SyncPlan,
     SyncReport,
     SyncRequest,
+    WebCaptureReport,
+    WebCaptureRequest,
 )
 from mos.outbox.stream import stream_key
+from mos.research import capture as captures
+from mos.research.fetch import FetchUnavailableError, PageFetcher
 
 logger = logging.getLogger(__name__)
 
@@ -364,6 +368,45 @@ class ExportActivities:
     async def fail(self, request: DataExportRequest, reason: str) -> DataExportReport:
         await exports.fail(self.maker, request.org_id, request.export_id, reason, datetime.now(UTC))
         return DataExportReport(export_id=request.export_id, status="failed")
+
+
+@dataclass
+class CaptureActivities:
+    """Reads requested web pages into research (mos.research.capture). ``capture`` runs on
+    the connectors pool, the only one with a page fetcher; ``fail`` only writes."""
+
+    maker: async_sessionmaker[AsyncSession]
+    store: ObjectStore
+    fetcher: PageFetcher | None = None
+
+    @activity.defn(name="research_capture")
+    async def capture(self, request: WebCaptureRequest) -> WebCaptureReport:
+        if self.fetcher is None:
+            raise ApplicationError("this worker cannot fetch pages", type="capture_setup")
+        try:
+            done = await captures.capture(
+                self.maker, self.store, self.fetcher, request.org_id, request.capture_id
+            )
+        except FetchUnavailableError as err:
+            # Retried; the message is our own (a code and the host or status), safe to keep.
+            raise ApplicationError(err.detail or err.code, type=err.code) from None
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+        return WebCaptureReport(
+            capture_id=request.capture_id,
+            status=done.status,
+            reason=done.reason,
+            source_id=done.source_id,
+        )
+
+    @activity.defn(name="research_capture_fail")
+    async def fail(
+        self, request: WebCaptureRequest, reason: str, detail: str | None
+    ) -> WebCaptureReport:
+        done = await captures.fail(self.maker, request.org_id, request.capture_id, reason, detail)
+        return WebCaptureReport(
+            capture_id=request.capture_id, status=done.status, reason=done.reason
+        )
 
 
 @dataclass

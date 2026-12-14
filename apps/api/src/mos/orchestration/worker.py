@@ -28,6 +28,7 @@ from mos.orchestration.activities import (
     AgentActivities,
     ApprovalActivities,
     AuditActivities,
+    CaptureActivities,
     DeletionActivities,
     ExportActivities,
     GraphActivities,
@@ -48,8 +49,10 @@ from mos.orchestration.workflows import (
     OrgDeletionWorkflow,
     SignInReleaseWorkflow,
     TaskGraphWorkflow,
+    WebCaptureWorkflow,
     WeeklyReviewWorkflow,
 )
+from mos.research.fetch import PageFetcher
 
 # In-flight activities get this long to finish when a worker is stopped (deploys).
 SHUTDOWN_GRACE = timedelta(seconds=60)
@@ -72,6 +75,8 @@ class Dependencies:
     events: Redis | None = None
     # The orchestration pool only: checks every organization's audit chain (read-only role).
     auditor_maker: async_sessionmaker[AsyncSession] | None = None
+    # The connectors pool only: fetches public web pages for research (mos.research.fetch).
+    fetcher: PageFetcher | None = None
 
 
 def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]]:
@@ -85,6 +90,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         export = ExportActivities(deps.maker, deps.store)
         deletions = DeletionActivities(deps.maker, deps.store, deps.purge_maker, deps.events)
         audits = AuditActivities(deps.auditor_maker)
+        captures = CaptureActivities(deps.maker, deps.store)
         workflows: list[type] = [
             AccountSyncWorkflow,
             IntegrationSyncWorkflow,
@@ -97,6 +103,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             AuditChainVerifyWorkflow,
             AuditRetentionWorkflow,
             SignInReleaseWorkflow,
+            WebCaptureWorkflow,
         ]
         return workflows, [
             review.prepare,
@@ -114,6 +121,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             deletions.purge,
             deletions.expire_retention,
             audits.verify,
+            captures.fail,
         ]
     if pool == "agents":
         if deps.agents is None:
@@ -124,7 +132,8 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         return [], [agents.run_task]
     sync = SyncActivities(deps.maker, deps.store, deps.limiter, deps.credentials)
     release = ReleaseActivities(deps.maker, deps.credentials)
-    return [], [sync.sync, release.release]
+    pages = CaptureActivities(deps.maker, deps.store, deps.fetcher)
+    return [], [sync.sync, release.release, pages.capture]
 
 
 def build_worker(
@@ -173,6 +182,11 @@ async def run(settings: Settings, pool: Pool) -> None:
         # Only the connector worker can open sign-ins (and, in AWS, only its role can
         # unwrap them).
         credentials=credentials.worker_access(settings) if pool == "connectors" else None,
+        fetcher=(
+            PageFetcher(allow_private=settings.research_fetch_allow_private)
+            if pool == "connectors"
+            else None
+        ),
     )
     client = await temporal.connect(settings)
     stop = asyncio.Event()

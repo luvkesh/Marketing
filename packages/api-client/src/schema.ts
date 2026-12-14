@@ -1181,6 +1181,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/research/captures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Captures */
+        get: operations["list_captures_api_v1_orgs__org_id__brands__brand_id__research_captures_get"];
+        put?: never;
+        /**
+         * Request Capture
+         * @description Queues the page; the worker reads it once. Poll the capture until it leaves
+         *     ``requested``.
+         */
+        post: operations["request_capture_api_v1_orgs__org_id__brands__brand_id__research_captures_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/research/captures/{capture_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Capture */
+        get: operations["get_capture_api_v1_orgs__org_id__brands__brand_id__research_captures__capture_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/research/findings": {
         parameters: {
             query?: never;
@@ -1245,6 +1284,27 @@ export interface paths {
         put?: never;
         /** Add Source */
         post: operations["add_source_api_v1_orgs__org_id__brands__brand_id__research_sources_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/research/sources/{source_id}/snapshot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download Snapshot
+         * @description A five-minute link to a captured page as it was read: its text, or the bytes as
+         *     fetched (as a plain-text attachment).
+         */
+        get: operations["download_snapshot_api_v1_orgs__org_id__brands__brand_id__research_sources__source_id__snapshot_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4349,6 +4409,47 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** ResearchCaptureIn */
+        ResearchCaptureIn: {
+            /**
+             * Url
+             * @description A public http(s) page.
+             */
+            url: string;
+        };
+        /**
+         * ResearchCaptureOut
+         * @description A request to read a web page into research. ``reason`` says why it was refused
+         *     (robots_txt, private_address, too_large, unsupported_type, http_status, no_text, ...)
+         *     or failed (unreachable, timeout, dns, robots_unreachable, capture_error).
+         */
+        ResearchCaptureOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Detail */
+            detail: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Reason */
+            reason: string | null;
+            /** Source Id */
+            source_id: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "requested" | "captured" | "refused" | "failed";
+            /** Url */
+            url: string;
+        };
         /** ResearchCitationIn */
         ResearchCitationIn: {
             /**
@@ -4504,6 +4605,11 @@ export interface components {
             data_realm: string;
             /** Excerpt */
             excerpt: string | null;
+            /**
+             * Has Snapshot
+             * @description A captured web page: its text and bytes can be downloaded (…/snapshot).
+             */
+            has_snapshot: boolean;
             /**
              * Id
              * Format: uuid
@@ -4954,6 +5060,11 @@ export interface components {
              */
             authorization_url: string;
             sign_in: components["schemas"]["SignInOut"];
+        };
+        /** SnapshotOut */
+        SnapshotOut: {
+            /** Url */
+            url: string;
         };
         /** SourceIn */
         SourceIn: {
@@ -8380,6 +8491,109 @@ export interface operations {
             };
         };
     };
+    list_captures_api_v1_orgs__org_id__brands__brand_id__research_captures_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchCaptureOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_capture_api_v1_orgs__org_id__brands__brand_id__research_captures_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResearchCaptureIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchCaptureOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_capture_api_v1_orgs__org_id__brands__brand_id__research_captures__capture_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                capture_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchCaptureOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_findings_api_v1_orgs__org_id__brands__brand_id__research_findings_get: {
         parameters: {
             query?: {
@@ -8526,7 +8740,7 @@ export interface operations {
     list_sources_api_v1_orgs__org_id__brands__brand_id__research_sources_get: {
         parameters: {
             query?: {
-                kind?: ("reference" | "knowledge_document" | "metric_calculation") | null;
+                kind?: ("reference" | "knowledge_document" | "metric_calculation" | "web_page") | null;
                 limit?: number;
             };
             header?: never;
@@ -8581,6 +8795,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResearchSourceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_snapshot_api_v1_orgs__org_id__brands__brand_id__research_sources__source_id__snapshot_get: {
+        parameters: {
+            query?: {
+                form?: "text" | "original";
+            };
+            header?: never;
+            path: {
+                source_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SnapshotOut"];
                 };
             };
             /** @description Validation Error */

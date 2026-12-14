@@ -1181,6 +1181,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/research/findings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Findings */
+        get: operations["list_findings_api_v1_orgs__org_id__brands__brand_id__research_findings_get"];
+        put?: never;
+        /** Create Finding */
+        post: operations["create_finding_api_v1_orgs__org_id__brands__brand_id__research_findings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/research/findings/{finding_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Finding */
+        get: operations["get_finding_api_v1_orgs__org_id__brands__brand_id__research_findings__finding_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/research/findings/{finding_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive Finding */
+        post: operations["archive_finding_api_v1_orgs__org_id__brands__brand_id__research_findings__finding_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/research/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Sources */
+        get: operations["list_sources_api_v1_orgs__org_id__brands__brand_id__research_sources_get"];
+        put?: never;
+        /** Add Source */
+        post: operations["add_source_api_v1_orgs__org_id__brands__brand_id__research_sources_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/search": {
         parameters: {
             query?: never;
@@ -4273,6 +4343,175 @@ export interface components {
         ReleaseIn: {
             /** Reason */
             reason?: string | null;
+        };
+        /** ResearchArchiveIn */
+        ResearchArchiveIn: {
+            /** Reason */
+            reason: string;
+        };
+        /** ResearchCitationIn */
+        ResearchCitationIn: {
+            /**
+             * Locator
+             * @description Page or section.
+             */
+            locator?: string | null;
+            /** Quote */
+            quote?: string | null;
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+        };
+        /** ResearchCitationOut */
+        ResearchCitationOut: {
+            /** Locator */
+            locator: string | null;
+            /** Quote */
+            quote: string | null;
+            source: components["schemas"]["ResearchSourceOut"];
+        };
+        /**
+         * ResearchDocumentIn
+         * @description A verified document in the brand's knowledge base.
+         */
+        ResearchDocumentIn: {
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+            /** Excerpt */
+            excerpt?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "knowledge_document";
+        };
+        /** ResearchFindingIn */
+        ResearchFindingIn: {
+            /**
+             * Evidence Grade
+             * @enum {string}
+             */
+            evidence_grade: "A" | "B" | "C" | "D";
+            /** Relevance */
+            relevance: number | string;
+            /**
+             * Sources
+             * @description At least one; a finding without a source is refused.
+             */
+            sources: components["schemas"]["ResearchCitationIn"][];
+            /** Summary */
+            summary: string;
+            /** Topic */
+            topic: string;
+        };
+        /** ResearchFindingOut */
+        ResearchFindingOut: {
+            /** Archive Reason */
+            archive_reason: string | null;
+            /** Archived At */
+            archived_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By Type */
+            created_by_type: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Evidence Grade
+             * @enum {string}
+             */
+            evidence_grade: "A" | "B" | "C" | "D";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Relevance */
+            relevance: string;
+            /** Sources */
+            sources: components["schemas"]["ResearchCitationOut"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "archived";
+            /** Summary */
+            summary: string;
+            /** Topic */
+            topic: string;
+        };
+        /**
+         * ResearchReferenceIn
+         * @description Something a person read: a report, an article, a published statistic.
+         */
+        ResearchReferenceIn: {
+            /** Excerpt */
+            excerpt?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "reference";
+            /** Publisher */
+            publisher?: string | null;
+            /**
+             * Retrieved At
+             * Format: date-time
+             * @description When the person read it.
+             */
+            retrieved_at: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url?: string | null;
+        };
+        /** ResearchSourceOut */
+        ResearchSourceOut: {
+            /** Content Hash */
+            content_hash: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Excerpt */
+            excerpt: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Knowledge Document Id */
+            knowledge_document_id: string | null;
+            /**
+             * Max Grade
+             * @description The strongest evidence grade this source supports.
+             * @enum {string}
+             */
+            max_grade: "A" | "B" | "C" | "D";
+            /** Publisher */
+            publisher: string | null;
+            /**
+             * Retrieved At
+             * Format: date-time
+             */
+            retrieved_at: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string | null;
         };
         /** RestoreIn */
         RestoreIn: {
@@ -8108,6 +8347,220 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProfileVersionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_findings_api_v1_orgs__org_id__brands__brand_id__research_findings_get: {
+        parameters: {
+            query?: {
+                status?: "active" | "archived" | "all";
+                topic?: string | null;
+                realm?: ("live" | "demo" | "test") | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchFindingOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_finding_api_v1_orgs__org_id__brands__brand_id__research_findings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResearchFindingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchFindingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_finding_api_v1_orgs__org_id__brands__brand_id__research_findings__finding_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                finding_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchFindingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_finding_api_v1_orgs__org_id__brands__brand_id__research_findings__finding_id__archive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                finding_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResearchArchiveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchFindingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_sources_api_v1_orgs__org_id__brands__brand_id__research_sources_get: {
+        parameters: {
+            query?: {
+                kind?: ("reference" | "knowledge_document") | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchSourceOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_source_api_v1_orgs__org_id__brands__brand_id__research_sources_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResearchReferenceIn"] | components["schemas"]["ResearchDocumentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchSourceOut"];
                 };
             };
             /** @description Validation Error */

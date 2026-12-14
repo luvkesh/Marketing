@@ -50,8 +50,9 @@ Status: Phase 0 draft v0.1. ERD: `diagrams/02-erd.md`. Physical DDL is produced 
 | knowledge_document | brand, title, source_uri, mime, storage_key, checksum, trust (internal/external_untrusted) |
 | knowledge_chunk | document, ordinal, text, embedding vector, embedding_model |
 | verified_business_fact | brand, key, value jsonb, confirmed_by, confirmed_at, source_ref, version |
-| research_source | url, publisher, retrieved_at, content_hash, storage_key |
-| research_finding | brand, topic, summary, relevance, evidence_grade, sources[] (via join), agent_execution_id |
+| research_source | brand, kind (reference, knowledge_document; web pages, metrics and Search Console queries later), title, url, publisher, retrieved_at (required), content_hash, excerpt, knowledge_document_id, data_realm, created_by. Append-only (built in P3 3.1.1, migration 0037) |
+| research_finding | brand, topic, summary, relevance 0–1, evidence_grade A–D (no stronger than its best source: reference C, document B), status active/archived (never deleted; archive needs a reason), data_realm (demo or test when any source is), created_by. A deferred constraint trigger refuses a finding with no source at commit |
+| research_finding_source | finding, source (same organization and brand by composite FKs), ordinal, locator, quote. Append-only |
 
 ### 2.3 Marketing planning
 | Table | Key columns |

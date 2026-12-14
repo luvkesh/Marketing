@@ -14,10 +14,12 @@ from uuid import UUID
 from sqlalchemy import (
     CheckConstraint,
     DateTime,
+    Index,
     Integer,
     LargeBinary,
     String,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
@@ -33,6 +35,13 @@ class IntegrationCredential(IdMixin, TimestampMixin, Base):
         brand_fk(),
         # Target of integration_account's composite foreign key (same organization).
         UniqueConstraint("organization_id", "id"),
+        # Whose grant a sign-in is (migration 0035).
+        Index(
+            "ix_integration_credential_subject",
+            "provider",
+            "subject_hash",
+            postgresql_where=text("subject_hash IS NOT NULL"),
+        ),
         CheckConstraint("kind IN ('oauth2')", name="kind_valid"),
         CheckConstraint("key_provider IN ('aws_kms', 'local')", name="key_provider_valid"),
         CheckConstraint("octet_length(nonce) = 12", name="nonce_length"),

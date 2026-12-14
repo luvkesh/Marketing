@@ -91,6 +91,7 @@ layers = [
   "mos.api | mos.orchestration",
   "mos.platform_admin",
   "mos.agent_context | mos.search",
+  "mos.research",
   "mos.tenancy | mos.brand | mos.catalog | mos.audience | mos.objectives | mos.knowledge | mos.integrations | mos.workflow | mos.agents | mos.data_rights",
   "mos.measurement | mos.governance",
   "mos.connectors | mos.model_gateway",

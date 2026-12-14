@@ -5,8 +5,8 @@ sum to exactly 1: ``w_i = raw_i / sum(raw)``. For display, percentages are round
 the largest-remainder method so the shown values also add up to exactly 100.0.
 """
 
+from collections.abc import Hashable
 from decimal import ROUND_DOWN, ROUND_HALF_EVEN, Decimal
-from uuid import UUID
 
 WEIGHT_PLACES = Decimal("0.00000001")
 
@@ -15,7 +15,8 @@ class WeightError(ValueError):
     pass
 
 
-def normalize(raw: dict[UUID, int]) -> dict[UUID, Decimal]:
+def normalize[K: Hashable](raw: dict[K, int]) -> dict[K, Decimal]:
+    """Also used for the opportunity factor weights (mos.opportunities), keyed by name."""
     if not raw:
         raise WeightError("at least one objective is required")
     if any(v < 0 or v > 100 for v in raw.values()):
@@ -33,7 +34,9 @@ def normalize(raw: dict[UUID, int]) -> dict[UUID, Decimal]:
     return weights
 
 
-def display_percentages(weights: dict[UUID, Decimal], places: int = 1) -> dict[UUID, Decimal]:
+def display_percentages[K: Hashable](
+    weights: dict[K, Decimal], places: int = 1
+) -> dict[K, Decimal]:
     """Largest-remainder rounding: shown percentages always total exactly 100."""
     unit = Decimal(1).scaleb(-places)
     exact = {k: w * 100 for k, w in weights.items()}

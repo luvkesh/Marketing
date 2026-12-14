@@ -173,11 +173,11 @@ def test_broken_task_graphs_block() -> None:
         task("aa", "bb"),
         task("bb", "aa"),
         task("aa"),
-        task("cc", "cc", "zz", agent="d4.copywriter"),
+        task("cc", "cc", "zz", agent="d4.no_such_writer"),
     )
     assert codes(validate("cmo.task_graph@1", output, PLANNING)) == [
         ("duplicate_task", "block", "tasks[2].key", "aa"),
-        ("unknown_agent", "block", "tasks[3].agent_id", "d4.copywriter"),
+        ("unknown_agent", "block", "tasks[3].agent_id", "d4.no_such_writer"),
         ("self_dependency", "block", "tasks[3].depends_on[0]", "cc"),
         ("unknown_dependency", "block", "tasks[3].depends_on[1]", "zz"),
         ("dependency_cycle", "block", "tasks", "aa -> bb -> aa"),

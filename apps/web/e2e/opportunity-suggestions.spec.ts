@@ -8,8 +8,8 @@ import { onboard } from "./helpers";
 const FOCUS = "the monsoon";
 
 /**
- * The opportunity analyst stays a draft until a live evaluation, so the product cannot
- * suggest opportunities yet: have the test helper ask and do what the opportunity suggestion
+ * Suggesting needs a live model, so the test helper uses a scripted analyst:
+ * have it ask and do what the opportunity suggestion
  * workflow does. Returns the request's status.
  */
 function suggestionsAnswered(page: Page): string {
@@ -53,14 +53,14 @@ test("opportunity suggestions: a person accepts or rejects each candidate, and c
   await recordFinding(page, "Hill stations", "Hill station bookings rose in July.");
   await recordFinding(page, "Weekend trips", "Short weekend trips grew across tier-2 cities.");
 
-  // Until the analyst passes a live evaluation, nobody can ask it.
+  // The analyst is active (live evaluation of 2026-12-14), so a person may ask it.
   await page.getByRole("link", { name: "Opportunities", exact: true }).click();
   await page.getByRole("link", { name: "Ask the opportunity analyst" }).click();
   await expect(page.getByRole("heading", { name: "Suggestions from the opportunity analyst", level: 1 })).toBeVisible();
   await expect(page.getByText("No suggestions yet")).toBeVisible();
   const ask = page.getByRole("region", { name: "Ask for suggestions" });
-  await expect(ask).toContainText("The opportunity analyst is not active yet");
-  await expect(ask.getByRole("button", { name: "Ask the opportunity analyst" })).toHaveCount(0);
+  await expect(ask).not.toContainText("The opportunity analyst is not active yet");
+  await expect(ask.getByRole("button", { name: "Ask the opportunity analyst" })).toBeVisible();
 
   // It read both findings and proposed a candidate from each; neither is an opportunity yet.
   expect(suggestionsAnswered(page)).toBe("answered");

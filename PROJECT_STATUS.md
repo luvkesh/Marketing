@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-12 · Current phase: **P0 Architecture & engineering design (draft complete, awaiting review)**
+Last updated: 2026-12-12 · Current phase: **P1 Platform foundation (started)**. P0 docs merged in PR #1.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,10 @@ Last updated: 2026-12-12 · Current phase: **P0 Architecture & engineering desig
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P1 PR "repository foundation": backlog 1.1.1 (monorepo scaffold), 1.1.2 (compose dev stack), 1.1.3 (CI, partial), 1.1.6 (module boundary lint).
+  - Verified locally: ruff, ruff format, mypy --strict, import-linter, 4 unit tests, web lint/typecheck/build, pip-audit and pnpm audit clean.
+  - Integration tests (readiness, pgvector, Redis) pass in CI against Postgres+pgvector and Redis service containers. The full compose stack has not been started anywhere yet (no Docker in the build environment).
+  - Still to do for 1.1.3: SAST (Semgrep), container image build and scan. 1.1.4 (staging IaC), 1.1.5 (observability) come next.
 - Decisions recorded 2026-12-12: OD-01, OD-05, OD-09, OD-10, OD-15 decided. OD-06 (login provider) awaiting choice.
 - Aertrip review of Phase 0 documents and the open decisions below.
 

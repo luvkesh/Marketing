@@ -6410,10 +6410,20 @@ export interface components {
             finding_id: string | null;
             /** Index */
             index: number;
+            /**
+             * Intent
+             * @description A keyword cluster's search intent (keyword analyst).
+             */
+            intent?: string | null;
             /** Issues */
             issues: string[];
             /** Note */
             note: string | null;
+            /**
+             * Queries
+             * @description A keyword cluster's queries (keyword analyst).
+             */
+            queries?: string[];
             /**
              * Relevance
              * @description 0 to 100, as the agent rated it for the question.
@@ -6454,6 +6464,13 @@ export interface components {
         };
         /** ResearchQuestionIn */
         ResearchQuestionIn: {
+            /**
+             * Agent
+             * @description The keyword analyst takes exactly one source: a cited query report.
+             * @default d2.market_researcher
+             * @enum {string}
+             */
+            agent: "d2.market_researcher" | "d2.keyword_analyst";
             /** Question */
             question: string;
             /**
@@ -6470,6 +6487,11 @@ export interface components {
         ResearchQuestionOut: {
             /** Agent Execution Id */
             agent_execution_id: string | null;
+            /**
+             * Agent Key
+             * @enum {string}
+             */
+            agent_key: "d2.market_researcher" | "d2.keyword_analyst";
             /** Confidence */
             confidence: ("low" | "medium" | "high") | null;
             /**

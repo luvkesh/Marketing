@@ -10481,6 +10481,18 @@
             "title": "Index",
             "type": "integer"
           },
+          "intent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A keyword cluster's search intent (keyword analyst).",
+            "title": "Intent"
+          },
           "issues": {
             "items": {
               "type": "string"
@@ -10498,6 +10510,14 @@
               }
             ],
             "title": "Note"
+          },
+          "queries": {
+            "description": "A keyword cluster's queries (keyword analyst).",
+            "items": {
+              "type": "string"
+            },
+            "title": "Queries",
+            "type": "array"
           },
           "relevance": {
             "description": "0 to 100, as the agent rated it for the question.",
@@ -10595,6 +10615,16 @@
       "ResearchQuestionIn": {
         "additionalProperties": false,
         "properties": {
+          "agent": {
+            "default": "d2.market_researcher",
+            "description": "The keyword analyst takes exactly one source: a cited query report.",
+            "enum": [
+              "d2.market_researcher",
+              "d2.keyword_analyst"
+            ],
+            "title": "Agent",
+            "type": "string"
+          },
           "question": {
             "maxLength": 500,
             "minLength": 3,
@@ -10639,6 +10669,14 @@
               }
             ],
             "title": "Agent Execution Id"
+          },
+          "agent_key": {
+            "enum": [
+              "d2.market_researcher",
+              "d2.keyword_analyst"
+            ],
+            "title": "Agent Key",
+            "type": "string"
           },
           "confidence": {
             "anyOf": [
@@ -10749,6 +10787,7 @@
         "required": [
           "id",
           "question",
+          "agent_key",
           "status",
           "reason",
           "source_ids",

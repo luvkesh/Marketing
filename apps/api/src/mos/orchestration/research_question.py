@@ -4,7 +4,8 @@ workflows.py).
 1. ``prepare`` opens a ``workflow_instance`` for the asked question, marks it researching
    and adds the research agent's task with the question and its sources. Without an active
    agent version (it needs a passing evaluation first) the question fails at once, saying so.
-2. The agent runs as an ``AgentTask`` workflow, with its read tools.
+2. The agent runs as an ``AgentTask`` workflow, with its read tools. A keyword question
+   (backlog 3.1.6) runs the keyword analyst on the queries of its query report instead.
 3. ``record`` keeps the agent's answer on the question: its findings wait there for people
    to accept or reject one by one (mos.research.questions). The instance ends in
    ``qa_review``, or ``cancelled`` with the reason when the question failed.
@@ -16,10 +17,11 @@ from datetime import UTC, datetime
 from typing import Final
 from uuid import UUID
 
+from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from mos.agents.contracts import ResearchFindings
+from mos.agents.contracts import KeywordClusters, ResearchFindings
 from mos.agents.models import AgentExecution
 from mos.agents.runtime import InputContractError
 from mos.core.db import OrgContext
@@ -38,8 +40,14 @@ NO_RESEARCHER: Final = (
     "The research agent has no active version yet: it needs a passing evaluation before it "
     "can research."
 )
+NO_KEYWORD_ANALYST: Final = (
+    "The keyword analyst has no active version yet: it needs a passing evaluation before it "
+    "can analyse search queries."
+)
 NO_ANSWER: Final = "The research agent gave no usable answer."
 NO_INPUT: Final = "The question and its sources do not fit the research agent's input."
+# Who answers, in words, by agent.
+NAMES: Final = {questions.RESEARCHER: "research agent", questions.KEYWORDS: "keyword analyst"}
 
 
 def _done(row: ResearchQuestion) -> ResearchQuestionStep:
@@ -107,19 +115,25 @@ async def prepare(
     for state in ("planned", "assigned", "in_progress"):
         await workflow.transition(session, ctx, instance, state)
     row = await questions.start(session, ctx, row.id, instance.id)
+    keywords = row.agent_key == questions.KEYWORDS
     try:
-        definition = agent_tasks.definition_for(questions.RESEARCHER)
+        definition = agent_tasks.definition_for(row.agent_key)
     except ValueError:
-        return await _fail(session, ctx, row, NO_RESEARCHER)
+        return await _fail(session, ctx, row, NO_KEYWORD_ANALYST if keywords else NO_RESEARCHER)
     try:
-        payload = await questions.researcher_input(session, row)
+        payload: BaseModel = (
+            await questions.keyword_input(session, row)
+            if keywords
+            else await questions.researcher_input(session, row)
+        )
         task = await agent_tasks.add_agent_task(
             session, ctx, instance, key=TASK_KEY, agent_key=definition.ref, payload=payload
         )
     except ProblemError as problem:
         return await _fail(session, ctx, row, problem.title)
     except InputContractError:
-        return await _fail(session, ctx, row, NO_INPUT)
+        why = NO_INPUT.replace("research agent", NAMES[row.agent_key])
+        return await _fail(session, ctx, row, why)
     for state in ("planned", "assigned"):
         await workflow.transition(session, ctx, task, state)
     return ResearchQuestionStep(next="research", task_id=task.id, status=row.status)
@@ -142,9 +156,14 @@ async def record(
         .limit(1)
     )
     if execution is None:
-        why = task.state_reason or NO_ANSWER
-        return await _fail(session, ctx, row, f"The research agent could not answer. {why}")
-    output = ResearchFindings.model_validate(execution.output)
+        why = task.state_reason or NO_ANSWER.replace("research agent", NAMES[row.agent_key])
+        who = NAMES[row.agent_key]
+        return await _fail(session, ctx, row, f"The {who} could not answer. {why}")
+    output: ResearchFindings | KeywordClusters = (
+        KeywordClusters.model_validate(execution.output)
+        if row.agent_key == questions.KEYWORDS
+        else ResearchFindings.model_validate(execution.output)
+    )
     row = await questions.record_answer(
         session, ctx, row.id, execution.id, output, datetime.now(UTC)
     )

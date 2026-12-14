@@ -58,6 +58,9 @@ CAPTURE_STATUSES = ("requested", "captured", "refused", "failed")
 # answered (its findings are proposals people accept or reject one by one), failed (with
 # the reason; ask again).
 QUESTION_STATUSES = ("requested", "researching", "answered", "failed")
+# Who answers a question: the market researcher reads the listed sources; the keyword
+# analyst groups the queries of one Search Console query report (backlog 3.1.6).
+QUESTION_AGENTS = ("d2.market_researcher", "d2.keyword_analyst")
 OPEN_QUESTION = ("requested", "researching")
 PROPOSAL_STATUSES = ("pending", "accepted", "rejected")
 
@@ -258,9 +261,9 @@ class ResearchCapture(IdMixin, Base):
 
 
 class ResearchQuestion(IdMixin, TimestampMixin, Base):
-    """A person's question for the research agent (backlog 3.1.5). The agent reads the
-    listed sources and answers with findings, kept here as proposals: each becomes a
-    finding only when a person accepts it (``research.questions``)."""
+    """A person's question for the research agent (backlog 3.1.5) or the keyword analyst
+    (3.1.6). The agent answers with findings, kept here as proposals: each becomes a finding
+    only when a person accepts it (``research.questions``)."""
 
     __tablename__ = "research_question"
     __table_args__ = (
@@ -275,6 +278,7 @@ class ResearchQuestion(IdMixin, TimestampMixin, Base):
             ["workflow_instance.organization_id", "workflow_instance.id"],
         ),
         CheckConstraint(_in("status", QUESTION_STATUSES), name="status_valid"),
+        CheckConstraint(_in("agent_key", QUESTION_AGENTS), name="agent_valid"),
         CheckConstraint(_in("data_realm", REALMS), name="realm_valid"),
         CheckConstraint(
             "status <> 'answered' OR agent_execution_id IS NOT NULL", name="answered_has_run"
@@ -287,6 +291,9 @@ class ResearchQuestion(IdMixin, TimestampMixin, Base):
     organization_id: Mapped[UUID] = mapped_column(index=True)
     brand_id: Mapped[UUID]
     question: Mapped[str] = mapped_column(String(500))
+    agent_key: Mapped[str] = mapped_column(
+        String(64), default="d2.market_researcher", server_default="d2.market_researcher"
+    )
     status: Mapped[str] = mapped_column(String(12), default="requested")
     requested_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
     # The sources the agent was given (at most 30), chosen when the question was asked.

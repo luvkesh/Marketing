@@ -17,7 +17,7 @@ export async function askQuestion(org: string, brand: string, _prev: FormState, 
   const client = await api(`${base(org, brand)}/questions`);
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/research/questions", {
     params: { path: path(org, brand) },
-    body: { question, source_ids: sources },
+    body: { question, source_ids: sources, agent: "d2.market_researcher" },
   });
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand), "layout");

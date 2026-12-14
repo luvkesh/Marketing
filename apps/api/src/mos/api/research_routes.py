@@ -397,6 +397,10 @@ class ResearchQuestionIn(BaseModel):
         max_length=questions.MAX_SOURCES,
         description="The sources the agent may read; the brand's 30 most recent when left out.",
     )
+    agent: Literal["d2.market_researcher", "d2.keyword_analyst"] = Field(
+        default="d2.market_researcher",
+        description="The keyword analyst takes exactly one source: a cited query report.",
+    )
 
 
 class ResearchProposalCitationOut(BaseModel):
@@ -414,6 +418,12 @@ class ResearchProposalOut(BaseModel):
     evidence_grade: Grade
     relevance: int = Field(description="0 to 100, as the agent rated it for the question.")
     citations: list[ResearchProposalCitationOut]
+    intent: str | None = Field(
+        default=None, description="A keyword cluster's search intent (keyword analyst)."
+    )
+    queries: list[str] = Field(
+        default_factory=list, description="A keyword cluster's queries (keyword analyst)."
+    )
     issues: list[str]
     status: Literal["pending", "accepted", "rejected"]
     finding_id: UUID | None
@@ -428,6 +438,7 @@ class ResearchQuestionOut(BaseModel):
 
     id: UUID
     question: str
+    agent_key: Literal["d2.market_researcher", "d2.keyword_analyst"]
     status: Literal["requested", "researching", "answered", "failed"]
     reason: str | None
     source_ids: list[UUID]
@@ -460,6 +471,8 @@ def _proposal_out(index: int, p: dict[str, Any]) -> ResearchProposalOut:
             )
             for c in p["citations"]
         ],
+        intent=p.get("intent"),
+        queries=p.get("queries", []),
         issues=p.get("issues", []),
         status=p["status"],
         finding_id=p.get("finding_id"),
@@ -473,6 +486,7 @@ def _question_out(row: ResearchQuestion) -> ResearchQuestionOut:
     return ResearchQuestionOut(
         id=row.id,
         question=row.question,
+        agent_key=row.agent_key,
         status=row.status,
         reason=row.reason,
         source_ids=row.source_ids,
@@ -496,7 +510,12 @@ async def ask_question(body: ResearchQuestionIn, s: Write, maker: Maker) -> Rese
         if await session.get(Brand, s.brand_id) is None:
             raise not_found("brand")
         row = await questions.ask(
-            session, s.ctx, s.brand_id, question=body.question, source_ids=body.source_ids
+            session,
+            s.ctx,
+            s.brand_id,
+            question=body.question,
+            source_ids=body.source_ids,
+            agent=body.agent,
         )
         await session.refresh(row)
         return _question_out(row)

@@ -25,6 +25,10 @@ The opportunity guard (backlog 3.3.3): a candidate opportunity rests on findings
 input or shown by the findings tool in the same execution, links only the objectives and
 audience segments given, each once; a candidate without a finding does not fit the contract.
 A topic that repeats an open opportunity or another candidate is flagged for the reviewer.
+
+The keyword guard (backlog 3.1.6): a cluster names only queries of the report it was given,
+each query in one cluster; numbers in an insight that its queries do not contain are
+flagged, since code adds each cluster's numbers from the report.
 """
 
 import re
@@ -42,6 +46,8 @@ from mos.agents.contracts import (
     AnalysisRequest,
     BrandReview,
     CalculationSummary,
+    KeywordClusters,
+    KeywordRequest,
     MonthlyPlan,
     MonthlyPlanRequest,
     OpportunityCandidates,
@@ -339,6 +345,36 @@ def _opportunities(output: BaseModel, given: BaseModel, read: frozenset[str]) ->
     return issues
 
 
+def _keywords(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
+    """Clusters name only queries of the report, each in one cluster. A number in an insight
+    that none of the cluster's queries contains is flagged: numbers come from measurement,
+    and code adds them to each cluster. Repeated topics are flagged."""
+    assert isinstance(output, KeywordClusters)  # noqa: S101 (registered for this contract)
+    assert isinstance(given, KeywordRequest)  # noqa: S101
+    known = {q.query for q in given.queries}
+    taken = {_topic_key(t) for t in given.existing_topics}
+    placed: set[str] = set()
+    issues: list[Issue] = []
+    for i, cluster in enumerate(output.clusters):
+        at = f"clusters[{i}]"
+        for j, query in enumerate(cluster.queries):
+            where = f"{at}.queries[{j}]"
+            if query not in known:
+                issues.append(Issue("unknown_query", "block", where, query))
+            elif query in placed:
+                issues.append(Issue("duplicate_query", "block", where, query))
+            placed.add(query)
+        written = " ".join(cluster.queries)
+        for token in numbers(cluster.insight):
+            if token.rstrip("%") not in written:
+                issues.append(Issue("unsupported_number", "flag", f"{at}.insight", token))
+        key = _topic_key(cluster.name)
+        if key in taken:
+            issues.append(Issue("duplicate_topic", "flag", f"{at}.name", cluster.name))
+        taken.add(key)
+    return issues
+
+
 def _is_finding_ref(ref: str) -> bool:
     if not ref.startswith("finding:"):
         return False
@@ -356,6 +392,7 @@ CHECKS: Final[dict[str, Check]] = {
     "cmo.monthly_plan@1": _monthly_plan,
     "research.findings@1": _research,
     "opportunity.candidates@1": _opportunities,
+    "keyword.clusters@1": _keywords,
 }
 
 

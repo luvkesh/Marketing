@@ -1,9 +1,11 @@
 "use client";
 
 import { Button, InlineAlert } from "@mos/ui";
+import { usePathname } from "next/navigation";
 import { useActionState, useEffect, useRef, useTransition, type ReactNode } from "react";
 
 import type { FormState } from "@/lib/form";
+import { stepUpHref } from "@/lib/step-up";
 
 /**
  * A form bound to a server action, with pending state and the action's message.
@@ -28,6 +30,7 @@ export function ActionForm({
   const [state, formAction, pending] = useActionState(action, {});
   const [, startTransition] = useTransition();
   const ref = useRef<HTMLFormElement>(null);
+  const pathname = usePathname();
   useEffect(() => {
     if (resetOnSuccess && state.ok) ref.current?.reset();
   }, [state, resetOnSuccess]);
@@ -41,7 +44,13 @@ export function ActionForm({
       }}
       className={className ?? "flex flex-col gap-4"}
     >
-      {state.error ? (
+      {state.stepUp ? (
+        <InlineAlert tone="warning" title={state.error ?? "Confirm it's you"}>
+          <a className="font-medium underline" href={stepUpHref(pathname, state.stepUp.maxAge)}>
+            Confirm it&apos;s you
+          </a>
+        </InlineAlert>
+      ) : state.error ? (
         <InlineAlert tone="danger" title={state.error}>
           {state.details?.length ? (
             <ul className="list-disc pl-5">

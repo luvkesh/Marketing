@@ -9,7 +9,14 @@ from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import select
 
-from mos.api.deps import BrandScope, Maker, brand_scope, ensure_brand_access, require
+from mos.api.deps import (
+    BrandScope,
+    Maker,
+    RecentSignIn,
+    brand_scope,
+    ensure_brand_access,
+    require,
+)
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import not_found
 from mos.governance import approvals, policy, policy_store, service
@@ -261,11 +268,19 @@ async def list_policies(ctx: OrgRead, maker: Maker) -> PoliciesOut:
     status_code=201,
     responses={200: {"model": PolicySetOut, "description": "The rules were already current."}},
 )
-async def save_policies(body: PolicyIn, response: Response, ctx: Govern, maker: Maker) -> Any:
+async def save_policies(
+    body: PolicyIn, response: Response, ctx: Govern, maker: Maker, sign_in: RecentSignIn
+) -> Any:
+    """Policy rules bound every agent action, so a new version needs a recent sign-in with a
+    second factor (MFA step-up). Saving the current rules again changes nothing and needs
+    none."""
     rules = policy.RuleSet(rules=tuple(body.rules))
     async with tenant_session(ctx, maker) as session:
         row, created = await policy_store.save(session, ctx, rules, body.note)
-        if not created:
+        if created:
+            # Raising rolls the new version back.
+            sign_in.require("governance.policy_change")
+        else:
             response.status_code = 200
         return _policy_out(row)
 

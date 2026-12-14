@@ -6,27 +6,37 @@ import { redirect } from "next/navigation";
 import { writeSession } from "@/lib/auth";
 import { config } from "@/lib/config";
 import { safeReturnTo } from "@/lib/session";
+import { DEV_CODE } from "@/lib/step-up";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * Local/CI only: signs an HS256 token that the API accepts when it runs with the same
  * MOS_AUTH_DEV_SECRET. Both apps refuse that secret in staging and production.
+ *
+ * Like a provider's access token (RFC 9068), it says when and how the person signed in:
+ * `auth_time`, and `amr` with `mfa` only when they confirmed with a code (MFA step-up).
  */
 export async function devSignIn(formData: FormData): Promise<void> {
   const cfg = config();
   if (!cfg.devAuthSecret) throw new Error("dev sign-in is disabled");
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  if (!EMAIL.test(email)) redirect("/auth/dev?error=email");
-  const expiresAt = Math.floor(Date.now() / 1000) + 8 * 3600;
-  const token = await new SignJWT({ email })
+  const returnTo = safeReturnTo(String(formData.get("returnTo") ?? ""));
+  const stepUp = formData.get("step_up") === "1";
+  const retry = (error: string) =>
+    redirect(`/auth/dev?${new URLSearchParams({ returnTo, error, ...(stepUp ? { step_up: "1" } : {}) }).toString()}`);
+  if (!EMAIL.test(email)) retry("email");
+  if (stepUp && !DEV_CODE.test(String(formData.get("code") ?? "").trim())) retry("code");
+  const now = Math.floor(Date.now() / 1000);
+  const expiresAt = now + 8 * 3600;
+  const token = await new SignJWT({ email, auth_time: now, amr: stepUp ? ["pwd", "otp", "mfa"] : ["pwd"] })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(`dev:${email}`)
     .setIssuer(process.env.MOS_AUTH_DEV_ISSUER ?? "mos-dev")
     .setAudience(process.env.MOS_AUTH_AUDIENCE ?? "mos-api")
-    .setIssuedAt()
+    .setIssuedAt(now)
     .setExpirationTime(expiresAt)
     .sign(new TextEncoder().encode(cfg.devAuthSecret));
   await writeSession({ accessToken: token, expiresAt, email });
-  redirect(safeReturnTo(String(formData.get("returnTo") ?? "")));
+  redirect(returnTo);
 }

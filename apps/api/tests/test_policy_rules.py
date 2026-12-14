@@ -223,7 +223,7 @@ RULES: list[dict[str, Any]] = [
 
 @pytest.mark.integration
 async def test_policy_versions(client: AsyncClient, test_db: DbHandles, org: Org) -> None:
-    url, h = f"{org.base}/governance/policies", auth(org.owner)
+    url, h = f"{org.base}/governance/policies", auth(org.owner, mfa=True)
     empty = await client.get(url, headers=h)
     assert empty.json() == {"current": None, "versions": []}
 
@@ -274,7 +274,9 @@ async def test_the_gateway_applies_the_current_rules(
     before = await submit(test_db, org, publish(org, "p-0", payload={"text": "guaranteed fun"}))
     assert (before.request.decision, before.request.policy_version) == ("allow", "none")
     r = await client.put(
-        f"{org.base}/governance/policies", json={"rules": RULES}, headers=auth(org.owner)
+        f"{org.base}/governance/policies",
+        json={"rules": RULES},
+        headers=auth(org.owner, mfa=True),
     )
     assert r.status_code == 201, r.text
 
@@ -326,7 +328,9 @@ async def test_versions_cannot_be_rewritten(
     client: AsyncClient, org: Org, test_db: DbHandles
 ) -> None:
     await client.put(
-        f"{org.base}/governance/policies", json={"rules": RULES}, headers=auth(org.owner)
+        f"{org.base}/governance/policies",
+        json={"rules": RULES},
+        headers=auth(org.owner, mfa=True),
     )
     for statement in (
         "UPDATE policy_set SET rules = '{}'::jsonb",

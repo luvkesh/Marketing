@@ -15,6 +15,8 @@ export interface WebConfig {
     clientSecret: string | undefined;
     scopes: string;
     audience: string | undefined;
+    /** Sent as `acr_values` when signing in again for MFA step-up (provider-specific). */
+    stepUpAcrValues: string | undefined;
   } | null;
   devAuthSecret: string | undefined;
 }
@@ -53,6 +55,7 @@ export function readConfig(env: Record<string, string | undefined> = process.env
             clientSecret: env.MOS_OIDC_CLIENT_SECRET || undefined,
             scopes: env.MOS_OIDC_SCOPES ?? "openid profile email offline_access",
             audience: env.MOS_OIDC_AUDIENCE || undefined,
+            stepUpAcrValues: env.MOS_OIDC_STEP_UP_ACR_VALUES || undefined,
           }
         : null,
     devAuthSecret,

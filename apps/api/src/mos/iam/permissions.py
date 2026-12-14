@@ -65,6 +65,10 @@ ROLE_PERMISSIONS: Final[dict[str, frozenset[str]]] = {
 
 ROLES: Final[tuple[str, ...]] = tuple(ROLE_PERMISSIONS)
 
+# Roles that must sign in with MFA (SECURITY_AND_GOVERNANCE.md §2): granting one needs a
+# recent second factor from the person granting it (MFA step-up).
+PRIVILEGED_ROLES: Final[frozenset[str]] = frozenset({"owner", "admin", "approver"})
+
 
 def permissions_for(role: str) -> frozenset[str]:
     try:

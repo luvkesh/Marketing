@@ -1,5 +1,6 @@
 from collections.abc import Callable, Coroutine
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Annotated, Any
 from uuid import UUID
 
@@ -7,11 +8,13 @@ from fastapi import Depends, Path, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from mos.core.config import Settings
 from mos.core.db import OrgContext, user_session
 from mos.core.errors import ProblemError, forbidden, not_found
 from mos.core.observability import tag_organization
 from mos.core.storage import ObjectStore
 from mos.iam import service as iam
+from mos.iam import step_up
 from mos.iam.auth import TokenVerifier
 
 bearer = HTTPBearer(auto_error=False)
@@ -21,6 +24,7 @@ bearer = HTTPBearer(auto_error=False)
 class Principal:
     user_id: UUID
     email: str
+    authentication: step_up.Authentication = step_up.UNKNOWN
 
 
 def get_store(request: Request) -> ObjectStore:
@@ -50,10 +54,35 @@ async def get_principal(
     claims = verifier.verify(creds.credentials)
     async with maker() as session, session.begin():
         user = await iam.upsert_user(session, claims)
-    return Principal(user_id=user.id, email=user.email)
+    return Principal(user_id=user.id, email=user.email, authentication=claims.authentication)
 
 
 CurrentPrincipal = Annotated[Principal, Depends(get_principal)]
+
+
+@dataclass(frozen=True)
+class StepUp:
+    """For routes that change something sensitive: ``require`` raises the RFC 9470 challenge
+    unless the caller signed in with a second factor within the configured minutes."""
+
+    authentication: step_up.Authentication
+    policy: step_up.StepUpPolicy
+
+    def require(self, action: str) -> None:
+        step_up.require(self.authentication, self.policy, datetime.now(UTC), action)
+
+
+def get_step_up(request: Request, principal: CurrentPrincipal) -> StepUp:
+    settings: Settings = request.app.state.settings
+    policy = step_up.StepUpPolicy(
+        max_age_seconds=settings.step_up_max_age_seconds,
+        acr_values=settings.step_up_acr_values,
+        amr_values=settings.step_up_amr_values,
+    )
+    return StepUp(principal.authentication, policy)
+
+
+RecentSignIn = Annotated[StepUp, Depends(get_step_up)]
 
 
 async def get_org_context(

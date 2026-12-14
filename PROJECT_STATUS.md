@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #55 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #56 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,11 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P1 PR "MFA step-up" (stacked on cost attribution): backlog 1.2.8 (acceptance: step-up required on sensitive endpoints).
+  - The API reads `auth_time`, `acr` and `amr` from access tokens and asks for a sign-in with a second factor in the last 5 minutes before: raising a model spend limit, saving a new policy version, granting the owner, admin or approver role. It answers with the RFC 9470 challenge, only once the change is otherwise valid and allowed, and saves nothing without it. Which `acr`/`amr` values mean MFA is configuration, because the provider is not chosen yet (OD-06 must issue `auth_time` and `acr` or `amr` in access tokens).
+  - Web: forms show "Confirm it's you"; sign-in runs again with `prompt=login`, `max_age` and the configured `acr_values`, then returns to the page. Local and CI sign-in takes any six digits as the second factor. Owners can now change the daily and monthly spend limits on the Costs page.
+  - Verified: 17 API tests (the rule incl. clock leeway and stale sign-ins, the challenge header, token parsing, each sensitive endpoint refused then accepted with nothing saved in between, authorization before step-up, providers that use `acr`), existing quota, policy and member tests updated to step up, 6 web unit tests, 1 browser test (raise refused, confirm with a code, raise saved, lowering without). Full API suite: 1,002 passed; 15 browser tests.
+  - Not yet: the IdP-side MFA enforcement for privileged roles (configured at the provider once OD-06 is decided), recording the step-up in audit events, step-up for pause release and break-glass.
 - P2 PR "cost attribution" (stacked on scheduled syncs): backlog 2.7.1 (acceptance: totals reconcile with the ledger).
   - Every `model_usage` row records what its cost is attributed to: department and agent (from the agent definition), task, workflow instance and workflow definition (migration 0026). The agent runtime sets them on every call; agent tasks add the workflow.
   - `GET /orgs/{o}/costs` sums the ledger for a period of UTC days by department, agent, workflow, task type, model, brand, requester or day, per currency, in exact nanos. Unattributed calls are their own line. Members limited to brands see only those brands' calls.
@@ -305,7 +310,7 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 - Aertrip review of Phase 0 documents and the open decisions below.
 
 ## Outstanding
-- P1 still to build: invitations (1.2.5), MFA step-up (1.2.8), admin/export/delete (1.7.x), applying the staging stack (needs AWS access, domain, login provider).
+- P1 still to build: invitations (1.2.5), admin/export/delete (1.7.x), applying the staging stack (needs AWS access, domain, login provider).
 - P0-05 register developer apps and start business verification with Meta, Google (Ads developer token, OAuth consent), LinkedIn and X. These reviews are the longest external lead time.
 - Each ADR moves from Proposed to Accepted after review.
 

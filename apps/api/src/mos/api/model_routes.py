@@ -9,7 +9,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, ConfigDict, Field
 
-from mos.api.deps import Maker, require
+from mos.api.deps import Maker, RecentSignIn, require
 from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, forbidden, not_found
@@ -74,18 +74,30 @@ async def list_quotas(ctx: Read, request: Request, maker: Maker) -> list[QuotaOu
 
 @router.put("/model-quotas/{period}", response_model=QuotaOut)
 async def set_quota(
-    period: Literal["day", "month"], body: QuotaIn, ctx: Manage, request: Request, maker: Maker
+    period: Literal["day", "month"],
+    body: QuotaIn,
+    ctx: Manage,
+    request: Request,
+    maker: Maker,
+    sign_in: RecentSignIn,
 ) -> QuotaOut:
+    """Lowering a limit takes effect at once. Raising one needs a recent sign-in with a
+    second factor (MFA step-up, SECURITY_AND_GOVERNANCE.md §3)."""
     # An organization-wide limit: members limited to some brands cannot change it.
     if ctx.brand_ids is not None:
         raise forbidden("budget.manage")
     async with tenant_session(ctx, maker) as session:
+        before = await quota.statuses(session, ctx, _defaults(request))
         try:
             await quota.set_quota(
                 session, ctx, period, body.limit_minor, body.currency, body.reason
             )
         except quota.QuotaChangeError as exc:
             raise ProblemError(403, "quota_change_refused", str(exc)) from exc
+        # After validation, so only a change that would go through asks for a second factor;
+        # raising rolls the change back.
+        if body.limit_minor > next(s for s in before if s.period == period).limit_minor:
+            sign_in.require("model.quota_raise")
         current = await quota.statuses(session, ctx, _defaults(request))
     return _out(next(s for s in current if s.period == period))
 

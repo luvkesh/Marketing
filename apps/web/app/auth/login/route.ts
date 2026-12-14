@@ -4,16 +4,23 @@ import * as client from "openid-client";
 import { config } from "@/lib/config";
 import { callbackUrl, oidcConfiguration } from "@/lib/oidc";
 import { LOGIN_COOKIE, type LoginTransaction, safeReturnTo, seal } from "@/lib/session";
+import { parseMaxAge } from "@/lib/step-up";
 
-/** Starts an OIDC authorization-code + PKCE sign-in with any compliant provider (OD-06). */
+/**
+ * Starts an OIDC authorization-code + PKCE sign-in with any compliant provider (OD-06).
+ * `step_up=1` signs the person in again for a sensitive change (RFC 9470): the provider is
+ * asked to prompt again, within `max_age`, with the configured `acr_values`.
+ */
 export async function GET(request: NextRequest) {
   const cfg = config();
-  const returnTo = safeReturnTo(request.nextUrl.searchParams.get("returnTo"));
+  const search = request.nextUrl.searchParams;
+  const returnTo = safeReturnTo(search.get("returnTo"));
+  const stepUp = search.get("step_up") === "1";
   if (!cfg.oidc) {
     if (cfg.devAuthSecret) {
-      return NextResponse.redirect(
-        new URL(`/auth/dev?returnTo=${encodeURIComponent(returnTo)}`, cfg.webUrl),
-      );
+      const dev = new URLSearchParams({ returnTo });
+      if (stepUp) dev.set("step_up", "1");
+      return NextResponse.redirect(new URL(`/auth/dev?${dev.toString()}`, cfg.webUrl));
     }
     return new NextResponse("Sign-in is not configured.", { status: 503 });
   }
@@ -33,6 +40,11 @@ export async function GET(request: NextRequest) {
     nonce: transaction.nonce,
   };
   if (cfg.oidc.audience) params.audience = cfg.oidc.audience;
+  if (stepUp) {
+    params.prompt = "login";
+    params.max_age = String(parseMaxAge(search.get("max_age")));
+    if (cfg.oidc.stepUpAcrValues) params.acr_values = cfg.oidc.stepUpAcrValues;
+  }
   const response = NextResponse.redirect(client.buildAuthorizationUrl(oidc, params));
   const expires = Math.floor(Date.now() / 1000) + 600;
   response.cookies.set(LOGIN_COOKIE, await seal(transaction, cfg.sessionSecret, LOGIN_COOKIE, expires), {

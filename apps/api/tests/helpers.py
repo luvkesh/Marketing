@@ -43,8 +43,10 @@ def token(sub: str, email: str | None = None, **overrides: object) -> str:
     return jwt.encode(claims, key, algorithm="RS256")  # type: ignore[arg-type]
 
 
-def auth(sub: str) -> dict[str, str]:
-    return {"Authorization": f"Bearer {token(sub)}"}
+def auth(sub: str, *, mfa: bool = False) -> dict[str, str]:
+    """``mfa``: the person signed in just now with a second factor (MFA step-up)."""
+    signed = token(sub, auth_time=int(time.time()), amr=["pwd", "mfa"]) if mfa else token(sub)
+    return {"Authorization": f"Bearer {signed}"}
 
 
 def new_sub() -> str:

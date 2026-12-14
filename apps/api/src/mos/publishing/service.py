@@ -35,7 +35,9 @@ from mos.publishing.models import LIVE, OPEN, Publication
 DEPARTMENT = "organic_social"
 EARLIEST = timedelta(minutes=-1)
 LATEST = timedelta(days=400)
-RESCHEDULABLE = ("awaiting_approval", "scheduled", "awaiting_person")
+# Rescheduling a held publication releases the hold (after reconnecting, say); QA and the
+# gateway are checked again at its new time.
+RESCHEDULABLE = ("awaiting_approval", "scheduled", "awaiting_person", "held")
 CANCELLABLE = ("awaiting_approval", "scheduled", "held", "awaiting_person")
 
 
@@ -289,11 +291,18 @@ async def reschedule(
     await session.refresh(row, with_for_update=True)
     if row.status not in RESCHEDULABLE:
         raise ProblemError(409, "not_reschedulable", f"a {row.status} publication keeps its time")
-    before = row.scheduled_at
+    before, held = row.scheduled_at, row.status == "held"
     row.scheduled_at = _when(when, datetime.now(UTC))
+    if held:
+        row.status, row.reason = "scheduled", None
     await session.flush()
     await session.refresh(row)
-    data = {"from": before.isoformat(), "to": row.scheduled_at.isoformat()}
+    data = {
+        "from": before.isoformat(),
+        "to": row.scheduled_at.isoformat(),
+        "released": held,
+        "mode": row.mode,
+    }
     await audit.record(
         session, ctx, "publishing.publication.rescheduled", "publication", row.id, data
     )

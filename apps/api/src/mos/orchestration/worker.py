@@ -20,6 +20,7 @@ from mos.core.db import get_sessionmaker
 from mos.core.storage import ObjectStore, S3ObjectStore
 from mos.integrations import credentials
 from mos.integrations.credentials import CredentialAccess
+from mos.integrations.service import TokenConfig
 from mos.knowledge.embeddings import embedder_from_settings
 from mos.model_gateway.service import build_gateway
 from mos.orchestration import client as temporal
@@ -37,6 +38,8 @@ from mos.orchestration.activities import (
     MonthlyPlanActivities,
     OpportunitySuggestionActivities,
     ProfileDraftActivities,
+    PublishActivities,
+    PublishCheckActivities,
     ReleaseActivities,
     ResearchQuestionActivities,
     ReviewActivities,
@@ -59,6 +62,7 @@ from mos.orchestration.workflows import (
     OpportunitySuggestionWorkflow,
     OrgDeletionWorkflow,
     ProfileDraftWorkflow,
+    PublishWorkflow,
     ResearchQuestionWorkflow,
     SignInReleaseWorkflow,
     SiteReadWorkflow,
@@ -91,6 +95,8 @@ class Dependencies:
     auditor_maker: async_sessionmaker[AsyncSession] | None = None
     # The connectors pool only: fetches public web pages for research (mos.research.fetch).
     fetcher: PageFetcher | None = None
+    # The connectors pool only: signs and redeems execution tokens (publishing).
+    tokens: TokenConfig | None = None
 
 
 def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]]:
@@ -112,6 +118,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         questions = ResearchQuestionActivities(deps.maker)
         suggestions = OpportunitySuggestionActivities(deps.maker)
         drafts = ProfileDraftActivities(deps.maker)
+        publish_checks = PublishCheckActivities(deps.maker)
         workflows: list[type] = [
             AccountSyncWorkflow,
             IntegrationSyncWorkflow,
@@ -132,6 +139,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             ResearchQuestionWorkflow,
             OpportunitySuggestionWorkflow,
             ProfileDraftWorkflow,
+            PublishWorkflow,
         ]
         return workflows, [
             review.prepare,
@@ -173,6 +181,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             drafts.prepare,
             drafts.record,
             drafts.fail,
+            publish_checks.check,
         ]
     if pool == "agents":
         if deps.agents is None:
@@ -185,7 +194,8 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
     release = ReleaseActivities(deps.maker, deps.credentials)
     pages = CaptureActivities(deps.maker, deps.store, deps.fetcher)
     sites = SiteReadActivities(deps.maker, deps.fetcher)
-    return [], [sync.sync, release.release, pages.capture, sites.discover]
+    publish = PublishActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
+    return [], [sync.sync, release.release, pages.capture, sites.discover, publish.attempt]
 
 
 def build_worker(
@@ -237,6 +247,11 @@ async def run(settings: Settings, pool: Pool) -> None:
         credentials=credentials.worker_access(settings) if pool == "connectors" else None,
         fetcher=(
             PageFetcher(allow_private=settings.research_fetch_allow_private)
+            if pool == "connectors"
+            else None
+        ),
+        tokens=(
+            TokenConfig(settings.execution_token_key, settings.execution_token_ttl_seconds)
             if pool == "connectors"
             else None
         ),

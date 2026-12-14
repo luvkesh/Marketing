@@ -1,0 +1,246 @@
+"""Publishing at the scheduled time (backlog 5.3.2, 5.3.3, 5.3.4), one attempt at a time, on
+the simulated platforms: pre-publish QA, the gateway's pause check, verification by the
+platform's read, reconciliation before any retry (so one publication makes one post), and
+holds that say why."""
+
+from collections.abc import AsyncIterator
+from datetime import UTC, datetime, timedelta
+from typing import Any, cast
+from uuid import UUID, uuid4
+
+import pytest
+from httpx import AsyncClient
+from sqlalchemy import select
+
+from mos.connectors import registry
+from mos.connectors.simulated.publishing import SimulatedPublisher
+from mos.core.config import Settings
+from mos.core.db import OrgContext, tenant_session
+from mos.core.storage import S3ObjectStore
+from mos.governance.models import ActionExecution, ActionRequest
+from mos.integrations.service import TokenConfig
+from mos.outbox.models import OutboxEvent
+from mos.publishing import engine
+from tests.conftest import DbHandles
+from tests.helpers import auth, make_client
+from tests.test_calendar import Team, team
+from tests.test_publications import approved_adaptation, connect
+from tests.test_qa_reviews import prohibit
+
+pytestmark = pytest.mark.integration
+
+TOKENS = TokenConfig(Settings(environment="ci").execution_token_key, 300)
+LATER = datetime.now(UTC) + timedelta(days=2)
+
+
+@pytest.fixture
+async def client(test_db: DbHandles, s3_store: S3ObjectStore) -> AsyncIterator[AsyncClient]:
+    async for c in make_client(test_db, store=s3_store):
+        yield c
+
+
+@pytest.fixture
+async def t(client: AsyncClient, test_db: DbHandles) -> Team:
+    return await team(client, test_db)
+
+
+def twin(channel: str = "instagram") -> SimulatedPublisher:
+    return cast("SimulatedPublisher", registry.get(f"simulated_{channel}"))
+
+
+async def scheduled(
+    t: Team, test_db: DbHandles, ref: str, adaptation: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    a = adaptation or await approved_adaptation(t, test_db)
+    account = await connect(t, "simulated_instagram", ref)
+    when = (datetime.now(UTC) + timedelta(minutes=5)).isoformat()
+    body = {
+        "adaptation_id": a["id"],
+        "integration_account_id": account["id"],
+        "scheduled_at": when,
+        "idempotency_key": f"pub-{uuid4()}",
+    }
+    return await t.made("marketer", "POST", "/publications", body)
+
+
+async def attempt(
+    t: Team, test_db: DbHandles, store: S3ObjectStore, pub: dict[str, Any], now: datetime = LATER
+) -> engine.Attempt:
+    ctx = OrgContext(UUID(t.org), "system", None)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        return await engine.attempt(session, ctx, store, TOKENS, UUID(pub["id"]), now=now)
+
+
+async def get(t: Team, pub: dict[str, Any]) -> dict[str, Any]:
+    return await t.made("viewer", "GET", f"/publications/{pub['id']}", None)
+
+
+async def executions(test_db: DbHandles, t: Team, pub: dict[str, Any]) -> list[str]:
+    ctx = OrgContext(UUID(t.org), "system", None)
+    async with tenant_session(ctx, test_db.app_maker) as s:
+        rows = await s.execute(
+            select(ActionRequest.idempotency_key, ActionExecution.status)
+            .join(ActionExecution, ActionExecution.action_request_id == ActionRequest.id)
+            .where(ActionRequest.target_ref["publication_id"].astext == pub["id"])
+            .order_by(ActionExecution.started_at)
+        )
+        return [f"{key.rsplit(':', 1)[1]}:{status}" for key, status in rows]
+
+
+async def test_it_goes_out_at_its_time_once_and_verified(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    ref = f"ig-{uuid4().hex[:8]}"
+    pub = await scheduled(t, test_db, ref)
+    # Not due yet: nothing is sent.
+    early = await attempt(t, test_db, s3_store, pub, now=datetime.now(UTC))
+    assert (early.status, early.final) == ("scheduled", False)
+    assert twin().sent(ref, pub["id"]) == 0
+
+    done = await attempt(t, test_db, s3_store, pub)
+    assert (done.status, done.final) == ("published", True)
+    row = await get(t, pub)
+    (post,) = twin().posts(ref, pub["id"])
+    assert (row["external_id"], row["url"]) == (post, f"https://simulated.invalid/instagram/{post}")
+    assert row["verified_at"] is not None
+    assert row["attempts"] == 1
+    assert await executions(test_db, t, pub) == ["1:succeeded"]
+    stages = [
+        r["stage"]
+        for r in (
+            await t.call(
+                "viewer",
+                "GET",
+                f"/qa-reviews?subject_type=channel_adaptation&subject_id={row['adaptation_id']}",
+            )
+        ).json()
+    ]
+    assert stages[0] == "pre_publish"
+
+    # Asked again (a replayed activity, a second workflow): nothing more is sent.
+    again = await attempt(t, test_db, s3_store, pub)
+    assert (again.status, again.final) == ("published", True)
+    assert twin().sent(ref, pub["id"]) == 1
+
+
+async def test_an_unknown_outcome_is_read_before_any_retry(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    # The post is made but the answer is lost: the retry finds it and sends nothing.
+    ref = f"ig-{uuid4().hex[:8]}:unknown"
+    pub = await scheduled(t, test_db, ref)
+    first = await attempt(t, test_db, s3_store, pub)
+    assert (first.status, first.final, first.retry_after_seconds) == ("unknown", False, 30.0)
+    assert (await get(t, pub))["reason"] == "Outcome unknown: simulated timeout after send."
+    second = await attempt(t, test_db, s3_store, pub)
+    assert second.status == "published"
+    assert twin().sent(ref, pub["id"]) == 1
+    assert len(twin().posts(ref, pub["id"])) == 1
+    assert await executions(test_db, t, pub) == ["1:unknown", "2:succeeded"]
+
+    # The first send never arrived: reading finds nothing, so it is sent once more.
+    ref = f"ig-{uuid4().hex[:8]}:lost_once"
+    pub = await scheduled(t, test_db, ref)
+    assert (await attempt(t, test_db, s3_store, pub)).status == "unknown"
+    assert (await attempt(t, test_db, s3_store, pub)).status == "published"
+    assert twin().sent(ref, pub["id"]) == 2
+    assert len(twin().posts(ref, pub["id"])) == 1
+
+    # A transient error is treated the same way.
+    ref = f"ig-{uuid4().hex[:8]}:transient_once"
+    pub = await scheduled(t, test_db, ref)
+    assert (await attempt(t, test_db, s3_store, pub)).status == "unknown"
+    assert (await attempt(t, test_db, s3_store, pub)).status == "published"
+    assert len(twin().posts(ref, pub["id"])) == 1
+
+
+async def test_holds_and_failures_say_why(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore, client: AsyncClient
+) -> None:
+    # The sign-in expired: the account is flagged, the publication held, people told.
+    ref = f"ig-{uuid4().hex[:8]}:auth_expired"
+    pub = await scheduled(t, test_db, ref)
+    held = await attempt(t, test_db, s3_store, pub)
+    assert (held.status, held.final) == ("held", True)
+    row = await get(t, pub)
+    assert row["reason"] == f"The {ref} sign-in expired: reconnect it, then reschedule."
+    accounts = (await t.call("viewer", "GET", "/integrations")).json()
+    assert [a["status"] for a in accounts if a["account_ref"] == ref] == ["expired"]
+    ctx = OrgContext(UUID(t.org), "system", None)
+    async with tenant_session(ctx, test_db.app_maker) as s:
+        events = set(
+            await s.scalars(
+                select(OutboxEvent.event_type).where(
+                    OutboxEvent.entity_id.in_([UUID(pub["id"]), UUID(accounts[0]["id"])])
+                )
+            )
+        )
+    assert {"publishing.publication.held", "integration.expired"} <= events
+    # Rescheduling it after reconnecting releases the hold.
+    moved = await t.call(
+        "marketer",
+        "POST",
+        f"/publications/{pub['id']}/reschedule",
+        {"scheduled_at": (datetime.now(UTC) + timedelta(hours=1)).isoformat()},
+    )
+    assert (moved.status_code, moved.json()["status"], moved.json()["reason"]) == (
+        200,
+        "scheduled",
+        None,
+    )
+
+    # The platform refuses it: failed, with the platform's reason.
+    ref = f"ig-{uuid4().hex[:8]}:fail"
+    pub = await scheduled(t, test_db, ref)
+    failed = await attempt(t, test_db, s3_store, pub)
+    assert (failed.status, (await get(t, pub))["reason"]) == (
+        "failed",
+        "The platform refused it: simulated rejection",
+    )
+
+    # Rate limited: nothing posted, tried again later with a new gateway request.
+    ref = f"ig-{uuid4().hex[:8]}:rate_limited"
+    pub = await scheduled(t, test_db, ref)
+    limited = await attempt(t, test_db, s3_store, pub)
+    assert (limited.status, limited.final, limited.retry_after_seconds) == (
+        "scheduled",
+        False,
+        30.0,
+    )
+    assert await executions(test_db, t, pub) == ["1:failed"]
+
+    # A pause after scheduling stops it at its time.
+    a = await approved_adaptation(t, test_db)
+    pub = await scheduled(t, test_db, f"ig-{uuid4().hex[:8]}", a)
+    paused = await client.post(
+        f"/api/v1/orgs/{t.org}/governance/pauses",
+        json={"scope_type": "org", "reason": "incident"},
+        headers=auth(t.subs["owner"]),
+    )
+    assert paused.status_code == 201, paused.text
+    stopped = await attempt(t, test_db, s3_store, pub)
+    assert (stopped.status, (await get(t, pub))["reason"]) == (
+        "held",
+        "actions are paused at org scope",
+    )
+
+
+async def test_pre_publish_qa_and_cancellation_stop_it(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    ref, other_ref = f"ig-{uuid4().hex[:8]}", f"ig-{uuid4().hex[:8]}"
+    pub = await scheduled(t, test_db, ref)
+    other = await scheduled(t, test_db, other_ref)
+
+    cancel = await t.call("marketer", "POST", f"/publications/{other['id']}/cancel")
+    assert cancel.status_code == 200
+    gone = await attempt(t, test_db, s3_store, other)
+    assert (gone.status, gone.final) == ("cancelled", True)
+    assert twin().sent(other_ref, other["id"]) == 0
+
+    # The rules changed after it was approved: the check on the day holds it.
+    await prohibit(t, "hills")
+    held = await attempt(t, test_db, s3_store, pub)
+    assert held.status == "held"
+    assert (await get(t, pub))["reason"] == 'Pre-publish QA failed: text: Prohibited term "hills"'
+    assert twin().sent(ref, pub["id"]) == 0

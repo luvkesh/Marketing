@@ -16,6 +16,7 @@ from sqlalchemy import (
     Integer,
     SmallInteger,
     String,
+    UniqueConstraint,
     Uuid,
     func,
     text,
@@ -49,6 +50,8 @@ class AgentExecution(IdMixin, Base):
     __tablename__ = "agent_execution"
     __table_args__ = (
         brand_fk(),
+        # Lets tenant tables name an execution with a composite FK (calendar revisions).
+        UniqueConstraint("organization_id", "id"),
         ForeignKeyConstraint(
             ["organization_id", "task_id"], ["task.organization_id", "task.id"], ondelete="CASCADE"
         ),

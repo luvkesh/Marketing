@@ -1,0 +1,39 @@
+from datetime import datetime
+from typing import Any
+from uuid import UUID
+
+from sqlalchemy import DateTime, ForeignKeyConstraint, Index, SmallInteger, String, func
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, mapped_column
+
+from mos.core.db import Base, IdMixin
+
+
+class OutboxEvent(IdMixin, Base):
+    """One domain event: ``{eventType, version, orgId, brandId, entity, entityId, occurredAt,
+    actor, data}``. Append-only for the app; ids are time-ordered (uuid7), so the relay
+    publishes in id order."""
+
+    __tablename__ = "outbox_event"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id"],
+            ["brand.organization_id", "brand.id"],
+            ondelete="CASCADE",
+        ),
+        Index("ix_outbox_event_org_id", "organization_id", "id"),
+    )
+
+    organization_id: Mapped[UUID]
+    brand_id: Mapped[UUID | None]
+    event_type: Mapped[str] = mapped_column(String(80))
+    version: Mapped[int] = mapped_column(SmallInteger)
+    entity_type: Mapped[str] = mapped_column(String(60))
+    entity_id: Mapped[UUID]
+    actor_type: Mapped[str] = mapped_column(String(20))
+    actor_ref: Mapped[str | None] = mapped_column(String(200))
+    # Ids and states only: no personal data and no content (events reach other systems).
+    data: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    occurred_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )

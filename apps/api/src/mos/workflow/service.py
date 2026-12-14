@@ -1,0 +1,219 @@
+"""Creating workflows and tasks and moving them through the state machine. Every change is
+one transaction with its audit event and its outbox event."""
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from uuid import UUID
+
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm.exc import StaleDataError
+
+from mos.audit import service as audit
+from mos.core.db import OrgContext
+from mos.core.ids import uuid7
+from mos.governance.models import ActionRequest
+from mos.outbox import service as outbox
+from mos.workflow import state_machine as sm
+from mos.workflow.models import TRIGGER_TYPES, Task, TaskDependency, WorkflowInstance
+
+
+@dataclass(frozen=True)
+class Evidence:
+    """What a guarded step needs: a reason for holds and exits, the Action Gateway's
+    decision before anything runs, and the proof that it ran."""
+
+    reason: str | None = None
+    action_request_id: UUID | None = None
+    verification_ref: str | None = None
+
+
+class LoopGuardError(ValueError):
+    pass
+
+
+class ConcurrentChangeError(RuntimeError):
+    """Someone else moved the item first; reload it and decide again."""
+
+
+def actor_ref(ctx: OrgContext) -> str:
+    return f"{ctx.actor_type}:{ctx.actor_id}"
+
+
+async def create_instance(
+    session: AsyncSession,
+    ctx: OrgContext,
+    *,
+    brand_id: UUID,
+    definition_key: str,
+    definition_version: int,
+    trigger_type: str,
+    trigger_ref: str | None = None,
+    parent_id: UUID | None = None,
+) -> WorkflowInstance:
+    if trigger_type not in TRIGGER_TYPES:
+        raise ValueError(f"unknown trigger type {trigger_type!r}")
+    instance = WorkflowInstance(
+        id=uuid7(),
+        organization_id=ctx.org_id,
+        brand_id=brand_id,
+        definition_key=definition_key,
+        definition_version=definition_version,
+        trigger_type=trigger_type,
+        trigger_ref=trigger_ref,
+        parent_id=parent_id,
+        state="draft",
+        created_by=actor_ref(ctx),
+    )
+    session.add(instance)
+    await session.flush()
+    data = {"definition": f"{definition_key}@{definition_version}", "trigger": trigger_type}
+    await audit.record(session, ctx, "workflow.created", "workflow_instance", instance.id, data)
+    await outbox.emit(
+        session,
+        ctx,
+        "workflow.created",
+        "workflow_instance",
+        instance.id,
+        {**data, "state": "draft"},
+        brand_id=brand_id,
+    )
+    return instance
+
+
+async def add_task(
+    session: AsyncSession,
+    ctx: OrgContext,
+    instance: WorkflowInstance,
+    *,
+    key: str,
+    agent_key: str | None = None,
+    depends_on: Sequence[UUID] = (),
+) -> Task:
+    """A task can only depend on tasks that already exist in the same workflow, so the graph
+    can never have a cycle. Depth and count are capped (loop guards)."""
+    if instance.state in sm.TERMINAL:
+        raise sm.InvalidTransitionError(instance.state, "draft", "the workflow has ended")
+    count = await session.scalar(
+        select(func.count()).where(Task.workflow_instance_id == instance.id)
+    )
+    if (count or 0) >= sm.MAX_TASKS_PER_WORKFLOW:
+        raise LoopGuardError(f"a workflow has at most {sm.MAX_TASKS_PER_WORKFLOW} tasks")
+    parents = list(
+        await session.scalars(select(Task).where(Task.id.in_(list(depends_on))))
+        if depends_on
+        else []
+    )
+    if len(parents) != len(set(depends_on)) or any(
+        p.workflow_instance_id != instance.id for p in parents
+    ):
+        raise ValueError("a task can only depend on tasks of the same workflow")
+    depth = 1 + max((p.depth for p in parents), default=0)
+    if depth > sm.MAX_DEPTH:
+        raise LoopGuardError(f"tasks can be at most {sm.MAX_DEPTH} levels deep")
+    task = Task(
+        id=uuid7(),
+        organization_id=ctx.org_id,
+        brand_id=instance.brand_id,
+        workflow_instance_id=instance.id,
+        key=key,
+        agent_key=agent_key,
+        depth=depth,
+        state="draft",
+        created_by=actor_ref(ctx),
+    )
+    session.add(task)
+    await session.flush()
+    for parent in parents:
+        session.add(
+            TaskDependency(
+                organization_id=ctx.org_id, task_id=task.id, depends_on_task_id=parent.id
+            )
+        )
+    await session.flush()
+    data = {"workflow_instance_id": str(instance.id), "key": key, "depends_on": len(parents)}
+    await audit.record(session, ctx, "task.created", "task", task.id, data)
+    await outbox.emit(
+        session,
+        ctx,
+        "task.created",
+        "task",
+        task.id,
+        {**data, "state": "draft"},
+        brand_id=instance.brand_id,
+    )
+    return task
+
+
+async def transition(
+    session: AsyncSession,
+    ctx: OrgContext,
+    item: WorkflowInstance | Task,
+    target: str,
+    evidence: Evidence = Evidence(),
+) -> WorkflowInstance | Task:
+    current = item.state
+    move = sm.plan(current, target, item.held_from)
+    step = (current, target)
+
+    def refuse(why: str) -> sm.InvalidTransitionError:
+        return sm.InvalidTransitionError(current, target, why)
+
+    if target in sm.NEEDS_REASON and not (evidence.reason and evidence.reason.strip()):
+        raise refuse("a reason is required")
+    if step in sm.NEEDS_REVIEWER_NOT_CREATOR and actor_ref(ctx) == item.created_by:
+        raise refuse("the creator cannot approve their own work")
+    if step in sm.NEEDS_PERSON_APPROVAL:
+        if ctx.actor_type != "user" or "approvals.decide" not in ctx.permissions:
+            raise refuse("only a person who can decide approvals can approve")
+        if actor_ref(ctx) == item.created_by:
+            raise refuse("the creator cannot approve their own work")
+    if step in sm.NEEDS_ALLOWED_ACTION and (why := await _not_allowed(session, item, evidence)):
+        raise refuse(why)
+    if step in sm.NEEDS_VERIFICATION and not (
+        evidence.verification_ref and evidence.verification_ref.strip()
+    ):
+        raise refuse("completion needs the platform's confirmation (verification_ref)")
+    if isinstance(item, Task) and target == "revision_required":
+        if item.revisions >= sm.MAX_REVISIONS:
+            raise refuse(f"{sm.MAX_REVISIONS} revisions reached; escalate to a person")
+        item.revisions += 1
+
+    item.state = move.target
+    item.held_from = move.held_from
+    item.state_reason = evidence.reason
+    try:
+        await session.flush()
+    except StaleDataError:
+        raise ConcurrentChangeError("changed by someone else; reload and try again") from None
+
+    kind = "workflow_instance" if isinstance(item, WorkflowInstance) else "task"
+    prefix = "workflow" if kind == "workflow_instance" else "task"
+    data: dict[str, str | None] = {"from": current, "to": target}
+    if isinstance(item, Task):
+        data["workflow_instance_id"] = str(item.workflow_instance_id)
+    if evidence.action_request_id:
+        data["action_request_id"] = str(evidence.action_request_id)
+    if evidence.verification_ref:
+        data["verification_ref"] = evidence.verification_ref
+    await audit.record(
+        session, ctx, f"{prefix}.transition", kind, item.id, {**data, "reason": evidence.reason}
+    )
+    await outbox.emit(
+        session, ctx, f"{prefix}.state_changed", kind, item.id, data, brand_id=item.brand_id
+    )
+    return item
+
+
+async def _not_allowed(
+    session: AsyncSession, item: WorkflowInstance | Task, evidence: Evidence
+) -> str | None:
+    """Why the Action Gateway has not allowed this to run, or None when it has."""
+    if evidence.action_request_id is None:
+        return "nothing runs without an Action Gateway decision (action_request_id)"
+    request = await session.get(ActionRequest, evidence.action_request_id)
+    if request is None or request.brand_id != item.brand_id:
+        return "the Action Gateway decision was not found for this brand"
+    if request.decision != "allow":
+        return f"the Action Gateway decided {request.decision}"
+    return None

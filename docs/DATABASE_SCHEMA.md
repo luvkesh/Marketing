@@ -83,9 +83,10 @@ Status: Phase 0 draft v0.1. ERD: `diagrams/02-erd.md`. Physical DDL is produced 
 | agent_definition | key, version, definition jsonb, status (global) |
 | agent_configuration | org, agent_key, overrides jsonb, version |
 | workflow_definition | key, version, graph jsonb |
-| workflow_instance | org, brand, definition key+version, temporal_workflow_id, state, trigger_type, trigger_ref, parent_id |
-| task | workflow_instance, agent_key, state, input_ref, output_ref, assigned_at, attempts, cost_minor |
-| task_dependency | task_id, depends_on_task_id |
+| workflow_instance | Built (P2): org, brand, definition key+version, temporal_workflow_id (unique), state, held_from (state to resume to), state_reason, trigger_type, trigger_ref, parent_id (same org), created_by, version (optimistic lock), timestamps. RLS; app may insert and update, never delete |
+| task | Built (P2): org, brand, workflow_instance (same org), key (unique per workflow), agent_key, depth (1–6), revisions (max 3), state, held_from, state_reason, created_by, version. Planned: input_ref, output_ref, assigned_at, attempts, cost_minor. RLS; no delete |
+| task_dependency | Built (P2): org, task_id, depends_on_task_id (both same org, not self). A task can only depend on tasks that already exist, so the graph has no cycles. Append-only |
+| outbox_event | Built (P2): org, brand, event_type, version, entity_type, entity_id, actor_type, actor_ref, data (ids and states only), occurred_at. Written in the same transaction as the change; append-only for the app. The relay is a later PR |
 | agent_execution | task, agent_key+version, model, prompt_hash, input_hash, output jsonb, validation_result, tokens_in/out, cost_minor, latency_ms, trace_id |
 | model_usage | Built (P2): org, brand, generation_id + attempt, task_type, provider, model, effort, routing_version, status (succeeded, refused, invalid, failed, rejected; invalid = structured output that did not validate, migration 0011), error kind and detail (no prompt text or answer values), stop reason, refusal category, input/output/cache-write (5m, 1h)/cache-read tokens, `cost_nanos` (ADR-018) + currency, price_version, provider request id, latency, requester, created_at. Append-only, RLS. Monthly partitions deferred like metric_observation |
 | model_quota | Built (P2): org (FK), period (day, month), limit_minor + currency (USD only until FX), reason, set_by, created_at. Append-only: the newest row per period applies, earlier rows are history; no row means the platform default (settings). RLS |

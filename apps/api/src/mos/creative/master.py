@@ -5,11 +5,11 @@ brief's), a call to action and the brief's audience, and names its author: a per
 agent run (the copywriter, 4.1.3). Versions never change their content; a change is a new
 version, which supersedes the draft it starts from. Who may do what is decided here:
 
-- ``creative.write`` writes versions and sends a draft to QA (draft → in_qa), and may take
-  it back (in_qa → draft).
+- ``creative.write`` writes versions and sends a draft to QA (draft → in_qa), which runs
+  the deterministic checks (``mos.creative.qa``), and may take it back (in_qa → draft).
 - ``content.approve`` approves (in_qa → approved) or rejects with a reason, or returns a
   version to draft with a note. Only a person decides, never the version's author or the
-  person who sent it to QA, and only once that version has passed QA (4.4.1).
+  person who sent it to QA, and only when that version's newest QA review passed.
 - Claims are checked again on approval: approved, valid on the planned day, not expired.
 - Approving supersedes the brief's earlier approved version. The database keeps every
   version's content fixed (migration 0055).
@@ -27,7 +27,7 @@ from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
-from mos.creative import briefs, qa
+from mos.creative import claims, qa
 from mos.creative.models import ContentBrief, MasterContent
 from mos.planning.calendar import local_of
 from mos.planning.models import CalendarEntry
@@ -114,12 +114,12 @@ async def _check_claims(
         raise ProblemError(
             422, "claim_not_in_brief", "master content uses only the brief's claims", outside
         )
-    bad = await briefs.unusable_claims(
+    bad = await claims.unusable(
         session,
         brief.brand_id,
         list(claim_ids),
         planned_day=local_of(entry).date(),
-        today=await briefs.today(session, brief.brand_id),
+        today=await claims.today(session, brief.brand_id),
     )
     if bad:
         raise ProblemError(
@@ -331,4 +331,6 @@ async def move(
         master.id,
         {"brand_id": str(brand_id), "version": master.version, "from": current, "note": note},
     )
+    if target == "in_qa":
+        await qa.review(session, ctx, brand_id, "master_content", master.id)
     return master

@@ -9,7 +9,8 @@ the due date and notes. Who may do what is decided here, in code (CLAUDE.md cons
   in_review), and may take a version back from review (in_review → draft).
 - ``content.approve`` approves (in_review → approved) or rejects with a reason, or sends a
   version back to draft with a note. Only a person decides, and never the person who wrote
-  or submitted the version (constraint 12).
+  or submitted the version (constraint 12). Sending for review runs the QA checks
+  (``mos.creative.qa``); approving needs the version's newest QA review to have passed.
 - A brief names only the brand's approved claims that are valid on the entry's planned day
   and have not expired today, in the brand's time zone; claims are checked again when the
   version is sent for review and when it is approved.
@@ -19,8 +20,7 @@ the due date and notes. Who may do what is decided here, in code (CLAUDE.md cons
 """
 
 from collections.abc import Sequence
-from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import datetime
 from typing import Any, Final
 from uuid import UUID
 
@@ -32,10 +32,10 @@ from mos.audit import service as audit
 from mos.brand.models import ApprovedClaim
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
+from mos.creative import claims, qa
 from mos.creative.models import MAX_BRIEF_CLAIMS, MAX_KEY_MESSAGES, ContentBrief
-from mos.planning.calendar import local_of, zone
+from mos.planning.calendar import local_of
 from mos.planning.models import CalendarEntry
-from mos.tenancy.models import Brand
 
 # (from, to) → the permission it needs; "a|b" means either.
 MOVES: Final[dict[tuple[str, str], str]] = {
@@ -59,15 +59,6 @@ EVENTS: Final = {
     "approved": "content_brief.approved",
     "rejected": "content_brief.rejected",
 }
-
-
-@dataclass(frozen=True)
-class Unusable:
-    claim_id: UUID
-    reason: str  # not_found, not_approved, not_yet_valid, expired
-
-    def as_json(self) -> dict[str, str]:
-        return {"claim_id": str(self.claim_id), "reason": self.reason}
 
 
 async def get(session: AsyncSession, brand_id: UUID, brief_id: UUID) -> ContentBrief:
@@ -104,57 +95,10 @@ async def listed(
     return list(rows)
 
 
-async def claims_by_id(session: AsyncSession, ids: set[UUID]) -> dict[UUID, ApprovedClaim]:
-    if not ids:
-        return {}
-    rows = await session.scalars(select(ApprovedClaim).where(ApprovedClaim.id.in_(ids)))
-    return {c.id: c for c in rows}
-
-
 async def claims_of(
     session: AsyncSession, briefs: Sequence[ContentBrief]
 ) -> dict[UUID, ApprovedClaim]:
-    return await claims_by_id(session, {i for b in briefs for i in b.claim_ids})
-
-
-async def today(session: AsyncSession, brand_id: UUID) -> date:
-    brand = await session.get(Brand, brand_id)
-    if brand is None:
-        raise not_found("brand")
-    return datetime.now(UTC).astimezone(zone(brand)).date()
-
-
-async def unusable_claims(
-    session: AsyncSession,
-    brand_id: UUID,
-    claim_ids: Sequence[UUID],
-    *,
-    planned_day: date,
-    today: date,
-) -> list[Unusable]:
-    """The claims a brief may not name: not the brand's, not approved, not valid yet on the
-    planned day, or expired by the later of today and the planned day."""
-    if not claim_ids:
-        return []
-    rows = await session.scalars(
-        select(ApprovedClaim).where(
-            ApprovedClaim.id.in_(claim_ids), ApprovedClaim.brand_id == brand_id
-        )
-    )
-    found = {c.id: c for c in rows}
-    until = max(today, planned_day)
-    out: list[Unusable] = []
-    for claim_id in claim_ids:
-        claim = found.get(claim_id)
-        if claim is None:
-            out.append(Unusable(claim_id, "not_found"))
-        elif claim.status != "approved":
-            out.append(Unusable(claim_id, "not_approved"))
-        elif claim.valid_from is not None and claim.valid_from > planned_day:
-            out.append(Unusable(claim_id, "not_yet_valid"))
-        elif claim.valid_to is not None and claim.valid_to < until:
-            out.append(Unusable(claim_id, "expired"))
-    return out
+    return await claims.by_id(session, {i for b in briefs for i in b.claim_ids})
 
 
 async def _check_claims(
@@ -165,12 +109,12 @@ async def _check_claims(
         raise ProblemError(422, "duplicate_claim", "each claim may be named once")
     if len(claim_ids) > MAX_BRIEF_CLAIMS:
         raise ProblemError(422, "too_many_claims", f"at most {MAX_BRIEF_CLAIMS} claims")
-    bad = await unusable_claims(
+    bad = await claims.unusable(
         session,
         brief.brand_id,
         claim_ids,
         planned_day=local_of(entry).date(),
-        today=await today(session, brief.brand_id),
+        today=await claims.today(session, brief.brand_id),
     )
     if bad:
         raise ProblemError(
@@ -408,6 +352,10 @@ async def move(
         brief.decision_note = note
     else:
         if target == "approved":
+            if not await qa.passed(session, "content_brief", brief.id):
+                raise ProblemError(
+                    409, "qa_not_passed", "this version has not passed its QA review"
+                )
             entry = await _entry(session, brand_id, brief.calendar_entry_id)
             # Claims can be retired or expire while a brief waits for review.
             await _check_claims(session, brief, entry, 409)
@@ -443,4 +391,6 @@ async def move(
         brief.id,
         {"brand_id": str(brand_id), "version": brief.version, "from": current, "note": note},
     )
+    if target == "in_review":
+        await qa.review(session, ctx, brand_id, "content_brief", brief.id)
     return brief

@@ -31,11 +31,12 @@ from mos.agents.contracts import BrandReview, BrandReviewRequest
 from mos.agents.contracts import MonthlyPlan as PlanOutput
 from mos.agents.models import AgentExecution
 from mos.agents.runtime import InputContractError
+from mos.brand.service import brand_rules
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.orchestration import agent_tasks
 from mos.orchestration.types import MonthlyPlanRunRequest, MonthlyPlanStep
-from mos.orchestration.weekly_review import brand_rules, claims_valid_on
+from mos.orchestration.weekly_review import claims_valid_on
 from mos.planning import monthly
 from mos.planning.models import OPEN_PLAN, MonthlyPlan
 from mos.workflow import service as workflow

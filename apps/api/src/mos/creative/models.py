@@ -407,3 +407,56 @@ class MasterContent(IdMixin, TimestampMixin, Base):
     decision_note: Mapped[str | None] = mapped_column(Text)
     superseded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     superseded_by_id: Mapped[UUID | None]
+
+
+QA_SUBJECTS = ("content_brief", "master_content")
+QA_STAGES = ("brief", "draft", "final", "pre_publish")
+QA_OUTCOMES = ("passed", "failed")
+
+
+class QaReview(IdMixin, Base):
+    """One run of the deterministic checks on one version of a brief or master content
+    (backlog 4.4.1). ``checks`` holds each check's key, version, outcome and findings; a
+    finding names the field and the rule. Append-only."""
+
+    __tablename__ = "qa_review"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "content_brief_id"],
+            ["content_brief.organization_id", "content_brief.brand_id", "content_brief.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "master_content_id"],
+            ["master_content.organization_id", "master_content.brand_id", "master_content.id"],
+        ),
+        CheckConstraint(_in("subject_type", QA_SUBJECTS), name="subject_valid"),
+        CheckConstraint(
+            "(subject_type = 'content_brief') = (content_brief_id IS NOT NULL)"
+            " AND (subject_type = 'master_content') = (master_content_id IS NOT NULL)",
+            name="names_its_subject",
+        ),
+        CheckConstraint(_in("stage", QA_STAGES), name="stage_valid"),
+        CheckConstraint(_in("outcome", QA_OUTCOMES), name="outcome_valid"),
+        CheckConstraint(_in("requested_by_type", ACTOR_TYPES), name="requester_valid"),
+        CheckConstraint("jsonb_typeof(checks) = 'array'", name="checks_listed"),
+        Index("ix_qa_review_brief", "content_brief_id", "created_at"),
+        Index("ix_qa_review_master", "master_content_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    subject_type: Mapped[str] = mapped_column(String(20))
+    content_brief_id: Mapped[UUID | None]
+    master_content_id: Mapped[UUID | None]
+    stage: Mapped[str] = mapped_column(String(12))
+    outcome: Mapped[str] = mapped_column(String(10))
+    # [{check, version, outcome, findings: [{field, rule, excerpt}]}] (mos.creative.checks).
+    checks: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    # The checks that ran, as "key@version", sorted.
+    check_versions: Mapped[list[str]] = mapped_column(ARRAY(String(60)))
+    requested_by_type: Mapped[str] = mapped_column(String(10))
+    requested_by_id: Mapped[UUID | None]
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=text("now()")
+    )

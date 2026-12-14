@@ -17,6 +17,7 @@ from temporalio.worker import Worker
 
 from mos.agents.models import AgentExecution
 from mos.audit.models import AuditEvent
+from mos.brand import service as brand_service
 from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
 from mos.core.ids import uuid7
@@ -346,7 +347,7 @@ def test_prohibited_terms_are_read_from_the_section_text() -> None:
         "- skyrocketed\n* \u201cguaranteed\u201d; free cancellation,\n\n"
         "Never compare our fares with a named competitor in paid ads"
     )
-    assert weekly_review.prohibited_terms(text) == [
+    assert brand_service.prohibited_terms(text) == [
         "skyrocketed",
         "guaranteed",
         "free cancellation",

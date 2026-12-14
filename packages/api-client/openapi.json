@@ -11516,6 +11516,235 @@
         "title": "ProposalIn",
         "type": "object"
       },
+      "QaCheckInfo": {
+        "properties": {
+          "check": {
+            "title": "Check",
+            "type": "string"
+          },
+          "subjects": {
+            "items": {
+              "enum": [
+                "content_brief",
+                "master_content"
+              ],
+              "type": "string"
+            },
+            "title": "Subjects",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "check",
+          "version",
+          "subjects"
+        ],
+        "title": "QaCheckInfo",
+        "type": "object"
+      },
+      "QaCheckOut": {
+        "properties": {
+          "check": {
+            "title": "Check",
+            "type": "string"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/QaFindingOut"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "outcome": {
+            "enum": [
+              "passed",
+              "failed"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "check",
+          "version",
+          "outcome",
+          "findings"
+        ],
+        "title": "QaCheckOut",
+        "type": "object"
+      },
+      "QaFindingOut": {
+        "properties": {
+          "excerpt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excerpt"
+          },
+          "field": {
+            "description": "The field, e.g. \"body\" or \"claim_ids[0]\".",
+            "title": "Field",
+            "type": "string"
+          },
+          "rule": {
+            "title": "Rule",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "rule",
+          "excerpt"
+        ],
+        "title": "QaFindingOut",
+        "type": "object"
+      },
+      "QaReviewIn": {
+        "additionalProperties": false,
+        "properties": {
+          "subject_id": {
+            "format": "uuid",
+            "title": "Subject Id",
+            "type": "string"
+          },
+          "subject_type": {
+            "enum": [
+              "content_brief",
+              "master_content"
+            ],
+            "title": "Subject Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject_type",
+          "subject_id"
+        ],
+        "title": "QaReviewIn",
+        "type": "object"
+      },
+      "QaReviewOut": {
+        "properties": {
+          "check_versions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Check Versions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/QaCheckOut"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "content_brief_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Brief Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "master_content_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Master Content Id"
+          },
+          "outcome": {
+            "enum": [
+              "passed",
+              "failed"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "requested_by_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested By Id"
+          },
+          "requested_by_type": {
+            "title": "Requested By Type",
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "brief",
+              "draft",
+              "final",
+              "pre_publish"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "subject_type": {
+            "enum": [
+              "content_brief",
+              "master_content"
+            ],
+            "title": "Subject Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "subject_type",
+          "content_brief_id",
+          "master_content_id",
+          "stage",
+          "outcome",
+          "checks",
+          "check_versions",
+          "requested_by_type",
+          "requested_by_id",
+          "created_at"
+        ],
+        "title": "QaReviewOut",
+        "type": "object"
+      },
       "QuotaIn": {
         "additionalProperties": false,
         "properties": {
@@ -27041,6 +27270,222 @@
         "summary": "Restore Profile",
         "tags": [
           "company"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/qa-checks": {
+      "get": {
+        "description": "The deterministic checks and their versions, in the order they run.",
+        "operationId": "list_qa_checks_api_v1_orgs__org_id__brands__brand_id__qa_checks_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/QaCheckInfo"
+                  },
+                  "title": "Response List Qa Checks Api V1 Orgs  Org Id  Brands  Brand Id  Qa Checks Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Qa Checks",
+        "tags": [
+          "qa"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/qa-reviews": {
+      "get": {
+        "description": "Newest first; the first decides whether the version can be approved.",
+        "operationId": "list_qa_reviews_api_v1_orgs__org_id__brands__brand_id__qa_reviews_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "subject_type",
+            "required": true,
+            "schema": {
+              "enum": [
+                "content_brief",
+                "master_content"
+              ],
+              "title": "Subject Type",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "subject_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Subject Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/QaReviewOut"
+                  },
+                  "title": "Response List Qa Reviews Api V1 Orgs  Org Id  Brands  Brand Id  Qa Reviews Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Qa Reviews",
+        "tags": [
+          "qa"
+        ]
+      },
+      "post": {
+        "description": "Run the checks again on the version as it is now (for example after the prohibited\nterms or a claim changed).",
+        "operationId": "run_qa_review_api_v1_orgs__org_id__brands__brand_id__qa_reviews_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QaReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QaReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Run Qa Review",
+        "tags": [
+          "qa"
         ]
       }
     },

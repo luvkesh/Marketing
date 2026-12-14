@@ -1,7 +1,9 @@
 """Versioned company profile, guideline sections (confirmed vs AI-proposed) and claims."""
 
+import json
+import re
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Final
 from uuid import UUID
 
 from sqlalchemy import func, select, text, update
@@ -384,3 +386,39 @@ async def transition_claim(
         {"status": target, "note": note},
     )
     return claim
+
+
+# --- rules for reviewers (Brand Guardian, QA checks) ---------------------------------------
+
+# Parts of the prohibited terminology section with more words than this are rules, not terms.
+MAX_TERM_WORDS: Final = 4
+
+
+def _section_text(content: dict[str, Any]) -> str:
+    text = content.get("text")
+    return text if isinstance(text, str) and len(content) == 1 else json.dumps(content)
+
+
+async def brand_rules(session: AsyncSession, brand_id: UUID) -> tuple[list[str], list[str]]:
+    """Confirmed sections as ``section: text``, and the terms of the prohibited
+    terminology section (the Brand Guardian's input; the monthly plan uses it too)."""
+    confirmed, _ = await guidelines_overview(session, brand_id)
+    guidelines = [f"{s.section}: {_section_text(s.content)}" for s in confirmed][:100]
+    banned = [
+        term
+        for section in confirmed
+        if section.section == "prohibited_terminology"
+        for term in prohibited_terms(_section_text(section.content))
+    ]
+    return guidelines, banned[:200]
+
+
+def prohibited_terms(text: str) -> list[str]:
+    """Lines or comma-separated parts, without bullets or quotes; longer parts are rules
+    (left to the guidelines), not terms."""
+    terms = []
+    for part in re.split(r"[\n,;]+", text):
+        term = part.strip().lstrip("-*\u2022").strip().strip("\"'\u201c\u201d")
+        if term and len(term.split()) <= MAX_TERM_WORDS:
+            terms.append(term)
+    return terms

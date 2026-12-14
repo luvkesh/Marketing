@@ -2028,6 +2028,51 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/qa-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Qa Checks
+         * @description The deterministic checks and their versions, in the order they run.
+         */
+        get: operations["list_qa_checks_api_v1_orgs__org_id__brands__brand_id__qa_checks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/qa-reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Qa Reviews
+         * @description Newest first; the first decides whether the version can be approved.
+         */
+        get: operations["list_qa_reviews_api_v1_orgs__org_id__brands__brand_id__qa_reviews_get"];
+        put?: never;
+        /**
+         * Run Qa Review
+         * @description Run the checks again on the version as it is now (for example after the prohibited
+         *     terms or a claim changed).
+         */
+        post: operations["run_qa_review_api_v1_orgs__org_id__brands__brand_id__qa_reviews_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/research/captures": {
         parameters: {
             query?: never;
@@ -7078,6 +7123,94 @@ export interface components {
             /** Source Ref */
             source_ref?: string | null;
             value: components["schemas"]["JsonValue"];
+        };
+        /** QaCheckInfo */
+        QaCheckInfo: {
+            /** Check */
+            check: string;
+            /** Subjects */
+            subjects: ("content_brief" | "master_content")[];
+            /** Version */
+            version: number;
+        };
+        /** QaCheckOut */
+        QaCheckOut: {
+            /** Check */
+            check: string;
+            /** Findings */
+            findings: components["schemas"]["QaFindingOut"][];
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "passed" | "failed";
+            /** Version */
+            version: number;
+        };
+        /** QaFindingOut */
+        QaFindingOut: {
+            /** Excerpt */
+            excerpt: string | null;
+            /**
+             * Field
+             * @description The field, e.g. "body" or "claim_ids[0]".
+             */
+            field: string;
+            /** Rule */
+            rule: string;
+        };
+        /** QaReviewIn */
+        QaReviewIn: {
+            /**
+             * Subject Id
+             * Format: uuid
+             */
+            subject_id: string;
+            /**
+             * Subject Type
+             * @enum {string}
+             */
+            subject_type: "content_brief" | "master_content";
+        };
+        /** QaReviewOut */
+        QaReviewOut: {
+            /** Check Versions */
+            check_versions: string[];
+            /** Checks */
+            checks: components["schemas"]["QaCheckOut"][];
+            /** Content Brief Id */
+            content_brief_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Master Content Id */
+            master_content_id: string | null;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "passed" | "failed";
+            /** Requested By Id */
+            requested_by_id: string | null;
+            /** Requested By Type */
+            requested_by_type: string;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "brief" | "draft" | "final" | "pre_publish";
+            /**
+             * Subject Type
+             * @enum {string}
+             */
+            subject_type: "content_brief" | "master_content";
         };
         /** QuotaIn */
         QuotaIn: {
@@ -14039,6 +14172,109 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProfileVersionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_qa_checks_api_v1_orgs__org_id__brands__brand_id__qa_checks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QaCheckInfo"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_qa_reviews_api_v1_orgs__org_id__brands__brand_id__qa_reviews_get: {
+        parameters: {
+            query: {
+                subject_type: "content_brief" | "master_content";
+                subject_id: string;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QaReviewOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_qa_review_api_v1_orgs__org_id__brands__brand_id__qa_reviews_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QaReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QaReviewOut"];
                 };
             };
             /** @description Validation Error */

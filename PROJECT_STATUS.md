@@ -12,6 +12,12 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P1 PR "Storybook" (stacked on revoke at Google and Meta): the last code item of P1, backlog 1.3.1's acceptance ("Storybook; a11y checks pass").
+  - Storybook 11 (React + Vite) in `packages/ui`, with the same Tailwind setup as the web app: stories for the colour tokens (surfaces, and every ink on the page and on a card) and every exported component (Button variants and link form, PageHeader, Card, Badge tones, InlineAlert tones, EmptyState, Field with Input, Select and Textarea, hint, error and disabled states).
+  - Every story is a test (Vitest addon, Chromium): rendered in the light and the dark colour scheme, failing on any axe violation. CI's web job installs Chromium and runs them with `pnpm -r test`, and builds the static Storybook with `pnpm -r build`.
+  - Fixed: the destructive button had white text on the dark-mode danger fill (2.5:1). New token `--color-danger-fg`.
+  - Verified: 36 story tests (18 stories × 2 schemes) pass, and the danger button failed before the fix; static build; screenshots checked in both schemes.
+  - Not yet: stories for the web app's own components (MetricValue, trend chart, command palette, inspector live in `apps/web`, a Next.js app; moving them or adding Storybook there is a separate step), visual regression snapshots.
 - P2 PR "revoke at Google and Meta on disconnect" (stacked on KPI trends): the platform half of "integration revocation deletes the credential and revokes at the platform where the API allows" (SECURITY_AND_GOVERNANCE.md).
   - Google's and Meta's revocation withdraws everything a person granted the app, so revoking one organization's sign-in would also cut off that person's sign-ins in other organizations and brands. Each new sign-in now records whose grant it is: Google sign-ins also ask for `openid` and read `sub` from the ID token; Meta's app-scoped user id comes from `GET /me?fields=id`. Only a keyed hash is stored (`integration_credential.subject_hash`, migration 0035, key `MOS_SIGN_IN_SUBJECT_KEY`).
   - When a person revokes the last account using a sign-in, the API hands it to the connector worker (`integration.sign_in_released` → `SignInRelease`), the only process that can open it. The worker revokes the grant (Google refresh token; Meta `DELETE /me/permissions` with the app secret proof) only when `mos_sign_in_holders` finds no other sign-in of the same person in any organization (the database function returns only a count), then deletes the sign-in and audits `integration.sign_in_released` with the outcome (revoked, refused, shared, unknown person...). A provider down for about an hour is given up on and the sign-in deleted anyway.
@@ -475,7 +481,7 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 - Aertrip review of Phase 0 documents and the open decisions below.
 
 ## Outstanding
-- P1 still to build: applying the staging stack (needs AWS access, domain, login provider, and the provider's admin audience for operators; it also wires the relay, purge, platform and auditor role logins and runs `schedules-bootstrap`), and Storybook for `packages/ui` (1.3.1 acceptance).
+- P1 still to build: applying the staging stack (needs AWS access, domain, login provider, and the provider's admin audience for operators; it also wires the relay, purge, platform and auditor role logins and runs `schedules-bootstrap`).
 - P0-05 register developer apps and start business verification with Meta, Google (Ads developer token, OAuth consent), LinkedIn and X. These reviews are the longest external lead time.
 - Each ADR moves from Proposed to Accepted after review.
 

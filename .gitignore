@@ -26,3 +26,6 @@ dump.rdb
 *.tfstate.*
 **/terraform.tfvars
 **/backend.hcl
+
+# Storybook builds
+packages/ui/storybook-static/

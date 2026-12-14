@@ -49,6 +49,7 @@ Each phase exits only when all criteria pass with automated tests and are record
 7. Model gateway fallback when primary provider errors; cost recorded per call.
 
 ### P3 — Research & planning
+Started 2026-12-14 on demo data, before P2 criterion 4 (live sync) passed, by the owner's decision; tasks in ENGINEERING_BACKLOG.md (Phase 3).
 1. Research findings have ≥1 source with retrieval date; unsourced findings rejected.
 2. Opportunity scores show breakdown + methodology version.
 3. Monthly plan generated for a brand: every calendar entry linked to objective + KPI.

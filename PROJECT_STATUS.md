@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-14 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #87 → …); merge them in order.
+Last updated: 2026-12-14 · Current phase: **P3 Research & planning (started 2026-12-14 on demo data, by the owner's decision)**, with P1 code complete (staging deploy waiting on AWS access) and P2 complete except live sync (criterion 4, waiting on the Google and Meta apps). P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 and P3 continue the stack (#16 → … → #91 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,9 @@ Last updated: 2026-12-14 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P3 PR "Phase 3 plan" (stacked on the Bedrock backup route): Phase 3 broken into tasks with acceptance criteria (ENGINEERING_BACKLOG.md, Phase 3). The owner chose on 2026-12-14 to start P3 on demo data before live sync; DEVELOPMENT_ROADMAP.md notes it.
+  - Ground rules: research uses only the brand's knowledge base, its measurement data, Search Console queries and pages a person adds by URL (OD-04 open, nothing crawled at scale); every P3 record carries `data_realm`; new agents ship as drafts until a live eval (needs a Claude API key); scores, plan validation and revision rules are code.
+  - Order: research store (3.1.1–3.1.4), opportunity scoring (3.3.1–3.3.2), strategy and campaigns (3.4.1–3.4.2), calendar (3.5.1–3.5.2), agents and the monthly planning workflow (3.1.5, 3.3.3, 3.4.3, 3.5.3), brand profile from website (3.2.1), exit demo (3.6.1).
 - P2 PR "Bedrock backup route" (stacked on audit log retention): OD-08 decided 2026-12-14 (Claude API first, Amazon Bedrock as the backup); P2 exit criterion 7 now with two real providers.
   - Routing table v2: Claude Opus 5.5 on the Claude API, then Claude Opus 5.5 on Amazon Bedrock (`global.anthropic.claude-opus-5-5` from ap-south-1, the only profile offered there). Price table v2 adds it from the AWS Price List API (same rates as the Claude API).
   - `providers/bedrock.py`: the SDK's Bedrock client (SigV4 with the task role, or `AWS_BEARER_TOKEN_BEDROCK`), an explicit cache breakpoint on the system prompt (no automatic caching on `bedrock-runtime`), AWS error types mapped (`ServiceQuotaExceededException` and `ModelErrorException` count as outages; a missing credential too), error details without the prompt.

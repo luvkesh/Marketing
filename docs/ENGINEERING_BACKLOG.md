@@ -1,6 +1,6 @@
 # Engineering Backlog (dependency-based)
 
-Status: Phase 0 draft v0.1. Granularity: P1 and P2 broken to task level with acceptance criteria (next to build). P3–P9 at epic/feature level with dependencies; they are decomposed to tasks at the start of each phase so they reflect what earlier phases taught us.
+Status: Phase 0 draft v0.1, P3 decomposed 2026-12-14. Granularity: P1, P2 and P3 broken to task level with acceptance criteria. P4–P9 at epic/feature level with dependencies; they are decomposed to tasks at the start of each phase so they reflect what earlier phases taught us.
 
 Sizes: S ≤ 2 days · M 3–5 days · L 1–2 weeks · XL 2–4 weeks (single engineer). `→` = depends on.
 
@@ -145,6 +145,56 @@ Sizes: S ≤ 2 days · M 3–5 days · L 1–2 weeks · XL 2–4 weeks (single e
 | 2.7.1 Cost attribution (org/department/workflow/campaign) + dashboard | M | 2.1.4 | totals reconcile with ledger |
 
 ---
+## Phase 3 — Research, strategy, planning (task level, 2026-12-14)
+Started on demo data before P2 exit criterion 4 (live GA4/GSC/Meta sync), by the owner's decision of 2026-12-14; criterion 4 stays open and is closed when the OAuth apps exist. P3 exit criteria are in DEVELOPMENT_ROADMAP.md.
+
+**Ground rules for P3.**
+- **Sources without a data provider.** OD-04 (paid research/SEO/listening data) is open, so research uses only: the brand's knowledge base, its own measurement data (demo or live), Search Console queries, and public web pages a person adds by URL. Those pages are fetched once by the worker, honouring robots.txt, with an SSRF guard and a size cap, and kept as a snapshot with a content hash. Nothing is crawled at scale. Competitor research reads only pages a person added. Keyword volumes, trends and social listening wait for OD-04.
+- **Demo stays demo.** Every P3 record (finding, opportunity, strategy, campaign, calendar entry) carries `data_realm`. It is `demo` when any input is demo, is badged in the UI, and live views exclude it by default.
+- **Agents are drafts until evaluated.** New agent definitions ship as `draft`. Activating one needs a recorded eval of at least 80% (CLAUDE.md), which needs a Claude API key for a live run. Until then they run in tests and evals only, and the workflows that use them are built and tested on the fake provider.
+- **Deterministic where it decides.** Opportunity scores, plan validation (every entry links to an objective and a KPI) and revision rules are code, not model output. Models propose; code checks.
+
+### E3.1 Research store and agents
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 3.1.1 | `research_source` (kind: knowledge_document, web_page, metric, search_console_query; retrieved_at, content_hash, storage_key, publisher, url) and `research_finding` (topic, summary, relevance 0–1, evidence_grade A–D, realm, created_by user or agent execution) with a source join; API list/create/read/archive; RLS and isolation tests | M | 2.6.1, 1.5.1 | a finding without a source, or with a source lacking `retrieved_at`, is refused (P3 exit 1); grade capped by its best source (a page alone cannot be A) |
+| 3.1.2 | Capture internal sources: cite a knowledge document (chunk + hash), a metric calculation (with its `explain`), a Search Console query row | S | 3.1.1 | citing a demo metric makes the finding demo |
+| 3.1.3 | Capture a public web page by URL: worker fetch with robots.txt, SSRF guard (no private ranges, no redirects to them), 2 MB cap, HTML-to-text, snapshot in S3, audit | M | 3.1.1, 2.2.1 | blocked by robots.txt → `refused` with the reason; never fetched twice for the same finding |
+| 3.1.4 | Research page: findings by topic with grade, sources and retrieval dates, demo badge, add a source, archive | M | 3.1.1, 1.3.1 | every finding shows its sources; unsourced cannot be saved |
+| 3.1.5 | Research agent v1 (D2 Market & Competitor, `llm_tool_loop`, read tools: knowledge search, source read, metrics, findings) emitting `research.findings@1`; eval set (golden, edge, adversarial) | L | 3.1.2, 2.3.3 | output findings cite only sources it read; uncited claims rejected by validation |
+| 3.1.6 | Keyword agent v1 from Search Console queries (clusters, branded/non-branded by brand-term rules, opportunities as findings) | M | 3.1.5, 2.6.5 GSC | numbers come from measurement, never from the model |
+
+### E3.2 Brand profile from website
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 3.2.1 | Read the brand's own site (owner confirms the domain; sitemap or up to 50 pages; robots.txt) into knowledge sources, then a draft agent proposes brand profile changes (voice, products, audiences) as reviewable proposals | L | 3.1.3, 1.4.2 | nothing in the profile changes without a person accepting each proposal |
+
+### E3.3 Opportunity engine
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 3.3.1 | `content_opportunity` + scoring model `opportunity-score@1` in code: factors objective alignment, audience fit, evidence strength (from finding grades), demand signal (Search Console; unavailable if none), effort, risk; brand-level weights (normalized like objective weights, versioned) | M | 3.1.1, 1.6.2 | score breakdown and methodology version stored and returned (P3 exit 2); a missing factor is `unavailable`, never 0, and the coverage is shown; labelled "prioritization, not prediction" |
+| 3.3.2 | Opportunities page: ranked list, breakdown per factor, weights editor (with preview), status (new, accepted, rejected, planned) | M | 3.3.1 | changing weights rescores and records the version |
+| 3.3.3 | Opportunity analyst agent (D3) turns findings into candidate opportunities (topic, description, risks, linked findings); scoring stays in code | M | 3.3.1, 3.1.5 | an opportunity without a linked finding is refused |
+
+### E3.4 Strategy and campaigns
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 3.4.1 | `marketing_strategy` versions per brand and period (summary, pillars, linked objectives; draft → in review → approved, creator ≠ approver) and `campaign` hierarchy (parent, type, objectives, KPIs, start/end, status); API, audit, isolation | M | 1.6.1, 2.4.4 | approving needs `strategy.approve`; an approved version is immutable; a new version supersedes |
+| 3.4.2 | Strategy and campaigns pages (version history and diff, campaign tree) | M | 3.4.1 | |
+| 3.4.3 | Monthly planning workflow (Temporal): context (objectives, KPI targets, accepted opportunities, findings) → CMO planner draft (`cmo.monthly_plan@1`) → deterministic validation → Brand Guardian review → proposal for approval at the brand's autonomy | L | 3.4.1, 3.5.1, 2.2.6 | every calendar entry links to an existing objective and a KPI in the registry (P3 exit 3); invalid entries are returned to the planner once, then escalated |
+
+### E3.5 Dynamic calendar
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 3.5.1 | `calendar_entry` (campaign, pillar, objective, KPI, topic, audience, channel, format, planned_at in brand time zone, status) and `calendar_entry_revision` (every change with actor type and id, reason, before/after); API | M | 3.4.1 | revisions are append-only and name a person or an agent execution (P3 exit 4) |
+| 3.5.2 | Calendar views: month, week, list, kanban (status), timeline (campaigns) | L | 3.5.1, 1.3.1 | keyboard accessible; demo entries badged |
+| 3.5.3 | AI revisions: an agent's change to an entry is a proposal, or applied directly when autonomy allows `calendar.revise_future` (entries more than 48 h ahead); people accept or reject proposals | M | 3.5.1, 2.4.3 | the gateway matrix covers `calendar.revise_future`; nothing within 48 h changes without a person |
+
+### E3.6 Exit
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 3.6.1 | P3 exit demo: on a demo brand, research → opportunities → approved strategy → monthly plan → calendar with a revision, end to end (API test + e2e) | M | all above | the four P3 exit criteria are each shown by a test |
+
 ## Phases 3–9 (epic level)
 | Epic | Features | Depends on |
 |---|---|---|

@@ -101,7 +101,7 @@ def researchers(*, active: bool = True) -> list[AgentDefinition]:
 
 @pytest.fixture
 def active_researcher(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The real definitions, with the researcher active (it is a draft until a live eval)."""
+    """The real definitions, with the researcher active."""
     real = [d for d in registry.registry().versions() if d.id != questions.RESEARCHER]
     agents = registry.Registry(real + researchers())
     monkeypatch.setattr(agent_tasks, "registry", lambda: agents)
@@ -222,8 +222,13 @@ async def test_viewers_read_questions_but_do_not_ask(
 
 @pytest.mark.integration
 async def test_without_an_active_researcher_the_question_fails_saying_so(
-    client: AsyncClient, test_db: DbHandles
+    client: AsyncClient,
+    test_db: DbHandles,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    real = [d for d in registry.registry().versions() if d.id != questions.RESEARCHER]
+    agents = registry.Registry(real + researchers(active=False))
+    monkeypatch.setattr(agent_tasks, "registry", lambda: agents)
     b = await brand(client)
     await add_source(client, b, reference())
     asked = (await ask(client, b)).json()

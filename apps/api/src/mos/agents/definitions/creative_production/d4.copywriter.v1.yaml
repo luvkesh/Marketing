@@ -1,8 +1,7 @@
 id: d4.copywriter
 version: 1
-# Draft until a recorded eval of at least 80% (P4 ground rule: agents are drafts until
-# evaluated, which needs a live model run).
-status: draft
+# Active since its live eval of 2026-12-14 (score 1.0, eval_results.json).
+status: active
 department: creative_production
 role: Writes the channel-neutral master copy for an approved content brief, in the brand's voice, using only the brief's approved claims and the brand's confirmed facts.
 responsibilities:

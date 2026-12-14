@@ -235,6 +235,51 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptation-productions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Adaptation Productions
+         * @description Newest first.
+         */
+        get: operations["list_adaptation_productions_api_v1_orgs__org_id__brands__brand_id__adaptation_productions_get"];
+        put?: never;
+        /**
+         * Request Adaptation Production
+         * @description Asks for adaptations; 422 ``unknown_format``, ``duplicate_target``,
+         *     ``asset_not_usable`` or ``assets_unfit`` (the assets break the format's media limits or
+         *     have no licence for the day it goes out; ``detail`` names each), 409
+         *     ``master_not_approved``, ``entry_cancelled``, ``production_in_progress`` or
+         *     ``adaptation_in_progress``. The workflow starts from the outbox event.
+         */
+        post: operations["request_adaptation_production_api_v1_orgs__org_id__brands__brand_id__adaptation_productions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptation-productions/{production_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Adaptation Production */
+        get: operations["get_adaptation_production_api_v1_orgs__org_id__brands__brand_id__adaptation_productions__production_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations": {
         parameters: {
             query?: never;
@@ -3425,6 +3470,68 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** AdaptationProductionIn */
+        AdaptationProductionIn: {
+            /**
+             * Master Content Id
+             * Format: uuid
+             * @description Approved master content.
+             */
+            master_content_id: string;
+            /** Targets */
+            targets: components["schemas"]["mos__api__adaptation_production_routes__TargetIn"][];
+        };
+        /** AdaptationProductionOut */
+        AdaptationProductionOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Cycles
+             * @description Cycles of writing so far (at most 3).
+             */
+            cycles: number;
+            /** Data Realm */
+            data_realm: string;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Master Content Id
+             * Format: uuid
+             */
+            master_content_id: string;
+            /**
+             * Reason
+             * @description Why it escalated or failed.
+             */
+            reason: string | null;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "requested" | "writing" | "reviewing" | "ready" | "escalated" | "failed";
+            /** Targets */
+            targets: components["schemas"]["mos__api__adaptation_production_routes__TargetOut"][];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Workflow Instance Id */
+            workflow_instance_id: string | null;
+        };
         /** AgentDetailOut */
         AgentDetailOut: {
             activity: components["schemas"]["ActivityOut"];
@@ -6569,7 +6676,7 @@ export interface components {
              * Targets
              * @default []
              */
-            targets: components["schemas"]["TargetOut"][];
+            targets: components["schemas"]["mos__api__objective_routes__TargetOut"][];
             /**
              * Timeframe End
              * Format: date
@@ -9325,61 +9432,6 @@ export interface components {
              */
             window_start: string;
         };
-        /** TargetIn */
-        TargetIn: {
-            /** Baseline Period End */
-            baseline_period_end?: string | null;
-            /** Baseline Period Start */
-            baseline_period_start?: string | null;
-            /** Baseline Unavailable Reason */
-            baseline_unavailable_reason?: string | null;
-            /** Baseline Value */
-            baseline_value?: number | string | null;
-            /** Currency */
-            currency?: string | null;
-            /** Floor Value */
-            floor_value?: number | string | null;
-            /**
-             * Is Primary
-             * @default false
-             */
-            is_primary: boolean;
-            /** Kpi Key */
-            kpi_key: string;
-            /** Target Value */
-            target_value: number | string;
-        };
-        /** TargetOut */
-        TargetOut: {
-            /** Baseline Period End */
-            baseline_period_end?: string | null;
-            /** Baseline Period Start */
-            baseline_period_start?: string | null;
-            /** Baseline Unavailable Reason */
-            baseline_unavailable_reason?: string | null;
-            /** Baseline Value */
-            baseline_value?: string | null;
-            /** Currency */
-            currency?: string | null;
-            /** Floor Value */
-            floor_value?: string | null;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Is Primary
-             * @default false
-             */
-            is_primary: boolean;
-            /** Kpi Key */
-            kpi_key: string;
-            /** Kpi Version */
-            kpi_version: number;
-            /** Target Value */
-            target_value: string;
-        };
         /** TaskOut */
         TaskOut: {
             /**
@@ -9639,6 +9691,48 @@ export interface components {
              */
             departments: components["schemas"]["DepartmentOut"][];
         };
+        /** TargetIn */
+        mos__api__adaptation_production_routes__TargetIn: {
+            /**
+             * Asset Version Ids
+             * @description Stored versions of the brand's active assets to show, in order.
+             */
+            asset_version_ids?: string[];
+            /** Channel */
+            channel: string;
+            /** Format */
+            format: string;
+        };
+        /** TargetOut */
+        mos__api__adaptation_production_routes__TargetOut: {
+            /**
+             * Adaptation Id
+             * @description The newest adaptation written.
+             */
+            adaptation_id: string | null;
+            /** Asset Version Ids */
+            asset_version_ids: string[];
+            /** Channel */
+            channel: string;
+            /** Format */
+            format: string;
+            /**
+             * Note
+             * @description Why it passed without an AI review.
+             */
+            note?: string | null;
+            /**
+             * Problems
+             * @description What the last attempt's checks or review found.
+             */
+            problems: string[];
+            /**
+             * State
+             * @description pending: to write (again, when problems are listed); reviewing: its checks passed and the Brand Guardian reviews it next; passed: it waits in QA.
+             * @enum {string}
+             */
+            state: "pending" | "reviewing" | "passed";
+        };
         /** DecisionIn */
         mos__api__governance_routes__DecisionIn: {
             /**
@@ -9667,6 +9761,61 @@ export interface components {
             query: string;
             /** Results */
             results: components["schemas"]["SearchHit"][];
+        };
+        /** TargetIn */
+        mos__api__objective_routes__TargetIn: {
+            /** Baseline Period End */
+            baseline_period_end?: string | null;
+            /** Baseline Period Start */
+            baseline_period_start?: string | null;
+            /** Baseline Unavailable Reason */
+            baseline_unavailable_reason?: string | null;
+            /** Baseline Value */
+            baseline_value?: number | string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Floor Value */
+            floor_value?: number | string | null;
+            /**
+             * Is Primary
+             * @default false
+             */
+            is_primary: boolean;
+            /** Kpi Key */
+            kpi_key: string;
+            /** Target Value */
+            target_value: number | string;
+        };
+        /** TargetOut */
+        mos__api__objective_routes__TargetOut: {
+            /** Baseline Period End */
+            baseline_period_end?: string | null;
+            /** Baseline Period Start */
+            baseline_period_start?: string | null;
+            /** Baseline Unavailable Reason */
+            baseline_unavailable_reason?: string | null;
+            /** Baseline Value */
+            baseline_value?: string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Floor Value */
+            floor_value?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Is Primary
+             * @default false
+             */
+            is_primary: boolean;
+            /** Kpi Key */
+            kpi_key: string;
+            /** Kpi Version */
+            kpi_version: number;
+            /** Target Value */
+            target_value: string;
         };
         /** SearchOut */
         mos__api__search_routes__SearchOut: {
@@ -10144,6 +10293,111 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ActionRequestOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_adaptation_productions_api_v1_orgs__org_id__brands__brand_id__adaptation_productions_get: {
+        parameters: {
+            query?: {
+                master_content_id?: string | null;
+                status?: ("requested" | "writing" | "reviewing" | "ready" | "escalated" | "failed") | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdaptationProductionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_adaptation_production_api_v1_orgs__org_id__brands__brand_id__adaptation_productions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdaptationProductionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdaptationProductionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_adaptation_production_api_v1_orgs__org_id__brands__brand_id__adaptation_productions__production_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                production_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdaptationProductionOut"];
                 };
             };
             /** @description Validation Error */
@@ -14160,7 +14414,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TargetIn"];
+                "application/json": components["schemas"]["mos__api__objective_routes__TargetIn"];
             };
         };
         responses: {
@@ -14170,7 +14424,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TargetOut"];
+                    "application/json": components["schemas"]["mos__api__objective_routes__TargetOut"];
                 };
             };
             /** @description Validation Error */

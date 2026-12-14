@@ -18,7 +18,6 @@ from mos.core.config import Settings, get_settings
 from mos.core.db import tenant_session
 from mos.core.ids import uuid7
 from mos.core.storage import S3ObjectStore
-from mos.governance import service
 from mos.governance.models import Approval
 from mos.orchestration import client as temporal
 from mos.orchestration.queues import task_queue
@@ -29,7 +28,7 @@ from mos.orchestration.workflows import ApprovalWaitWorkflow
 from mos.outbox.models import OutboxEvent
 from mos.outbox.relay import relay_batch
 from tests.conftest import DbHandles
-from tests.helpers import first_brand, make_client, new_org, new_sub, user_id_of
+from tests.helpers import first_brand, make_client, new_org, new_sub, set_level, user_id_of
 from tests.test_api_governance import Org
 from tests.test_approvals import approval_of, ask, decide
 from tests.test_outbox_relay import drain
@@ -51,7 +50,7 @@ async def org(client: AsyncClient, test_db: DbHandles) -> Org:
     org = Org(owner, UUID(created["id"]), UUID(brand), await user_id_of(client, owner))
     ctx = org.ctx()
     async with tenant_session(ctx, test_db.app_maker) as session:
-        await service.set_autonomy(session, ctx, level=3, department="organic_social")
+        await set_level(session, ctx, 3, department="organic_social")
     return org
 
 

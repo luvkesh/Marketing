@@ -1003,8 +1003,35 @@ export interface paths {
         };
         /** List Autonomy */
         get: operations["list_autonomy_api_v1_orgs__org_id__governance_autonomy_get"];
-        put?: never;
+        /**
+         * Set Autonomy
+         * @description Sets the level for one scope. Lowering applies at once. A change that raises any
+         *     effective level needs the current preview's ``preview_hash`` (409 otherwise) and a
+         *     recent sign-in with a second factor (MFA step-up).
+         */
+        put: operations["set_autonomy_api_v1_orgs__org_id__governance_autonomy_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/governance/autonomy/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Autonomy
+         * @description What setting this level would change, for the acknowledgement screen
+         *     (AUTONOMY_POLICY.md §1). Changes nothing.
+         */
+        post: operations["preview_autonomy_api_v1_orgs__org_id__governance_autonomy_preview_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1451,6 +1478,71 @@ export interface components {
             /** Next After Seq */
             next_after_seq: number | null;
         };
+        /** AutonomyChangeOut */
+        AutonomyChangeOut: {
+            /** Action Type */
+            action_type: string;
+            /** After */
+            after: number;
+            /**
+             * After Behaviour
+             * @enum {string}
+             */
+            after_behaviour: "advisory" | "prepare" | "approval" | "routine" | "autonomous";
+            /** Before */
+            before: number;
+            /**
+             * Before Behaviour
+             * @enum {string}
+             */
+            before_behaviour: "advisory" | "prepare" | "approval" | "routine" | "autonomous";
+            /**
+             * Brand Id
+             * @description Null: every brand without its own setting.
+             */
+            brand_id: string | null;
+            /**
+             * Channel
+             * @description Null: any channel without its own setting.
+             */
+            channel: string | null;
+            /** Department */
+            department: string;
+            /**
+             * Unlocks
+             * @description Agents may do more on their own than before.
+             */
+            unlocks: boolean;
+        };
+        /** AutonomyIn */
+        AutonomyIn: {
+            /**
+             * Action Type
+             * @description An action type key.
+             */
+            action_type?: string | null;
+            /**
+             * Brand Id
+             * @description Unset: every brand.
+             */
+            brand_id?: string | null;
+            /** Channel */
+            channel?: string | null;
+            /**
+             * Department
+             * @description A department key.
+             */
+            department?: string | null;
+            /** Level */
+            level: number;
+            /**
+             * Preview Hash
+             * @description From the preview. Required when the change raises any effective level.
+             */
+            preview_hash?: string | null;
+            /** Reason */
+            reason: string;
+        };
         /** AutonomyOut */
         AutonomyOut: {
             /** Action Type */
@@ -1490,6 +1582,55 @@ export interface components {
             default_level: number;
             /** Settings */
             settings: components["schemas"]["AutonomyOut"][];
+        };
+        /** AutonomyPreviewOut */
+        AutonomyPreviewOut: {
+            /** Changes */
+            changes: components["schemas"]["AutonomyChangeOut"][];
+            /**
+             * Current Level
+             * @description The level set at exactly this scope.
+             */
+            current_level: number | null;
+            /** Preview Hash */
+            preview_hash: string;
+            /**
+             * Raises
+             * @description Needs the preview acknowledged and MFA step-up.
+             */
+            raises: boolean;
+        };
+        /** AutonomyScopeIn */
+        AutonomyScopeIn: {
+            /**
+             * Action Type
+             * @description An action type key.
+             */
+            action_type?: string | null;
+            /**
+             * Brand Id
+             * @description Unset: every brand.
+             */
+            brand_id?: string | null;
+            /** Channel */
+            channel?: string | null;
+            /**
+             * Department
+             * @description A department key.
+             */
+            department?: string | null;
+            /** Level */
+            level: number;
+        };
+        /** AutonomySetOut */
+        AutonomySetOut: {
+            /**
+             * Changed
+             * @description False: the scope already had this level.
+             */
+            changed: boolean;
+            preview: components["schemas"]["AutonomyPreviewOut"];
+            setting: components["schemas"]["AutonomyOut"];
         };
         /** BrandCreate */
         BrandCreate: {
@@ -6085,6 +6226,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AutonomyOverview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_autonomy_api_v1_orgs__org_id__governance_autonomy_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AutonomyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutonomySetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_autonomy_api_v1_orgs__org_id__governance_autonomy_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AutonomyScopeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutonomyPreviewOut"];
                 };
             };
             /** @description Validation Error */

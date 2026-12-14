@@ -18,7 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
-from mos.governance import approvals, policy, policy_store
+from mos.governance import approvals, autonomy, policy, policy_store
 from mos.governance.catalog import ACTION_TYPES, DEPARTMENTS
 from mos.governance.gateway import (
     Facts,
@@ -30,7 +30,7 @@ from mos.governance.gateway import (
 )
 from mos.governance.models import ActionRequest, AutonomySetting, PauseSwitch, PlatformPause
 
-DEFAULT_LEVEL = 1
+DEFAULT_LEVEL = autonomy.DEFAULT_LEVEL
 # Broadest first: a request reports the broadest pause that covers it.
 _SCOPE_ORDER = ("org", "brand", "department", "channel", "campaign")
 
@@ -224,16 +224,11 @@ async def current_autonomy(session: AsyncSession) -> list[AutonomySetting]:
     )
 
 
-def _specificity(s: AutonomySetting) -> int:
-    return sum(x is not None for x in (s.brand_id, s.department, s.channel, s.action_type))
-
-
 async def resolve_autonomy(
     session: AsyncSession, brand_id: UUID, department: str, channel: str | None, action_type: str
 ) -> int:
-    """AUTONOMY_POLICY.md §2: the most specific setting wins; for public-facing and
-    financial actions the lowest matching level wins. Ties go to the lower level."""
-    matches = list(
+    """AUTONOMY_POLICY.md §2 (``autonomy.pick``), over the settings that match."""
+    found = list(
         await session.scalars(
             select(AutonomySetting).where(
                 AutonomySetting.superseded_at.is_(None),
@@ -250,13 +245,57 @@ async def resolve_autonomy(
             )
         )
     )
-    if not matches:
-        return DEFAULT_LEVEL
-    action = ACTION_TYPES.get(action_type)
-    if action is not None and action.sensitive:
-        return min(s.level for s in matches)
-    top = max(_specificity(s) for s in matches)
-    return min(s.level for s in matches if _specificity(s) == top)
+    return autonomy.pick(found, action_type)
+
+
+@dataclass(frozen=True)
+class AutonomyPreview:
+    proposed: autonomy.Proposed
+    # The setting at exactly this scope today, if any.
+    current: AutonomySetting | None
+    changes: list[autonomy.Change]
+    digest: str
+
+    @property
+    def raises(self) -> bool:
+        return any(c.raises for c in self.changes)
+
+
+def _check_change(ctx: OrgContext, proposed: autonomy.Proposed) -> None:
+    if ctx.user_id is None or "autonomy.manage" not in ctx.permissions:
+        raise ProblemError(403, "forbidden", "requires 'autonomy.manage'")
+    if ctx.brand_ids is not None and (
+        proposed.brand_id is None or proposed.brand_id not in ctx.brand_ids
+    ):
+        # Members limited to some brands change only those brands' levels.
+        raise ProblemError(403, "forbidden", "only organization-wide members set these levels")
+    if not 1 <= proposed.level <= 5:
+        raise ProblemError(422, "validation_failed", "level is 1 to 5")
+    if proposed.department is not None and proposed.department not in DEPARTMENTS:
+        raise ProblemError(422, "validation_failed", f"unknown department {proposed.department!r}")
+    if proposed.action_type is not None and proposed.action_type not in ACTION_TYPES:
+        raise ProblemError(
+            422, "validation_failed", f"unknown action type {proposed.action_type!r}"
+        )
+
+
+async def _lock_autonomy(session: AsyncSession, ctx: OrgContext) -> None:
+    await session.execute(
+        text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"),
+        {"k": f"autonomy:{ctx.org_id}"},
+    )
+
+
+async def preview_autonomy(
+    session: AsyncSession, ctx: OrgContext, proposed: autonomy.Proposed
+) -> AutonomyPreview:
+    """What a change would do: every place whose effective level moves, and the digest a
+    person acknowledges before raising (AUTONOMY_POLICY.md §1)."""
+    _check_change(ctx, proposed)
+    settings = await current_autonomy(session)
+    changes = autonomy.preview(settings, proposed)
+    current = next((s for s in settings if proposed.same_scope(s)), None)
+    return AutonomyPreview(proposed, current, changes, autonomy.digest(proposed, changes))
 
 
 async def set_autonomy(
@@ -269,35 +308,27 @@ async def set_autonomy(
     channel: str | None = None,
     action_type: str | None = None,
     reason: str | None = None,
-) -> AutonomySetting:
-    """Record a new level for one scope and supersede the previous one. The HTTP API for
-    this (with MFA step-up for raising a level) comes with backlog 2.4.3 and 1.2.8."""
-    if ctx.user_id is None or "autonomy.manage" not in ctx.permissions:
-        raise ProblemError(403, "forbidden", "requires 'autonomy.manage'")
-    if not 1 <= level <= 5:
-        raise ProblemError(422, "validation_failed", "level is 1 to 5")
-    if department is not None and department not in DEPARTMENTS:
-        raise ProblemError(422, "validation_failed", f"unknown department {department!r}")
-    if action_type is not None and action_type not in ACTION_TYPES:
-        raise ProblemError(422, "validation_failed", f"unknown action type {action_type!r}")
-    await session.execute(
-        text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"),
-        {"k": f"autonomy:{ctx.org_id}"},
-    )
-    previous = await session.scalar(
-        select(AutonomySetting).where(
-            AutonomySetting.superseded_at.is_(None),
-            *(
-                col.is_(None) if value is None else col == value
-                for col, value in (
-                    (AutonomySetting.brand_id, brand_id),
-                    (AutonomySetting.department, department),
-                    (AutonomySetting.channel, channel),
-                    (AutonomySetting.action_type, action_type),
-                )
-            ),
+    acknowledged: str | None = None,
+) -> tuple[AutonomySetting, AutonomyPreview]:
+    """Record a new level for one scope and supersede the previous one. A change that
+    raises any effective level must carry the digest of its preview (``acknowledged``), so
+    the person saw exactly what it unlocks; the API also asks for MFA step-up then.
+    Setting the level a scope already has changes nothing."""
+    proposed = autonomy.Proposed(level, brand_id, department, channel, action_type)
+    _check_change(ctx, proposed)
+    await _lock_autonomy(session, ctx)
+    found = await preview_autonomy(session, ctx, proposed)
+    previous = found.current
+    if previous is not None and previous.level == level:
+        return previous, found
+    if found.raises and acknowledged != found.digest:
+        raise ProblemError(
+            409,
+            "acknowledgement_required" if acknowledged is None else "preview_outdated",
+            "raising autonomy needs the current preview acknowledged",
+            {"preview_hash": found.digest, "changes": len(found.changes)},
         )
-    )
+    assert ctx.user_id is not None  # noqa: S101 (checked above)
     if previous is not None:
         previous.superseded_at = datetime.now(UTC)
     setting = AutonomySetting(
@@ -327,9 +358,14 @@ async def set_autonomy(
                 "channel": channel,
                 "action_type": action_type,
             },
+            "raises": found.raises,
+            "unlocks": sum(c.unlocks for c in found.changes),
+            "changes": len(found.changes),
+            "acknowledged": acknowledged if found.raises else None,
+            "reason": reason,
         },
     )
-    return setting
+    return setting, found
 
 
 # --- action requests -----------------------------------------------------------------------

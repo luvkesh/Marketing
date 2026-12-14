@@ -9,11 +9,14 @@ import jwt
 from cryptography.hazmat.primitives.asymmetric import rsa
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
 from mos.core.malware import Scanner
 from mos.core.storage import ObjectStore
+from mos.governance import service as governance
+from mos.governance.autonomy import Proposed
 from mos.iam.auth import TokenVerifier
 from mos.iam.models import Membership
 from mos.knowledge.embeddings import Embedder
@@ -150,3 +153,28 @@ async def upload_document(
         await client.get(f"{base}/knowledge/documents/{doc_id}", headers=auth(owner))
     ).json()
     return doc
+
+
+async def set_level(
+    session: AsyncSession,
+    ctx: OrgContext,
+    level: int,
+    *,
+    brand_id: UUID | None = None,
+    department: str | None = None,
+    channel: str | None = None,
+    action_type: str | None = None,
+) -> None:
+    """Sets an autonomy level as a person does: preview it, acknowledge it, set it."""
+    proposed = Proposed(level, brand_id, department, channel, action_type)
+    found = await governance.preview_autonomy(session, ctx, proposed)
+    await governance.set_autonomy(
+        session,
+        ctx,
+        level=level,
+        brand_id=brand_id,
+        department=department,
+        channel=channel,
+        action_type=action_type,
+        acknowledged=found.digest,
+    )

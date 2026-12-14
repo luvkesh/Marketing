@@ -2,6 +2,7 @@
 them, so they must not import anything with side effects."""
 
 from datetime import date
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
@@ -53,3 +54,42 @@ class AgentTaskReport(BaseModel):
     execution_id: UUID | None = None
     status: str | None = None
     reason: str | None = None
+
+
+class ReviewRequest(BaseModel):
+    """The weekly review of one brand and period, in one data realm."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    brand_id: UUID
+    period_start: date
+    period_end: date
+    realm: Literal["live", "demo"] = "live"
+    # Empty: the KPIs the brand's objectives target, else the default set.
+    kpi_keys: tuple[str, ...] = ()
+    trigger_type: Literal["schedule", "event", "manual", "api"] = "manual"
+
+    @property
+    def workflow_id(self) -> str:
+        return (
+            f"weekly-review:{self.brand_id}:{self.realm}:"
+            f"{self.period_start.isoformat()}:{self.period_end.isoformat()}"
+        )
+
+
+class ReviewPlan(BaseModel):
+    instance_id: UUID
+    analyst_task_id: UUID
+    planner_task_id: UUID | None = None
+    skipped: list[str] = []
+
+
+class ReviewReport(BaseModel):
+    instance_id: UUID
+    workflow_state: str
+    analyst: AgentTaskReport
+    planner: AgentTaskReport | None = None
+    review: AgentTaskReport | None = None
+    # The Brand Guardian's verdict on the narrative, when it gave one.
+    verdict: str | None = None
+    skipped: list[str] = []

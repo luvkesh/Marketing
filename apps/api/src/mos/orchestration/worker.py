@@ -21,10 +21,14 @@ from mos.core.storage import ObjectStore, S3ObjectStore
 from mos.knowledge.embeddings import embedder_from_settings
 from mos.model_gateway.service import build_gateway
 from mos.orchestration import client as temporal
-from mos.orchestration.activities import AgentActivities, SyncActivities
+from mos.orchestration.activities import AgentActivities, ReviewActivities, SyncActivities
 from mos.orchestration.agent_tasks import AgentServices
 from mos.orchestration.queues import POOLS, Pool, task_queue
-from mos.orchestration.workflows import AgentTaskWorkflow, IntegrationSyncWorkflow
+from mos.orchestration.workflows import (
+    AgentTaskWorkflow,
+    IntegrationSyncWorkflow,
+    WeeklyReviewWorkflow,
+)
 
 # In-flight activities get this long to finish when a worker is stopped (deploys).
 SHUTDOWN_GRACE = timedelta(seconds=60)
@@ -45,7 +49,13 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
     """The workflows and activities each pool runs. Every worker on a task queue must
     register the same types."""
     if pool == "orchestration":
-        return [IntegrationSyncWorkflow, AgentTaskWorkflow], []
+        review = ReviewActivities(deps.maker)
+        return [IntegrationSyncWorkflow, AgentTaskWorkflow, WeeklyReviewWorkflow], [
+            review.prepare,
+            review.add_review,
+            review.apply_review,
+            review.finish,
+        ]
     if pool == "agents":
         if deps.agents is None:
             raise ValueError("the agents pool needs the model gateway and an embedder")

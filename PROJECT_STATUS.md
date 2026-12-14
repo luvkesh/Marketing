@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #40 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #41 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,9 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "weekly review" (stacked on agent tasks): backlog 2.3.7 acceptance, an end-to-end workflow with the three first agents on the platform's own data.
+  - `WeeklyReview` workflow (`mos.orchestration.weekly_review`): measurement calculates the period's KPIs in one realm; the data analyst and the CMO planner run in parallel as `AgentTask` children (planning is skipped, with a note, until the brand has objective weights); the Brand Guardian reviews the narrative with confirmed guidelines, approved claims and prohibited terms; the verdict is applied as the reviewing agent, never the author. People then review in `qa_review`.
+  - Verified locally against the Temporal dev server on synced demo data: 4 tests (a banned word turns the guardian's pass into a revision; a clean narrative is approved; every step can run twice; an agent cannot review its own work).
 - P2 PR "agent tasks" (stacked on the hybrid template): backlog 2.3.7, first part (agents run workflow tasks through Temporal).
   - `task.input` and `input_contract` (migration 0020); `agent_tasks.add_agent_task` pins the agent version and validates the input. Workflow inputs carry ids only (ADR-019 addendum).
   - `AgentTask` workflow on a new `agents` pool: claim (`assigned → in_progress`), then run with declared context and read-only tools; valid output → `qa_review`; escalation, quota, rejected request, input mismatch or a lasting outage → `blocked` with a reason; retries with doubling waits while the model is unavailable, blocking on the fifth attempt.

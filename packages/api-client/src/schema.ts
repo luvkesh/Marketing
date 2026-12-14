@@ -1319,6 +1319,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/master-content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Master Content
+         * @description Newest first.
+         */
+        get: operations["list_master_content_api_v1_orgs__org_id__brands__brand_id__master_content_get"];
+        put?: never;
+        /**
+         * Write Master Content
+         * @description A new draft version for an approved brief; 409 ``content_in_progress`` unless it
+         *     starts from the brief's open draft, which it then supersedes.
+         */
+        post: operations["write_master_content_api_v1_orgs__org_id__brands__brand_id__master_content_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/master-content/{master_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Master Content */
+        get: operations["get_master_content_api_v1_orgs__org_id__brands__brand_id__master_content__master_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/master-content/{master_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move Master Content
+         * @description Send to QA or take back (``creative.write``); approve or reject (``content.approve``,
+         *     a person who neither wrote the version nor sent it to QA; approving needs a passing QA
+         *     review of the version, 409 ``qa_not_passed``, and still-usable claims).
+         */
+        post: operations["move_master_content_api_v1_orgs__org_id__brands__brand_id__master_content__master_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/calculations": {
         parameters: {
             query?: never;
@@ -5583,6 +5647,129 @@ export interface components {
              * @enum {string}
              */
             status: "active" | "planned" | "paused" | "exited";
+        };
+        /** MasterContentIn */
+        MasterContentIn: {
+            /**
+             * Based On Id
+             * @description The version this one changes; an open draft is superseded.
+             */
+            based_on_id?: string | null;
+            /** Body */
+            body: string;
+            /**
+             * Brief Id
+             * Format: uuid
+             * @description An approved brief.
+             */
+            brief_id: string;
+            /**
+             * Claim Ids
+             * @description Only the brief's claims.
+             */
+            claim_ids?: string[];
+            /** Concept */
+            concept: string;
+            /** Core Message */
+            core_message: string;
+            /**
+             * Cta
+             * @description The brief's when left out; blank for none.
+             */
+            cta?: string | null;
+            /** Headline */
+            headline: string;
+        };
+        /** MasterContentMoveIn */
+        MasterContentMoveIn: {
+            /**
+             * Note
+             * @description Needed to reject, and to return someone else's version to draft.
+             */
+            note?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "in_qa" | "approved" | "rejected";
+        };
+        /** MasterContentOut */
+        MasterContentOut: {
+            /** Agent Execution Id */
+            agent_execution_id: string | null;
+            /** Audience Segment Id */
+            audience_segment_id: string | null;
+            /**
+             * Author Type
+             * @enum {string}
+             */
+            author_type: "user" | "agent";
+            /** Author User Id */
+            author_user_id: string | null;
+            /** Based On Id */
+            based_on_id: string | null;
+            /** Body */
+            body: string;
+            /**
+             * Brief Id
+             * Format: uuid
+             */
+            brief_id: string;
+            /**
+             * Calendar Entry Id
+             * Format: uuid
+             */
+            calendar_entry_id: string;
+            /** Claim Ids */
+            claim_ids: string[];
+            /** Claims */
+            claims: components["schemas"]["BriefClaimOut"][];
+            /** Concept */
+            concept: string;
+            /** Core Message */
+            core_message: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Cta */
+            cta: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decided By Id */
+            decided_by_id: string | null;
+            /** Decision Note */
+            decision_note: string | null;
+            /** Headline */
+            headline: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "in_qa" | "approved" | "rejected" | "superseded";
+            /** Submitted At */
+            submitted_at: string | null;
+            /** Submitted By Id */
+            submitted_by_id: string | null;
+            /** Superseded At */
+            superseded_at: string | null;
+            /** Superseded By Id */
+            superseded_by_id: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version */
+            version: number;
         };
         /** MeOut */
         MeOut: {
@@ -12026,6 +12213,149 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_master_content_api_v1_orgs__org_id__brands__brand_id__master_content_get: {
+        parameters: {
+            query?: {
+                brief_id?: string | null;
+                calendar_entry_id?: string | null;
+                status?: ("draft" | "in_qa" | "approved" | "rejected" | "superseded") | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MasterContentOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    write_master_content_api_v1_orgs__org_id__brands__brand_id__master_content_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MasterContentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MasterContentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_master_content_api_v1_orgs__org_id__brands__brand_id__master_content__master_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                master_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MasterContentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    move_master_content_api_v1_orgs__org_id__brands__brand_id__master_content__master_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                master_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MasterContentMoveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MasterContentOut"];
+                };
             };
             /** @description Validation Error */
             422: {

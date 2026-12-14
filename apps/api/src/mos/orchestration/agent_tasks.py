@@ -139,6 +139,7 @@ async def run(
         return await _block(
             session, ctx, task, f"{definition.ref} takes {definition.input_contract}."
         )
+    instance = await session.get(WorkflowInstance, task.workflow_instance_id)
     try:
         context = await build_context(session, ctx, definition, task.brand_id)
         execution = await runtime.run(
@@ -149,6 +150,8 @@ async def run(
             task.input,
             brand_id=task.brand_id,
             task_id=task.id,
+            workflow_instance_id=task.workflow_instance_id,
+            workflow_key=instance.definition_key if instance is not None else None,
             tools=services.tools(),
             context=context,
         )

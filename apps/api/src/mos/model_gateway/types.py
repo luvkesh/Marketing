@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from typing import Any, Literal, Protocol
+from uuid import UUID
 
 Role = Literal["user", "assistant"]
 Effort = Literal["low", "medium", "high", "xhigh", "max"]
@@ -56,6 +57,21 @@ class ModelRequest:
     # Tools the model may call instead of answering. A turn that calls tools is not
     # validated against ``output_schema``: only the final answer is.
     tools: tuple[ToolSpec, ...] = ()
+
+
+@dataclass(frozen=True)
+class Attribution:
+    """What a model call's cost is attributed to (backlog 2.7.1). The caller knows; the
+    gateway writes it on every ledger row of the call."""
+
+    department: str | None = None
+    agent_ref: str | None = None
+    task_id: UUID | None = None
+    workflow_instance_id: UUID | None = None
+    workflow_key: str | None = None
+
+
+NO_ATTRIBUTION = Attribution()
 
 
 @dataclass(frozen=True)

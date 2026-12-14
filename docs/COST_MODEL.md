@@ -7,6 +7,8 @@ LLM tokens · image generation · video generation · audio/TTS · embeddings ·
 
 ## 2. How cost is captured
 - Model gateway writes `model_usage` with price-table version → exact cost per call (built in P2: one row per provider attempt, cost in integer nanos per ADR-018, prices in `apps/api/src/mos/model_gateway/prices.v1.yaml` with their source and date).
+- **Attribution (built in P2, backlog 2.7.1):** each `model_usage` row also records what it is attributed to, written by the gateway at call time: `department` and `agent_ref` (the agent definition), `task_id`, `workflow_instance_id` and `workflow_key` (the workflow definition). The agent runtime passes these for every agent call; agent tasks run by the agents pool add the workflow. A call made outside an agent (none in the product yet) has no attribution and is reported as its own line, never spread over the others.
+- **Cost report (built in P2):** `GET /orgs/{o}/costs` sums the ledger for a period of UTC days, grouped by department, agent, workflow, task type, model, brand, requester or day, per currency, in exact nanos. Every ledger row counts once in every grouping, so the lines of any grouping add up to the totals, and the totals are the ledger's sum for the period (the backlog acceptance, tested in `tests/test_cost_attribution.py`). The Costs page (`/o/{o}/b/{b}/costs`) shows it with the spend limits. Campaign attribution waits for campaigns (P5); media, platform-fee and infrastructure costs join the report when they are captured.
 - Media providers: cost per job stored on `asset_version.cost_minor`.
 - Platform API fees: connector reports billable units per call.
 - Infra: allocated monthly by usage share (CPU-seconds per org from worker metrics, storage bytes per org prefix).

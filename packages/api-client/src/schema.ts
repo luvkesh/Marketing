@@ -960,6 +960,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/costs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cost Report */
+        get: operations["cost_report_api_v1_orgs__org_id__costs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/governance/action-types": {
         parameters: {
             query?: never;
@@ -1860,6 +1877,81 @@ export interface components {
              * @enum {string}
              */
             kind: "cost_above";
+        };
+        /** CostLineOut */
+        CostLineOut: {
+            /**
+             * Attempts
+             * @description Ledger rows: provider attempts, retries included.
+             */
+            attempts: number;
+            /**
+             * Cost Nanos
+             * @description Billionths of the currency (ADR-018), exact.
+             */
+            cost_nanos: number;
+            /** Currency */
+            currency: string;
+            /**
+             * Generations
+             * @description Gateway calls (one agent step, one eval case).
+             */
+            generations: number;
+            /** Input Tokens */
+            input_tokens: number;
+            /**
+             * Key
+             * @description What the cost is attributed to; null: unattributed.
+             */
+            key: string | null;
+            /** Output Tokens */
+            output_tokens: number;
+        };
+        /** CostReportOut */
+        CostReportOut: {
+            /** Brand Id */
+            brand_id: string | null;
+            /**
+             * Classification
+             * @default measured
+             * @constant
+             */
+            classification: "measured";
+            /**
+             * End
+             * Format: date
+             * @description Inclusive; days are UTC.
+             */
+            end: string;
+            /**
+             * Group By
+             * @enum {string}
+             */
+            group_by: "department" | "agent" | "workflow" | "task_type" | "model" | "brand" | "requester" | "day";
+            /**
+             * Limited To Brands
+             * @description The member sees only their brands' calls, not organization-wide ones.
+             */
+            limited_to_brands: boolean;
+            /** Lines */
+            lines: components["schemas"]["CostLineOut"][];
+            /**
+             * Source
+             * @description The model gateway's ledger, one row per attempt.
+             * @default model_usage
+             * @constant
+             */
+            source: "model_usage";
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /**
+             * Totals
+             * @description One per currency; every grouping adds up.
+             */
+            totals: components["schemas"]["CostLineOut"][];
         };
         /** DependencyStatus */
         DependencyStatus: {
@@ -5886,6 +5978,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConnectorOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cost_report_api_v1_orgs__org_id__costs_get: {
+        parameters: {
+            query: {
+                start: string;
+                end: string;
+                group_by?: "department" | "agent" | "workflow" | "task_type" | "model" | "brand" | "requester" | "day";
+                brand_id?: string | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostReportOut"];
                 };
             };
             /** @description Validation Error */

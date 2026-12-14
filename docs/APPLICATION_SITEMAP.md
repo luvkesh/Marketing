@@ -21,7 +21,7 @@ Status: Phase 0 draft v0.1. Diagram: `diagrams/07-navigation.md`. Phase column =
 | 15 | Experimentation & Learning | `/experiments`, `/learning` | P8 |
 | 16 | Automation & Workflow Builder | `/workflows` (runs, DAG view) P2; `/workflows/builder` P8 | P2/P8 |
 | 17 | Approvals & Governance | `/governance` (approvals, policies, budgets, risk alerts, audit, emergency controls). As built: the approval queue is per brand at `/o/{o}/b/{b}/approvals` and the audit log at `…/audit`, until the governance hub exists | P2 |
-| 18 | Integrations & Administration | `/integrations` (the brand's connected accounts: connect, sync, disconnect; built in P2, brand-level because accounts belong to a brand), `/settings` (users, roles, AI providers, billing, usage, security) | P1–P9 |
+| 18 | Integrations & Administration | `/integrations` (the brand's connected accounts: connect, sync, disconnect; built in P2, brand-level because accounts belong to a brand), `/settings` (users, roles, AI providers, billing, usage, security). As built in P2: `/costs` shows model spend by department, agent, workflow, task type, model, brand, requester or day for this brand or the whole organization, with the daily and monthly spend limits (backlog 2.7.1), until `/settings` usage exists | P1–P9 |
 | — | Org-level | `/o/:org/brands`, `/o/:org/settings` | P1 |
 | — | Platform admin | separate app `/admin` | P1 minimal |
 

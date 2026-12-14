@@ -32,6 +32,17 @@
     "run_on": "2026-12-14",
     "score": 0.8333
   },
+  "d3.opportunity_analyst@1": {
+    "baseline": null,
+    "baseline_score": null,
+    "cases": 6,
+    "cost_nanos": 223402400,
+    "definition_hash": "90d5a4719546d14780b39cf91a6b3754d35a9206ba02aa3f0afab0bb191675f1",
+    "eval_set_digest": "ce45aca13bd8aab3daf87ad32066b767378848929dacfd01f01e07295b0b6b46",
+    "route": "anthropic/claude-opus-5-5 (routing v2)",
+    "run_on": "2026-12-14",
+    "score": 0.8333
+  },
   "d4.copywriter@1": {
     "baseline": null,
     "baseline_score": null,

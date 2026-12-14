@@ -2364,6 +2364,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}/posted": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark Posted
+         * @description Assisted mode (5.3.5): a person posted it and gives its link, which must look like a
+         *     post on the publication's channel. It stays unverified (``verified_at`` empty).
+         */
+        post: operations["mark_posted_api_v1_orgs__org_id__brands__brand_id__publications__publication_id__posted_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}/reschedule": {
         parameters: {
             query?: never;
@@ -7941,6 +7962,19 @@ export interface components {
             superseded_at: string | null;
             /** Version */
             version: number;
+        };
+        /** PostedIn */
+        PostedIn: {
+            /**
+             * Posted At
+             * @description With its UTC offset. Default: now.
+             */
+            posted_at?: string | null;
+            /**
+             * Url
+             * @description The post's https link.
+             */
+            url: string;
         };
         /** ProductIn */
         ProductIn: {
@@ -16286,6 +16320,43 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_posted_api_v1_orgs__org_id__brands__brand_id__publications__publication_id__posted_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publication_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PostedIn"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

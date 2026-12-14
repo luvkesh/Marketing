@@ -12496,6 +12496,36 @@
         "title": "PolicyVersionOut",
         "type": "object"
       },
+      "PostedIn": {
+        "additionalProperties": false,
+        "properties": {
+          "posted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "With its UTC offset. Default: now.",
+            "title": "Posted At"
+          },
+          "url": {
+            "description": "The post's https link.",
+            "maxLength": 1000,
+            "minLength": 12,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "PostedIn",
+        "type": "object"
+      },
       "ProductIn": {
         "properties": {
           "availability": {
@@ -31489,6 +31519,85 @@
           }
         ],
         "summary": "Cancel Publication",
+        "tags": [
+          "publishing"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}/posted": {
+      "post": {
+        "description": "Assisted mode (5.3.5): a person posted it and gives its link, which must look like a\npost on the publication's channel. It stays unverified (``verified_at`` empty).",
+        "operationId": "mark_posted_api_v1_orgs__org_id__brands__brand_id__publications__publication_id__posted_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "publication_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Publication Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostedIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mark Posted",
         "tags": [
           "publishing"
         ]

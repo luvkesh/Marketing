@@ -237,3 +237,55 @@ async def test_publications_stay_in_their_organization(
                 ),
                 {"id": pub["id"]},
             )
+
+
+async def test_a_person_posts_an_assisted_publication_and_gives_its_link(
+    t: Team, test_db: DbHandles
+) -> None:
+    a = await approved_adaptation(t, test_db)
+    pub = (await schedule(t, a, None)).json()
+    path = f"/publications/{pub['id']}/posted"
+    wrong = await t.call("marketer", "POST", path, {"url": "https://x.com/aertrip/status/1"})
+    assert problem(wrong) == (422, "link_not_for_channel")
+    assert problem(await t.call("viewer", "POST", path, {"url": "https://instagram.com/p/x"})) == (
+        403,
+        "forbidden",
+    )
+    link = "https://www.instagram.com/p/C1a2b3c4d5e/"
+    r = await t.call("marketer", "POST", path, {"url": link})
+    assert r.status_code == 200, r.text
+    done = r.json()
+    assert (done["status"], done["url"], done["verified_at"]) == ("posted_by_person", link, None)
+    assert done["posted_by"] is not None
+    assert done["published_at"] is not None
+    # Saying so again with the same link is fine; another link, or a cancel, is not.
+    assert (await t.call("marketer", "POST", path, {"url": link})).status_code == 200
+    other = await t.call("marketer", "POST", path, {"url": "https://instagram.com/p/Zz9/"})
+    assert problem(other) == (409, "not_awaiting_person")
+    cancel = await t.call("marketer", "POST", f"/publications/{pub['id']}/cancel")
+    assert problem(cancel) == (409, "not_cancellable")
+    # Posted means live: the adaptation is not posted there a second time.
+    assert problem(await schedule(t, a, None)) == (409, "already_scheduled")
+
+
+def test_post_links_by_channel() -> None:
+    from mos.publishing.service import link_fits
+
+    fits = {
+        ("instagram", "https://www.instagram.com/reel/C1a2b3/"),
+        ("facebook", "https://www.facebook.com/aertrip/posts/pfbid02abc"),
+        ("linkedin", "https://www.linkedin.com/feed/update/urn:li:share:7123/"),
+        ("x", "https://x.com/aertrip/status/1868000000000000000"),
+        ("youtube", "https://youtu.be/dQw4w9WgXcQ"),
+        ("youtube", "https://www.youtube.com/shorts/abcdefghijk"),
+        ("email", "https://mailchi.mp/aertrip/monsoon"),
+    }
+    for channel, url in fits:
+        assert link_fits(channel, url), (channel, url)
+    for channel, url in {
+        ("instagram", "https://instagram.com.evil.example/p/x/"),
+        ("x", "https://x.com/aertrip"),
+        ("youtube", "http://youtu.be/dQw4w9WgXcQ"),
+        ("email", "javascript:alert(1)"),
+    }:
+        assert not link_fits(channel, url), (channel, url)

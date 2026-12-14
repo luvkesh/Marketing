@@ -8,6 +8,7 @@ schedules it. The publish workflow (5.3.2) runs it at its time; the pause switch
 pre-publish QA are checked again then. Everything else is assisted mode: a person posts it.
 """
 
+import re
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -351,6 +352,81 @@ async def cancel(
     return row
 
 
+# What a link to a post looks like on each channel (assisted mode). Email and the website
+# take any https address.
+POST_LINKS: dict[str, re.Pattern[str]] = {
+    "instagram": re.compile(
+        r"^https://(www\.)?instagram\.com/(p|reel|reels|stories/[\w.]+)/[\w-]+/?(\?.*)?$"
+    ),
+    "facebook": re.compile(r"^https://(www\.|m\.)?facebook\.com/.+$"),
+    "linkedin": re.compile(
+        r"^https://(www\.)?linkedin\.com/(posts|feed/update|pulse|events)/[^\s]+$"
+    ),
+    "x": re.compile(r"^https://(www\.)?(x|twitter)\.com/\w{1,15}/status/\d+/?(\?.*)?$"),
+    "youtube": re.compile(
+        r"^https://((www\.|m\.)?youtube\.com/(watch\?v=|shorts/|live/)|youtu\.be/)[\w-]{6,}.*$"
+    ),
+    "whatsapp": re.compile(r"^https://(www\.)?whatsapp\.com/channel/[\w-]+.*$"),
+}
+ANY_LINK = re.compile(r"^https://[^\s/]+\.[^\s/]+(/[^\s]*)?$")
+
+
+def link_fits(channel: str, url: str) -> bool:
+    return bool(POST_LINKS.get(channel, ANY_LINK).match(url))
+
+
+async def posted(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    publication_id: UUID,
+    url: str,
+    posted_at: datetime | None = None,
+) -> Publication:
+    """A person posted an assisted publication and gives its link (backlog 5.3.5). It stays
+    unverified: only a connected account's read can verify a post."""
+    if ctx.user_id is None:
+        raise ProblemError(403, "person_required", "a person says it was posted")
+    row = await get(session, brand_id, publication_id)
+    await session.refresh(row, with_for_update=True)
+    if row.status == "posted_by_person" and row.url == url:
+        return row
+    if row.status != "awaiting_person":
+        raise ProblemError(
+            409, "not_awaiting_person", f"a {row.status} publication is not posted by hand"
+        )
+    if not link_fits(row.channel, url):
+        raise ProblemError(
+            422, "link_not_for_channel", f"that is not a link to a {row.channel} post", [url]
+        )
+    now = datetime.now(UTC)
+    when = posted_at.astimezone(UTC) if posted_at is not None else now
+    if posted_at is not None and posted_at.tzinfo is None:
+        raise ProblemError(422, "validation_failed", "give the time with its UTC offset")
+    if when > now + timedelta(minutes=5):
+        raise ProblemError(422, "posted_in_future", "it cannot have been posted later than now")
+    row.status = "posted_by_person"
+    row.url = url
+    row.posted_by = ctx.user_id
+    row.published_at = when
+    await session.flush()
+    await session.refresh(row)
+    data = {"url": url, "posted_at": when.isoformat()}
+    await audit.record(
+        session, ctx, "publishing.publication.posted_by_person", "publication", row.id, data
+    )
+    await outbox.emit(
+        session,
+        ctx,
+        "publishing.publication.posted_by_person",
+        "publication",
+        row.id,
+        data,
+        brand_id=brand_id,
+    )
+    return row
+
+
 __all__ = [
     "OPEN",
     "Publication",
@@ -358,7 +434,9 @@ __all__ = [
     "Scheduled",
     "cancel",
     "get",
+    "link_fits",
     "listed",
+    "posted",
     "reschedule",
     "schedule",
 ]

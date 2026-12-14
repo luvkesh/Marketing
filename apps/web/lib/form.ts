@@ -121,6 +121,17 @@ const MESSAGES: Record<string, string> = {
   campaign_finished: "Finished campaigns cannot be edited.",
   strategy_not_found: "The chosen strategy is not available. Refresh the page.",
   strategy_not_approved: "Only an approved strategy version can be linked.",
+  objective_not_active: "Link an active objective.",
+  unknown_channel: "That channel is not available.",
+  format_not_for_channel: "That format is not available on this channel.",
+  campaign_not_found: "The chosen campaign is not available. Refresh the page.",
+  outside_campaign_dates: "The day is outside the campaign's dates.",
+  pillar_not_in_strategy: "That pillar is not in an approved strategy covering this day.",
+  opportunity_not_found: "The chosen opportunity is not available. Refresh the page.",
+  opportunity_rejected: "That opportunity was rejected.",
+  entry_cancelled: "Restore the entry as an idea before changing it.",
+  person_or_agent_required: "Only a person or an AI agent run can change the calendar.",
+  range_too_long: "Show at most 400 days at a time.",
 };
 
 /** Turns an API problem into a message a person can act on. */

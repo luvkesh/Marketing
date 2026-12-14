@@ -1,0 +1,67 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+
+import { api } from "@/lib/api";
+import { entryFields, type EntryStatus } from "@/lib/calendar";
+import { type FormState, optional, problemState, text } from "@/lib/form";
+
+const base = (org: string, brand: string) => `/o/${org}/b/${brand}/calendar`;
+const path = (org: string, brand: string) => ({ org_id: org, brand_id: brand });
+
+export async function planEntry(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const client = await api(base(org, brand));
+  const status = text(form, "status") === "idea" ? "idea" : "planned";
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries", {
+    params: { path: path(org, brand) },
+    body: { ...entryFields(form), status, note: optional(form, "note") },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(base(org, brand), "layout");
+  return { ok: `"${result.data.topic}" ${status === "idea" ? "added as an idea" : "planned"}.` };
+}
+
+export async function editEntry(
+  org: string,
+  brand: string,
+  entry: string,
+  version: number,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const client = await api(`${base(org, brand)}/${entry}`);
+  const result = await client.PATCH("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries/{entry_id}", {
+    params: { path: { ...path(org, brand), entry_id: entry } },
+    body: { ...entryFields(form), version, reason: text(form, "reason") },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(base(org, brand), "layout");
+  return { ok: result.data.version === version ? "Nothing changed." : `Saved as version ${result.data.version}.` };
+}
+
+const MOVED: Record<EntryStatus, string> = {
+  idea: "Moved to ideas.",
+  planned: "Planned.",
+  in_production: "In production.",
+  ready: "Ready.",
+  cancelled: "Cancelled.",
+};
+
+export async function moveEntry(
+  org: string,
+  brand: string,
+  entry: string,
+  version: number,
+  to: EntryStatus,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const client = await api(base(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries/{entry_id}/status", {
+    params: { path: { ...path(org, brand), entry_id: entry } },
+    body: { version, status: to, reason: optional(form, "reason") },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(base(org, brand), "layout");
+  return { ok: MOVED[to] };
+}

@@ -1,0 +1,127 @@
+import { Card, Field, Input, PageHeader, Select } from "@mos/ui";
+import Link from "next/link";
+
+import { ActionForm } from "@/components/action-form";
+import { api, data } from "@/lib/api";
+import {
+  anchorDay,
+  CALENDAR_VIEW_LABEL,
+  CALENDAR_VIEWS,
+  type CalendarView,
+  calendarView,
+  period,
+  todayIn,
+} from "@/lib/calendar";
+
+import { planEntry } from "./actions";
+import { loadChoices } from "./choices";
+import { EntryFields } from "./entry-fields";
+import { Board, ListView, MonthView, Timeline, WeekView } from "./views";
+
+const UNIT_WORD = { month: "month", week: "week", quarter: "quarter" } as const;
+
+export default async function Calendar({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ org: string; brand: string }>;
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
+  const { org, brand } = await params;
+  const query = await searchParams;
+  const view = calendarView(query.view);
+  const base = `/o/${org}/b/${brand}`;
+  const here = (v: CalendarView, date?: string) => {
+    const search = new URLSearchParams();
+    if (v !== "month") search.set("view", v);
+    if (date) search.set("date", date);
+    const s = search.toString();
+    return `${base}/calendar${s ? `?${s}` : ""}`;
+  };
+  const returnTo = here(view, query.date);
+  const path = { org_id: org, brand_id: brand };
+  const client = await api(returnTo);
+  const brandRow = data(await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path } }), returnTo);
+  const today = todayIn(brandRow.timezone);
+  const anchor = anchorDay(query.date, today);
+  const p = period(view, anchor);
+  const [entries, campaigns, { choices, names }] = await Promise.all([
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries", {
+        params: { path, query: { from: p.start, to: p.end } },
+      })
+      .then((r) => data(r, returnTo)),
+    view === "timeline"
+      ? client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns", { params: { path } }).then((r) => data(r, returnTo))
+      : Promise.resolve([]),
+    loadChoices(client, org, brand, returnTo),
+  ]);
+  const href = (id: string) => `${base}/calendar/${id}`;
+  const unit = UNIT_WORD[p.unit];
+
+  return (
+    <>
+      <PageHeader
+        title="Calendar"
+        description="What the brand will publish, where and when, in the brand's time zone. Every entry serves an objective and is judged by a KPI; every change is kept with who made it and why."
+      />
+      <div className="grid gap-6 2xl:grid-cols-[1fr_22rem]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <nav aria-label="Calendar view" className="flex gap-4 text-sm">
+              {CALENDAR_VIEWS.map((v) => (
+                <Link
+                  key={v}
+                  href={here(v, query.date)}
+                  aria-current={v === view ? "page" : undefined}
+                  className={v === view ? "font-medium text-fg" : "text-accent hover:underline"}
+                >
+                  {CALENDAR_VIEW_LABEL[v]}
+                </Link>
+              ))}
+            </nav>
+            <nav aria-label="Period" className="flex items-center gap-3 text-sm">
+              <Link href={here(view, p.previous)} className="text-accent hover:underline">
+                Previous {unit}
+              </Link>
+              <Link href={here(view)} className="text-accent hover:underline">
+                Today
+              </Link>
+              <Link href={here(view, p.next)} className="text-accent hover:underline">
+                Next {unit}
+              </Link>
+            </nav>
+          </div>
+          <h2 className="text-lg font-medium">{p.label}</h2>
+          {view === "month" ? <MonthView anchor={anchor} today={today} entries={entries} href={href} /> : null}
+          {view === "week" ? <WeekView start={p.start} end={p.end} today={today} entries={entries} href={href} /> : null}
+          {view === "list" ? <ListView entries={entries} names={names} href={href} /> : null}
+          {view === "kanban" ? <Board entries={entries} org={org} brand={brand} href={href} /> : null}
+          {view === "timeline" ? (
+            <Timeline start={p.start} end={p.end} campaigns={campaigns} entries={entries} campaignsHref={`${base}/campaigns`} />
+          ) : null}
+        </div>
+
+        <div className="flex flex-col gap-6">
+          <Card role="region" aria-labelledby="plan-entry">
+            <h2 id="plan-entry" className="mb-4 font-medium">
+              Plan an entry
+            </h2>
+            <ActionForm action={planEntry.bind(null, org, brand)} submitLabel="Add to calendar" resetOnSuccess>
+              <EntryFields idPrefix="new" choices={choices} />
+              <Field id="new-status" label="Status">
+                <Select id="new-status" name="status" defaultValue="planned">
+                  <option value="planned">Planned</option>
+                  <option value="idea">Idea</option>
+                </Select>
+              </Field>
+              <Field id="new-note" label="Note (optional)" hint="Kept with the first revision.">
+                <Input id="new-note" name="note" maxLength={1000} />
+              </Field>
+            </ActionForm>
+          </Card>
+        </div>
+      </div>
+    </>
+  );
+}

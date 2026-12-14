@@ -1,6 +1,8 @@
 """The ``MetricValue`` envelope every number leaves the API in (CLAUDE.md constraint 7)."""
 
+from datetime import date
 from typing import Literal
+from uuid import UUID
 
 from pydantic import BaseModel, Field
 
@@ -22,3 +24,10 @@ class MetricValue(BaseModel):
     inputs: dict[str, str | None] = Field(default_factory=dict)
     rows: int = 0
     context: dict[str, str] = Field(default_factory=dict)
+    # Set when the value was stored as a calculation (measurement service).
+    calculation_id: UUID | None = None
+    period: tuple[date, date] | None = None
+    data_realm: str | None = None
+    provisional: bool = Field(
+        default=False, description="The source may still revise numbers for this period."
+    )

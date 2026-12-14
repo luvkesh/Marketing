@@ -28,4 +28,10 @@ def test_role_matrix_key_properties() -> None:
         assert "autonomy.manage" not in permissions_for(role)
         assert "members.manage" not in permissions_for(role)
     assert permissions_for("viewer") <= permissions_for("marketer")
+    # Measurement inputs are managed by owners, admins and analysts only.
+    assert {r for r, p in ROLE_PERMISSIONS.items() if "data.manage" in p} == {
+        "owner",
+        "admin",
+        "analyst",
+    }
     assert permissions_for("unknown") == frozenset()

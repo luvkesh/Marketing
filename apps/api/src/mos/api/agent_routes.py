@@ -97,6 +97,9 @@ class AgentVersionOut(BaseModel):
     memory_scopes: list[str]
     tools_allowed: list[str]
     actions_prohibited: list[str]
+    actions_requested: list[str] = Field(
+        description="Action types a workflow may submit to the Action Gateway for this agent."
+    )
     cost_limit_nanos: int = Field(description="Per execution, in cost_currency.")
     cost_currency: str
     escalation: EscalationOut
@@ -262,6 +265,7 @@ def _version(d: AgentDefinition, records: dict[str, evaluation.EvalRecord]) -> A
         memory_scopes=list(d.memory_scopes),
         tools_allowed=list(d.tools_allowed),
         actions_prohibited=list(d.actions_prohibited),
+        actions_requested=list(d.actions_requested),
         cost_limit_nanos=d.cost_limits.per_execution_nanos,
         cost_currency="USD",
         escalation=EscalationOut(

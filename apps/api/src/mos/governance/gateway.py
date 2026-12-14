@@ -49,8 +49,9 @@ class Facts:
     paused_at: str | None = None
     integration: IntegrationState = "not_connected"
     autonomy_level: int = 1
-    # Whether verified routine rules hold (AUTONOMY_POLICY.md §3). Nothing is routine until
-    # the policy engine can verify it, so L4 behaves like L3 for now.
+    # Whether the action type's routine rule holds (AUTONOMY_POLICY.md §3), as checked by the
+    # deterministic code of the module that submits it. Only calendar.revise_future has a
+    # checked rule so far; for every other type L4 behaves like L3.
     routine: bool = False
     policy_version: str = "none"
     policy_denials: tuple[Reason, ...] = ()
@@ -134,6 +135,10 @@ def evaluate(request: GatewayRequest, facts: Facts) -> Verdict:
         elif level == 4 and (action.never_routine or not facts.routine):
             approvals.append(
                 Reason("autonomy", "not_routine", "L4 runs routine actions only; this is not")
+            )
+        elif action.routine_only and not facts.routine:
+            approvals.append(
+                Reason("autonomy", "not_routine", f"{action.key} runs alone only when routine")
             )
 
     # 5. Policy rules.

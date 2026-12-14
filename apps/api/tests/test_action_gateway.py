@@ -59,7 +59,8 @@ def expected_for_agent(action: ActionType, level: int, routine: bool) -> str:
     if level == 4:
         ok = routine and not action.never_routine and action.allow_from_level <= 4
         return "allow" if ok else "needs_approval"
-    return "allow"
+    # L5 runs non-routine actions too, except those that run alone only when routine.
+    return "allow" if routine or not action.routine_only else "needs_approval"
 
 
 @pytest.mark.parametrize("key", ALL_TYPES)
@@ -99,6 +100,23 @@ def test_catalogue_is_consistent() -> None:
     }
     assert ACTION_TYPES["ads.create_campaign"].never_routine
     assert ACTION_TYPES["strategy.revise"].allow_from_level == 5
+    # §3: calendar entries within 48 hours never change without a person, at any level.
+    assert {k for k, a in ACTION_TYPES.items() if a.routine_only} == {"calendar.revise_future"}
+    for action in ACTION_TYPES.values():
+        assert not (action.routine_only and action.never_routine), action.key
+
+
+@pytest.mark.parametrize("level", [4, 5])
+def test_calendar_changes_within_48_hours_wait_for_a_person(level: int) -> None:
+    action = ACTION_TYPES["calendar.revise_future"]
+    near = evaluate(
+        request(action, agent(action.key)), replace(CLEAR, autonomy_level=level, routine=False)
+    )
+    assert (near.decision, codes(near)) == ("needs_approval", ["not_routine"])
+    ahead = evaluate(
+        request(action, agent(action.key)), replace(CLEAR, autonomy_level=level, routine=True)
+    )
+    assert ahead.decision == "allow"
 
 
 # --- each step -----------------------------------------------------------------------------

@@ -101,7 +101,7 @@ def behaviour(action: ActionType, level: int) -> Behaviour:
         return "prepare"
     if level == 3 or level < action.allow_from_level:
         return "approval"
-    if level == 4:
+    if level == 4 or action.routine_only:
         return "approval" if action.never_routine else "routine"
     return "autonomous"
 

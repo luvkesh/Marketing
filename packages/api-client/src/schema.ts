@@ -2444,6 +2444,11 @@ export interface components {
         AgentVersionOut: {
             /** Actions Prohibited */
             actions_prohibited: string[];
+            /**
+             * Actions Requested
+             * @description Action types a workflow may submit to the Action Gateway for this agent.
+             */
+            actions_requested: string[];
             /** Cost Currency */
             cost_currency: string;
             /**

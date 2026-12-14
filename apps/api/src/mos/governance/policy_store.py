@@ -33,11 +33,30 @@ async def outcome_for(session: AsyncSession, subject: policy.Subject) -> policy.
     return policy.evaluate(policy.RuleSet.model_validate(row.rules), label(row), subject)
 
 
+def can_change(ctx: OrgContext) -> bool:
+    """People with ``governance.manage`` and access to every brand; never agents."""
+    return (
+        ctx.actor_type == "user"
+        and ctx.user_id is not None
+        and "governance.manage" in ctx.permissions
+        and ctx.brand_ids is None
+    )
+
+
 async def save(
-    session: AsyncSession, ctx: OrgContext, rules: policy.RuleSet, note: str | None = None
+    session: AsyncSession,
+    ctx: OrgContext,
+    rules: policy.RuleSet,
+    note: str | None = None,
+    expected_version: int | None = None,
 ) -> tuple[PolicySet, bool]:
     """Make ``rules`` the current version. The same rules as the current version return it
-    unchanged (False); anything else adds a version (True)."""
+    unchanged (False); anything else adds a version (True).
+
+    ``expected_version`` is the version the change was made from (0 for none yet). An editor
+    sends the whole rule set, so saving over a version someone else added since would drop
+    their change silently: that is refused with ``concurrent_change``. Saving the current
+    rules again never conflicts, so a repeated submit is harmless."""
     if ctx.actor_type != "user" or ctx.user_id is None:
         raise ProblemError(403, "forbidden", "only people change governance settings")
     if "governance.manage" not in ctx.permissions:
@@ -56,6 +75,14 @@ async def save(
     previous = await current(session)
     if previous is not None and previous.rules == body:
         return previous, False
+    current_version = previous.version if previous is not None else 0
+    if expected_version is not None and expected_version != current_version:
+        raise ProblemError(
+            409,
+            "concurrent_change",
+            f"the rules changed since version {expected_version}; reload and edit again",
+            detail={"current_version": current_version},
+        )
     latest = await session.scalar(select(func.max(PolicySet.version)))
     if previous is not None:
         previous.superseded_at = datetime.now(UTC)

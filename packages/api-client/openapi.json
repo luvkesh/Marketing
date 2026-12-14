@@ -4473,6 +4473,11 @@
       },
       "PoliciesOut": {
         "properties": {
+          "can_change": {
+            "description": "Whether the caller may save a new version: governance.manage and access to every brand.",
+            "title": "Can Change",
+            "type": "boolean"
+          },
           "current": {
             "anyOf": [
               {
@@ -4494,7 +4499,8 @@
         },
         "required": [
           "current",
-          "versions"
+          "versions",
+          "can_change"
         ],
         "title": "PoliciesOut",
         "type": "object"
@@ -4502,6 +4508,19 @@
       "PolicyIn": {
         "additionalProperties": false,
         "properties": {
+          "expected_version": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The version these rules were edited from (0 when there is none yet). If another version was saved since, 409 concurrent_change and nothing changes; saving the current rules again never conflicts.",
+            "title": "Expected Version"
+          },
           "note": {
             "anyOf": [
               {

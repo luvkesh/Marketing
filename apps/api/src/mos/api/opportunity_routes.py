@@ -1,7 +1,8 @@
-"""Content opportunities, ranked by a score computed in code (backlog 3.3.1; PRD RES-02).
-Reading needs ``knowledge.read``; recording, editing, deciding and weighting need
-``planning.write``. Every score carries its breakdown, methodology and the weight versions
-it used, and is labelled as prioritization, not prediction."""
+"""Content opportunities, ranked by a score computed in code (backlog 3.3.1; PRD RES-02),
+and suggestions from the opportunity analyst (3.3.3) that people accept or reject.
+Reading needs ``knowledge.read``; recording, editing, deciding, weighting and asking for
+suggestions need ``planning.write``. Every score carries its breakdown, methodology and the
+weight versions it used, and is labelled as prioritization, not prediction."""
 
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -15,9 +16,14 @@ from sqlalchemy import select
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
 from mos.core.errors import not_found
-from mos.opportunities import scoring
+from mos.opportunities import scoring, suggestions
 from mos.opportunities import service as svc
-from mos.opportunities.models import OPEN_STATUSES, ContentOpportunity
+from mos.opportunities.models import (
+    MAX_SUGGESTION_FINDINGS,
+    OPEN_STATUSES,
+    ContentOpportunity,
+    OpportunitySuggestion,
+)
 from mos.tenancy.models import Brand
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["opportunities"])
@@ -113,6 +119,9 @@ class OpportunityOut(BaseModel):
     status_reason: str | None
     data_realm: str
     created_by_type: str
+    proposed_by_execution_id: UUID | None = Field(
+        description="The opportunity analyst's run, when a person accepted its candidate."
+    )
     created_at: datetime
     updated_at: datetime
     objective_ids: list[UUID]
@@ -216,6 +225,7 @@ def _out(d: svc.Detail) -> OpportunityOut:
         status_reason=o.status_reason,
         data_realm=o.data_realm,
         created_by_type=o.created_by_type,
+        proposed_by_execution_id=o.proposed_by_execution_id,
         created_at=o.created_at,
         updated_at=o.updated_at,
         objective_ids=d.links.objective_ids,
@@ -420,3 +430,164 @@ async def preview_weights(
             for d in ranked
         ],
     )
+
+
+# --- suggestions from the opportunity analyst (backlog 3.3.3) -------------------------------
+
+
+class OpportunitySuggestionIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    focus: str | None = Field(
+        default=None,
+        max_length=500,
+        description="What the opportunities should be about; the agent reads the brand's "
+        f"{MAX_SUGGESTION_FINDINGS} most relevant active findings either way.",
+    )
+
+
+class OpportunityCandidateOut(BaseModel):
+    """One opportunity the agent proposed. It becomes an opportunity, scored by code, only
+    when a person accepts it."""
+
+    index: int
+    topic: str
+    description: str
+    risks: list[str]
+    finding_ids: list[UUID]
+    objective_ids: list[UUID]
+    audience_segment_ids: list[UUID]
+    issues: list[str] = Field(description="Why it cannot be accepted.")
+    warnings: list[str] = Field(description="What a person should check before accepting.")
+    status: Literal["pending", "accepted", "rejected"]
+    opportunity_id: UUID | None
+    decided_by: UUID | None
+    decided_at: datetime | None
+    note: str | None
+
+
+class OpportunitySuggestionOut(BaseModel):
+    """``reason`` says why a request failed (for example: the opportunity analyst has no
+    active version yet)."""
+
+    id: UUID
+    focus: str | None
+    status: Literal["requested", "analysing", "answered", "failed"]
+    reason: str | None
+    finding_ids: list[UUID]
+    summary: str | None
+    gaps: list[str]
+    confidence: Literal["low", "medium", "high"] | None
+    candidates: list[OpportunityCandidateOut]
+    agent_execution_id: UUID | None
+    requested_by: UUID
+    data_realm: str
+    created_at: datetime
+    finished_at: datetime | None
+
+
+class OpportunityCandidateRejectIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    note: str | None = Field(default=None, max_length=500)
+
+
+def _candidate_out(index: int, c: dict[str, Any]) -> OpportunityCandidateOut:
+    return OpportunityCandidateOut(
+        index=index,
+        topic=c["topic"],
+        description=c["description"],
+        risks=c["risks"],
+        finding_ids=c["finding_ids"],
+        objective_ids=c["objective_ids"],
+        audience_segment_ids=c["segment_ids"],
+        issues=c.get("issues", []),
+        warnings=c.get("warnings", []),
+        status=c["status"],
+        opportunity_id=c.get("opportunity_id"),
+        decided_by=c.get("decided_by"),
+        decided_at=c.get("decided_at"),
+        note=c.get("note"),
+    )
+
+
+def _suggestion_out(row: OpportunitySuggestion) -> OpportunitySuggestionOut:
+    return OpportunitySuggestionOut(
+        id=row.id,
+        focus=row.focus,
+        status=cast(Any, row.status),
+        reason=row.reason,
+        finding_ids=row.finding_ids,
+        summary=row.summary,
+        gaps=row.gaps,
+        confidence=cast(Any, row.confidence),
+        candidates=[_candidate_out(i, c) for i, c in enumerate(row.candidates)],
+        agent_execution_id=row.agent_execution_id,
+        requested_by=row.requested_by,
+        data_realm=row.data_realm,
+        created_at=row.created_at,
+        finished_at=row.finished_at,
+    )
+
+
+@router.post("/opportunity-suggestions", response_model=OpportunitySuggestionOut, status_code=202)
+async def ask_for_suggestions(
+    body: OpportunitySuggestionIn, s: Write, maker: Maker
+) -> OpportunitySuggestionOut:
+    """Queues a request for the opportunity analyst. Poll it until it leaves ``requested``
+    and ``analysing``."""
+    async with tenant_session(s.ctx, maker) as session:
+        if await session.get(Brand, s.brand_id) is None:
+            raise not_found("brand")
+        row = await suggestions.ask(session, s.ctx, s.brand_id, focus=body.focus)
+        await session.refresh(row)
+        return _suggestion_out(row)
+
+
+@router.get("/opportunity-suggestions", response_model=list[OpportunitySuggestionOut])
+async def list_suggestions(
+    s: Read, maker: Maker, limit: Annotated[int, Query(ge=1, le=200)] = 50
+) -> list[OpportunitySuggestionOut]:
+    async with tenant_session(s.ctx, maker) as session:
+        rows = await suggestions.listed(session, s.brand_id, limit=limit)
+        return [_suggestion_out(r) for r in rows]
+
+
+@router.get("/opportunity-suggestions/{suggestion_id}", response_model=OpportunitySuggestionOut)
+async def get_suggestion(suggestion_id: UUID, s: Read, maker: Maker) -> OpportunitySuggestionOut:
+    async with tenant_session(s.ctx, maker) as session:
+        return _suggestion_out(await suggestions.get(session, s.brand_id, suggestion_id))
+
+
+@router.post(
+    "/opportunity-suggestions/{suggestion_id}/candidates/{index}/accept",
+    response_model=OpportunitySuggestionOut,
+)
+async def accept_candidate(
+    suggestion_id: UUID, index: int, s: Write, maker: Maker
+) -> OpportunitySuggestionOut:
+    """Records the candidate as an opportunity in your name, scored by code; the opportunity
+    names the agent's run."""
+    async with tenant_session(s.ctx, maker) as session:
+        row, _ = await suggestions.accept(
+            session, s.ctx, s.brand_id, suggestion_id, index, datetime.now(UTC)
+        )
+        await session.refresh(row)
+        return _suggestion_out(row)
+
+
+@router.post(
+    "/opportunity-suggestions/{suggestion_id}/candidates/{index}/reject",
+    response_model=OpportunitySuggestionOut,
+)
+async def reject_candidate(
+    suggestion_id: UUID,
+    index: int,
+    body: OpportunityCandidateRejectIn,
+    s: Write,
+    maker: Maker,
+) -> OpportunitySuggestionOut:
+    async with tenant_session(s.ctx, maker) as session:
+        row = await suggestions.reject(
+            session, s.ctx, s.brand_id, suggestion_id, index, body.note, datetime.now(UTC)
+        )
+        await session.refresh(row)
+        return _suggestion_out(row)

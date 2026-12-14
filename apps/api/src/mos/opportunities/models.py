@@ -24,9 +24,10 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    Uuid,
     func,
 )
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
@@ -38,6 +39,10 @@ OPEN_STATUSES = ("new", "accepted")
 REALMS = ("live", "demo", "test")
 CREATORS = ("user", "agent")
 SCORE_STATUSES = ("ok", "unavailable")
+# A person's request for the opportunity analyst (backlog 3.3.3).
+SUGGESTION_STATUSES = ("requested", "analysing", "answered", "failed")
+OPEN_SUGGESTION = ("requested", "analysing")
+MAX_SUGGESTION_FINDINGS = 50
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -68,6 +73,10 @@ class ContentOpportunity(IdMixin, TimestampMixin, Base):
         _rating("effort"),
         _rating("risk_level"),
         Index("ix_content_opportunity_brand", "brand_id", "status", "score"),
+        ForeignKeyConstraint(
+            ["organization_id", "proposed_by_execution_id"],
+            ["agent_execution.organization_id", "agent_execution.id"],
+        ),
     )
 
     organization_id: Mapped[UUID] = mapped_column(index=True)
@@ -96,6 +105,8 @@ class ContentOpportunity(IdMixin, TimestampMixin, Base):
     weights_version: Mapped[int] = mapped_column(Integer)
     objective_weights_version: Mapped[int | None] = mapped_column(Integer)
     scored_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # The opportunity analyst's run that proposed it, when a person accepted its candidate.
+    proposed_by_execution_id: Mapped[UUID | None]
 
 
 def _opportunity_fk() -> ForeignKeyConstraint:
@@ -193,3 +204,55 @@ class OpportunityWeightSet(IdMixin, Base):
     normalized: Mapped[dict[str, str]] = mapped_column(JSONB)
     created_by_id: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class OpportunitySuggestion(IdMixin, TimestampMixin, Base):
+    """A person's request for the opportunity analyst (backlog 3.3.3). The agent reads the
+    brand's active findings and answers with candidate opportunities, kept here: each becomes
+    an opportunity only when a person accepts it (``opportunities.suggestions``), and code
+    scores it then."""
+
+    __tablename__ = "opportunity_suggestion"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "agent_execution_id"],
+            ["agent_execution.organization_id", "agent_execution.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "workflow_instance_id"],
+            ["workflow_instance.organization_id", "workflow_instance.id"],
+        ),
+        CheckConstraint(_in("status", SUGGESTION_STATUSES), name="status_valid"),
+        CheckConstraint(_in("data_realm", REALMS), name="realm_valid"),
+        CheckConstraint(
+            "status <> 'answered' OR agent_execution_id IS NOT NULL", name="answered_has_run"
+        ),
+        CheckConstraint("status <> 'failed' OR reason IS NOT NULL", name="failed_has_reason"),
+        CheckConstraint(
+            f"cardinality(finding_ids) BETWEEN 1 AND {MAX_SUGGESTION_FINDINGS}",
+            name="findings_range",
+        ),
+        Index("ix_opportunity_suggestion_brand", "brand_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    focus: Mapped[str | None] = mapped_column(String(500))
+    status: Mapped[str] = mapped_column(String(10), default="requested")
+    requested_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    # The active findings the agent was given, chosen when the person asked.
+    finding_ids: Mapped[list[UUID]] = mapped_column(ARRAY(Uuid()))
+    workflow_instance_id: Mapped[UUID | None]
+    agent_execution_id: Mapped[UUID | None]
+    summary: Mapped[str | None] = mapped_column(Text)
+    gaps: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    confidence: Mapped[str | None] = mapped_column(String(6))
+    # The agent's candidates, each with "status" (pending, accepted, rejected), "issues"
+    # (why it cannot be accepted), "warnings" and, once a person decided, "opportunity_id",
+    # "decided_by", "decided_at" and "note".
+    candidates: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    reason: Mapped[str | None] = mapped_column(String(1000))
+    data_realm: Mapped[str] = mapped_column(String(10))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

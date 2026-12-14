@@ -297,7 +297,7 @@ async def _check_links(
     return findings
 
 
-def _realm(org: str, findings: Sequence[ResearchFinding]) -> str:
+def realm_of(org: str, findings: Sequence[ResearchFinding]) -> str:
     """Live only when the organization and every linked finding are; demo wins over test."""
     realms = {org} | {f.data_realm for f in findings}
     if realms == {"live"}:
@@ -350,7 +350,14 @@ async def create(
     effort: int | None,
     risk_level: int | None,
     now: datetime,
+    proposed_by_execution_id: UUID | None = None,
 ) -> ContentOpportunity:
+    """``proposed_by_execution_id``: the opportunity analyst's run whose candidate a person
+    accepted. Such an opportunity must rest on at least one finding (backlog 3.3.3)."""
+    if proposed_by_execution_id is not None and not links.finding_ids:
+        raise ProblemError(
+            422, "finding_required", "an opportunity an agent proposed must link a finding"
+        )
     findings = await _check_links(session, brand_id, links, audience_fit)
     scores = await context(session, brand_id)
     opportunity = ContentOpportunity(
@@ -363,9 +370,10 @@ async def create(
         effort=effort,
         risk_level=risk_level,
         status="new",
-        data_realm=_realm(await org_realm(session, ctx), findings),
+        data_realm=realm_of(await org_realm(session, ctx), findings),
         created_by_type="user" if ctx.actor_type == "user" else "agent",
         created_by_id=ctx.actor_id,
+        proposed_by_execution_id=proposed_by_execution_id,
     )
     # A placeholder until the links exist; replaced by _rescore before the flush ends.
     _apply(opportunity, scoring.Score("unavailable", None, "pending", Decimal(0), []), scores, now)
@@ -385,6 +393,7 @@ async def create(
             "objectives": len(links.objective_ids),
             "segments": len(links.segment_ids),
             "findings": len(links.finding_ids),
+            "proposed_by_execution_id": proposed_by_execution_id and str(proposed_by_execution_id),
             **_audit_score(opportunity),
         },
     )
@@ -432,7 +441,7 @@ async def update(
     findings += list((await _findings(session, kept)).values())
     for key, value in changes.items():
         setattr(opportunity, key, value)
-    opportunity.data_realm = _realm(await org_realm(session, ctx), findings)
+    opportunity.data_realm = realm_of(await org_realm(session, ctx), findings)
     await _replace_links(session, ctx, brand_id, opportunity.id, links)
     await _rescore(session, opportunity, await context(session, brand_id), now)
     await audit.record(

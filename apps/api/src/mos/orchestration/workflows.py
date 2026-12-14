@@ -22,6 +22,7 @@ with workflow.unsafe.imports_passed_through():
         ExportActivities,
         GraphActivities,
         MonthlyPlanActivities,
+        OpportunitySuggestionActivities,
         ReleaseActivities,
         ResearchQuestionActivities,
         ReviewActivities,
@@ -49,6 +50,9 @@ with workflow.unsafe.imports_passed_through():
         MonthlyPlanReport,
         MonthlyPlanRunRequest,
         MonthlyPlanStep,
+        OpportunitySuggestionReport,
+        OpportunitySuggestionRunRequest,
+        OpportunitySuggestionStep,
         OrgDeletionCheck,
         OrgDeletionReport,
         OrgDeletionRequest,
@@ -608,6 +612,45 @@ class ResearchQuestionWorkflow:
             )
         return ResearchQuestionReport(
             question_id=request.question_id, status=step.status, reason=step.reason
+        )
+
+
+SUGGESTION_FAILED = "The opportunity workflow failed. Ask for suggestions again."
+
+
+@workflow.defn(name="OpportunitySuggestion")
+class OpportunitySuggestionWorkflow:
+    """Suggests opportunities for one person's request (opportunity_suggestion.py, backlog
+    3.3.3), started by the outbox relay under ``request.workflow_id``: the opportunity
+    analyst turns the brand's findings into candidates, which wait on the request for people.
+    A step that fails fails the request, so a person can ask again."""
+
+    @workflow.run
+    async def run(self, request: OpportunitySuggestionRunRequest) -> OpportunitySuggestionReport:
+        try:
+            step: OpportunitySuggestionStep = await workflow.execute_activity_method(
+                OpportunitySuggestionActivities.prepare,
+                request,
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            if step.next == "analyse" and step.task_id is not None:
+                await _agent_task(request.org_id, step.task_id)
+                step = await workflow.execute_activity_method(
+                    OpportunitySuggestionActivities.record,
+                    args=[request, step.task_id],
+                    start_to_close_timeout=DB_TIMEOUT,
+                    retry_policy=DB_RETRY,
+                )
+        except (ActivityError, ChildWorkflowError):
+            step = await workflow.execute_activity_method(
+                OpportunitySuggestionActivities.fail,
+                args=[request, SUGGESTION_FAILED],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+        return OpportunitySuggestionReport(
+            suggestion_id=request.suggestion_id, status=step.status, reason=step.reason
         )
 
 

@@ -34,6 +34,52 @@ resource "aws_kms_alias" "main" {
   target_key_id = aws_kms_key.main.key_id
 }
 
+# The credential vault's own key (mos.vault, ADR-021). Its policy lets the account manage
+# the key but not use it: only principals named here can wrap or unwrap data keys, whatever
+# their IAM policies say. The API may only wrap (it stores sign-ins and never reads them
+# back). Unwrapping is granted to the connector worker's role when that service is added.
+resource "aws_kms_key" "vault" {
+  description             = "${var.name}: integration credentials (vault data keys)"
+  enable_key_rotation     = true
+  deletion_window_in_days = 30
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid       = "AccountManagesNotUses"
+        Effect    = "Allow"
+        Principal = { AWS = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root" }
+        Action = [
+          "kms:Create*", "kms:Describe*", "kms:Enable*", "kms:List*", "kms:Put*", "kms:Update*",
+          "kms:Revoke*", "kms:Disable*", "kms:Get*", "kms:Delete*", "kms:TagResource",
+          "kms:UntagResource", "kms:ScheduleKeyDeletion", "kms:CancelKeyDeletion",
+          "kms:RotateKeyOnDemand",
+        ]
+        Resource = "*"
+      },
+      {
+        Sid       = "ApiWrapsNewCredentials"
+        Effect    = "Allow"
+        Principal = { AWS = aws_iam_role.api.arn }
+        Action    = "kms:GenerateDataKey"
+        Resource  = "*"
+        Condition = {
+          StringEquals = { "kms:EncryptionContext:purpose" = "integration_credential" }
+          Null = {
+            "kms:EncryptionContext:organization_id" = "false"
+            "kms:EncryptionContext:credential_id"   = "false"
+          }
+        }
+      },
+    ]
+  })
+}
+
+resource "aws_kms_alias" "vault" {
+  name          = "alias/${var.name}-vault"
+  target_key_id = aws_kms_key.vault.key_id
+}
+
 # --- network access: each tier accepts traffic only from the tier that calls it ----------------
 
 resource "aws_security_group" "alb" {

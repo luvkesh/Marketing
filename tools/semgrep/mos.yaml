@@ -84,3 +84,18 @@ rules:
     paths:
       exclude:
         - "**/mos/governance/execution.py"
+
+  - id: mos-vault-open-only-in-worker
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Stored sign-ins are opened only by the connector worker, which hands the token to a
+      connector for one call (CLAUDE.md constraint 4; backlog 2.4.5). The API seals
+      credentials and never reads them back; agents never reach the vault.
+    pattern-either:
+      - pattern: mos.vault.keys.build_opener(...)
+      - pattern: mos.vault.service.reveal(...)
+    paths:
+      exclude:
+        - "**/mos/vault/**"
+        - "**/mos/integrations/worker.py"

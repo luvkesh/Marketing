@@ -40,6 +40,7 @@ from mos.integrations.models import IntegrationAccount
 from mos.measurement import service as measurement
 from mos.measurement.models import DataSource
 from mos.outbox import service as outbox
+from mos.vault import service as vault
 
 
 @dataclass(frozen=True)
@@ -302,9 +303,13 @@ async def revoke(
     )
     if isinstance(redeemed, ProblemError):
         return Outcome(row, problem=redeemed)
-    # Real connectors also revoke at the platform where its API allows (2.5.3); the
-    # simulated platform holds no grant to revoke.
-    detail = "no platform grant held" if connector.profile.simulated else "revoked locally"
+    # The stored sign-in is deleted with the revocation. Real connectors also revoke the
+    # grant at the platform where its API allows (2.5.3); the simulated platform holds none.
+    destroyed = await _release_credential(session, ctx, row)
+    if connector.profile.simulated:
+        detail = "no platform grant held"
+    else:
+        detail = "stored sign-in deleted" if destroyed else "stored sign-in kept for other accounts"
     await execution.record(
         session,
         ctx,
@@ -330,6 +335,26 @@ async def revoke(
     )
     await _changed(session, ctx, row, "integration.revoked")
     return Outcome(row)
+
+
+async def _release_credential(
+    session: AsyncSession, ctx: OrgContext, row: IntegrationAccount
+) -> bool:
+    """Detach the account from its sign-in, and delete the sign-in once no other account
+    uses it. Returns True when it was deleted."""
+    credential_id = row.credential_id
+    if credential_id is None:
+        return False
+    row.credential_id = None
+    await session.flush()
+    still_used = await session.scalar(
+        select(IntegrationAccount.id)
+        .where(IntegrationAccount.credential_id == credential_id)
+        .limit(1)
+    )
+    if still_used is not None:
+        return False
+    return await vault.destroy(session, ctx, credential_id, reason="integration revoked")
 
 
 async def _changed(

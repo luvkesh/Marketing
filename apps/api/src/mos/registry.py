@@ -14,6 +14,7 @@ from mos.model_gateway import models as model_gateway_models
 from mos.objectives import models as objectives_models
 from mos.outbox import models as outbox_models
 from mos.tenancy import models as tenancy_models
+from mos.vault import models as vault_models
 from mos.workflow import models as workflow_models
 
 __all__ = [
@@ -31,5 +32,6 @@ __all__ = [
     "objectives_models",
     "outbox_models",
     "tenancy_models",
+    "vault_models",
     "workflow_models",
 ]

@@ -24,6 +24,7 @@ dependencies = [
   "pyyaml>=6.0.2",
   "anthropic>=1",
   "temporalio>=1.38",
+  "cryptography>=51.0.1",
 ]
 
 [dependency-groups]
@@ -36,7 +37,7 @@ dev = [
   "import-linter>=2.0",
   "hypothesis>=6.173.2",
   "moto[s3,server]>=5.2.7",
-  "boto3-stubs[bedrock-runtime,s3]>=1.44.23",
+  "boto3-stubs[bedrock-runtime,kms,s3]>=1.44.23",
   "types-defusedxml>=0.7.0.20260504",
   "types-pyyaml>=6.0.12.20261206",
 ]
@@ -91,7 +92,22 @@ layers = [
   "mos.tenancy | mos.brand | mos.catalog | mos.audience | mos.objectives | mos.knowledge | mos.integrations | mos.workflow | mos.agents",
   "mos.measurement | mos.governance",
   "mos.connectors | mos.model_gateway",
-  "mos.iam",
+  "mos.iam | mos.vault",
   "mos.audit | mos.outbox",
   "mos.core",
 ]
+
+[[tool.importlinter.contracts]]
+# Agents have no credentials (CLAUDE.md constraint 4): nothing an agent runs can reach the
+# vault, even indirectly. Connectors get a token from the connector worker for one call.
+name = "Agents, their context, the model gateway and connectors never reach the vault"
+type = "forbidden"
+source_modules = [
+  "mos.agents",
+  "mos.agent_context",
+  "mos.model_gateway",
+  "mos.connectors",
+  "mos.orchestration.agent_tasks",
+  "mos.orchestration.weekly_review",
+]
+forbidden_modules = ["mos.vault"]

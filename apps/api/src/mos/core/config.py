@@ -73,6 +73,13 @@ class Settings(BaseSettings):
     # staging and production; local and CI fall back to a fixed development key.
     execution_token_secret: SecretStr | None = None
     execution_token_ttl_seconds: int = Field(default=300, ge=30, le=900)
+    # Credential vault (mos.vault). "aws_kms" in hosted environments, with the vault's own
+    # key; "local" wraps data keys with MOS_VAULT_LOCAL_KEY (or a fixed development key)
+    # and is refused outside local and CI when a key ring is built.
+    vault_provider: Literal["aws_kms", "local"] = "local"
+    vault_kms_key_id: str | None = None
+    vault_kms_region: str = "ap-south-1"
+    vault_local_key: SecretStr | None = None
     # Model gateway (ADR-005, ADR-018). "fake" is deterministic and refused outside local/CI
     # when a gateway is built; "anthropic" needs the Claude API key.
     model_gateway: Literal["anthropic", "fake"] = "fake"

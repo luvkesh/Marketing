@@ -59,6 +59,7 @@ class OrgContext:
     actor_type: str  # user | agent | system | connector
     actor_id: UUID | None
     user_id: UUID | None = None
+    role: str | None = None
     permissions: frozenset[str] = field(default_factory=frozenset)
     brand_ids: frozenset[UUID] | None = None  # None = all brands in the org
 

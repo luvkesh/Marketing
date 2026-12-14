@@ -1,0 +1,67 @@
+from collections.abc import Callable, Coroutine
+from dataclasses import dataclass
+from typing import Annotated, Any
+from uuid import UUID
+
+from fastapi import Depends, Path, Request
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from mos.core.db import OrgContext, user_session
+from mos.core.errors import ProblemError, forbidden, not_found
+from mos.iam import service as iam
+from mos.iam.auth import TokenVerifier
+
+bearer = HTTPBearer(auto_error=False)
+
+
+@dataclass(frozen=True)
+class Principal:
+    user_id: UUID
+    email: str
+
+
+def get_maker(request: Request) -> async_sessionmaker[AsyncSession]:
+    maker: async_sessionmaker[AsyncSession] = request.app.state.sessionmaker
+    return maker
+
+
+Maker = Annotated[async_sessionmaker[AsyncSession], Depends(get_maker)]
+
+
+async def get_principal(
+    request: Request,
+    maker: Maker,
+    creds: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+) -> Principal:
+    verifier: TokenVerifier | None = request.app.state.verifier
+    if creds is None or verifier is None:
+        raise ProblemError(401, "unauthenticated", "bearer token required")
+    claims = verifier.verify(creds.credentials)
+    async with maker() as session, session.begin():
+        user = await iam.upsert_user(session, claims)
+    return Principal(user_id=user.id, email=user.email)
+
+
+CurrentPrincipal = Annotated[Principal, Depends(get_principal)]
+
+
+async def get_org_context(
+    org_id: Annotated[UUID, Path()], principal: CurrentPrincipal, maker: Maker
+) -> OrgContext:
+    async with user_session(principal.user_id, maker) as session:
+        return await iam.context_for(session, org_id, principal.user_id)
+
+
+def require(permission: str) -> Callable[..., Coroutine[Any, Any, OrgContext]]:
+    async def dependency(ctx: Annotated[OrgContext, Depends(get_org_context)]) -> OrgContext:
+        if permission not in ctx.permissions:
+            raise forbidden(permission)
+        return ctx
+
+    return dependency
+
+
+def ensure_brand_access(ctx: OrgContext, brand_id: UUID) -> None:
+    if ctx.brand_ids is not None and brand_id not in ctx.brand_ids:
+        raise not_found("brand")

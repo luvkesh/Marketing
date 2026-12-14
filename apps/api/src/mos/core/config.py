@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, PostgresDsn, RedisDsn
+from pydantic import Field, PostgresDsn, RedisDsn, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -21,6 +21,12 @@ class Settings(BaseSettings):
     )
     redis_url: RedisDsn = Field(default=RedisDsn("redis://localhost:6379/0"))
     dependency_timeout_seconds: float = 2.0
+    # OIDC (provider-agnostic; OD-06). Unset issuer = authentication disabled (all 401).
+    auth_issuer: str | None = None
+    auth_audience: str = "mos-api"
+    auth_jwks_url: str | None = None
+    # Local/CI only: HS256 tokens signed with this secret. Refused in staging/production.
+    auth_dev_secret: SecretStr | None = None
 
 
 @lru_cache

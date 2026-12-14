@@ -1266,6 +1266,22 @@
         "title": "BrandOut",
         "type": "object"
       },
+      "BreakGlassIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "BreakGlassIn",
+        "type": "object"
+      },
       "CalculationIn": {
         "additionalProperties": false,
         "properties": {
@@ -12709,6 +12725,75 @@
           }
         ],
         "summary": "Activate Pause",
+        "tags": [
+          "governance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/governance/pauses/break-glass": {
+      "post": {
+        "description": "Emergency stop: any member of the organization pauses all of it, after confirming a\nrecent second factor (checked once the pause is otherwise valid; refusing rolls it back).\nReleasing it needs `governance.manage`, as for any pause.",
+        "operationId": "break_glass_api_v1_orgs__org_id__governance_pauses_break_glass_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BreakGlassIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PauseOut"
+                }
+              }
+            },
+            "description": "The organization was already paused."
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PauseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Break Glass",
         "tags": [
           "governance"
         ]

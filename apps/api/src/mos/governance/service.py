@@ -183,6 +183,26 @@ async def pause(
     return switch, True
 
 
+async def break_glass(
+    session: AsyncSession, ctx: OrgContext, reason: str
+) -> tuple[PauseSwitch, bool]:
+    """The emergency stop: any member pauses the whole organization (the caller checks MFA
+    step-up). Audited as its own action, so a review can tell it from an ordinary pause;
+    using it again while the organization is paused returns that pause."""
+    switch, created = await pause(
+        session, ctx, scope_type="org", brand_id=None, scope_key=None, reason=reason
+    )
+    await audit.record(
+        session,
+        ctx,
+        "governance.break_glass",
+        "pause_switch",
+        switch.id,
+        {"role": ctx.role, "created": created, "reason": reason},
+    )
+    return switch, created
+
+
 async def release(
     session: AsyncSession, ctx: OrgContext, pause_id: UUID, reason: str | None
 ) -> PauseSwitch:

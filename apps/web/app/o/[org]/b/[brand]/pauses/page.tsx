@@ -1,4 +1,5 @@
 import { Badge, Card, EmptyState, Field, InlineAlert, Input, PageHeader, Select } from "@mos/ui";
+import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
@@ -67,6 +68,13 @@ export default async function PauseSwitches({
           </InlineAlert>
         ) : null}
         {done ? <InlineAlert tone="success" title={done} /> : null}
+        <p className="text-[13px] text-fg-muted">
+          In an emergency any member can pause the whole organization from the{" "}
+          <Link className="underline" href={`/o/${org}/stop`}>
+            emergency stop
+          </Link>{" "}
+          page, after confirming a second factor. Bookmark it.
+        </p>
         <Card role="region" aria-label="Active pauses" className="flex flex-col gap-3">
           <h2 className="font-medium">Active pauses</h2>
           {view.pauses.length === 0 ? (

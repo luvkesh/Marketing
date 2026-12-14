@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #61 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #62 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,11 +12,15 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "emergency stop" (stacked on the pause switches page): backlog 2.4.2, the break-glass part. With it 2.4.2 is complete except campaign pauses in the page (P5).
+  - `/o/{o}/stop`, a page outside the brand pages to bookmark: any member, whatever their role, pauses the whole organization after confirming a second factor. `POST /orgs/{o}/governance/pauses/break-glass` records the pause and a `governance.break_glass` audit event with the member's role; using it while paused returns that pause. Releasing it still needs an owner or admin and a second factor. The Pause switches page links to it.
+  - Chosen without the user: any member may stop (stopping is always safe; whoever notices a problem may not be an admin). Easy to narrow to owners and admins if wanted.
+  - Verified: 2 API tests (a viewer is refused without a second factor and nothing is paused, then stops everything and the gateway denies; a repeat returns the same pause and is audited again; the viewer cannot release, the owner can; reason, outsiders, no token), 1 browser test (stop after confirming a second factor; the status pill shows the organization paused). Full API suite: 1,055 passed; web: 74 unit tests, 20 browser tests.
 - P2 PR "pause switches page" (stacked on task graphs carry on): backlog 2.4.2, the UI part (acceptance: < 5 s effect).
   - Pause switches page (new nav entry): active pauses with who paused them and why, and for owners and admins forms to pause the whole organization, this brand, a department or a channel (this brand or every brand), and Release on each pause. A status pill in the sidebar of every brand page says whether agents can act (Agents can act, Partly paused, Paused: this brand or whole organization or whole platform) and links to the page.
   - Releasing a pause now needs MFA step-up (`governance.pause_release`), because it lets agents act again; pausing never does.
   - Verified: the governance API tests (release refused without a second factor with nothing changed, then accepted), 3 web unit tests, 1 browser test (pause organic social for this brand, an agent's post through the real gateway is denied straight away, pause the organization, release it after confirming a second factor). Full API suite: 1,053 passed; web: 74 unit tests, 19 browser tests.
-  - Not yet: the break-glass URL (next), campaign pauses in the page (no campaigns until P5), the "also pause on platform" option for ads (P5).
+  - Not yet: campaign pauses in the page (no campaigns until P5), the "also pause on platform" option for ads (P5).
 - P2 PR "task graphs carry on" (stacked on live updates): finishes what 2.2.3 left to the relay. A run carries on by itself after a review and when it is resumed.
   - A `TaskGraph` claims its workflow instance on its first round (`temporal_workflow_id`, audited); runs another workflow drives are left alone. Outbox events about a claimed run name its graph as `driver`.
   - The outbox relay wakes the graph (signal-with-start, `graph_changed`) when a task is approved or moves on, a task fails, is rejected or cancelled, a task is added, or the run is resumed from a hold. A running graph reads its graph again before ending; an ended one starts again.

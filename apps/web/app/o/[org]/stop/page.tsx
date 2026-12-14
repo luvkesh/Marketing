@@ -1,0 +1,70 @@
+import { Card, Field, InlineAlert, Input } from "@mos/ui";
+import Link from "next/link";
+
+import { ActionForm } from "@/components/action-form";
+import { api, data } from "@/lib/api";
+
+import { stopEverything } from "./actions";
+
+const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
+
+/**
+ * Break-glass (SECURITY_AND_GOVERNANCE.md §2): one page any member can bookmark, outside the
+ * brand pages, that pauses the whole organization after a second-factor check.
+ */
+export default async function EmergencyStop({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ org: string }>;
+  searchParams: Promise<{ stopped?: string }>;
+}) {
+  const { org } = await params;
+  const stopped = (await searchParams).stopped === "1";
+  const path = `/o/${org}/stop`;
+  const client = await api(path);
+  const orgPath = { params: { path: { org_id: org } } };
+  const [organization, view] = await Promise.all([
+    client.GET("/api/v1/orgs/{org_id}", orgPath).then((r) => data(r, path)),
+    client.GET("/api/v1/orgs/{org_id}/governance/pauses", orgPath).then((r) => data(r, path)),
+  ]);
+  const whole = view.pauses.find((p) => p.scope_type === "org");
+
+  return (
+    <main className="mx-auto flex min-h-screen max-w-xl flex-col gap-6 px-6 py-12">
+      <div>
+        <p className="text-[13px] text-fg-muted">{organization.name}</p>
+        <h1 className="text-2xl font-semibold">Emergency stop</h1>
+        <p className="mt-2 text-sm text-fg-muted">
+          Pauses everything in {organization.name}: no agent or person can start a new external action (publishing,
+          replies, messages, ads, budget changes) until an owner or admin releases it. Any member can use this. You
+          confirm it&apos;s you with your second factor, and the stop is recorded in the audit log.
+        </p>
+      </div>
+      {stopped ? (
+        <InlineAlert tone="success" title={`Everything in ${organization.name} is paused.`}>
+          An owner or admin releases it on the Pause switches page once it is safe.
+        </InlineAlert>
+      ) : null}
+      {whole ? (
+        <Card role="region" aria-label="Organization paused" className="flex flex-col gap-1 text-sm">
+          <p className="font-medium">The whole organization is paused.</p>
+          <p className="text-fg-muted">
+            Since {when(whole.activated_at)}: {whole.reason}
+          </p>
+        </Card>
+      ) : (
+        <Card role="region" aria-label="Stop everything" className="flex flex-col gap-3">
+          <ActionForm action={stopEverything.bind(null, org)} submitLabel="Stop everything" variant="danger">
+            <Field id="stop-reason" label="What is going wrong?">
+              <Input id="stop-reason" name="reason" minLength={3} maxLength={500} required />
+            </Field>
+          </ActionForm>
+        </Card>
+      )}
+      <Link className="text-sm text-fg-muted underline" href={`/o/${org}`}>
+        Back to {organization.name}
+      </Link>
+    </main>
+  );
+}

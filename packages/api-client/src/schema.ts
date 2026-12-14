@@ -1841,6 +1841,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/{account_id}/pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Track Pages
+         * @description The pages an account reads beside its own numbers (backlog 6.3.2): full HTTPS
+         *     addresses the account can read (a Search Console property's pages, say), at most the
+         *     connector's limit. Reading numbers is not an external write, so no gateway action.
+         */
+        put: operations["track_pages_api_v1_orgs__org_id__brands__brand_id__integrations__account_id__pages_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/integrations/{account_id}/revoke": {
         parameters: {
             query?: never;
@@ -4424,6 +4446,11 @@ export interface components {
             revoked_by: string | null;
             /** Status */
             status: string;
+            /**
+             * Tracked Urls
+             * @description Pages it reads beside its own numbers (Core Web Vitals, page numbers).
+             */
+            tracked_urls: string[];
         };
         /** AccountPublishingOut */
         AccountPublishingOut: {
@@ -6739,6 +6766,12 @@ export interface components {
             connectable: boolean;
             /** Metrics */
             metrics: string[];
+            /**
+             * Page Numbers
+             * @description It reads numbers for single pages: the account's tracked pages.
+             * @default false
+             */
+            page_numbers: boolean;
             /** Platform */
             platform: string;
             /**
@@ -9350,6 +9383,11 @@ export interface components {
             /** Version */
             version: string;
             zone: components["schemas"]["ZoneOut"] | null;
+        };
+        /** PagesIn */
+        PagesIn: {
+            /** Urls */
+            urls: string[];
         };
         /** PauseIn */
         PauseIn: {
@@ -17196,6 +17234,43 @@ export interface operations {
             };
             /** @description Successful Response */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    track_pages_api_v1_orgs__org_id__brands__brand_id__integrations__account_id__pages_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PagesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

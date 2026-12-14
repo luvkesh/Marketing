@@ -38,6 +38,8 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
     "Simulated Shopify",
     "Simulated Webflow",
     "Simulated email",
+    "Simulated Search Console",
+    "Simulated Google Analytics",
   ]);
 
   await page.getByLabel("Display name").fill("Demo page");

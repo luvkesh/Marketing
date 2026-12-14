@@ -1,0 +1,15 @@
+key: page_impressions
+version: 1
+name: Page search impressions
+category: search
+unit: count
+direction: higher_is_better
+formula: page_impressions
+inputs:
+  page_impressions: count
+aggregation: sum
+cross_channel_sum_allowed: false
+classification: measured
+decimals: 0
+notes: >-
+  Search Console impressions of one page, one row per page and day; counted by page, so never added to the site's impressions.

@@ -1,0 +1,16 @@
+key: page_search_position
+version: 1
+name: Page average search position
+category: search
+unit: position
+direction: lower_is_better
+formula: page_position_impressions / page_impressions
+inputs:
+  page_position_impressions: position
+  page_impressions: count
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: false
+classification: calculated
+decimals: 1
+notes: >-
+  Impression-weighted over one page's days, as avg_search_position is over the site's daily totals.

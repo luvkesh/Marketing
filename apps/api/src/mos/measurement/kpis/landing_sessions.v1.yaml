@@ -1,0 +1,15 @@
+key: landing_sessions
+version: 1
+name: Landing page sessions
+category: traffic
+unit: count
+direction: higher_is_better
+formula: landing_sessions
+inputs:
+  landing_sessions: count
+aggregation: sum
+cross_channel_sum_allowed: false
+classification: measured
+decimals: 0
+notes: >-
+  Google Analytics sessions that began on one page (its landing page), one row per page and day; every session has one landing page, so pages never count a session twice, but a page's sessions are never added to the site's.

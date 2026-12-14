@@ -1,0 +1,16 @@
+key: page_ctr
+version: 1
+name: Page search click-through rate
+category: search
+unit: percent
+direction: higher_is_better
+formula: page_clicks / page_impressions * 100
+inputs:
+  page_clicks: count
+  page_impressions: count
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: false
+classification: calculated
+decimals: 2
+notes: >-
+  One page's clicks over its impressions in Search Console, over the days asked for.

@@ -156,3 +156,21 @@ https://developers.google.com/speed/docs/insights/rest/v5/pagespeedapi/runpagesp
   whose path contains `nodata`; a record without INP for paths containing `no-inp`; both
   are stored as missing, never zero. A lab run of a path containing `lab-fails` is refused.
   `:auth_expired` and `:rate_limited` accounts refuse every call.
+
+## Page numbers twins (`simulated_search_console`, `simulated_analytics`, P6 6.3.2)
+
+Stand in for the real connectors' page resources (Search Console `page_search`, Google
+Analytics `page_traffic`). Each builds its answer in the shape the real API documents and
+parses it with the real connector's parser, so zero and missing follow the same rules.
+Demo realm only, no network calls; numbers are made up from a hash of the page and the day.
+
+- `simulated_search_console` (channel `organic_search`): the account reference is a domain,
+  read as the domain property `sc-domain:<domain>`, so it reads pages on the domain and its
+  subdomains. Yesterday and today have no final data yet (missing); a page is not listed on
+  about one day in seven, which is a zero for it on a final day.
+- `simulated_analytics` (channel `website`): any HTTPS page. Today is not processed yet
+  (missing); a page with no sessions on a processed day is a zero.
+- A page whose path contains `nodata` is never listed: zero every day. The account
+  reference's last `:` part: `auth_expired` and `rate_limited` refuse every call;
+  `sampled` (Analytics) marks the pages report sampled, so every number is missing;
+  `thresholded` (Analytics) withholds pages with fewer than ten sessions on a day.

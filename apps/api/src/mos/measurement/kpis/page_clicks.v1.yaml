@@ -1,0 +1,15 @@
+key: page_clicks
+version: 1
+name: Page search clicks
+category: search
+unit: count
+direction: higher_is_better
+formula: page_clicks
+inputs:
+  page_clicks: count
+aggregation: sum
+cross_channel_sum_allowed: false
+classification: measured
+decimals: 0
+notes: >-
+  Search Console clicks to one page, one row per page and day. Google counts by page differently from the site's totals (a result showing two pages counts for each), so pages never add up to clicks and are never added to it.

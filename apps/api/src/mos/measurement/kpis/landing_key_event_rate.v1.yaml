@@ -1,0 +1,16 @@
+key: landing_key_event_rate
+version: 1
+name: Landing page key events per session
+category: traffic
+unit: percent
+direction: higher_is_better
+formula: landing_key_events / landing_sessions * 100
+inputs:
+  landing_key_events: count
+  landing_sessions: count
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: false
+classification: calculated
+decimals: 2
+notes: >-
+  Key events per 100 sessions that began on one page; a session can have several key events, so it can pass 100.

@@ -37,8 +37,14 @@ from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
 # they read it. knowledge_document: a document in the brand's knowledge base.
 # metric_calculation: a stored KPI calculation (measurement), with its inputs. web_page: a
 # public page the worker fetched once for a person (ResearchCapture), kept as a snapshot.
-# Search Console queries arrive with their task (3.1.6).
-SOURCE_KINDS = ("reference", "knowledge_document", "metric_calculation", "web_page")
+# search_query_report: Search Console queries over a period, as measurement computed them.
+SOURCE_KINDS = (
+    "reference",
+    "knowledge_document",
+    "metric_calculation",
+    "web_page",
+    "search_query_report",
+)
 # A strongest; D weakest. A finding cannot be graded above its best source's cap.
 GRADES = ("A", "B", "C", "D")
 REALMS = ("live", "demo", "test")
@@ -73,6 +79,10 @@ class ResearchSource(IdMixin, Base):
             ["organization_id", "metric_calculation_id"],
             ["metric_calculation.organization_id", "metric_calculation.id"],
         ),
+        ForeignKeyConstraint(
+            ["organization_id", "search_query_report_id"],
+            ["search_query_report.organization_id", "search_query_report.id"],
+        ),
         CheckConstraint(_in("kind", SOURCE_KINDS), name="kind_valid"),
         CheckConstraint(_in("data_realm", REALMS), name="realm_valid"),
         CheckConstraint(_in("created_by_type", CREATORS), name="creator_valid"),
@@ -83,6 +93,10 @@ class ResearchSource(IdMixin, Base):
         CheckConstraint(
             "(kind = 'metric_calculation') = (metric_calculation_id IS NOT NULL)",
             name="metric_kind_has_calculation",
+        ),
+        CheckConstraint(
+            "(kind = 'search_query_report') = (search_query_report_id IS NOT NULL)",
+            name="query_kind_has_report",
         ),
         CheckConstraint(
             "kind <> 'reference' OR url IS NOT NULL OR publisher IS NOT NULL",
@@ -110,6 +124,7 @@ class ResearchSource(IdMixin, Base):
     excerpt: Mapped[str | None] = mapped_column(Text)
     knowledge_document_id: Mapped[UUID | None]
     metric_calculation_id: Mapped[UUID | None]
+    search_query_report_id: Mapped[UUID | None]
     # A web page: the bytes as fetched, and the text read from them (object storage; the
     # purge deletes both through these *_storage_key columns).
     snapshot_storage_key: Mapped[str | None] = mapped_column(String(500))

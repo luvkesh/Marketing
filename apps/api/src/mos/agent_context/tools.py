@@ -23,7 +23,9 @@ from mos.core.storage import ObjectStore
 from mos.knowledge import documents
 from mos.knowledge.embeddings import Embedder
 from mos.knowledge.search import search
+from mos.measurement import search_queries
 from mos.measurement import service as measurement
+from mos.measurement.models import SearchQueryReport
 from mos.measurement.registry import registry as kpi_registry
 from mos.research import service as research
 from mos.research.models import ResearchSource
@@ -186,6 +188,20 @@ def _explained(found: measurement.Explanation) -> dict[str, Any]:
     return body
 
 
+def _query_report(report: SearchQueryReport) -> dict[str, Any]:
+    return {
+        "report_id": str(report.id),
+        "period": [report.period_start.isoformat(), report.period_end.isoformat()],
+        "data_realm": report.data_realm,
+        "provisional": report.provisional,
+        "days_with_data": report.days_with_data,
+        "terms": report.terms,
+        "totals": report.totals,
+        "queries": report.rows,
+        "notes": report.notes,
+    }
+
+
 async def _content(
     tc: ToolContext, source: ResearchSource, store: ObjectStore | None
 ) -> tuple[Trust, str | None]:
@@ -208,6 +224,13 @@ async def _content(
                 pages = f" (pages {p.page_start}-{p.page_end})" if p.page_start else ""
                 parts.append(f"[passage {p.ordinal}{pages}]\n{p.text}")
             return trust, "\n\n".join(parts) or None
+        case "search_query_report":
+            assert source.search_query_report_id is not None  # noqa: S101 (database check)
+            report = await search_queries.get_report(
+                tc.session, brand, source.search_query_report_id
+            )
+            # The numbers are measured, but each query is text typed by the public.
+            return "untrusted", json.dumps(_query_report(report), ensure_ascii=False)
         case "web_page":
             if store is None or source.text_storage_key is None:
                 return "untrusted", None

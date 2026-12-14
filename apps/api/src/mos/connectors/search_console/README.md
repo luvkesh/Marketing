@@ -82,8 +82,9 @@ last five complete days (`settlement_days` 4) so days Google finalizes later are
   allows 1,200 queries a minute per site and per user); a `search_queries` sync makes one
   call per day inside its one sync.
 - Branded and non-brand splits (`branded_search_impressions`, `gsc_clicks_non_brand`) need
-  each brand's branded-query rules, which do not exist yet (3.1.6, next part); pages are
-  not read.
+  observations of their own; per-query reports split branded and non-branded queries by
+  the brand's search terms (`mos.measurement.search_queries`, 3.1.6 part 2). Pages are not
+  read.
 - Each scheduled sync reads the last five days again for both resources; the limits page
   advises against re-pulling the same data, so this is a candidate for reading only days
   not yet final once a real property shows the load.

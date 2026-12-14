@@ -16,6 +16,7 @@ from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.knowledge.models import VERIFIED_STATUSES, KnowledgeDocument
+from mos.measurement import search_queries
 from mos.measurement.models import MetricCalculation
 from mos.measurement.registry import registry
 from mos.research.models import GRADES, ResearchFinding, ResearchFindingSource, ResearchSource
@@ -226,6 +227,40 @@ async def add_metric(
             excerpt=excerpt,
             metric_calculation_id=calculation.id,
             data_realm=calculation.data_realm,
+            created_by_type="user" if ctx.actor_type == "user" else "agent",
+            created_by_id=ctx.actor_id,
+        ),
+    )
+
+
+async def add_query_report(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    *,
+    report_id: UUID,
+    excerpt: str | None,
+) -> ResearchSource:
+    """A stored Search Console query report of the brand, as measurement computed it. Its
+    counts are measured (A); a provisional report (the source may still revise the numbers)
+    is at most B."""
+    report = await search_queries.get_report(session, brand_id, report_id)
+    period = f"{report.period_start.isoformat()} to {report.period_end.isoformat()}"
+    return await record_source(
+        session,
+        ctx,
+        ResearchSource(
+            organization_id=ctx.org_id,
+            brand_id=brand_id,
+            kind="search_query_report",
+            max_grade="B" if report.provisional else "A",
+            title=f"Search queries, {period}",
+            publisher="Measurement (Search Console)",
+            retrieved_at=report.computed_at,
+            content_hash=report.content_hash,
+            excerpt=excerpt,
+            search_query_report_id=report.id,
+            data_realm=report.data_realm,
             created_by_type="user" if ctx.actor_type == "user" else "agent",
             created_by_id=ctx.actor_id,
         ),

@@ -55,6 +55,9 @@ notes: Impressions definition differs by platform; compare within channel+format
 
 Full list of PRD §12 metrics is loaded as metric keys (observations) even where no derived KPI exists; brand-survey metrics (aided/unaided awareness, consideration, NPS) are `measured` only when from a configured survey source with sample size stored.
 
+### Search Console query reports (3.1.6)
+A query report (`mos.measurement.search_queries`) sums the per-query observations over a period in code: clicks and impressions per query, CTR and impression-weighted position as ratios of sums (none without impressions), and the days the query was listed. A query is **branded** when it contains one of the brand's search terms as whole words after case folding (`aertrip` matches "AerTrip hotels" and "aertrip.com login", not "aertrips"); the terms are stored on the report. Without terms, the branded and non-branded totals are unavailable, never zero. Two sources reporting the same query and day (for example a domain property and a URL-prefix property of the same site) are refused until one is chosen. A report is provisional while a source's settlement window covers its last day. `branded_search_impressions` and `gsc_clicks_non_brand` stay single-input KPIs for now; the report gives the branded split over the listed queries.
+
 ## 3. Calculation rules
 1. **Ratio of sums**, not mean of ratios, when aggregating across entities/periods.
 2. **Currency**: convert at the FX snapshot of the transaction date; record FX source; reporting currency per org.

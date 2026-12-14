@@ -9,6 +9,11 @@
   value is present, missing or withheld; missing is never stored as 0.
 - ``metric_calculation``: append-only KPI results with the registry version, the inputs
   (observation ids) and the classification (backlog 2.6.4).
+- ``search_term``: a brand's search terms (backlog 3.1.6). A Search Console query containing
+  one, as whole words, is branded. Removing a term archives it.
+- ``search_query_report``: append-only per-query totals over a period, computed from the
+  Search Console query observations with the terms of the moment (backlog 3.1.6); research
+  cites one as a source.
 
 Only this module writes these tables (CLAUDE.md constraint 5); the app role may insert and
 read observations and calculations but never update or delete them.
@@ -25,6 +30,7 @@ from sqlalchemy import (
     CheckConstraint,
     Date,
     DateTime,
+    ForeignKey,
     ForeignKeyConstraint,
     Index,
     Integer,
@@ -32,6 +38,7 @@ from sqlalchemy import (
     String,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
@@ -221,6 +228,72 @@ class MetricCalculation(IdMixin, Base):
     inputs: Mapped[dict[str, Any]] = mapped_column(JSONB)
     provisional: Mapped[bool] = mapped_column(Boolean, default=False)
     data_realm: Mapped[str] = mapped_column(String(10))
+    computed_by_type: Mapped[str] = mapped_column(String(20))
+    computed_by_id: Mapped[UUID | None]
+    computed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class SearchTerm(IdMixin, Base):
+    __tablename__ = "search_term"
+    __table_args__ = (
+        brand_fk(),
+        CheckConstraint("char_length(term) BETWEEN 2 AND 100", name="term_length"),
+        CheckConstraint("(archived_at IS NULL) = (archived_by IS NULL)", name="archived_has_who"),
+        # One active rule per term and brand; an archived term may be added again.
+        Index(
+            "uq_search_term_active",
+            "brand_id",
+            "term",
+            unique=True,
+            postgresql_where=text("archived_at IS NULL"),
+        ),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    # Case-folded, with single spaces (search_queries.normalize).
+    term: Mapped[str] = mapped_column(String(100))
+    created_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    archived_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+
+
+class SearchQueryReport(IdMixin, Base):
+    __tablename__ = "search_query_report"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "data_source_id"], ["data_source.organization_id", "data_source.id"]
+        ),
+        CheckConstraint(_in("data_realm", REALMS), name="realm_valid"),
+        CheckConstraint("period_end >= period_start", name="period_order"),
+        CheckConstraint("content_hash ~ '^[0-9a-f]{64}$'", name="hash_hex"),
+        Index("ix_search_query_report_brand", "brand_id", "computed_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    period_start: Mapped[date] = mapped_column(Date)
+    period_end: Mapped[date] = mapped_column(Date)
+    # One source when several report the same queries; otherwise every source of the realm.
+    data_source_id: Mapped[UUID | None]
+    data_realm: Mapped[str] = mapped_column(String(10))
+    # The brand's active terms when it was computed.
+    terms: Mapped[list[str]] = mapped_column(JSONB)
+    # The top queries: query, clicks, impressions, ctr, position, days, branded.
+    rows: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    # All listed queries, and the branded and non-branded parts (null without terms).
+    totals: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    days_with_data: Mapped[int] = mapped_column(Integer)
+    source_ids: Mapped[list[str]] = mapped_column(JSONB)
+    provisional: Mapped[bool] = mapped_column(Boolean)
+    notes: Mapped[list[str]] = mapped_column(JSONB)
+    # SHA-256 of what the report states (search_queries.content_hash).
+    content_hash: Mapped[str] = mapped_column(String(64))
     computed_by_type: Mapped[str] = mapped_column(String(20))
     computed_by_id: Mapped[UUID | None]
     computed_at: Mapped[datetime] = mapped_column(

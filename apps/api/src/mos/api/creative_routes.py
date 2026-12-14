@@ -13,7 +13,7 @@ from mos.api.deps import BrandScope, Maker, Media, Store, brand_scope
 from mos.api.knowledge_routes import AvScanner, Limits
 from mos.core.db import tenant_session
 from mos.core.errors import not_found
-from mos.creative import assets, generations, licences
+from mos.creative import assets, generations, licences, renders, templates
 from mos.creative.inspect import IMAGE_TYPES
 from mos.creative.models import MAX_TAGS, AssetLicense, AssetVersion, CreativeAsset
 from mos.model_gateway.media import ASPECT_RATIOS, MAX_PROMPT, MAX_SEED, ImageRequest
@@ -216,6 +216,51 @@ def _asset_out(
         current_version=AssetVersionOut.model_validate(current) if current else None,
         licence=AssetLicenceOut.model_validate(licence) if licence else None,
         licence_state=licences.state(licence, on),
+    )
+
+
+class TemplateIn(BaseModel):
+    """The next version of the template ``asset_id``, or the first of a new template named
+    ``title``. The layout the brand already keeps returns that version."""
+
+    model_config = ConfigDict(extra="forbid")
+    asset_id: UUID | None = None
+    title: str | None = Field(default=None, max_length=200)
+    tags: list[Tag] = Field(default_factory=list, max_length=MAX_TAGS)
+    layout: templates.Layout
+
+
+class TemplateOut(BaseModel):
+    asset: AssetOut
+    version: AssetVersionOut
+    reused: bool = Field(description="The brand already kept this layout.")
+
+
+class RenderIn(BaseModel):
+    """Fills a template version's slots: texts by text slot, the brand's stored image and
+    logo versions by image and logo slot. The same inputs return the render already made."""
+
+    model_config = ConfigDict(extra="forbid")
+    template_version_id: UUID
+    title: str = Field(min_length=1, max_length=200)
+    tags: list[Tag] = Field(default_factory=list, max_length=MAX_TAGS)
+    texts: dict[str, Annotated[str, Field(max_length=templates.MAX_TEXT)]] = Field(
+        default_factory=dict, max_length=templates.MAX_SLOTS
+    )
+    images: dict[str, UUID] = Field(default_factory=dict, max_length=templates.MAX_SLOTS)
+
+
+class RenderFindingOut(BaseModel):
+    slot: str
+    rule: str
+
+
+class RenderOut(BaseModel):
+    asset: AssetOut
+    version: AssetVersionOut
+    reused: bool = Field(description="An earlier render of the same inputs.")
+    findings: list[RenderFindingOut] = Field(
+        description="Text whose contrast with what is behind it is too low; QA reads these."
     )
 
 
@@ -439,6 +484,81 @@ async def generate_image(
             reused=made.reused,
             cost_nanos=made.cost_nanos,
             currency=made.currency,
+        )
+    if not made.reused:
+        background.add_task(
+            assets.verify, maker, s.ctx, store, scanner, limits, s.brand_id, made.version.id
+        )
+    return out
+
+
+@router.post("/assets/templates", response_model=TemplateOut, status_code=201)
+async def save_template(body: TemplateIn, s: Write, maker: Maker, store: Store) -> TemplateOut:
+    """Keeps a layout as a template version (201, ``stored``) or returns the brand's version
+    with the same layout (``reused``). 422 ``title_required``, ``not_a_template``; 409
+    ``asset_archived``."""
+    async with tenant_session(s.ctx, maker) as session:
+        saved = await renders.save_template(
+            session,
+            s.ctx,
+            store,
+            s.brand_id,
+            body.layout,
+            asset_id=body.asset_id,
+            title=body.title,
+            tags=body.tags,
+        )
+        return TemplateOut(
+            asset=await _one(session, saved.asset),
+            version=AssetVersionOut.model_validate(saved.version),
+            reused=saved.reused,
+        )
+
+
+@router.get("/asset-versions/{version_id}/layout", response_model=templates.Layout)
+async def template_layout(
+    version_id: UUID, s: Read, maker: Maker, store: Store
+) -> templates.Layout:
+    """A template version's layout, to edit and save as the next version."""
+    async with tenant_session(s.ctx, maker) as session:
+        _, _, layout = await renders.layout_of(session, store, s.brand_id, version_id)
+        return layout
+
+
+@router.post("/assets/renders", response_model=RenderOut, status_code=201)
+async def render_template(
+    body: RenderIn,
+    s: Write,
+    maker: Maker,
+    store: Store,
+    scanner: AvScanner,
+    limits: Limits,
+    background: BackgroundTasks,
+) -> RenderOut:
+    """Draws a template version with the inputs as a new image asset (201; ``verifying``
+    until the upload checks finish) or returns the render of the same inputs (``reused``).
+    422 ``inputs_invalid`` (slots unknown or required ones empty), ``inputs_unusable``
+    (an image not stored, archived, of the wrong kind or without a licence valid today),
+    ``text_overflow``, ``unreadable_image``; 404 when the template version is not the
+    brand's."""
+    async with tenant_session(s.ctx, maker) as session:
+        made = await renders.render(
+            session,
+            s.ctx,
+            store,
+            s.brand_id,
+            body.template_version_id,
+            body.texts,
+            body.images,
+            title=body.title,
+            tags=body.tags,
+            max_image_bytes=limits.max_bytes,
+        )
+        out = RenderOut(
+            asset=await _one(session, made.asset),
+            version=AssetVersionOut.model_validate(made.version),
+            reused=made.reused,
+            findings=[RenderFindingOut(**f) for f in made.findings],
         )
     if not made.reused:
         background.add_task(

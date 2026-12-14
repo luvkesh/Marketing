@@ -11,6 +11,13 @@ quality is left to people (TESTING_STRATEGY.md).
 
 ``run`` executes every case through the agent runtime (drafts included), so each case is a
 recorded execution with its real cost under the organization the evals run in.
+
+Promotion gate: ``eval_results.json`` holds one record per evaluated version (written by
+``python -m mos.cli agents-eval``, reviewed in the pull request). An active version needs a
+record for its exact definition, a score of at least ``PASS_THRESHOLD``, and, when an
+earlier version exists, a score no lower than that version's on the same eval set in the
+same run (``baseline_score``). Only the versions in ``UNEVALUATED`` were activated before
+evals existed; they are evaluated once a model provider key is available.
 """
 
 import hashlib
@@ -18,6 +25,7 @@ import json
 import re
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Final, Literal
@@ -30,7 +38,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.agents import runtime
 from mos.agents.contracts import CONTRACTS
 from mos.agents.definition import AgentDefinition
-from mos.agents.registry import registry
+from mos.agents.registry import Registry, fingerprint, registry
 from mos.core.db import OrgContext
 from mos.model_gateway.service import Gateway
 
@@ -38,6 +46,9 @@ EVAL_SETS_DIR: Final = Path(__file__).parent / "eval_sets"
 MIN_CASES: Final = 5
 # The share of cases a version must pass (promotion also needs no drop from the last version).
 PASS_THRESHOLD: Final = 0.8
+RESULTS_FILE: Final = Path(__file__).parent / "eval_results.json"
+# Active before evals existed. Do not add to this: new active versions need eval results.
+UNEVALUATED: Final = frozenset({"d10.data_analyst@1", "d5.brand_guardian@1", "cmo.planner@1"})
 
 
 class _Strict(BaseModel):
@@ -278,3 +289,83 @@ def _resolve(value: Any, path: str) -> Iterator[Any]:
 
 def _text(value: Any) -> str:
     return (value if isinstance(value, str) else json.dumps(value, default=str)).casefold()
+
+
+# --- promotion gate ------------------------------------------------------------------------
+
+
+class EvalRecord(_Strict):
+    definition_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    eval_set_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    score: float = Field(ge=0, le=1)
+    cases: int = Field(ge=1)
+    # The previous version, run on the same eval set in the same run.
+    baseline: str | None = None
+    baseline_score: float | None = Field(default=None, ge=0, le=1)
+    # provider/model that answered, and the routing table version.
+    route: str
+    run_on: date
+    cost_nanos: int = Field(ge=0)
+
+
+def results(path: Path = RESULTS_FILE) -> dict[str, EvalRecord]:
+    raw: dict[str, Any] = json.loads(path.read_text("utf-8")) if path.exists() else {}
+    return {ref: EvalRecord.model_validate(record) for ref, record in raw.items()}
+
+
+def record_for(
+    definition: AgentDefinition,
+    report: EvalReport,
+    baseline: EvalReport | None,
+    *,
+    route: str,
+    run_on: date,
+) -> EvalRecord:
+    if baseline is not None and baseline.eval_set_digest != report.eval_set_digest:
+        raise ValueError("the baseline ran on another eval set")
+    return EvalRecord(
+        definition_hash=fingerprint(definition),
+        eval_set_digest=report.eval_set_digest,
+        score=round(report.score, 4),
+        cases=len(report.results),
+        baseline=baseline.agent if baseline else None,
+        baseline_score=round(baseline.score, 4) if baseline else None,
+        route=route,
+        run_on=run_on,
+        cost_nanos=report.cost_nanos + (baseline.cost_nanos if baseline else 0),
+    )
+
+
+def previous_version(reg: Registry, definition: AgentDefinition) -> AgentDefinition | None:
+    earlier = [
+        d for d in reg.versions() if d.id == definition.id and d.version < definition.version
+    ]
+    return max(earlier, key=lambda d: d.version, default=None)
+
+
+def promotion_problems(reg: Registry, records: dict[str, EvalRecord]) -> list[str]:
+    """Why active versions may not be active; empty when every one passed its evals."""
+    problems = []
+    for definition in reg.versions():
+        if definition.status != "active":
+            continue
+        ref = definition.ref
+        record = records.get(ref)
+        if record is None:
+            if ref not in UNEVALUATED:
+                problems.append(f"{ref} is active without eval results")
+            continue
+        if record.definition_hash != fingerprint(definition):
+            problems.append(f"{ref}: the eval results are for another definition")
+        if record.score < PASS_THRESHOLD:
+            problems.append(f"{ref}: scored {record.score}, needs {PASS_THRESHOLD}")
+        previous = previous_version(reg, definition)
+        if previous is None:
+            continue
+        if record.baseline != previous.ref or record.baseline_score is None:
+            problems.append(f"{ref}: needs a baseline run of {previous.ref} on the same set")
+        elif record.score < record.baseline_score:
+            problems.append(
+                f"{ref}: scored {record.score}, below {previous.ref} ({record.baseline_score})"
+            )
+    return problems

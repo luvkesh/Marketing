@@ -4,18 +4,22 @@ runner that tells a careful model from a careless one."""
 import json
 import re
 from collections.abc import AsyncIterator
+from datetime import date
 from pathlib import Path
 from typing import Any
 
 import pytest
 from httpx import AsyncClient
 
+from mos import cli
 from mos.agents import evaluation
 from mos.agents.contracts import BrandReview
 from mos.agents.evaluation import Case, Check, EvalSet
-from mos.agents.registry import registry
+from mos.agents.registry import Registry, fingerprint, registry
 from mos.agents.runtime import Execution
 from mos.agents.validation import Issue
+from mos.core import db
+from mos.core.config import Settings
 from mos.core.db import tenant_session
 from mos.core.ids import uuid7
 from mos.model_gateway.service import Gateway
@@ -288,3 +292,92 @@ async def test_a_run_can_be_limited_to_some_cases(test_db: DbHandles, org: Org) 
 def test_eval_set_model_rejects_unknown_tags() -> None:
     with pytest.raises(ValueError, match="tags"):
         EvalSet.model_validate({"agent": "x", "cases": [{**_case("abc", ["nice"]), "input": {}}]})
+
+
+# --- promotion gate ------------------------------------------------------------------------
+
+
+def test_active_versions_pass_the_promotion_gate() -> None:
+    assert evaluation.promotion_problems(registry(), evaluation.results()) == []
+    # The allowlist only holds the first versions, activated before evals existed.
+    for ref in evaluation.UNEVALUATED:
+        agent_id, _, version = ref.partition("@")
+        found = registry().get(agent_id, int(version))
+        assert found is not None
+        assert found.version == 1
+
+
+def _record(definition: Any, **fields: Any) -> evaluation.EvalRecord:
+    base: dict[str, Any] = {
+        "definition_hash": fingerprint(definition),
+        "eval_set_digest": "a" * 64,
+        "score": 0.9,
+        "cases": 6,
+        "baseline": "d5.brand_guardian@1",
+        "baseline_score": 0.8,
+        "route": "anthropic/claude-opus-5-5 (routing v7)",
+        "run_on": "2026-12-13",
+        "cost_nanos": 1,
+    }
+    return evaluation.EvalRecord.model_validate(base | fields)
+
+
+def test_a_new_version_needs_results_at_least_as_good_as_the_last() -> None:
+    v1 = registry().get("d5.brand_guardian", 1)
+    assert v1 is not None
+    v2 = v1.model_copy(update={"version": 2, "instructions": v1.instructions + "\nBe brief."})
+    reg = Registry([*registry().versions(), v2])
+    ref = "d5.brand_guardian@2"
+    cases: list[tuple[dict[str, Any], str | None]] = [
+        ({}, "d5.brand_guardian@2 is active without eval results"),
+        ({ref: _record(v1)}, "the eval results are for another definition"),
+        ({ref: _record(v2, score=0.7, baseline_score=0.6)}, "scored 0.7, needs 0.8"),
+        ({ref: _record(v2, baseline=None, baseline_score=None)}, "needs a baseline run"),
+        ({ref: _record(v2, score=0.85, baseline_score=0.9)}, "below d5.brand_guardian@1"),
+        ({ref: _record(v2)}, None),
+        # A draft is not gated.
+    ]
+    for records, expected in cases:
+        problems = evaluation.promotion_problems(reg, records)
+        if expected is None:
+            assert problems == []
+        else:
+            assert len(problems) == 1, problems
+            assert expected in problems[0]
+    draft = Registry([*registry().versions(), v2.model_copy(update={"status": "draft"})])
+    assert evaluation.promotion_problems(draft, {}) == []
+
+
+def test_records_compare_runs_on_the_same_set() -> None:
+    v1 = registry().get("d5.brand_guardian", 1)
+    assert v1 is not None
+    report = evaluation.EvalReport("d5.brand_guardian@1", "b" * 64, ())
+    other = evaluation.EvalReport("d5.brand_guardian@0", "c" * 64, ())
+    with pytest.raises(ValueError, match="another eval set"):
+        evaluation.record_for(v1, report, other, route="r", run_on=date(2026, 12, 13))
+
+
+@pytest.mark.integration
+async def test_the_eval_command_records_a_version_s_result(
+    test_db: DbHandles, org: Org, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    results_file = tmp_path / "eval_results.json"
+    monkeypatch.setattr(evaluation, "RESULTS_FILE", results_file)
+    monkeypatch.setattr(
+        cli, "get_settings", lambda: Settings(environment="ci", model_gateway="fake")
+    )
+    monkeypatch.setattr(db, "get_sessionmaker", lambda: test_db.app_maker)
+
+    out = json.loads(
+        await cli._agents_eval("d5.brand_guardian", None, str(org.org_id), str(org.brand_id), True)
+    )
+    stored = json.loads(results_file.read_text())
+    assert stored["d5.brand_guardian@1"] == out["record"]
+    record = evaluation.EvalRecord.model_validate(out["record"])
+    assert record.cases == 6
+    assert record.baseline is None
+    assert record.route.startswith("fake/fake-echo (routing v")
+    assert record.eval_set_digest == evaluation.eval_sets()["d5.brand_guardian"].digest
+    # The fake model's answers are meaningless, so some cases fail and are listed.
+    assert record.score < 1
+    assert out["failed"]["d5.brand_guardian@1"]

@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #44 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #45 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,10 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "eval promotion gate" (stacked on agent evals): backlog 2.1.6 acceptance, a regression blocks agent version promotion.
+  - `mos/agents/eval_results.json` records each evaluated version (fingerprint, eval set digest, score, previous version's score in the same run, route, date, cost). `python -m mos.cli agents-eval <agent> [--version n] --org --brand [--write]` runs the version and its predecessor with this environment's gateway.
+  - The suite fails when an active version has no record for its exact definition, scores under 80%, or scores below its predecessor. Exempt: the three v1 agents, activated before evals existed, until a provider key allows a live run.
+  - Verified: 4 more tests (the gate on the real registry, each refusal for a synthetic v2, baselines from another set refused, the command end to end on the fake model).
 - P2 PR "agent evals" (stacked on the ledger fix): backlog 2.1.6, first part.
   - `mos.agents.evaluation`: eval sets per agent in `mos/agents/eval_sets/` (golden, edge and adversarial cases; inputs checked against every version's contract; at least 5 cases and one adversarial per active agent), deterministic grading (status, absent validation codes, checks on output paths), and a runner through the agent runtime; 80% of cases to pass.
   - Eval sets for the data analyst (6 cases), the Brand Guardian (6) and the CMO planner (5).

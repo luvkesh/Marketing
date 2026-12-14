@@ -535,3 +535,40 @@ class OpportunitySuggestionReport(BaseModel):
     suggestion_id: UUID
     status: str
     reason: str | None = None
+
+
+PUBLICATION_CHANGED = "publication_changed"
+
+
+class PublishRequest(BaseModel):
+    """Publish one publication at its time (``Publish``, backlog 5.3.2). Started by the
+    outbox relay when a publication is scheduled by API, and signalled when it is
+    rescheduled or cancelled."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    publication_id: UUID
+    # How often it is read again in case a signal was missed, and while it waits for an
+    # approval (tests shorten them).
+    recheck_seconds: int = Field(default=3_600, ge=1, le=86_400)
+    approval_poll_seconds: int = Field(default=300, ge=1, le=86_400)
+    # Waits before trying again are the engine's (rate limits, unknown outcomes) times this.
+    retry_scale: float = Field(default=1.0, gt=0, le=1.0)
+    # Loops before the run continues as new, so its history stays short.
+    rounds_per_run: int = Field(default=200, ge=1, le=1000)
+
+    @property
+    def workflow_id(self) -> str:
+        return f"publish:{self.publication_id}"
+
+
+class PublicationState(BaseModel):
+    status: str
+    scheduled_at: datetime | None = None
+    retry_after_seconds: float | None = None
+    final: bool = False
+
+
+class PublishReport(BaseModel):
+    status: str
+    attempts: int = 0

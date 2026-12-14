@@ -28,6 +28,7 @@ from mos.governance.models import Approval
 from mos.integrations import credentials as sign_ins
 from mos.integrations import service as integrations
 from mos.integrations.credentials import CredentialAccess
+from mos.integrations.service import TokenConfig
 from mos.measurement import service as measurement
 from mos.orchestration import (
     adaptation_production,
@@ -66,6 +67,7 @@ from mos.orchestration.types import (
     OrgDeletionRequest,
     ProfileDraftRunRequest,
     ProfileDraftStep,
+    PublicationState,
     ResearchQuestionRunRequest,
     ResearchQuestionStep,
     RetentionReport,
@@ -83,6 +85,7 @@ from mos.orchestration.types import (
     WebCaptureRequest,
 )
 from mos.outbox.stream import stream_key
+from mos.publishing import engine as publishing
 from mos.research import capture as captures
 from mos.research import site as sites
 from mos.research.fetch import FetchUnavailableError, PageFetcher
@@ -841,3 +844,46 @@ async def _heartbeats(limit: timedelta | None) -> AsyncIterator[None]:
 
 def _system(org_id: UUID) -> OrgContext:
     return OrgContext(org_id=org_id, actor_type="system", actor_id=None)
+
+
+def _state(found: publishing.Attempt) -> PublicationState:
+    return PublicationState(
+        status=found.status,
+        scheduled_at=found.scheduled_at,
+        retry_after_seconds=found.retry_after_seconds,
+        final=found.final,
+    )
+
+
+@dataclass
+class PublishCheckActivities:
+    """Where a publication stands (orchestration pool)."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="publish_check")
+    async def check(self, org_id: UUID, publication_id: UUID) -> PublicationState:
+        async with tenant_session(_system(org_id), self.maker) as session:
+            return _state(await publishing.check(session, publication_id))
+
+
+@dataclass
+class PublishActivities:
+    """One attempt to publish (connectors pool: it calls the platform through the connector
+    worker step, with a single-use execution token)."""
+
+    maker: async_sessionmaker[AsyncSession]
+    store: ObjectStore
+    limiter: RateLimiter | None
+    tokens: TokenConfig | None
+
+    @activity.defn(name="publish_attempt")
+    async def attempt(self, org_id: UUID, publication_id: UUID) -> PublicationState:
+        if self.tokens is None:
+            raise ApplicationError("execution tokens are not configured", type="publish_setup")
+        ctx = _system(org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            found = await publishing.attempt(
+                session, ctx, self.store, self.tokens, publication_id, self.limiter
+            )
+        return _state(found)

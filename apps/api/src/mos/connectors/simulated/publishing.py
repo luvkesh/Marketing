@@ -11,12 +11,16 @@ post. That is what lets tests show that the engine, not the platform, prevents d
 Posts live in this process's memory (``sent`` and ``posts`` read them in tests); a restarted
 worker starts with an empty platform, which only matters for demo data.
 
-Failure injection for tests and demos:
+A post belongs to what was sent: the payload's ``publication_id`` when there is one (every
+attempt to publish a publication sends it), else the action's idempotency key.
 
-- account reference ending in ``:auth_expired`` or ``:rate_limited``: every send raises that;
-- payload ``"simulate"``: ``"fail"`` (refused), ``"unknown"`` (the post is made but the answer
-  is lost), ``"lost_once"`` (the first send never arrives and its answer is lost),
-  ``"transient_once"`` (the first send raises a transient error before arriving).
+Failure injection for tests and demos, by payload ``"simulate"`` or by the account
+reference's last ``:`` part (``demo-ig:unknown``):
+
+- ``auth_expired`` or ``rate_limited``: every send raises that;
+- ``fail``: refused; ``unknown``: the post is made but the answer is lost;
+- ``lost_once``: the first send never arrives and its answer is lost;
+- ``transient_once``: the first send raises a transient error before arriving.
 """
 
 import hashlib
@@ -45,6 +49,9 @@ from mos.connectors.sdk import (
 )
 
 ACTIONS = ("content.publish", "content.edit_published", "content.delete")
+FAILURES = frozenset(
+    {"auth_expired", "rate_limited", "fail", "unknown", "lost_once", "transient_once"}
+)
 # Reserved for documentation and tests (RFC 2606): never resolves, so a simulated link can
 # never be mistaken for a real post.
 URL_BASE = "https://simulated.invalid"
@@ -110,11 +117,25 @@ PUBLISHING: dict[str, Publishing] = {
 }
 
 
+def _sent_as(action: ApprovedAction) -> str:
+    """What a send is for: its publication, or else its idempotency key."""
+    publication = action.payload.get("publication_id")
+    return str(publication) if publication else action.idempotency_key
+
+
+def _failure(account: Account, action: ApprovedAction) -> str | None:
+    simulate = action.payload.get("simulate")
+    if isinstance(simulate, str):
+        return simulate
+    suffix = account.account_ref.rpartition(":")[2]
+    return suffix if ":" in account.account_ref and suffix in FAILURES else None
+
+
 @dataclass
 class _Post:
     ref: str
     account_ref: str
-    idempotency_key: str
+    sent_as: str
     format: str
     copy: dict[str, Any]
     media: int
@@ -154,18 +175,19 @@ class SimulatedPublisher:
 
     # What the simulated platform holds, for tests.
 
-    def sent(self, account_ref: str, idempotency_key: str) -> int:
-        """How many times this action was sent to the platform."""
-        return self._platform.sends[(account_ref, idempotency_key)]
+    def sent(self, account_ref: str, sent_as: str) -> int:
+        """How many times this publication (or action) was sent to the platform."""
+        return self._platform.sends[(account_ref, sent_as)]
 
-    def posts(self, account_ref: str, idempotency_key: str | None = None) -> list[str]:
-        """The live posts on an account (made by one action, if given), oldest first."""
+    def posts(self, account_ref: str, sent_as: str | None = None) -> list[str]:
+        """The live posts on an account (made for one publication or action, if given),
+        oldest first."""
         return [
             p.ref
             for p in self._platform.posts.values()
             if p.account_ref == account_ref
             and not p.deleted
-            and (idempotency_key is None or p.idempotency_key == idempotency_key)
+            and (sent_as is None or p.sent_as == sent_as)
         ]
 
     def reset(self) -> None:
@@ -202,11 +224,11 @@ class SimulatedPublisher:
         if not isinstance(copy, dict) or not copy:
             raise PermanentError("nothing to publish: the copy is empty")
         media = payload.get("media") or []
-        digest = hashlib.sha256(f"{account.account_ref}|{action.idempotency_key}|{n}".encode())
+        digest = hashlib.sha256(f"{account.account_ref}|{_sent_as(action)}|{n}".encode())
         post = _Post(
             ref=f"sim{self.channel}_{digest.hexdigest()[:16]}",
             account_ref=account.account_ref,
-            idempotency_key=action.idempotency_key,
+            sent_as=_sent_as(action),
             format=fmt,
             copy=dict(copy),
             media=len(media) if isinstance(media, list) else 0,
@@ -225,14 +247,14 @@ class SimulatedPublisher:
         self._demo_only(account)
         if action.action_type not in self.profile.actions:
             raise PermanentError(f"{self.channel} does not support {action.action_type}")
-        if account.account_ref.endswith(":auth_expired"):
+        simulate = _failure(account, action)
+        if simulate == "auth_expired":
             raise AuthExpiredError("simulated sign-in expired")
-        if account.account_ref.endswith(":rate_limited"):
+        if simulate == "rate_limited":
             raise RateLimitedError(60)
-        key = (account.account_ref, action.idempotency_key)
+        key = (account.account_ref, _sent_as(action))
         self._platform.sends[key] += 1
         n = self._platform.sends[key]
-        simulate = action.payload.get("simulate")
         if simulate == "fail":
             raw = json.dumps({"error": "simulated rejection"}).encode()
             return ExecutionResult("failed", None, raw, "simulated rejection")
@@ -277,7 +299,7 @@ class SimulatedPublisher:
         self, account: Account, action: ApprovedAction
     ) -> ExecutionResult | None:
         self._demo_only(account)
-        refs = self.posts(account.account_ref, action.idempotency_key)
+        refs = self.posts(account.account_ref, _sent_as(action))
         if not refs:
             return None
         post = self._platform.posts[refs[0]]

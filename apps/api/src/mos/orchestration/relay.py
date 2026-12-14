@@ -34,6 +34,9 @@ turned into Temporal calls:
 - ``opportunities.suggestions_requested`` starts ``OpportunitySuggestion``, which has the
   opportunity analyst answer once (its candidates then wait for people, or the request
   fails);
+- ``publishing.publication.scheduled`` (by API) starts ``Publish``, which publishes it at its
+  time, and ``publishing.publication.rescheduled`` / ``cancelled`` signal it to read the
+  publication again (signal-with-start, so a rescheduled hold starts a new run);
 - ``org.deletion_scheduled`` starts ``OrgDeletion``, which purges the organization when the
   deletion is due, and ``org.deletion_cancelled`` signals it to read the deletion again;
 - events about a workflow run that a ``TaskGraph`` drives (the event names it as the run's
@@ -69,6 +72,7 @@ from mos.orchestration.types import (
     APPROVAL_DECIDED,
     DELETION_CHANGED,
     GRAPH_CHANGED,
+    PUBLICATION_CHANGED,
     AccountSyncRequest,
     AdaptationProductionRunRequest,
     ApprovalWaitRequest,
@@ -79,6 +83,7 @@ from mos.orchestration.types import (
     OpportunitySuggestionRunRequest,
     OrgDeletionRequest,
     ProfileDraftRunRequest,
+    PublishRequest,
     ResearchQuestionRunRequest,
     SignInReleaseRequest,
     SiteReadRequest,
@@ -94,6 +99,7 @@ from mos.orchestration.workflows import (
     OpportunitySuggestionWorkflow,
     OrgDeletionWorkflow,
     ProfileDraftWorkflow,
+    PublishWorkflow,
     ResearchQuestionWorkflow,
     SignInReleaseWorkflow,
     SiteReadWorkflow,
@@ -140,6 +146,9 @@ class Relay:
             "creative.adaptation_production_requested": self._start_adaptation_production,
             "research.question_asked": self._start_research_question,
             "opportunities.suggestions_requested": self._start_opportunity_suggestion,
+            "publishing.publication.scheduled": self._start_publish,
+            "publishing.publication.rescheduled": self._start_publish,
+            "publishing.publication.cancelled": self._signal_publish,
         }
 
     async def deliver(self, event: OutboxEvent) -> None:
@@ -304,6 +313,26 @@ class Relay:
                 id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
                 id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
             )
+
+    async def _start_publish(self, event: OutboxEvent) -> None:
+        """Signal-with-start: a waiting run reads the publication again at once; otherwise a
+        new run starts (after a held publication is rescheduled, say). Assisted
+        publications are posted by people and have no run."""
+        if event.data.get("mode", "api") != "api":
+            return
+        request = PublishRequest(org_id=event.organization_id, publication_id=event.entity_id)
+        await self._client.start_workflow(
+            PublishWorkflow.run,
+            request,
+            id=request.workflow_id,
+            task_queue=self._queue,
+            id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            start_signal=PUBLICATION_CHANGED,
+        )
+
+    async def _signal_publish(self, event: OutboxEvent) -> None:
+        request = PublishRequest(org_id=event.organization_id, publication_id=event.entity_id)
+        await self._signal(request.workflow_id, PUBLICATION_CHANGED)
 
     async def _signal_org_deletion(self, event: OutboxEvent) -> None:
         request = OrgDeletionRequest(org_id=event.organization_id, deletion_id=event.entity_id)

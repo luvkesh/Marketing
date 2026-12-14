@@ -181,15 +181,20 @@ async def review(
     brand_id: UUID,
     subject_type: str,
     subject_id: UUID,
+    *,
+    pre_publish: bool = False,
 ) -> QaReview:
-    """Runs the checks on the version as it is now and records the result."""
+    """Runs the checks on the version as it is now and records the result. ``pre_publish``
+    records it as the check made when an adaptation is about to go out (backlog 5.3.2)."""
+    if pre_publish and subject_type != "channel_adaptation":
+        raise ValueError("only channel adaptations are published")
     subject = await _subject(session, brand_id, subject_type, subject_id)
     result = checks.run(await material(session, subject))
     row = QaReview(
         organization_id=ctx.org_id,
         brand_id=brand_id,
         subject_type=subject_type,
-        stage=STAGE_OF[subject_type],
+        stage="pre_publish" if pre_publish else STAGE_OF[subject_type],
         outcome="passed" if result.passed else "failed",
         checks=result.checks,
         check_versions=result.registry,

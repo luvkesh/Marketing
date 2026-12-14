@@ -26,6 +26,8 @@ with workflow.unsafe.imports_passed_through():
         MonthlyPlanActivities,
         OpportunitySuggestionActivities,
         ProfileDraftActivities,
+        PublishActivities,
+        PublishCheckActivities,
         ReleaseActivities,
         ResearchQuestionActivities,
         ReviewActivities,
@@ -38,6 +40,7 @@ with workflow.unsafe.imports_passed_through():
         APPROVAL_DECIDED,
         DELETION_CHANGED,
         GRAPH_CHANGED,
+        PUBLICATION_CHANGED,
         AccountSyncReport,
         AccountSyncRequest,
         AdaptationProductionReport,
@@ -69,6 +72,9 @@ with workflow.unsafe.imports_passed_through():
         ProfileDraftReport,
         ProfileDraftRunRequest,
         ProfileDraftStep,
+        PublicationState,
+        PublishReport,
+        PublishRequest,
         ResearchQuestionReport,
         ResearchQuestionRunRequest,
         ResearchQuestionStep,
@@ -1000,3 +1006,73 @@ class AuditRetentionWorkflow:
             retry_policy=RetryPolicy(maximum_attempts=3, non_retryable_error_types=["purge_setup"]),
         )
         return report
+
+
+# A publish attempt calls the platform once; Temporal retries only what failed before the
+# connector worker step recorded anything (the engine makes retries safe either way).
+PUBLISH_TIMEOUT = timedelta(minutes=5)
+PUBLISH_RETRY = RetryPolicy(
+    initial_interval=timedelta(seconds=10),
+    backoff_coefficient=2.0,
+    maximum_interval=timedelta(minutes=5),
+    maximum_attempts=5,
+    non_retryable_error_types=["publish_setup"],
+)
+
+
+@workflow.defn(name="Publish")
+class PublishWorkflow:
+    """Publishes one publication at its time (backlog 5.3.2). The outbox relay starts it
+    under ``request.workflow_id`` when a publication is scheduled by API and signals it when
+    the publication is rescheduled or cancelled. Postgres holds the state: the workflow
+    reads it after every signal and every wait, and the engine checks it again under a row
+    lock before each attempt (``mos.publishing.engine``). It ends when the publication is
+    published, failed, held, cancelled, or unknown after the last attempt."""
+
+    def __init__(self) -> None:
+        self._nudged = False
+
+    @workflow.signal(name=PUBLICATION_CHANGED)
+    def changed(self) -> None:
+        self._nudged = True
+
+    async def _wait(self, seconds: float) -> None:
+        with contextlib.suppress(asyncio.TimeoutError):
+            await workflow.wait_condition(lambda: self._nudged, timeout=max(seconds, 1.0))
+
+    @workflow.run
+    async def run(self, request: PublishRequest) -> PublishReport:
+        connectors = sibling(workflow.info().task_queue, "connectors")
+        attempts = 0
+        for _ in range(request.rounds_per_run):
+            # Cleared before reading, so a signal that arrives during the read is kept.
+            self._nudged = False
+            state: PublicationState = await workflow.execute_activity_method(
+                PublishCheckActivities.check,
+                args=[request.org_id, request.publication_id],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            if state.final:
+                return PublishReport(status=state.status, attempts=attempts)
+            due = state.scheduled_at is None or state.scheduled_at <= workflow.now()
+            if not due and state.status != "awaiting_approval":
+                assert state.scheduled_at is not None  # noqa: S101 (not due)
+                left = (state.scheduled_at - workflow.now()).total_seconds()
+                await self._wait(min(left, request.recheck_seconds))
+                continue
+            state = await workflow.execute_activity_method(
+                PublishActivities.attempt,
+                args=[request.org_id, request.publication_id],
+                task_queue=connectors,
+                start_to_close_timeout=PUBLISH_TIMEOUT,
+                retry_policy=PUBLISH_RETRY,
+            )
+            attempts += 1
+            if state.final:
+                return PublishReport(status=state.status, attempts=attempts)
+            if state.retry_after_seconds is not None:
+                await self._wait(state.retry_after_seconds * request.retry_scale)
+            elif state.status == "awaiting_approval":
+                await self._wait(request.approval_poll_seconds)
+        workflow.continue_as_new(request)

@@ -422,6 +422,36 @@ class MonthlyPlanReport(BaseModel):
     reason: str | None = None
 
 
+class ContentProductionRunRequest(BaseModel):
+    """Produce master content for one requested brief (``ContentProduction``, backlog
+    4.1.4)."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    production_id: UUID
+
+    @property
+    def workflow_id(self) -> str:
+        return f"content-production:{self.production_id}"
+
+
+class ContentProductionStep(BaseModel):
+    """What runs next: the copywriter's task, the Brand Guardian's task, or nothing."""
+
+    next: Literal["write", "review", "done"]
+    task_id: UUID | None = None
+    status: str
+    cycles: int = 0
+    reason: str | None = None
+
+
+class ContentProductionReport(BaseModel):
+    production_id: UUID
+    status: str
+    cycles: int
+    reason: str | None = None
+
+
 class ResearchQuestionRunRequest(BaseModel):
     """Research one question a person asked (``ResearchQuestion``, backlog 3.1.5)."""
 

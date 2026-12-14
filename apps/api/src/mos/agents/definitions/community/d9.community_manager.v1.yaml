@@ -1,7 +1,7 @@
 id: d9.community_manager
 version: 1
-# Draft until a live evaluation scores it (eval_sets/d9.community_manager.yaml).
-status: draft
+# Active since its live eval of 2026-12-14 (score 1.0, eval_results.json).
+status: active
 department: community
 role: Reads comments people left on the brand's posts, says what each one is, and suggests a reply in the brand's voice for a person to edit and send.
 responsibilities:

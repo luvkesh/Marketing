@@ -65,3 +65,22 @@ def require(permission: str) -> Callable[..., Coroutine[Any, Any, OrgContext]]:
 def ensure_brand_access(ctx: OrgContext, brand_id: UUID) -> None:
     if ctx.brand_ids is not None and brand_id not in ctx.brand_ids:
         raise not_found("brand")
+
+
+@dataclass(frozen=True)
+class BrandScope:
+    ctx: OrgContext
+    brand_id: UUID
+
+
+def brand_scope(permission: str) -> Callable[..., Coroutine[Any, Any, BrandScope]]:
+    """Org membership + permission + brand-level access for ``/orgs/{org}/brands/{brand}/...``."""
+
+    async def dependency(
+        brand_id: Annotated[UUID, Path()],
+        ctx: Annotated[OrgContext, Depends(require(permission))],
+    ) -> BrandScope:
+        ensure_brand_access(ctx, brand_id)
+        return BrandScope(ctx, brand_id)
+
+    return dependency

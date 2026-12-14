@@ -1,0 +1,325 @@
+from collections.abc import AsyncIterator
+from uuid import UUID
+
+import pytest
+from httpx import AsyncClient
+from sqlalchemy.exc import IntegrityError
+
+from mos.brand import service as brand_svc
+from mos.catalog.models import Product
+from mos.core.db import OrgContext, tenant_session
+from mos.core.errors import ProblemError
+from tests.conftest import DbHandles
+from tests.helpers import add_member, auth, first_brand, make_client, new_org, new_sub, user_id_of
+
+pytestmark = pytest.mark.integration
+
+
+@pytest.fixture
+async def client(test_db: DbHandles) -> AsyncIterator[AsyncClient]:
+    async for c in make_client(test_db):
+        yield c
+
+
+@pytest.fixture
+async def setup(client: AsyncClient) -> tuple[str, str, str]:
+    owner = new_sub()
+    org = await new_org(client, owner)
+    brand = await first_brand(client, owner, org["id"])
+    return owner, org["id"], f"/api/v1/orgs/{org['id']}/brands/{brand}"
+
+
+async def test_profile_versioning(client: AsyncClient, setup: tuple[str, str, str]) -> None:
+    owner, _, base = setup
+    h = auth(owner)
+    assert (await client.get(f"{base}/profile", headers=h)).json() is None
+    v1 = {"industry": "Travel", "business_models": ["b2c"], "languages": ["en", "hi"]}
+    assert (await client.put(f"{base}/profile", json=v1, headers=h)).json()["version"] == 1
+    assert (await client.put(f"{base}/profile", json=v1, headers=h)).json()["version"] == 1
+    v2 = {
+        **v1,
+        "industry": "Online travel",
+        "seasonality": [{"period": "Oct-Nov", "effect": "peak"}],
+    }
+    assert (await client.put(f"{base}/profile", json=v2, headers=h)).json()["version"] == 2
+    diff = (await client.get(f"{base}/profile/diff?from_version=1&to_version=2", headers=h)).json()
+    assert set(diff["changes"]) == {"industry", "seasonality"}
+    restored = (await client.post(f"{base}/profile/versions/1/restore", headers=h)).json()
+    assert restored["version"] == 3
+    assert restored["content"]["industry"] == "Travel"
+    versions = (await client.get(f"{base}/profile/versions", headers=h)).json()
+    assert [v["version"] for v in versions] == [3, 2, 1]
+    assert [v["is_current"] for v in versions] == [True, False, False]
+    bad = await client.put(f"{base}/profile", json={"unexpected": 1}, headers=h)
+    assert bad.status_code == 422
+
+
+async def test_guidelines_confirmed_vs_proposed(
+    client: AsyncClient, setup: tuple[str, str, str], test_db: DbHandles
+) -> None:
+    owner, org_id, base = setup
+    h = auth(owner)
+    brand_id = UUID(base.rsplit("/", 1)[1])
+    r = await client.put(
+        f"{base}/guidelines/tone_of_voice", json={"content": {"text": "Warm"}}, headers=h
+    )
+    assert r.status_code == 200
+    assert r.json()["status"] == "confirmed"
+    assert (
+        await client.put(f"{base}/guidelines/nonsense", json={"content": {}}, headers=h)
+    ).status_code == 404
+
+    agent = OrgContext(org_id=UUID(org_id), actor_type="agent", actor_id=None)
+    async with tenant_session(agent, test_db.app_maker) as session:
+        p1 = await brand_svc.propose_section(
+            session,
+            agent,
+            brand_id,
+            "tone_of_voice",
+            {"text": "Playful"},
+            rationale="website analysis",
+            source_refs=["https://example.test/about"],
+        )
+        p2 = await brand_svc.propose_section(
+            session,
+            agent,
+            brand_id,
+            "positioning",
+            {"text": "Cheapest"},
+            rationale="guess",
+            source_refs=[],
+        )
+    with pytest.raises(ProblemError, match="only a person"):
+        async with tenant_session(agent, test_db.app_maker) as session:
+            await brand_svc.decide_proposal(session, agent, brand_id, p1.id, accept=True)
+
+    overview = (await client.get(f"{base}/guidelines", headers=h)).json()
+    assert [g["content"]["text"] for g in overview["confirmed"]] == ["Warm"]
+    assert {g["section"] for g in overview["pending_proposals"]} == {"tone_of_voice", "positioning"}
+    assert "positioning" in overview["missing_sections"]
+
+    ok = await client.post(
+        f"{base}/guidelines/proposals/{p1.id}/decision", json={"accept": True}, headers=h
+    )
+    assert ok.json()["status"] == "confirmed"
+    no = await client.post(
+        f"{base}/guidelines/proposals/{p2.id}/decision", json={"accept": False}, headers=h
+    )
+    assert no.json()["status"] == "rejected"
+    again = await client.post(
+        f"{base}/guidelines/proposals/{p2.id}/decision", json={"accept": True}, headers=h
+    )
+    assert again.status_code == 409
+
+    overview = (await client.get(f"{base}/guidelines", headers=h)).json()
+    assert [g["content"]["text"] for g in overview["confirmed"]] == ["Playful"]
+    assert overview["pending_proposals"] == []
+    history = (await client.get(f"{base}/guidelines/tone_of_voice/history", headers=h)).json()
+    assert [(g["version"], g["status"], g["is_current"]) for g in history] == [
+        (2, "confirmed", True),
+        (1, "confirmed", False),
+    ]
+
+
+async def test_claim_lifecycle(
+    client: AsyncClient, setup: tuple[str, str, str], test_db: DbHandles
+) -> None:
+    owner, org_id, base = setup
+    owner_id = await user_id_of(client, owner)
+    marketer, _ = await add_member(test_db, UUID(org_id), owner_id, "marketer")
+    approver, _ = await add_member(test_db, UUID(org_id), owner_id, "approver")
+
+    claim = (
+        await client.post(
+            f"{base}/claims",
+            json={"claim_text": "Lowest fares to Goa", "markets": ["IN"]},
+            headers=auth(marketer),
+        )
+    ).json()
+    cid = claim["id"]
+    assert claim["status"] == "draft"
+    early = await client.post(
+        f"{base}/claims/{cid}/decision", json={"action": "approve"}, headers=auth(approver)
+    )
+    assert early.status_code == 409
+    await client.post(f"{base}/claims/{cid}/submit", headers=auth(marketer))
+    forbidden = await client.post(
+        f"{base}/claims/{cid}/decision", json={"action": "approve"}, headers=auth(marketer)
+    )
+    assert forbidden.status_code == 403
+    no_evidence = await client.post(
+        f"{base}/claims/{cid}/decision", json={"action": "approve"}, headers=auth(approver)
+    )
+    assert no_evidence.status_code == 422
+    assert no_evidence.json()["code"] == "evidence_required"
+    locked = await client.patch(
+        f"{base}/claims/{cid}", json={"claim_text": "x y z"}, headers=auth(marketer)
+    )
+    assert locked.status_code == 409
+    await client.post(
+        f"{base}/claims/{cid}/decision",
+        json={"action": "reject", "note": "needs proof"},
+        headers=auth(approver),
+    )
+    evidence = [{"kind": "internal_data", "ref": "fare-audit-2026-11.xlsx"}]
+    await client.patch(f"{base}/claims/{cid}", json={"evidence": evidence}, headers=auth(marketer))
+    await client.post(f"{base}/claims/{cid}/submit", headers=auth(marketer))
+    approved = await client.post(
+        f"{base}/claims/{cid}/decision", json={"action": "approve"}, headers=auth(approver)
+    )
+    assert approved.status_code == 200
+    assert approved.json()["status"] == "approved"
+    assert approved.json()["decided_by"] is not None
+
+
+async def test_products_margin_and_import(client: AsyncClient, setup: tuple[str, str, str]) -> None:
+    owner, _, base = setup
+    h = auth(owner)
+    p = (
+        await client.post(
+            f"{base}/products",
+            json={
+                "sku": "GOA-3N",
+                "name": "Goa 3 nights",
+                "currency": "INR",
+                "price_minor": 1899900,
+                "unit_cost_minor": 1500000,
+            },
+            headers=h,
+        )
+    ).json()
+    assert p["gross_margin"] == {"value_pct": "21.05", "status": "ok", "reason": None}
+    dup = await client.post(
+        f"{base}/products", json={"sku": "GOA-3N", "name": "x", "currency": "INR"}, headers=h
+    )
+    assert dup.status_code == 409
+
+    bad_csv = "sku,name,price\nX1,Ok,10\nX2,Bad,1.234\n"
+    r = await client.post(
+        f"{base}/products/import", content=bad_csv, headers={**h, "Content-Type": "text/csv"}
+    )
+    assert r.status_code == 422
+    assert r.json()["detail"][0]["line"] == 3
+    assert len((await client.get(f"{base}/products", headers=h)).json()) == 1
+
+    good_csv = (
+        "sku,name,price,unit_cost,availability\n"
+        "GOA-3N,Goa 3N updated,18999,,limited\n"
+        "KER-5N,Kerala 5N,24999,,in_stock\n"
+    )
+    r = await client.post(
+        f"{base}/products/import", content=good_csv, headers={**h, "Content-Type": "text/csv"}
+    )
+    assert r.json() == {"created": 1, "updated": 1, "errors": []}
+    products = {p["sku"]: p for p in (await client.get(f"{base}/products", headers=h)).json()}
+    assert products["GOA-3N"]["name"] == "Goa 3N updated"
+    assert products["KER-5N"]["gross_margin"]["status"] == "unavailable"
+
+
+async def test_markets_competitors_audiences(
+    client: AsyncClient, setup: tuple[str, str, str]
+) -> None:
+    owner, _, base = setup
+    h = auth(owner)
+    ok = await client.post(
+        f"{base}/markets",
+        json={"country": "IN", "currency": "INR", "languages": ["en", "hi"]},
+        headers=h,
+    )
+    assert ok.status_code == 201
+    assert (
+        await client.post(
+            f"{base}/markets", json={"country": "India", "currency": "INR"}, headers=h
+        )
+    ).status_code == 422
+    assert (
+        await client.post(f"{base}/markets", json={"country": "IN", "currency": "INR"}, headers=h)
+    ).status_code == 409
+    comp = await client.post(
+        f"{base}/competitors", json={"name": "RivalTrips", "domains": ["rival.example"]}, headers=h
+    )
+    assert comp.status_code == 201
+    blocked = await client.post(
+        f"{base}/audiences",
+        json={"name": "Pilgrims", "definition": {"interests": ["Hindu temples"]}},
+        headers=h,
+    )
+    assert blocked.status_code == 422
+    assert blocked.json()["code"] == "sensitive_attribute"
+    good = await client.post(
+        f"{base}/audiences",
+        json={
+            "name": "Weekend travellers",
+            "definition": {"geographies": ["IN-MH"], "interests": ["short trips"]},
+            "journey_stage": "consideration",
+        },
+        headers=h,
+    )
+    assert good.status_code == 201
+
+
+async def test_cross_org_and_brand_scope(
+    client: AsyncClient, setup: tuple[str, str, str], test_db: DbHandles
+) -> None:
+    owner, org_id, base = setup
+    other = new_sub()
+    other_org = await new_org(client, other)
+    other_brand = await first_brand(client, other, other_org["id"])
+    # Owner of org A addresses org B's brand through org A's URL: brand not found.
+    r = await client.post(
+        f"/api/v1/orgs/{org_id}/brands/{other_brand}/products",
+        json={"sku": "S", "name": "n", "currency": "INR"},
+        headers=auth(owner),
+    )
+    assert r.status_code == 404
+    # The composite FK refuses a row that pairs org A with org B's brand, even below the API.
+    ctx = OrgContext(org_id=UUID(org_id), actor_type="system", actor_id=None)
+    with pytest.raises(IntegrityError):
+        async with tenant_session(ctx, test_db.app_maker) as session:
+            session.add(
+                Product(
+                    organization_id=UUID(org_id),
+                    brand_id=UUID(other_brand),
+                    sku="S",
+                    name="n",
+                    currency="INR",
+                    availability="in_stock",
+                    status="active",
+                )
+            )
+            await session.flush()
+    # A member scoped to brand 1 cannot read brand 2.
+    owner_id = await user_id_of(client, owner)
+    second = (
+        await client.post(
+            f"/api/v1/orgs/{org_id}/brands", json={"name": "Second"}, headers=auth(owner)
+        )
+    ).json()
+    scoped, _ = await add_member(
+        test_db, UUID(org_id), owner_id, "marketer", [UUID(base.rsplit("/", 1)[1])]
+    )
+    assert (await client.get(f"{base}/products", headers=auth(scoped))).status_code == 200
+    blocked = await client.get(
+        f"/api/v1/orgs/{org_id}/brands/{second['id']}/products", headers=auth(scoped)
+    )
+    assert blocked.status_code == 404
+
+
+async def test_viewer_is_read_only(
+    client: AsyncClient, setup: tuple[str, str, str], test_db: DbHandles
+) -> None:
+    owner, org_id, base = setup
+    viewer, _ = await add_member(test_db, UUID(org_id), await user_id_of(client, owner), "viewer")
+    h = auth(viewer)
+    assert (await client.get(f"{base}/products", headers=h)).status_code == 200
+    for method, path, body in [
+        ("PUT", "/profile", {}),
+        ("PUT", "/guidelines/values", {"content": {}}),
+        ("POST", "/claims", {"claim_text": "abc"}),
+        ("POST", "/products", {"sku": "a", "name": "b", "currency": "INR"}),
+        ("POST", "/markets", {"country": "IN", "currency": "INR"}),
+        ("POST", "/audiences", {"name": "x"}),
+    ]:
+        assert (
+            await client.request(method, f"{base}{path}", json=body, headers=h)
+        ).status_code == 403, path

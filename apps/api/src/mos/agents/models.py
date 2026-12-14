@@ -16,9 +16,11 @@ from sqlalchemy import (
     Integer,
     SmallInteger,
     String,
+    Uuid,
     func,
+    text,
 )
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from mos.core.db import Base, IdMixin, brand_fk
@@ -34,6 +36,7 @@ EXECUTION_REASONS = (
     "unavailable",
     "rejected",
     "quota_exceeded",
+    "step_limit",
 )
 
 
@@ -57,6 +60,7 @@ class AgentExecution(IdMixin, Base):
         ),
         CheckConstraint("cost_nanos >= 0 AND cost_limit_nanos > 0", name="costs_valid"),
         CheckConstraint("agent_version >= 1", name="version_positive"),
+        CheckConstraint("steps >= 0 AND steps <= 50", name="steps_valid"),
         Index("ix_agent_execution_org_created", "organization_id", "created_at"),
         Index("ix_agent_execution_org_agent", "organization_id", "agent_id", "created_at"),
     )
@@ -80,8 +84,18 @@ class AgentExecution(IdMixin, Base):
     # Another agent id or human.<role>.
     escalated_to: Mapped[str | None] = mapped_column(String(80))
     output: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
-    # The model gateway call (model_usage.generation_id); None when nothing was called.
+    # The last model gateway call (model_usage.generation_id); None when nothing was called.
     generation_id: Mapped[UUID | None]
+    # Every model gateway call of the run, in order (one per step of a tool loop).
+    generation_ids: Mapped[list[UUID]] = mapped_column(
+        ARRAY(Uuid), server_default=text("'{}'::uuid[]")
+    )
+    steps: Mapped[int] = mapped_column(SmallInteger, server_default=text("1"))
+    # The tools the model called, in order: tool, outcome (ok, refused, invalid_arguments,
+    # error), and for ok calls ms and truncated. Never the arguments or results.
+    tool_calls: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONB, server_default=text("'[]'::jsonb")
+    )
     cost_nanos: Mapped[int] = mapped_column(BigInteger)
     cost_limit_nanos: Mapped[int] = mapped_column(BigInteger)
     currency: Mapped[str] = mapped_column(String(3))

@@ -54,9 +54,47 @@ jobs:
       - name: Mypy (strict)
         run: uv run mypy
       - name: Unit tests
-        run: uv run pytest -m "not integration"
+        run: uv run pytest -m "not integration and not clamd"
       - name: Integration tests
         run: uv run pytest -m integration
+
+  malware-scan:
+    name: Malware scanning (real clamd, EICAR)
+    runs-on: ubuntu-latest
+    services:
+      clamav:
+        image: clamav/clamav:1.5
+        ports: ["3310:3310"]
+    env:
+      MOS_TEST_CLAMD_HOST: localhost
+      MOS_TEST_CLAMD_PORT: "3310"
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --all-packages --frozen
+      - name: Wait for clamd to load signatures
+        run: |
+          for _ in $(seq 1 72); do
+            if python3 - <<'PY'
+          import socket, sys
+          try:
+              s = socket.create_connection(("localhost", 3310), 2)
+              s.sendall(b"zPING\0")
+              sys.exit(0 if s.recv(16).startswith(b"PONG") else 1)
+          except OSError:
+              sys.exit(1)
+          PY
+            then exit 0; fi
+            sleep 5
+          done
+          echo "clamd did not become ready" && exit 1
+      - name: Scanner tests against clamd
+        run: uv run pytest -m clamd
 
   web:
     name: Web (lint, types, build)

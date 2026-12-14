@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, PostgresDsn, RedisDsn, SecretStr
+from pydantic import Field, PostgresDsn, RedisDsn, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -27,6 +27,25 @@ class Settings(BaseSettings):
     auth_jwks_url: str | None = None
     # Local/CI only: HS256 tokens signed with this secret. Refused in staging/production.
     auth_dev_secret: SecretStr | None = None
+    # Object storage. Endpoint and keys are for MinIO locally; on AWS leave them unset so
+    # the bucket is reached through the region endpoint with the task role.
+    s3_bucket: str = "mos-local"
+    s3_region: str = "ap-south-1"
+    s3_endpoint_url: str | None = "http://localhost:9000"
+    s3_access_key_id: str | None = "mos"
+    s3_secret_access_key: SecretStr | None = SecretStr("mos-local-only")
+    upload_max_bytes: int = Field(default=25 * 1024 * 1024, ge=1024)
+    upload_url_ttl_seconds: int = Field(default=600, ge=60, le=3600)
+    # Malware scanning. "disabled" is for local/CI only and is refused elsewhere.
+    av_scanner: Literal["clamd", "disabled"] = "disabled"
+    clamd_host: str = "localhost"
+    clamd_port: int = 3310
+
+    @model_validator(mode="after")
+    def _hosted_environments_scan_uploads(self) -> "Settings":
+        if self.environment in {"staging", "production"} and self.av_scanner != "clamd":
+            raise ValueError("uploads must be malware-scanned in staging and production")
+        return self
 
 
 @lru_cache

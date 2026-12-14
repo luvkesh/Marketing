@@ -1,8 +1,8 @@
 """Operational commands: ``python -m mos.cli <command>``.
 
 ``db-bootstrap`` creates the application login role (member of ``mos_app``) for local
-and CI databases. In AWS the role is created by infrastructure code with a secret
-from Secrets Manager.
+and CI databases, and ``storage-bootstrap`` creates the local MinIO bucket. In AWS the
+role and bucket are created by infrastructure code, with secrets from Secrets Manager.
 """
 
 import argparse
@@ -15,6 +15,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from mos.core.config import get_settings
+from mos.core.storage import S3ObjectStore
 
 
 async def _bootstrap(app_user: str, password: str, owner_url: str | None = None) -> None:
@@ -36,6 +37,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="mos")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("migrate", help="alembic upgrade head")
+    sub.add_parser("storage-bootstrap", help="create the local MinIO bucket (local/CI)")
     boot = sub.add_parser("db-bootstrap", help="create the app login role (local/CI)")
     boot.add_argument("--app-user", default="mos_app_user")
     boot.add_argument("--password-env", default="MOS_APP_DB_PASSWORD")
@@ -47,6 +49,11 @@ def main() -> None:
         if get_settings().environment not in ("local", "ci"):
             raise SystemExit("db-bootstrap is for local/ci; use infrastructure code elsewhere")
         asyncio.run(_bootstrap(args.app_user, os.environ.get(args.password_env, "mos_app")))
+    if args.command == "storage-bootstrap":
+        settings = get_settings()
+        if settings.environment not in ("local", "ci"):
+            raise SystemExit("storage-bootstrap is for local/ci; buckets come from IaC")
+        S3ObjectStore.from_settings(settings).ensure_bucket()
 
 
 if __name__ == "__main__":

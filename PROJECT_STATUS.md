@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → #3 → #4 → #5 → #6); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → #3 → #4 → #5 → #6 → #7); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,12 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P1 PR "knowledge base part 1" (stacked on the objectives PR): backlog 1.5.1 (secure upload) and 1.5.5 (verified facts).
+  - Verified business facts: versioned; proposals (people or, later, agents) never count until someone with `facts.confirm` accepts them; confirmer and time stored; retract keeps history.
+  - Upload: presigned POST pinned to one key, content type and size range; the API then re-checks size, detects the real type from the bytes (PDF, DOCX, HTML, Markdown, text), blocks zip bombs and path traversal in DOCX, hashes, dedupes per brand and malware-scans with clamd. Failed files are deleted from storage; a scanner outage fails closed (`failed`, retryable). HTML is only ever served as a plain-text attachment.
+  - Scanner is `disabled` only in local/CI (documents then show `not_scanned`, never `clean`); staging/production refuse to start without clamd.
+  - Verification runs after the response as a FastAPI background task; it moves to a Temporal activity in P2. Known limitation until then: a restart during verification leaves the document in `verifying`.
+  - Verified locally: 176 tests pass (fake S3 via moto; a protocol-level fake clamd); the real-clamd test is skipped locally. A new CI job runs the scanner against a real clamav/clamav container with the EICAR test file.
 - P1 PR "objectives and weights" (stacked on the business-intelligence PR): backlog 1.6.1-1.6.4 (API only; the weight-allocator UI ships with the web app shell).
   - Objectives per brand (category, priority, timeframe, typed operating constraints, status).
   - KPI targets against a versioned KPI key list (27 v1 keys with unit and direction). A baseline is required, or an explicit reason it is unavailable (missing is not zero). Targets must improve on the baseline in the KPI's direction; a floor must sit between baseline and target; money KPIs need an ISO currency. One primary KPI per objective.
@@ -43,7 +49,7 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (in progress
 - Aertrip review of Phase 0 documents and the open decisions below.
 
 ## Outstanding
-- P1 still to build: knowledge base (1.5.x), web app shell, login and onboarding (1.3.x, 1.4.6), invitations (1.2.5), MFA step-up (1.2.8), admin/export/delete (1.7.x), SAST and container images (1.1.3), staging IaC (1.1.4), observability (1.1.5).
+- P1 still to build: knowledge base parsing, chunking, embeddings and search (1.5.2-1.5.4), web app shell, login and onboarding (1.3.x, 1.4.6), invitations (1.2.5), MFA step-up (1.2.8), admin/export/delete (1.7.x), SAST and container images (1.1.3), staging IaC (1.1.4), observability (1.1.5).
 - P0-05 register developer apps and start business verification with Meta, Google (Ads developer token, OAuth consent), LinkedIn and X. These reviews are the longest external lead time.
 - Each ADR moves from Proposed to Accepted after review.
 

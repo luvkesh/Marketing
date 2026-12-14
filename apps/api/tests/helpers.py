@@ -11,6 +11,8 @@ from sqlalchemy import text
 
 from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
+from mos.core.malware import Scanner
+from mos.core.storage import ObjectStore
 from mos.iam.auth import TokenVerifier
 from mos.iam.models import Membership
 from mos.main import create_app
@@ -44,11 +46,24 @@ def new_sub() -> str:
     return f"u{time.time_ns()}"
 
 
-async def make_client(test_db: DbHandles) -> AsyncIterator[AsyncClient]:
+async def make_client(
+    test_db: DbHandles,
+    *,
+    store: ObjectStore | None = None,
+    scanner: Scanner | None = None,
+    settings: Settings | None = None,
+) -> AsyncIterator[AsyncClient]:
     verifier = TokenVerifier(
         issuer=ISSUER, audience=AUDIENCE, key_resolver=lambda _t: KEY.public_key()
     )
-    app = create_app(Settings(environment="ci"), {}, verifier=verifier, maker=test_db.app_maker)
+    app = create_app(
+        settings or Settings(environment="ci"),
+        {},
+        verifier=verifier,
+        maker=test_db.app_maker,
+        store=store,
+        scanner=scanner,
+    )
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
         yield c
 

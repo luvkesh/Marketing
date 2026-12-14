@@ -13,6 +13,7 @@ dependencies = [
   "redis>=5.0",
   "alembic>=1.20.1",
   "pyjwt[crypto]>=2.15.1",
+  "boto3>=1.44.23",
 ]
 
 [dependency-groups]
@@ -24,6 +25,8 @@ dev = [
   "ruff>=0.5",
   "import-linter>=2.0",
   "hypothesis>=6.173.2",
+  "moto[s3,server]>=5.2.7",
+  "boto3-stubs[s3]>=1.44.23",
 ]
 
 [build-system]
@@ -56,7 +59,10 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
 testpaths = ["tests"]
-markers = ["integration: needs running Postgres and Redis (docker compose or CI services)"]
+markers = [
+  "integration: needs running Postgres and Redis (docker compose or CI services)",
+  "clamd: needs a real clamd (MOS_TEST_CLAMD_HOST); runs in the CI malware-scan job",
+]
 
 [tool.importlinter]
 root_package = "mos"
@@ -67,7 +73,7 @@ type = "layers"
 layers = [
   "mos.main | mos.registry | mos.cli",
   "mos.api",
-  "mos.tenancy | mos.brand | mos.catalog | mos.audience | mos.objectives",
+  "mos.tenancy | mos.brand | mos.catalog | mos.audience | mos.objectives | mos.knowledge",
   "mos.iam",
   "mos.audit",
   "mos.core",

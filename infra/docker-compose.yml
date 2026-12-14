@@ -32,6 +32,12 @@ services:
     ports: ["9000:9000", "9001:9001"]
     volumes: [miniodata:/data]
 
+  # Malware scanning for uploads (clamd on 3310). The image ships with signatures; it needs
+  # about 3 GiB of memory and a minute or two to load them on first start.
+  clamav:
+    image: clamav/clamav:1.5
+    ports: ["3310:3310"]
+
   # Local stand-in for Temporal Cloud (production uses Temporal Cloud, see OD-09).
   temporal:
     image: temporalio/temporal:latest

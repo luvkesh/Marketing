@@ -1,8 +1,8 @@
-"""Google Search Console connector (backlog 2.6.5) against recorded Google answers.
+"""Google Search Console connector (backlogs 2.6.5 and 3.1.6) against recorded Google answers.
 
 The answers follow the official response shapes (sites.list, sites resource and
-searchAnalytics.query, read 2026-12-13; links on the connector profile). No test reaches
-Google.
+searchAnalytics.query, read 2026-12-13, and the Search Analytics guides, read 2026-12-14;
+links on the connector profile). No test reaches Google.
 """
 
 import json
@@ -59,7 +59,7 @@ SITES = {
 }
 
 
-def rows(*days: tuple[str, float, float, float]) -> dict[str, Any]:
+def rows(*days: tuple[Any, float, float, float]) -> dict[str, Any]:
     return {
         "rows": [
             {"keys": [d], "clicks": c, "impressions": i, "ctr": c / i if i else 0, "position": p}
@@ -69,6 +69,19 @@ def rows(*days: tuple[str, float, float, float]) -> dict[str, Any]:
     }
 
 
+LONG_QUERY = "flights " + "x" * 200
+# Top queries by clicks, one answer per day; 2026-11-02 has none listed.
+BY_DAY = {
+    "2026-11-01": rows(
+        ("cheap flights delhi to goa", 9.0, 120.0, 3.5),
+        ("example travel", 3.0, 40.0, 1.0),
+        (LONG_QUERY, 1.0, 2.0, 4.0),
+        ("  ", 1.0, 2.0, 4.0),
+    ),
+    "2026-11-03": rows(("cheap flights delhi to goa", 0.0, 15.0, 11.2)),
+}
+
+
 @dataclass
 class Google:
     answer: dict[str, Any] = field(
@@ -76,6 +89,7 @@ class Google:
             ("2026-11-01", 12.0, 340.0, 8.25), ("2026-11-03", 0.0, 15.0, 21.4)
         )
     )
+    by_day: dict[str, dict[str, Any]] = field(default_factory=lambda: dict(BY_DAY))
     status: int = 200
     headers: dict[str, str] = field(default_factory=dict)
     requests: list[httpx.Request] = field(default_factory=list)
@@ -103,6 +117,10 @@ class Google:
                 headers=self.headers,
                 json={"error": {"code": self.status, "status": "PERMISSION_DENIED"}},
             )
+        body = json.loads(request.content)
+        if body.get("dimensions") == ["query"]:
+            assert body["startDate"] == body["endDate"]
+            return httpx.Response(200, json=self.by_day.get(body["startDate"], {"rows": []}))
         return httpx.Response(200, json=self.answer)
 
     def queries(self) -> list[httpx.Request]:
@@ -125,6 +143,10 @@ def connector(google: Google) -> SearchConsole:
 
 def values(drafts: list[Any], metric: str) -> list[tuple[date, Any, str]]:
     return [(d.period_start, d.value, d.value_status) for d in drafts if d.metric_key == metric]
+
+
+def by_query(drafts: list[Any], metric: str) -> list[tuple[date, str, Any]]:
+    return [(d.period_start, d.entity_id, d.value) for d in drafts if d.metric_key == metric]
 
 
 def test_profile_conforms() -> None:
@@ -218,6 +240,84 @@ async def test_calls_that_cannot_be_made() -> None:
         await gsc.sync(account(), "daily_search", SyncWindow(date(2026, 1, 1), date(2026, 6, 30)))
     with pytest.raises(PermanentError, match="unknown resource"):
         await gsc.sync(account(), "daily_traffic", WINDOW)
+
+
+async def test_queries_are_read_one_day_at_a_time() -> None:
+    google = Google()
+    gsc = connector(google)
+    result = await gsc.sync(account(), "search_queries", WINDOW)
+    check_sync(result, gsc, WINDOW)
+
+    sent = [json.loads(q.content) for q in google.queries()]
+    assert sent == [
+        {
+            "startDate": day,
+            "endDate": day,
+            "dimensions": ["query"],
+            "type": "web",
+            "dataState": "final",
+            "rowLimit": 1000,
+        }
+        for day in ("2026-11-01", "2026-11-02", "2026-11-03")
+    ]
+    raw = json.loads(result.raw)
+    assert [d["date"] for d in raw["days"]] == ["2026-11-01", "2026-11-02", "2026-11-03"]
+    assert raw["days"][0]["response"] == BY_DAY["2026-11-01"]
+    assert ACCESS not in result.raw.decode()
+
+    drafts = list(result.observations)
+    assert drafts == parse(result.raw, "organic_search")
+    assert {(d.entity_type, d.channel, d.grain, d.value_status) for d in drafts} == {
+        ("search_query", "organic_search", "day", "present")
+    }
+    # A query not listed on a day has no observation (missing, not zero); queries longer
+    # than 200 characters and blank ones are left out.
+    assert by_query(drafts, "query_clicks") == [
+        (date(2026, 11, 1), "cheap flights delhi to goa", 9),
+        (date(2026, 11, 1), "example travel", 3),
+        (date(2026, 11, 3), "cheap flights delhi to goa", 0),
+    ]
+    assert [v for _, _, v in by_query(drafts, "query_impressions")] == [120, 40, 15]
+    assert [v for _, _, v in by_query(drafts, "query_position_impressions")] == [
+        Decimal("420.000000"),
+        Decimal("40.000000"),
+        Decimal("168.000000"),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("answer", "message"),
+    [
+        ({"rows": [{"keys": ["a", "IN"], "clicks": 1, "impressions": 2}]}, "one query"),
+        ({"rows": [{"keys": [7], "clicks": 1, "impressions": 2}]}, "one query"),
+        (rows(("a", 1.0, 2.0, 1.0), ("a", 1.0, 2.0, 1.0)), "one query twice"),
+        (rows(("a", 0.5, 2.0, 1.0)), "not whole"),
+        (rows(("a", 1.0, 2.0, 0.5)), "invalid position"),
+    ],
+)
+async def test_unreadable_query_answers_are_refused(answer: dict[str, Any], message: str) -> None:
+    google = Google(by_day={"2026-11-02": answer})
+    with pytest.raises(PermanentError, match=message):
+        await connector(google).sync(account(), "search_queries", WINDOW)
+
+
+def test_stored_query_answers_must_cover_the_window_once() -> None:
+    def raw(*days: str) -> bytes:
+        return json.dumps(
+            {
+                "resource": "search_queries",
+                "window": {"start": "2026-11-01", "end": "2026-11-02"},
+                "days": [{"date": d, "request": {}, "response": {}} for d in days],
+            }
+        ).encode()
+
+    assert parse(raw("2026-11-01", "2026-11-02"), "organic_search") == []
+    with pytest.raises(PermanentError, match="missing for some days"):
+        parse(raw("2026-11-01"), "organic_search")
+    with pytest.raises(PermanentError, match="twice"):
+        parse(raw("2026-11-01", "2026-11-01", "2026-11-02"), "organic_search")
+    with pytest.raises(PermanentError, match="outside the window"):
+        parse(raw("2026-11-01", "2026-11-02", "2026-11-03"), "organic_search")
 
 
 @pytest.mark.parametrize(
@@ -347,3 +447,61 @@ async def test_a_site_is_connected_from_a_sign_in_and_synced_by_the_worker(
         (Decimal("321.000000"), "present"),
     ]
     assert {o.data_realm for o in observed} == {"live"}
+
+    # Per-query rows (3.1.6) go into the same source under their own metric keys, so they
+    # never add to the daily totals.
+    queries = await worker.sync(
+        SyncRequest(
+            org_id=org.org_id,
+            brand_id=org.brand_id,
+            account_id=account_id,
+            resource="search_queries",
+            window_start=WINDOW.start,
+            window_end=WINDOW.end,
+        )
+    )
+    assert (queries.created, queries.written) == (True, 9)
+    assert len(google.queries()) == 1 + 3
+
+    async def calculated(kpi: str) -> Any:
+        r = await client.post(
+            f"{org.base}/brands/{org.brand_id}/measurement/calculations",
+            json={
+                "kpi": kpi,
+                "period_start": WINDOW.start.isoformat(),
+                "period_end": WINDOW.end.isoformat(),
+                "realm": "live",
+            },
+            headers=auth(org.owner),
+        )
+        assert r.status_code == 201, r.text
+        return r.json()
+
+    daily = await calculated("ctr")
+    listed = await calculated("search_query_clicks")
+    ctr = await calculated("search_query_ctr")
+    position = await calculated("search_query_position")
+    # The daily totals are untouched by the per-query rows: 2026-11-02 stays missing there.
+    assert (daily["status"], daily["rows"]) == ("unavailable", 3)
+    assert daily["reason"] == "missing input: clicks (1 of 3 rows)"
+    assert (listed["value"], listed["classification"]) == ("12", "measured")
+    # (9 + 3 + 0) / (120 + 40 + 15) and (420 + 40 + 168) / 175.
+    assert ctr["inputs"] == {"query_clicks": "12", "query_impressions": "175"}
+    assert (ctr["status"], ctr["value"]) == ("ok", "6.86")
+    assert position["value"] == "3.6"
+
+    async with tenant_session(ctx, test_db.app_maker) as s:
+        goa = list(
+            await s.scalars(
+                select(MetricObservation)
+                .where(
+                    MetricObservation.metric_key == "query_impressions",
+                    MetricObservation.entity_id == "cheap flights delhi to goa",
+                )
+                .order_by(MetricObservation.period_start)
+            )
+        )
+    assert [(o.entity_type, o.period_start, o.value) for o in goa] == [
+        ("search_query", date(2026, 11, 1), Decimal(120)),
+        ("search_query", date(2026, 11, 3), Decimal(15)),
+    ]

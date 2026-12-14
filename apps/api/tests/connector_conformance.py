@@ -49,6 +49,9 @@ def check_sync(result: SyncResult, connector: Connector, window: SyncWindow) -> 
         assert o.metric_key in profile.metrics, o.metric_key
         assert window.start <= o.period_start <= o.period_end <= window.end
         assert (o.value is not None) == (o.value_status == "present"), o
+        # The store's limits for entity references (metric_observation).
+        assert o.entity_type is None or 0 < len(o.entity_type) <= 40, o.entity_type
+        assert o.entity_id is None or 0 < len(o.entity_id) <= 200, o.entity_id
         if units[o.metric_key] == "currency":
             assert o.currency is not None, f"{o.metric_key} needs a currency"
             assert o.value is None or o.value == int(o.value), "money is whole minor units"

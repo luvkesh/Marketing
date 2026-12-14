@@ -1,0 +1,15 @@
+key: search_query_clicks
+version: 1
+name: Search query clicks
+category: search
+unit: count
+direction: higher_is_better
+formula: query_clicks
+inputs:
+  query_clicks: count
+aggregation: sum
+cross_channel_sum_allowed: true
+classification: measured
+decimals: 0
+notes: >-
+  Clicks of the queries Search Console lists, one row per query and day (the top queries by clicks; Google leaves out anonymized queries and drops some rows), so the total is lower than organic search clicks. Never add it to clicks.

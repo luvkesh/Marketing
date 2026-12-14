@@ -32,7 +32,7 @@ def row(channel: str | None = None, currency: str | None = None, **values: int |
 
 def test_registry_loads_every_v1_kpi() -> None:
     keys = {d.key for d in REG.latest()}
-    assert len(keys) == 35
+    assert len(keys) == 39
     for expected in ("ctr", "cpc", "cpm", "roas", "mer", "cac", "net_sentiment", "unique_reach"):
         assert expected in keys
 

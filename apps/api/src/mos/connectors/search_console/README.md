@@ -1,6 +1,6 @@
 # Google Search Console connector (`search_console`)
 
-Backlog 2.6.5. Reads a brand's organic search results from a Search Console property, with
+Backlogs 2.6.5 and 3.1.6. Reads a brand's organic search results from a Search Console property, with
 a Google sign-in (scope `webmasters.readonly`). Read-only: it has no actions, and `execute`
 always refuses.
 
@@ -11,6 +11,10 @@ always refuses.
   https://developers.google.com/webmaster-tools/v1/sites
 - `searchAnalytics.query`: https://developers.google.com/webmaster-tools/v1/searchanalytics/query
 - Usage limits: https://developers.google.com/webmaster-tools/limits
+- Search Analytics guide (read 2026-12-14; query grouping, sort order, row limits):
+  https://developers.google.com/webmaster-tools/v1/how-tos/search_analytics
+- Getting all your data (read 2026-12-14; anonymized queries, daily row cap, one day at a
+  time): https://developers.google.com/webmaster-tools/v1/how-tos/all-your-data
 - Google sign-in for web server apps (used by `mos.connectors.oauth`):
   https://developers.google.com/identity/protocols/oauth2/web-server
 
@@ -24,6 +28,20 @@ always refuses.
   `POST https://www.googleapis.com/webmasters/v3/sites/<site, URL-encoded>/searchAnalytics/query`
   with `dimensions: ["date"]`, `type: "web"`, `dataState: "final"`. The request and the
   answer are stored unchanged as the raw payload (JSON), and every number is parsed from it.
+- **Sync** (`search_queries`, backlog 3.1.6): one call per day of the window (five on a
+  scheduled sync, at most 92 on a backfill), each for that one day with
+  `dimensions: ["query"]`, `rowLimit: 1000`, `type: "web"`, `dataState: "final"`. Grouping by
+  query is one of the costlier reads on the limits page and load grows with the date range,
+  so each call covers one day. All the days' requests and answers are stored as one raw
+  payload.
+- **Per-query metrics** (entity `search_query`, the query text as Google gives it):
+  `query_clicks`, `query_impressions`, `query_position_impressions`, one per listed query
+  and day. Only the queries Google lists are counted: the top 1,000 a day by clicks, without
+  anonymized (rare) queries, and Google may drop rows when grouping by query. Their totals
+  are therefore lower than the day's `clicks` and `impressions`; they use their own metric
+  keys and are never added to them (KPIs `search_query_clicks`, `search_query_impressions`,
+  `search_query_ctr`, `search_query_position`). Queries longer than 200 characters (the
+  store's entity reference limit) and blank ones are left out.
 - **Metrics** (channel `organic_search`, one per day): `clicks`, `impressions` and
   `position_impressions`, the day's average position times its impressions, so positions
   combine across days and properties weighted by impressions (KPI `avg_search_position`);
@@ -33,8 +51,11 @@ always refuses.
 
 - Google omits days without data, and only final data is asked for, so a day with no row
   has no number (`missing`): it may have had no impressions, or not be final yet.
+- A query that is not listed on a day has no observation for that day (missing, not zero):
+  it may have had no clicks, been anonymized, or been cut by the row limit.
 - A count that is not a whole non-negative number, a position below 1, a row that is not
-  one day, or a day outside the window is refused.
+  one day (or one query), a day outside the window or answered twice, a query listed twice
+  on one day, or a window with a day unanswered is refused.
 
 ## Errors
 
@@ -57,8 +78,13 @@ last five complete days (`settlement_days` 4) so days Google finalizes later are
 
 ## Limits and not done
 
-- Rate limit: 10 calls per site, refilled at one a second, shared by all workers (Google
-  allows 1,200 queries a minute per site and per user).
+- Rate limit: 10 syncs per site, refilled at one a second, shared by all workers (Google
+  allows 1,200 queries a minute per site and per user); a `search_queries` sync makes one
+  call per day inside its one sync.
 - Branded and non-brand splits (`branded_search_impressions`, `gsc_clicks_non_brand`) need
-  each brand's branded-query rules, which do not exist yet; queries and pages are not read.
+  each brand's branded-query rules, which do not exist yet (3.1.6, next part); pages are
+  not read.
+- Each scheduled sync reads the last five days again for both resources; the limits page
+  advises against re-pulling the same data, so this is a candidate for reading only days
+  not yet final once a real property shows the load.
 - Not tested against a real property: that needs the customer's Google Cloud OAuth client.

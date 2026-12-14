@@ -1,10 +1,12 @@
 """Google Search Console (backlog 2.6.5): organic search results, read with a Google sign-in.
 
 Read-only. ``accounts`` lists the Search Console properties a sign-in can read
-(``sites.list``). ``sync`` asks ``searchAnalytics.query`` for one window grouped by date,
-final data only, and stores the answer unchanged as the raw payload; clicks, impressions
-and impression-weighted position are parsed from it. Official documentation and the date it
-was read are on the profile and in README.md.
+(``sites.list``). ``sync`` asks ``searchAnalytics.query`` for final data only and stores
+the answers unchanged as the raw payload; clicks, impressions and impression-weighted
+position are parsed from it. ``daily_search`` reads the window grouped by date (backlog
+2.6.5); ``search_queries`` reads each day of it grouped by query, the top queries by clicks
+(backlog 3.1.6). Official documentation and the date it was read are on the profile and in
+README.md.
 """
 
 import json
@@ -44,10 +46,20 @@ DOCS = (
     "https://developers.google.com/webmaster-tools/v1/sites",
     "https://developers.google.com/webmaster-tools/v1/searchanalytics/query",
     "https://developers.google.com/webmaster-tools/limits",
+    "https://developers.google.com/webmaster-tools/v1/how-tos/search_analytics",
+    "https://developers.google.com/webmaster-tools/v1/how-tos/all-your-data",
 )
+DAILY = "daily_search"
+QUERIES = "search_queries"
+QUERY_ENTITY = "search_query"
 MAX_WINDOW_DAYS = 92
 # One row per day: far below the 25,000 rows one query may return.
 ROW_LIMIT = 1_000
+# Queries: one call per day, so the cut is the day's top queries by clicks. Grouping by query
+# is one of the costlier reads (limits page), and one day is the cheapest date range.
+QUERY_ROW_LIMIT = 1_000
+# The longest query stored as an entity reference; a longer one is left out, not cut.
+MAX_QUERY = 200
 MAX_REF = 200
 # Owners and full or restricted users can read Search Analytics; an unverified user cannot.
 READABLE = {
@@ -72,12 +84,20 @@ class SearchConsole:
         version="1",
         channel="organic_search",
         simulated=False,
-        sync_resources=("daily_search",),
-        metrics=("clicks", "impressions", "position_impressions"),
+        sync_resources=(DAILY, QUERIES),
+        metrics=(
+            "clicks",
+            "impressions",
+            "position_impressions",
+            "query_clicks",
+            "query_impressions",
+            "query_position_impressions",
+        ),
         actions=(),
         docs=DOCS,
-        docs_reviewed_on=date(2026, 12, 13),
-        # Per-site limit is 1,200 queries a minute; one sync makes one query.
+        docs_reviewed_on=date(2026, 12, 14),
+        # Per-site limit is 1,200 queries a minute; a daily_search sync makes one query and a
+        # search_queries sync one a day (five on a scheduled sync, at most 92 on a backfill).
         rate_limit=BucketSpec(capacity=10, refill_per_second=1.0),
         freshness_sla_hours=48,
         sync_interval_hours=12,
@@ -131,23 +151,39 @@ class SearchConsole:
         if window.days > MAX_WINDOW_DAYS:
             raise PermanentError(f"at most {MAX_WINDOW_DAYS} days per sync")
         token = self._token(account)
-        request = {
-            "startDate": window.start.isoformat(),
-            "endDate": window.end.isoformat(),
-            "dimensions": ["date"],
-            "type": "web",
-            "dataState": "final",
-            "rowLimit": ROW_LIMIT,
-        }
-        answer = await self._api.post(self._url(account), token, request, "daily search results")
-        payload = {
+        payload: dict[str, Any] = {
             "platform": self.profile.platform,
             "site": account.account_ref,
             "resource": resource,
             "window": {"start": window.start.isoformat(), "end": window.end.isoformat()},
-            "request": request,
-            "response": answer,
         }
+        if resource == DAILY:
+            request = {
+                "startDate": window.start.isoformat(),
+                "endDate": window.end.isoformat(),
+                "dimensions": ["date"],
+                "type": "web",
+                "dataState": "final",
+                "rowLimit": ROW_LIMIT,
+            }
+            answer = await self._api.post(
+                self._url(account), token, request, "daily search results"
+            )
+            payload |= {"request": request, "response": answer}
+        else:
+            days = []
+            for day in _days(window.start, window.end):
+                request = {
+                    "startDate": day.isoformat(),
+                    "endDate": day.isoformat(),
+                    "dimensions": ["query"],
+                    "type": "web",
+                    "dataState": "final",
+                    "rowLimit": QUERY_ROW_LIMIT,
+                }
+                answer = await self._api.post(self._url(account), token, request, "search queries")
+                days.append({"date": day.isoformat(), "request": request, "response": answer})
+            payload["days"] = days
         raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
         return SyncResult(raw, "application/json", tuple(parse(raw, self.profile.channel)))
 
@@ -175,17 +211,34 @@ def _position(value: Any) -> Decimal:
     return Decimal(repr(float(value)))
 
 
-def parse(raw: bytes, channel: str) -> list[ObservationDraft]:
-    """Observations come from the stored payload, never from anywhere else.
+def _days(start: date, end: date) -> list[date]:
+    return [date.fromordinal(n) for n in range(start.toordinal(), end.toordinal() + 1)]
 
-    Google omits days without data, and the query asks for final data only, so a day with
+
+def _weighted(position: Any, impressions: int) -> Decimal:
+    if not impressions:
+        return Decimal(0)
+    return (_position(position) * impressions).quantize(POSITION_PLACES)
+
+
+def parse(raw: bytes, channel: str) -> list[ObservationDraft]:
+    """Observations come from the stored payload, never from anywhere else."""
+    payload = json.loads(raw)
+    window = payload["window"]
+    start, end = date.fromisoformat(window["start"]), date.fromisoformat(window["end"])
+    if payload.get("resource") == QUERIES:
+        return _parse_queries(payload, start, end, channel)
+    return _parse_daily(payload, start, end, channel)
+
+
+def _parse_daily(
+    payload: dict[str, Any], start: date, end: date, channel: str
+) -> list[ObservationDraft]:
+    """Google omits days without data, and the query asks for final data only, so a day with
     no row has no number (missing, not zero): it may have had no impressions, or not be
     final yet. ``position_impressions`` is the day's average position times its
     impressions, so positions combine across days and properties weighted by impressions
     (KPI avg_search_position)."""
-    payload = json.loads(raw)
-    window = payload["window"]
-    start, end = date.fromisoformat(window["start"]), date.fromisoformat(window["end"])
     rows: dict[date, dict[str, Any]] = {}
     for row in payload["response"].get("rows", []):
         keys = row.get("keys") or []
@@ -208,21 +261,71 @@ def parse(raw: bytes, channel: str) -> list[ObservationDraft]:
         )
 
     drafts: list[ObservationDraft] = []
-    day = start
-    while day <= end:
+    for day in _days(start, end):
         row = rows.get(day)
         clicks = impressions = None
         weighted: Decimal | None = None
         if row is not None:
             clicks = _count(row.get("clicks"))
             impressions = _count(row.get("impressions"))
-            weighted = (
-                (_position(row.get("position")) * impressions).quantize(POSITION_PLACES)
-                if impressions
-                else Decimal(0)
-            )
+            weighted = _weighted(row.get("position"), impressions)
         drafts.append(draft("clicks", day, clicks))
         drafts.append(draft("impressions", day, impressions))
         drafts.append(draft("position_impressions", day, weighted))
-        day = date.fromordinal(day.toordinal() + 1)
+    return drafts
+
+
+def _parse_queries(
+    payload: dict[str, Any], start: date, end: date, channel: str
+) -> list[ObservationDraft]:
+    """One observation per listed query and day (entity ``search_query``, the query text).
+
+    Only the queries Google lists are counted: the day's top queries by clicks, without
+    anonymized queries, and grouping by query may drop rows (Search Analytics guide), so the
+    totals are lower than the day's ``clicks`` and ``impressions`` and are never added to
+    them. A query that is not listed on a day has no number for it (missing, not zero), so
+    no observation is written. Queries longer than 200 characters are left out."""
+    expected = {d.isoformat() for d in _days(start, end)}
+    seen: set[str] = set()
+    drafts: list[ObservationDraft] = []
+    for entry in payload["days"]:
+        when = str(entry.get("date"))
+        if when not in expected:
+            raise PermanentError(f"Search Console returned a day outside the window: {when}")
+        if when in seen:
+            raise PermanentError(f"Search Console returned one day twice: {when}")
+        seen.add(when)
+        day = date.fromisoformat(when)
+        queries: set[str] = set()
+        for row in entry["response"].get("rows", []):
+            keys = row.get("keys") or []
+            if len(keys) != 1 or not isinstance(keys[0], str):
+                raise PermanentError("Search Console returned a row that is not one query")
+            query = keys[0]
+            if not query.strip() or len(query) > MAX_QUERY:
+                continue
+            if query in queries:
+                raise PermanentError(f"Search Console returned one query twice on {when}")
+            queries.add(query)
+            clicks = _count(row.get("clicks"))
+            impressions = _count(row.get("impressions"))
+            for metric, value in (
+                ("query_clicks", clicks),
+                ("query_impressions", impressions),
+                ("query_position_impressions", _weighted(row.get("position"), impressions)),
+            ):
+                drafts.append(
+                    ObservationDraft(
+                        metric_key=metric,
+                        period_start=day,
+                        period_end=day,
+                        grain="day",
+                        value=value,
+                        channel=channel,
+                        entity_type=QUERY_ENTITY,
+                        entity_id=query,
+                    )
+                )
+    if seen != expected:
+        raise PermanentError("Search Console answers are missing for some days of the window")
     return drafts

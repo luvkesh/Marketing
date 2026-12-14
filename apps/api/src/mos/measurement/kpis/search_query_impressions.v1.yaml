@@ -1,0 +1,15 @@
+key: search_query_impressions
+version: 1
+name: Search query impressions
+category: search
+unit: count
+direction: higher_is_better
+formula: query_impressions
+inputs:
+  query_impressions: count
+aggregation: sum
+cross_channel_sum_allowed: true
+classification: measured
+decimals: 0
+notes: >-
+  Impressions of the queries Search Console lists, one row per query and day; lower than total impressions for the same reasons as search query clicks. Never add it to impressions.

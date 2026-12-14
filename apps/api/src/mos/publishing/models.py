@@ -59,6 +59,8 @@ class Publication(IdMixin, TimestampMixin, Base):
     __table_args__ = (
         brand_fk(),
         UniqueConstraint("organization_id", "idempotency_key"),
+        # The target of brand-scoped references (community comments on the post).
+        UniqueConstraint("organization_id", "brand_id", "id"),
         ForeignKeyConstraint(
             ["organization_id", "brand_id", "adaptation_id"],
             [

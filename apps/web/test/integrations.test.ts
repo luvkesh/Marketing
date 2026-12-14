@@ -39,6 +39,8 @@ describe("integrations helpers", () => {
       "Synced: stored 1 new or changed number; 1,200 numbers were unchanged.",
     );
     expect(syncSummary({ created: false, written: 0, unchanged: 0 })).toMatch(/^Already synced/);
+    const comments = { created: true, written: 0, unchanged: 0, comments_new: 4 };
+    expect(syncSummary(comments, "post_comments")).toBe("Synced: read 4 new comments into Community.");
   });
 });
 

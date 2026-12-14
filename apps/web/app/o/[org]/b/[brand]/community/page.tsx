@@ -1,0 +1,173 @@
+import { Badge, Card, EmptyState, Field, Input, PageHeader, Select } from "@mos/ui";
+import Link from "next/link";
+
+import type { components } from "@mos/api-client";
+
+import { ActionForm } from "@/components/action-form";
+import { api, data } from "@/lib/api";
+import { CATEGORY_LABEL, COMMUNITY_ROLES, FILTERS, categoryText, commentStatus } from "@/lib/community";
+import { inZone } from "@/lib/publishing";
+
+import { decideComment } from "./actions";
+
+type Comment = components["schemas"]["CommentOut"];
+type Status = Comment["status"];
+
+/** The community inbox (backlog 5.6.1): comments on the brand's posts, read by each
+ * account's sync. Nothing here replies at the platform. */
+export default async function Community({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ org: string; brand: string }>;
+  searchParams: Promise<{ status?: string }>;
+}) {
+  const { org, brand } = await params;
+  const search = await searchParams;
+  const filter = FILTERS.find((f) => f.value === search.status)?.value ?? "";
+  const base = `/o/${org}/b/${brand}`;
+  const client = await api(`${base}/community`);
+  const path = { org_id: org, brand_id: brand };
+  const status = (filter || undefined) as Status | undefined;
+  const [brandRow, me, comments, waiting, accounts, publications] = await Promise.all([
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path } }).then(data),
+    client.GET("/api/v1/me").then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/comments", { params: { path, query: { status } } }).then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/comments/waiting", { params: { path } }).then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publishing/accounts", { params: { path } }).then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", { params: { path } }).then(data),
+  ]);
+  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
+  const canDecide = COMMUNITY_ROLES.includes(role);
+  const accountName = new Map(accounts.map((a) => [a.account_id, a.display_name]));
+  const adaptationOf = new Map(publications.map((p) => [p.id, p.adaptation_id]));
+  const zone = brandRow.timezone;
+  return (
+    <>
+      <PageHeader
+        title="Community"
+        description={`Comments people left on the brand's posts, read with each sync of the connected accounts. A comment that names a legal, press, safety or refund topic goes to a person as it arrives. Nothing is replied to from here yet. Times are in ${zone}.`}
+      />
+      <nav aria-label="Filter comments" className="mb-4 flex flex-wrap gap-2 text-[13px]">
+        {FILTERS.map((f) => {
+          const count = f.value === "escalated" ? waiting.escalated : f.value === "new" ? waiting.new : null;
+          const label = count ? `${f.label} (${count})` : f.label;
+          return f.value === filter ? (
+            <span key={f.value} aria-current="page" className="rounded border border-accent px-2 py-1 font-medium">
+              {label}
+            </span>
+          ) : (
+            <Link
+              key={f.value}
+              className="rounded border border-border px-2 py-1 hover:bg-surface-muted"
+              href={f.value ? `${base}/community?status=${f.value}` : `${base}/community`}
+            >
+              {label}
+            </Link>
+          );
+        })}
+      </nav>
+      {comments.length === 0 ? (
+        <Card>
+          <EmptyState title={filter ? "No comments here" : "No comments yet"}>
+            Comments on the brand&apos;s published posts arrive with each sync of the account they were posted to.
+          </EmptyState>
+        </Card>
+      ) : (
+        <ul className="flex flex-col gap-3" data-testid="comments">
+          {comments.map((c) => (
+            <CommentItem
+              key={c.id}
+              c={c}
+              org={org}
+              brand={brand}
+              zone={zone}
+              account={accountName.get(c.integration_account_id) ?? "A disconnected account"}
+              adaptation={c.publication_id ? adaptationOf.get(c.publication_id) : undefined}
+              canDecide={canDecide}
+            />
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+function CommentItem({
+  c,
+  org,
+  brand,
+  zone,
+  account,
+  adaptation,
+  canDecide,
+}: {
+  c: Comment;
+  org: string;
+  brand: string;
+  zone: string;
+  account: string;
+  adaptation: string | undefined;
+  canDecide: boolean;
+}) {
+  const status = commentStatus(c.status);
+  const category = categoryText(c);
+  const decide = (to: Status) => decideComment.bind(null, org, brand, c.id, to);
+  return (
+    <li>
+      <Card className="flex flex-col gap-2" data-testid="comment">
+        <div className="flex flex-wrap items-center gap-2 text-[13px]">
+          <Badge tone={status.tone}>{status.label}</Badge>
+          <span className="font-medium">{c.author_name}</span>
+          <span className="text-fg-muted">
+            on {account} · {inZone(c.commented_at, zone)}
+          </span>
+          {c.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+        </div>
+        <p className="whitespace-pre-wrap">{c.text}</p>
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-fg-muted">
+          {category ? <span>Category: {category}</span> : <span>Not categorized yet</span>}
+          {c.escalated_because ? <span data-testid="escalated-because">Why a person: {c.escalated_because}</span> : null}
+          {adaptation ? (
+            <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/studio/adaptations/${adaptation}`}>
+              The post in the Studio
+            </Link>
+          ) : (
+            <span>On a post not published from here</span>
+          )}
+          {c.note ? <span>Note: {c.note}</span> : null}
+        </div>
+        {canDecide ? (
+          <div className="flex flex-wrap items-end gap-3 border-t border-border pt-2">
+            {c.status !== "handled" ? (
+              <ActionForm action={decide("handled")} submitLabel="Mark handled" className="flex flex-wrap items-end gap-2">
+                <Field id={`category-${c.id}`} label="Category">
+                  <Select id={`category-${c.id}`} name="category" defaultValue={c.category ?? ""}>
+                    <option value="">Leave as it is</option>
+                    {Object.entries(CATEGORY_LABEL).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+                <Field id={`note-${c.id}`} label="Note (optional)">
+                  <Input id={`note-${c.id}`} name="note" maxLength={1000} />
+                </Field>
+              </ActionForm>
+            ) : null}
+            {c.status !== "dismissed" ? (
+              <ActionForm action={decide("dismissed")} submitLabel="Dismiss" variant="secondary" />
+            ) : null}
+            {c.status !== "escalated" ? (
+              <ActionForm action={decide("escalated")} submitLabel="Send to a person" variant="secondary" />
+            ) : null}
+            {c.status === "handled" || c.status === "dismissed" ? (
+              <ActionForm action={decide("new")} submitLabel="Back to new" variant="secondary" />
+            ) : null}
+          </div>
+        ) : null}
+      </Card>
+    </li>
+  );
+}

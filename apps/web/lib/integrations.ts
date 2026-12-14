@@ -67,7 +67,14 @@ export function statusTone(status: string): Tone {
 const plural = (n: number, one: string, many: string): string => `${n.toLocaleString("en-IN")} ${n === 1 ? one : many}`;
 
 /** What a sync run did, in words. */
-export function syncSummary(run: { created: boolean; written: number; unchanged: number }): string {
+export function syncSummary(
+  run: { created: boolean; written: number; unchanged: number; comments_new?: number },
+  resource?: string,
+): string {
+  if (resource === "post_comments") {
+    if (!run.created) return "Already synced: the platform returned exactly the same comments as last time.";
+    return `Synced: read ${plural(run.comments_new ?? 0, "new comment", "new comments")} into Community.`;
+  }
   if (!run.created) return "Already synced: the platform returned exactly the same numbers as last time.";
   const parts = [`stored ${plural(run.written, "new or changed number", "new or changed numbers")}`];
   if (run.unchanged > 0) parts.push(`${plural(run.unchanged, "number was", "numbers were")} unchanged`);

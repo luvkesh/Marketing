@@ -1085,6 +1085,77 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Comments
+         * @description Escalated first, then new, then the rest; newest first within each (at most 200).
+         */
+        get: operations["list_comments_api_v1_orgs__org_id__brands__brand_id__comments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/comments/waiting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Comments Waiting */
+        get: operations["comments_waiting_api_v1_orgs__org_id__brands__brand_id__comments_waiting_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/comments/{comment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Comment */
+        get: operations["get_comment_api_v1_orgs__org_id__brands__brand_id__comments__comment_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/comments/{comment_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide Comment */
+        post: operations["decide_comment_api_v1_orgs__org_id__brands__brand_id__comments__comment_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/competitors": {
         parameters: {
             query?: never;
@@ -5427,6 +5498,94 @@ export interface components {
             x: number;
             /** Y */
             y: number;
+        };
+        /** CommentDecisionIn */
+        CommentDecisionIn: {
+            /** Category */
+            category?: ("question" | "praise" | "complaint" | "spam" | "escalate") | null;
+            /** Note */
+            note?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "escalated" | "handled" | "dismissed";
+        };
+        /** CommentOut */
+        CommentOut: {
+            /** Author Name */
+            author_name: string;
+            /** Categorized By */
+            categorized_by: ("rule" | "agent" | "person") | null;
+            /** Category */
+            category: ("question" | "praise" | "complaint" | "spam" | "escalate") | null;
+            /** Channel */
+            channel: string;
+            /**
+             * Commented At
+             * Format: date-time
+             */
+            commented_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decided By */
+            decided_by: string | null;
+            /**
+             * Escalated Because
+             * @description The rule and the words that sent it to a person, if a rule did.
+             */
+            escalated_because: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Integration Account Id
+             * Format: uuid
+             */
+            integration_account_id: string;
+            /** Note */
+            note: string | null;
+            /**
+             * Parent Ref
+             * @description Set for a reply to another comment.
+             */
+            parent_ref: string | null;
+            /** Platform Comment Id */
+            platform_comment_id: string;
+            /**
+             * Post Ref
+             * @description The platform's id for the post the comment is on.
+             */
+            post_ref: string;
+            /**
+             * Publication Id
+             * @description Our publication of that post, if any.
+             */
+            publication_id: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "escalated" | "handled" | "dismissed";
+            /**
+             * Sync Run Id
+             * Format: uuid
+             * @description The stored platform response it was read from.
+             */
+            sync_run_id: string;
+            /** Text */
+            text: string;
+        };
+        /** CommentsWaitingOut */
+        CommentsWaitingOut: {
+            /** Escalated */
+            escalated: number;
+            /** New */
+            new: number;
         };
         /**
          * CompanyProfileContent
@@ -10092,6 +10251,12 @@ export interface components {
         /** SyncOut */
         SyncOut: {
             /**
+             * Comments New
+             * @description Comments read for the first time (post_comments).
+             * @default 0
+             */
+            comments_new: number;
+            /**
              * Created
              * @description False when this exact payload was already stored.
              */
@@ -13091,6 +13256,143 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ClaimOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_comments_api_v1_orgs__org_id__brands__brand_id__comments_get: {
+        parameters: {
+            query?: {
+                status?: ("new" | "escalated" | "handled" | "dismissed") | null;
+                publication_id?: string | null;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    comments_waiting_api_v1_orgs__org_id__brands__brand_id__comments_waiting_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentsWaitingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_comment_api_v1_orgs__org_id__brands__brand_id__comments__comment_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_comment_api_v1_orgs__org_id__brands__brand_id__comments__comment_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentDecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentOut"];
                 };
             };
             /** @description Validation Error */

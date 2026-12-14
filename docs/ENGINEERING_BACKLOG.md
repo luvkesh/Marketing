@@ -299,7 +299,7 @@ Planned 2026-12-14, once the P4 backlog was built and its three exit criteria pa
 ### E5.6 Community foundations
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| 5.6.1 | Comments on the brand's verified posts read into an inbox (read-only sync), classified by a draft agent (question, praise, complaint, spam, escalate) | M | 5.4.x | nothing is replied to automatically |
+| 5.6.1 | Comments on the brand's verified posts read into an inbox (read-only sync), classified by a draft agent (question, praise, complaint, spam, escalate). Built in part (part 1): `mos.community` (`community_comment`, migration 0063), the twins' `post_comments` resource, ingest from the account's sync (API route and the scheduled `integration_sync` activity), the deterministic `escalation_terms@1` rule (the always-human topics of AUTONOMY_POLICY.md section 4, English and Hindi words) escalating as comments arrive, people's decisions, the `/community` inbox and Home's attention item. Part 2: the classifying agent (draft) | M | 5.4.x | nothing is replied to automatically |
 | 5.6.2 | Routine replies drafted by an agent, sent only as `community.reply` through the gateway after approval; escalation topics (AUTONOMY_POLICY.md) always go to a person | M | 5.6.1, 2.4.1 | a reply on an escalation topic is never sent without a person |
 
 ### E5.7 Exit

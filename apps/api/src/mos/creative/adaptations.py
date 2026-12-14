@@ -24,6 +24,7 @@ from uuid import UUID
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from mos.agents.contracts import AdaptTarget, TargetField
 from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
@@ -96,6 +97,33 @@ def _limits(channel: str, format: str) -> formats.FormatLimits:
             [f"{f.channel}/{f.format}" for f in formats.ordered()],
         )
     return found
+
+
+def target_of(limits: formats.FormatLimits) -> AdaptTarget:
+    """The format as the social writer's request states it: each copy field with its limit
+    as the platform counts it, the hashtag and mention caps, and the platform's notes."""
+    by_field = {t.field: t for t in limits.texts}
+    fields = []
+    for name in limits.fields():
+        limit = by_field.get(name)
+        fields.append(
+            TargetField(
+                name=name,
+                many=name in formats.LIST_FIELDS,
+                max_length=limit.max_length if limit else None,
+                counting=limit.counting if limit else "characters",
+                max_items=limit.max_items if limit else None,
+                forbidden=limit.forbidden if limit else "",
+            )
+        )
+    return AdaptTarget(
+        channel=limits.channel,
+        format=limits.format,
+        fields=fields,
+        max_hashtags=limits.max_hashtags,
+        max_mentions=limits.max_mentions,
+        notes=[n[:500] for n in limits.notes[:10]],
+    )
 
 
 def clean_copy(limits: formats.FormatLimits, copy: Copy) -> dict[str, str | list[str]]:

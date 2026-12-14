@@ -1,0 +1,150 @@
+"""Action type catalogue (AUTONOMY_POLICY.md §3).
+
+It is code, so every change is reviewed and covered by the gateway matrix tests. A new action
+type must also be added to AUTONOMY_POLICY.md.
+"""
+
+from dataclasses import dataclass
+from typing import Final
+
+# Agent departments (AGENT_ARCHITECTURE.md §2). Autonomy is configured per department.
+DEPARTMENTS: Final[tuple[str, ...]] = (
+    "executive_strategy",
+    "research",
+    "content_strategy",
+    "creative_production",
+    "qa_governance",
+    "organic_social",
+    "website_seo",
+    "paid_media",
+    "community",
+    "analytics",
+    "experimentation",
+    "governance",
+)
+
+
+@dataclass(frozen=True)
+class ActionType:
+    key: str
+    # Departments whose agents (or people working for them) may request it.
+    departments: frozenset[str]
+    # What a person needs to request it directly.
+    permission: str
+    public_facing: bool = False
+    financial: bool = False
+    # Needs a budget reservation before it may run (gateway step 6).
+    spends: bool = False
+    # Needs a connected integration with valid credentials and scopes (step 2).
+    needs_integration: bool = True
+    # On the always-human list (AUTONOMY_POLICY.md §4): agents may never request it.
+    always_human: bool = False
+    # The autonomy level at which an agent's request may run without approval.
+    allow_from_level: int = 4
+    # Never "routine" (AUTONOMY_POLICY.md §3), so L4 still needs approval.
+    never_routine: bool = False
+
+    @property
+    def sensitive(self) -> bool:
+        """Public-facing and financial actions resolve autonomy to the lowest enclosing level."""
+        return self.public_facing or self.financial
+
+
+_OWNED = frozenset({"organic_social", "website_seo"})
+_PUBLISH = "actions.execute"
+_ADS = "ads.manage"
+
+ACTION_TYPES: Final[dict[str, ActionType]] = {
+    a.key: a
+    for a in (
+        ActionType("content.publish", _OWNED, _PUBLISH, public_facing=True),
+        ActionType("content.edit_published", _OWNED, _PUBLISH, public_facing=True),
+        ActionType("content.delete", _OWNED, _PUBLISH, public_facing=True),
+        ActionType("community.reply", frozenset({"community"}), _PUBLISH, public_facing=True),
+        ActionType(
+            "community.hide_comment", frozenset({"community"}), _PUBLISH, public_facing=True
+        ),
+        ActionType("email.send", frozenset({"website_seo"}), _PUBLISH, public_facing=True),
+        ActionType(
+            "whatsapp.broadcast",
+            frozenset({"organic_social"}),
+            _PUBLISH,
+            public_facing=True,
+            financial=True,
+            spends=True,
+        ),
+        ActionType(
+            "whatsapp.reply",
+            frozenset({"community", "organic_social"}),
+            _PUBLISH,
+            public_facing=True,
+        ),
+        ActionType(
+            "website.content_update", frozenset({"website_seo"}), _PUBLISH, public_facing=True
+        ),
+        ActionType(
+            "website.publish_new_page", frozenset({"website_seo"}), _PUBLISH, public_facing=True
+        ),
+        ActionType(
+            "ads.create_campaign",
+            frozenset({"paid_media"}),
+            _ADS,
+            public_facing=True,
+            financial=True,
+            spends=True,
+            never_routine=True,
+        ),
+        ActionType("ads.pause", frozenset({"paid_media"}), _ADS, financial=True),
+        ActionType(
+            "ads.budget_change", frozenset({"paid_media"}), _ADS, financial=True, spends=True
+        ),
+        ActionType(
+            "ads.creative_swap",
+            frozenset({"paid_media"}),
+            _ADS,
+            public_facing=True,
+            financial=True,
+        ),
+        ActionType(
+            "ads.audience_change",
+            frozenset({"paid_media"}),
+            _ADS,
+            public_facing=True,
+            financial=True,
+        ),
+        ActionType(
+            "experiment.start",
+            frozenset({"experimentation", "paid_media"}),
+            _ADS,
+            financial=True,
+            spends=True,
+        ),
+        ActionType(
+            "strategy.revise",
+            frozenset({"executive_strategy"}),
+            "objectives.write",
+            needs_integration=False,
+            allow_from_level=5,
+        ),
+        ActionType(
+            "calendar.revise_future",
+            frozenset({"content_strategy"}),
+            _PUBLISH,
+            needs_integration=False,
+        ),
+        ActionType(
+            "integration.connect",
+            frozenset({"governance"}),
+            "integrations.manage",
+            needs_integration=False,
+            always_human=True,
+        ),
+        ActionType(
+            "integration.revoke",
+            frozenset({"governance"}),
+            "integrations.manage",
+            needs_integration=False,
+            always_human=True,
+        ),
+    )
+}

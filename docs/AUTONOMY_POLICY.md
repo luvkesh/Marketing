@@ -37,6 +37,8 @@ Key = (organization, brand?, department, channel?, action_type). Most-specific m
 | experiment.start | | ✔ | uses experimentation budget only |
 | strategy.revise | | | L5 only; produces new strategy version, notifies owners |
 | calendar.revise_future | | | entries > 48h ahead |
+| integration.connect | | | never (always human, §4) |
+| integration.revoke | | | never (always human, §4) |
 
 ## 4. Always-human list (any level)
 Legal threats, regulator or press inquiries, crisis events, replies involving health/safety/financial advice, refund/compensation promises, content naming individuals, changes to governance (policy, autonomy, budgets, pause), integration connect/revoke, protected website zones, first-ever publish on a new channel account, first-ever spend on a new ad account.
@@ -52,3 +54,30 @@ A department/channel becomes eligible for a higher level after 30 days at curren
 
 ## 7. Demotion
 Automatic one-level demotion (and notification) on: policy incident, spend discrepancy above threshold, two consecutive verified negative outcomes for autonomous actions of the same type, or token/integration anomalies.
+
+## 8. Gateway v1 as built (P2, backlog 2.4.1)
+The catalogue above is code in `apps/api/src/mos/governance/catalog.py`; the decision is the pure function `governance/gateway.py::evaluate`, covered by a matrix test over every action type, requester and level (`tests/test_action_gateway.py`). A new action type changes both this document and the catalogue.
+
+| Action type | Departments that may request it | Permission a person needs |
+|---|---|---|
+| content.publish, content.edit_published, content.delete | organic_social, website_seo | actions.execute |
+| community.reply, community.hide_comment | community | actions.execute |
+| email.send, website.content_update, website.publish_new_page | website_seo | actions.execute |
+| whatsapp.broadcast | organic_social | actions.execute |
+| whatsapp.reply | community, organic_social | actions.execute |
+| ads.* | paid_media | ads.manage |
+| experiment.start | experimentation, paid_media | ads.manage |
+| strategy.revise | executive_strategy | objectives.write |
+| calendar.revise_future | content_strategy | actions.execute |
+| integration.connect, integration.revoke | governance | integrations.manage |
+
+Order: pause → catalogue (known type, allowed department) → integration → authority → autonomy (agents only) → policy → budget. The first deny wins; approval requirements collect and give `needs_approval`. A repeated idempotency key returns the first decision before anything is evaluated; the same key with different content is refused.
+
+What v1 does not do yet, and how it fails safe:
+- **Routine checks** are not verified yet, so nothing is routine: L4 behaves like L3 (approval).
+- **Budget**: spending actions (`ads.create_campaign`, `ads.budget_change`, `whatsapp.broadcast`, `experiment.start`) are denied for everyone until the budget ledger (E7.1) can reserve funds.
+- **Policy rules** (2.4.4) are not evaluated yet; `policy_version` is `none`.
+- **Integrations and agent delegation** come from the connector registry (2.5.1) and agent definitions (2.3.1). Until then nothing is connected and no agent is delegated anything, so every external action is denied.
+- **Approvals** are not created yet: `needs_approval` is recorded, and the approval workflow (2.2.4) will act on it.
+- **Raising autonomy** has no HTTP endpoint yet; it arrives with MFA step-up (1.2.8, 2.4.3). The service refuses agents and anyone without `autonomy.manage`.
+- `ads.pause` as an automatic safety action at L2+ needs policy rules to trigger it; until then it follows the normal levels.

@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → #17 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → #17 → #18 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,16 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "Action Gateway v1" (stacked on the measurement store): backlog 2.4.1, the pause part of 2.4.2 (API, no UI yet) and autonomy resolution from 2.4.3; P2 exit criterion 3 (deny when paused, over budget, or autonomy insufficient).
+  - Action type catalogue in code (`mos/governance/catalog.py`), matching AUTONOMY_POLICY.md §3 plus integration connect/revoke; each type lists its departments, the permission a person needs, and whether it is public-facing, financial, spending, always-human or never routine.
+  - Pure decision function: pause → catalogue → integration → authority → autonomy (agents only) → policy → budget. First deny wins; approvals collect into `needs_approval`.
+  - Fail-safe defaults until later modules exist: nothing is routine (L4 acts like L3), spending actions are denied for everyone (no budget ledger), no integration is connected and no agent is delegated anything.
+  - Pauses at org, brand, department, channel and campaign scope through the API (`governance.manage`), read from the database on every decision; operator global pause via `mos pause-global` on a table the app can only read.
+  - Autonomy settings are versioned rows; resolution: most specific wins, lowest enclosing level wins for public-facing and financial actions, default L1.
+  - Every decision is stored append-only in `action_request` with its reasons and an audit event; idempotency keys replay the first decision and refuse changed content.
+  - New permissions: `actions.execute` and `ads.manage` (owner, admin, marketer), `integrations.manage` (owner, admin).
+  - Not yet: execution tokens (with the connector SDK, 2.5.1), approvals (2.2.4), policy rules (2.4.4), the autonomy write API with MFA step-up (2.4.3, 1.2.8), pause and approvals UI, budget reservations (E7.1).
+  - Verified locally: 610 API tests (274 new: 240 decision-matrix and property tests, 25 API/service tests, 9 tenant-isolation cases for the new tables); migration up/down/up and `alembic check` clean.
 - P2 PR "measurement store" (stacked on KPI registry v1): backlog 2.6.1, 2.6.2 and 2.6.4 (calculation records and `explain`); P2 exit criterion 6 (demo never in live), and the "value → raw payload" half of criterion 4 for uploaded data.
   - Tables `data_source`, `sync_run`, `metric_observation`, `metric_calculation` with RLS. Observations and calculations are append-only (the app role cannot UPDATE or DELETE); a correction is a new row that `supersedes` the old one, once, from the same source, for the same metric and period.
   - Upload API for manual and simulated sources: one idempotency key per run (a retry replays the first run), validation against registry metric keys and units (money in whole minor units with a currency, counts whole, missing never stored as 0), raw request body written once to object storage (`If-None-Match: *`) with its SHA-256.

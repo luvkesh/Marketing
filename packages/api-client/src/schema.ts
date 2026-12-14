@@ -125,6 +125,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/action-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Action Requests */
+        get: operations["list_action_requests_api_v1_orgs__org_id__brands__brand_id__action_requests_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/audiences": {
         parameters: {
             query?: never;
@@ -840,6 +857,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/governance/action-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Action Types */
+        get: operations["list_action_types_api_v1_orgs__org_id__governance_action_types_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/governance/autonomy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Autonomy */
+        get: operations["list_autonomy_api_v1_orgs__org_id__governance_autonomy_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/governance/pauses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Pauses */
+        get: operations["list_pauses_api_v1_orgs__org_id__governance_pauses_get"];
+        put?: never;
+        /** Activate Pause */
+        post: operations["activate_pause_api_v1_orgs__org_id__governance_pauses_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/governance/pauses/{pause_id}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Release Pause */
+        post: operations["release_pause_api_v1_orgs__org_id__governance_pauses__pause_id__release_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/members": {
         parameters: {
             query?: never;
@@ -912,6 +998,76 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ActionRequestOut */
+        ActionRequestOut: {
+            /** Action Type */
+            action_type: string;
+            /** Autonomy Level */
+            autonomy_level: number | null;
+            /** Channel */
+            channel: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Currency */
+            currency: string | null;
+            /** Decision */
+            decision: string;
+            /** Department */
+            department: string;
+            /** Estimated Cost Minor */
+            estimated_cost_minor: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Idempotency Key */
+            idempotency_key: string;
+            /** Payload Hash */
+            payload_hash: string;
+            /** Policy Version */
+            policy_version: string;
+            /** Reasons */
+            reasons: components["schemas"]["ReasonOut"][];
+            /** Requester Ref */
+            requester_ref: string;
+            /** Requester Type */
+            requester_type: string;
+            /** Target Ref */
+            target_ref: {
+                [key: string]: unknown;
+            };
+            /** Task Id */
+            task_id: string | null;
+            /** Workflow Id */
+            workflow_id: string | null;
+        };
+        /** ActionTypeOut */
+        ActionTypeOut: {
+            /** Allow From Level */
+            allow_from_level: number;
+            /** Always Human */
+            always_human: boolean;
+            /** Departments */
+            departments: string[];
+            /** Financial */
+            financial: boolean;
+            /** Key */
+            key: string;
+            /** Needs Integration */
+            needs_integration: boolean;
+            /** Never Routine */
+            never_routine: boolean;
+            /** Permission */
+            permission: string;
+            /** Public Facing */
+            public_facing: boolean;
+            /** Spends */
+            spends: boolean;
+        };
         /** AudienceIn */
         AudienceIn: {
             /**
@@ -982,6 +1138,46 @@ export interface components {
             items: components["schemas"]["AuditEventOut"][];
             /** Next After Seq */
             next_after_seq: number | null;
+        };
+        /** AutonomyOut */
+        AutonomyOut: {
+            /** Action Type */
+            action_type: string | null;
+            /** Brand Id */
+            brand_id: string | null;
+            /** Channel */
+            channel: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Department */
+            department: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Level */
+            level: number;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Set By
+             * Format: uuid
+             */
+            set_by: string;
+        };
+        /** AutonomyOverview */
+        AutonomyOverview: {
+            /**
+             * Default Level
+             * @description Applies wherever no setting matches.
+             */
+            default_level: number;
+            /** Settings */
+            settings: components["schemas"]["AutonomyOut"][];
         };
         /** BrandCreate */
         BrandCreate: {
@@ -1959,6 +2155,65 @@ export interface components {
             /** Name */
             name?: string | null;
         };
+        /** PauseIn */
+        PauseIn: {
+            /** Brand Id */
+            brand_id?: string | null;
+            /** Reason */
+            reason: string;
+            /**
+             * Scope Key
+             * @description Department key, channel key or campaign id.
+             */
+            scope_key?: string | null;
+            /**
+             * Scope Type
+             * @enum {string}
+             */
+            scope_type: "org" | "brand" | "department" | "channel" | "campaign";
+        };
+        /** PauseOut */
+        PauseOut: {
+            /**
+             * Activated At
+             * Format: date-time
+             */
+            activated_at: string;
+            /**
+             * Activated By
+             * Format: uuid
+             */
+            activated_by: string;
+            /** Brand Id */
+            brand_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Reason */
+            reason: string;
+            /** Release Reason */
+            release_reason: string | null;
+            /** Released At */
+            released_at: string | null;
+            /** Released By */
+            released_by: string | null;
+            /** Scope Key */
+            scope_key: string | null;
+            /** Scope Type */
+            scope_type: string;
+        };
+        /** PausesOut */
+        PausesOut: {
+            /**
+             * Global Pause
+             * @description The platform operator paused every organization.
+             */
+            global_pause: boolean;
+            /** Pauses */
+            pauses: components["schemas"]["PauseOut"][];
+        };
         /** ProductIn */
         ProductIn: {
             /**
@@ -2084,6 +2339,20 @@ export interface components {
              * @enum {string}
              */
             status: "ready" | "not_ready";
+        };
+        /** ReasonOut */
+        ReasonOut: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            /** Step */
+            step: string;
+        };
+        /** ReleaseIn */
+        ReleaseIn: {
+            /** Reason */
+            reason?: string | null;
         };
         /** SearchHit */
         SearchHit: {
@@ -2660,6 +2929,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BrandOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_action_requests_api_v1_orgs__org_id__brands__brand_id__action_requests_get: {
+        parameters: {
+            query?: {
+                decision?: ("allow" | "needs_approval" | "deny") | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionRequestOut"][];
                 };
             };
             /** @description Validation Error */
@@ -4593,6 +4897,177 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProfileVersionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_action_types_api_v1_orgs__org_id__governance_action_types_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionTypeOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_autonomy_api_v1_orgs__org_id__governance_autonomy_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutonomyOverview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_pauses_api_v1_orgs__org_id__governance_pauses_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PausesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    activate_pause_api_v1_orgs__org_id__governance_pauses_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PauseIn"];
+            };
+        };
+        responses: {
+            /** @description The same pause was already active. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PauseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    release_pause_api_v1_orgs__org_id__governance_pauses__pause_id__release_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pause_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReleaseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PauseOut"];
                 };
             };
             /** @description Validation Error */

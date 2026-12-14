@@ -3,6 +3,7 @@ from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from mos.api.bi_routes import router as bi_router
+from mos.api.governance_routes import router as governance_router
 from mos.api.knowledge_routes import router as knowledge_router
 from mos.api.measurement_routes import router as measurement_router
 from mos.api.objective_routes import router as objective_router
@@ -65,6 +66,7 @@ def create_app(
     app.include_router(objective_router)
     app.include_router(knowledge_router)
     app.include_router(measurement_router)
+    app.include_router(governance_router)
     app.add_middleware(RequestContextMiddleware, quiet_paths=QUIET_PATHS)
     FastAPIInstrumentor.instrument_app(
         app,

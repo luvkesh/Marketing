@@ -1,0 +1,167 @@
+"""Governance storage (DATABASE_SCHEMA.md §2.2).
+
+- ``platform_pause``: the operator's global pause. Not tenant data; the app role can only
+  read it, and it is set with ``mos pause-global`` (SECURITY_AND_GOVERNANCE.md §4).
+- ``pause_switch``: tenant pauses at org, brand, department, channel or campaign scope.
+  Released, never deleted.
+- ``autonomy_setting``: versioned autonomy levels. A change adds a row and marks the old one
+  superseded. No row means L1.
+- ``action_request``: every gateway decision with its reasons, append-only. The idempotency
+  key is unique per organization.
+"""
+
+from datetime import datetime
+from typing import Any
+from uuid import UUID
+
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    DateTime,
+    ForeignKeyConstraint,
+    Index,
+    Integer,
+    String,
+    UniqueConstraint,
+    func,
+)
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, mapped_column
+
+from mos.core.db import Base, IdMixin
+from mos.governance.catalog import DEPARTMENTS
+
+PAUSE_SCOPES = ("org", "brand", "department", "channel", "campaign")
+DECISIONS = ("allow", "needs_approval", "deny")
+REQUESTER_TYPES = ("user", "agent")
+
+
+def _in(column: str, values: tuple[str, ...]) -> str:
+    return f"{column} IN ({', '.join(repr(v) for v in values)})"
+
+
+def _optional_brand_fk() -> ForeignKeyConstraint:
+    # MATCH SIMPLE: checked only when brand_id is set; org-wide rows leave it NULL.
+    return ForeignKeyConstraint(
+        ["organization_id", "brand_id"], ["brand.organization_id", "brand.id"], ondelete="CASCADE"
+    )
+
+
+class PlatformPause(IdMixin, Base):
+    __tablename__ = "platform_pause"
+
+    reason: Mapped[str] = mapped_column(String(500))
+    actor: Mapped[str] = mapped_column(String(200))
+    activated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    released_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    released_by: Mapped[str | None] = mapped_column(String(200))
+    release_reason: Mapped[str | None] = mapped_column(String(500))
+
+
+class PauseSwitch(IdMixin, Base):
+    __tablename__ = "pause_switch"
+    __table_args__ = (
+        _optional_brand_fk(),
+        CheckConstraint(_in("scope_type", PAUSE_SCOPES), name="scope_valid"),
+        CheckConstraint(
+            "(scope_type = 'org' AND brand_id IS NULL AND scope_key IS NULL)"
+            " OR (scope_type = 'brand' AND brand_id IS NOT NULL AND scope_key IS NULL)"
+            " OR (scope_type IN ('department', 'channel') AND scope_key IS NOT NULL)"
+            " OR (scope_type = 'campaign' AND brand_id IS NOT NULL AND scope_key IS NOT NULL)",
+            name="scope_shape",
+        ),
+        CheckConstraint(
+            f"scope_type <> 'department' OR {_in('scope_key', DEPARTMENTS)}",
+            name="department_valid",
+        ),
+        CheckConstraint("(released_at IS NULL) = (released_by IS NULL)", name="release_complete"),
+        Index("ix_pause_switch_active", "organization_id", postgresql_where="released_at IS NULL"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID | None]
+    scope_type: Mapped[str] = mapped_column(String(20))
+    scope_key: Mapped[str | None] = mapped_column(String(200))
+    reason: Mapped[str] = mapped_column(String(500))
+    activated_by: Mapped[UUID]
+    activated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    released_by: Mapped[UUID | None]
+    released_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    release_reason: Mapped[str | None] = mapped_column(String(500))
+
+
+class AutonomySetting(IdMixin, Base):
+    __tablename__ = "autonomy_setting"
+    __table_args__ = (
+        _optional_brand_fk(),
+        CheckConstraint("level BETWEEN 1 AND 5", name="level_range"),
+        CheckConstraint(
+            f"department IS NULL OR {_in('department', DEPARTMENTS)}", name="department_valid"
+        ),
+        Index(
+            "ix_autonomy_setting_current",
+            "organization_id",
+            postgresql_where="superseded_at IS NULL",
+        ),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    # NULL means "any": brand, department, channel and action type narrow the scope.
+    brand_id: Mapped[UUID | None]
+    department: Mapped[str | None] = mapped_column(String(40))
+    channel: Mapped[str | None] = mapped_column(String(40))
+    action_type: Mapped[str | None] = mapped_column(String(60))
+    level: Mapped[int] = mapped_column(Integer)
+    reason: Mapped[str | None] = mapped_column(String(500))
+    set_by: Mapped[UUID]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    superseded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class ActionRequest(IdMixin, Base):
+    __tablename__ = "action_request"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id"],
+            ["brand.organization_id", "brand.id"],
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("organization_id", "idempotency_key"),
+        UniqueConstraint("organization_id", "id"),
+        CheckConstraint(_in("decision", DECISIONS), name="decision_valid"),
+        CheckConstraint(_in("requester_type", REQUESTER_TYPES), name="requester_valid"),
+        CheckConstraint(
+            "(estimated_cost_minor IS NULL) = (currency IS NULL)", name="cost_has_currency"
+        ),
+        CheckConstraint("currency IS NULL OR currency ~ '^[A-Z]{3}$'", name="currency_format"),
+        CheckConstraint(
+            "estimated_cost_minor IS NULL OR estimated_cost_minor >= 0", name="cost_positive"
+        ),
+        Index("ix_action_request_brand_created", "organization_id", "brand_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    requester_type: Mapped[str] = mapped_column(String(10))
+    # A user id, or an agent definition id such as "d8.media_buyer@3".
+    requester_ref: Mapped[str] = mapped_column(String(200))
+    department: Mapped[str] = mapped_column(String(40))
+    channel: Mapped[str | None] = mapped_column(String(40))
+    action_type: Mapped[str] = mapped_column(String(60))
+    target_ref: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    payload_hash: Mapped[str] = mapped_column(String(64))
+    estimated_cost_minor: Mapped[int | None] = mapped_column(BigInteger)
+    currency: Mapped[str | None] = mapped_column(String(3))
+    idempotency_key: Mapped[str] = mapped_column(String(200))
+    decision: Mapped[str] = mapped_column(String(20))
+    reasons: Mapped[list[dict[str, str]]] = mapped_column(JSONB, default=list)
+    autonomy_level: Mapped[int | None] = mapped_column(Integer)
+    policy_version: Mapped[str] = mapped_column(String(40))
+    workflow_id: Mapped[str | None] = mapped_column(String(200))
+    task_id: Mapped[str | None] = mapped_column(String(200))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

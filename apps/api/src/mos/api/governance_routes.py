@@ -1,0 +1,238 @@
+"""Governance: pause switches, autonomy levels and Action Gateway decisions (backlog 2.4.1,
+part of 2.4.2 and 2.4.3)."""
+
+from datetime import datetime
+from typing import Annotated, Any, Literal
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, Query, Response
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+from sqlalchemy import select
+
+from mos.api.deps import BrandScope, Maker, brand_scope, ensure_brand_access, require
+from mos.core.db import OrgContext, tenant_session
+from mos.core.errors import not_found
+from mos.governance import service
+from mos.governance.catalog import ACTION_TYPES, DEPARTMENTS
+from mos.governance.models import ActionRequest
+from mos.tenancy.models import Brand
+
+router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["governance"])
+OrgRead = Annotated[OrgContext, Depends(require("org.read"))]
+Govern = Annotated[OrgContext, Depends(require("governance.manage"))]
+BrandRead = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
+
+Department = Literal[DEPARTMENTS]  # type: ignore[valid-type]
+Key = Annotated[str, Field(min_length=1, max_length=200, pattern=r"^[A-Za-z0-9_.:-]+$")]
+
+
+# --- catalogue -----------------------------------------------------------------------------
+
+
+class ActionTypeOut(BaseModel):
+    key: str
+    departments: list[str]
+    permission: str
+    public_facing: bool
+    financial: bool
+    spends: bool
+    needs_integration: bool
+    always_human: bool
+    allow_from_level: int
+    never_routine: bool
+
+
+@router.get("/governance/action-types", response_model=list[ActionTypeOut])
+async def list_action_types(ctx: OrgRead) -> list[ActionTypeOut]:
+    return [
+        ActionTypeOut(**{**vars(a), "departments": sorted(a.departments)})
+        for a in ACTION_TYPES.values()
+    ]
+
+
+# --- pauses --------------------------------------------------------------------------------
+
+
+class PauseIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    scope_type: Literal["org", "brand", "department", "channel", "campaign"]
+    brand_id: UUID | None = None
+    scope_key: Key | None = Field(
+        default=None, description="Department key, channel key or campaign id."
+    )
+    reason: str = Field(min_length=3, max_length=500)
+
+    @model_validator(mode="after")
+    def _shape(self) -> "PauseIn":
+        # (brand_id required?, scope_key required?); None = optional. Mirrors the DB check.
+        brand_rule, key_rule = _PAUSE_SHAPES[self.scope_type]
+        if brand_rule is not None and (self.brand_id is not None) != brand_rule:
+            raise ValueError(f"{self.scope_type} pauses {_need(brand_rule)} brand_id")
+        if (self.scope_key is not None) != key_rule:
+            raise ValueError(f"{self.scope_type} pauses {_need(key_rule)} scope_key")
+        if self.scope_type == "department" and self.scope_key not in DEPARTMENTS:
+            raise ValueError(f"unknown department {self.scope_key!r}")
+        return self
+
+
+_PAUSE_SHAPES: dict[str, tuple[bool | None, bool]] = {
+    "org": (False, False),
+    "brand": (True, False),
+    "department": (None, True),
+    "channel": (None, True),
+    "campaign": (True, True),
+}
+
+
+def _need(required: bool) -> str:
+    return "need" if required else "take no"
+
+
+class ReleaseIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    reason: str | None = Field(default=None, max_length=500)
+
+
+class PauseOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    scope_type: str
+    brand_id: UUID | None
+    scope_key: str | None
+    reason: str
+    activated_by: UUID
+    activated_at: datetime
+    released_by: UUID | None
+    released_at: datetime | None
+    release_reason: str | None
+
+
+class PausesOut(BaseModel):
+    global_pause: bool = Field(description="The platform operator paused every organization.")
+    pauses: list[PauseOut]
+
+
+@router.get("/governance/pauses", response_model=PausesOut)
+async def list_pauses(ctx: OrgRead, maker: Maker) -> PausesOut:
+    async with tenant_session(ctx, maker) as session:
+        return PausesOut(
+            global_pause=await service.global_pause(session) is not None,
+            pauses=[PauseOut.model_validate(p) for p in await service.active_pauses(session)],
+        )
+
+
+@router.post(
+    "/governance/pauses",
+    response_model=PauseOut,
+    status_code=201,
+    responses={200: {"description": "The same pause was already active."}},
+)
+async def activate_pause(body: PauseIn, response: Response, ctx: Govern, maker: Maker) -> Any:
+    # Pausing more is always safe, so brand-limited members may pause any scope; they may
+    # name only brands they can access.
+    if body.brand_id is not None:
+        ensure_brand_access(ctx, body.brand_id)
+    async with tenant_session(ctx, maker) as session:
+        if body.brand_id is not None and await session.get(Brand, body.brand_id) is None:
+            raise not_found("brand")
+        switch, created = await service.pause(
+            session,
+            ctx,
+            scope_type=body.scope_type,
+            brand_id=body.brand_id,
+            scope_key=body.scope_key,
+            reason=body.reason,
+        )
+        if not created:
+            response.status_code = 200
+        return switch
+
+
+@router.post("/governance/pauses/{pause_id}/release", response_model=PauseOut)
+async def release_pause(pause_id: UUID, body: ReleaseIn, ctx: Govern, maker: Maker) -> Any:
+    async with tenant_session(ctx, maker) as session:
+        return await service.release(session, ctx, pause_id, body.reason)
+
+
+# --- autonomy ------------------------------------------------------------------------------
+
+
+class AutonomyOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    brand_id: UUID | None
+    department: str | None
+    channel: str | None
+    action_type: str | None
+    level: int
+    reason: str | None
+    set_by: UUID
+    created_at: datetime
+
+
+class AutonomyOverview(BaseModel):
+    default_level: int = Field(description="Applies wherever no setting matches.")
+    settings: list[AutonomyOut]
+
+
+@router.get("/governance/autonomy", response_model=AutonomyOverview)
+async def list_autonomy(ctx: OrgRead, maker: Maker) -> AutonomyOverview:
+    async with tenant_session(ctx, maker) as session:
+        settings = await service.current_autonomy(session)
+        visible = [
+            s for s in settings if ctx.brand_ids is None or s.brand_id in (None, *ctx.brand_ids)
+        ]
+        return AutonomyOverview(
+            default_level=service.DEFAULT_LEVEL,
+            settings=[AutonomyOut.model_validate(s) for s in visible],
+        )
+
+
+# --- decisions -----------------------------------------------------------------------------
+
+
+class ReasonOut(BaseModel):
+    step: str
+    code: str
+    message: str
+
+
+class ActionRequestOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    requester_type: str
+    requester_ref: str
+    department: str
+    channel: str | None
+    action_type: str
+    target_ref: dict[str, Any]
+    payload_hash: str
+    idempotency_key: str
+    estimated_cost_minor: int | None
+    currency: str | None
+    decision: str
+    reasons: list[ReasonOut]
+    autonomy_level: int | None
+    policy_version: str
+    workflow_id: str | None
+    task_id: str | None
+    created_at: datetime
+
+
+@router.get("/brands/{brand_id}/action-requests", response_model=list[ActionRequestOut])
+async def list_action_requests(
+    s: BrandRead,
+    maker: Maker,
+    decision: Literal["allow", "needs_approval", "deny"] | None = None,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        query = (
+            select(ActionRequest)
+            .where(ActionRequest.brand_id == s.brand_id)
+            .order_by(ActionRequest.created_at.desc(), ActionRequest.id.desc())
+            .limit(limit)
+        )
+        if decision is not None:
+            query = query.where(ActionRequest.decision == decision)
+        return (await session.scalars(query)).all()

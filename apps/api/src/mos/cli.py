@@ -71,6 +71,35 @@ def _kpi_lock() -> None:
     sys.stdout.write(f"locked {len(added)} new version(s): {', '.join(added) or '-'}\n")
 
 
+async def _global_pause(active: bool, reason: str, actor: str) -> str:
+    """Operator-level pause of every organization (SECURITY_AND_GOVERNANCE.md §4). Runs with
+    the migration (owner) role: the app role can only read ``platform_pause``."""
+    engine = create_async_engine(str(get_settings().migration_database_url))
+    try:
+        async with engine.begin() as conn:
+            if active:
+                await conn.execute(
+                    text(
+                        "INSERT INTO platform_pause (id, reason, actor) "
+                        "SELECT gen_random_uuid(), :reason, :actor "
+                        "WHERE NOT EXISTS "
+                        "(SELECT 1 FROM platform_pause WHERE released_at IS NULL)"
+                    ),
+                    {"reason": reason, "actor": actor},
+                )
+                return "global pause is active"
+            await conn.execute(
+                text(
+                    "UPDATE platform_pause SET released_at = now(), released_by = :actor, "
+                    "release_reason = :reason WHERE released_at IS NULL"
+                ),
+                {"reason": reason, "actor": actor},
+            )
+            return "global pause released"
+    finally:
+        await engine.dispose()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="mos")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -81,6 +110,13 @@ def main() -> None:
     boot = sub.add_parser("db-bootstrap", help="create or update the app login role")
     boot.add_argument("--app-user", default="mos_app_user")
     boot.add_argument("--password-env", default="MOS_APP_DB_PASSWORD")
+    for name, help_text in (
+        ("pause-global", "pause every organization's actions (operator emergency stop)"),
+        ("resume-global", "release the global pause"),
+    ):
+        cmd = sub.add_parser(name, help=help_text)
+        cmd.add_argument("--reason", required=True)
+        cmd.add_argument("--actor", required=True, help="who is doing this (for the record)")
     args = parser.parse_args()
 
     if args.command == "migrate":
@@ -97,6 +133,11 @@ def main() -> None:
 
         document = create_app(Settings(environment="ci")).openapi()
         sys.stdout.write(json.dumps(document, indent=2, sort_keys=True) + "\n")
+    if args.command in ("pause-global", "resume-global"):
+        message = asyncio.run(
+            _global_pause(args.command == "pause-global", args.reason, args.actor)
+        )
+        sys.stdout.write(message + "\n")
     if args.command == "kpi-lock":
         _kpi_lock()
     if args.command == "storage-bootstrap":

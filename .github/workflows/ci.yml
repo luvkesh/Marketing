@@ -181,7 +181,23 @@ jobs:
         run: >-
           uvx semgrep@1.189.0 scan --metrics off --disable-version-check --error
           --config p/python --config p/typescript --config p/react --config p/dockerfile
-          --config tools/semgrep/mos.yaml
+          --config p/terraform --config tools/semgrep/mos.yaml
+
+  terraform:
+    name: Terraform (format, validate)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.3
+      - run: terraform fmt -check -recursive infra/terraform
+      - name: Validate each stack
+        run: |
+          for stack in bootstrap staging; do
+            terraform -chdir="infra/terraform/$stack" init -backend=false -input=false
+            terraform -chdir="infra/terraform/$stack" validate
+          done
 
   images:
     name: Container images (build, migrate, run)

@@ -1,0 +1,97 @@
+name: Deploy staging
+
+# Every merge to main deploys to staging (backlog 1.1.4). Does nothing until the
+# repository's "staging" environment has the AWS_DEPLOY_ROLE_ARN variable
+# (output of infra/terraform/bootstrap). No AWS keys are stored: the job exchanges
+# GitHub's OIDC token for a short-lived role session.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build, scan, migrate, roll out
+    if: vars.AWS_DEPLOY_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    environment: staging
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION || 'ap-south-1' }}
+      NAME: mos-staging
+      TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Log in to ECR
+        run: |
+          account=$(aws sts get-caller-identity --query Account --output text)
+          registry="$account.dkr.ecr.$AWS_REGION.amazonaws.com"
+          echo "REGISTRY=$registry" >> "$GITHUB_ENV"
+          aws ecr get-login-password | docker login --username AWS --password-stdin "$registry"
+      - name: Build and push images
+        run: |
+          for app in api web; do
+            image="$REGISTRY/$NAME/$app:$TAG"
+            docker build -f "apps/$app/Dockerfile" -t "$image" .
+            docker push "$image"
+          done
+      - name: Stop on critical vulnerabilities (ECR scan on push)
+        run: |
+          for app in api web; do
+            aws ecr wait image-scan-complete --repository-name "$NAME/$app" --image-id imageTag="$TAG"
+            critical=$(aws ecr describe-image-scan-findings --repository-name "$NAME/$app" \
+              --image-id imageTag="$TAG" --query 'imageScanFindings.findingSeverityCounts.CRITICAL || `0`')
+            echo "$app: $critical critical findings"
+            test "$critical" = "0"
+          done
+      - name: Register task definitions with the new images
+        run: |
+          register() {  # family, repository
+            aws ecs describe-task-definition --task-definition "$NAME-$1" --query taskDefinition \
+              | jq --arg image "$REGISTRY/$NAME/$2:$TAG" '
+                  .containerDefinitions[0].image = $image
+                  | {family, taskRoleArn, executionRoleArn, networkMode, containerDefinitions,
+                     volumes, requiresCompatibilities, cpu, memory, runtimePlatform}
+                  | with_entries(select(.value != null))' > "/tmp/$1.json"
+            aws ecs register-task-definition --cli-input-json "file:///tmp/$1.json" \
+              --query taskDefinition.taskDefinitionArn --output text
+          }
+          echo "MIGRATE_TD=$(register migrate api)" >> "$GITHUB_ENV"
+          echo "API_TD=$(register api api)" >> "$GITHUB_ENV"
+          echo "WEB_TD=$(register web web)" >> "$GITHUB_ENV"
+      - name: Migrate the database
+        run: |
+          subnets=$(aws ec2 describe-subnets --filters "Name=tag:Name,Values=$NAME-private-*" \
+            --query 'Subnets[].SubnetId' --output text | tr '\t' ',')
+          group=$(aws ec2 describe-security-groups --filters "Name=group-name,Values=$NAME-api" \
+            --query 'SecurityGroups[0].GroupId' --output text)
+          task=$(aws ecs run-task --cluster "$NAME" --launch-type FARGATE --task-definition "$MIGRATE_TD" \
+            --network-configuration "awsvpcConfiguration={subnets=[$subnets],securityGroups=[$group],assignPublicIp=DISABLED}" \
+            --query 'tasks[0].taskArn' --output text)
+          aws ecs wait tasks-stopped --cluster "$NAME" --tasks "$task"
+          code=$(aws ecs describe-tasks --cluster "$NAME" --tasks "$task" --query 'tasks[0].containers[0].exitCode' --output text)
+          echo "migrate exit code: $code"
+          test "$code" = "0"
+      - name: Roll out API, then web
+        run: |
+          aws ecs update-service --cluster "$NAME" --service api --task-definition "$API_TD" > /dev/null
+          aws ecs wait services-stable --cluster "$NAME" --services api
+          aws ecs update-service --cluster "$NAME" --service web --task-definition "$WEB_TD" > /dev/null
+          aws ecs wait services-stable --cluster "$NAME" --services web
+      - name: Smoke test
+        if: vars.STAGING_URL != ''
+        run: |
+          curl -fsS -D /tmp/headers -o /dev/null "${{ vars.STAGING_URL }}/"
+          grep -qi "content-security-policy" /tmp/headers
+          grep -qi "x-frame-options: DENY" /tmp/headers

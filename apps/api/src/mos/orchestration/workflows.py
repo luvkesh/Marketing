@@ -18,6 +18,7 @@ with workflow.unsafe.imports_passed_through():
         ApprovalActivities,
         AuditActivities,
         CaptureActivities,
+        ContentProductionActivities,
         DeletionActivities,
         ExportActivities,
         GraphActivities,
@@ -43,6 +44,9 @@ with workflow.unsafe.imports_passed_through():
         ApprovalOutcome,
         ApprovalWaitRequest,
         AuditVerifyReport,
+        ContentProductionReport,
+        ContentProductionRunRequest,
+        ContentProductionStep,
         DataExportReport,
         DataExportRequest,
         FreshnessOutcome,
@@ -638,6 +642,65 @@ async def _plan_failed(request: MonthlyPlanRunRequest) -> MonthlyPlanStep:
     failed: MonthlyPlanStep = await workflow.execute_activity_method(
         MonthlyPlanActivities.fail,
         args=[request, PLAN_FAILED],
+        start_to_close_timeout=DB_TIMEOUT,
+        retry_policy=DB_RETRY,
+    )
+    return failed
+
+
+# prepare, then per cycle the copywriter and the guardian: 1 + 2 x 3 agent steps.
+PRODUCTION_STEPS = 7
+PRODUCTION_FAILED = "The content production workflow failed. Ask again."
+
+
+@workflow.defn(name="ContentProduction")
+class ContentProductionWorkflow:
+    """Produces master content for one approved brief (content_production.py, backlog
+    4.1.4), started by the outbox relay under ``request.workflow_id``: the copywriter
+    writes, the QA checks run, the Brand Guardian reviews, and a failed cycle goes back to
+    the copywriter until the third, which escalates. The version waits in QA for a person.
+    A step that fails fails the production, so a person can ask again."""
+
+    @workflow.run
+    async def run(self, request: ContentProductionRunRequest) -> ContentProductionReport:
+        try:
+            step: ContentProductionStep = await workflow.execute_activity_method(
+                ContentProductionActivities.prepare,
+                request,
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            for _ in range(PRODUCTION_STEPS):
+                if step.next == "done" or step.task_id is None:
+                    break
+                await _agent_task(request.org_id, step.task_id)
+                after = (
+                    ContentProductionActivities.written
+                    if step.next == "write"
+                    else ContentProductionActivities.reviewed
+                )
+                step = await workflow.execute_activity_method(
+                    after,
+                    args=[request, step.task_id],
+                    start_to_close_timeout=DB_TIMEOUT,
+                    retry_policy=DB_RETRY,
+                )
+            if step.next != "done":
+                step = await _production_failed(request)
+        except (ActivityError, ChildWorkflowError):
+            step = await _production_failed(request)
+        return ContentProductionReport(
+            production_id=request.production_id,
+            status=step.status,
+            cycles=step.cycles,
+            reason=step.reason,
+        )
+
+
+async def _production_failed(request: ContentProductionRunRequest) -> ContentProductionStep:
+    failed: ContentProductionStep = await workflow.execute_activity_method(
+        ContentProductionActivities.fail,
+        args=[request, PRODUCTION_FAILED],
         start_to_close_timeout=DB_TIMEOUT,
         retry_policy=DB_RETRY,
     )

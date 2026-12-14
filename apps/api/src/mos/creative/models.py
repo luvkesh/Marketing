@@ -22,6 +22,7 @@ from sqlalchemy import (
     CheckConstraint,
     Date,
     DateTime,
+    ForeignKey,
     ForeignKeyConstraint,
     Index,
     Integer,
@@ -595,3 +596,68 @@ class QaReview(IdMixin, Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=text("now()")
     )
+
+
+PRODUCTION_STATUSES = (
+    "requested",  # a person asked; the workflow has not started
+    "writing",  # the copywriter is writing a version (one cycle each)
+    "reviewing",  # the version passed its checks; the Brand Guardian is reading it
+    "ready",  # checks and AI review passed; the version waits in QA for a person
+    "escalated",  # the third cycle failed; a person takes over the last version
+    "failed",  # the workflow or an agent could not go on (reason)
+)
+OPEN_PRODUCTION = ("requested", "writing", "reviewing")
+MAX_PRODUCTION_CYCLES = 3
+
+
+class ContentProduction(IdMixin, TimestampMixin, Base):
+    """One run of the ``ContentProduction`` workflow for an approved brief (backlog 4.1.4):
+    the copywriter writes master content, the QA checks and the Brand Guardian review it,
+    and a failed cycle becomes a revision until the third, which goes to a person. One open
+    per brief."""
+
+    __tablename__ = "content_production"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "brief_id"],
+            ["content_brief.organization_id", "content_brief.brand_id", "content_brief.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "master_content_id"],
+            ["master_content.organization_id", "master_content.brand_id", "master_content.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "workflow_instance_id"],
+            ["workflow_instance.organization_id", "workflow_instance.id"],
+        ),
+        CheckConstraint(_in("status", PRODUCTION_STATUSES), name="status_valid"),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        CheckConstraint(f"cycles BETWEEN 0 AND {MAX_PRODUCTION_CYCLES}", name="cycles_range"),
+        CheckConstraint(
+            "(status IN ('ready', 'escalated', 'failed')) = (finished_at IS NOT NULL)",
+            name="finished_when_closed",
+        ),
+        Index(
+            "uq_content_production_open",
+            "brief_id",
+            unique=True,
+            postgresql_where=text("status IN ('requested', 'writing', 'reviewing')"),
+        ),
+        Index("ix_content_production_brand", "brand_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    brief_id: Mapped[UUID]
+    status: Mapped[str] = mapped_column(String(10), default="requested")
+    requested_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    workflow_instance_id: Mapped[UUID | None]
+    # Versions written so far; each is one cycle of writing, checks and review.
+    cycles: Mapped[int] = mapped_column(Integer, default=0)
+    # The newest version the copywriter wrote.
+    master_content_id: Mapped[UUID | None]
+    # Why it escalated or failed, for the person who takes over.
+    reason: Mapped[str | None] = mapped_column(String(1000))
+    data_realm: Mapped[str] = mapped_column(String(10))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

@@ -17,6 +17,7 @@ with workflow.unsafe.imports_passed_through():
         AgentActivities,
         ApprovalActivities,
         AuditActivities,
+        CaptureActivities,
         DeletionActivities,
         ExportActivities,
         GraphActivities,
@@ -55,6 +56,8 @@ with workflow.unsafe.imports_passed_through():
         SyncPlan,
         SyncReport,
         SyncRequest,
+        WebCaptureReport,
+        WebCaptureRequest,
     )
 
 # Platform rate limits and outages can last a while; a sync that cannot run within a day
@@ -456,6 +459,50 @@ class DataExportWorkflow:
             failed: DataExportReport = await workflow.execute_activity_method(
                 ExportActivities.fail,
                 args=[request, reason],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            return failed
+
+
+# Why a page could not be read (mos.research.fetch FetchUnavailableError codes); anything
+# else is recorded as a generic failure, so no internal error text reaches people.
+CAPTURE_UNAVAILABLE = frozenset(
+    {"dns", "timeout", "unreachable", "http_status", "robots_unreachable"}
+)
+CAPTURE_FAILED = "capture_error"
+
+
+@workflow.defn(name="WebCapture")
+class WebCaptureWorkflow:
+    """Reads one requested web page into research (backlog 3.1.3), started by the outbox
+    relay under ``request.workflow_id``. The fetch runs on the connectors pool; while the
+    page or its robots.txt cannot be reached it is retried, then recorded as failed."""
+
+    @workflow.run
+    async def run(self, request: WebCaptureRequest) -> WebCaptureReport:
+        try:
+            done: WebCaptureReport = await workflow.execute_activity_method(
+                CaptureActivities.capture,
+                request,
+                task_queue=sibling(workflow.info().task_queue, "connectors"),
+                start_to_close_timeout=timedelta(minutes=3),
+                retry_policy=RetryPolicy(
+                    initial_interval=timedelta(seconds=request.retry_seconds),
+                    backoff_coefficient=2.0,
+                    maximum_interval=timedelta(minutes=10),
+                    maximum_attempts=request.attempts,
+                ),
+            )
+            return done
+        except ActivityError as err:
+            cause = err.cause
+            reason, detail = CAPTURE_FAILED, None
+            if isinstance(cause, ApplicationError) and cause.type in CAPTURE_UNAVAILABLE:
+                reason, detail = cause.type, cause.message
+            failed: WebCaptureReport = await workflow.execute_activity_method(
+                CaptureActivities.fail,
+                args=[request, reason, detail],
                 start_to_close_timeout=DB_TIMEOUT,
                 retry_policy=DB_RETRY,
             )

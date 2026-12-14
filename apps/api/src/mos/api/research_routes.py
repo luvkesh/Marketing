@@ -1,20 +1,22 @@
-"""Research sources and findings (backlog 3.1.1; PRD RES-01). Reading needs
-``knowledge.read``; recording needs ``knowledge.write``."""
+"""Research sources, findings and web page captures (backlog 3.1.1 to 3.1.3; PRD RES-01).
+Reading needs ``knowledge.read``; recording and asking for a capture need
+``knowledge.write``."""
 
 from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 from sqlalchemy import select
 
-from mos.api.deps import BrandScope, Maker, brand_scope
+from mos.api.deps import BrandScope, Maker, Store, brand_scope
 from mos.core.db import tenant_session
 from mos.core.errors import not_found
+from mos.research import capture as captures
 from mos.research import service as svc
-from mos.research.models import ResearchFinding, ResearchSource
+from mos.research.models import ResearchCapture, ResearchFinding, ResearchSource
 from mos.tenancy.models import Brand
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}/research", tags=["research"])
@@ -73,6 +75,9 @@ class ResearchSourceOut(BaseModel):
     data_realm: str
     created_at: datetime
     max_grade: Grade = Field(description="The strongest evidence grade this source supports.")
+    has_snapshot: bool = Field(
+        description="A captured web page: its text and bytes can be downloaded (…/snapshot)."
+    )
 
 
 class ResearchCitationIn(BaseModel):
@@ -134,6 +139,7 @@ def _source_out(source: ResearchSource) -> ResearchSourceOut:
         data_realm=source.data_realm,
         created_at=source.created_at,
         max_grade=source.max_grade,
+        has_snapshot=source.snapshot_storage_key is not None,
     )
 
 
@@ -163,7 +169,8 @@ def _finding_out(finding: ResearchFinding, cited: list[svc.Cited]) -> ResearchFi
 async def list_sources(
     s: Read,
     maker: Maker,
-    kind: Literal["reference", "knowledge_document", "metric_calculation"] | None = None,
+    kind: Literal["reference", "knowledge_document", "metric_calculation", "web_page"]
+    | None = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
 ) -> list[ResearchSourceOut]:
     query = select(ResearchSource).where(ResearchSource.brand_id == s.brand_id)
@@ -272,3 +279,80 @@ async def archive_finding(
         await session.refresh(finding)
         cited = await svc.citations(session, [finding.id])
         return _finding_out(finding, cited[finding.id])
+
+
+class ResearchCaptureIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    url: str = Field(min_length=1, max_length=2000, description="A public http(s) page.")
+
+
+class ResearchCaptureOut(BaseModel):
+    """A request to read a web page into research. ``reason`` says why it was refused
+    (robots_txt, private_address, too_large, unsupported_type, http_status, no_text, ...)
+    or failed (unreachable, timeout, dns, robots_unreachable, capture_error)."""
+
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    url: str
+    status: Literal["requested", "captured", "refused", "failed"]
+    reason: str | None
+    detail: str | None
+    source_id: UUID | None
+    created_at: datetime
+    finished_at: datetime | None
+
+
+class SnapshotOut(BaseModel):
+    url: str
+
+
+@router.post("/captures", response_model=ResearchCaptureOut, status_code=202)
+async def request_capture(body: ResearchCaptureIn, s: Write, maker: Maker) -> ResearchCapture:
+    """Queues the page; the worker reads it once. Poll the capture until it leaves
+    ``requested``."""
+    async with tenant_session(s.ctx, maker) as session:
+        if await session.get(Brand, s.brand_id) is None:
+            raise not_found("brand")
+        capture = await captures.request(session, s.ctx, s.brand_id, body.url)
+        await session.refresh(capture)
+        return capture
+
+
+@router.get("/captures", response_model=list[ResearchCaptureOut])
+async def list_captures(
+    s: Read, maker: Maker, limit: Annotated[int, Query(ge=1, le=200)] = 50
+) -> list[ResearchCapture]:
+    async with tenant_session(s.ctx, maker) as session:
+        rows = await session.scalars(
+            select(ResearchCapture)
+            .where(ResearchCapture.brand_id == s.brand_id)
+            .order_by(ResearchCapture.created_at.desc(), ResearchCapture.id.desc())
+            .limit(limit)
+        )
+        return list(rows)
+
+
+@router.get("/captures/{capture_id}", response_model=ResearchCaptureOut)
+async def get_capture(capture_id: UUID, s: Read, maker: Maker) -> ResearchCapture:
+    async with tenant_session(s.ctx, maker) as session:
+        capture = await session.get(ResearchCapture, capture_id)
+        if capture is None or capture.brand_id != s.brand_id:
+            raise not_found("capture")
+        return capture
+
+
+@router.get("/sources/{source_id}/snapshot", response_model=SnapshotOut)
+async def download_snapshot(
+    source_id: UUID,
+    s: Read,
+    maker: Maker,
+    store: Store,
+    response: Response,
+    form: Literal["text", "original"] = "text",
+) -> SnapshotOut:
+    """A five-minute link to a captured page as it was read: its text, or the bytes as
+    fetched (as a plain-text attachment)."""
+    response.headers["Cache-Control"] = "no-store"
+    async with tenant_session(s.ctx, maker) as session:
+        url = await captures.snapshot_url(session, store, s.brand_id, source_id, form, 300)
+    return SnapshotOut(url=url)

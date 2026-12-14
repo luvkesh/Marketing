@@ -312,3 +312,26 @@ class SignInReleaseRequest(BaseModel):
 
 class SignInReleaseReport(BaseModel):
     outcome: str
+
+
+class WebCaptureRequest(BaseModel):
+    """Read one requested public web page into research (``WebCapture``, backlog 3.1.3)."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    capture_id: UUID
+    # While the page cannot be reached: the first wait (doubling, at most 10 minutes) and
+    # the attempts before it is recorded as failed (tests shorten both).
+    retry_seconds: int = Field(default=30, ge=1, le=3_600)
+    attempts: int = Field(default=5, ge=1, le=20)
+
+    @property
+    def workflow_id(self) -> str:
+        return f"web-capture:{self.capture_id}"
+
+
+class WebCaptureReport(BaseModel):
+    capture_id: UUID
+    status: str
+    reason: str | None = None
+    source_id: UUID | None = None

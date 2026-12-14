@@ -18,6 +18,7 @@ from html.parser import HTMLParser
 from typing import Any
 
 MAX_CHARS = 2_000_000
+MAX_TITLE = 1000
 MAX_PDF_PAGES = 2000
 MEMORY_LIMIT = 1024 * 1024 * 1024
 CPU_SECONDS = 30
@@ -35,6 +36,8 @@ class Segment:
 class Extracted:
     segments: list[Segment]
     truncated: bool
+    # An HTML page's <title>, when it has one.
+    title: str | None = None
 
 
 class ExtractError(Exception):
@@ -72,9 +75,11 @@ async def extract(data: bytes, mime: str, timeout_seconds: float = WALL_SECONDS)
         raise ExtractError("extract_crashed") from exc
     if not result.get("ok"):
         raise ExtractError(str(result.get("error", "parse_error"))[:80])
+    title = result.get("title")
     return Extracted(
         segments=[Segment(str(s["text"]), s.get("page")) for s in result["segments"]],
         truncated=bool(result["truncated"]),
+        title=str(title)[:MAX_TITLE] if title else None,
     )
 
 
@@ -91,9 +96,12 @@ def _limit_resources() -> None:
 
 
 class _Budget:
+    """What one extraction has used so far, and what it found besides the text."""
+
     def __init__(self) -> None:
         self.used = 0
         self.truncated = False
+        self.title: str | None = None
 
     def take(self, text: str) -> str | None:
         if self.truncated:
@@ -195,6 +203,7 @@ def _html(data: bytes, budget: _Budget) -> list[Segment]:
     parser.feed(_decode(data))
     parser.close()
     title = " ".join("".join(parser.title).split())
+    budget.title = title[:MAX_TITLE] or None
     body = re.sub(r"[ \t]+", " ", "".join(parser.parts))
     text = budget.take((f"{title}\n\n" if title else "") + body)
     return [Segment(text or "")]
@@ -228,6 +237,7 @@ def run(mime: str, data: bytes) -> dict[str, Any]:
         "ok": True,
         "segments": [{"text": s.text, "page": s.page} for s in segments],
         "truncated": budget.truncated,
+        "title": budget.title,
     }
 
 

@@ -40,6 +40,8 @@ async def test_docx_html_and_text() -> None:
     page += b"<body><p>We fly</p><style>p{}</style><p>to 90 countries</p></body></html>"
     html = await extract(page, sniff.HTML)
     text = html.segments[0].text
+    assert html.title == "About"
+    assert docx.title is None
     assert text.startswith("About\n\n")
     assert "We fly" in text
     assert "to 90 countries" in text
@@ -75,6 +77,7 @@ def test_text_budget_truncates(monkeypatch: pytest.MonkeyPatch) -> None:
         "ok": True,
         "segments": [{"text": "0123456789", "page": None}],
         "truncated": True,
+        "title": None,
     }
 
 

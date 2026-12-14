@@ -84,6 +84,21 @@ class ModelPrice:
             return self.long_prompt.cost(usage)
         return self.standard.cost(usage)
 
+    def max_output(self, prompt_tokens: int, budget_nanos: int, cap: int) -> int:
+        """The most output tokens, at most ``cap``, that a prompt of ``prompt_tokens`` can
+        produce without costing more than ``budget_nanos``; -1 when the prompt alone costs
+        more. Cost only grows with output tokens, so a binary search is exact."""
+        if self.cost(Usage(input_tokens=prompt_tokens)) > budget_nanos:
+            return -1
+        low, high = 0, cap
+        while low < high:
+            mid = (low + high + 1) // 2
+            if self.cost(Usage(input_tokens=prompt_tokens, output_tokens=mid)) <= budget_nanos:
+                low = mid
+            else:
+                high = mid - 1
+        return low
+
 
 @dataclass(frozen=True)
 class PriceTable:

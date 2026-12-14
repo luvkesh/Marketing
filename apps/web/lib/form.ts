@@ -147,6 +147,10 @@ const MESSAGES: Record<string, string> = {
   plan_failed: "This plan failed, so there is nothing to approve. Ask for the month again.",
   plan_requested: "The planner has not drafted this plan yet.",
   plan_drafting: "The planner is still drafting this plan.",
+  no_sources: "Add or capture a source first: the research agent reads only the brand's sources.",
+  too_many_questions: "Three questions are already being researched. Wait for one to finish.",
+  proposal_has_issues: "This finding cites a source the question did not list, so it cannot be accepted.",
+  question_closed: "This question is already answered.",
 };
 
 /** Turns an API problem into a message a person can act on. */

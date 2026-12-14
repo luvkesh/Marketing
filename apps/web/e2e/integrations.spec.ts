@@ -77,6 +77,15 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
   await expect(expiring.getByText("credential expired; reconnect the account")).toBeVisible();
   await expect(expiring.getByRole("button", { name: "Reconnect" })).toBeVisible();
 
+  // The brand's home says so, with where to act.
+  await page.getByRole("link", { name: "Home", exact: true }).click();
+  const attention = page.getByRole("region", { name: "Needs attention" });
+  await expect(
+    attention.getByText("The Expiring page (Simulated social) sign-in expired: reconnect it, then reschedule what it held."),
+  ).toBeVisible();
+  await attention.getByRole("link", { name: "Open" }).click();
+  await page.waitForURL(/\/integrations$/);
+
   await demo.getByRole("button", { name: "Disconnect" }).click();
   await expect(demo.getByText("revoked", { exact: true })).toBeVisible();
   await demo.getByRole("button", { name: "Reconnect" }).click();

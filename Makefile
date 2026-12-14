@@ -1,7 +1,7 @@
-.PHONY: up down install migrate api web lint typecheck test test-integration check
+.PHONY: up down install migrate api web api-client lint typecheck test test-integration e2e check
 
 up:            ## start local dependencies
-	docker compose -f infra/docker-compose.yml up -d --wait postgres redis minio temporal mailpit
+	docker compose -f infra/docker-compose.yml up -d --wait postgres redis minio clamav temporal mailpit
 down:
 	docker compose -f infra/docker-compose.yml down
 migrate:       ## apply migrations, create the local app DB role and MinIO bucket
@@ -13,6 +13,9 @@ api:
 	cd apps/api && uv run uvicorn mos.main:app --reload --port 8000
 web:
 	pnpm dev:web
+api-client:    ## regenerate the typed web API client after API changes (CI checks it)
+	cd apps/api && uv run python -m mos.cli openapi > ../../packages/api-client/openapi.json
+	pnpm --filter @mos/api-client generate
 lint:
 	cd apps/api && uv run ruff check . && uv run ruff format --check . && uv run lint-imports
 	pnpm -r lint
@@ -20,7 +23,10 @@ typecheck:
 	cd apps/api && uv run mypy
 	pnpm -r typecheck
 test:
-	cd apps/api && uv run pytest -m "not integration"
+	cd apps/api && uv run pytest -m "not integration and not clamd"
+	pnpm -r test
 test-integration:
 	cd apps/api && uv run pytest -m integration
+e2e:           ## browser tests against the real API (needs `make up migrate` and a web build)
+	pnpm --filter @mos/web build && pnpm --filter @mos/web e2e
 check: lint typecheck test

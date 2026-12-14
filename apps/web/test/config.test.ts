@@ -1,0 +1,32 @@
+import { describe, expect, it } from "vitest";
+
+import { readConfig } from "@/lib/config";
+
+const base = { MOS_SESSION_SECRET: "s".repeat(32) };
+
+describe("readConfig", () => {
+  it("applies local defaults and trims trailing slashes", () => {
+    const cfg = readConfig({ ...base, MOS_API_URL: "http://api:8000/" });
+    expect(cfg.environment).toBe("local");
+    expect(cfg.apiUrl).toBe("http://api:8000");
+    expect(cfg.oidc).toBeNull();
+  });
+
+  it("requires a long session secret", () => {
+    expect(() => readConfig({ MOS_SESSION_SECRET: "short" })).toThrow(/at least 32/);
+  });
+
+  it("refuses the dev secret and missing OIDC outside local/CI", () => {
+    const prod = { ...base, MOS_ENVIRONMENT: "production" };
+    expect(() =>
+      readConfig({ ...prod, MOS_AUTH_DEV_SECRET: "dev", MOS_OIDC_ISSUER: "https://i", MOS_OIDC_CLIENT_ID: "c" }),
+    ).toThrow(/only allowed in local/);
+    expect(() => readConfig(prod)).toThrow(/required in staging\/production/);
+    const ok = readConfig({ ...prod, MOS_OIDC_ISSUER: "https://idp.example", MOS_OIDC_CLIENT_ID: "web" });
+    expect(ok.oidc?.scopes).toContain("openid");
+  });
+
+  it("rejects unknown environments", () => {
+    expect(() => readConfig({ ...base, MOS_ENVIRONMENT: "prod" })).toThrow(/MOS_ENVIRONMENT/);
+  });
+});

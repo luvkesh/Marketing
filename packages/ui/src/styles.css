@@ -1,0 +1,82 @@
+/*
+ * Design tokens (docs/UI_UX_DESIGN_SYSTEM.md §2) as CSS variables, light and dark.
+ * Apps import this after `@import "tailwindcss"` and add `@source` for this package.
+ */
+:root {
+  --mos-surface: #ffffff;
+  --mos-surface-muted: #f6f7f9;
+  --mos-surface-raised: #ffffff;
+  --mos-border: #e2e5ea;
+  --mos-text: #111318;
+  --mos-text-muted: #5b6270;
+  --mos-accent: #2f5bea;
+  --mos-accent-strong: #2448c4;
+  --mos-accent-fg: #ffffff;
+  --mos-success: #1a7f4b;
+  --mos-warning: #9a6200;
+  --mos-danger: #c42b2b;
+  --mos-info: #2463a6;
+  --mos-focus: #2f5bea;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --mos-surface: #0f1115;
+    --mos-surface-muted: #171a20;
+    --mos-surface-raised: #1c2027;
+    --mos-border: #2b303a;
+    --mos-text: #eceef2;
+    --mos-text-muted: #a2a9b6;
+    --mos-accent: #7d9bff;
+    --mos-accent-strong: #a3b8ff;
+    --mos-accent-fg: #0f1115;
+    --mos-success: #4cc38a;
+    --mos-warning: #e0a339;
+    --mos-danger: #ff7a7a;
+    --mos-info: #6fb1f2;
+    --mos-focus: #a3b8ff;
+  }
+}
+
+@theme inline {
+  --color-surface: var(--mos-surface);
+  --color-surface-muted: var(--mos-surface-muted);
+  --color-surface-raised: var(--mos-surface-raised);
+  --color-border: var(--mos-border);
+  --color-fg: var(--mos-text);
+  --color-fg-muted: var(--mos-text-muted);
+  --color-accent: var(--mos-accent);
+  --color-accent-strong: var(--mos-accent-strong);
+  --color-accent-fg: var(--mos-accent-fg);
+  --color-success: var(--mos-success);
+  --color-warning: var(--mos-warning);
+  --color-danger: var(--mos-danger);
+  --color-info: var(--mos-info);
+  --color-focus: var(--mos-focus);
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "JetBrains Mono", monospace;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+}
+
+@layer base {
+  html {
+    color-scheme: light dark;
+  }
+  body {
+    background: var(--mos-surface-muted);
+    color: var(--mos-text);
+    font-feature-settings: "tnum" 1;
+  }
+  :focus-visible {
+    outline: 2px solid var(--mos-focus);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+}

@@ -13,3 +13,7 @@ coverage/
 .ruff_cache/
 .mypy_cache/
 .pytest_cache/
+
+# Playwright
+apps/web/test-results/
+apps/web/playwright-report/

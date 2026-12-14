@@ -1,0 +1,20 @@
+/**
+ * Brand-level navigation. A module appears here only once its page and backend both work
+ * (CLAUDE.md constraint 13); later modules are added by the PR that ships them.
+ */
+export interface NavItem {
+  segment: string;
+  label: string;
+  /** Roles that can open the page; undefined means every member. */
+  roles?: readonly string[];
+}
+
+export const NAV: readonly NavItem[] = [
+  { segment: "home", label: "Home" },
+  { segment: "team", label: "Team" },
+  { segment: "audit", label: "Audit log", roles: ["owner", "admin", "approver", "analyst"] },
+];
+
+export function visibleNav(role: string): NavItem[] {
+  return NAV.filter((item) => !item.roles || item.roles.includes(role));
+}

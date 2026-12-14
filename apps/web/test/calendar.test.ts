@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  actorLabel,
   addDays,
   anchorDay,
   bar,
@@ -9,9 +10,14 @@ import {
   type Entry,
   ENTRY_MOVES,
   entryFields,
+  fieldName,
+  gatewayNote,
   monthGrid,
   period,
   placement,
+  type Proposal,
+  proposalAgent,
+  proposedFields,
   type Revision,
   revisionSummary,
   todayIn,
@@ -137,5 +143,36 @@ describe("calendar", () => {
     expect(revisionSummary(rev({ changed_fields: ["pillar_key", "planned_at", "strategy_id", "topic"] }))).toBe(
       "Changed pillar, time and topic",
     );
+  });
+
+  it("describes agents' proposals and who made a change", () => {
+    const proposal = (over: Partial<Proposal>): Proposal =>
+      ({ kind: "edit", changes: {}, target_status: null, decision: "deny", reasons: [], autonomy_level: 1, ...over }) as Proposal;
+    expect(proposalAgent("d7.content_strategist@1")).toBe("Content strategist (version 1)");
+    expect(proposalAgent("cmo.planner@2")).toBe("CMO planner (version 2)");
+    expect(
+      proposedFields(proposal({ changes: { kpi_key: "ctr", topic: "Munnar", planned_local: "2027-01-02T09:00:00" } })),
+    ).toEqual([
+      ["topic", "Munnar"],
+      ["planned_local", "2027-01-02T09:00:00"],
+      ["kpi_key", "ctr"],
+    ]);
+    expect(proposedFields(proposal({ kind: "status", changes: null, target_status: "ready" }))).toEqual([["status", "ready"]]);
+    expect([fieldName("planned_local"), fieldName("kpi_key"), fieldName("audience_segment_id")]).toEqual([
+      "Time",
+      "KPI",
+      "Audience",
+    ]);
+    const reason = (code: string) => [{ step: "autonomy", code, message: `raw ${code}` }];
+    expect(gatewayNote(proposal({ reasons: reason("advisory_only") }))).toMatch(/only advise/);
+    expect(gatewayNote(proposal({ decision: "needs_approval", reasons: reason("not_routine") }))).toMatch(/within 48 hours/);
+    expect(gatewayNote(proposal({ reasons: reason("something_new") }))).toBe("raw something_new");
+    expect(gatewayNote(proposal({ decision: "allow", autonomy_level: 5 }))).toBe(
+      "More than 48 hours ahead at autonomy level 5, so the agent could make it.",
+    );
+    const rev = (over: Partial<Revision>): Revision => ({ actor_type: "user", proposal_id: null, ...over }) as Revision;
+    expect(actorLabel(rev({}))).toBe("a person");
+    expect(actorLabel(rev({ proposal_id: "p" }))).toBe("a person, accepting an AI agent's proposal");
+    expect(actorLabel(rev({ actor_type: "agent", proposal_id: "p" }))).toBe("an AI agent run, on its own");
   });
 });

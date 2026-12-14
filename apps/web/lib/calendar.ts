@@ -2,10 +2,12 @@ import type { Schemas } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 
 import { optional, text } from "./form";
+import { agentName } from "./workforce";
 
 export type Entry = Schemas["CalendarEntryOut"];
 export type EntryStatus = Entry["status"];
 export type Revision = Schemas["CalendarRevisionOut"];
+export type Proposal = Schemas["CalendarProposalOut"];
 
 export const ENTRY_STATUS: Record<EntryStatus, { label: string; tone: Tone }> = {
   idea: { label: "Idea", tone: "neutral" },
@@ -272,4 +274,70 @@ export function revisionSummary(r: Revision): string {
   return `Changed ${listed}`;
 }
 
-export const actorLabel = (r: Revision) => (r.actor_type === "agent" ? "an AI agent run" : "a person");
+export function actorLabel(r: Revision): string {
+  if (r.actor_type === "agent") return r.proposal_id ? "an AI agent run, on its own" : "an AI agent run";
+  return r.proposal_id ? "a person, accepting an AI agent's proposal" : "a person";
+}
+
+export const PROPOSAL_STATUS: Record<Proposal["status"], { label: string; tone: Tone }> = {
+  pending: { label: "Waiting for a person", tone: "warning" },
+  applied: { label: "Made by the agent", tone: "info" },
+  accepted: { label: "Accepted", tone: "success" },
+  rejected: { label: "Rejected", tone: "neutral" },
+  refused: { label: "Refused", tone: "danger" },
+};
+
+/** "Content strategist (version 1)" from "d7.content_strategist@1". */
+export function proposalAgent(ref: string): string {
+  const [id, version] = ref.split("@", 2);
+  return version ? `${agentName(id!)} (version ${version})` : agentName(ref);
+}
+
+const GATEWAY_NOTE: Record<string, string> = {
+  advisory_only: "AI agents only advise here (autonomy level 1), so a person decides.",
+  prepare_only: "At this autonomy level a person decides.",
+  approval_required: "At this autonomy level a person decides.",
+  not_routine:
+    "The entry is within 48 hours, or the change would bring it there, so a person decides.",
+  level_too_low: "At this autonomy level a person decides.",
+  not_delegated: "This agent may not change the calendar.",
+  department_not_allowed: "This agent's department may not change the calendar.",
+  paused: "Actions are paused here.",
+  organization_suspended: "The organization is suspended.",
+};
+
+/** Why the Action Gateway decided as it did, in words. */
+export function gatewayNote(p: Proposal): string {
+  if (p.decision === "allow") {
+    return `More than 48 hours ahead at autonomy level ${p.autonomy_level ?? "?"}, so the agent could make it.`;
+  }
+  const last = p.reasons.at(-1);
+  if (!last) return "";
+  return GATEWAY_NOTE[last.code] ?? last.message;
+}
+
+/** The fields a proposal changes, in the order a person reads an entry. */
+export function proposedFields(p: Proposal): [string, unknown][] {
+  if (p.kind === "status") return [["status", p.target_status]];
+  const changes = p.changes ?? {};
+  const order = [
+    "topic",
+    "brief",
+    "planned_local",
+    "channel",
+    "format",
+    "objective_id",
+    "kpi_key",
+    "campaign_id",
+    "pillar_key",
+    "audience_segment_id",
+    "opportunity_id",
+  ];
+  return order.filter((k) => k in changes).map((k) => [k, changes[k]]);
+}
+
+/** "Topic", "Time" and so on, for one line of a proposal or a revision. */
+export const fieldName = (key: string): string => {
+  const label = key === "planned_local" ? "time" : (FIELD_LABEL[key] ?? key);
+  return label === "KPI" ? label : label[0]!.toUpperCase() + label.slice(1);
+};

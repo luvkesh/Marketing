@@ -130,6 +130,11 @@ const MESSAGES: Record<string, string> = {
   opportunity_not_found: "The chosen opportunity is not available. Refresh the page.",
   opportunity_rejected: "That opportunity was rejected.",
   entry_cancelled: "Restore the entry as an idea before changing it.",
+  proposal_outdated: "The entry changed after the agent proposed this. Reject it; the agent can propose again.",
+  proposal_accepted: "Someone already accepted this proposal.",
+  proposal_rejected: "Someone already rejected this proposal.",
+  proposal_applied: "The agent already made this change.",
+  proposal_refused: "The Action Gateway refused this proposal, so it cannot be accepted.",
   person_or_agent_required: "Only a person or an AI agent run can change the calendar.",
   range_too_long: "Show at most 400 days at a time.",
 };

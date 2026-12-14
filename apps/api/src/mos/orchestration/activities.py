@@ -31,6 +31,7 @@ from mos.integrations.credentials import CredentialAccess
 from mos.measurement import service as measurement
 from mos.orchestration import (
     agent_tasks,
+    content_production,
     monthly_plan,
     opportunity_suggestion,
     profile_draft,
@@ -46,6 +47,8 @@ from mos.orchestration.types import (
     ApprovalOutcome,
     AuditChainBreak,
     AuditVerifyReport,
+    ContentProductionRunRequest,
+    ContentProductionStep,
     DataExportReport,
     DataExportRequest,
     FreshnessOutcome,
@@ -308,6 +311,56 @@ class MonthlyPlanActivities:
         ctx = _system(request.org_id)
         async with tenant_session(ctx, self.maker) as session:
             return await monthly_plan.fail(session, ctx, request, reason)
+
+
+@dataclass
+class ContentProductionActivities:
+    """The content production's database steps (content_production.py), each its own
+    transaction."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="content_production_prepare")
+    async def prepare(self, request: ContentProductionRunRequest) -> ContentProductionStep:
+        info = activity.info()
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await content_production.prepare(
+                    session, ctx, request, f"{info.workflow_id}/{info.workflow_run_id}"
+                )
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="content_production_written")
+    async def written(
+        self, request: ContentProductionRunRequest, task_id: UUID
+    ) -> ContentProductionStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await content_production.written(session, ctx, request, task_id)
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="content_production_reviewed")
+    async def reviewed(
+        self, request: ContentProductionRunRequest, task_id: UUID
+    ) -> ContentProductionStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await content_production.reviewed(session, ctx, request, task_id)
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="content_production_fail")
+    async def fail(
+        self, request: ContentProductionRunRequest, reason: str
+    ) -> ContentProductionStep:
+        ctx = _system(request.org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            return await content_production.fail(session, ctx, request, reason)
 
 
 @dataclass

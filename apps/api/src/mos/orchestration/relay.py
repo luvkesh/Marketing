@@ -23,6 +23,9 @@ turned into Temporal calls:
   (robots.txt, the sitemaps, then at most 50 pages one at a time) into research once;
 - ``planning.monthly_plan_requested`` starts ``MonthlyPlan``, which has the CMO monthly
   planner draft the plan once (it ends proposed, applied, escalated, refused or failed);
+- ``creative.production_requested`` starts ``ContentProduction``, which has the copywriter
+  write and the Brand Guardian review master content for a brief once (it ends ready or
+  escalated for people, or failed);
 - ``research.question_asked`` starts ``ResearchQuestion``, which has the research agent
   answer the question once (its findings then wait for people, or the question fails);
 - ``opportunities.suggestions_requested`` starts ``OpportunitySuggestion``, which has the
@@ -65,6 +68,7 @@ from mos.orchestration.types import (
     GRAPH_CHANGED,
     AccountSyncRequest,
     ApprovalWaitRequest,
+    ContentProductionRunRequest,
     DataExportRequest,
     GraphRequest,
     MonthlyPlanRunRequest,
@@ -79,6 +83,7 @@ from mos.orchestration.types import (
 from mos.orchestration.workflows import (
     AccountSyncWorkflow,
     ApprovalWaitWorkflow,
+    ContentProductionWorkflow,
     DataExportWorkflow,
     MonthlyPlanWorkflow,
     OpportunitySuggestionWorkflow,
@@ -126,6 +131,7 @@ class Relay:
             "research.site_read_requested": self._start_site_read,
             "research.profile_draft_requested": self._start_profile_draft,
             "planning.monthly_plan_requested": self._start_monthly_plan,
+            "creative.production_requested": self._start_content_production,
             "research.question_asked": self._start_research_question,
             "opportunities.suggestions_requested": self._start_opportunity_suggestion,
         }
@@ -230,6 +236,20 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # drafted once already
             await self._client.start_workflow(
                 MonthlyPlanWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_content_production(self, event: OutboxEvent) -> None:
+        request = ContentProductionRunRequest(
+            org_id=event.organization_id, production_id=event.entity_id
+        )
+        with suppress(WorkflowAlreadyStartedError):  # produced once already
+            await self._client.start_workflow(
+                ContentProductionWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

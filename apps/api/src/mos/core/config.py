@@ -1,3 +1,4 @@
+import hmac
 from functools import lru_cache
 from typing import Any, Literal
 
@@ -132,6 +133,11 @@ class Settings(BaseSettings):
     # hashes made under another key would not match, and suppressed addresses would be
     # mailed again.
     contact_hash_key: SecretStr | None = None
+    # The web app's unsubscribe page; every email links to <url>/<token> and names
+    # <url>/<token>/one-click in List-Unsubscribe (RFC 8058). Required (HTTPS) in staging
+    # and production, where the connector worker sends email; local and CI use the local
+    # web app.
+    unsubscribe_url: str | None = None
     # Model gateway (ADR-005, ADR-018). "fake" is deterministic and refused outside local/CI
     # when a gateway is built; "anthropic" needs the Claude API key.
     model_gateway: Literal["anthropic", "fake"] = "fake"
@@ -183,6 +189,23 @@ class Settings(BaseSettings):
         if hosted:
             raise ValueError("MOS_CONTACT_HASH_KEY is required")
         return b"local-and-ci-only-contact-hash-key"
+
+    @property
+    def unsubscribe_base(self) -> str:
+        hosted = self.environment in {"staging", "production"}
+        if self.unsubscribe_url is None:
+            if hosted:
+                raise ValueError("MOS_UNSUBSCRIBE_URL is required")
+            return "http://localhost:3000/unsubscribe"
+        if hosted and not self.unsubscribe_url.startswith("https://"):
+            raise ValueError("MOS_UNSUBSCRIBE_URL must be an HTTPS address")
+        return self.unsubscribe_url.rstrip("/")
+
+    @property
+    def unsubscribe_token_key(self) -> bytes:
+        """Signs unsubscribe links: a key of its own, derived from the contact hash key, which
+        is never rotated, so links in old email keep working."""
+        return hmac.new(self.contact_hash_secret, b"mos-unsubscribe-links", "sha256").digest()
 
     @property
     def resolved_log_format(self) -> str:

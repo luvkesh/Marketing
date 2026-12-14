@@ -213,7 +213,9 @@ async def run(
     notice_version: str | None = None,
     tags: Sequence[str] = (),
     default_calling_code: str = "91",
+    realm: str = "live",
 ) -> ImportResult:
+    """New contacts get ``realm``; contacts the brand has already keep theirs."""
     user = service.person(ctx)
     extra_tags = service.tags_of(tags)
     if not addresses.CALLING_CODE.fullmatch(default_calling_code):
@@ -291,7 +293,7 @@ async def run(
                 name=row.name,
                 tags=row.tags[:MAX_TAGS],
                 source="import",
-                data_realm="live",
+                data_realm=realm,
                 created_by=user,
             )
             session.add(contact)

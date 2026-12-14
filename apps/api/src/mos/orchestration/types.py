@@ -683,3 +683,24 @@ class SiteChangeRequest(BaseModel):
     @property
     def workflow_id(self) -> str:
         return f"site-change:{self.change_id}"
+
+
+EMAIL_CAMPAIGN_CHANGED = "email_campaign_changed"
+
+
+class EmailCampaignRequest(BaseModel):
+    """Send one email campaign in batches (``EmailCampaign``, backlog 6.5.3). Started by the
+    outbox relay when a person asks to send a campaign."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    campaign_id: UUID
+    # How often it is read again while it waits for an approval (tests shorten it).
+    approval_poll_seconds: int = Field(default=300, ge=1, le=86_400)
+    # Waits before trying again are the engine's (rate limits, pauses) times this.
+    retry_scale: float = Field(default=1.0, gt=0, le=1.0)
+    rounds_per_run: int = Field(default=200, ge=1, le=1000)
+
+    @property
+    def workflow_id(self) -> str:
+        return f"email-campaign:{self.campaign_id}"

@@ -18,6 +18,7 @@ from mos.connectors.ratelimit import RateLimiter
 from mos.core.config import Settings
 from mos.core.db import get_sessionmaker
 from mos.core.storage import ObjectStore, S3ObjectStore
+from mos.email.unsubscribe import MailConfig
 from mos.integrations import credentials
 from mos.integrations.credentials import CredentialAccess
 from mos.integrations.service import TokenConfig
@@ -36,6 +37,8 @@ from mos.orchestration.activities import (
     CommunityTriageActivities,
     ContentProductionActivities,
     DeletionActivities,
+    EmailCampaignActivities,
+    EmailCampaignCheckActivities,
     ExportActivities,
     GraphActivities,
     MonthlyPlanActivities,
@@ -65,6 +68,7 @@ from mos.orchestration.workflows import (
     CommunityTriageWorkflow,
     ContentProductionWorkflow,
     DataExportWorkflow,
+    EmailCampaignWorkflow,
     IntegrationSyncWorkflow,
     MonthlyPlanWorkflow,
     OpportunitySuggestionWorkflow,
@@ -108,6 +112,8 @@ class Dependencies:
     fetcher: PageFetcher | None = None
     # The connectors pool only: signs and redeems execution tokens (publishing).
     tokens: TokenConfig | None = None
+    # The connectors pool only: unsubscribe links for email (mos.email.unsubscribe).
+    mail: MailConfig | None = None
 
 
 def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]]:
@@ -133,6 +139,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         reply_checks = ReplyCheckActivities(deps.maker)
         change_checks = ChangeCheckActivities(deps.maker)
         site_change_checks = SiteChangeCheckActivities(deps.maker)
+        campaign_checks = EmailCampaignCheckActivities(deps.maker)
         triages = CommunityTriageActivities(deps.maker)
         workflows: list[type] = [
             AccountSyncWorkflow,
@@ -158,6 +165,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             ReplyWorkflow,
             PublicationChangeWorkflow,
             SiteChangeWorkflow,
+            EmailCampaignWorkflow,
             CommunityTriageWorkflow,
         ]
         return workflows, [
@@ -207,6 +215,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             reply_checks.check,
             change_checks.check,
             site_change_checks.check,
+            campaign_checks.check,
         ]
     if pool == "agents":
         if deps.agents is None:
@@ -225,6 +234,9 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
     site_change = SiteChangeActivities(
         deps.maker, deps.store, deps.limiter, deps.tokens, deps.credentials
     )
+    campaigns = EmailCampaignActivities(
+        deps.maker, deps.store, deps.limiter, deps.tokens, deps.mail, deps.credentials
+    )
     return [], [
         sync.sync,
         release.release,
@@ -234,6 +246,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         reply.attempt,
         change.attempt,
         site_change.attempt,
+        campaigns.batch,
     ]
 
 
@@ -291,6 +304,11 @@ async def run(settings: Settings, pool: Pool) -> None:
         ),
         tokens=(
             TokenConfig(settings.execution_token_key, settings.execution_token_ttl_seconds)
+            if pool == "connectors"
+            else None
+        ),
+        mail=(
+            MailConfig(settings.unsubscribe_base, settings.unsubscribe_token_key)
             if pool == "connectors"
             else None
         ),

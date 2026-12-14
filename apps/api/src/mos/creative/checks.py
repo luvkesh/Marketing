@@ -15,9 +15,9 @@ Built so far, for briefs and master content:
 - ``figures_from_claims@1``: every percentage, multiplier and price in the text appears in
   a claim the version names.
 
-Format limits, required disclosures, image size and aspect ratio, file size, text contrast,
-logo use and asset licences apply to channel adaptations and their assets, and arrive with
-them (backlog 4.2.1, 4.2.2).
+Format limits (``mos.creative.formats``, backlog 4.2.1), required disclosures, image size
+and aspect ratio, file size, text contrast, logo use and asset licences apply to channel
+adaptations and their assets, and arrive as checks with them (backlog 4.2.2).
 """
 
 from collections.abc import Callable, Mapping, Sequence

@@ -83,6 +83,7 @@ describe("adaptation editor helpers", () => {
 describe("QA panel helpers", () => {
   it("names checks in words and AI reviews as such", () => {
     expect(checkLabel({ check: "format_limits" })).toBe("Within the format's limits");
+    expect(checkLabel({ check: "adaptation_mode" })).toBe("Text matches how it was adapted");
     expect(checkLabel({ check: "qa.brand_reviewer", verdict: "revise" })).toBe("AI brand review");
     expect(checkLabel({ check: "new_check" })).toBe("new check");
   });

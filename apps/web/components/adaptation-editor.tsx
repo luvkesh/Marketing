@@ -66,7 +66,11 @@ export function AdaptationEditor({
   const mediaOver = (max != null && count > max) || count < (limits.min_media ?? 0);
   return (
     <ActionForm action={action} submitLabel="Save adaptation">
-      <Field id="mode" label="How it was adapted">
+      <Field
+        id="mode"
+        label="How it was adapted"
+        hint="QA checks it: reuse keeps the master's words as written, minor edits change at most a quarter of them."
+      >
         <Select id="mode" name="mode" defaultValue={mode}>
           {MODES.map((m) => (
             <option key={m.value} value={m.value}>

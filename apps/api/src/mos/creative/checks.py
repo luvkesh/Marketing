@@ -40,10 +40,21 @@ brand template (``origin`` rendered):
 
 The texts drawn on renders are checked with the copy (prohibited terms, claims, figures,
 disclosures) as ``asset_version_ids[i].<slot>``.
+
+P5 (backlog 5.2.1) adds, for adaptations:
+
+- ``adaptation_mode@1``: the copy is what its mode says. ``reuse`` keeps the master
+  content's words: every text field is a run of the master's headline, core message, body
+  and call to action as written (spacing aside). ``minor`` keeps most of them: at most a
+  quarter of each field's words (``MINOR_SHARE``) are not taken, in order, from the master's
+  text; cutting is allowed. ``convert``, ``redevelop`` and ``original`` are free. Tags and
+  buttons are not the master's prose and are not checked; a thread's posts are.
 """
 
+import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
+from difflib import SequenceMatcher
 from typing import Any, Final
 from uuid import UUID
 
@@ -103,6 +114,10 @@ class Material:
     disclosures: Mapping[UUID, str] = field(default_factory=dict)
     # Rendered images shown (adaptations).
     renders: Sequence[RenderFacts] = ()
+    # Adaptations: how it was adapted, and the master content's public texts (headline,
+    # core message, body, call to action).
+    mode: str | None = None
+    master_texts: Sequence[str] = ()
 
 
 @dataclass(frozen=True)
@@ -217,6 +232,59 @@ def _logo_present(m: Material) -> list[Finding]:
     ]
 
 
+# The share of a "minor" field's words that may be new.
+MINOR_SHARE: Final = 0.25
+# Copy lists made of the master's prose (a thread's posts); tags and buttons are not.
+PROSE_LISTS: Final = frozenset({"posts"})
+_WORD = re.compile(r"\w+")
+
+
+def _spaced(text: str) -> str:
+    return " ".join(text.split())
+
+
+def _prose(copy: Mapping[str, str | Sequence[str]]) -> list[tuple[str, str]]:
+    pairs: list[tuple[str, str]] = []
+    for name, value in copy.items():
+        if isinstance(value, str):
+            pairs.append((name, value))
+        elif name in PROSE_LISTS:
+            pairs += [(f"{name}[{i}]", str(v)) for i, v in enumerate(value)]
+    return [(name, text) for name, text in pairs if text.strip()]
+
+
+def _adaptation_mode(m: Material) -> list[Finding]:
+    if m.mode not in ("reuse", "minor"):
+        return []
+    found: list[Finding] = []
+    if m.mode == "reuse":
+        master = _spaced("\n".join(m.master_texts))
+        for name, text in _prose(m.copy):
+            if _spaced(text) not in master:
+                found.append(
+                    Finding(name, 'Mode "reuse" changed the master content\'s text', text[:120])
+                )
+        return found
+    master_words = _WORD.findall(normal("\n".join(m.master_texts)).casefold())
+    for name, text in _prose(m.copy):
+        words = _WORD.findall(normal(text).casefold())
+        if not words:
+            continue
+        matcher = SequenceMatcher(None, master_words, words, autojunk=False)
+        kept = sum(block.size for block in matcher.get_matching_blocks())
+        new = 1 - kept / len(words)
+        if new > MINOR_SHARE:
+            found.append(
+                Finding(
+                    name,
+                    f'Mode "minor" changed {round(new * 100)}% of the words '
+                    f"(at most {round(MINOR_SHARE * 100)}%): choose convert or redevelop",
+                    text[:120],
+                )
+            )
+    return found
+
+
 _ALL: Final = frozenset({"content_brief", "master_content", "channel_adaptation"})
 _ADAPTATION: Final = frozenset({"channel_adaptation"})
 _COPY: Final = frozenset({"master_content", "channel_adaptation"})
@@ -230,6 +298,7 @@ REGISTRY: Final[tuple[Check, ...]] = (
     Check("licences_valid", 1, _ADAPTATION, _licences),
     Check("text_contrast", 1, _ADAPTATION, _text_contrast),
     Check("logo_present", 1, _ADAPTATION, _logo_present),
+    Check("adaptation_mode", 1, _ADAPTATION, _adaptation_mode),
 )
 
 

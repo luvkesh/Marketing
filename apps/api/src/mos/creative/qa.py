@@ -135,10 +135,17 @@ async def material(session: AsyncSession, subject: Subject) -> checks.Material:
     rendered: list[checks.RenderFacts] = []
     drawn: list[tuple[str, str]] = []
     copy: dict[str, Any] = {}
+    mode: str | None = None
+    master_texts: list[str] = []
     if isinstance(subject, ChannelAdaptation):
         # An adaptation carries its master content's claims, which the brief allowed.
         master = await session.get(MasterContent, subject.master_content_id)
         named = list(master.claim_ids) if master else []
+        mode = subject.mode
+        if master is not None:
+            master_texts = [
+                t for t in (master.headline, master.core_message, master.body, master.cta) if t
+            ]
         shown, unusable = await media.load(session, subject.brand_id, subject.asset_version_ids)
         # It goes out on the planned day, or as soon as approved once that has passed.
         licensed = await licences.shown(
@@ -172,6 +179,8 @@ async def material(session: AsyncSession, subject: Subject) -> checks.Material:
         licences=licensed,
         disclosures={c.id: c.disclosure for c in own if c.disclosure},
         renders=rendered,
+        mode=mode,
+        master_texts=master_texts,
     )
 
 

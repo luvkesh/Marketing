@@ -70,6 +70,7 @@ const CHECK_LABEL: Record<string, string> = {
   licences_valid: "Asset licences valid on the day",
   text_contrast: "Readable text contrast",
   logo_present: "Brand logo on rendered images",
+  adaptation_mode: "Text matches how it was adapted",
 };
 
 export function checkLabel(check: { check: string; verdict?: string | null }): string {

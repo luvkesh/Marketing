@@ -104,7 +104,7 @@ def adapted(channel: str, format: str, text: str) -> dict[str, Any]:
     return {
         "channel": channel,
         "format": format,
-        "mode": "minor",
+        "mode": "convert",
         "texts": [{"name": "text", "text": text}],
         "rationale": "Shorter for the feed.",
     }

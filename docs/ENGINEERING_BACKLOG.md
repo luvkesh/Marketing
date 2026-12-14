@@ -162,7 +162,7 @@ Started on demo data before P2 exit criterion 4 (live GA4/GSC/Meta sync), by the
 | 3.1.3 | Capture a public web page by URL: worker fetch with robots.txt, SSRF guard (no private ranges, no redirects to them), 2 MB cap, HTML-to-text, snapshot in S3, audit | M | 3.1.1, 2.2.1 | blocked by robots.txt → `refused` with the reason; never fetched twice for the same finding |
 | 3.1.4 | Research page: findings by topic with grade, sources and retrieval dates, demo badge, add a source, archive | M | 3.1.1, 1.3.1 | every finding shows its sources; unsourced cannot be saved |
 | 3.1.5 | Research agent v1 (D2 Market & Competitor, `llm_tool_loop`, read tools: knowledge search, source read, metrics, findings) emitting `research.findings@1`; eval set (golden, edge, adversarial) | L | 3.1.2, 2.3.3 | output findings cite only sources it read; uncited claims rejected by validation |
-| 3.1.6 | Search Console queries: sync per-query rows (a new connector resource; part 1 built 2026-12-14: `search_queries`, KPIs `search_query_*`) and cite them as sources; keyword agent v1 on them (clusters, branded/non-branded by brand-term rules, opportunities as findings) | M | 3.1.5, 2.6.5 GSC | numbers come from measurement, never from the model |
+| 3.1.6 | Search Console queries: sync per-query rows (a new connector resource; part 1 built 2026-12-14: `search_queries`, KPIs `search_query_*`) and cite them as sources (part 2 built 2026-12-14: brand search terms, query reports cited as `search_query_report` sources); keyword agent v1 on them (clusters, branded/non-branded by brand-term rules, opportunities as findings) | M | 3.1.5, 2.6.5 GSC | numbers come from measurement, never from the model |
 
 ### E3.2 Brand profile from website
 | ID | Task | Size | → | AC |

@@ -10558,6 +10558,40 @@
         "title": "ResearchProposalRejectIn",
         "type": "object"
       },
+      "ResearchQueryReportIn": {
+        "additionalProperties": false,
+        "description": "A stored Search Console query report (``POST \u2026/measurement/search-query-reports``).",
+        "properties": {
+          "excerpt": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excerpt"
+          },
+          "kind": {
+            "const": "search_query_report",
+            "title": "Kind",
+            "type": "string"
+          },
+          "report_id": {
+            "format": "uuid",
+            "title": "Report Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "report_id"
+        ],
+        "title": "ResearchQueryReportIn",
+        "type": "object"
+      },
       "ResearchQuestionIn": {
         "additionalProperties": false,
         "properties": {
@@ -10897,6 +10931,18 @@
             "title": "Retrieved At",
             "type": "string"
           },
+          "search_query_report_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search Query Report Id"
+          },
           "title": {
             "title": "Title",
             "type": "string"
@@ -10924,6 +10970,7 @@
           "excerpt",
           "knowledge_document_id",
           "metric_calculation_id",
+          "search_query_report_id",
           "data_realm",
           "created_at",
           "max_grade",
@@ -11579,6 +11626,498 @@
           "status"
         ],
         "title": "SearchHitOut",
+        "type": "object"
+      },
+      "SearchQueryReportIn": {
+        "additionalProperties": false,
+        "properties": {
+          "data_source_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Use one source when several report the same queries.",
+            "title": "Data Source Id"
+          },
+          "period_end": {
+            "format": "date",
+            "title": "Period End",
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date",
+            "title": "Period Start",
+            "type": "string"
+          },
+          "realm": {
+            "default": "live",
+            "description": "Demo and live data are never combined.",
+            "enum": [
+              "live",
+              "demo",
+              "test"
+            ],
+            "title": "Realm",
+            "type": "string"
+          }
+        },
+        "required": [
+          "period_start",
+          "period_end"
+        ],
+        "title": "SearchQueryReportIn",
+        "type": "object"
+      },
+      "SearchQueryReportOut": {
+        "properties": {
+          "computed_at": {
+            "format": "date-time",
+            "title": "Computed At",
+            "type": "string"
+          },
+          "computed_by_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Computed By Id"
+          },
+          "computed_by_type": {
+            "title": "Computed By Type",
+            "type": "string"
+          },
+          "content_hash": {
+            "title": "Content Hash",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "data_source_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Source Id"
+          },
+          "days_with_data": {
+            "title": "Days With Data",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "period_end": {
+            "format": "date",
+            "title": "Period End",
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date",
+            "title": "Period Start",
+            "type": "string"
+          },
+          "provisional": {
+            "title": "Provisional",
+            "type": "boolean"
+          },
+          "rows": {
+            "description": "The top queries by clicks (at most 200); totals cover every query.",
+            "items": {
+              "$ref": "#/components/schemas/SearchQueryRowOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "source_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Source Ids",
+            "type": "array"
+          },
+          "terms": {
+            "description": "The brand's search terms when it was computed.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Terms",
+            "type": "array"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/SearchQueryReportTotals"
+          }
+        },
+        "required": [
+          "id",
+          "period_start",
+          "period_end",
+          "data_source_id",
+          "data_realm",
+          "terms",
+          "totals",
+          "days_with_data",
+          "source_ids",
+          "provisional",
+          "notes",
+          "content_hash",
+          "computed_by_type",
+          "computed_by_id",
+          "computed_at",
+          "rows"
+        ],
+        "title": "SearchQueryReportOut",
+        "type": "object"
+      },
+      "SearchQueryReportSummary": {
+        "properties": {
+          "computed_at": {
+            "format": "date-time",
+            "title": "Computed At",
+            "type": "string"
+          },
+          "computed_by_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Computed By Id"
+          },
+          "computed_by_type": {
+            "title": "Computed By Type",
+            "type": "string"
+          },
+          "content_hash": {
+            "title": "Content Hash",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "data_source_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Source Id"
+          },
+          "days_with_data": {
+            "title": "Days With Data",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "period_end": {
+            "format": "date",
+            "title": "Period End",
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date",
+            "title": "Period Start",
+            "type": "string"
+          },
+          "provisional": {
+            "title": "Provisional",
+            "type": "boolean"
+          },
+          "source_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Source Ids",
+            "type": "array"
+          },
+          "terms": {
+            "description": "The brand's search terms when it was computed.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Terms",
+            "type": "array"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/SearchQueryReportTotals"
+          }
+        },
+        "required": [
+          "id",
+          "period_start",
+          "period_end",
+          "data_source_id",
+          "data_realm",
+          "terms",
+          "totals",
+          "days_with_data",
+          "source_ids",
+          "provisional",
+          "notes",
+          "content_hash",
+          "computed_by_type",
+          "computed_by_id",
+          "computed_at"
+        ],
+        "title": "SearchQueryReportSummary",
+        "type": "object"
+      },
+      "SearchQueryReportTotals": {
+        "properties": {
+          "all": {
+            "$ref": "#/components/schemas/SearchQueryTotalsOut"
+          },
+          "branded": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SearchQueryTotalsOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null without search terms."
+          },
+          "non_branded": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SearchQueryTotalsOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null without search terms."
+          }
+        },
+        "required": [
+          "all",
+          "branded",
+          "non_branded"
+        ],
+        "title": "SearchQueryReportTotals",
+        "type": "object"
+      },
+      "SearchQueryRowOut": {
+        "properties": {
+          "branded": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the brand has no search terms.",
+            "title": "Branded"
+          },
+          "clicks": {
+            "title": "Clicks",
+            "type": "integer"
+          },
+          "ctr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Percent, 2 decimals; null without impressions.",
+            "title": "Ctr"
+          },
+          "days": {
+            "description": "Days on which Search Console listed the query.",
+            "title": "Days",
+            "type": "integer"
+          },
+          "impressions": {
+            "title": "Impressions",
+            "type": "integer"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Impression-weighted; null without impressions.",
+            "title": "Position"
+          },
+          "query": {
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query",
+          "clicks",
+          "impressions",
+          "ctr",
+          "position",
+          "days",
+          "branded"
+        ],
+        "title": "SearchQueryRowOut",
+        "type": "object"
+      },
+      "SearchQueryTotalsOut": {
+        "properties": {
+          "clicks": {
+            "title": "Clicks",
+            "type": "integer"
+          },
+          "ctr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ctr"
+          },
+          "impressions": {
+            "title": "Impressions",
+            "type": "integer"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "queries": {
+            "title": "Queries",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "queries",
+          "clicks",
+          "impressions",
+          "ctr",
+          "position"
+        ],
+        "title": "SearchQueryTotalsOut",
+        "type": "object"
+      },
+      "SearchTermIn": {
+        "additionalProperties": false,
+        "properties": {
+          "term": {
+            "description": "Stored case-folded with single spaces; 2 to 100 characters then.",
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Term",
+            "type": "string"
+          }
+        },
+        "required": [
+          "term"
+        ],
+        "title": "SearchTermIn",
+        "type": "object"
+      },
+      "SearchTermOut": {
+        "properties": {
+          "archived_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "format": "uuid",
+            "title": "Created By",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "term": {
+            "title": "Term",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "term",
+          "created_by",
+          "created_at",
+          "archived_at"
+        ],
+        "title": "SearchTermOut",
         "type": "object"
       },
       "SeasonalPattern": {
@@ -19198,6 +19737,410 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/search-query-reports": {
+      "get": {
+        "operationId": "list_reports_api_v1_orgs__org_id__brands__brand_id__measurement_search_query_reports_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SearchQueryReportSummary"
+                  },
+                  "title": "Response List Reports Api V1 Orgs  Org Id  Brands  Brand Id  Measurement Search Query Reports Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Reports",
+        "tags": [
+          "measurement"
+        ]
+      },
+      "post": {
+        "operationId": "create_report_api_v1_orgs__org_id__brands__brand_id__measurement_search_query_reports_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchQueryReportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchQueryReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Report",
+        "tags": [
+          "measurement"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/search-query-reports/{report_id}": {
+      "get": {
+        "operationId": "get_report_api_v1_orgs__org_id__brands__brand_id__measurement_search_query_reports__report_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchQueryReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Report",
+        "tags": [
+          "measurement"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/search-terms": {
+      "get": {
+        "operationId": "list_terms_api_v1_orgs__org_id__brands__brand_id__measurement_search_terms_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SearchTermOut"
+                  },
+                  "title": "Response List Terms Api V1 Orgs  Org Id  Brands  Brand Id  Measurement Search Terms Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Terms",
+        "tags": [
+          "measurement"
+        ]
+      },
+      "post": {
+        "operationId": "add_term_api_v1_orgs__org_id__brands__brand_id__measurement_search_terms_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchTermIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchTermOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Term",
+        "tags": [
+          "measurement"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/search-terms/{term_id}/archive": {
+      "post": {
+        "operationId": "archive_term_api_v1_orgs__org_id__brands__brand_id__measurement_search_terms__term_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "term_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Term Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchTermOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Archive Term",
+        "tags": [
+          "measurement"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/series": {
       "get": {
         "description": "The KPI once per day, week (Monday to Sunday) or month over whole calendar buckets,\nat most 120 points (422 ``too_many_points``). Each point follows the registry rules: a\nbucket without data is unavailable with its reason, never zero. ``context`` items are\n``key:value`` (for example ``attribution_model:last_click``).",
@@ -23170,7 +24113,8 @@
                     "reference",
                     "knowledge_document",
                     "metric_calculation",
-                    "web_page"
+                    "web_page",
+                    "search_query_report"
                   ],
                   "type": "string"
                 },
@@ -23262,7 +24206,8 @@
                   "mapping": {
                     "knowledge_document": "#/components/schemas/ResearchDocumentIn",
                     "metric_calculation": "#/components/schemas/ResearchMetricIn",
-                    "reference": "#/components/schemas/ResearchReferenceIn"
+                    "reference": "#/components/schemas/ResearchReferenceIn",
+                    "search_query_report": "#/components/schemas/ResearchQueryReportIn"
                   },
                   "propertyName": "kind"
                 },
@@ -23275,6 +24220,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/ResearchMetricIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ResearchQueryReportIn"
                   }
                 ],
                 "title": "Body"

@@ -32,6 +32,7 @@ export const KIND_LABEL: Record<string, string> = {
   knowledge_document: "Knowledge document",
   metric_calculation: "KPI calculation",
   web_page: "Web page",
+  search_query_report: "Search queries",
 };
 
 /** The API's limit on sources per finding. */

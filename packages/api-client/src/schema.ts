@@ -1124,6 +1124,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/search-query-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Reports */
+        get: operations["list_reports_api_v1_orgs__org_id__brands__brand_id__measurement_search_query_reports_get"];
+        put?: never;
+        /** Create Report */
+        post: operations["create_report_api_v1_orgs__org_id__brands__brand_id__measurement_search_query_reports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/search-query-reports/{report_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Report */
+        get: operations["get_report_api_v1_orgs__org_id__brands__brand_id__measurement_search_query_reports__report_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/search-terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Terms */
+        get: operations["list_terms_api_v1_orgs__org_id__brands__brand_id__measurement_search_terms_get"];
+        put?: never;
+        /** Add Term */
+        post: operations["add_term_api_v1_orgs__org_id__brands__brand_id__measurement_search_terms_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/search-terms/{term_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive Term */
+        post: operations["archive_term_api_v1_orgs__org_id__brands__brand_id__measurement_search_terms__term_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/series": {
         parameters: {
             query?: never;
@@ -6364,6 +6434,24 @@ export interface components {
             /** Note */
             note?: string | null;
         };
+        /**
+         * ResearchQueryReportIn
+         * @description A stored Search Console query report (``POST …/measurement/search-query-reports``).
+         */
+        ResearchQueryReportIn: {
+            /** Excerpt */
+            excerpt?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "search_query_report";
+            /**
+             * Report Id
+             * Format: uuid
+             */
+            report_id: string;
+        };
         /** ResearchQuestionIn */
         ResearchQuestionIn: {
             /** Question */
@@ -6488,6 +6576,8 @@ export interface components {
              * Format: date-time
              */
             retrieved_at: string;
+            /** Search Query Report Id */
+            search_query_report_id: string | null;
             /** Title */
             title: string;
             /** Url */
@@ -6752,6 +6842,210 @@ export interface components {
             status: string | null;
             /** Title */
             title: string;
+        };
+        /** SearchQueryReportIn */
+        SearchQueryReportIn: {
+            /**
+             * Data Source Id
+             * @description Use one source when several report the same queries.
+             */
+            data_source_id?: string | null;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /**
+             * Realm
+             * @description Demo and live data are never combined.
+             * @default live
+             * @enum {string}
+             */
+            realm: "live" | "demo" | "test";
+        };
+        /** SearchQueryReportOut */
+        SearchQueryReportOut: {
+            /**
+             * Computed At
+             * Format: date-time
+             */
+            computed_at: string;
+            /** Computed By Id */
+            computed_by_id: string | null;
+            /** Computed By Type */
+            computed_by_type: string;
+            /** Content Hash */
+            content_hash: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Data Source Id */
+            data_source_id: string | null;
+            /** Days With Data */
+            days_with_data: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Notes */
+            notes: string[];
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /** Provisional */
+            provisional: boolean;
+            /**
+             * Rows
+             * @description The top queries by clicks (at most 200); totals cover every query.
+             */
+            rows: components["schemas"]["SearchQueryRowOut"][];
+            /** Source Ids */
+            source_ids: string[];
+            /**
+             * Terms
+             * @description The brand's search terms when it was computed.
+             */
+            terms: string[];
+            totals: components["schemas"]["SearchQueryReportTotals"];
+        };
+        /** SearchQueryReportSummary */
+        SearchQueryReportSummary: {
+            /**
+             * Computed At
+             * Format: date-time
+             */
+            computed_at: string;
+            /** Computed By Id */
+            computed_by_id: string | null;
+            /** Computed By Type */
+            computed_by_type: string;
+            /** Content Hash */
+            content_hash: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Data Source Id */
+            data_source_id: string | null;
+            /** Days With Data */
+            days_with_data: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Notes */
+            notes: string[];
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /** Provisional */
+            provisional: boolean;
+            /** Source Ids */
+            source_ids: string[];
+            /**
+             * Terms
+             * @description The brand's search terms when it was computed.
+             */
+            terms: string[];
+            totals: components["schemas"]["SearchQueryReportTotals"];
+        };
+        /** SearchQueryReportTotals */
+        SearchQueryReportTotals: {
+            all: components["schemas"]["SearchQueryTotalsOut"];
+            /** @description Null without search terms. */
+            branded: components["schemas"]["SearchQueryTotalsOut"] | null;
+            /** @description Null without search terms. */
+            non_branded: components["schemas"]["SearchQueryTotalsOut"] | null;
+        };
+        /** SearchQueryRowOut */
+        SearchQueryRowOut: {
+            /**
+             * Branded
+             * @description Null when the brand has no search terms.
+             */
+            branded: boolean | null;
+            /** Clicks */
+            clicks: number;
+            /**
+             * Ctr
+             * @description Percent, 2 decimals; null without impressions.
+             */
+            ctr: string | null;
+            /**
+             * Days
+             * @description Days on which Search Console listed the query.
+             */
+            days: number;
+            /** Impressions */
+            impressions: number;
+            /**
+             * Position
+             * @description Impression-weighted; null without impressions.
+             */
+            position: string | null;
+            /** Query */
+            query: string;
+        };
+        /** SearchQueryTotalsOut */
+        SearchQueryTotalsOut: {
+            /** Clicks */
+            clicks: number;
+            /** Ctr */
+            ctr: string | null;
+            /** Impressions */
+            impressions: number;
+            /** Position */
+            position: string | null;
+            /** Queries */
+            queries: number;
+        };
+        /** SearchTermIn */
+        SearchTermIn: {
+            /**
+             * Term
+             * @description Stored case-folded with single spaces; 2 to 100 characters then.
+             */
+            term: string;
+        };
+        /** SearchTermOut */
+        SearchTermOut: {
+            /** Archived At */
+            archived_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Term */
+            term: string;
         };
         /** SeasonalPattern */
         SeasonalPattern: {
@@ -10265,6 +10559,210 @@ export interface operations {
             };
         };
     };
+    list_reports_api_v1_orgs__org_id__brands__brand_id__measurement_search_query_reports_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchQueryReportSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_report_api_v1_orgs__org_id__brands__brand_id__measurement_search_query_reports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchQueryReportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchQueryReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_report_api_v1_orgs__org_id__brands__brand_id__measurement_search_query_reports__report_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchQueryReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_terms_api_v1_orgs__org_id__brands__brand_id__measurement_search_terms_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchTermOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_term_api_v1_orgs__org_id__brands__brand_id__measurement_search_terms_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchTermIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchTermOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_term_api_v1_orgs__org_id__brands__brand_id__measurement_search_terms__term_id__archive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                term_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchTermOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     series_api_v1_orgs__org_id__brands__brand_id__measurement_series_get: {
         parameters: {
             query: {
@@ -12100,7 +12598,7 @@ export interface operations {
     list_sources_api_v1_orgs__org_id__brands__brand_id__research_sources_get: {
         parameters: {
             query?: {
-                kind?: ("reference" | "knowledge_document" | "metric_calculation" | "web_page") | null;
+                kind?: ("reference" | "knowledge_document" | "metric_calculation" | "web_page" | "search_query_report") | null;
                 limit?: number;
             };
             header?: never;
@@ -12144,7 +12642,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ResearchReferenceIn"] | components["schemas"]["ResearchDocumentIn"] | components["schemas"]["ResearchMetricIn"];
+                "application/json": components["schemas"]["ResearchReferenceIn"] | components["schemas"]["ResearchDocumentIn"] | components["schemas"]["ResearchMetricIn"] | components["schemas"]["ResearchQueryReportIn"];
             };
         };
         responses: {

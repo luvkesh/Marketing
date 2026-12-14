@@ -27,6 +27,7 @@ const source = (over: Partial<Source> = {}): Source => ({
   excerpt: null,
   knowledge_document_id: null,
   metric_calculation_id: null,
+  search_query_report_id: null,
   data_realm: "live",
   created_at: "2026-12-10T00:00:00Z",
   max_grade: "C",

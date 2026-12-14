@@ -19,6 +19,7 @@ Own thin gateway (provider SDKs underneath, optionally LiteLLM as a provider ada
 
 ### ADR-006 Deterministic Action Gateway with versioned JSON policy rules
 In-house rules evaluator for v1 (typed rule set, simple to test and explain); evaluate OPA/Cedar in P9 if rule complexity grows. **Why**: governance cannot depend on LLM behaviour (PRD §17, §22).
+**As built (P2)**: `mos.governance.policy`. Four condition kinds (`cost_above`, `outside_hours`, `contains_terms`, `number_above`), validated by Pydantic; the whole set is one version per organization (`policy_set`). Conditions fail safe (what a condition cannot judge counts as matching), and `dry_run` rules are recorded without effect.
 
 ### ADR-007 Measurement as an independent module with append-only observations
 Agents have no write path to metrics. KPI formulas as versioned code. **Why**: anti-fabrication (PRD §14).

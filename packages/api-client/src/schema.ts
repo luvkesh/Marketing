@@ -1029,6 +1029,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/governance/policies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Policies */
+        get: operations["list_policies_api_v1_orgs__org_id__governance_policies_get"];
+        /** Save Policies */
+        put: operations["save_policies_api_v1_orgs__org_id__governance_policies_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/members": {
         parameters: {
             query?: never;
@@ -1210,6 +1228,11 @@ export interface components {
             idempotency_key: string;
             /** Payload Hash */
             payload_hash: string;
+            /**
+             * Policy Dry Run
+             * @description What dry-run policy rules would have done; never applied.
+             */
+            policy_dry_run: components["schemas"]["ReasonOut"][];
             /** Policy Version */
             policy_version: string;
             /** Reasons */
@@ -1807,6 +1830,37 @@ export interface components {
              */
             kind: "budget" | "brand" | "legal" | "channel" | "market" | "inventory" | "timing" | "other";
         };
+        /**
+         * ContainsTerms
+         * @description Any text in the payload contains one of the terms as a whole word or phrase, in any
+         *     case, spacing, look-alike or hidden characters.
+         */
+        ContainsTerms: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "contains_terms";
+            /** Terms */
+            terms: string[];
+        };
+        /**
+         * CostAbove
+         * @description The estimated cost is above an amount. A cost in another currency matches, and so
+         *     does a missing estimate for an action type that spends: an unknown cost is not known to
+         *     be below the limit. Action types that cannot spend have nothing to limit.
+         */
+        CostAbove: {
+            /** Amount Minor */
+            amount_minor: number;
+            /** Currency */
+            currency: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "cost_above";
+        };
         /** DependencyStatus */
         DependencyStatus: {
             /** Detail */
@@ -2225,6 +2279,38 @@ export interface components {
             /** Version */
             version: number;
         };
+        /**
+         * NumberAbove
+         * @description A number in the payload (``path`` is dotted, e.g. ``budget.change_percent``) is above
+         *     a value. A missing or non-numeric value matches.
+         */
+        "NumberAbove-Input": {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "number_above";
+            /** Path */
+            path: string;
+            /** Value */
+            value: number | string;
+        };
+        /**
+         * NumberAbove
+         * @description A number in the payload (``path`` is dotted, e.g. ``budget.change_percent``) is above
+         *     a value. A missing or non-numeric value matches.
+         */
+        "NumberAbove-Output": {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "number_above";
+            /** Path */
+            path: string;
+            /** Value */
+            value: string;
+        };
         /** ObjectiveIn */
         ObjectiveIn: {
             /**
@@ -2457,6 +2543,43 @@ export interface components {
             /** Name */
             name?: string | null;
         };
+        /**
+         * OutsideHours
+         * @description The request arrives outside a daily window, in a time zone. ``days`` are ISO
+         *     weekdays (1 = Monday); a day not listed is outside the window all day.
+         */
+        OutsideHours: {
+            /**
+             * Days
+             * @default [
+             *       1,
+             *       2,
+             *       3,
+             *       4,
+             *       5,
+             *       6,
+             *       7
+             *     ]
+             */
+            days: number[];
+            /**
+             * End
+             * Format: time
+             */
+            end: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "outside_hours";
+            /**
+             * Start
+             * Format: time
+             */
+            start: string;
+            /** Timezone */
+            timezone: string;
+        };
         /** PauseIn */
         PauseIn: {
             /** Brand Id */
@@ -2515,6 +2638,64 @@ export interface components {
             global_pause: boolean;
             /** Pauses */
             pauses: components["schemas"]["PauseOut"][];
+        };
+        /** PoliciesOut */
+        PoliciesOut: {
+            /** @description None until the first version is saved. */
+            current: components["schemas"]["PolicySetOut"] | null;
+            /** Versions */
+            versions: components["schemas"]["PolicyVersionOut"][];
+        };
+        /** PolicyIn */
+        PolicyIn: {
+            /** Note */
+            note?: string | null;
+            /** Rules */
+            rules: components["schemas"]["Rule-Input"][];
+        };
+        /** PolicySetOut */
+        PolicySetOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /** Note */
+            note: string | null;
+            /** Rule Count */
+            rule_count: number;
+            /** Rules */
+            rules: components["schemas"]["Rule-Output"][];
+            /** Superseded At */
+            superseded_at: string | null;
+            /** Version */
+            version: number;
+        };
+        /** PolicyVersionOut */
+        PolicyVersionOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /** Note */
+            note: string | null;
+            /** Rule Count */
+            rule_count: number;
+            /** Superseded At */
+            superseded_at: string | null;
+            /** Version */
+            version: number;
         };
         /** ProductIn */
         ProductIn: {
@@ -2724,6 +2905,90 @@ export interface components {
         RevokeIn: {
             /** Idempotency Key */
             idempotency_key?: string | null;
+        };
+        /** Rule */
+        "Rule-Input": {
+            /** Description */
+            description: string;
+            /**
+             * Effect
+             * @enum {string}
+             */
+            effect: "deny" | "require_approval";
+            /** Id */
+            id: string;
+            /**
+             * Mode
+             * @default enforce
+             * @enum {string}
+             */
+            mode: "enforce" | "dry_run";
+            /**
+             * @default {
+             *       "action_types": [],
+             *       "brand_ids": [],
+             *       "channels": [],
+             *       "departments": []
+             *     }
+             */
+            scope: components["schemas"]["Scope"];
+            /** When */
+            when: components["schemas"]["CostAbove"] | components["schemas"]["OutsideHours"] | components["schemas"]["ContainsTerms"] | components["schemas"]["NumberAbove-Input"];
+        };
+        /** Rule */
+        "Rule-Output": {
+            /** Description */
+            description: string;
+            /**
+             * Effect
+             * @enum {string}
+             */
+            effect: "deny" | "require_approval";
+            /** Id */
+            id: string;
+            /**
+             * Mode
+             * @default enforce
+             * @enum {string}
+             */
+            mode: "enforce" | "dry_run";
+            /**
+             * @default {
+             *       "action_types": [],
+             *       "brand_ids": [],
+             *       "channels": [],
+             *       "departments": []
+             *     }
+             */
+            scope: components["schemas"]["Scope"];
+            /** When */
+            when: components["schemas"]["CostAbove"] | components["schemas"]["OutsideHours"] | components["schemas"]["ContainsTerms"] | components["schemas"]["NumberAbove-Output"];
+        };
+        /**
+         * Scope
+         * @description Which requests a rule looks at. An empty list means any.
+         */
+        Scope: {
+            /**
+             * Action Types
+             * @default []
+             */
+            action_types: string[];
+            /**
+             * Brand Ids
+             * @default []
+             */
+            brand_ids: string[];
+            /**
+             * Channels
+             * @default []
+             */
+            channels: string[];
+            /**
+             * Departments
+             * @default []
+             */
+            departments: string[];
         };
         /** SearchHit */
         SearchHit: {
@@ -5781,6 +6046,81 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PauseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_policies_api_v1_orgs__org_id__governance_policies_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PoliciesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_policies_api_v1_orgs__org_id__governance_policies_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PolicyIn"];
+            };
+        };
+        responses: {
+            /** @description The rules were already current. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicySetOut"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicySetOut"];
                 };
             };
             /** @description Validation Error */

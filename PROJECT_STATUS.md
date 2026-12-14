@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #48 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #49 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,11 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "policy rules" (stacked on the approvals page): backlog 2.4.4 (acceptance: versioned rules, dry-run mode).
+  - `mos.governance.policy`: typed rules with a scope (action types, departments, channels, brands), a condition (`cost_above`, `outside_hours` in a time zone, `contains_terms` that resists case, spacing, hyphens, look-alike and hidden characters, `number_above` at a payload path) and an effect (`deny` or `require_approval`). Conditions fail safe. `dry_run` rules are recorded on the decision (`action_request.policy_dry_run`, migration 0022) and change nothing.
+  - `policy_set`: one current version per organization, saved as a whole with `PUT /orgs/{o}/governance/policies` (people with `governance.manage` and access to every brand; the same rules return the current version). Versions cannot be rewritten or deleted. The gateway evaluates the current set at step 5 for people and agents and records `v<n>`.
+  - Verified: 17 tests (each condition, effects, scope, dry run, validation, versions and permissions, the gateway applying them, a person's request needing someone else's approval). Full API suite: 956 passed.
+  - Not yet: a page to edit rules, MFA step-up on changes, routine rules for L4, rules on content facts (QA passed, approved claims) until content exists (P4).
 - P2 PR "approvals page" (stacked on the approval wait): backlog 2.4.6 (acceptance: approve/reject with comment).
   - `/o/{o}/b/{b}/approvals` in the navigation for every member, with tabs Waiting, Approved, Rejected, Expired and Void. Each request shows the agent and version, why it waits, the time left, the estimated cost and the full content (text as written, anything else as JSON). Owners, admins and approvers see Approve (optional comment) and Reject (reason required); the API checks the permission again.
   - Verified: 6 unit tests for the helpers and messages, and a browser test against the real API and database that rejects one request with a reason and approves another. The e2e seeds the agent's request through the real gateway service (`apps/api/tests/e2e_seed_approval.py`), because agents do not submit actions through the product until publishing (P4/P5). Full e2e suite: 13 passed.

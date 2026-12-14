@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #39 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #40 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,10 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "agent tasks" (stacked on the hybrid template): backlog 2.3.7, first part (agents run workflow tasks through Temporal).
+  - `task.input` and `input_contract` (migration 0020); `agent_tasks.add_agent_task` pins the agent version and validates the input. Workflow inputs carry ids only (ADR-019 addendum).
+  - `AgentTask` workflow on a new `agents` pool: claim (`assigned → in_progress`), then run with declared context and read-only tools; valid output → `qa_review`; escalation, quota, rejected request, input mismatch or a lasting outage → `blocked` with a reason; retries with doubling waits while the model is unavailable, blocking on the fifth attempt.
+  - Verified locally: 7 tests (2 against the Temporal dev server). Not yet: the demo workflow that chains CMO planner, data analyst and Brand Guardian.
 - P2 PR "hybrid template" (stacked on output validation): backlog 2.3.3, last template for P2 (`deterministic` comes with its first agent).
   - `mos.agents.hybrid`: deterministic checks per contract pair run before the model; findings are shown to the model, merged into its output (cannot be dropped; a pass becomes revise on a blocking or major finding) and stored in `agent_execution.checks` even when the model fails (migration 0019).
   - Brand Guardian: banned terms (any case, spacing, hyphens, look-alike or hidden characters) block; percentages and multipliers missing from approved claims block; prices missing from approved claims are major. Lexical only.

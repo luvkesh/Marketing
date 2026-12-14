@@ -159,7 +159,7 @@ async def run(
         raise not_found("brand")
     if brand_id is None and ctx.brand_ids is not None:
         raise ProblemError(403, "forbidden", "members limited to brands run brand agents only")
-    data = _validated_input(definition, payload)
+    data = validated_input(definition, payload)
     output_model = CONTRACTS[definition.output_contract]
     limit = definition.cost_limits.per_execution_nanos
     rules = RUNTIME_RULES
@@ -372,7 +372,7 @@ async def _call_tool(state: _Run, call: ToolCall) -> ToolResult:
     return ToolResult(call.id, content[:MAX_RESULT_CHARS])
 
 
-def _validated_input(definition: AgentDefinition, payload: BaseModel | dict[str, Any]) -> BaseModel:
+def validated_input(definition: AgentDefinition, payload: BaseModel | dict[str, Any]) -> BaseModel:
     model = CONTRACTS[definition.input_contract]
     if isinstance(payload, BaseModel) and not isinstance(payload, model):
         raise InputContractError(f"{definition.ref} takes {definition.input_contract}")

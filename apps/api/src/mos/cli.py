@@ -127,7 +127,7 @@ def main() -> None:
     sub.add_parser("kpi-lock", help="record new KPI versions in the registry lock file")
     sub.add_parser("agents-lock", help="record new agent definition versions in the lock file")
     work = sub.add_parser("worker", help="run a Temporal worker for one pool")
-    work.add_argument("--pool", required=True, choices=["orchestration", "connectors"])
+    work.add_argument("--pool", required=True, choices=["orchestration", "connectors", "agents"])
     boot = sub.add_parser("db-bootstrap", help="create or update the app login role")
     boot.add_argument("--app-user", default="mos_app_user")
     boot.add_argument("--password-env", default="MOS_APP_DB_PASSWORD")

@@ -1,8 +1,10 @@
 """Activities: the IO of workflows. Each opens its own tenant session as the system actor
 and calls the owning module's service, exactly as an API request would."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import timedelta
+from typing import Final
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from temporalio import activity
@@ -14,10 +16,22 @@ from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError
 from mos.core.storage import ObjectStore
 from mos.integrations import service as integrations
-from mos.orchestration.types import SyncReport, SyncRequest
+from mos.orchestration import agent_tasks
+from mos.orchestration.agent_tasks import AgentServices
+from mos.orchestration.types import AgentTaskReport, AgentTaskRequest, SyncReport, SyncRequest
 
 # Problems worth another attempt later; anything else would fail the same way again.
 _RETRYABLE = {"rate_limited", "platform_unavailable"}
+# Attempts at an agent task while the model is unavailable; the last one blocks the task.
+AGENT_ATTEMPTS: Final = 5
+
+
+def agent_backoff(base: timedelta) -> Callable[[int], timedelta]:
+    """Doubling waits between agent attempts, at most ten minutes."""
+    return lambda attempt: min(base * 2 ** (attempt - 1), timedelta(minutes=10))
+
+
+AGENT_BACKOFF: Final = agent_backoff(timedelta(seconds=30))
 
 
 def as_application_error(problem: ProblemError) -> ApplicationError:
@@ -68,4 +82,47 @@ class SyncActivities:
             created=ingest.created,
             written=ingest.written,
             unchanged=ingest.unchanged,
+        )
+
+
+@dataclass
+class AgentActivities:
+    maker: async_sessionmaker[AsyncSession]
+    services: AgentServices
+    backoff: Callable[[int], timedelta] = AGENT_BACKOFF
+
+    @activity.defn(name="agent_task")
+    async def run_task(self, request: AgentTaskRequest) -> AgentTaskReport:
+        """Claims the task in one transaction, then runs its agent and moves the task in
+        another. Raises a retryable error while the model is unavailable."""
+        ctx = OrgContext(org_id=request.org_id, actor_type="system", actor_id=None)
+        attempt = activity.info().attempt
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                state = await agent_tasks.claim(session, ctx, request.task_id)
+            if state != "in_progress":
+                return AgentTaskReport(task_state=state)
+            async with tenant_session(ctx, self.maker) as session:
+                outcome = await agent_tasks.run(
+                    session,
+                    ctx,
+                    self.services,
+                    request.task_id,
+                    final_attempt=attempt >= AGENT_ATTEMPTS,
+                )
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+        execution = outcome.execution
+        if outcome.retry:
+            raise ApplicationError(
+                "the model is unavailable",
+                {"execution_id": str(execution.id) if execution else None},
+                type="model_unavailable",
+                next_retry_delay=self.backoff(attempt),
+            )
+        return AgentTaskReport(
+            task_state=outcome.task_state,
+            execution_id=execution.id if execution else None,
+            status=execution.status if execution else None,
+            reason=execution.reason if execution else None,
         )

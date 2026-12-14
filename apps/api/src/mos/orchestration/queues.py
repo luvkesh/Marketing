@@ -5,7 +5,7 @@ from typing import Literal
 
 from mos.core.config import Settings
 
-Pool = Literal["orchestration", "connectors"]
+Pool = Literal["orchestration", "connectors", "agents"]
 
 
 @dataclass(frozen=True)
@@ -19,6 +19,8 @@ POOLS: dict[Pool, PoolConfig] = {
     "orchestration": PoolConfig(50, "workflow logic and short database activities"),
     # Platform calls are slow and rate limited; the shared Redis limiter also applies.
     "connectors": PoolConfig(10, "reads from and actions on external platforms"),
+    # Model calls take seconds to minutes; the organization's spend quotas also apply.
+    "agents": PoolConfig(20, "agent runs: model calls and read-only tools"),
 }
 
 

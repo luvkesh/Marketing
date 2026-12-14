@@ -3,6 +3,7 @@ one transaction with its audit event and its outbox event."""
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import func, select
@@ -89,9 +90,14 @@ async def add_task(
     key: str,
     agent_key: str | None = None,
     depends_on: Sequence[UUID] = (),
+    input: dict[str, Any] | None = None,
+    input_contract: str | None = None,
 ) -> Task:
     """A task can only depend on tasks that already exist in the same workflow, so the graph
-    can never have a cycle. Depth and count are capped (loop guards)."""
+    can never have a cycle. Depth and count are capped (loop guards). ``input`` is the agent's
+    input, already validated against ``input_contract`` by the caller."""
+    if (input is None) != (input_contract is None):
+        raise ValueError("a task input needs its contract, and a contract needs an input")
     if instance.state in sm.TERMINAL:
         raise sm.InvalidTransitionError(instance.state, "draft", "the workflow has ended")
     count = await session.scalar(
@@ -121,6 +127,8 @@ async def add_task(
         depth=depth,
         state="draft",
         created_by=actor_ref(ctx),
+        input=input,
+        input_contract=input_contract,
     )
     session.add(task)
     await session.flush()
@@ -131,7 +139,13 @@ async def add_task(
             )
         )
     await session.flush()
-    data = {"workflow_instance_id": str(instance.id), "key": key, "depends_on": len(parents)}
+    data = {
+        "workflow_instance_id": str(instance.id),
+        "key": key,
+        "agent": agent_key,
+        "input_contract": input_contract,
+        "depends_on": len(parents),
+    }
     await audit.record(session, ctx, "task.created", "task", task.id, data)
     await outbox.emit(
         session,

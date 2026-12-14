@@ -1,8 +1,7 @@
 id: d3.opportunity_analyst
 version: 1
-# Draft until a recorded eval of at least 80% (P3 ground rule: agents are drafts until
-# evaluated, which needs a live model run).
-status: draft
+# Active since its live eval of 2026-12-14 (score 0.8333, eval_results.json).
+status: active
 department: content_strategy
 role: Turns the brand's research findings into candidate content opportunities, each resting on the findings that support it, for people to accept.
 responsibilities:

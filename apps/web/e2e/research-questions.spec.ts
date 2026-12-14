@@ -8,8 +8,8 @@ import { onboard } from "./helpers";
 const QUESTION = "How is domestic travel demand changing?";
 
 /**
- * The research agent stays a draft until a live evaluation, so the product cannot research
- * questions yet: have the test helper ask one and do what the research question workflow
+ * Researching needs a live model, so the test helper uses a scripted agent:
+ * have it ask one and do what the research question workflow
  * does. Returns the question's status.
  */
 function questionAnswered(page: Page): string {
@@ -37,13 +37,13 @@ test("research questions: a person accepts or rejects each finding the research 
   await addReference(page, "India travel outlook 2026");
   await addReference(page, "Airline capacity report");
 
-  // Until the agent passes a live evaluation, nobody can ask it.
+  // The agent is active (live evaluation of 2026-12-14), so a person may ask it.
   await page.getByRole("link", { name: "Ask the research agent" }).click();
   await expect(page.getByRole("heading", { name: "Questions for the research agent", level: 1 })).toBeVisible();
   await expect(page.getByText("No questions yet")).toBeVisible();
   const ask = page.getByRole("region", { name: "Ask a question" });
-  await expect(ask).toContainText("The research agent is not active yet");
-  await expect(ask.getByRole("button", { name: "Ask the research agent" })).toHaveCount(0);
+  await expect(ask).not.toContainText("The research agent is not active yet");
+  await expect(ask.getByRole("button", { name: "Ask the research agent" })).toBeVisible();
 
   // It read both sources and proposed one finding from each; neither is a finding yet.
   expect(questionAnswered(page)).toBe("answered");

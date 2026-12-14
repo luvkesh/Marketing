@@ -62,6 +62,8 @@ Built in P2 (ADR-020): definitions are `mos/agents/definitions/<department>/<id>
 | `deterministic` | Pure code | Budget controller, KPI calc, format validators |
 | `hybrid` | Deterministic checks then LLM judgement | QA reviewers |
 
+Built in P2 (backlog 2.3.3, first part): `mos.agents.runtime.run` runs `llm_structured` definitions. It validates the input against the input contract (nothing is recorded when it does not match), sends the definition's instructions plus fixed runtime rules (versioned, `RUNTIME_VERSION`) and the input as labelled data, asks the model gateway for the output contract under the definition's per-execution cost limit, and records one append-only `agent_execution`. Invalid output after the gateway's repair, a refusal (to `on_policy_flag` when set) and a cost limit with no room are escalated to the definition's target; an unavailable model fails and may be retried; a used-up spend quota blocks without calling. Retired definitions never run and drafts run only for evals. `llm_tool_loop`, `hybrid` and the ContextBuilder come next.
+
 ## 5. Memory model
 | Memory scope | Table(s) | Trust level | Writable by agents? |
 |---|---|---|---|

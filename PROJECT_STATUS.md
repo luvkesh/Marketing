@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #32 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #33 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,12 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "agent executions" (stacked on the per-call spend limit): backlog 2.3.3, first part (the `llm_structured` template).
+  - `mos.agents.runtime.run(session, ctx, gateway, definition, payload, brand_id=, task_id=)`: input contract check, the definition's prompt with fixed runtime rules and the input as labelled data, structured output under the definition's per-execution cost limit.
+  - `agent_execution` (migration 0015, RLS, append-only): agent and version, definition fingerprint, runtime version, contracts, input hash (the input itself is not stored), status and reason, escalation target, validated output, generation id, cost and limit, trace id. Audit event and outbox event `agent.execution_finished` per run.
+  - Outcomes: succeeded; escalated (invalid output, refusal, cost limit); failed (model unavailable, retryable; request rejected); blocked (spend quota). Retired definitions never run, drafts only for evals, members limited to brands run only their brands.
+  - Verified locally: 14 tests (provenance and prompt, cost cap, each outcome, input contract, runnable definitions, brand limits, task FK, isolation and append-only, every runnable definition on the fake gateway). API suite 841 passed.
+  - Not yet: `llm_tool_loop` (tool whitelist, the 2.3.3 acceptance) and `hybrid` templates, the ContextBuilder (2.3.2), output validators and the numeric-claim guard (2.3.4), a Temporal activity and API for executions.
 - P2 PR "per-call model spend limit" (stacked on agent definitions): prerequisite for agent executions (2.3.3), ADR-018 addendum.
   - `Gateway.generate(..., max_cost_nanos=...)`: before every attempt (fallbacks and repairs too) the gateway bounds the prompt's tokens from above and lowers `max_tokens` to what the remaining limit pays for at that route's price; when fewer than 256 output tokens fit, nothing more is called and the call ends `over_budget`. `ModelPrice.max_output` finds the most output tokens exactly (long-prompt rates included).
   - The prompt allowance (2,000 tokens for provider framing) is an estimate, so a recorded cost above the limit is reported (`Generation.over_limit`).

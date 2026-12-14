@@ -171,6 +171,11 @@ class Gateway:
         if self._quotas.currency != prices.currency:
             raise ValueError("quotas and prices must use the same currency")
 
+    @property
+    def currency(self) -> str:
+        """The currency of every recorded cost."""
+        return self._prices.currency
+
     async def generate(
         self,
         session: AsyncSession,

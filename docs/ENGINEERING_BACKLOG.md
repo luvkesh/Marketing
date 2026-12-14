@@ -167,7 +167,7 @@ Started on demo data before P2 exit criterion 4 (live GA4/GSC/Meta sync), by the
 ### E3.2 Brand profile from website
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| 3.2.1 | Read the brand's own site (owner confirms the domain; sitemap or up to 50 pages; robots.txt) into knowledge sources (part 1 built 2026-12-14: site reads into research web page sources), then a draft agent proposes brand profile changes (voice, products, audiences) as reviewable proposals | L | 3.1.3, 1.4.2 | nothing in the profile changes without a person accepting each proposal |
+| 3.2.1 | Read the brand's own site (owner confirms the domain; sitemap or up to 50 pages; robots.txt) into knowledge sources (part 1 built 2026-12-14: site reads into research web page sources; part 2 built 2026-12-14: the draft `d2.brand_profiler`), then a draft agent proposes brand profile changes (voice, products, audiences) as reviewable proposals | L | 3.1.3, 1.4.2 | nothing in the profile changes without a person accepting each proposal |
 
 ### E3.3 Opportunity engine
 | ID | Task | Size | → | AC |

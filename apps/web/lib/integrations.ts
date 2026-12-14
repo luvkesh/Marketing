@@ -13,6 +13,7 @@ const NAMES: Record<string, string> = {
   simulated_wordpress: "Simulated WordPress",
   simulated_shopify: "Simulated Shopify",
   simulated_webflow: "Simulated Webflow",
+  simulated_web_vitals: "Simulated Core Web Vitals",
 };
 
 /** "ga4" → "Google Analytics 4"; otherwise "simulated_social" → "Simulated social". */

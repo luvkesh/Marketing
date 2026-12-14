@@ -2,12 +2,14 @@
 
 import { randomUUID } from "node:crypto";
 
+import { isProblem } from "@mos/api-client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api";
 import { type FormState, optional, problemState, text } from "@/lib/form";
 import { FIELDS } from "@/lib/sites";
+import { pagesFrom, sentence } from "@/lib/vitals";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/website`;
 
@@ -148,4 +150,68 @@ export async function decideChange(
   if (result.error) return problemState(result.error);
   revalidatePath(here);
   return { ok: decision === "approved" ? "Approved. It can be published now." : "Rejected." };
+}
+
+// Codes said here for a site's speed; other problems keep the API's own words.
+const VITALS_MESSAGES: Record<string, string> = {
+  not_web_vitals: "That service does not read Core Web Vitals.",
+  no_web_vitals_account: "Connect a Core Web Vitals account for this site first.",
+};
+
+function vitalsProblem(error: unknown): FormState {
+  const state = problemState(error);
+  const code = isProblem(error) ? error.code : "";
+  if (VITALS_MESSAGES[code]) return { ...state, error: VITALS_MESSAGES[code] };
+  return state.error ? { ...state, error: sentence(state.error) } : state;
+}
+
+/** Connects the account that reads the site's Core Web Vitals (through the Action Gateway). */
+export async function connectVitals(
+  org: string,
+  brand: string,
+  site: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const client = await api(`${root(org, brand)}/${site}`);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/vitals", {
+    params: { path: { org_id: org, brand_id: brand, site_id: site } },
+    body: { platform: text(form, "platform"), idempotency_key: `vitals-${randomUUID()}` },
+  });
+  if (result.error) return vitalsProblem(result.error);
+  revalidatePath(`${root(org, brand)}/${site}`);
+  return { ok: "Connected. Field numbers are read once a day." };
+}
+
+/** Sets the pages read each day beside the whole site: one per line, paths or addresses. */
+export async function trackPages(
+  org: string,
+  brand: string,
+  site: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const urls = pagesFrom(String(form.get("pages") ?? ""));
+  const client = await api(`${root(org, brand)}/${site}`);
+  const result = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/vitals/pages", {
+    params: { path: { org_id: org, brand_id: brand, site_id: site } },
+    body: { urls },
+  });
+  if (result.error) return vitalsProblem(result.error);
+  revalidatePath(`${root(org, brand)}/${site}`);
+  const count = result.data.account?.tracked_urls.length ?? 0;
+  return { ok: count === 0 ? "Only the whole site is read now." : `${count} page${count === 1 ? "" : "s"} read each day.` };
+}
+
+/** One lab run of one page, as a phone or a desktop loads it. */
+export async function runLab(org: string, brand: string, site: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const device = text(form, "form_factor") === "desktop" ? "desktop" : "phone";
+  const client = await api(`${root(org, brand)}/${site}`);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/vitals/lab-runs", {
+    params: { path: { org_id: org, brand_id: brand, site_id: site } },
+    body: { url: text(form, "url"), form_factor: device },
+  });
+  if (result.error) return vitalsProblem(result.error);
+  revalidatePath(`${root(org, brand)}/${site}`);
+  return { ok: `Lab run stored (${device}).` };
 }

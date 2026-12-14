@@ -337,6 +337,18 @@ async def load_run(session: AsyncSession, brand_id: UUID, instance_id: UUID) -> 
     return RunGraph(instance, tasks, depends_on)
 
 
+async def runs_of_tasks(
+    session: AsyncSession, task_ids: Sequence[UUID]
+) -> dict[UUID, tuple[UUID, str]]:
+    """The run and task key of each task, for linking an agent's work to its run."""
+    if not task_ids:
+        return {}
+    rows = await session.execute(
+        select(Task.id, Task.workflow_instance_id, Task.key).where(Task.id.in_(list(task_ids)))
+    )
+    return {task_id: (run_id, key) for task_id, run_id, key in rows}
+
+
 async def pause_run(
     session: AsyncSession, ctx: OrgContext, instance: WorkflowInstance, reason: str
 ) -> WorkflowInstance:

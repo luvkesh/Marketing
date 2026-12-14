@@ -1,8 +1,9 @@
-"""What agents' executions cost and how they ended, per workflow task, for the workflow
-runs view (backlog 2.2.6)."""
+"""What agents' executions cost and how they ended: per workflow task for the workflow runs
+view (backlog 2.2.6), and per agent for the workforce pages (backlog 2.3.6)."""
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import func, select
@@ -52,3 +53,62 @@ async def by_task(session: AsyncSession, task_ids: Sequence[UUID]) -> dict[UUID,
         task_id: TaskExecutions(count, costs, *last.get(task_id, (None, None)))
         for task_id, (count, costs) in totals.items()
     }
+
+
+@dataclass
+class AgentActivity:
+    executions: int = 0
+    # Executions per status (EXECUTION_STATUSES); a status with none is left out.
+    by_status: dict[str, int] = field(default_factory=dict)
+    # Exact nanos per currency (ADR-018).
+    cost_nanos: dict[str, int] = field(default_factory=dict)
+    last_run_at: datetime | None = None
+
+
+async def by_agent(
+    session: AsyncSession, brand_id: UUID, since: datetime, agent_id: str | None = None
+) -> dict[str, AgentActivity]:
+    """Each agent's executions for a brand since a time: how many, how they ended, what they
+    cost and when the last one ran. Agents without executions are left out."""
+    query = (
+        select(
+            AgentExecution.agent_id,
+            AgentExecution.status,
+            AgentExecution.currency,
+            func.count(),
+            func.sum(AgentExecution.cost_nanos),
+            func.max(AgentExecution.created_at),
+        )
+        .where(AgentExecution.brand_id == brand_id, AgentExecution.created_at >= since)
+        .group_by(AgentExecution.agent_id, AgentExecution.status, AgentExecution.currency)
+    )
+    if agent_id is not None:
+        query = query.where(AgentExecution.agent_id == agent_id)
+    found: dict[str, AgentActivity] = {}
+    for agent, status, currency, n, cost, last in await session.execute(query):
+        activity = found.setdefault(agent, AgentActivity())
+        activity.executions += n
+        activity.by_status[status] = activity.by_status.get(status, 0) + n
+        activity.cost_nanos[currency] = activity.cost_nanos.get(currency, 0) + int(cost)
+        if activity.last_run_at is None or last > activity.last_run_at:
+            activity.last_run_at = last
+    return found
+
+
+async def recent(
+    session: AsyncSession,
+    brand_id: UUID,
+    agent_id: str,
+    limit: int,
+    status: str | None = None,
+) -> list[AgentExecution]:
+    """An agent's latest executions for a brand, newest first."""
+    query = (
+        select(AgentExecution)
+        .where(AgentExecution.brand_id == brand_id, AgentExecution.agent_id == agent_id)
+        .order_by(AgentExecution.created_at.desc(), AgentExecution.id.desc())
+        .limit(limit)
+    )
+    if status is not None:
+        query = query.where(AgentExecution.status == status)
+    return list(await session.scalars(query))

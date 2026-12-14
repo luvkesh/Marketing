@@ -6,7 +6,7 @@ Status: Phase 0 draft v0.1. Diagram: `diagrams/07-navigation.md`. Phase column =
 |---|---|---|---|
 | 1 | Executive Command Centre | `/home` | P1 shell, P2 KPIs, grows each phase |
 | 2 | Company & Brand Centre | `/company` (profile, products, markets, audiences, competitors), `/brand` (guidelines, claims, assets kit), `/knowledge` (docs, facts) | P1 |
-| 3 | AI Workforce | `/workforce` (hierarchy), `/workforce/agents/:key` (config, executions, evals, cost), `/workforce/autonomy`. As built in P2: `/autonomy` (current levels, preview of a change with what it unlocks, acknowledgement and MFA step-up to raise; backlog 2.4.3), until the workforce hub exists | P2 |
+| 3 | AI Workforce | `/workforce` (hierarchy), `/workforce/agents/:key` (config, executions, evals, cost), `/workforce/autonomy`. As built in P2: `/o/{o}/b/{b}/workforce` (the AI CMO and departments D1–D12 with their agents and this brand's runs and spend over 30 days) and `…/workforce/{agent id}` (activity, executions filtered by outcome with links to their workflow runs, the definition, instructions, versions with eval standing; backlog 2.3.6; the transcript viewer follows), and `/autonomy` (current levels, preview of a change with what it unlocks, acknowledgement and MFA step-up to raise; backlog 2.4.3), until the workforce hub exists | P2 |
 | 4 | Research Hub | `/research` (findings, competitors, trends, sources), `/research/opportunities` | P3 |
 | 5 | Strategy & Objectives | `/strategy` (current strategy, versions), `/objectives` (list, weights, targets) | P1 objectives, P3 strategy |
 | 6 | Campaign Manager | `/campaigns`, `/campaigns/:id` (plan, assets, budget, performance) | P3 |

@@ -356,6 +356,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Channels
+         * @description The channels a calendar entry can be planned on, and the formats each takes.
+         */
+        get: operations["channels_api_v1_orgs__org_id__brands__brand_id__calendar_channels_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Entries
+         * @description Entries planned in the range, in time order (at most 1,000).
+         */
+        get: operations["list_entries_api_v1_orgs__org_id__brands__brand_id__calendar_entries_get"];
+        put?: never;
+        /** Plan Entry */
+        post: operations["plan_entry_api_v1_orgs__org_id__brands__brand_id__calendar_entries_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries/{entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Entry */
+        get: operations["get_entry_api_v1_orgs__org_id__brands__brand_id__calendar_entries__entry_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit Entry */
+        patch: operations["edit_entry_api_v1_orgs__org_id__brands__brand_id__calendar_entries__entry_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries/{entry_id}/revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Entry Revisions
+         * @description Every change, oldest first.
+         */
+        get: operations["entry_revisions_api_v1_orgs__org_id__brands__brand_id__calendar_entries__entry_id__revisions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries/{entry_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move Entry */
+        post: operations["move_entry_api_v1_orgs__org_id__brands__brand_id__calendar_entries__entry_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns": {
         parameters: {
             query?: never;
@@ -2823,6 +2919,224 @@ export interface components {
             unit: string;
             /** Value */
             value: string | null;
+        };
+        /** CalendarChannelOut */
+        CalendarChannelOut: {
+            /** Channel */
+            channel: string;
+            /** Formats */
+            formats: string[];
+        };
+        /** CalendarEntryIn */
+        CalendarEntryIn: {
+            /** Audience Segment Id */
+            audience_segment_id?: string | null;
+            /** Brief */
+            brief?: string | null;
+            /** Campaign Id */
+            campaign_id?: string | null;
+            /** Channel */
+            channel: string;
+            /** Format */
+            format: string;
+            /**
+             * Kpi Key
+             * @description A key of the KPI registry.
+             */
+            kpi_key: string;
+            /**
+             * Note
+             * @description Kept on the revision.
+             */
+            note?: string | null;
+            /**
+             * Objective Id
+             * Format: uuid
+             * @description An active objective of the brand.
+             */
+            objective_id: string;
+            /** Opportunity Id */
+            opportunity_id?: string | null;
+            /**
+             * Pillar Key
+             * @description A pillar of an approved strategy covering the day.
+             */
+            pillar_key?: string | null;
+            /**
+             * Planned Local
+             * Format: date-time
+             * @description Wall-clock time in the brand's time zone, without an offset.
+             */
+            planned_local: string;
+            /**
+             * Status
+             * @default planned
+             * @enum {string}
+             */
+            status: "idea" | "planned";
+            /** Topic */
+            topic: string;
+        };
+        /** CalendarEntryMoveIn */
+        CalendarEntryMoveIn: {
+            /**
+             * Reason
+             * @description Required to cancel.
+             */
+            reason?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "idea" | "planned" | "in_production" | "ready" | "cancelled";
+            /** Version */
+            version: number;
+        };
+        /** CalendarEntryOut */
+        CalendarEntryOut: {
+            /** Audience Segment Id */
+            audience_segment_id: string | null;
+            /** Brief */
+            brief: string | null;
+            /** Campaign Id */
+            campaign_id: string | null;
+            /** Channel */
+            channel: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By Id */
+            created_by_id: string | null;
+            /** Created By Type */
+            created_by_type: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Format */
+            format: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kpi Key */
+            kpi_key: string;
+            /**
+             * Objective Id
+             * Format: uuid
+             */
+            objective_id: string;
+            /** Opportunity Id */
+            opportunity_id: string | null;
+            /** Pillar Key */
+            pillar_key: string | null;
+            /**
+             * Planned At
+             * Format: date-time
+             */
+            planned_at: string;
+            /**
+             * Planned Local
+             * Format: date-time
+             * @description The planned wall-clock time in ``timezone``.
+             */
+            readonly planned_local: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "idea" | "planned" | "in_production" | "ready" | "cancelled";
+            /** Strategy Id */
+            strategy_id: string | null;
+            /** Timezone */
+            timezone: string;
+            /** Topic */
+            topic: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version */
+            version: number;
+        };
+        /**
+         * CalendarEntryPatch
+         * @description Only the fields sent change. ``null`` clears the brief, campaign, pillar, audience or
+         *     opportunity.
+         */
+        CalendarEntryPatch: {
+            /** Audience Segment Id */
+            audience_segment_id?: string | null;
+            /** Brief */
+            brief?: string | null;
+            /** Campaign Id */
+            campaign_id?: string | null;
+            /** Channel */
+            channel?: string | null;
+            /** Format */
+            format?: string | null;
+            /** Kpi Key */
+            kpi_key?: string | null;
+            /** Objective Id */
+            objective_id?: string | null;
+            /** Opportunity Id */
+            opportunity_id?: string | null;
+            /** Pillar Key */
+            pillar_key?: string | null;
+            /** Planned Local */
+            planned_local?: string | null;
+            /** Reason */
+            reason: string;
+            /** Topic */
+            topic?: string | null;
+            /**
+             * Version
+             * @description The version the change was made on.
+             */
+            version: number;
+        };
+        /** CalendarRevisionOut */
+        CalendarRevisionOut: {
+            /**
+             * Actor Type
+             * @enum {string}
+             */
+            actor_type: "user" | "agent";
+            /** After */
+            after: {
+                [key: string]: unknown;
+            };
+            /** Agent Execution Id */
+            agent_execution_id: string | null;
+            /** Before */
+            before: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Change
+             * @enum {string}
+             */
+            change: "created" | "edited" | "status";
+            /** Changed Fields */
+            changed_fields: string[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Reason */
+            reason: string | null;
+            /** User Id */
+            user_id: string | null;
+            /** Version */
+            version: number;
         };
         /** CampaignIn */
         CampaignIn: {
@@ -7199,6 +7513,254 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    channels_api_v1_orgs__org_id__brands__brand_id__calendar_channels_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarChannelOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_entries_api_v1_orgs__org_id__brands__brand_id__calendar_entries_get: {
+        parameters: {
+            query: {
+                /** @description First day, brand time zone. */
+                from: string;
+                /** @description Last day (included). */
+                to: string;
+                status?: ("idea" | "planned" | "in_production" | "ready" | "cancelled")[] | null;
+                campaign_id?: string | null;
+                channel?: string | null;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarEntryOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plan_entry_api_v1_orgs__org_id__brands__brand_id__calendar_entries_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CalendarEntryIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarEntryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_entry_api_v1_orgs__org_id__brands__brand_id__calendar_entries__entry_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarEntryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_entry_api_v1_orgs__org_id__brands__brand_id__calendar_entries__entry_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CalendarEntryPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarEntryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    entry_revisions_api_v1_orgs__org_id__brands__brand_id__calendar_entries__entry_id__revisions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarRevisionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    move_entry_api_v1_orgs__org_id__brands__brand_id__calendar_entries__entry_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CalendarEntryMoveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarEntryOut"];
+                };
             };
             /** @description Validation Error */
             422: {

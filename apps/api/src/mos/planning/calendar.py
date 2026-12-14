@@ -1,0 +1,464 @@
+"""The content calendar (backlog 3.5.1; PRD PLN-02, PLN-03).
+
+Rules, in code:
+
+- Every entry serves an active objective of the brand and is judged by a KPI from the
+  registry (P3 exit 3). A campaign, pillar, audience segment and opportunity are optional;
+  when given they must be the brand's, a campaign must be open and its dates must include
+  the planned day, and a pillar must belong to an approved strategy covering that day.
+- The time is planned in the brand's time zone and stored as an instant (UTC) with the zone.
+- Every change writes a revision with the entry before and after, who made it (a person or
+  an agent execution, never anyone else) and why. Edits and cancellations need a reason.
+  Revisions are append-only: the app role cannot update or delete them (migration 0043).
+- Changes name the version they were made on, so two people cannot overwrite each other.
+"""
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import UTC, date, datetime, time, timedelta
+from typing import Any
+from uuid import UUID
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from mos.audience.models import AudienceSegment
+from mos.audit import service as audit
+from mos.core.db import OrgContext
+from mos.core.errors import ProblemError, not_found
+from mos.measurement.registry import registry
+from mos.objectives.models import BusinessObjective
+from mos.opportunities.models import ContentOpportunity
+from mos.planning import strategy as strategies
+from mos.planning.models import CalendarEntry, CalendarEntryRevision, Campaign
+from mos.research.service import org_realm
+from mos.tenancy.models import Brand
+
+# Channels and the formats each takes. Most prominent channels in India first; TikTok is not
+# available in India. A channel here is planning only: publishing to it comes with P4.
+CHANNEL_FORMATS: dict[str, tuple[str, ...]] = {
+    "instagram": ("post", "carousel", "reel", "story"),
+    "facebook": ("post", "video", "reel", "story"),
+    "youtube": ("video", "short", "live"),
+    "whatsapp": ("broadcast", "status"),
+    "linkedin": ("post", "article", "video", "document"),
+    "x": ("post", "thread"),
+    "email": ("newsletter", "campaign_email"),
+    "website": ("blog_post", "landing_page"),
+}
+TRANSITIONS: dict[str, frozenset[str]] = {
+    "idea": frozenset({"planned", "cancelled"}),
+    "planned": frozenset({"idea", "in_production", "cancelled"}),
+    "in_production": frozenset({"planned", "ready", "cancelled"}),
+    "ready": frozenset({"in_production", "cancelled"}),
+    "cancelled": frozenset({"idea"}),
+}
+MAX_RANGE_DAYS = 400
+SNAPSHOT = (
+    "topic",
+    "brief",
+    "objective_id",
+    "kpi_key",
+    "campaign_id",
+    "strategy_id",
+    "pillar_key",
+    "audience_segment_id",
+    "opportunity_id",
+    "channel",
+    "format",
+    "planned_at",
+    "timezone",
+    "status",
+)
+
+
+@dataclass
+class Fields:
+    topic: str
+    brief: str | None
+    objective_id: UUID
+    kpi_key: str
+    campaign_id: UUID | None
+    pillar_key: str | None
+    audience_segment_id: UUID | None
+    opportunity_id: UUID | None
+    channel: str
+    format: str
+    # Wall-clock time in the brand's time zone.
+    planned_local: datetime
+
+
+def zone(brand: Brand) -> ZoneInfo:
+    try:
+        return ZoneInfo(brand.timezone)
+    except (ZoneInfoNotFoundError, ValueError):
+        raise ProblemError(
+            422, "invalid_timezone", f"the brand's time zone {brand.timezone!r} is not known"
+        ) from None
+
+
+def to_instant(local: datetime, tz: ZoneInfo) -> datetime:
+    """A wall-clock time in ``tz`` as a UTC instant."""
+    return local.replace(tzinfo=None).replace(tzinfo=tz).astimezone(UTC)
+
+
+def local_of(entry: CalendarEntry) -> datetime:
+    """The planned wall-clock time in the zone it was planned in, without the offset."""
+    return entry.planned_at.astimezone(ZoneInfo(entry.timezone)).replace(tzinfo=None)
+
+
+def snapshot(entry: CalendarEntry) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for key in SNAPSHOT:
+        value = getattr(entry, key)
+        if isinstance(value, UUID):
+            value = str(value)
+        elif isinstance(value, datetime):
+            value = value.astimezone(UTC).isoformat()
+        out[key] = value
+    return out
+
+
+async def _brand(session: AsyncSession, brand_id: UUID) -> Brand:
+    brand = await session.get(Brand, brand_id)
+    if brand is None:
+        raise not_found("brand")
+    return brand
+
+
+async def get(session: AsyncSession, brand_id: UUID, entry_id: UUID) -> CalendarEntry:
+    entry = await session.get(CalendarEntry, entry_id)
+    if entry is None or entry.brand_id != brand_id:
+        raise not_found("calendar entry")
+    return entry
+
+
+async def _check(
+    session: AsyncSession,
+    brand_id: UUID,
+    fields: Fields,
+    entry: CalendarEntry | None,
+) -> UUID | None:
+    """Checks the links; returns the strategy version the pillar comes from."""
+    formats = CHANNEL_FORMATS.get(fields.channel)
+    if formats is None:
+        raise ProblemError(422, "unknown_channel", "unknown channel", sorted(CHANNEL_FORMATS))
+    if fields.format not in formats:
+        raise ProblemError(
+            422, "format_not_for_channel", f"{fields.channel} takes {', '.join(formats)}", formats
+        )
+    day = fields.planned_local.date()
+    moved = entry is None or local_of(entry).date() != day
+
+    if entry is None or entry.objective_id != fields.objective_id:
+        objective = await session.get(BusinessObjective, fields.objective_id)
+        if objective is None or objective.brand_id != brand_id:
+            raise ProblemError(422, "objective_not_found", "unknown objective for this brand")
+        if objective.status != "active":
+            raise ProblemError(422, "objective_not_active", "link an active objective")
+    if registry().get(fields.kpi_key) is None:
+        raise ProblemError(422, "unknown_kpi", "KPIs must be in the registry", [fields.kpi_key])
+
+    if fields.campaign_id is not None and (
+        moved or entry is None or entry.campaign_id != fields.campaign_id
+    ):
+        campaign = await session.get(Campaign, fields.campaign_id)
+        if campaign is None or campaign.brand_id != brand_id:
+            raise ProblemError(422, "campaign_not_found", "unknown campaign for this brand")
+        if campaign.status in ("completed", "cancelled"):
+            raise ProblemError(422, "campaign_finished", f"the campaign is {campaign.status}")
+        if day < campaign.start_date or (campaign.end_date is not None and day > campaign.end_date):
+            raise ProblemError(
+                422,
+                "outside_campaign_dates",
+                "the planned day is outside the campaign's dates",
+                {"start_date": str(campaign.start_date), "end_date": str(campaign.end_date)},
+            )
+
+    if fields.audience_segment_id is not None and (
+        entry is None or entry.audience_segment_id != fields.audience_segment_id
+    ):
+        segment = await session.get(AudienceSegment, fields.audience_segment_id)
+        if segment is None or segment.brand_id != brand_id or segment.status == "archived":
+            raise ProblemError(422, "segment_not_found", "unknown audience segment for this brand")
+
+    if fields.opportunity_id is not None and (
+        entry is None or entry.opportunity_id != fields.opportunity_id
+    ):
+        opportunity = await session.get(ContentOpportunity, fields.opportunity_id)
+        if opportunity is None or opportunity.brand_id != brand_id:
+            raise ProblemError(422, "opportunity_not_found", "unknown opportunity for this brand")
+        if opportunity.status == "rejected":
+            raise ProblemError(422, "opportunity_rejected", "the opportunity was rejected")
+
+    if fields.pillar_key is None:
+        return None
+    if entry is not None and not moved and entry.pillar_key == fields.pillar_key:
+        return entry.strategy_id
+    for strategy in await strategies.covering(session, brand_id, day):
+        if any(p.get("key") == fields.pillar_key for p in strategy.pillars):
+            return strategy.id
+    raise ProblemError(
+        422,
+        "pillar_not_in_strategy",
+        "the pillar is not in an approved strategy covering the planned day",
+        fields.pillar_key,
+    )
+
+
+async def _revise(
+    session: AsyncSession,
+    ctx: OrgContext,
+    entry: CalendarEntry,
+    *,
+    change: str,
+    before: dict[str, Any] | None,
+    reason: str | None,
+) -> CalendarEntryRevision:
+    after = snapshot(entry)
+    changed = sorted(k for k in SNAPSHOT if before is None or before.get(k) != after[k])
+    if ctx.actor_type == "user" and (ctx.user_id or ctx.actor_id):
+        actor: dict[str, Any] = {"actor_type": "user", "user_id": ctx.user_id or ctx.actor_id}
+    elif ctx.actor_type == "agent" and ctx.actor_id:
+        actor = {"actor_type": "agent", "agent_execution_id": ctx.actor_id}
+    else:
+        raise ProblemError(
+            403, "person_or_agent_required", "calendar changes name a person or an agent run"
+        )
+    revision = CalendarEntryRevision(
+        organization_id=entry.organization_id,
+        brand_id=entry.brand_id,
+        entry_id=entry.id,
+        version=entry.version,
+        change=change,
+        changed_fields=changed if before is not None else [],
+        before=before,
+        after=after,
+        reason=reason,
+        **actor,
+    )
+    session.add(revision)
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        f"calendar.entry_{change if change != 'status' else 'status_changed'}",
+        "calendar_entry",
+        entry.id,
+        {
+            "brand_id": str(entry.brand_id),
+            "version": entry.version,
+            "fields": revision.changed_fields,
+            "status": entry.status,
+            "reason": reason,
+        },
+    )
+    return revision
+
+
+def _clean(reason: str | None) -> str | None:
+    return reason.strip() if reason and reason.strip() else None
+
+
+async def create(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    fields: Fields,
+    *,
+    status: str = "planned",
+    reason: str | None = None,
+) -> CalendarEntry:
+    if status not in ("idea", "planned"):
+        raise ProblemError(422, "invalid_status", "a new entry is an idea or planned")
+    brand = await _brand(session, brand_id)
+    tz = zone(brand)
+    strategy_id = await _check(session, brand_id, fields, None)
+    entry = CalendarEntry(
+        organization_id=ctx.org_id,
+        brand_id=brand_id,
+        topic=fields.topic,
+        brief=fields.brief,
+        objective_id=fields.objective_id,
+        kpi_key=fields.kpi_key,
+        campaign_id=fields.campaign_id,
+        strategy_id=strategy_id,
+        pillar_key=fields.pillar_key,
+        audience_segment_id=fields.audience_segment_id,
+        opportunity_id=fields.opportunity_id,
+        channel=fields.channel,
+        format=fields.format,
+        planned_at=to_instant(fields.planned_local, tz),
+        timezone=brand.timezone,
+        status=status,
+        version=1,
+        data_realm=await org_realm(session, ctx),
+        created_by_type="user" if ctx.actor_type == "user" else "agent",
+        created_by_id=ctx.actor_id,
+    )
+    session.add(entry)
+    await session.flush()
+    await _revise(session, ctx, entry, change="created", before=None, reason=_clean(reason))
+    return entry
+
+
+async def _locked(
+    session: AsyncSession, brand_id: UUID, entry_id: UUID, version: int
+) -> CalendarEntry:
+    entry = await session.get(CalendarEntry, entry_id, with_for_update=True)
+    if entry is None or entry.brand_id != brand_id:
+        raise not_found("calendar entry")
+    if entry.version != version:
+        raise ProblemError(
+            409,
+            "concurrent_change",
+            "the entry changed since you loaded it",
+            {"version": entry.version},
+        )
+    return entry
+
+
+async def update(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    entry_id: UUID,
+    *,
+    version: int,
+    changes: dict[str, Any],
+    reason: str | None,
+) -> CalendarEntry:
+    """Changes the fields given. Returns the entry unchanged, with no revision, when nothing
+    actually changes."""
+    why = _clean(reason)
+    if why is None:
+        raise ProblemError(422, "reason_required", "say why the entry changes")
+    entry = await _locked(session, brand_id, entry_id, version)
+    if entry.status == "cancelled":
+        raise ProblemError(409, "entry_cancelled", "restore the entry as an idea first")
+    brand = await _brand(session, brand_id)
+    tz = zone(brand)
+    fields = Fields(
+        topic=changes.get("topic", entry.topic),
+        brief=changes.get("brief", entry.brief),
+        objective_id=changes.get("objective_id", entry.objective_id),
+        kpi_key=changes.get("kpi_key", entry.kpi_key),
+        campaign_id=changes.get("campaign_id", entry.campaign_id),
+        pillar_key=changes.get("pillar_key", entry.pillar_key),
+        audience_segment_id=changes.get("audience_segment_id", entry.audience_segment_id),
+        opportunity_id=changes.get("opportunity_id", entry.opportunity_id),
+        channel=changes.get("channel", entry.channel),
+        format=changes.get("format", entry.format),
+        planned_local=changes.get("planned_local", local_of(entry)),
+    )
+    strategy_id = await _check(session, brand_id, fields, entry)
+    before = snapshot(entry)
+    for key in (
+        "topic",
+        "brief",
+        "objective_id",
+        "kpi_key",
+        "campaign_id",
+        "pillar_key",
+        "audience_segment_id",
+        "opportunity_id",
+        "channel",
+        "format",
+    ):
+        setattr(entry, key, getattr(fields, key))
+    entry.strategy_id = strategy_id
+    if "planned_local" in changes:
+        entry.planned_at = to_instant(fields.planned_local, tz)
+        entry.timezone = brand.timezone
+    if snapshot(entry) == before:
+        return entry
+    entry.version += 1
+    await session.flush()
+    await _revise(session, ctx, entry, change="edited", before=before, reason=why)
+    return entry
+
+
+async def move(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    entry_id: UUID,
+    *,
+    version: int,
+    target: str,
+    reason: str | None,
+) -> CalendarEntry:
+    why = _clean(reason)
+    entry = await _locked(session, brand_id, entry_id, version)
+    current = entry.status
+    if target not in TRANSITIONS[current]:
+        raise ProblemError(
+            409,
+            "invalid_transition",
+            f"a {current.replace('_', ' ')} entry cannot become {target.replace('_', ' ')}",
+            {"allowed": sorted(TRANSITIONS[current])},
+        )
+    if target == "cancelled" and why is None:
+        raise ProblemError(422, "reason_required", "say why the entry is cancelled")
+    before = snapshot(entry)
+    entry.status = target
+    entry.version += 1
+    await session.flush()
+    await _revise(session, ctx, entry, change="status", before=before, reason=why)
+    return entry
+
+
+def local_range(tz: ZoneInfo, start: date, end: date) -> tuple[datetime, datetime]:
+    """The UTC instants from the start of ``start`` to the end of ``end`` in ``tz``."""
+    if end < start:
+        raise ProblemError(422, "invalid_period", "the range must end on or after its start")
+    if (end - start).days >= MAX_RANGE_DAYS:
+        raise ProblemError(422, "range_too_long", f"at most {MAX_RANGE_DAYS} days at a time")
+    return (
+        to_instant(datetime.combine(start, time.min), tz),
+        to_instant(datetime.combine(end + timedelta(days=1), time.min), tz),
+    )
+
+
+async def entries(
+    session: AsyncSession,
+    brand_id: UUID,
+    *,
+    start: date,
+    end: date,
+    statuses: Sequence[str] | None = None,
+    campaign_id: UUID | None = None,
+    channel: str | None = None,
+    limit: int = 1000,
+) -> list[CalendarEntry]:
+    """Entries planned between two days of the brand's calendar (both included), in time
+    order."""
+    low, high = local_range(zone(await _brand(session, brand_id)), start, end)
+    query = select(CalendarEntry).where(
+        CalendarEntry.brand_id == brand_id,
+        CalendarEntry.planned_at >= low,
+        CalendarEntry.planned_at < high,
+    )
+    if statuses:
+        query = query.where(CalendarEntry.status.in_(statuses))
+    if campaign_id is not None:
+        query = query.where(CalendarEntry.campaign_id == campaign_id)
+    if channel is not None:
+        query = query.where(CalendarEntry.channel == channel)
+    rows = await session.scalars(
+        query.order_by(CalendarEntry.planned_at, CalendarEntry.id).limit(limit)
+    )
+    return list(rows)
+
+
+async def revisions(
+    session: AsyncSession, brand_id: UUID, entry_id: UUID
+) -> list[CalendarEntryRevision]:
+    await get(session, brand_id, entry_id)
+    rows = await session.scalars(
+        select(CalendarEntryRevision)
+        .where(CalendarEntryRevision.entry_id == entry_id)
+        .order_by(CalendarEntryRevision.version)
+    )
+    return list(rows)

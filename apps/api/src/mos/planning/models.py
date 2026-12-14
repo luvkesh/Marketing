@@ -1,4 +1,5 @@
-"""Marketing strategy versions and the campaign tree (backlog 3.4.1).
+"""Marketing strategy versions and the campaign tree (backlog 3.4.1), and the content
+calendar with its revision history (3.5.1).
 
 A strategy covers one brand and one period (a quarter, a year). It is written as a draft,
 sent for review, and approved by a person who may approve strategies and did not write it.
@@ -14,6 +15,7 @@ from sqlalchemy import (
     CheckConstraint,
     Date,
     DateTime,
+    ForeignKey,
     ForeignKeyConstraint,
     Index,
     Integer,
@@ -21,6 +23,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     Uuid,
+    func,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
@@ -179,3 +182,130 @@ class Campaign(IdMixin, TimestampMixin, Base):
     data_realm: Mapped[str] = mapped_column(String(10))
     created_by_type: Mapped[str] = mapped_column(String(10))
     created_by_id: Mapped[UUID | None]
+
+
+# The content calendar (backlog 3.5.1; PRD PLN-02, PLN-03).
+# idea: proposed, not committed. planned: committed to the date. in_production: being made.
+# ready: made and approved, waiting for its slot. cancelled: dropped (with a reason).
+# Publishing (P4) adds its own states.
+ENTRY_STATUSES = ("idea", "planned", "in_production", "ready", "cancelled")
+REVISION_CHANGES = ("created", "edited", "status")
+ACTORS = ("user", "agent")
+
+
+class CalendarEntry(IdMixin, TimestampMixin, Base):
+    """One planned piece of content: what, for whom, where, when, and why (the objective it
+    serves and the KPI that judges it). Every change makes a revision."""
+
+    __tablename__ = "calendar_entry"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "campaign_id"],
+            ["campaign.organization_id", "campaign.brand_id", "campaign.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "strategy_id"],
+            [
+                "marketing_strategy.organization_id",
+                "marketing_strategy.brand_id",
+                "marketing_strategy.id",
+            ],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "objective_id"],
+            ["business_objective.organization_id", "business_objective.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "audience_segment_id"],
+            ["audience_segment.organization_id", "audience_segment.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "opportunity_id"],
+            [
+                "content_opportunity.organization_id",
+                "content_opportunity.brand_id",
+                "content_opportunity.id",
+            ],
+        ),
+        CheckConstraint(_in("status", ENTRY_STATUSES), name="status_valid"),
+        CheckConstraint(_in("data_realm", REALMS), name="realm_valid"),
+        CheckConstraint(_in("created_by_type", CREATORS), name="creator_valid"),
+        CheckConstraint(
+            "(pillar_key IS NULL) = (strategy_id IS NULL)", name="pillar_from_strategy"
+        ),
+        CheckConstraint("version >= 1", name="version_positive"),
+        Index("ix_calendar_entry_brand_planned", "brand_id", "planned_at"),
+        Index("ix_calendar_entry_campaign", "campaign_id"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    topic: Mapped[str] = mapped_column(String(300))
+    brief: Mapped[str | None] = mapped_column(Text)
+    # Every entry serves an objective and is judged by a KPI from the registry (P3 exit 3).
+    objective_id: Mapped[UUID]
+    kpi_key: Mapped[str] = mapped_column(String(60))
+    campaign_id: Mapped[UUID | None]
+    # A content pillar of the approved strategy covering the planned day, and that version.
+    strategy_id: Mapped[UUID | None]
+    pillar_key: Mapped[str | None] = mapped_column(String(40))
+    audience_segment_id: Mapped[UUID | None]
+    opportunity_id: Mapped[UUID | None]
+    channel: Mapped[str] = mapped_column(String(30))
+    format: Mapped[str] = mapped_column(String(30))
+    # The instant in UTC, and the IANA time zone it was planned in (the brand's).
+    planned_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    timezone: Mapped[str] = mapped_column(String(64))
+    status: Mapped[str] = mapped_column(String(15), default="planned")
+    # Bumped by every revision; the latest revision has this version.
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    data_realm: Mapped[str] = mapped_column(String(10))
+    created_by_type: Mapped[str] = mapped_column(String(10))
+    created_by_id: Mapped[UUID | None]
+
+
+class CalendarEntryRevision(IdMixin, Base):
+    """Append-only history of a calendar entry: who changed it (a person, or an agent
+    execution), why, and the entry before and after (PRD PLN-03; P3 exit 4)."""
+
+    __tablename__ = "calendar_entry_revision"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "entry_id"],
+            ["calendar_entry.organization_id", "calendar_entry.brand_id", "calendar_entry.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "agent_execution_id"],
+            ["agent_execution.organization_id", "agent_execution.id"],
+        ),
+        UniqueConstraint("entry_id", "version"),
+        CheckConstraint(_in("change", REVISION_CHANGES), name="change_valid"),
+        CheckConstraint(_in("actor_type", ACTORS), name="actor_valid"),
+        CheckConstraint(
+            "(actor_type = 'user' AND user_id IS NOT NULL AND agent_execution_id IS NULL) OR "
+            "(actor_type = 'agent' AND agent_execution_id IS NOT NULL AND user_id IS NULL)",
+            name="names_its_actor",
+        ),
+        CheckConstraint("(change = 'created') = (before IS NULL)", name="before_unless_created"),
+        CheckConstraint("change <> 'edited' OR reason IS NOT NULL", name="edit_has_reason"),
+        CheckConstraint("version >= 1", name="version_positive"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    entry_id: Mapped[UUID]
+    # The entry's version after this change.
+    version: Mapped[int] = mapped_column(Integer)
+    change: Mapped[str] = mapped_column(String(10))
+    changed_fields: Mapped[list[str]] = mapped_column(ARRAY(String(40)))
+    # SQL NULL, not JSON null, so the check can see a creation.
+    before: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
+    after: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    reason: Mapped[str | None] = mapped_column(String(1000))
+    actor_type: Mapped[str] = mapped_column(String(10))
+    user_id: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+    agent_execution_id: Mapped[UUID | None]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

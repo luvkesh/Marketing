@@ -229,11 +229,12 @@ async def test_publications_stay_in_their_organization(
             await s.execute(
                 text(
                     "INSERT INTO publication (id, organization_id, brand_id, adaptation_id,"
-                    " channel, format, mode, status, scheduled_at, timezone, idempotency_key,"
-                    " content, attempts, data_realm, scheduled_by)"
+                    " calendar_entry_id, channel, format, mode, status, scheduled_at, timezone,"
+                    " idempotency_key, content, attempts, data_realm, scheduled_by)"
                     " SELECT gen_random_uuid(), organization_id, brand_id, adaptation_id,"
-                    " channel, format, mode, status, scheduled_at, timezone, 'other-key',"
-                    " content, 0, data_realm, scheduled_by FROM publication WHERE id = :id"
+                    " calendar_entry_id, channel, format, mode, status, scheduled_at, timezone,"
+                    " 'other-key', content, 0, data_realm, scheduled_by FROM publication"
+                    " WHERE id = :id"
                 ),
                 {"id": pub["id"]},
             )
@@ -289,3 +290,25 @@ def test_post_links_by_channel() -> None:
         ("email", "javascript:alert(1)"),
     }:
         assert not link_fits(channel, url), (channel, url)
+
+
+async def test_the_calendar_lists_each_entry_s_posts(t: Team, test_db: DbHandles) -> None:
+    """Backlog 5.4.7: a publication carries its adaptation's calendar entry, and the list
+    keeps the posts of the entries planned between two days of the brand's calendar."""
+    a = await approved_adaptation(t, test_db)
+    made = await schedule(t, a, None)
+    assert made.status_code == 201, made.text
+    pub = made.json()
+    assert pub["calendar_entry_id"] == a["calendar_entry_id"]
+
+    def listed(start: str, end: str) -> Any:
+        return t.call("viewer", "GET", f"/publications?calendar_from={start}&calendar_to={end}")
+
+    # The entry is planned on 2027-01-05.
+    january = (await listed("2027-01-05", "2027-01-05")).json()
+    assert [(p["id"], p["calendar_entry_id"]) for p in january] == [
+        (pub["id"], a["calendar_entry_id"])
+    ]
+    assert (await listed("2027-01-06", "2027-02-28")).json() == []
+    one_sided = await t.call("viewer", "GET", "/publications?calendar_from=2027-01-01")
+    assert problem(one_sided) == (422, "invalid_period")

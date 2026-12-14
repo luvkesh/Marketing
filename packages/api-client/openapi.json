@@ -13537,6 +13537,12 @@
             "title": "Attempts",
             "type": "integer"
           },
+          "calendar_entry_id": {
+            "description": "The adaptation's calendar entry.",
+            "format": "uuid",
+            "title": "Calendar Entry Id",
+            "type": "string"
+          },
           "cancelled_at": {
             "anyOf": [
               {
@@ -13729,6 +13735,7 @@
         "required": [
           "id",
           "adaptation_id",
+          "calendar_entry_id",
           "integration_account_id",
           "channel",
           "format",
@@ -32503,6 +32510,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/publications": {
       "get": {
+        "description": "Newest first (at most 200). With ``calendar_from`` and ``calendar_to``: the posts of\nthe calendar entries planned between those days, as the calendar shows them.",
         "operationId": "list_publications_api_v1_orgs__org_id__brands__brand_id__publications_get",
         "parameters": [
           {
@@ -32569,6 +32577,40 @@
                 }
               ],
               "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "calendar_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Calendar From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "calendar_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Calendar To"
             }
           }
         ],

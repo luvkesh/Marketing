@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { monthLabel, WAITING } from "@/lib/monthly-plans";
+import { postMarks } from "@/lib/publishing";
 import {
   anchorDay,
   CALENDAR_VIEW_LABEL,
@@ -47,7 +48,7 @@ export default async function Calendar({
   const today = todayIn(brandRow.timezone);
   const anchor = anchorDay(query.date, today);
   const p = period(view, anchor);
-  const [entries, waiting, plans, campaigns, { choices, names }] = await Promise.all([
+  const [entries, waiting, plans, campaigns, { choices, names }, posts] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries", {
         params: { path, query: { from: p.start, to: p.end } },
@@ -67,8 +68,15 @@ export default async function Calendar({
       ? client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns", { params: { path } }).then((r) => data(r, returnTo))
       : Promise.resolve([]),
     loadChoices(client, org, brand, returnTo),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", {
+        params: { path, query: { calendar_from: p.start, calendar_to: p.end } },
+      })
+      .then((r) => data(r, returnTo)),
   ]);
   const href = (id: string) => `${base}/calendar/${id}`;
+  // The posts of each entry (backlog 5.4.7): the most urgent one shows on the entry.
+  const marks = postMarks(posts);
   const unit = UNIT_WORD[p.unit];
 
   return (
@@ -105,9 +113,11 @@ export default async function Calendar({
             </nav>
           </div>
           <h2 className="text-lg font-medium">{p.label}</h2>
-          {view === "month" ? <MonthView anchor={anchor} today={today} entries={entries} href={href} /> : null}
-          {view === "week" ? <WeekView start={p.start} end={p.end} today={today} entries={entries} href={href} /> : null}
-          {view === "list" ? <ListView entries={entries} names={names} href={href} /> : null}
+          {view === "month" ? <MonthView anchor={anchor} today={today} entries={entries} href={href} marks={marks} /> : null}
+          {view === "week" ? (
+            <WeekView start={p.start} end={p.end} today={today} entries={entries} href={href} marks={marks} />
+          ) : null}
+          {view === "list" ? <ListView entries={entries} names={names} href={href} marks={marks} /> : null}
           {view === "kanban" ? <Board entries={entries} org={org} brand={brand} href={href} /> : null}
           {view === "timeline" ? (
             <Timeline start={p.start} end={p.end} campaigns={campaigns} entries={entries} campaignsHref={`${base}/campaigns`} />

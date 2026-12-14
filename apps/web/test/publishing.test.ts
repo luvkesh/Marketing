@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { byUrgency, destinations, inZone, localInput, publicationStatus, withOffset } from "@/lib/publishing";
+import {
+  attemptsText,
+  byUrgency,
+  destinations,
+  inZone,
+  localInput,
+  postCopy,
+  postMarks,
+  postMedia,
+  publicationStatus,
+  withOffset,
+} from "@/lib/publishing";
 
 describe("publishing helpers", () => {
   it("adds the zone's offset to a wall-clock time", () => {
@@ -51,5 +62,41 @@ describe("byUrgency", () => {
       { id: "soon", status: "scheduled", scheduled_at: "2027-01-05T10:00:00Z" },
     ];
     expect(byUrgency(rows).map((r) => r.id)).toEqual(["held", "soon", "late", "new-done", "old-done"]);
+  });
+
+  it("marks each calendar entry with its most urgent post", () => {
+    const marks = postMarks([
+      { calendar_entry_id: "a", status: "published" },
+      { calendar_entry_id: "a", status: "held" },
+      { calendar_entry_id: "b", status: "scheduled" },
+      { calendar_entry_id: "b", status: "posted_by_person" },
+      { calendar_entry_id: "c", status: "cancelled" },
+      { calendar_entry_id: "d", status: "awaiting_person" },
+    ]);
+    expect(marks.get("a")).toEqual({ label: "Post needs a person", tone: "danger" });
+    expect(marks.get("b")).toEqual({ label: "Post scheduled", tone: "info" });
+    expect(marks.has("c")).toBe(false);
+    expect(marks.get("d")).toEqual({ label: "To post by hand", tone: "warning" });
+  });
+
+  it("says how many tries a publication had only when it matters", () => {
+    expect(attemptsText({ attempts: 0, status: "scheduled" })).toBeNull();
+    expect(attemptsText({ attempts: 1, status: "published" })).toBeNull();
+    expect(attemptsText({ attempts: 1, status: "unknown" })).toBe("Tried once");
+    expect(attemptsText({ attempts: 3, status: "published" })).toBe("Tried 3 times (at most 5)");
+  });
+
+  it("lays out an assisted post's copy and media as approved", () => {
+    const content = {
+      format: "thread",
+      copy: { posts: ["One", "", "Two"], text: "  ", title: "Hills" },
+      media: [{ asset_version_id: "v1", sha256: "x", mime: "image/jpeg" }, { sha256: "y" }],
+    };
+    expect(postCopy(content)).toEqual([
+      { field: "posts", text: "One\nTwo" },
+      { field: "title", text: "Hills" },
+    ]);
+    expect(postMedia(content)).toEqual([{ id: "v1", mime: "image/jpeg" }]);
+    expect(postCopy({})).toEqual([]);
   });
 });

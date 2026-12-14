@@ -78,6 +78,14 @@ class Publication(IdMixin, TimestampMixin, Base):
             ],
         ),
         ForeignKeyConstraint(
+            ["organization_id", "brand_id", "calendar_entry_id"],
+            [
+                "calendar_entry.organization_id",
+                "calendar_entry.brand_id",
+                "calendar_entry.id",
+            ],
+        ),
+        ForeignKeyConstraint(
             ["organization_id", "action_request_id"],
             ["action_request.organization_id", "action_request.id"],
         ),
@@ -115,11 +123,14 @@ class Publication(IdMixin, TimestampMixin, Base):
             postgresql_where=text(_in("status", LIVE)),
         ),
         Index("ix_publication_brand_time", "brand_id", "scheduled_at"),
+        Index("ix_publication_calendar_entry", "calendar_entry_id"),
     )
 
     organization_id: Mapped[UUID] = mapped_column(index=True)
     brand_id: Mapped[UUID]
     adaptation_id: Mapped[UUID]
+    # The adaptation's calendar entry (it never changes), so the calendar can show its posts.
+    calendar_entry_id: Mapped[UUID]
     integration_account_id: Mapped[UUID | None]
     channel: Mapped[str] = mapped_column(String(30))
     format: Mapped[str] = mapped_column(String(30))

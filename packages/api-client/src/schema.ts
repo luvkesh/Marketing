@@ -2455,7 +2455,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Publications */
+        /**
+         * List Publications
+         * @description Newest first (at most 200). With ``calendar_from`` and ``calendar_to``: the posts of
+         *     the calendar entries planned between those days, as the calendar shows them.
+         */
         get: operations["list_publications_api_v1_orgs__org_id__brands__brand_id__publications_get"];
         put?: never;
         /** Schedule Publication */
@@ -8507,6 +8511,12 @@ export interface components {
             adaptation_id: string;
             /** Attempts */
             attempts: number;
+            /**
+             * Calendar Entry Id
+             * Format: uuid
+             * @description The adaptation's calendar entry.
+             */
+            calendar_entry_id: string;
             /** Cancelled At */
             cancelled_at: string | null;
             /** Cancelled By */
@@ -16940,6 +16950,8 @@ export interface operations {
             query?: {
                 adaptation_id?: string | null;
                 status?: ("awaiting_approval" | "scheduled" | "publishing" | "published" | "failed" | "unknown" | "held" | "cancelled" | "deleted" | "awaiting_person" | "posted_by_person") | null;
+                calendar_from?: string | null;
+                calendar_to?: string | null;
             };
             header?: never;
             path: {

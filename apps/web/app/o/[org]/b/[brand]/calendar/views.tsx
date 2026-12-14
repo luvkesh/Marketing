@@ -17,11 +17,24 @@ import {
 } from "@/lib/calendar";
 import { type Campaign, CAMPAIGN_STATUS, indent } from "@/lib/campaigns";
 import { dateRange, dayLabel } from "@/lib/periods";
+import type { PostMark } from "@/lib/publishing";
 
 import { moveEntry } from "./actions";
 import type { Names } from "./choices";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+type Marks = ReadonlyMap<string, PostMark>;
+const NO_MARKS: Marks = new Map();
+
+/** The entry's posts, as one marker (scheduled, posted, or needing a person). */
+function PostMarker({ mark }: { mark: PostMark | undefined }) {
+  if (!mark) return null;
+  return (
+    <span className="ml-1 inline-block" data-testid="post-mark">
+      <Badge tone={mark.tone}>{mark.label}</Badge>
+    </span>
+  );
+}
 
 function DemoBadge({ realm }: { realm: string }) {
   if (realm === "live") return null;
@@ -29,22 +42,35 @@ function DemoBadge({ realm }: { realm: string }) {
 }
 
 /** An entry as a link to its page; the accessible name says when, where and what. */
-function EntryLink({ e, href, compact = false }: { e: Entry; href: string; compact?: boolean }) {
+function EntryLink({ e, href, compact = false, mark }: { e: Entry; href: string; compact?: boolean; mark?: PostMark }) {
   const cancelled = e.status === "cancelled";
   return (
     <Link
       href={href}
-      aria-label={`${timeOf(e)} ${e.topic}, ${placement(e)}, ${ENTRY_STATUS[e.status].label}${e.data_realm === "demo" ? ", demo" : ""}`}
+      aria-label={`${timeOf(e)} ${e.topic}, ${placement(e)}, ${ENTRY_STATUS[e.status].label}${mark ? `, ${mark.label}` : ""}${e.data_realm === "demo" ? ", demo" : ""}`}
       className={`block rounded px-1 py-0.5 text-[12px] hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus ${cancelled ? "text-fg-muted line-through" : ""}`}
     >
       <span className="tabular-nums text-fg-muted">{timeOf(e)}</span> {e.topic}
       {compact ? null : <span className="block text-fg-muted">{placement(e)}</span>}
       {e.data_realm !== "live" ? <span className="ml-1 text-warning">(demo)</span> : null}
+      <PostMarker mark={mark} />
     </Link>
   );
 }
 
-export function MonthView({ anchor, today, entries, href }: { anchor: string; today: string; entries: Entry[]; href: (id: string) => string }) {
+export function MonthView({
+  anchor,
+  today,
+  entries,
+  href,
+  marks = NO_MARKS,
+}: {
+  anchor: string;
+  today: string;
+  entries: Entry[];
+  href: (id: string) => string;
+  marks?: Marks;
+}) {
   const month = anchor.slice(0, 7);
   const map = byDay(entries);
   return (
@@ -79,7 +105,7 @@ export function MonthView({ anchor, today, entries, href }: { anchor: string; to
                     <ul className="flex flex-col gap-0.5">
                       {list.map((e) => (
                         <li key={e.id}>
-                          <EntryLink e={e} href={href(e.id)} compact />
+                          <EntryLink e={e} href={href(e.id)} compact mark={marks.get(e.id)} />
                         </li>
                       ))}
                     </ul>
@@ -94,7 +120,21 @@ export function MonthView({ anchor, today, entries, href }: { anchor: string; to
   );
 }
 
-export function WeekView({ start, end, today, entries, href }: { start: string; end: string; today: string; entries: Entry[]; href: (id: string) => string }) {
+export function WeekView({
+  start,
+  end,
+  today,
+  entries,
+  href,
+  marks = NO_MARKS,
+}: {
+  start: string;
+  end: string;
+  today: string;
+  entries: Entry[];
+  href: (id: string) => string;
+  marks?: Marks;
+}) {
   const map = byDay(entries);
   return (
     <div className="grid gap-3 md:grid-cols-7">
@@ -110,7 +150,7 @@ export function WeekView({ start, end, today, entries, href }: { start: string; 
             <ul className="flex flex-col gap-1">
               {list.map((e) => (
                 <li key={e.id} className="flex flex-col gap-0.5">
-                  <EntryLink e={e} href={href(e.id)} />
+                  <EntryLink e={e} href={href(e.id)} mark={marks.get(e.id)} />
                   <span className="px-1">
                     <Badge tone={ENTRY_STATUS[e.status].tone}>{ENTRY_STATUS[e.status].label}</Badge>
                   </span>
@@ -124,7 +164,17 @@ export function WeekView({ start, end, today, entries, href }: { start: string; 
   );
 }
 
-export function ListView({ entries, names, href }: { entries: Entry[]; names: Names; href: (id: string) => string }) {
+export function ListView({
+  entries,
+  names,
+  href,
+  marks = NO_MARKS,
+}: {
+  entries: Entry[];
+  names: Names;
+  href: (id: string) => string;
+  marks?: Marks;
+}) {
   if (entries.length === 0) {
     return (
       <Card>
@@ -162,6 +212,7 @@ export function ListView({ entries, names, href }: { entries: Entry[]; names: Na
               <td className="py-1.5 pr-3">{placement(e)}</td>
               <td className="py-1.5 pr-3">
                 <Badge tone={ENTRY_STATUS[e.status].tone}>{ENTRY_STATUS[e.status].label}</Badge>
+                <PostMarker mark={marks.get(e.id)} />
               </td>
               <td className="py-1.5 pr-3">{names.objective.get(e.objective_id) ?? "Unknown"}</td>
               <td className="py-1.5 pr-3">{names.kpi.get(e.kpi_key) ?? e.kpi_key}</td>

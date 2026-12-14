@@ -3,15 +3,19 @@ import { Badge, Card, Field, Input, Select } from "@mos/ui";
 import type { components } from "@mos/api-client";
 
 import { ActionForm } from "@/components/action-form";
+import { CopyField } from "@/components/copy-field";
 import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessOf } from "@/lib/freshness";
 import { formatMetric } from "@/lib/metrics";
 import {
   CANCELLABLE,
   POST_KPI_LABEL,
   RESCHEDULABLE,
+  attemptsText,
   destinations,
   inZone,
   localInput,
+  postCopy,
+  postMedia,
   publicationStatus,
 } from "@/lib/publishing";
 
@@ -64,6 +68,58 @@ function PostNumbers({ metrics, timeZone }: { metrics: PostMetrics; timeZone: st
   );
 }
 
+/** What a person posts by hand (assisted mode): when, the copy field by field to paste, and
+ * the media to download, exactly as approved. */
+function PostByHand({
+  org,
+  brand,
+  publication,
+  timeZone,
+}: {
+  org: string;
+  brand: string;
+  publication: Publication;
+  timeZone: string;
+}) {
+  const copy = postCopy(publication.content);
+  const media = postMedia(publication.content);
+  return (
+    <section className="flex flex-col gap-2 rounded-md border border-border p-2" data-testid="post-by-hand">
+      <h3 className="font-medium">What to post</h3>
+      <p className="text-fg-muted">
+        Post at {inZone(publication.scheduled_at, timeZone)}, as approved. Then give the post&apos;s link below.
+      </p>
+      {copy.map((c) => (
+        <CopyField key={c.field} label={fieldName(c.field)} value={c.text} multiline />
+      ))}
+      {media.length ? (
+        <ul className="flex flex-col gap-1" aria-label="Media to post">
+          {media.map((m, i) => (
+            <li key={m.id}>
+              <a
+                className="text-accent hover:underline"
+                href={`/o/${org}/b/${brand}/assets/versions/${m.id}/file`}
+                download
+                data-testid="post-media"
+              >
+                Download media {i + 1}
+                {m.mime ? ` (${m.mime})` : ""}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-fg-muted">No media: text only.</p>
+      )}
+    </section>
+  );
+}
+
+function fieldName(field: string): string {
+  const name = field.replaceAll("_", " ");
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
 /** Where an approved adaptation goes out, when, and what became of it (backlog 5.4.7). */
 export function PublishingPanel({
   org,
@@ -112,6 +168,14 @@ export function PublishingPanel({
                   : inZone(p.scheduled_at, timeZone)}
               </span>
               {p.mode === "assisted" && p.mode_reason ? <span className="text-fg-muted">{p.mode_reason}</span> : null}
+              {attemptsText(p) ? (
+                <span className="text-fg-muted" data-testid="publication-attempts">
+                  {attemptsText(p)}
+                </span>
+              ) : null}
+              {p.status === "awaiting_person" ? (
+                <PostByHand org={org} brand={brand} publication={p} timeZone={timeZone} />
+              ) : null}
               {metrics[p.id] ? <PostNumbers metrics={metrics[p.id]!} timeZone={timeZone} /> : null}
               {p.reason ? <span data-testid="publication-reason">{p.reason}</span> : null}
               {p.url ? (

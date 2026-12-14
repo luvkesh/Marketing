@@ -145,3 +145,64 @@ export const POST_KPI_LABEL: Record<string, string> = {
   er_reach: "Engagement rate (reach)",
   ctr: "Click-through rate",
 };
+
+/** What the calendar shows on an entry about its posts (backlog 5.4.7): the most urgent of
+ * its publications, ignoring cancelled and deleted ones. */
+export interface PostMark {
+  label: string;
+  tone: Tone;
+}
+
+export function postMarks(rows: readonly { calendar_entry_id: string; status: string }[]): Map<string, PostMark> {
+  const rank = (status: string): [number, PostMark] | null => {
+    if (status === "held" || status === "failed" || status === "unknown") {
+      return [0, { label: "Post needs a person", tone: "danger" }];
+    }
+    if (status === "awaiting_person") return [1, { label: "To post by hand", tone: "warning" }];
+    if (status === "awaiting_approval") return [2, { label: "Post awaiting approval", tone: "warning" }];
+    if (status === "scheduled" || status === "publishing") return [3, { label: "Post scheduled", tone: "info" }];
+    if (status === "published" || status === "posted_by_person") return [4, { label: "Posted", tone: "success" }];
+    return null;
+  };
+  const best = new Map<string, [number, PostMark]>();
+  for (const r of rows) {
+    const found = rank(r.status);
+    if (!found) continue;
+    const now = best.get(r.calendar_entry_id);
+    if (!now || found[0] < now[0]) best.set(r.calendar_entry_id, found);
+  }
+  return new Map([...best].map(([id, [, mark]]) => [id, mark]));
+}
+
+/** How many tries a publication has had, when it is worth saying. */
+export function attemptsText(p: { attempts: number; status: string }): string | null {
+  if (p.attempts === 0) return null;
+  if (p.attempts === 1 && !["unknown", "failed", "held"].includes(p.status)) return null;
+  return p.attempts === 1 ? "Tried once" : `Tried ${p.attempts} times (at most 5)`;
+}
+
+/** An assisted post's copy, field by field, as the person pastes it: lists one item per line. */
+export function postCopy(content: Record<string, unknown>): { field: string; text: string }[] {
+  const copy = content["copy"];
+  if (!copy || typeof copy !== "object") return [];
+  return Object.entries(copy as Record<string, unknown>).flatMap(([field, value]) => {
+    if (typeof value === "string") return value.trim() ? [{ field, text: value }] : [];
+    if (Array.isArray(value)) {
+      const items = value.filter((v): v is string => typeof v === "string" && v.trim() !== "");
+      return items.length ? [{ field, text: items.join("\n") }] : [];
+    }
+    return [];
+  });
+}
+
+/** The media an assisted post shows, in order: asset version ids and types. */
+export function postMedia(content: Record<string, unknown>): { id: string; mime: string | null }[] {
+  const media = content["media"];
+  if (!Array.isArray(media)) return [];
+  return media.flatMap((m) => {
+    if (!m || typeof m !== "object") return [];
+    const item = m as Record<string, unknown>;
+    const id = item["asset_version_id"];
+    return typeof id === "string" ? [{ id, mime: typeof item["mime"] === "string" ? item["mime"] : null }] : [];
+  });
+}

@@ -25,6 +25,7 @@ from mos.model_gateway.service import build_gateway
 from mos.orchestration import client as temporal
 from mos.orchestration.activities import (
     AccountSyncActivities,
+    AdaptationProductionActivities,
     AgentActivities,
     ApprovalActivities,
     AuditActivities,
@@ -46,6 +47,7 @@ from mos.orchestration.agent_tasks import AgentServices
 from mos.orchestration.queues import POOLS, Pool, task_queue
 from mos.orchestration.workflows import (
     AccountSyncWorkflow,
+    AdaptationProductionWorkflow,
     AgentTaskWorkflow,
     ApprovalWaitWorkflow,
     AuditChainVerifyWorkflow,
@@ -106,6 +108,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         site_reads = SiteReadActivities(deps.maker)
         plans = MonthlyPlanActivities(deps.maker)
         productions = ContentProductionActivities(deps.maker)
+        adapting = AdaptationProductionActivities(deps.maker)
         questions = ResearchQuestionActivities(deps.maker)
         suggestions = OpportunitySuggestionActivities(deps.maker)
         drafts = ProfileDraftActivities(deps.maker)
@@ -125,6 +128,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             SiteReadWorkflow,
             MonthlyPlanWorkflow,
             ContentProductionWorkflow,
+            AdaptationProductionWorkflow,
             ResearchQuestionWorkflow,
             OpportunitySuggestionWorkflow,
             ProfileDraftWorkflow,
@@ -156,6 +160,10 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             productions.written,
             productions.reviewed,
             productions.fail,
+            adapting.prepare,
+            adapting.written,
+            adapting.reviewed,
+            adapting.fail,
             questions.prepare,
             questions.record,
             questions.fail,

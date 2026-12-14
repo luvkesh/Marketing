@@ -3007,6 +3007,148 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Sites
+         * @description Active sites first.
+         */
+        get: operations["list_sites_api_v1_orgs__org_id__brands__brand_id__sites_get"];
+        put?: never;
+        /**
+         * Add Site
+         * @description With a CMS account, the site's address is the one the CMS reports (verified);
+         *     without one, the address given (assisted, unverified). HTTPS only.
+         */
+        post: operations["add_site_api_v1_orgs__org_id__brands__brand_id__sites_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Site */
+        get: operations["get_site_api_v1_orgs__org_id__brands__brand_id__sites__site_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive Site */
+        post: operations["archive_site_api_v1_orgs__org_id__brands__brand_id__sites__site_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Pages
+         * @description The site's pages as its CMS lists them now, each marked if a zone protects it.
+         */
+        get: operations["list_pages_api_v1_orgs__org_id__brands__brand_id__sites__site_id__pages_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/protection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Check Protection
+         * @description Whether the product may change a page of this kind at this path, and if not, the
+         *     zone that protects it.
+         */
+        get: operations["check_protection_api_v1_orgs__org_id__brands__brand_id__sites__site_id__protection_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/zones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Zone
+         * @description Protects more of the site. Needs a recent second factor (checked once the zone is
+         *     otherwise valid; refusing rolls it back).
+         */
+        post: operations["add_zone_api_v1_orgs__org_id__brands__brand_id__sites__site_id__zones_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/zones/{zone_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Zone
+         * @description Removes a zone the brand added; default and CMS zones cannot be removed. Needs a
+         *     recent second factor.
+         */
+        delete: operations["remove_zone_api_v1_orgs__org_id__brands__brand_id__sites__site_id__zones__zone_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/strategies": {
         parameters: {
             query?: never;
@@ -5657,6 +5799,32 @@ export interface components {
             /** Valid To */
             valid_to?: string | null;
         };
+        /**
+         * CmsOut
+         * @description What the site's CMS lets the product change.
+         */
+        CmsOut: {
+            /**
+             * Kinds
+             * @description Kinds of page the product may write.
+             */
+            kinds: string[];
+            /** Name */
+            name: string;
+            /**
+             * Paths
+             * @description The address a new page of each kind gets.
+             */
+            paths: {
+                [key: string]: string;
+            };
+            /** Revisions */
+            revisions: boolean;
+            /** Staging */
+            staging: string;
+            /** Verified By */
+            verified_by: string;
+        };
         /** ColourSlot */
         ColourSlot: {
             /** Colour */
@@ -8073,6 +8241,29 @@ export interface components {
             /** Timezone */
             timezone: string;
         };
+        /** PageOut */
+        PageOut: {
+            /** Kind */
+            kind: string;
+            /** Path */
+            path: string;
+            /** Protected */
+            protected: boolean;
+            /** Ref */
+            ref: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "live" | "draft";
+            /** Title */
+            title: string;
+            /** Url */
+            url: string | null;
+            /** Version */
+            version: string;
+            zone: components["schemas"]["ZoneOut"] | null;
+        };
         /** PauseIn */
         PauseIn: {
             /** Brand Id */
@@ -8546,6 +8737,16 @@ export interface components {
             /** Source Ref */
             source_ref?: string | null;
             value: components["schemas"]["JsonValue"];
+        };
+        /** ProtectionOut */
+        ProtectionOut: {
+            /** Kind */
+            kind: string;
+            /** Path */
+            path: string;
+            /** Protected */
+            protected: boolean;
+            zone: components["schemas"]["ZoneOut"] | null;
         };
         /** PublicationChangeOut */
         PublicationChangeOut: {
@@ -10364,6 +10565,70 @@ export interface components {
             authorization_url: string;
             sign_in: components["schemas"]["SignInOut"];
         };
+        /** SiteIn */
+        SiteIn: {
+            /**
+             * Base Url
+             * @description For a site without a CMS account (assisted): its HTTPS address.
+             */
+            base_url?: string | null;
+            /**
+             * Integration Account Id
+             * @description A connected CMS account; its site's address is read from it.
+             */
+            integration_account_id?: string | null;
+            /** Name */
+            name: string;
+        };
+        /** SiteOut */
+        SiteOut: {
+            /** Archived At */
+            archived_at: string | null;
+            /** Base Url */
+            base_url: string;
+            cms: components["schemas"]["CmsOut"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Domain */
+            domain: string;
+            /**
+             * Domain Verified At
+             * @description When the CMS reported this address; null for an assisted site.
+             */
+            domain_verified_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Integration Account Id */
+            integration_account_id: string | null;
+            /**
+             * Mode
+             * @description cms: changed through the connected CMS account. assisted: a person makes changes.
+             * @enum {string}
+             */
+            mode: "cms" | "assisted";
+            /** Name */
+            name: string;
+            /** Platform */
+            platform: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "archived";
+            /**
+             * Zones
+             * @description Defaults first, then the CMS's, then the brand's.
+             */
+            zones: components["schemas"]["ZoneOut"][];
+        };
         /** SnapshotOut */
         SnapshotOut: {
             /** Url */
@@ -11095,6 +11360,45 @@ export interface components {
              * @description Every department, with or without agents.
              */
             departments: components["schemas"]["DepartmentOut"][];
+        };
+        /** ZoneIn */
+        ZoneIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "path" | "resource";
+            /** Pattern */
+            pattern: string;
+            /** Reason */
+            reason: string;
+        };
+        /** ZoneOut */
+        ZoneOut: {
+            /** Created At */
+            created_at: string | null;
+            /**
+             * Id
+             * @description Set for zones the brand added; they can be removed.
+             */
+            id: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "path" | "resource";
+            /**
+             * Pattern
+             * @description A path pattern (path) or a kind of resource (resource).
+             */
+            pattern: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "default" | "platform" | "brand";
         };
         /** TargetIn */
         mos__api__adaptation_production_routes__TargetIn: {
@@ -18423,6 +18727,278 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["mos__api__search_routes__SearchOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_sites_api_v1_orgs__org_id__brands__brand_id__sites_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_site_api_v1_orgs__org_id__brands__brand_id__sites_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_site_api_v1_orgs__org_id__brands__brand_id__sites__site_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_site_api_v1_orgs__org_id__brands__brand_id__sites__site_id__archive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_pages_api_v1_orgs__org_id__brands__brand_id__sites__site_id__pages_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_protection_api_v1_orgs__org_id__brands__brand_id__sites__site_id__protection_get: {
+        parameters: {
+            query: {
+                path: string;
+                kind?: string;
+            };
+            header?: never;
+            path: {
+                site_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProtectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_zone_api_v1_orgs__org_id__brands__brand_id__sites__site_id__zones_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ZoneIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ZoneOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_zone_api_v1_orgs__org_id__brands__brand_id__sites__site_id__zones__zone_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                zone_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

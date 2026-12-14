@@ -38,6 +38,7 @@ from mos.api.routes import router as api_router
 from mos.api.search_query_routes import router as search_query_router
 from mos.api.search_routes import router as search_router
 from mos.api.strategy_routes import router as strategy_router
+from mos.api.website_routes import router as website_router
 from mos.api.workflow_routes import router as workflow_router
 from mos.connectors.oauth import configured_apps
 from mos.connectors.ratelimit import RateLimiter
@@ -137,6 +138,7 @@ def create_app(
     app.include_router(qa_router)
     app.include_router(publishing_router)
     app.include_router(community_router)
+    app.include_router(website_router)
     app.include_router(format_router)
     app.include_router(adaptation_router)
     app.include_router(research_router)

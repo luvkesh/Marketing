@@ -44,6 +44,8 @@ Key = (organization, brand?, department, channel?, action_type). Most-specific m
 ## 4. Always-human list (any level)
 Legal threats, regulator or press inquiries, crisis events, replies involving health/safety/financial advice, refund/compensation promises, content naming individuals, changes to governance (policy, autonomy, budgets, pause), integration connect/revoke, protected website zones, first-ever publish on a new channel account, first-ever spend on a new ad account.
 
+Protected website zones as built (P6, backlog 6.1.1) are stricter than always-human: the product never writes them, for an agent or a person, at any level. A change that touches one is refused with `protected_zone` before it reaches the gateway (`mos.website.zones`: defaults in code that cannot be removed, the CMS's own, and zones the brand adds with `governance.manage` and a recent second factor), and the CMS connector refuses it again. A person changes those pages in the CMS itself.
+
 ## 5. Thresholds (defaults, per org editable within platform bounds)
 - Budget change auto-limit: ±20% per campaign per 24h; ±10% of channel monthly budget per week.
 - Min data for optimization: ≥ 1,000 impressions and ≥ 30 conversions (or clicks for traffic objectives) per arm, and past platform learning phase.

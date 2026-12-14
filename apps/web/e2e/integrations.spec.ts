@@ -34,6 +34,9 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
     "Simulated LinkedIn",
     "Simulated X",
     "Simulated YouTube",
+    "Simulated WordPress",
+    "Simulated Shopify",
+    "Simulated Webflow",
   ]);
 
   await page.getByLabel("Display name").fill("Demo page");

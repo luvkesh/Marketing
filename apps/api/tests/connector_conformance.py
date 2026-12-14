@@ -6,19 +6,25 @@ one platform.
 """
 
 import json
+from collections.abc import Mapping
 from datetime import date, timedelta
 from typing import cast
 from uuid import uuid4
+
+import pytest
 
 from mos.connectors.sdk import (
     Account,
     ApprovedAction,
     Connector,
     ExecutionResult,
+    PermanentError,
     Publisher,
+    SiteConnector,
     SyncResult,
     SyncWindow,
 )
+from mos.core import site_paths
 from mos.governance.catalog import ACTION_TYPES
 from mos.measurement.service import metric_units
 
@@ -129,9 +135,106 @@ async def check_publish(connector: Publisher, account: Account) -> None:
         assert not (await connector.read_post(account, first.platform_ref)).exists
 
 
+async def _refused(connector: SiteConnector, account: Account, action: ApprovedAction) -> None:
+    with pytest.raises(PermanentError):
+        await connector.execute(account, action)
+
+
+async def check_site(connector: SiteConnector, account: Account) -> None:
+    """CMS connectors (``profile.website`` set): a new page and a change are verified by the
+    platform's read and the public address; a retried change changes nothing more; a change
+    drafted against an older version, and any write to a protected page, is refused; the
+    page as it was can be written back (rollback)."""
+    website = connector.profile.website
+    assert website is not None
+    assert {"website.content_update", "website.publish_new_page"} <= set(connector.profile.actions)
+    assert set(website.kinds) <= set(website.paths)
+    assert not set(website.kinds) & set(website.protected_kinds)
+    assert all(site_paths.check_pattern(p) == p for p in website.protected_paths)
+    assert website.verified_by
+    assert website.name
+    info = await connector.site(account)
+    assert info.base_url.startswith("https://")
+
+    kind = website.kinds[0]
+    fields = {"title": "Conformance", "body": "<p>Conformance</p>"}
+    new = approved(
+        "website.publish_new_page", key="conformance-new", kind=kind, slug="conformance",
+        fields=fields,
+    )  # fmt: skip
+    assert await connector.find_made(account, new) is None
+    made = await connector.execute(account, new)
+    assert made.status == "succeeded", made
+    assert made.platform_ref is not None
+    assert (await connector.verify_execution(account, new, made)).verified
+    found = await connector.find_made(account, new)
+    assert found is not None
+    assert found.platform_ref == made.platform_ref
+    page = await connector.read_page(account, made.platform_ref)
+    assert page is not None
+    assert page.status == "live"
+    assert page.path == site_paths.normalize(website.paths[kind].format(slug="conformance"))
+    assert (await connector.fetch_public(account, page.path)).status_code == 200
+
+    def update(key: str, base: str, changed: Mapping[str, str]) -> ApprovedAction:
+        return approved(
+            "website.content_update", key=key, ref=page.ref, base_version=base, fields=changed
+        )
+
+    change = update("conformance-update", page.version, {"title": "Conformance, updated"})
+    changed = await connector.execute(account, change)
+    assert (await connector.verify_execution(account, change, changed)).verified
+    after = await connector.read_page(account, page.ref)
+    assert after is not None
+    assert after.version != page.version
+    again = await connector.execute(account, change)
+    assert again.platform_ref == changed.platform_ref
+    unchanged = await connector.read_page(account, page.ref)
+    assert unchanged is not None
+    assert unchanged.version == after.version
+    await _refused(connector, account, update("conformance-stale", page.version, {"title": "X"}))
+
+    # Protected kinds and pages refuse writes, whatever the site's own zones say.
+    await _refused(
+        connector,
+        account,
+        approved(
+            "website.publish_new_page", key="conformance-theme", kind=website.protected_kinds[0],
+            slug="conformance-theme", fields=fields,
+        ),
+    )  # fmt: skip
+    protected = [
+        p
+        for p in await connector.pages(account)
+        if p.kind in website.protected_kinds
+        or any(site_paths.matches(pattern, p.path) for pattern in website.protected_paths)
+    ]
+    assert protected, "a twin or fixture shows at least one protected page"
+    for p in protected:
+        await _refused(
+            connector,
+            account,
+            approved(
+                "website.content_update", key=f"conformance-{p.ref}", ref=p.ref,
+                base_version=p.version, fields={"title": "Changed"},
+            ),
+        )  # fmt: skip
+
+    # Rollback: the page as it was, written back against the version now live.
+    back = update("conformance-rollback", after.version, dict(page.fields))
+    restored = await connector.execute(account, back)
+    assert (await connector.verify_execution(account, back, restored)).verified
+    final = await connector.read_page(account, page.ref)
+    assert final is not None
+    assert final.fields == page.fields
+
+
 async def check_execute(connector: Connector, account: Account) -> None:
     if connector.profile.publishing is not None:
         await check_publish(cast("Publisher", connector), account)
+        return
+    if connector.profile.website is not None:
+        await check_site(cast("SiteConnector", connector), account)
         return
     for action_type in connector.profile.actions:
         action = approved(action_type, key=f"conformance-{action_type}")

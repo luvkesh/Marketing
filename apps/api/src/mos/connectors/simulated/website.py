@@ -1,0 +1,491 @@
+"""Simulated CMS twins for WordPress, Shopify and Webflow (backlog 6.2.1).
+
+A twin stands in for one CMS under the platform key ``simulated_<cms>`` and the channel
+``website``, so a site change can be made, verified and rolled back end to end before the
+brand gives us access to its real site. Twins serve only the demo realm, make no network
+calls, and mirror what each CMS lets an API change, as read in its official docs on
+2026-12-14 (docs/ENGINEERING_BACKLOG.md, Phase 6): WordPress pages and posts, Shopify pages
+and blog articles (no theme, checkout or policy writes), Webflow CMS items (static pages
+read only).
+
+Each account starts with a few pages, protected ones among them (a WooCommerce cart, a
+Shopify refund policy, Webflow static pages). Pages live in this process's memory, and each
+account's site answers at ``https://<account>.<cms>.simulated.invalid``, a name reserved for
+tests (RFC 2606) that never resolves; ``fetch_public`` serves its pages from memory.
+
+A change goes live in one call, as the gateway allowed it: the CMS would stage it (a
+WordPress draft, an unpublished Shopify page, a staged Webflow item) and publish it within
+the same execution. ``website.content_update`` names the version it was drafted against
+(``base_version``) and is refused if the page has changed since, unless the page already
+reads as asked, which is what a retry after a lost answer finds. A new page is not
+idempotent: as on WordPress and Shopify, a second send makes a second page, its address
+suffixed ``-2``, so the engine must ask ``find_made`` before any retry.
+
+Failure injection, by payload ``"simulate"`` or by the account reference's last ``:`` part,
+as for the publishing twins: ``auth_expired``, ``rate_limited``, ``fail``, ``unknown``,
+``lost_once``, ``transient_once``; and ``stale_public``: the change is made but the public
+address keeps serving the page as it was (a cache), so verification fails.
+"""
+
+import hashlib
+import html
+import json
+from collections import Counter
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from typing import Final
+
+from mos.connectors.sdk import (
+    Account,
+    ApprovedAction,
+    AuthExpiredError,
+    CapabilityProfile,
+    ExecutionResult,
+    Health,
+    PageRead,
+    PermanentError,
+    PublicPage,
+    RateLimitedError,
+    SiteInfo,
+    SyncResult,
+    SyncWindow,
+    TransientError,
+    Verification,
+    Website,
+)
+from mos.core import site_paths
+
+ACTIONS: Final = ("website.content_update", "website.publish_new_page")
+FIELDS: Final = ("title", "body", "excerpt", "meta_title", "meta_description")
+FAILURES: Final = frozenset(
+    {"auth_expired", "rate_limited", "fail", "unknown", "lost_once", "transient_once"}
+    | {"stale_public"}
+)
+MAX_SLUG: Final = 100
+DOMAIN: Final = "simulated.invalid"
+
+# What each CMS lets an API change, as documented (read 2026-12-14).
+WEBSITES: Final[dict[str, Website]] = {
+    "wordpress": Website(
+        name="WordPress",
+        kinds=("page", "post"),
+        paths={"page": "/{slug}", "post": "/blog/{slug}"},
+        protected_kinds=(
+            "theme",
+            "template",
+            "plugin",
+            "script",
+            "redirect",
+            "menu",
+            "settings",
+            "product",
+        ),
+        # WooCommerce's cart, checkout and account pages are ordinary pages in WordPress.
+        protected_paths=(
+            "/wp-admin/**",
+            "/wp-login.php",
+            "**/cart/**",
+            "**/checkout/**",
+            "**/my-account/**",
+        ),
+        staging="draft (status draft, then publish)",
+        revisions=True,
+        verified_by="reads the page back from wp/v2 and fetches its link",
+    ),
+    "shopify": Website(
+        name="Shopify",
+        kinds=("page", "post"),
+        paths={"page": "/pages/{slug}", "post": "/blogs/news/{slug}"},
+        protected_kinds=(
+            "theme",
+            "template",
+            "script",
+            "redirect",
+            "checkout",
+            "policy",
+            "product",
+            "navigation",
+        ),
+        protected_paths=("/cart/**", "/checkouts/**", "/account/**", "/policies/**"),
+        staging="unpublished page (isPublished false, then true)",
+        verified_by="reads the page back with the Admin GraphQL page query and fetches its URL",
+    ),
+    "webflow": Website(
+        name="Webflow",
+        kinds=("post",),
+        paths={"post": "/blog/{slug}"},
+        # Static pages are designed in Webflow and stay read only here.
+        protected_kinds=("static_page", "template", "script", "redirect", "ecommerce"),
+        protected_paths=("/checkout/**", "/paypal-checkout", "/order-confirmation"),
+        staging="staged CMS item, then items/publish",
+        verified_by="reads the live CMS item and fetches its URL",
+    ),
+}
+CMS: Final[tuple[str, ...]] = tuple(WEBSITES)
+NAMES: Final = {cms: website.name for cms, website in WEBSITES.items()}
+
+_HOME = "<h1>Fly for less</h1><p>Flights, hotels and holidays across India.</p>"
+_ABOUT = "<h1>About us</h1><p>We help families plan trips since 2012.</p>"
+_GOA = "<h1>Flights to Goa</h1><p>Compare fares to Goa from every metro.</p>"
+_POST = "<h1>Five monsoon getaways</h1><p>Hill stations that shine in the rain.</p>"
+_POLICY = "<h1>Refund policy</h1><p>How cancellations are refunded.</p>"
+# Each account's site starts with these (kind, path, title, body).
+SEEDS: Final[dict[str, tuple[tuple[str, str, str, str], ...]]] = {
+    "wordpress": (
+        ("page", "/", "Home", _HOME),
+        ("page", "/about", "About us", _ABOUT),
+        ("page", "/flights-to-goa", "Flights to Goa", _GOA),
+        ("post", "/blog/monsoon-getaways", "Five monsoon getaways", _POST),
+        ("page", "/cart", "Cart", "[woocommerce_cart]"),
+        ("page", "/checkout", "Checkout", "[woocommerce_checkout]"),
+        ("page", "/my-account", "My account", "[woocommerce_my_account]"),
+        ("page", "/refund-policy", "Refund policy", _POLICY),
+    ),
+    "shopify": (
+        ("page", "/pages/about-us", "About us", _ABOUT),
+        ("page", "/pages/flights-to-goa", "Flights to Goa", _GOA),
+        ("post", "/blogs/news/monsoon-getaways", "Five monsoon getaways", _POST),
+        ("policy", "/policies/refund-policy", "Refund policy", _POLICY),
+    ),
+    "webflow": (
+        ("static_page", "/", "Home", _HOME),
+        ("static_page", "/about", "About us", _ABOUT),
+        ("post", "/blog/monsoon-getaways", "Five monsoon getaways", _POST),
+    ),
+}
+
+
+def _sent_as(action: ApprovedAction) -> str:
+    """What a send is for: the site change it carries, or else its idempotency key."""
+    change = action.payload.get("change_id")
+    return str(change) if change else action.idempotency_key
+
+
+def _failure(account: Account, action: ApprovedAction) -> str | None:
+    simulate = action.payload.get("simulate")
+    if isinstance(simulate, str):
+        return simulate
+    suffix = account.account_ref.rpartition(":")[2]
+    return suffix if ":" in account.account_ref and suffix in FAILURES else None
+
+
+def _host_label(account_ref: str) -> str:
+    label = "".join(c if c.isalnum() else "-" for c in account_ref.lower()).strip("-")
+    return label[:63].strip("-") or "site"
+
+
+def _fields(value: object, *, new: bool) -> dict[str, str]:
+    if not isinstance(value, dict) or not value:
+        raise PermanentError("nothing to change: no fields")
+    unknown = set(value) - set(FIELDS)
+    if unknown:
+        raise PermanentError(f"cannot change {', '.join(sorted(unknown))}")
+    if not all(isinstance(v, str) for v in value.values()):
+        raise PermanentError("every field is text")
+    fields = {str(k): str(v) for k, v in value.items()}
+    if (new or "title" in fields) and not fields.get("title", "").strip():
+        raise PermanentError("a page needs a title")
+    return fields
+
+
+@dataclass
+class _Page:
+    ref: str
+    account_ref: str
+    kind: str
+    path: str
+    fields: dict[str, str]
+    version: int = 1
+    status: str = "live"
+    made_by: str | None = None
+    changed_by: list[str] = field(default_factory=list)
+    updated_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+    # What the public address serves, when it lags behind (``stale_public``).
+    public_fields: dict[str, str] | None = None
+
+
+@dataclass
+class _Cms:
+    pages: dict[str, _Page] = field(default_factory=dict)
+    seeded: set[str] = field(default_factory=set)
+    sends: Counter[tuple[str, str]] = field(default_factory=Counter)
+
+
+class SimulatedSite:
+    """The twin of one CMS."""
+
+    def __init__(self, cms: str) -> None:
+        self.cms = cms
+        self.website = WEBSITES[cms]
+        self._cms = _Cms()
+        self.profile = CapabilityProfile(
+            platform=f"simulated_{cms}",
+            version="1",
+            channel="website",
+            simulated=True,
+            sync_resources=(),
+            metrics=(),
+            actions=ACTIONS,
+            website=self.website,
+        )
+
+    # What the simulated CMS holds, for tests.
+
+    def made(self, account_ref: str, sent_as: str) -> list[str]:
+        """The pages made for one site change (or action), oldest first."""
+        return [
+            p.ref
+            for p in self._cms.pages.values()
+            if p.account_ref == account_ref and p.made_by == sent_as
+        ]
+
+    def sent(self, account_ref: str, sent_as: str) -> int:
+        return self._cms.sends[(account_ref, sent_as)]
+
+    def edit_on_site(self, account_ref: str, path: str, **fields: str) -> None:
+        """A person changes a page in the CMS itself, for tests of drafts gone stale."""
+        page = self._at(account_ref, site_paths.normalize(path))
+        if page is None:
+            raise KeyError(path)
+        page.fields.update(fields)
+        page.version += 1
+
+    def reset(self) -> None:
+        self._cms = _Cms()
+
+    # Helpers.
+
+    def _demo_only(self, account: Account) -> None:
+        if account.realm != "demo":
+            raise PermanentError("simulated connectors serve only the demo realm")
+
+    def base_url(self, account_ref: str) -> str:
+        return f"https://{_host_label(account_ref)}.{self.cms}.{DOMAIN}"
+
+    def _seed(self, account_ref: str) -> None:
+        if account_ref in self._cms.seeded:
+            return
+        self._cms.seeded.add(account_ref)
+        for kind, path, title, body in SEEDS[self.cms]:
+            digest = hashlib.sha256(f"{self.cms}|{account_ref}|{path}".encode()).hexdigest()
+            ref = f"sim{self.cms[:2]}_{digest[:16]}"
+            self._cms.pages[ref] = _Page(
+                ref, account_ref, kind, path, {"title": title, "body": body}
+            )
+
+    def _account_pages(self, account_ref: str) -> list[_Page]:
+        self._seed(account_ref)
+        return [p for p in self._cms.pages.values() if p.account_ref == account_ref]
+
+    def _at(self, account_ref: str, path: str) -> _Page | None:
+        return next((p for p in self._account_pages(account_ref) if p.path == path), None)
+
+    def _protected(self, kind: str, path: str) -> str | None:
+        if kind in self.website.protected_kinds or kind not in self.website.kinds:
+            return f"{NAMES[self.cms]} {kind.replace('_', ' ')} pages are not changed by API"
+        for pattern in self.website.protected_paths:
+            if site_paths.matches(site_paths.check_pattern(pattern), path):
+                return f"{path} is protected on {NAMES[self.cms]}"
+        return None
+
+    def _read(self, page: _Page, status: str = "ok") -> PageRead:
+        body = {
+            "id": page.ref,
+            "type": page.kind,
+            "path": page.path,
+            "status": page.status,
+            "version": str(page.version),
+            "fields": page.fields,
+            "link": self.base_url(page.account_ref) + page.path,
+            "answer": status,
+        }
+        raw = json.dumps(body, sort_keys=True).encode()
+        return PageRead(
+            ref=page.ref,
+            kind=page.kind,
+            path=page.path,
+            status="live" if page.status == "live" else "draft",
+            version=str(page.version),
+            fields=dict(page.fields),
+            url=self.base_url(page.account_ref) + page.path,
+            raw=raw,
+        )
+
+    @staticmethod
+    def render(fields: dict[str, str]) -> str:
+        """The public HTML of a page: its title and description in the head, its body."""
+        title = html.escape(fields.get("meta_title") or fields.get("title", ""))
+        description = html.escape(fields.get("meta_description", ""), quote=True)
+        return (
+            f"<!doctype html><html><head><title>{title}</title>"
+            f'<meta name="description" content="{description}"></head>'
+            f"<body>{fields.get('body', '')}</body></html>"
+        )
+
+    # The connector contract.
+
+    async def verify_connection(self, account: Account) -> Health:
+        if account.realm != "demo":
+            return Health(False, "simulated connectors serve only the demo realm")
+        if account.account_ref.endswith(":auth_expired"):
+            return Health(False, "simulated sign-in expired")
+        return Health(True, f"simulated {NAMES[self.cms]} site reachable")
+
+    async def sync(self, account: Account, resource: str, window: SyncWindow) -> SyncResult:
+        self._demo_only(account)
+        raise PermanentError(f"unknown resource {resource!r}")
+
+    async def site(self, account: Account) -> SiteInfo:
+        self._demo_only(account)
+        if account.account_ref.endswith(":auth_expired"):
+            raise AuthExpiredError("simulated sign-in expired")
+        base = self.base_url(account.account_ref)
+        name = f"{NAMES[self.cms]} demo site"
+        raw = json.dumps({"url": base, "name": name}, sort_keys=True).encode()
+        return SiteInfo(base, name, raw)
+
+    async def pages(self, account: Account) -> tuple[PageRead, ...]:
+        self._demo_only(account)
+        return tuple(
+            self._read(p)
+            for p in sorted(self._account_pages(account.account_ref), key=lambda p: p.path)
+        )
+
+    async def read_page(self, account: Account, ref: str) -> PageRead | None:
+        self._demo_only(account)
+        self._seed(account.account_ref)
+        page = self._cms.pages.get(ref)
+        if page is None or page.account_ref != account.account_ref:
+            return None
+        return self._read(page)
+
+    async def fetch_public(self, account: Account, path: str) -> PublicPage:
+        self._demo_only(account)
+        normal = site_paths.normalize(path)
+        url = self.base_url(account.account_ref) + normal
+        page = self._at(account.account_ref, normal)
+        if page is None or page.status != "live":
+            return PublicPage(url, 404, "<!doctype html><title>Not found</title>")
+        return PublicPage(url, 200, self.render(page.public_fields or page.fields))
+
+    def _new(self, account: Account, action: ApprovedAction) -> _Page:
+        payload = action.payload
+        kind = str(payload.get("kind", ""))
+        slug = payload.get("slug")
+        if kind not in self.website.paths and kind not in self.website.protected_kinds:
+            raise PermanentError(f"{NAMES[self.cms]} has no {kind or 'such'} pages")
+        if (
+            not isinstance(slug, str)
+            or not 0 < len(slug) <= MAX_SLUG
+            or slug != slug.lower()
+            or not all(part.isalnum() for part in slug.split("-"))
+        ):
+            raise PermanentError("a slug is lower-case letters and digits joined by -")
+        template = self.website.paths.get(kind, "/{slug}")
+        path = site_paths.normalize(template.format(slug=slug))
+        refused = self._protected(kind, path)
+        if refused:
+            raise PermanentError(refused)
+        fields = _fields(payload.get("fields"), new=True)
+        # As WordPress and Shopify do, a taken address gets a number.
+        taken, n = path, 2
+        while self._at(account.account_ref, taken) is not None:
+            taken = site_paths.normalize(template.format(slug=f"{slug}-{n}"))
+            n += 1
+        digest = hashlib.sha256(
+            f"{account.account_ref}|{_sent_as(action)}|{taken}".encode()
+        ).hexdigest()
+        page = _Page(
+            ref=f"sim{self.cms[:2]}_{digest[:16]}",
+            account_ref=account.account_ref,
+            kind=kind,
+            path=taken,
+            fields={k: v for k, v in fields.items() if v},
+            made_by=_sent_as(action),
+        )
+        self._cms.pages[page.ref] = page
+        return page
+
+    def _update(self, account: Account, action: ApprovedAction, stale_public: bool) -> _Page:
+        payload = action.payload
+        page = self._cms.pages.get(str(payload.get("ref", "")))
+        if page is None or page.account_ref != account.account_ref:
+            raise PermanentError(f"{NAMES[self.cms]} has no such page on this site")
+        refused = self._protected(page.kind, page.path)
+        if refused:
+            raise PermanentError(refused)
+        fields = _fields(payload.get("fields"), new=False)
+        if all(page.fields.get(k, "") == v for k, v in fields.items()):
+            # Already reads as asked: a retry after a lost answer changes nothing more.
+            return page
+        if str(payload.get("base_version", "")) != str(page.version):
+            raise PermanentError(
+                f"the page changed on the site since it was read (version {page.version}, "
+                f"not {payload.get('base_version')})"
+            )
+        before = dict(page.fields)
+        page.fields.update(fields)
+        page.fields = {k: v for k, v in page.fields.items() if v}
+        page.version += 1
+        page.changed_by.append(_sent_as(action))
+        page.updated_at = datetime.now(UTC)
+        page.public_fields = before if stale_public else None
+        return page
+
+    async def execute(self, account: Account, action: ApprovedAction) -> ExecutionResult:
+        self._demo_only(account)
+        if action.action_type not in self.profile.actions:
+            raise PermanentError(f"{NAMES[self.cms]} does not support {action.action_type}")
+        simulate = _failure(account, action)
+        if simulate == "auth_expired":
+            raise AuthExpiredError("simulated sign-in expired")
+        if simulate == "rate_limited":
+            raise RateLimitedError(60)
+        key = (account.account_ref, _sent_as(action))
+        self._cms.sends[key] += 1
+        n = self._cms.sends[key]
+        if simulate == "fail":
+            raw = json.dumps({"error": "simulated rejection"}).encode()
+            return ExecutionResult("failed", None, raw, "simulated rejection")
+        if simulate == "lost_once" and n == 1:
+            return ExecutionResult("unknown", None, b"", "simulated timeout before arrival")
+        if simulate == "transient_once" and n == 1:
+            raise TransientError("simulated 503")
+        if action.action_type == "website.publish_new_page":
+            page = self._new(account, action)
+        else:
+            page = self._update(account, action, simulate == "stale_public")
+        if simulate == "unknown":
+            return ExecutionResult("unknown", None, b"", "simulated timeout after send")
+        return ExecutionResult("succeeded", page.ref, self._read(page).raw)
+
+    async def verify_execution(
+        self, account: Account, action: ApprovedAction, result: ExecutionResult
+    ) -> Verification:
+        if result.status != "succeeded" or result.platform_ref is None:
+            return Verification(False, f"execution {result.status}")
+        page = await self.read_page(account, result.platform_ref)
+        if page is None or page.status != "live":
+            return Verification(False, f"{NAMES[self.cms]} does not return this page as live")
+        asked = action.payload.get("fields")
+        if isinstance(asked, dict) and any(page.fields.get(k, "") != v for k, v in asked.items()):
+            return Verification(False, f"{NAMES[self.cms]} returns another version of the page")
+        public = await self.fetch_public(account, page.path)
+        if public.status_code != 200:
+            return Verification(False, f"the public address answered {public.status_code}")
+        if public.body != self.render(dict(page.fields)):
+            return Verification(False, "the public address still serves the page as it was")
+        return Verification(
+            True,
+            f"read back from simulated {NAMES[self.cms]}; the public address answered 200 "
+            "with this version",
+            page.url,
+        )
+
+    async def find_made(self, account: Account, action: ApprovedAction) -> ExecutionResult | None:
+        self._demo_only(account)
+        sent_as = _sent_as(action)
+        for page in self._account_pages(account.account_ref):
+            if page.made_by == sent_as or sent_as in page.changed_by:
+                return ExecutionResult("succeeded", page.ref, self._read(page, "found").raw)
+        return None

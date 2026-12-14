@@ -62,3 +62,31 @@ the Phase 5 notes in docs/ENGINEERING_BACKLOG.md) and serves only `demo` account
   `content.delete` (every twin) takes it down; the read then returns the edited post or
   none. Sending either twice leaves the post the same. Sends are counted by `change_id`,
   so `lost_once` loses only a change's first send.
+
+## CMS twins (backlog 6.2.1)
+
+`SimulatedSite(cms)` in `website.py`, platform keys `simulated_wordpress`,
+`simulated_shopify` and `simulated_webflow`, channel `website`, actions
+`website.content_update` and `website.publish_new_page`. Each mirrors what its CMS lets an
+API change, as read in the official docs on 2026-12-14 (links in
+docs/ENGINEERING_BACKLOG.md, Phase 6): WordPress pages and posts (WooCommerce's cart,
+checkout and account pages refused although they are ordinary pages there), Shopify pages
+and blog articles (no theme, checkout or policy writes), Webflow CMS items only (static
+pages read only). `profile.website` says so (kinds, the address each new page gets,
+protected kinds and paths, staging, how a change is verified).
+
+- Each account's site starts with a few pages, protected ones among them, and answers at
+  `https://<account>.<cms>.simulated.invalid` (RFC 2606, never resolves); `fetch_public`
+  serves its live pages from memory, so verification reads the CMS and the public address.
+- `website.publish_new_page`: payload `{kind, slug, fields{title, body, excerpt, meta_title,
+  meta_description}, change_id}`. Not idempotent: a second send makes a second page, its
+  address suffixed `-2`, as WordPress and Shopify do; `find_made` finds what a change made.
+- `website.content_update`: payload `{ref, base_version, fields, change_id}`. Refused when
+  the page changed since `base_version`, unless it already reads as asked (a retry after a
+  lost answer). Rollback is the same action with the stored fields.
+- Writes to protected kinds or pages are refused by the twin itself (`PermanentError`), a
+  second check after `mos.website.zones`.
+- Failure injection as for the publishing twins, plus `stale_public`: the change is made
+  but the public address keeps serving the page as it was, so verification fails.
+- `edit_on_site()` changes a page as a person in the CMS would; `made()` and `sent()` count
+  pages and sends for tests.

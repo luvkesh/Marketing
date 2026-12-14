@@ -94,7 +94,7 @@ layers = [
   "mos.platform_admin",
   "mos.agent_context | mos.search",
   "mos.community",
-  "mos.publishing",
+  "mos.publishing | mos.website",
   "mos.creative",
   "mos.planning",
   "mos.opportunities",

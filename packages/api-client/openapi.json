@@ -12249,8 +12249,26 @@
       "QaCheckOut": {
         "properties": {
           "check": {
+            "description": "A check's key, or the reviewing agent's id (AI review).",
             "title": "Check",
             "type": "string"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "AI review only.",
+            "title": "Confidence"
           },
           "findings": {
             "items": {
@@ -12266,6 +12284,23 @@
             ],
             "title": "Outcome",
             "type": "string"
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "enum": [
+                  "pass",
+                  "revise",
+                  "reject"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "AI review only.",
+            "title": "Verdict"
           },
           "version": {
             "title": "Version",
@@ -12302,6 +12337,35 @@
           "rule": {
             "title": "Rule",
             "type": "string"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "enum": [
+                  "blocking",
+                  "major",
+                  "minor"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "AI review issues only.",
+            "title": "Severity"
+          },
+          "suggestion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "AI review issues only.",
+            "title": "Suggestion"
           }
         },
         "required": [
@@ -12339,6 +12403,19 @@
       },
       "QaReviewOut": {
         "properties": {
+          "agent_execution_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The reviewing agent's run (AI review).",
+            "title": "Agent Execution Id"
+          },
           "channel_adaptation_id": {
             "anyOf": [
               {
@@ -12455,6 +12532,7 @@
           "check_versions",
           "requested_by_type",
           "requested_by_id",
+          "agent_execution_id",
           "created_at"
         ],
         "title": "QaReviewOut",

@@ -524,8 +524,9 @@ QA_OUTCOMES = ("passed", "failed")
 
 class QaReview(IdMixin, Base):
     """One run of the deterministic checks on one version of a brief, master content or a
-    channel adaptation (backlog 4.4.1). ``checks`` holds each check's key, version, outcome
-    and findings; a finding names the field and the rule. Append-only."""
+    channel adaptation (backlog 4.4.1), or an AI review of one (stage ``final``, 4.4.2).
+    ``checks`` holds each check's key, version, outcome and findings; a finding names the
+    field and the rule. Append-only."""
 
     __tablename__ = "qa_review"
     __table_args__ = (
@@ -557,6 +558,19 @@ class QaReview(IdMixin, Base):
         CheckConstraint(_in("outcome", QA_OUTCOMES), name="outcome_valid"),
         CheckConstraint(_in("requested_by_type", ACTOR_TYPES), name="requester_valid"),
         CheckConstraint("jsonb_typeof(checks) = 'array'", name="checks_listed"),
+        ForeignKeyConstraint(
+            ["organization_id", "agent_execution_id"],
+            ["agent_execution.organization_id", "agent_execution.id"],
+        ),
+        CheckConstraint(
+            "(stage = 'final') = (agent_execution_id IS NOT NULL)", name="ai_review_names_its_run"
+        ),
+        Index(
+            "uq_qa_review_agent_execution",
+            "agent_execution_id",
+            unique=True,
+            postgresql_where=text("agent_execution_id IS NOT NULL"),
+        ),
         Index("ix_qa_review_brief", "content_brief_id", "created_at"),
         Index("ix_qa_review_master", "master_content_id", "created_at"),
         Index("ix_qa_review_adaptation", "channel_adaptation_id", "created_at"),
@@ -576,6 +590,8 @@ class QaReview(IdMixin, Base):
     check_versions: Mapped[list[str]] = mapped_column(ARRAY(String(60)))
     requested_by_type: Mapped[str] = mapped_column(String(10))
     requested_by_id: Mapped[UUID | None]
+    # An AI review (stage final): the reviewing agent's run (backlog 4.4.2).
+    agent_execution_id: Mapped[UUID | None]
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=text("now()")
     )

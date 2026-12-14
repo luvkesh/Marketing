@@ -2,7 +2,8 @@ import { Badge, Card, EmptyState, Field, Input, PageHeader, Select } from "@mos/
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
-import { defaultWindow, platformLabel, statusTone } from "@/lib/integrations";
+import { platformLabel, statusTone } from "@/lib/integrations";
+import { defaultWindow } from "@/lib/periods";
 
 import { connectAccount, revokeAccount, syncAccount } from "./actions";
 

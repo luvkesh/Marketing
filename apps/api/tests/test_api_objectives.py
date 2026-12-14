@@ -189,7 +189,10 @@ async def test_viewer_reads_but_cannot_write(client: AsyncClient, test_db: DbHan
         test_db, UUID(org["id"]), await user_id_of(client, owner), "viewer"
     )
     assert (await client.get(f"{base}/objectives", headers=auth(viewer))).status_code == 200
-    assert (await client.get(f"{base}/kpis", headers=auth(viewer))).status_code == 200
+    kpis = await client.get(f"{base}/kpis", headers=auth(viewer))
+    assert kpis.status_code == 200
+    cpc = next(k for k in kpis.json() if k["key"] == "cpc")
+    assert (cpc["inputs"], cpc["decimals"]) == ({"spend": "currency", "clicks": "count"}, 2)
     body = {**OBJ, "name": "x", "category": "sales"}
     r = await client.post(f"{base}/objectives", json=body, headers=auth(viewer))
     assert r.status_code == 403

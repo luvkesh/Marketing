@@ -1,0 +1,103 @@
+/**
+ * Formatting for numbers that leave the API in the MetricValue envelope. Values arrive as
+ * decimal strings and are formatted with Intl's exact string support, never via floats.
+ */
+import { exponent } from "./money";
+
+export type Classification = "measured" | "calculated" | "estimated" | "forecast" | "proxy" | "unavailable";
+
+const fractionDigits = (value: string): number => {
+  const dot = value.indexOf(".");
+  return dot === -1 ? 0 : value.length - dot - 1;
+};
+
+const decimalOk = (value: string): boolean => /^-?\d+(\.\d+)?$/.test(value);
+
+function plain(value: string, locale: string): string {
+  const digits = fractionDigits(value);
+  return new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(
+    value as unknown as number,
+  );
+}
+
+/** A KPI value in its unit: "4.25%", "₹12.40", "3.10×", "1,20,000". */
+export function formatMetric(value: string, unit: string, currency: string | null, locale = "en-IN"): string {
+  if (!decimalOk(value)) return value;
+  if (unit === "currency" && currency) {
+    const digits = fractionDigits(value);
+    return new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency,
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    }).format(value as unknown as number);
+  }
+  const n = plain(value, locale);
+  if (unit === "percent") return `${n}%`;
+  if (unit === "ratio") return `${n}×`;
+  if (unit === "days") return `${n} ${value === "1" ? "day" : "days"}`;
+  return n;
+}
+
+/** Integer minor units as a decimal string in major units: "129950" INR → "1299.50". */
+export function minorToMajor(minor: string, currency: string): string {
+  const match = /^(-?)(\d+)(?:\.0+)?$/.exec(minor);
+  if (!match) return minor;
+  const [, sign, whole] = match;
+  const digits = exponent(currency);
+  if (digits === 0) return `${sign}${whole}`;
+  const padded = whole!.padStart(digits + 1, "0");
+  return `${sign}${padded.slice(0, -digits)}.${padded.slice(-digits)}`;
+}
+
+/** A raw input or observation: money inputs are minor units of `currency`. */
+export function formatInput(value: string | null, unit: string, currency: string | null, locale = "en-IN"): string {
+  if (value === null) return "missing";
+  if (unit === "currency") {
+    return currency ? formatMetric(minorToMajor(value, currency), "currency", currency, locale) : `${value} (minor units)`;
+  }
+  return formatMetric(value, unit === "percent" || unit === "ratio" ? "count" : unit, null, locale);
+}
+
+export const CLASSIFICATION_LABELS: Record<Classification, string> = {
+  measured: "Measured",
+  calculated: "Calculated",
+  estimated: "Estimated",
+  forecast: "Forecast",
+  proxy: "Proxy",
+  unavailable: "Unavailable",
+};
+
+/** UI_UX_DESIGN_SYSTEM.md §5: how each classification is drawn. */
+export function treatment(classification: string): { className: string; chip?: string; title: string } {
+  switch (classification) {
+    case "measured":
+      return { className: "", title: "Measured by the platform" };
+    case "calculated":
+      return { className: "", title: "Calculated from measured inputs with a registry formula" };
+    case "estimated":
+      return { className: "underline decoration-dotted underline-offset-4", chip: "estimated", title: "Estimated, not measured" };
+    case "forecast":
+      return { className: "italic", chip: "forecast", title: "Forecast, not yet observed" };
+    case "proxy":
+      return { className: "", chip: "proxy", title: "A proxy for the KPI, not the KPI itself" };
+    default:
+      return { className: "text-fg-muted", title: "Unavailable" };
+  }
+}
+
+/**
+ * A stored calculation keeps `{observations, sums, context}` in `inputs`; the inspector
+ * shows the summed inputs and the context the formula used.
+ */
+export function storedInputs(inputs: Record<string, unknown>): {
+  sums: [string, string | null][];
+  context: [string, string][];
+} {
+  const record = (v: unknown): Record<string, unknown> =>
+    v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
+  return {
+    sums: Object.entries(record(inputs.sums)).map(([k, v]) => [k, v === null || v === undefined ? null : String(v)]),
+    context: Object.entries(record(inputs.context)).map(([k, v]) => [k, String(v)]),
+  };
+}

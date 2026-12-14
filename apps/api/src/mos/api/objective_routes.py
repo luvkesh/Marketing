@@ -113,7 +113,9 @@ class KpiOut(BaseModel):
     unit: str
     direction: str
     formula: str
+    inputs: dict[str, str] = Field(description="Input metric keys and their units.")
     classification: str
+    decimals: int
     notes: str | None
 
 
@@ -135,7 +137,9 @@ async def list_kpis(s: Read) -> list[KpiOut]:
             unit=k.unit,
             direction=k.direction,
             formula=k.formula,
+            inputs=dict(k.inputs),
             classification=k.classification,
+            decimals=k.decimals,
             notes=k.notes,
         )
         for k in registry().latest()

@@ -1,5 +1,6 @@
 """HTTP-level tests: authentication, cross-tenant access, role matrix, owner rules."""
 
+import asyncio
 import time
 from collections.abc import AsyncIterator
 from uuid import UUID
@@ -70,6 +71,16 @@ async def test_first_login_provisions_user_and_org_flow(client: AsyncClient) -> 
     ]
     brands = (await client.get(f"/api/v1/orgs/{org['id']}/brands", headers=auth(sub))).json()
     assert [b["name"] for b in brands] == ["Main"]
+
+
+async def test_concurrent_first_requests_share_one_user(client: AsyncClient) -> None:
+    # A new user's first page load sends several API calls at once.
+    sub = _sub()
+    responses = await asyncio.gather(
+        *(client.get("/api/v1/me", headers=auth(sub)) for _ in range(6))
+    )
+    assert [r.status_code for r in responses] == [200] * 6
+    assert len({r.json()["id"] for r in responses}) == 1
 
 
 # --- cross-tenant ----------------------------------------------------------------------

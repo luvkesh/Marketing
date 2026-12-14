@@ -2280,6 +2280,10 @@
             "title": "Classification",
             "type": "string"
           },
+          "decimals": {
+            "title": "Decimals",
+            "type": "integer"
+          },
           "direction": {
             "title": "Direction",
             "type": "string"
@@ -2287,6 +2291,14 @@
           "formula": {
             "title": "Formula",
             "type": "string"
+          },
+          "inputs": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Input metric keys and their units.",
+            "title": "Inputs",
+            "type": "object"
           },
           "key": {
             "title": "Key",
@@ -2324,7 +2336,9 @@
           "unit",
           "direction",
           "formula",
+          "inputs",
           "classification",
+          "decimals",
           "notes"
         ],
         "title": "KpiOut",

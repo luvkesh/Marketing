@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #41 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #42 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,9 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "chaos test" (stacked on the weekly review): P2 exit criterion 1, a workflow survives a worker killed mid-run without duplicate side effects.
+  - Agent activities heartbeat while they run (model calls can take minutes), with a heartbeat timeout on the activity (60 s; `AgentTaskRequest.heartbeat_seconds`), so a killed worker is noticed in about a minute, not after the 30-minute limit. Crashed attempts retry after 5 s, doubling.
+  - `tests/test_chaos.py` starts an agents worker as its own process, waits until it is inside the model call with the run's transaction open, kills it with SIGKILL, and lets a second worker finish: one execution, each task transition once, one ledger row, and the finishing attempt is the second. Run 3 times locally: 3 passes, about 17 s each.
 - P2 PR "weekly review" (stacked on agent tasks): backlog 2.3.7 acceptance, an end-to-end workflow with the three first agents on the platform's own data.
   - `WeeklyReview` workflow (`mos.orchestration.weekly_review`): measurement calculates the period's KPIs in one realm; the data analyst and the CMO planner run in parallel as `AgentTask` children (planning is skipped, with a note, until the brand has objective weights); the Brand Guardian reviews the narrative with confirmed guidelines, approved claims and prohibited terms; the verdict is applied as the reviewing agent, never the author. People then review in `qa_review`.
   - Verified locally against the Temporal dev server on synced demo data: 4 tests (a banned word turns the guardian's pass into a revision; a clean narrative is approved; every step can run twice; an agent cannot review its own work).
@@ -261,6 +264,7 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 - Effort estimates assume ~4 engineers + 1 designer; no calendar dates assigned (per PRD).
 - Cost model has structure only; unit prices are to be measured in P2.
 - Nothing is deployed. All verification so far is local and CI.
+- A worker killed after the model answered but before its transaction committed loses that call's `model_usage` row (the gateway writes the ledger in the caller's transaction), so the spend quota does not see it. Fix planned with cost attribution (2.7.1): record the call in its own transaction before and after the provider call.
 
 ## Open decisions
 | ID | Decision | Why it matters | Proposed default |

@@ -5,7 +5,7 @@ from datetime import date
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class SyncRequest(BaseModel):
@@ -41,6 +41,9 @@ class AgentTaskRequest(BaseModel):
     model_config = ConfigDict(frozen=True)
     org_id: UUID
     task_id: UUID
+    # A worker that stops heartbeating for this long is taken for dead and the attempt is
+    # retried on another worker (tests shorten it).
+    heartbeat_seconds: int = Field(default=60, ge=2, le=600)
 
     @property
     def workflow_id(self) -> str:

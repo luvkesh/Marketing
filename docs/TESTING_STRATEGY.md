@@ -15,7 +15,7 @@ Status: Phase 0 draft v0.1. Rule: no critical feature is "complete" without pass
 | Performance | k6 (API), Temporal load scripts | weekly + pre-release |
 | Accessibility | axe-core in Playwright, Storybook a11y | every PR |
 | Security | Semgrep (security packs + project rules in `tools/semgrep`), gitleaks, pip-audit, pnpm audit, container image scanning, ZAP baseline | every PR / nightly |
-| Chaos / recovery | kill workers, drop Redis, provider outages | nightly |
+| Chaos / recovery | kill workers, drop Redis, provider outages. Built (P2): `tests/test_chaos.py` kills an agents worker with SIGKILL inside a model call and checks the task finishes once on another worker | every PR (Temporal step); more scenarios nightly |
 | Backup restore | restore to scratch env + verification queries | monthly (automated), quarterly drill |
 
 ## 2. Coverage expectations

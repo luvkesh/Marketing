@@ -121,7 +121,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
@@ -177,7 +177,7 @@ jobs:
           uv run alembic upgrade head && uv run python -m mos.cli db-bootstrap
           && uv run python -m mos.cli db-bootstrap --role platform
       - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
@@ -308,7 +308,7 @@ jobs:
           uv export --all-packages --frozen --no-hashes --no-emit-workspace -o /tmp/requirements.txt
           uvx pip-audit -r /tmp/requirements.txt --strict
       - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: JS dependency audit (production deps)

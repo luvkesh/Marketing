@@ -194,7 +194,7 @@ async def analyse(
 ) -> runtime.Execution:
     definition = registry().get(ANALYST, 1)
     assert definition is not None
-    assert definition.status == "draft"
+    assert definition.status == "active"
     gateway = Gateway({"anthropic": primary, "backup": Scripted()}, ROUTES, BACKUP_PRICES)
     ctx = OrgContext(org_id=UUID(b["org"]), actor_type="system", actor_id=None)
     payload = request([UUID(f) for f in given]).model_dump(mode="json")

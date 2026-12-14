@@ -102,7 +102,7 @@ def analysts(*, active: bool = True) -> list[AgentDefinition]:
 
 @pytest.fixture
 def active_analyst(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The real definitions, with the analyst active (it is a draft until a live eval)."""
+    """The real definitions, with the analyst active."""
     real = [d for d in registry.registry().versions() if d.id != suggestions.ANALYST]
     agents = registry.Registry(real + analysts())
     monkeypatch.setattr(agent_tasks, "registry", lambda: agents)
@@ -244,8 +244,13 @@ async def test_viewers_read_suggestions_but_do_not_ask(
 
 @pytest.mark.integration
 async def test_without_an_active_analyst_the_request_fails_saying_so(
-    client: AsyncClient, test_db: DbHandles
+    client: AsyncClient,
+    test_db: DbHandles,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    real = [d for d in registry.registry().versions() if d.id != suggestions.ANALYST]
+    agents = registry.Registry(real + analysts(active=False))
+    monkeypatch.setattr(agent_tasks, "registry", lambda: agents)
     b = await brand(client)
     await finding(b, "Hill stations")
     asked = (await ask(client, b)).json()

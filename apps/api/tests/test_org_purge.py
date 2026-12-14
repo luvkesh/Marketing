@@ -288,6 +288,7 @@ async def test_the_plan_deletes_children_before_parents(purge_maker: Maker) -> N
         "asset_version": ("storage_key", "editable_source_storage_key"),
         "data_export": ("storage_key",),
         "knowledge_document": ("storage_key",),
+        "research_site_read": ("listed_storage_key",),
         "research_source": ("snapshot_storage_key", "text_storage_key"),
         "sync_run": ("raw_storage_key",),
     }

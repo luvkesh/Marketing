@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #69 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #70 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,12 +12,18 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "Search Console connector" (stacked on the sign-in pages): backlog 2.6.5, the Search Console part.
+  - `mos.connectors.search_console` (platform `search_console`, channel `organic_search`, Google sign-in with `webmasters.readonly`), built from the official docs read 2026-12-13 (links on the profile and in its README). At sign-in it lists the sites the person can read (owners, full and restricted users; domain properties shown as "example.com (domain)"). A sync (`daily_search`, at most 92 days) asks Search Analytics for final data grouped by date, keeps the answer as the raw payload and parses `clicks`, `impressions` and `position_impressions` (average position times impressions, so the `avg_search_position` KPI weights by impressions).
+  - Missing is not zero: Google omits days without data and only final data is read, so a day with no row has no number. Fractional or negative counts, positions below 1 and days outside the window are refused. 429 without Retry-After waits the documented 15 minutes. Syncs every 12 hours and re-reads the last five days (`settlement_days` 4).
+  - GA4 and Search Console now share `mos.connectors.google_api` (bearer calls and error mapping). The web app names it "Google Search Console"; it gets the same "Sign in with Google" button.
+  - Verified: 18 tests against recorded Google answers (conformance kit; site listing and filtering; the encoded site URL and the exact query; parse rules and refusals; every error class without the token; and a site connected from a sign-in, synced by the worker with the sealed sign-in into a live source).
+  - Not yet: branded and non-brand splits (need branded-query rules per brand), a run against a real property (needs the user's Google OAuth client).
 - P2 PR "sign-in pages" (stacked on the GA4 connector): the web half of backlog 2.5.3.
   - Integrations shows "Sign in with Google" for platforms whose sign-in is set up here (GA4), and says what is missing when it is not. It starts the sign-in and sends the person to Google; a sealed cookie, sent only to `/integrations/callback` and deleted after one use, remembers which brand and sign-in the answer is for. The API still checks the single-use state.
   - `/integrations/callback` forwards Google's answer to the API (if the person's app session ended, they sign in and come back with the unused code) and opens the sign-in's page. That page lists the properties the sign-in can read with a Connect button each (an Action Gateway decision), until the 30-minute window ends, or explains in plain words why the sign-in ended (declined, forged link, missing permissions, no properties, expired); the provider's own text is never shown.
   - Expired or disconnected sign-in accounts offer "Sign in again with Google". Sign-in accounts say they are read automatically instead of offering "Sync now".
   - Verified: vitest (88, new: provider names, sign-in messages, the choosing window). Browser tests: the address Google is sent with (client, redirect, scope, PKCE S256, offline access, state), a refusal and a forged return store nothing and the link works once; and choosing one of two properties from a sign-in completed with recorded Google answers (`tests/e2e_complete_sign_in.py`), after which it is a live account that syncs on schedule. A real Google sign-in needs the user's OAuth client.
-  - Not yet: Search Console and Meta, revoking at Google on the last disconnect.
+  - Not yet: Meta, revoking at Google on the last disconnect.
 - P2 PR "GA4 connector" (stacked on sign-in): backlog 2.6.5, the GA4 part, and token refresh in the connector worker.
   - `mos.connectors.ga4` (platform `ga4`, channel `website`, Google sign-in with `analytics.readonly`), built from the official docs read 2026-12-13 (links on the profile and in its README). At sign-in it lists every property the person can read (Admin API account summaries, paged). A sync (`daily_traffic`, at most 92 days) makes two Data API reports, daily sessions and engaged sessions, and daily sessions by default channel group, keeps both answers as the raw payload and parses `sessions`, `engaged_sessions` and `organic_sessions` from it.
   - Missing is not zero: a day Google sent nothing for has no number (withheld under privacy thresholds); organic sessions are zero only when the day has channel rows and none from Organic Search, and have no number when Google rolled rows into "(other)"; a sampled report is an estimate and is stored as missing; a report cut short or a fractional count is refused. 401/403 mark the account expired, 429 waits, 5xx retries.

@@ -13,7 +13,9 @@ describe("sealed cookies", () => {
 
   it("rejects tampering, another purpose, another secret and expiry", async () => {
     const token = await seal({ a: 1 }, SECRET, "p", later());
-    const flipped = token.slice(0, -2) + (token.endsWith("A") ? "B" : "A") + token.slice(-1);
+    // Change a full-width character of the authentication tag to a different one.
+    const flipped = token.slice(0, -2) + (token.at(-2) === "A" ? "B" : "A") + token.slice(-1);
+    expect(flipped).not.toBe(token);
     expect(await unseal(flipped, SECRET, "p")).toBeNull();
     expect(await unseal(token, SECRET, "other")).toBeNull();
     expect(await unseal(token, "y".repeat(40), "p")).toBeNull();

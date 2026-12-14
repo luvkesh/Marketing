@@ -16,6 +16,7 @@ describe("integrations helpers", () => {
   it("labels platforms", () => {
     expect(platformLabel("simulated_social")).toBe("Simulated social");
     expect(platformLabel("ga4")).toBe("Google Analytics 4");
+    expect(platformLabel("search_console")).toBe("Google Search Console");
   });
 
   it("never colours a revoked account as healthy", () => {

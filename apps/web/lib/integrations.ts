@@ -1,6 +1,6 @@
 import type { Tone } from "@mos/ui";
 
-const NAMES: Record<string, string> = { ga4: "Google Analytics 4" };
+const NAMES: Record<string, string> = { ga4: "Google Analytics 4", search_console: "Google Search Console" };
 
 /** "ga4" → "Google Analytics 4"; otherwise "simulated_social" → "Simulated social". */
 export function platformLabel(platform: string): string {

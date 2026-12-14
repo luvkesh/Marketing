@@ -149,7 +149,8 @@ class ApprovalWaitWorkflow:
     """Waits for a person's decision on one approval, or expires it at its deadline
     (ORCHESTRATION_DESIGN.md §7). Postgres holds the decision; the ``approval_decided``
     signal only says "read it now", and a missed signal is caught at the next recheck. The
-    workflow that submitted the action runs this as a child with ``request.workflow_id``."""
+    outbox relay (``mos.orchestration.relay``) starts it under ``request.workflow_id`` when the
+    approval is requested, and sends the signal when it is decided."""
 
     def __init__(self) -> None:
         self._nudged = False

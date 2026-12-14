@@ -32,6 +32,12 @@ async def test_bootstrap_refuses_odd_role_names() -> None:
         await _bootstrap("mos; DROP ROLE mos_app", "pw", "postgresql+asyncpg://unused/unused")
 
 
+@pytest.mark.parametrize("group", ["pg_write_server_files", "mos", "mos_app; DROP"])
+async def test_bootstrap_grants_only_the_app_and_relay_groups(group: str) -> None:
+    with pytest.raises(SystemExit, match="invalid group role"):
+        await _bootstrap("mos_x", "pw", "postgresql+asyncpg://unused/unused", member_of=group)
+
+
 @pytest.mark.integration
 async def test_bootstrap_creates_then_updates_a_login_role() -> None:
     owner_url = str(get_settings().migration_database_url)
@@ -86,16 +92,26 @@ def test_hosted_settings_reach_s3_with_the_task_role() -> None:
     assert explicit.s3_endpoint_url == "https://s3.example.test"
 
 
-def test_hosted_bootstrap_needs_a_real_password(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize(
+    ("argv", "variable"),
+    [
+        (["db-bootstrap"], "MOS_APP_DB_PASSWORD"),
+        (["db-bootstrap", "--role", "relay"], "MOS_RELAY_DB_PASSWORD"),
+    ],
+)
+def test_hosted_bootstrap_needs_a_real_password(
+    monkeypatch: pytest.MonkeyPatch, argv: list[str], variable: str
+) -> None:
     monkeypatch.setenv("MOS_ENVIRONMENT", "staging")
     monkeypatch.setenv("MOS_AV_SCANNER", "clamd")
     monkeypatch.setenv("MOS_EMBEDDING_PROVIDER", "bedrock_cohere")
     monkeypatch.setenv("MOS_EXECUTION_TOKEN_SECRET", "t" * 40)
     monkeypatch.setenv("MOS_APP_DB_PASSWORD", "short")
-    monkeypatch.setattr(sys, "argv", ["mos", "db-bootstrap"])
+    monkeypatch.setenv("MOS_RELAY_DB_PASSWORD", "short")
+    monkeypatch.setattr(sys, "argv", ["mos", *argv])
     get_settings.cache_clear()
     try:
-        with pytest.raises(SystemExit, match="24\\+ characters"):
+        with pytest.raises(SystemExit, match=f"{variable} must hold a password of 24\\+"):
             main()
     finally:
         get_settings.cache_clear()

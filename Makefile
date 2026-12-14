@@ -4,8 +4,8 @@ up:            ## start local dependencies
 	docker compose -f infra/docker-compose.yml up -d --wait postgres redis minio clamav temporal mailpit
 down:
 	docker compose -f infra/docker-compose.yml down
-migrate:       ## apply migrations, create the local app DB role and MinIO bucket
-	cd apps/api && uv run alembic upgrade head && uv run python -m mos.cli db-bootstrap && uv run python -m mos.cli storage-bootstrap
+migrate:       ## apply migrations, create the local app and relay DB roles and MinIO bucket
+	cd apps/api && uv run alembic upgrade head && uv run python -m mos.cli db-bootstrap && uv run python -m mos.cli db-bootstrap --role relay && uv run python -m mos.cli storage-bootstrap
 install:
 	uv sync --all-packages
 	pnpm install
@@ -13,8 +13,8 @@ api:
 	cd apps/api && uv run uvicorn mos.main:app --reload --port 8000
 web:
 	pnpm dev:web
-worker:        ## run Temporal workers for every pool (needs `make up`)
-	cd apps/api && (uv run python -m mos.cli worker --pool orchestration & uv run python -m mos.cli worker --pool connectors & wait)
+worker:        ## run Temporal workers for every pool and the outbox relay (needs `make up`)
+	cd apps/api && (uv run python -m mos.cli worker --pool orchestration & uv run python -m mos.cli worker --pool connectors & uv run python -m mos.cli worker --pool agents & uv run python -m mos.cli outbox-relay & wait)
 api-client:    ## regenerate the typed web API client after API changes (CI checks it)
 	cd apps/api && uv run python -m mos.cli openapi > ../../packages/api-client/openapi.json
 	pnpm --filter @mos/api-client generate

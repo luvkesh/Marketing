@@ -8,11 +8,13 @@ from uuid import UUID
 
 import pytest
 from httpx import AsyncClient
+from redis.asyncio import Redis
 from sqlalchemy import select, text
-from temporalio.client import Client, WorkflowHandle
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from temporalio.client import Client, WorkflowExecutionStatus, WorkflowHandle
 
 from mos.audit.models import AuditEvent
-from mos.core.config import Settings
+from mos.core.config import Settings, get_settings
 from mos.core.db import tenant_session
 from mos.core.ids import uuid7
 from mos.core.storage import S3ObjectStore
@@ -20,13 +22,17 @@ from mos.governance import service
 from mos.governance.models import Approval
 from mos.orchestration import client as temporal
 from mos.orchestration.queues import task_queue
+from mos.orchestration.relay import Relay, stream_key
 from mos.orchestration.types import ApprovalOutcome, ApprovalWaitRequest
 from mos.orchestration.worker import Dependencies, build_worker
 from mos.orchestration.workflows import ApprovalWaitWorkflow
+from mos.outbox.models import OutboxEvent
+from mos.outbox.relay import relay_batch
 from tests.conftest import DbHandles
 from tests.helpers import first_brand, make_client, new_org, new_sub, user_id_of
 from tests.test_api_governance import Org
 from tests.test_approvals import approval_of, ask, decide
+from tests.test_outbox_relay import drain
 
 pytestmark = pytest.mark.temporal
 
@@ -135,3 +141,55 @@ async def test_the_deadline_expires_the_approval(
             select(AuditEvent.action).where(AuditEvent.entity_id == row.id)
         )
         assert "governance.approval.expired" in actions.all()
+
+
+@pytest.mark.usefixtures("waiting")
+async def test_the_relay_starts_the_wait_and_signals_the_decision(
+    temporal_client: Client,
+    settings: Settings,
+    test_db: DbHandles,
+    org: Org,
+    relay_maker: async_sessionmaker[AsyncSession],
+) -> None:
+    await drain(relay_maker)  # earlier tests' approvals would start waits of their own
+    redis = Redis.from_url(str(get_settings().redis_url))
+    relay = Relay(redis, temporal_client, task_queue(settings, "orchestration"), maxlen=100)
+    try:
+        row = await approval_of(test_db, org, await ask(test_db, org))
+        assert await relay_batch(relay_maker, relay.deliver) >= 1
+        request = ApprovalWaitRequest(org_id=org.org_id, approval_id=row.id)
+        handle = temporal_client.get_workflow_handle_for(
+            ApprovalWaitWorkflow.run, request.workflow_id
+        )
+        started = await handle.describe()
+        assert started.status == WorkflowExecutionStatus.RUNNING
+        async with relay_maker() as session:
+            events = {
+                e.event_type: e
+                for e in await session.scalars(
+                    select(OutboxEvent).where(OutboxEvent.entity_id == row.id)
+                )
+            }
+        # Delivered again (at least once): the running wait is joined, not restarted.
+        await relay.deliver(events["governance.approval.requested"])
+        assert (await handle.describe()).run_id == started.run_id
+
+        await decide(test_db, org, row.id, approve=True)
+        assert await relay_batch(relay_maker, relay.deliver) >= 1
+        # Rechecks are 15 minutes apart, so only the relayed signal ends the wait this soon.
+        assert await outcome(handle) == "approved"
+
+        # Redelivered after the wait ended: no new wait starts and the signal is ignored.
+        async with relay_maker() as session:
+            for event in await session.scalars(
+                select(OutboxEvent).where(OutboxEvent.entity_id == row.id).order_by(OutboxEvent.id)
+            ):
+                await relay.deliver(event)
+        finished = await handle.describe()
+        assert (finished.run_id, finished.status) == (
+            started.run_id,
+            WorkflowExecutionStatus.COMPLETED,
+        )
+    finally:
+        await redis.delete(stream_key(org.org_id))
+        await redis.aclose()

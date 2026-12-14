@@ -1,0 +1,139 @@
+"use client";
+
+import { Button, Field, InlineAlert, Input, Select } from "@mos/ui";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+
+import { IMAGE_TYPES, IN_PROGRESS, type ImageType, imageType } from "@/lib/assets";
+
+type Step = "idle" | "uploading" | "checking";
+
+interface Actions {
+  start: (file: {
+    title: string;
+    kind: "image" | "logo";
+    filename: string;
+    contentType: ImageType;
+    size: number;
+    tags: string[];
+  }) => Promise<
+    | { ok: true; assetId: string; versionId: string; url: string; fields: Record<string, string> }
+    | { ok: false; error: string }
+  >;
+  complete: (versionId: string) => Promise<string | null>;
+  status: (versionId: string) => Promise<string>;
+  refresh: () => Promise<void>;
+}
+
+const RESULT: Record<string, string> = {
+  stored: "Uploaded and checked.",
+  duplicate: "The brand already has this exact file; the existing version is kept.",
+  rejected: "The file was refused by the checks.",
+  quarantined: "Malware was found; the file was deleted.",
+  failed: "The checks could not run. Try again later.",
+};
+
+/**
+ * Uploads an image straight to object storage with the presigned POST from the API, asks
+ * the API to check it (type, malware, hash, size, near-duplicates) and waits for the result.
+ * Without ``newAsset`` it uploads the next version of an existing asset.
+ */
+export function AssetUpload({ actions, maxBytes, newAsset = true }: { actions: Actions; maxBytes: number; newAsset?: boolean }) {
+  const router = useRouter();
+  const [step, setStep] = useState<Step>("idle");
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<string | null>(null);
+
+  async function submit(form: HTMLFormElement) {
+    const data = new FormData(form);
+    const file = data.get("file");
+    if (!(file instanceof File) || file.size === 0) return setError("Choose an image.");
+    const type = imageType(file);
+    if (!type) return setError("Use a PNG, JPEG or WebP image.");
+    if (file.size > maxBytes) return setError("The file is larger than the upload limit.");
+    setError(null);
+    setResult(null);
+    setStep("uploading");
+    const ticket = await actions.start({
+      title: String(data.get("title") || file.name).slice(0, 200),
+      kind: data.get("kind") === "logo" ? "logo" : "image",
+      filename: file.name.slice(0, 255),
+      contentType: type,
+      size: file.size,
+      tags: String(data.get("tags") ?? "")
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean),
+    });
+    if (!ticket.ok) {
+      setStep("idle");
+      return setError(ticket.error);
+    }
+    const body = new FormData();
+    for (const [k, v] of Object.entries(ticket.fields)) body.append(k, v);
+    body.append("file", file);
+    const sent = await fetch(ticket.url, { method: "POST", body }).catch(() => null);
+    if (!sent?.ok) {
+      setStep("idle");
+      return setError("The file could not be sent to storage. Try again.");
+    }
+    const problem = await actions.complete(ticket.versionId);
+    if (problem) {
+      setStep("idle");
+      return setError(problem);
+    }
+    setStep("checking");
+    let status = "verifying";
+    for (let i = 0; i < 60 && IN_PROGRESS.has(status); i++) {
+      await new Promise((r) => setTimeout(r, i < 5 ? 500 : 2000));
+      status = await actions.status(ticket.versionId);
+    }
+    setStep("idle");
+    setResult(status);
+    form.reset();
+    await actions.refresh();
+    router.refresh();
+  }
+
+  return (
+    <form
+      className="flex flex-col gap-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void submit(e.currentTarget);
+      }}
+    >
+      {error ? <InlineAlert tone="danger" title={error} /> : null}
+      {result ? (
+        <InlineAlert
+          tone={result === "stored" ? "success" : IN_PROGRESS.has(result) ? "info" : "warning"}
+          title={RESULT[result] ?? (IN_PROGRESS.has(result) ? "Still being checked." : `Finished: ${result}.`)}
+        />
+      ) : null}
+      {newAsset ? (
+        <>
+          <Field id="upload-title" label="Title">
+            <Input id="upload-title" name="title" maxLength={200} required />
+          </Field>
+          <Field id="upload-kind" label="Kind">
+            <Select id="upload-kind" name="kind" defaultValue="image">
+              <option value="image">Image</option>
+              <option value="logo">Logo</option>
+            </Select>
+          </Field>
+          <Field id="upload-tags" label="Tags (optional)" hint="Separate tags with commas.">
+            <Input id="upload-tags" name="tags" maxLength={500} />
+          </Field>
+        </>
+      ) : null}
+      <Field id="upload-file" label="Image" hint={`PNG, JPEG or WebP, up to ${Math.round(maxBytes / 1024 / 1024)} MB.`}>
+        <Input id="upload-file" name="file" type="file" accept={IMAGE_TYPES.join(",")} required className="py-1.5" />
+      </Field>
+      <div>
+        <Button type="submit" disabled={step !== "idle"}>
+          {step === "uploading" ? "Uploading…" : step === "checking" ? "Checking…" : newAsset ? "Upload" : "Upload new version"}
+        </Button>
+      </div>
+    </form>
+  );
+}

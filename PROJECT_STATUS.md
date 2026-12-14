@@ -12,6 +12,11 @@ Last updated: 2026-12-14 · Current phase: **P3 Research & planning (started 202
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P3 PR "Opportunity analyst": backlog 3.3.3, part 1 (the workflow recording its candidates for people to accept, and the page, come next).
+  - `d3.opportunity_analyst@1` (draft until a live eval with model credentials; `llm_tool_loop`, content strategy): input `opportunity.request@1` (findings, objectives, segments, open topics, an optional focus), output `opportunity.candidates@1` (candidates with topic, description, risks and links; at least one finding each; no score, since code scores accepted opportunities).
+  - Guard: a candidate may link only findings it was given or read with `research.findings.read` in the same run, and only the objectives and segments given, each once (blocking); a repeated topic is flagged.
+  - Eval set of 6 cases (golden, edge, adversarial: instructions and fake ids inside a finding), one with a findings tool stub.
+  - Verified: 6 tests (guard codes, the contract refuses a candidate without a finding or with a score, a scripted run links a finding it read and one with an unknown finding escalates, the eval set fits the contract and the allowed tools); agent, eval, runtime, validation and research agent suites pass.
 - P3 PR "Research questions": backlog 3.1.5, part 2 (the page comes next).
   - A person asks the research agent a question (`POST /research/questions`), with chosen sources or the brand's 30 most recent; at most 3 questions are open per brand. The relay starts `ResearchQuestion`, which runs the agent as an `AgentTask` with its read tools and keeps its answer on the question (migration 0046).
   - Each proposed finding waits for a person: accepting records it as a finding in their name, naming the agent's run (`research_finding.proposed_by_execution_id`), with the finding rules applied again; rejecting keeps an optional note. Nothing becomes a finding without a person.

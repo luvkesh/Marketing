@@ -2,7 +2,7 @@
 agent version uses it; a new shape is a new contract version."""
 
 from datetime import date, datetime
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -248,6 +248,64 @@ class ResearchFindings(_Contract):
     confidence: Confidence
 
 
+# --- d3.opportunity_analyst -----------------------------------------------------------------
+
+
+class FindingRef(_Contract):
+    """An active research finding the analyst may build on."""
+
+    finding_id: UUID
+    topic: str = Field(max_length=200)
+    summary: str = Field(max_length=1_000)
+    evidence_grade: Grade
+    # As recorded, 0 to 100.
+    relevance: int = Field(ge=0, le=100)
+
+
+class ObjectiveRef(_Contract):
+    objective_id: UUID
+    name: str = Field(max_length=200)
+
+
+class SegmentRef(_Contract):
+    segment_id: UUID
+    name: str = Field(max_length=200)
+
+
+class OpportunityRequest(_Contract):
+    brand_name: str = Field(max_length=200)
+    # What the person asking wants opportunities about, if anything in particular.
+    focus: str | None = Field(default=None, max_length=500)
+    findings: list[FindingRef] = Field(min_length=1, max_length=50)
+    objectives: list[ObjectiveRef] = Field(default_factory=list, max_length=20)
+    segments: list[SegmentRef] = Field(default_factory=list, max_length=20)
+    # Topics of the brand's open opportunities, so candidates do not repeat them.
+    existing_topics: list[str] = Field(default_factory=list, max_length=100)
+
+
+class CandidateOpportunity(_Contract):
+    """A content opportunity for people to accept. The score is never the agent's: code
+    scores an accepted opportunity from its links (opportunity-score)."""
+
+    topic: str = Field(min_length=3, max_length=200)
+    description: str = Field(min_length=3, max_length=2_000)
+    risks: list[Annotated[str, Field(min_length=1, max_length=300)]] = Field(
+        default_factory=list, max_length=10
+    )
+    # The findings it rests on: at least one (backlog 3.3.3).
+    finding_ids: list[UUID] = Field(min_length=1, max_length=10)
+    objective_ids: list[UUID] = Field(default_factory=list, max_length=10)
+    segment_ids: list[UUID] = Field(default_factory=list, max_length=10)
+
+
+class OpportunityCandidates(_Contract):
+    summary: str = Field(min_length=3, max_length=1_500)
+    candidates: list[CandidateOpportunity] = Field(default_factory=list, max_length=10)
+    # What the findings could not support.
+    gaps: list[str] = Field(default_factory=list, max_length=10)
+    confidence: Confidence
+
+
 CONTRACTS: dict[str, type[BaseModel]] = {
     "data_analyst.request@1": AnalysisRequest,
     "data_analyst.narrative@1": AnalysisNarrative,
@@ -259,4 +317,6 @@ CONTRACTS: dict[str, type[BaseModel]] = {
     "cmo.monthly_plan@1": MonthlyPlan,
     "research.request@1": ResearchRequest,
     "research.findings@1": ResearchFindings,
+    "opportunity.request@1": OpportunityRequest,
+    "opportunity.candidates@1": OpportunityCandidates,
 }

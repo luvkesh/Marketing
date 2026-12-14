@@ -194,7 +194,9 @@ async def test_qa_checks_the_format_and_assets_and_someone_else_approves(
         "figures_from_claims@1",
         "format_limits@1",
         "licences_valid@1",
+        "logo_present@1",
         "prohibited_terms@1",
+        "text_contrast@1",
     ]
     assert review["channel_adaptation_id"] == a["id"]
     assert problem(await move(t, "marketer", a, "approved")) == (403, "forbidden")

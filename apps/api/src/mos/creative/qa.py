@@ -28,7 +28,13 @@ from mos.brand.service import brand_rules
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.creative import checks, claims, formats, licences, media
-from mos.creative.models import ChannelAdaptation, ContentBrief, MasterContent, QaReview
+from mos.creative.models import (
+    AssetVersion,
+    ChannelAdaptation,
+    ContentBrief,
+    MasterContent,
+    QaReview,
+)
 from mos.planning.calendar import local_of
 from mos.planning.models import CalendarEntry
 
@@ -90,6 +96,30 @@ def _type_of(subject: Subject) -> str:
     return next(name for name, model in _MODEL.items() if isinstance(subject, model))
 
 
+async def _renders(
+    session: AsyncSession, brand_id: UUID, asset_version_ids: list[UUID]
+) -> tuple[list[checks.RenderFacts], list[tuple[str, str]]]:
+    """The rendered images among the versions shown, and the texts drawn on them."""
+    rows = await session.scalars(
+        select(AssetVersion).where(
+            AssetVersion.id.in_(asset_version_ids),
+            AssetVersion.brand_id == brand_id,
+            AssetVersion.origin == "rendered",
+        )
+    )
+    by_id = {v.id: v.generation or {} for v in rows}
+    facts: list[checks.RenderFacts] = []
+    texts: list[tuple[str, str]] = []
+    for i, version_id in enumerate(asset_version_ids):
+        if version_id not in by_id:
+            continue
+        made = by_id[version_id]
+        found = [(str(f["slot"]), str(f["rule"])) for f in made.get("findings", [])]
+        facts.append(checks.RenderFacts(i, found, bool(made.get("logo"))))
+        texts += [(f"asset_version_ids[{i}].{k}", str(v)) for k, v in made.get("texts", {}).items()]
+    return facts, texts
+
+
 async def material(session: AsyncSession, subject: Subject) -> checks.Material:
     entry = await session.get(CalendarEntry, subject.calendar_entry_id)
     if entry is None:
@@ -101,6 +131,8 @@ async def material(session: AsyncSession, subject: Subject) -> checks.Material:
     shown: list[formats.Media] = []
     unusable: list[int] = []
     licensed: list[licences.Shown] = []
+    rendered: list[checks.RenderFacts] = []
+    drawn: list[tuple[str, str]] = []
     copy: dict[str, Any] = {}
     if isinstance(subject, ChannelAdaptation):
         # An adaptation carries its master content's claims, which the brief allowed.
@@ -113,6 +145,7 @@ async def material(session: AsyncSession, subject: Subject) -> checks.Material:
         )
         limits = formats.limits(subject.channel, subject.format)
         copy = subject.copy
+        rendered, drawn = await _renders(session, subject.brand_id, list(subject.asset_version_ids))
     else:
         named = list(subject.claim_ids)
     if isinstance(subject, MasterContent):
@@ -123,7 +156,7 @@ async def material(session: AsyncSession, subject: Subject) -> checks.Material:
     _, banned = await brand_rules(session, subject.brand_id)
     return checks.Material(
         subject_type=_type_of(subject),
-        texts=_texts(subject),
+        texts=_texts(subject) + drawn,
         claim_ids=named,
         claim_texts={c.id: c.claim_text for c in own},
         unusable=await claims.unusable(
@@ -137,6 +170,7 @@ async def material(session: AsyncSession, subject: Subject) -> checks.Material:
         unusable_assets=unusable,
         licences=licensed,
         disclosures={c.id: c.disclosure for c in own if c.disclosure},
+        renders=rendered,
     )
 
 

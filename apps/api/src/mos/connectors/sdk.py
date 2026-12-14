@@ -98,6 +98,25 @@ class Website:
 
 
 @dataclass(frozen=True)
+class Email:
+    """How an email provider sends a brand's campaigns (backlog 6.5.5).
+
+    Messages go out only through the Action Gateway (``email.send``, batched: one decision
+    per campaign, one execution per batch). Every message carries an unsubscribe link and
+    one-click ``List-Unsubscribe`` / ``List-Unsubscribe-Post`` headers (RFC 8058); the
+    provider refuses a message without them. Providers take no idempotency key, so a
+    message whose outcome is unknown is never sent again: its provider events settle it.
+    """
+
+    # The provider's name as people know it ("Amazon SES").
+    name: str
+    # Messages per ``send`` call.
+    max_batch: int
+    # Provider events it reports per message ("delivery", "bounce", "complaint").
+    events: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
 class CapabilityProfile:
     platform: str
     version: str
@@ -135,6 +154,8 @@ class CapabilityProfile:
     publishing: Publishing | None = None
     # What it changes on a website (backlog 6.2.1); None for everything but CMS connectors.
     website: Website | None = None
+    # How it sends email campaigns (backlog 6.5.5); None for everything but email providers.
+    email: Email | None = None
 
 
 # Makes the proof a provider wants with each call made with an access token (Meta's
@@ -232,6 +253,8 @@ class ApprovedAction:
     payload: Mapping[str, Any]
     payload_hash: str
     idempotency_key: str
+    # 0, or which batch of a batched action this execution sends (email.send).
+    batch: int = 0
 
 
 @dataclass(frozen=True)
@@ -375,6 +398,64 @@ class SiteConnector(Connector, Protocol):
     ) -> ExecutionResult | None: ...
 
     async def fetch_public(self, account: Account, path: str) -> PublicPage: ...
+
+
+@dataclass(frozen=True)
+class SendingDomain:
+    """Whether the provider may send as the brand's domain: SPF, DKIM and DMARC records as
+    the provider reads them. A campaign is sent only when all three hold."""
+
+    domain: str
+    spf: bool
+    dkim: bool
+    dmarc: bool
+    detail: str = ""
+
+    @property
+    def ready(self) -> bool:
+        return self.spf and self.dkim and self.dmarc
+
+
+@dataclass(frozen=True)
+class EmailMessage:
+    """One message to one recipient. ``key`` is its idempotency key (campaign and contact)
+    and comes back on the provider's events for it."""
+
+    key: str
+    to: str
+    from_address: str
+    from_name: str
+    subject: str
+    text: str
+    # The approved content's hash: the connector refuses a message whose content is not
+    # the one the gateway decided on.
+    content_hash: str
+    # ``List-Unsubscribe`` and ``List-Unsubscribe-Post`` at least.
+    headers: Mapping[str, str]
+    preheader: str = ""
+    reply_to: str | None = None
+
+
+@dataclass(frozen=True)
+class MessageResult:
+    key: str
+    # "unknown": it may have gone; never sent again (provider events settle it).
+    status: Literal["sent", "failed", "unknown"]
+    provider_ref: str | None
+    error: str | None = None
+
+
+class EmailSender(Connector, Protocol):
+    """An email provider (``profile.email`` is set)."""
+
+    async def domain(self, account: Account) -> SendingDomain: ...
+
+    async def send(
+        self, account: Account, action: ApprovedAction, messages: tuple[EmailMessage, ...]
+    ) -> tuple[MessageResult, ...]:
+        """Sends one batch of an allowed ``email.send``: a result for each message, in order.
+        Raises ``RateLimitedError`` or ``AuthExpiredError`` before sending anything."""
+        ...
 
 
 class SignInConnector(Connector, Protocol):

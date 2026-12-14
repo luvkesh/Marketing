@@ -95,3 +95,25 @@ protected kinds and paths, staging, how a change is verified).
   verification fails, until the page reads as that again (a rollback verifies).
 - `edit_on_site()` changes a page as a person in the CMS would; `made()` and `sent()` count
   pages and sends for tests.
+
+## Email provider twin (`simulated_email`, backlog 6.5.5)
+
+`SimulatedEmail` in `email.py`, platform key `simulated_email`, channel `email`, action
+`email.send` (batched: one gateway decision per campaign, one execution per batch, sent
+with `send(account, action, messages)`; `execute` refuses). It stands in for the provider
+the owner chooses (OD-12; Amazon SES v2 recommended, read 2026-12-14) and sends nothing
+anywhere: messages stay in this process's memory (`sent()`, `times_sent()` for tests).
+
+- Each account sends as `<account>.mail.simulated.invalid`; `domain()` reports SPF, DKIM
+  and DMARC, all present unless the account reference ends in `:no_spf`, `:no_dkim` or
+  `:no_dmarc`.
+- One recipient per message, `max_batch` 50 messages per call. A whole batch is refused,
+  before anything is sent, when a message lacks `List-Unsubscribe` (an HTTPS link) or
+  `List-Unsubscribe-Post: List-Unsubscribe=One-Click` (RFC 8058), is from another domain,
+  or carries content other than the decided `content_hash`.
+- Like SES it takes no idempotency key: the same message sent twice is sent twice, so the
+  engine never resends a message whose outcome is unknown.
+- Failure injection: `:auth_expired` and `:rate_limited` accounts; recipients `fail+…`
+  (refused, mailbox not found) and `lost+…` (sent, answer lost: `unknown`); payload
+  `"simulate": "transient"` (the connection drops after the first message is sent).
+

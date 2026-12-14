@@ -1060,6 +1060,123 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/opportunities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Opportunities
+         * @description Ranked: scored first by score, then coverage, then oldest; unscored last.
+         */
+        get: operations["list_opportunities_api_v1_orgs__org_id__brands__brand_id__opportunities_get"];
+        put?: never;
+        /** Create Opportunity */
+        post: operations["create_opportunity_api_v1_orgs__org_id__brands__brand_id__opportunities_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/opportunities/rescore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rescore Opportunities
+         * @description Brings every open opportunity's stored score up to date.
+         */
+        post: operations["rescore_opportunities_api_v1_orgs__org_id__brands__brand_id__opportunities_rescore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/opportunities/{opportunity_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Opportunity */
+        get: operations["get_opportunity_api_v1_orgs__org_id__brands__brand_id__opportunities__opportunity_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Opportunity */
+        patch: operations["update_opportunity_api_v1_orgs__org_id__brands__brand_id__opportunities__opportunity_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/opportunities/{opportunity_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set Opportunity Status */
+        post: operations["set_opportunity_status_api_v1_orgs__org_id__brands__brand_id__opportunities__opportunity_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/opportunity-weights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Weights */
+        get: operations["get_weights_api_v1_orgs__org_id__brands__brand_id__opportunity_weights_get"];
+        /**
+         * Set Weights
+         * @description Saves a new version and rescores the open opportunities with it.
+         */
+        put: operations["set_weights_api_v1_orgs__org_id__brands__brand_id__opportunity_weights_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/opportunity-weights/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Weights
+         * @description How the open opportunities would score and rank with these weights. Nothing is saved.
+         */
+        post: operations["preview_weights_api_v1_orgs__org_id__brands__brand_id__opportunity_weights_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/products": {
         parameters: {
             query?: never;
@@ -3277,6 +3394,63 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** FactorOut */
+        FactorOut: {
+            /** Basis */
+            basis: {
+                [key: string]: unknown;
+            };
+            /**
+             * Contribution
+             * @description Points of the score from this factor.
+             */
+            contribution: string | null;
+            /**
+             * Factor
+             * @enum {string}
+             */
+            factor: "objective_alignment" | "audience_fit" | "evidence_strength" | "demand_signal" | "effort" | "risk";
+            /** Label */
+            label: string;
+            /**
+             * Reason
+             * @description Why the factor is unavailable.
+             */
+            reason: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            /**
+             * Value
+             * @description 0 to 1.
+             */
+            value: string | null;
+            /**
+             * Weight
+             * @description The factor's normalized weight (weights sum to 1).
+             */
+            weight: string;
+        };
+        /** FactorWeightOut */
+        FactorWeightOut: {
+            /** Definition */
+            definition: string;
+            /** Display Percent */
+            display_percent: string;
+            /**
+             * Factor
+             * @enum {string}
+             */
+            factor: "objective_alignment" | "audience_fit" | "evidence_strength" | "demand_signal" | "effort" | "risk";
+            /** Label */
+            label: string;
+            /** Normalized Weight */
+            normalized_weight: string;
+            /** Raw Weight */
+            raw_weight: number;
+        };
         /** FactsOverview */
         FactsOverview: {
             /** Confirmed */
@@ -3963,6 +4137,253 @@ export interface components {
             /** Value Status */
             value_status: string;
         };
+        /** OpportunityIn */
+        OpportunityIn: {
+            /**
+             * Audience Fit
+             * @description 1 (poor) to 5 (strong); needs a linked audience segment.
+             */
+            audience_fit?: number | null;
+            /** Audience Segment Ids */
+            audience_segment_ids?: string[];
+            /** Description */
+            description?: string | null;
+            /**
+             * Effort
+             * @description 1 (little) to 5 (a lot).
+             */
+            effort?: number | null;
+            /** Finding Ids */
+            finding_ids?: string[];
+            /** Objective Ids */
+            objective_ids?: string[];
+            /**
+             * Risk Level
+             * @description 1 (low) to 5 (high).
+             */
+            risk_level?: number | null;
+            /** Risks */
+            risks?: string[];
+            /** Topic */
+            topic: string;
+        };
+        /** OpportunityOut */
+        OpportunityOut: {
+            /** Active Finding Grades */
+            active_finding_grades: string[];
+            /** Audience Fit */
+            audience_fit: number | null;
+            /** Audience Segment Ids */
+            audience_segment_ids: string[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By Type */
+            created_by_type: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Description */
+            description: string | null;
+            /** Effort */
+            effort: number | null;
+            /** Finding Ids */
+            finding_ids: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Objective Ids */
+            objective_ids: string[];
+            /** Risk Level */
+            risk_level: number | null;
+            /** Risks */
+            risks: string[];
+            score: components["schemas"]["OpportunityScoreOut"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "accepted" | "rejected" | "planned";
+            /** Status Reason */
+            status_reason: string | null;
+            /** Topic */
+            topic: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * OpportunityPatch
+         * @description Only the fields given change; a list replaces the current links. ``null`` clears a
+         *     rating (the factor becomes unavailable).
+         */
+        OpportunityPatch: {
+            /** Audience Fit */
+            audience_fit?: number | null;
+            /** Audience Segment Ids */
+            audience_segment_ids?: string[] | null;
+            /** Description */
+            description?: string | null;
+            /** Effort */
+            effort?: number | null;
+            /** Finding Ids */
+            finding_ids?: string[] | null;
+            /** Objective Ids */
+            objective_ids?: string[] | null;
+            /** Risk Level */
+            risk_level?: number | null;
+            /** Risks */
+            risks?: string[] | null;
+            /** Topic */
+            topic?: string | null;
+        };
+        /** OpportunityPreviewItem */
+        OpportunityPreviewItem: {
+            /**
+             * Current
+             * @description The stored score.
+             */
+            current: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            preview: components["schemas"]["OpportunityScoreOut"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "accepted" | "rejected" | "planned";
+            /** Topic */
+            topic: string;
+        };
+        /** OpportunityPreviewOut */
+        OpportunityPreviewOut: {
+            /** Opportunities */
+            opportunities: components["schemas"]["OpportunityPreviewItem"][];
+            /** Weights */
+            weights: {
+                [key: string]: string;
+            };
+        };
+        /** OpportunityScoreOut */
+        OpportunityScoreOut: {
+            /**
+             * Classification
+             * @default calculated
+             * @constant
+             */
+            classification: "calculated";
+            /**
+             * Coverage
+             * @description Share of the weight whose factors are available.
+             */
+            coverage: string;
+            /** Factors */
+            factors: components["schemas"]["FactorOut"][];
+            /**
+             * Label
+             * @description Always "Prioritization, not prediction".
+             */
+            label: string;
+            /** Methodology */
+            methodology: string;
+            /** Objective Weights Version */
+            objective_weights_version: number | null;
+            /**
+             * Reason
+             * @description Why there is no score (low_coverage).
+             */
+            reason: string | null;
+            /** Scored At */
+            scored_at: string | null;
+            /**
+             * Stale
+             * @description An open opportunity that would score differently now (objective weights or findings changed): rescore to update it.
+             */
+            stale: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            /**
+             * Value
+             * @description Points from 0 to 100.
+             */
+            value: string | null;
+            /**
+             * Weights Version
+             * @description 0: the methodology's default factor weights; null in a preview.
+             */
+            weights_version: number | null;
+        };
+        /** OpportunityStatusIn */
+        OpportunityStatusIn: {
+            /**
+             * Reason
+             * @description Required to reject.
+             */
+            reason?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "accepted" | "rejected" | "planned";
+        };
+        /** OpportunityWeightsIn */
+        OpportunityWeightsIn: {
+            /**
+             * Raw
+             * @description Raw importance per factor, 0 to 100; stored normalized to sum to 1.
+             */
+            raw: {
+                [key: string]: number;
+            };
+        };
+        /** OpportunityWeightsOut */
+        OpportunityWeightsOut: {
+            /** Factors */
+            factors: components["schemas"]["FactorWeightOut"][];
+            /** Label */
+            label: string;
+            /** Methodology */
+            methodology: string;
+            /** Min Coverage */
+            min_coverage: string;
+            /**
+             * Version
+             * @description 0: the methodology's defaults (the brand set none).
+             */
+            version: number;
+        };
+        /** OpportunityWeightsSaved */
+        OpportunityWeightsSaved: {
+            /** Factors */
+            factors: components["schemas"]["FactorWeightOut"][];
+            /** Label */
+            label: string;
+            /** Methodology */
+            methodology: string;
+            /** Min Coverage */
+            min_coverage: string;
+            /**
+             * Rescored
+             * @description Open opportunities whose score changed.
+             */
+            rescored: number;
+            /**
+             * Version
+             * @description 0: the methodology's defaults (the brand set none).
+             */
+            version: number;
+        };
         /** OrgDeletionOut */
         OrgDeletionOut: {
             /**
@@ -4403,6 +4824,11 @@ export interface components {
         ReleaseIn: {
             /** Reason */
             reason?: string | null;
+        };
+        /** RescoreOut */
+        RescoreOut: {
+            /** Rescored */
+            rescored: number;
         };
         /** ResearchArchiveIn */
         ResearchArchiveIn: {
@@ -8169,6 +8595,323 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TargetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_opportunities_api_v1_orgs__org_id__brands__brand_id__opportunities_get: {
+        parameters: {
+            query?: {
+                status?: "open" | "new" | "accepted" | "rejected" | "planned" | "all";
+                realm?: ("live" | "demo" | "test") | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_opportunity_api_v1_orgs__org_id__brands__brand_id__opportunities_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpportunityIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rescore_opportunities_api_v1_orgs__org_id__brands__brand_id__opportunities_rescore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RescoreOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_opportunity_api_v1_orgs__org_id__brands__brand_id__opportunities__opportunity_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                opportunity_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_opportunity_api_v1_orgs__org_id__brands__brand_id__opportunities__opportunity_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                opportunity_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpportunityPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_opportunity_status_api_v1_orgs__org_id__brands__brand_id__opportunities__opportunity_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                opportunity_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpportunityStatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_weights_api_v1_orgs__org_id__brands__brand_id__opportunity_weights_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityWeightsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_weights_api_v1_orgs__org_id__brands__brand_id__opportunity_weights_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpportunityWeightsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityWeightsSaved"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_weights_api_v1_orgs__org_id__brands__brand_id__opportunity_weights_preview_post: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpportunityWeightsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityPreviewOut"];
                 };
             };
             /** @description Validation Error */

@@ -1,0 +1,195 @@
+"""Content opportunities and their scores (backlog 3.3.1; PRD RES-02).
+
+An opportunity is a topic the brand could create content about, linked to the objectives it
+serves, the audience segments it is for and the research findings behind it. Its score
+(``mos.opportunities.scoring``) is stored with the breakdown, the methodology and the weight
+versions used. Opportunities are rejected, never deleted.
+"""
+
+from datetime import datetime
+from decimal import Decimal
+from typing import Any
+from uuid import UUID
+
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    ForeignKeyConstraint,
+    Index,
+    Integer,
+    Numeric,
+    SmallInteger,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+)
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, mapped_column
+
+from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
+
+# new: proposed, not yet looked at. accepted: worth planning. rejected: not pursued (with a
+# reason). planned: in a plan (the monthly planning workflow, or a person).
+STATUSES = ("new", "accepted", "rejected", "planned")
+OPEN_STATUSES = ("new", "accepted")
+REALMS = ("live", "demo", "test")
+CREATORS = ("user", "agent")
+SCORE_STATUSES = ("ok", "unavailable")
+
+
+def _in(column: str, values: tuple[str, ...]) -> str:
+    return f"{column} IN ({', '.join(repr(v) for v in values)})"
+
+
+def _rating(column: str) -> CheckConstraint:
+    return CheckConstraint(f"{column} IS NULL OR {column} BETWEEN 1 AND 5", name=f"{column}_1_5")
+
+
+class ContentOpportunity(IdMixin, TimestampMixin, Base):
+    __tablename__ = "content_opportunity"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        CheckConstraint(_in("status", STATUSES), name="status_valid"),
+        CheckConstraint(_in("data_realm", REALMS), name="realm_valid"),
+        CheckConstraint(_in("created_by_type", CREATORS), name="creator_valid"),
+        CheckConstraint(_in("score_status", SCORE_STATUSES), name="score_status_valid"),
+        CheckConstraint("status <> 'rejected' OR status_reason IS NOT NULL", name="rejected_why"),
+        CheckConstraint("(score_status = 'ok') = (score IS NOT NULL)", name="score_when_ok"),
+        CheckConstraint(
+            "(score_status = 'unavailable') = (score_reason IS NOT NULL)", name="reason_when_none"
+        ),
+        CheckConstraint("score IS NULL OR score BETWEEN 0 AND 100", name="score_range"),
+        CheckConstraint("coverage >= 0 AND coverage <= 1", name="coverage_range"),
+        _rating("audience_fit"),
+        _rating("effort"),
+        _rating("risk_level"),
+        Index("ix_content_opportunity_brand", "brand_id", "status", "score"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    topic: Mapped[str] = mapped_column(String(200))
+    description: Mapped[str | None] = mapped_column(Text)
+    risks: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    # A person's assessments, 1 to 5 (scoring.FACTORS); NULL: not assessed (unavailable).
+    audience_fit: Mapped[int | None] = mapped_column(SmallInteger)
+    effort: Mapped[int | None] = mapped_column(SmallInteger)
+    risk_level: Mapped[int | None] = mapped_column(SmallInteger)
+    status: Mapped[str] = mapped_column(String(10), default="new")
+    status_reason: Mapped[str | None] = mapped_column(String(500))
+    # demo (or test) when the organization or any linked finding is; never set by the caller.
+    data_realm: Mapped[str] = mapped_column(String(10))
+    created_by_type: Mapped[str] = mapped_column(String(10))
+    created_by_id: Mapped[UUID | None]
+    # The latest score: kept while the opportunity is open, frozen once rejected or planned.
+    score_status: Mapped[str] = mapped_column(String(12))
+    score: Mapped[Decimal | None] = mapped_column(Numeric(4, 1))
+    score_reason: Mapped[str | None] = mapped_column(String(40))
+    coverage: Mapped[Decimal] = mapped_column(Numeric(5, 4))
+    score_breakdown: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    scoring_model_version: Mapped[str] = mapped_column(String(40))
+    # 0: the methodology's default factor weights. objective weights: NULL when none were set.
+    weights_version: Mapped[int] = mapped_column(Integer)
+    objective_weights_version: Mapped[int | None] = mapped_column(Integer)
+    scored_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+def _opportunity_fk() -> ForeignKeyConstraint:
+    return ForeignKeyConstraint(
+        ["organization_id", "brand_id", "opportunity_id"],
+        [
+            "content_opportunity.organization_id",
+            "content_opportunity.brand_id",
+            "content_opportunity.id",
+        ],
+        ondelete="CASCADE",
+    )
+
+
+class OpportunityObjective(IdMixin, Base):
+    __tablename__ = "opportunity_objective"
+    __table_args__ = (
+        _opportunity_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "objective_id"],
+            ["business_objective.organization_id", "business_objective.id"],
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("opportunity_id", "objective_id"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    opportunity_id: Mapped[UUID]
+    objective_id: Mapped[UUID] = mapped_column(index=True)
+
+
+class OpportunityAudience(IdMixin, Base):
+    __tablename__ = "opportunity_audience"
+    __table_args__ = (
+        _opportunity_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "segment_id"],
+            ["audience_segment.organization_id", "audience_segment.id"],
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("opportunity_id", "segment_id"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    opportunity_id: Mapped[UUID]
+    segment_id: Mapped[UUID] = mapped_column(index=True)
+
+
+class OpportunityFinding(IdMixin, Base):
+    __tablename__ = "opportunity_finding"
+    __table_args__ = (
+        _opportunity_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "finding_id"],
+            [
+                "research_finding.organization_id",
+                "research_finding.brand_id",
+                "research_finding.id",
+            ],
+        ),
+        UniqueConstraint("opportunity_id", "finding_id"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    opportunity_id: Mapped[UUID]
+    finding_id: Mapped[UUID] = mapped_column(index=True)
+
+
+class OpportunityWeightSet(IdMixin, Base):
+    """The brand's factor weights, in immutable versions (version 0, never stored, is the
+    methodology's defaults). Scores record the version they used."""
+
+    __tablename__ = "opportunity_weight_set"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("brand_id", "version"),
+        Index(
+            "uq_opportunity_weight_set_current",
+            "brand_id",
+            unique=True,
+            postgresql_where="is_current",
+        ),
+        CheckConstraint("version >= 1", name="version_positive"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    version: Mapped[int] = mapped_column(Integer)
+    is_current: Mapped[bool] = mapped_column(Boolean, default=True)
+    # {factor: raw importance 0-100} and {factor: normalized weight as a decimal string}.
+    raw: Mapped[dict[str, int]] = mapped_column(JSONB)
+    normalized: Mapped[dict[str, str]] = mapped_column(JSONB)
+    created_by_id: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

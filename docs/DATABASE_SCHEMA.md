@@ -64,7 +64,9 @@ Status: Phase 0 draft v0.1. ERD: `diagrams/02-erd.md`. Physical DDL is produced 
 | marketing_strategy | brand, period, summary, pillars jsonb, status, version, approved_by |
 | campaign | brand, parent_campaign_id?, name, type, objective_ids[], start/end, status, budget_id? |
 | content_pillar | brand, name, mix_target_pct |
-| content_opportunity | brand, topic, description, score, score_breakdown jsonb, scoring_model_version, risks, status |
+| content_opportunity | brand, topic, description, risks jsonb, audience_fit / effort / risk_level (a person's 1–5 ratings, NULL = not assessed), status (new, accepted, rejected with status_reason, planned), data_realm (demo when the organization or a linked finding is), created_by type and id; the latest score: score_status (ok, unavailable with score_reason), score (0–100 points), coverage, score_breakdown jsonb (per factor: status, value 0–1, weight, contribution, reason, basis), scoring_model_version (`opportunity-score@1`), weights_version (0 = defaults), objective_weights_version, scored_at. Rejected, never deleted (built in P3 3.3.1, migration 0040) |
+| opportunity_objective / opportunity_audience / opportunity_finding | links from an opportunity to the objectives it serves, the audience segments it is for and the research findings behind it (composite keys keep them in the organization; findings also in the brand). Replaced when a person edits the links (3.3.1) |
+| opportunity_weight_set | brand, version (from 1), is_current, raw jsonb (factor → 0–100), normalized jsonb (factor → decimal, sums to 1), created_by. Immutable versions, like objective weights (3.3.1) |
 | calendar_entry | brand, campaign, pillar, objective, topic, audience, channel_account, format, planned_at, master_content_id?, adaptation_id?, status, version |
 
 ### 2.4 Creative & distribution

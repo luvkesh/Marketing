@@ -15,6 +15,8 @@ class AudienceSegment(IdMixin, TimestampMixin, Base):
     __table_args__ = (
         brand_fk(),
         UniqueConstraint("brand_id", "name"),
+        # Lets other tables link a segment of the same organization (opportunities).
+        UniqueConstraint("organization_id", "id"),
         CheckConstraint(
             f"journey_stage IS NULL OR journey_stage IN {JOURNEY_STAGES}", name="journey_stage"
         ),

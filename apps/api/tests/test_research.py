@@ -1,4 +1,4 @@
-"""Research sources and findings (backlog 3.1.1–3.1.2, PRD RES-01, P3 exit criterion 1): every
+"""Research sources and findings (backlog 3.1.1 and 3.1.2, PRD RES-01, P3 exit criterion 1): every
 finding cites at least one source with a retrieval date, is graded no stronger than its
 sources allow, inherits demo from its sources, is archived rather than deleted, and stays
 inside its organization and brand."""

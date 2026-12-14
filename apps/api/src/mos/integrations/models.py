@@ -15,6 +15,7 @@ from sqlalchemy import (
     ForeignKeyConstraint,
     String,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
@@ -46,6 +47,10 @@ class IntegrationAccount(IdMixin, TimestampMixin, Base):
         ),
         CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
         CheckConstraint("(status = 'revoked') = (revoked_at IS NOT NULL)", name="revoked_has_time"),
+        CheckConstraint(
+            "jsonb_typeof(tracked_urls) = 'array' AND jsonb_array_length(tracked_urls) <= 50",
+            name="tracked_urls_list",
+        ),
     )
 
     organization_id: Mapped[UUID] = mapped_column(index=True)
@@ -68,6 +73,11 @@ class IntegrationAccount(IdMixin, TimestampMixin, Base):
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     revoke_action_id: Mapped[UUID | None]
     last_error: Mapped[str | None] = mapped_column(String(500))
+    # Pages of the account's site its reads cover beside the site itself, as HTTPS URLs
+    # (a Core Web Vitals account's tracked pages, backlog 6.3.1).
+    tracked_urls: Mapped[list[str]] = mapped_column(
+        JSONB, default=list, server_default=text("'[]'::jsonb")
+    )
 
 
 SIGN_IN_STATUSES = ("started", "signed_in", "failed", "expired")

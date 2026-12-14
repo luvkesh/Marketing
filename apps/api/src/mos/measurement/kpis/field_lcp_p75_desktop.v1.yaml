@@ -1,0 +1,15 @@
+key: field_lcp_p75_desktop
+version: 1
+name: Largest Contentful Paint, 75th percentile, desktops (field)
+category: site_health
+unit: milliseconds
+direction: lower_is_better
+formula: field_lcp_p75_desktop
+inputs:
+  field_lcp_p75_desktop: milliseconds
+aggregation: not_additive
+cross_channel_sum_allowed: false
+classification: measured
+decimals: 0
+notes: >-
+  Field data from the Chrome UX Report: how long the largest image or text block took to show, for 75% of real Chrome users on desktops, over the 28 days ending on the observation's day (its first_date and last_date). One origin or page per value; never summed, averaged, or mixed with lab runs or the other form factor.

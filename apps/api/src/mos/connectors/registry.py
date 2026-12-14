@@ -10,6 +10,7 @@ from mos.connectors.search_console import SearchConsole
 from mos.connectors.simulated import SimulatedSocial
 from mos.connectors.simulated.email import SimulatedEmail
 from mos.connectors.simulated.publishing import TWINS, SimulatedPublisher
+from mos.connectors.simulated.web_vitals import SimulatedWebVitals
 from mos.connectors.simulated.website import CMS, SimulatedSite
 
 
@@ -24,6 +25,7 @@ def connectors() -> dict[str, Connector]:
         *(SimulatedPublisher(channel) for channel in TWINS),
         *(SimulatedSite(cms) for cms in CMS),
         SimulatedEmail(),
+        SimulatedWebVitals(),
     ]
     return {c.profile.platform: c for c in available}
 

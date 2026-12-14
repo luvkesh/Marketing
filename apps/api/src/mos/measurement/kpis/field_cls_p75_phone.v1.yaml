@@ -1,0 +1,15 @@
+key: field_cls_p75_phone
+version: 1
+name: Cumulative Layout Shift, 75th percentile, phones (field)
+category: site_health
+unit: score
+direction: lower_is_better
+formula: field_cls_p75_phone
+inputs:
+  field_cls_p75_phone: score
+aggregation: not_additive
+cross_channel_sum_allowed: false
+classification: measured
+decimals: 2
+notes: >-
+  Field data from the Chrome UX Report: how much the page moved while it loaded (unitless), for 75% of real Chrome users on phones, over the 28 days ending on the observation's day (its first_date and last_date). One origin or page per value; never summed, averaged, or mixed with lab runs or the other form factor.

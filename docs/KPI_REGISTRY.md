@@ -56,6 +56,8 @@ notes: Impressions definition differs by platform; compare within channel+format
 | email_bounce_rate | emails_bounced / emails_sent × 100 | hard bounces only (the address is suppressed) |
 | email_soft_bounce_rate | emails_soft_bounced / emails_sent × 100 | transient bounces; the address is not suppressed |
 | email_complaint_rate | emails_complained / emails_delivered × 100 | spam complaints the provider's feedback loops report; a lower bound, since not every mailbox provider reports them |
+| field_lcp_p75_phone, field_inp_p75_phone, field_cls_p75_phone (and `_desktop`) | the metric itself (`measured`, not additive) | Core Web Vitals field data (6.3.1): the Chrome UX Report's 75th percentile of real Chrome users over the 28 days ending on the observation's day, per origin or page; LCP and INP in milliseconds, CLS a unitless score |
+| lab_lcp_phone, lab_cls_phone, lab_tbt_phone (and `_desktop`) | the metric itself (`measured`, not additive) | one PageSpeed Insights (Lighthouse) run of one page on one day; a lab load has no INP, and total blocking time is the lab's own measure. Field and lab, and phones and desktops, are separate metric keys, so no value mixes them (P6 exit 3) |
 
 Full list of PRD §12 metrics is loaded as metric keys (observations) even where no derived KPI exists; brand-survey metrics (aided/unaided awareness, consideration, NPS) are `measured` only when from a configured survey source with sample size stored.
 

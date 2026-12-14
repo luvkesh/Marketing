@@ -69,6 +69,8 @@ describe("directlyConnectable", () => {
       { platform: "simulated_social", connectable: true, sign_in: null },
       { platform: "ga4", connectable: true, sign_in: "google" },
       { platform: "meta", connectable: false, sign_in: "meta" },
+      // Connected from the site it reads instead.
+      { platform: "simulated_web_vitals", connectable: true, sign_in: null, web_vitals: true },
     ];
     expect(directlyConnectable(connectors).map((c) => c.platform)).toEqual(["simulated_social"]);
   });

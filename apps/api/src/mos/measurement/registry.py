@@ -21,8 +21,10 @@ from mos.measurement.formula import Dimension, Formula, parse
 KPI_DIR = Path(__file__).parent / "kpis"
 LOCK_FILE = KPI_DIR / "registry.lock.json"
 
-Unit = Literal["percent", "count", "currency", "ratio", "score", "days", "position"]
-InputUnit = Literal["count", "currency", "score", "days", "position", "ratio", "percent"]
+Unit = Literal["percent", "count", "currency", "ratio", "score", "days", "position", "milliseconds"]
+InputUnit = Literal[
+    "count", "currency", "score", "days", "position", "ratio", "percent", "milliseconds"
+]
 
 
 class KpiDefinition(BaseModel):
@@ -33,7 +35,7 @@ class KpiDefinition(BaseModel):
     name: str = Field(min_length=2, max_length=120)
     category: Literal[
         "reach", "engagement", "traffic", "search", "leads", "revenue",
-        "efficiency", "retention", "reputation", "operations",
+        "efficiency", "retention", "reputation", "operations", "site_health",
     ]  # fmt: skip
     unit: Unit
     direction: Literal["higher_is_better", "lower_is_better"]

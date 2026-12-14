@@ -24,9 +24,12 @@ export function platformLabel(platform: string): string {
 }
 
 /** Platforms connected by typing an account ID. Those reached with a sign-in are connected
- * from the sign-in page instead, which lists the accounts the sign-in can read. */
-export function directlyConnectable<T extends { connectable: boolean; sign_in: string | null }>(connectors: T[]): T[] {
-  return connectors.filter((c) => c.connectable && c.sign_in === null);
+ * from the sign-in page instead, which lists the accounts the sign-in can read, and Core Web
+ * Vitals services from the site they read (its domain is the account). */
+export function directlyConnectable<T extends { connectable: boolean; sign_in: string | null; web_vitals?: boolean }>(
+  connectors: T[],
+): T[] {
+  return connectors.filter((c) => c.connectable && c.sign_in === null && !c.web_vitals);
 }
 
 // Meta's sign-in is Facebook Login, so people see "Sign in with Facebook".

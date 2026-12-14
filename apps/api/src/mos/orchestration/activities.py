@@ -25,6 +25,7 @@ from mos.core.errors import ProblemError, not_found
 from mos.core.storage import ObjectStore
 from mos.data_rights import deletion, exports
 from mos.data_rights.models import OrgDeletion
+from mos.email import events as email_events
 from mos.email import sending as email_sending
 from mos.email.unsubscribe import MailConfig
 from mos.governance import approvals
@@ -160,6 +161,8 @@ class SyncActivities:
                     await community.ingest(
                         session, ctx, row, outcome.ingest.run.id, outcome.comments
                     )
+                if outcome.ingest is not None and outcome.email_events:
+                    await email_events.ingest(session, ctx, row, outcome.email_events)
         except ProblemError as problem:
             raise as_application_error(problem) from None
         # The session committed first, so an expired sign-in is recorded before we fail.

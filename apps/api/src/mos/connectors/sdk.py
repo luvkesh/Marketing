@@ -228,6 +228,23 @@ class CommentDraft:
 
 
 @dataclass(frozen=True)
+class EmailEvent:
+    """What an email provider reports about a message it took (backlog 6.5.4), by the
+    message's key: delivered; bounced (``permanent``: the address cannot receive mail;
+    ``transient``: it may later); or complained of (marked as spam). The provider's own
+    event id makes a second delivery of the same event change nothing. ``provider_ref`` is
+    the provider's id of the message, which a message whose answer was lost learns here."""
+
+    provider_event_id: str
+    message_key: str
+    kind: Literal["delivery", "bounce", "complaint"]
+    occurred_at: datetime
+    bounce_type: Literal["permanent", "transient"] | None = None
+    detail: str | None = None
+    provider_ref: str | None = None
+
+
+@dataclass(frozen=True)
 class SyncResult:
     # The platform's response, stored unchanged so every number traces back to it.
     raw: bytes
@@ -235,6 +252,8 @@ class SyncResult:
     observations: tuple[ObservationDraft, ...]
     # Comments on the account's posts (resource ``post_comments``); numbers stay apart.
     comments: tuple[CommentDraft, ...] = ()
+    # An email provider's events (resource ``email_events``), never with an address.
+    email_events: tuple[EmailEvent, ...] = ()
 
 
 @dataclass(frozen=True)

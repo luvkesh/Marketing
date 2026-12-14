@@ -21765,6 +21765,42 @@
         "title": "TriageResultOut",
         "type": "object"
       },
+      "UnsubscribeIn": {
+        "properties": {
+          "one_click": {
+            "default": false,
+            "description": "True for a mail client's one-click POST (RFC 8058).",
+            "title": "One Click",
+            "type": "boolean"
+          }
+        },
+        "title": "UnsubscribeIn",
+        "type": "object"
+      },
+      "UnsubscribeOut": {
+        "properties": {
+          "address": {
+            "description": "The address, most of it hidden.",
+            "title": "Address",
+            "type": "string"
+          },
+          "brand": {
+            "title": "Brand",
+            "type": "string"
+          },
+          "unsubscribed": {
+            "title": "Unsubscribed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "brand",
+          "address",
+          "unsubscribed"
+        ],
+        "title": "UnsubscribeOut",
+        "type": "object"
+      },
       "UploadIn": {
         "properties": {
           "content_type": {
@@ -43435,6 +43471,106 @@
         "summary": "List Platforms",
         "tags": [
           "publishing"
+        ]
+      }
+    },
+    "/api/v1/unsubscribe/{token}": {
+      "get": {
+        "description": "Whose address the link is for and whether it is unsubscribed already. 404 for a link\nthat is not ours.",
+        "operationId": "read_unsubscribe_link_api_v1_unsubscribe__token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "minLength": 10,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnsubscribeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Unsubscribe Link",
+        "tags": [
+          "unsubscribe"
+        ]
+      },
+      "post": {
+        "description": "Opts the address out of the brand's email and suppresses it for the organization;\nagain changes nothing.",
+        "operationId": "unsubscribe_by_link_api_v1_unsubscribe__token__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "minLength": 10,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnsubscribeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnsubscribeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Unsubscribe By Link",
+        "tags": [
+          "unsubscribe"
         ]
       }
     },

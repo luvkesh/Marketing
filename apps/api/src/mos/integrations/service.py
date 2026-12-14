@@ -24,6 +24,7 @@ from mos.connectors.sdk import (
     AuthExpiredError,
     CommentDraft,
     Connector,
+    EmailEvent,
     ExecutionResult,
     Health,
     PermanentError,
@@ -510,6 +511,8 @@ class SyncOutcome:
     problem: ProblemError | None = None
     # Comments the sync read (resource ``post_comments``), for the community inbox to keep.
     comments: tuple[CommentDraft, ...] = ()
+    # An email provider's events (resource ``email_events``), for mos.email to record.
+    email_events: tuple[EmailEvent, ...] = ()
 
 
 async def sync(
@@ -583,7 +586,7 @@ async def sync(
     ingest = await measurement.ingest_connector_sync(
         session, ctx, store, source, resource=resource, window=window, result=result
     )
-    return SyncOutcome(ingest, comments=result.comments)
+    return SyncOutcome(ingest, comments=result.comments, email_events=result.email_events)
 
 
 async def read[T](

@@ -16,6 +16,7 @@ from mos.connectors.sdk import SyncWindow
 from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError
+from mos.email import events as email_events
 from mos.integrations import service
 from mos.integrations import sign_in as sign_ins
 from mos.integrations.models import IntegrationSignIn
@@ -220,6 +221,8 @@ async def sync(
             comments = await community.ingest(
                 session, s.ctx, row, outcome.ingest.run.id, outcome.comments
             )
+        if outcome.ingest is not None and outcome.email_events:
+            await email_events.ingest(session, s.ctx, row, outcome.email_events)
     if outcome.problem is not None:
         raise outcome.problem
     assert outcome.ingest is not None  # noqa: S101 (set when there is no problem)

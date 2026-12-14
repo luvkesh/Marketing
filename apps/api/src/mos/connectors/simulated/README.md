@@ -119,4 +119,12 @@ anywhere: messages stay in this process's memory (`sent()`, `times_sent()` for t
   `"simulate": "transient"` (the connection drops after the first message is sent).
 - Email campaigns (`mos.email`, 6.5.3) through a simulated account have the demo realm and
   reach demo contacts only (contacts added or imported with `data_realm: demo`).
+- Events (resource `email_events`, 6.5.4), as SES publishes them through a configuration
+  set's event destination: a `delivery` a second after each message it took, unless the
+  recipient is `bounce+…` (a permanent bounce), `soft+…` (a transient bounce) or
+  `complain+…` (delivered, then a complaint a minute later). A `lost+…` message is still
+  delivered, so its event settles it. The sync reads the events of the window's days
+  (UTC), each with a stable id, the message's key and the provider's message id, never the
+  address. Connecting a twin account creates its data source, so the scheduled sync reads
+  them hourly.
 

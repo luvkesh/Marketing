@@ -1,0 +1,43 @@
+import "server-only";
+
+import { createPublicApiClient, type Schemas } from "@mos/api-client";
+
+import { config } from "./config";
+
+/**
+ * Unsubscribe links in campaign email (backlog 6.5.4). The people who use them have no
+ * account here: the signed token in the link is all the API needs, and grants nothing but
+ * reading whose address it is and unsubscribing it.
+ */
+export type UnsubscribeState = Schemas["UnsubscribeOut"];
+
+/** The shape the API signs; anything else is not one of our links. */
+const TOKEN = /^[A-Za-z0-9_-]{10,100}$/;
+
+export function isToken(value: string): boolean {
+  return TOKEN.test(value);
+}
+
+/** Whose address the link is for; null when the link is not ours. Changes nothing. */
+export async function readLink(token: string): Promise<UnsubscribeState | null> {
+  if (!isToken(token)) return null;
+  const result = await createPublicApiClient(config().apiUrl).GET("/api/v1/unsubscribe/{token}", {
+    params: { path: { token } },
+    cache: "no-store",
+  });
+  if (result.data) return result.data;
+  if (result.response.status === 404 || result.response.status === 422) return null;
+  throw new Error(`The unsubscribe link could not be read (${result.response.status})`);
+}
+
+/** Unsubscribes the link's address; null when the link is not ours. Again is harmless. */
+export async function unsubscribeByLink(token: string, oneClick: boolean): Promise<UnsubscribeState | null> {
+  if (!isToken(token)) return null;
+  const result = await createPublicApiClient(config().apiUrl).POST("/api/v1/unsubscribe/{token}", {
+    params: { path: { token } },
+    body: { one_click: oneClick },
+  });
+  if (result.data) return result.data;
+  if (result.response.status === 404 || result.response.status === 422) return null;
+  throw new Error(`The unsubscribe link could not be used (${result.response.status})`);
+}

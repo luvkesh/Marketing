@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #64 → …); merge them in order.
+Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code complete; staging deploy waiting on AWS access) and P2 Orchestration & measurement (started)**. P0 docs merged in PR #1. P1 work is a stack of small PRs (#2 → … → #15) and P2 continues the stack (#16 → … → #65 → …); merge them in order.
 
 ## Completed
 | Item | Verification |
@@ -12,6 +12,12 @@ Last updated: 2026-12-13 · Current phase: **P1 Platform foundation (code comple
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P2 PR "agent run details" (stacked on the AI workforce pages): backlog 2.3.6, second part. With it 2.3.6 is complete except per-organization agent configuration.
+  - An agent run's page (from the time of each execution on the agent's page): outcome, handover, cost against its limit, time, steps and the workflow task; the output (marked when its checks blocked it); output-check issues and hybrid code checks; tool calls; provenance (runtime, contracts, definition and input hashes, trace); and every model call in order with tokens, cost and latency.
+  - Each model call's redacted transcript (instructions sent, input sent, answer, tools called, and what redaction removed) is shown only to owners, admins, approvers and analysts (`audit.read`), because names and addresses are not detected yet; everyone else who can see the brand sees the rest.
+  - API: `GET /orgs/{o}/brands/{b}/agents/{agent_id}/executions/{execution_id}`; `mos.model_gateway.transcripts.calls` reads ledger rows with their transcripts.
+  - Verified: 2 API tests (output, validation and model calls of a succeeded run; an email in the input stays redacted even for the owner; two attempts of an escalated run in order; viewer and marketer without transcripts, analyst with; another brand, another agent's path, an outsider and another organization's execution all 404), 2 web unit tests, the workforce browser test extended to the run page and its transcript.
+  - Not yet: an audit event when someone opens a transcript; showing the task's input itself (the transcript shows it as sent).
 - P2 PR "AI workforce pages" (stacked on the policy rules page): backlog 2.3.6, first part (hierarchy, agent page, executions, cost; the transcript viewer follows).
   - AI workforce page (new nav entry after Workflows): the AI CMO above departments D1–D12, each agent with its version, status, role, how it works, and this brand's runs (by outcome), model spend and last run over 30 days, plus totals.
   - An agent's page: activity; its latest 50 executions with outcome and reason, who it handed over to, cost against its per-run limit, time, steps and tool calls, and a link to the workflow run and task; filters by outcome; the definition (responsibilities, what it reads, tools, what it may never ask for, cost limit, handovers, what it is judged on, contracts); its instructions; and each version with where it stands with its evals.

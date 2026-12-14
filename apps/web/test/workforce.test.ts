@@ -8,14 +8,18 @@ import {
   departmentName,
   durationLabel,
   escalationLabel,
+  findingText,
   handovers,
+  issues,
   paragraphs,
   prohibitedLabel,
+  redactionLabel,
   requesterLabel,
   shownVersion,
   statusFrom,
   statusLabel,
   statusTone,
+  tokensLabel,
 } from "@/lib/workforce";
 
 describe("workforce", () => {
@@ -96,5 +100,36 @@ describe("workforce", () => {
       shownVersion(detail(null, [version(2, "retired"), version(1, "retired")]))
         ?.version,
     ).toBe(2);
+  });
+});
+
+describe("an agent run", () => {
+  it("says what was removed from a transcript and what a call used", () => {
+    expect(redactionLabel({})).toBe("Nothing needed removing");
+    expect(redactionLabel({ email: 1 })).toBe("1 email address removed");
+    expect(redactionLabel({ phone: 2, email: 1, upi: 0, aadhaar: 1 })).toBe(
+      "1 Aadhaar number, 1 email address and 2 phone numbers removed",
+    );
+    expect(redactionLabel({ new_kind: 3 })).toBe("3 new kinds removed");
+    expect(tokensLabel({ input_tokens: 12000, output_tokens: 100, cache_read_tokens: 0, cache_write_tokens: 0 })).toBe(
+      "12,000 in, 100 out",
+    );
+    expect(tokensLabel({ input_tokens: 10, output_tokens: 1, cache_read_tokens: 9000, cache_write_tokens: 5 })).toBe(
+      "10 in, 1 out, 9,000 from cache, 5 cached",
+    );
+  });
+
+  it("reads checks whatever their shape", () => {
+    expect(findingText({ code: "banned_term", term: "guaranteed", at: ["body", 2] })).toBe(
+      'Code: banned_term · Term: guaranteed · At: ["body",2]',
+    );
+    expect(findingText("odd")).toBe('"odd"');
+    expect(
+      issues({ version: 1, issues: [{ code: "uncited_number", severity: "block", path: "summary", detail: "1240" }, null] }),
+    ).toEqual([
+      { code: "uncited_number", severity: "block", path: "summary", detail: "1240" },
+      { code: "", severity: "", path: "", detail: "" },
+    ]);
+    expect(issues({ version: 1 })).toEqual([]);
   });
 });

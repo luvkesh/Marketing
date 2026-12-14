@@ -10,3 +10,15 @@ export function defaultWindow(today: Date, days = 30): { start: string; end: str
   start.setUTCDate(end.getUTCDate() - (days - 1));
   return { start: iso(start), end: iso(end) };
 }
+
+const dayFormat = new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
+
+/** A calendar date in words: "1 Jan 2027". */
+export function dayLabel(date: string): string {
+  return dayFormat.format(new Date(`${date}T00:00:00Z`));
+}
+
+/** Both ends included: "1 Jan 2027 to 31 Mar 2027"; no end means open-ended. */
+export function dateRange(start: string, end: string | null | undefined): string {
+  return end ? `${dayLabel(start)} to ${dayLabel(end)}` : `From ${dayLabel(start)}, open-ended`;
+}

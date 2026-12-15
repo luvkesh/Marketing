@@ -176,19 +176,8 @@ async def campaigns(
     w = periods.containing(b.period, b.starts_on, b.ends_on, window_start)
     if w is None or w.start != window_start:
         raise ProblemError(422, "invalid_period", "not the first day of one of its windows")
-    reserved: dict[str, int] = {}
-    for ref, total in await session.execute(
-        select(BudgetReservation.campaign_ref, func.sum(BudgetReservation.amount_minor))
-        .where(
-            BudgetReservation.budget_id == b.id,
-            BudgetReservation.window_start == w.start,
-            BudgetReservation.campaign_ref.is_not(None),
-            ledger.counting(now),
-        )
-        .group_by(BudgetReservation.campaign_ref)
-    ):
-        if ref is not None:
-            reserved[ref] = int(total)
+    counted = (await ledger.reserved(session, b, [w], now))[w.start]
+    reserved = {ref: r.counted_minor for ref, r in counted.items() if ref is not None}
     found: dict[str, CampaignUse] = {}
     for ref, brand_id, channel, account_id, kind, total, days, read_at in await session.execute(
         select(

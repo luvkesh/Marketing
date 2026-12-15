@@ -267,6 +267,10 @@ async def _reserved(
     if result.status == "failed" and batch == 0:
         # Nothing was spent: the platform refused. An unknown outcome keeps its commitment.
         await ledger.release(session, request.id, "failed")
+    if result.status == "succeeded":
+        # It ran: a budget change it held replaces the campaign's earlier reservations for
+        # certain (7.4.3).
+        await ledger.applied(session, request.id)
     if result.status == "succeeded" and result.platform_ref and not kind.batched:
         # The campaign the holds are for, so its spend counts against them (7.1.3).
         await ledger.link(session, request.id, result.platform_ref)

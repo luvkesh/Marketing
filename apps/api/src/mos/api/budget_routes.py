@@ -133,6 +133,11 @@ class ReservationOut(BaseModel):
     committed_at: datetime | None
     released_at: datetime | None
     release_reason: str | None
+    replaces_from: date | None = Field(
+        description="A budget change: from this day the campaign's earlier reservations "
+        "stop counting."
+    )
+    applied_at: datetime | None = Field(description="When the platform said the action ran.")
     created_at: datetime
 
 
@@ -143,7 +148,10 @@ class CampaignSpendOut(BaseModel):
     brand_id: UUID | None
     channel: str | None
     integration_account_id: UUID | None
-    reserved_minor: int = Field(description="Held and committed for it in this window.")
+    reserved_minor: int = Field(
+        description="What its reservations count in this window: held and committed, the "
+        "earlier ones counted only before the day a budget change replaces them from."
+    )
     estimated_minor: int
     confirmed_minor: int
     counted_minor: int = Field(description="The larger of reserved and spent.")
@@ -277,6 +285,8 @@ async def list_reservations(
                     committed_at=r.row.committed_at,
                     released_at=r.row.released_at,
                     release_reason=r.row.release_reason,
+                    replaces_from=r.row.replaces_from,
+                    applied_at=r.row.applied_at,
                     created_at=r.row.created_at,
                 )
             )

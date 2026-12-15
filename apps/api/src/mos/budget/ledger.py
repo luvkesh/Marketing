@@ -23,23 +23,38 @@ campaign, the larger of what its reservations hold in the window and what it spe
 and all of what campaigns without a reservation in the budget spent. A campaign spending
 within what was reserved changes nothing; one made on the platform, or spending past its
 reservation, uses the budget up as it spends.
+
+A change to a running campaign's budget (7.4.3) reserves the most the campaign can spend
+from a day on under the new budget, and replaces the campaign's earlier reservations from
+``replaces_from``: they count only their days before it (``Exposure.until``), so the
+ledger never counts the old budget and the new one for the same days. Until the platform
+says the change ran, it may not have, so the campaign counts the larger of the two ways
+(the change ran, or it did not and the earlier reservations still count in full); a
+change still in doubt is never cut by a later one, since it may yet run after it. A
+change that keeps a day of the earlier reservations (a daily budget changed today keeps
+today) must run before ``replaces_from``: committed later, its hold has lapsed.
 """
 
-from collections.abc import Sequence
+import itertools
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import and_, case, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.budget import periods
-from mos.budget.exposure import Exposure
+from mos.budget.exposure import Exposure, stored
 from mos.budget.models import Budget, BudgetReservation, SpendRecord
 from mos.core.db import OrgContext
 
 RELEASE_REASONS = ("failed", "rejected", "expired")
+# Changes of one campaign in doubt at once that are weighed one way and the other; past
+# this, each counts in full and cuts nothing (never less than any way they could go).
+MAX_IN_DOUBT = 6
 
 
 @dataclass(frozen=True)
@@ -68,6 +83,7 @@ class Plan:
     over_soft: tuple[UUID, ...] = ()
     # The ad campaign the spend is for, when the request names one (a budget change).
     campaign_ref: str | None = None
+    exposure: Exposure | None = None
 
 
 @dataclass(frozen=True)
@@ -143,35 +159,168 @@ def spend_scope(b: Budget, start: date, end: date) -> list[Any]:
     return clauses
 
 
-async def use(
-    session: AsyncSession, b: Budget, windows: Sequence[periods.Window], now: datetime
-) -> dict[date, Use]:
-    """What uses up each of the budget's ``windows`` (keyed by their first day)."""
+@dataclass(frozen=True)
+class Entry:
+    seq: int
+    status: str
+    applied: bool
+    amount: int
+    exposure: Exposure | None
+    replaces_from: date | None
+
+    @property
+    def replacing(self) -> bool:
+        return self.replaces_from is not None
+
+    @property
+    def in_doubt(self) -> bool:
+        """A change the platform has not said it ran: it may not have, or may run later."""
+        return self.replacing and not (self.status == "committed" and self.applied)
+
+
+@dataclass(frozen=True)
+class Reserved:
+    """What one campaign's reservations count in one window, and how much of that is held
+    or committed."""
+
+    counted_minor: int = 0
+    held_minor: int = 0
+    committed_minor: int = 0
+
+
+def _part(r: Entry, cut: date | None, window: periods.Window, time_zone: str) -> int:
+    """What ``r`` counts in the window when later changes replace it from ``cut``."""
+    if cut is None or r.exposure is None or r.in_doubt:
+        return r.amount
+    kept = r.exposure.until(cut)
+    return 0 if kept is None else min(r.amount, kept.most_in(window, time_zone))
+
+
+def _weigh(
+    rows: Sequence[Entry],
+    ran: Collection[int],
+    window: periods.Window,
+    time_zone: str,
+    *,
+    every: bool = False,
+) -> Reserved:
+    """One campaign's reservations (oldest first) when the changes in doubt numbered in
+    ``ran`` ran and the others did not; with ``every``, those others count and cut
+    nothing."""
+    held = committed = 0
+    cut: date | None = None
+    for i in reversed(range(len(rows))):
+        r = rows[i]
+        runs = not r.in_doubt or i in ran
+        if not runs and not every:
+            continue
+        amount = _part(r, cut, window, time_zone)
+        if r.status == "held":
+            held += amount
+        else:
+            committed += amount
+        if runs and r.replaces_from is not None:
+            cut = r.replaces_from if cut is None else min(cut, r.replaces_from)
+    return Reserved(held + committed, held, committed)
+
+
+def weigh(rows: Sequence[Entry], window: periods.Window, time_zone: str) -> Reserved:
+    """The most one campaign's reservations may come to in a window, whichever way the
+    changes in doubt go."""
+    doubt = [i for i, r in enumerate(rows) if r.in_doubt]
+    if len(doubt) > MAX_IN_DOUBT:
+        return _weigh(rows, (), window, time_zone, every=True)
+    ways = (
+        _weigh(rows, ran, window, time_zone)
+        for n in range(len(doubt) + 1)
+        for ran in itertools.combinations(doubt, n)
+    )
+    return max(ways, key=lambda w: w.counted_minor)
+
+
+@dataclass(frozen=True)
+class Pending:
+    """A budget change being decided: weighed as held, after every reservation."""
+
+    campaign_ref: str
+    exposure: Exposure
+
+
+async def reserved(
+    session: AsyncSession,
+    b: Budget,
+    windows: Sequence[periods.Window],
+    now: datetime,
+    pending: Pending | None = None,
+) -> dict[date, dict[str | None, Reserved]]:
+    """What the reservations of each campaign count in each of the budget's ``windows``
+    (keyed by their first day); ``None`` gathers those not yet for a campaign."""
     if not windows:
         return {}
-    ordered = sorted(windows)
-    reserved: dict[date, dict[str | None, dict[str, int]]] = {w.start: {} for w in ordered}
-    rows = await session.execute(
+    grouped: dict[date, dict[str | None, list[Entry]]] = {w.start: {} for w in windows}
+    found = await session.execute(
         select(
             BudgetReservation.window_start,
             BudgetReservation.campaign_ref,
+            BudgetReservation.seq,
             BudgetReservation.status,
-            func.sum(BudgetReservation.amount_minor),
+            BudgetReservation.applied_at,
+            BudgetReservation.amount_minor,
+            BudgetReservation.exposure,
+            BudgetReservation.replaces_from,
         )
         .where(
             BudgetReservation.budget_id == b.id,
-            BudgetReservation.window_start.in_([w.start for w in ordered]),
+            BudgetReservation.window_start.in_([w.start for w in windows]),
             counting(now),
         )
-        .group_by(
-            BudgetReservation.window_start,
-            BudgetReservation.campaign_ref,
-            BudgetReservation.status,
-        )
+        .order_by(BudgetReservation.seq)
     )
-    for start, ref, status, total in rows:
-        by_status = reserved[start].setdefault(ref, {})
-        by_status[status] = by_status.get(status, 0) + int(total)
+    for start, ref, seq, status, applied_at, amount, raw, replaces_from in found:
+        row = Entry(
+            int(seq), status, applied_at is not None, int(amount), stored(raw), replaces_from
+        )
+        grouped[start].setdefault(ref, []).append(row)
+    if pending is not None:
+        for w in windows:
+            most = pending.exposure.most_in(w, b.time_zone)
+            if most > 0:
+                grouped[w.start].setdefault(pending.campaign_ref, []).append(
+                    Entry(
+                        2**63,
+                        "held",
+                        False,
+                        most,
+                        pending.exposure,
+                        pending.exposure.replaces_from,
+                    )
+                )
+    out: dict[date, dict[str | None, Reserved]] = {}
+    for w in windows:
+        out[w.start] = {}
+        for ref, rows in grouped[w.start].items():
+            if ref is None:
+                held = sum(r.amount for r in rows if r.status == "held")
+                committed = sum(r.amount for r in rows if r.status != "held")
+                out[w.start][ref] = Reserved(held + committed, held, committed)
+            else:
+                out[w.start][ref] = weigh(rows, w, b.time_zone)
+    return out
+
+
+async def use(
+    session: AsyncSession,
+    b: Budget,
+    windows: Sequence[periods.Window],
+    now: datetime,
+    pending: Pending | None = None,
+) -> dict[date, Use]:
+    """What uses up each of the budget's ``windows`` (keyed by their first day); with
+    ``pending``, as it would once that change is held."""
+    if not windows:
+        return {}
+    ordered = sorted(windows)
+    reservations = await reserved(session, b, ordered, now, pending)
 
     # A spend day counts in the window that holds its date (the ad account's day).
     index = case(
@@ -195,16 +344,17 @@ async def use(
 
     out: dict[date, Use] = {}
     for w in ordered:
-        res, sp = reserved[w.start], spent[w.start]
+        res, sp = reservations[w.start], spent[w.start]
         if b.campaign_id is not None:
             # Spend is in a planning campaign only through a reservation that names it.
             sp = {ref: v for ref, v in sp.items() if ref in res}
-        used = sum(res.get(None, {}).values())
+        used = res[None].counted_minor if None in res else 0
         for ref in {r for r in res if r is not None} | set(sp):
-            used += max(sum(res.get(ref, {}).values()), sum(sp.get(ref, {}).values()))
+            mine = res[ref].counted_minor if ref in res else 0
+            used += max(mine, sum(sp.get(ref, {}).values()))
         out[w.start] = Use(
-            held_minor=sum(v.get("held", 0) for v in res.values()),
-            committed_minor=sum(v.get("committed", 0) for v in res.values()),
+            held_minor=sum(v.held_minor for v in res.values()),
+            committed_minor=sum(v.committed_minor for v in res.values()),
             estimated_minor=sum(v.get("estimated", 0) for v in sp.values()),
             confirmed_minor=sum(v.get("confirmed", 0) for v in sp.values()),
             used_minor=used,
@@ -222,8 +372,18 @@ async def check(
     campaign_ref: str | None = None,
     now: datetime | None = None,
 ) -> Plan:
-    """Lock the enclosing budgets and decide. The locks last until the transaction ends."""
+    """Lock the enclosing budgets and decide. The locks last until the transaction ends.
+
+    A spend that replaces a campaign's earlier reservations (``replaces_from``) is weighed
+    as the ledger will count it once held; any other is counted on top of what is used."""
     now = now or datetime.now(UTC)
+    if exposure.replaces_from is not None and campaign_ref is None:
+        raise ValueError("a spend that replaces earlier reservations names its campaign")
+    pending = (
+        Pending(campaign_ref, exposure)
+        if exposure.replaces_from is not None and campaign_ref is not None
+        else None
+    )
     budgets = await enclosing(
         session,
         brand_id=brand_id,
@@ -246,11 +406,13 @@ async def check(
     for b in budgets:
         spans = _windows(b, exposure)
         uses = await use(session, b, [w for w, _ in spans], now)
+        after = await use(session, b, [w for w, _ in spans], now, pending) if pending else {}
         for window, most in spans:
             # Counting the new hold on top of what is used is never less than ``use`` would
             # count with it (a campaign's spend may already be above its reservations).
             already = uses[window.start].used_minor
-            over = already + most > b.limit_minor
+            needed = after[window.start].used_minor - already if pending else most
+            over = already + needed > b.limit_minor
             if over and b.hard:
                 return Plan(
                     exposure.currency,
@@ -258,14 +420,15 @@ async def check(
                         "budget_exceeded",
                         f"budget {b.name!r} has {max(b.limit_minor - already, 0)} of "
                         f"{b.limit_minor} {b.currency} (minor units) left from "
-                        f"{window.start} to {window.end}; this could spend {most}",
+                        f"{window.start} to {window.end}; this could spend {needed}"
+                        + (" more" if pending else ""),
                         {
                             "budget_id": str(b.id),
                             "window_start": window.start.isoformat(),
                             "window_end": window.end.isoformat(),
                             "limit_minor": b.limit_minor,
                             "used_minor": already,
-                            "needed_minor": most,
+                            "needed_minor": needed,
                             "currency": b.currency,
                         },
                     ),
@@ -278,6 +441,7 @@ async def check(
         tuple(holds),
         over_soft=tuple(dict.fromkeys(over_soft)),
         campaign_ref=campaign_ref,
+        exposure=exposure,
     )
 
 
@@ -301,6 +465,12 @@ async def hold(
             over_soft=h.over_soft,
             expires_at=expires_at,
             campaign_ref=plan.campaign_ref,
+            exposure=plan.exposure.as_json() if plan.exposure is not None else None,
+            replaces_from=(
+                plan.exposure.replaces_from
+                if plan.exposure is not None and plan.campaign_ref is not None
+                else None
+            ),
         )
         for h in plan.holds
     ]
@@ -336,11 +506,39 @@ async def commit(
         return True  # a later batch of the same action
     if any(r.status == "released" or (r.status == "held" and r.expires_at <= now) for r in found):
         return False
+    if any(late(r, now) for r in found):
+        return False
     for r in found:
         if r.status == "held":
             r.status, r.committed_at = "committed", now
     await session.flush()
     return True
+
+
+def late(r: BudgetReservation, now: datetime) -> bool:
+    """A change that keeps days of the campaign's earlier reservations runs before the day
+    they stop counting: run on it or after, those days would be counted at the new budget
+    only, though the old one still ran on them."""
+    e = stored(r.exposure)
+    if r.replaces_from is None or e is None or r.replaces_from <= e.first_day:
+        return False
+    return now.astimezone(ZoneInfo(e.time_zone)).date() >= r.replaces_from
+
+
+async def applied(
+    session: AsyncSession, action_request_id: UUID, now: datetime | None = None
+) -> int:
+    """The platform said the action ran: a change it held is no longer in doubt."""
+    result = await session.execute(
+        update(BudgetReservation)
+        .where(
+            BudgetReservation.action_request_id == action_request_id,
+            BudgetReservation.status == "committed",
+            BudgetReservation.applied_at.is_(None),
+        )
+        .values(applied_at=now or datetime.now(UTC))
+    )
+    return int(getattr(result, "rowcount", 0) or 0)
 
 
 async def release(

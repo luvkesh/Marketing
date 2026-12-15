@@ -6210,7 +6210,7 @@
             "title": "Last Read At"
           },
           "reserved_minor": {
-            "description": "Held and committed for it in this window.",
+            "description": "What its reservations count in this window: held and committed, the earlier ones counted only before the day a budget change replaces them from.",
             "title": "Reserved Minor",
             "type": "integer"
           }
@@ -19567,6 +19567,19 @@
             "title": "Amount Minor",
             "type": "integer"
           },
+          "applied_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the platform said the action ran.",
+            "title": "Applied At"
+          },
           "brand_id": {
             "anyOf": [
               {
@@ -19637,6 +19650,19 @@
             ],
             "title": "Released At"
           },
+          "replaces_from": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A budget change: from this day the campaign's earlier reservations stop counting.",
+            "title": "Replaces From"
+          },
           "status": {
             "enum": [
               "held",
@@ -19673,6 +19699,8 @@
           "committed_at",
           "released_at",
           "release_reason",
+          "replaces_from",
+          "applied_at",
           "created_at"
         ],
         "title": "ReservationOut",

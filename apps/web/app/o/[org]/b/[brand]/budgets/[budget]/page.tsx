@@ -226,6 +226,9 @@ export default async function BudgetDetail({
                       {r.status === "released" && r.release_reason
                         ? `, released: ${RELEASE_REASON[r.release_reason] ?? r.release_reason}`
                         : ""}
+                      {r.replaces_from
+                        ? `, a budget change: the campaign's earlier reservations count only before ${r.replaces_from}${r.applied_at ? "" : " once it runs"}`
+                        : ""}
                     </span>
                   </li>
                 );

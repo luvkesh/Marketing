@@ -12,7 +12,18 @@ Last updated: 2026-12-14 · Current phase: **P6 Website, SEO and owned channels 
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
-- P6 PR "Pages from content": backlog 6.4.1, built on the twins.
+- P6 PR "Pages from content in Studio and the calendar": backlog 6.4.1 (Studio) and 6.4.2, built on the twins.
+  - An approved blog post or landing page shows "On the website" on its Studio page instead of the posting panel. The panel lists:
+    - the pages drafted from it, each with its state, a link to the change and, once live, the verified address and time;
+    - for writers, a form to draft it as a new page: the site (active CMS sites), the kind of page (as the format suggests, or the other) and an optional slug, with the slug the title gives.
+  - Drafting opens the change; from there it is checked, approved by someone else and published from the Website page as any change. While the content has a page, the form is replaced by a sentence saying why.
+  - The calendar (6.4.2): website entries carry their page's state, from `GET /content-pages?calendar_from&calendar_to` (`brand.read`; or `?calendar_entry_id=`; superseded drafts left out, at most 500). The states shown are Page drafted, in review, approved, going live, being checked, live and verified, needs a person, rolled back and rejected.
+  - An entry's page has an "On the website" card with each page's change and, once live, Open the page.
+  - Verified:
+    - `e2e/website-content.spec.ts`: an approved blog post is drafted as `/blog/escape-to-the-hills` with its heading and list in the preview, approved by the owner (the calendar reads "Page approved"), published (as the workflow would) and verified; then the calendar reads "Page live, verified", the entry links to the change and the live page, and the content offers no second page.
+    - `test/content-pages.test.ts` (3); the API test now covers the calendar listing, its window and other organizations.
+    - The studio-publishing, calendar, website-changes and studio-content specs still pass; vitest 243.
+- P6 PR "Pages from content" (merged): backlog 6.4.1, built on the twins.
   - An approved blog post or landing page (`website/blog_post`, `website/landing_page`) whose newest creative QA passed is drafted as a new page of a CMS site: `POST /sites/{id}/changes/from-content {adaptation_id, page_kind?, slug?}` (`creative.write`). The change names it (`site_change.adaptation_id`, migration 0079; only new pages name one).
   - Its title is the page's title, its text the body and its description the meta description (and a post's excerpt), each only where the CMS takes that field. The text is plain: blank lines part paragraphs, `#` lines are H2 (`###` H3), `- ` blocks are lists, and everything else is escaped.
   - A blog post becomes a `post` and a landing page a `page` unless the person picks another kind; the slug comes from the title unless given (422 `slug_needed` when the title has no letters an address can use). The master content's claims back the figure check.
@@ -29,7 +40,7 @@ Last updated: 2026-12-14 · Current phase: **P6 Website, SEO and owned channels 
   - "Draft this change" opens the site change it became, to review and publish as any other. "Reject" takes a note.
   - Verified:
     - `e2e/website-seo.spec.ts`:
-      - "not active yet" with no ask button;
+      - "not active yet" with no ask button (since the strategist was activated, the spec checks for the ask button instead);
       - a read and audit of the simulated site, then proposals answered by a scripted strategist through the e2e helper `tests/e2e_seo_suggestion.py`;
       - two proposals with their evidence and a warning for 2012;
       - rejecting keeps its note;
@@ -38,7 +49,7 @@ Last updated: 2026-12-14 · Current phase: **P6 Website, SEO and owned channels 
     - `test/seo.test.ts` (3). The website-audit and website-changes specs still pass.
   - Not done: choosing pages in the form. The API takes `page_refs`; Studio asks for the pages the evidence is about.
 - P6 PR "Draft SEO agent" (merged): backlog 6.3.4 in part, built on the twins.
-  - `d7.seo_strategist` v1 is a draft (department `website_seo`; its one tool is `guidelines.read`). It proposes new titles, meta titles, descriptions and excerpts for a site's pages. Contracts: `website.seo_request@1` and `website.seo_proposals@1`.
+  - `d7.seo_strategist` v1 was merged as a draft and is now active: it scored 6/6 on its live eval (PR #201, from the agent evals work). Department `website_seo`; its one tool is `guidelines.read`. It proposes new titles, meta titles, descriptions and excerpts for a site's pages. Contracts: `website.seo_request@1` and `website.seo_proposals@1`.
   - Its guard checks that each proposal is for a page and fields it was given, once each, and that each value changed, is not empty and fits its limit (70, 60, 160 and 300 characters). Each proposal must cite evidence it was given. A percentage or price that the page does not already state blocks the proposal; any other number nothing given contains is flagged.
   - Eval set: 6 cases (2 golden, 3 edge, 1 adversarial). The cases write a missing description, answer few clicks for many impressions, leave slow pages and broken links alone, separate duplicate titles, invent no offer, and ignore instructions written in page text.
   - A person with `creative.write` asks for proposals for a CMS site. The pages are chosen then: the person's own choice, or else first the pages with title or description issues from the audit, then the pages Search Console reads. At most 10, never a protected page.

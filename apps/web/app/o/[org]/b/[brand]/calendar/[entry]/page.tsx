@@ -21,6 +21,7 @@ import {
   revisionSummary,
   when,
 } from "@/lib/calendar";
+import { pageMark } from "@/lib/content-pages";
 import { dayLabel } from "@/lib/periods";
 
 import { decideProposal, editEntry, moveEntry } from "../actions";
@@ -37,7 +38,7 @@ export default async function CalendarEntryPage({
   const returnTo = `${base}/calendar/${id}`;
   const path = { org_id: org, brand_id: brand, entry_id: id };
   const client = await api(returnTo);
-  const [e, revisions, proposals, { choices, names }] = await Promise.all([
+  const [e, revisions, proposals, { choices, names }, pages] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries/{entry_id}", { params: { path } }).then((r) => data(r, returnTo)),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries/{entry_id}/revisions", { params: { path } })
@@ -48,6 +49,11 @@ export default async function CalendarEntryPage({
       })
       .then((r) => data(r, returnTo)),
     loadChoices(client, org, brand, returnTo),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/content-pages", {
+        params: { path: { org_id: org, brand_id: brand }, query: { calendar_entry_id: id } },
+      })
+      .then((r) => data(r, returnTo)),
   ]);
   const status = ENTRY_STATUS[e.status];
   const month = `${base}/calendar?date=${e.planned_local.slice(0, 10)}`;
@@ -108,6 +114,32 @@ export default async function CalendarEntryPage({
               )}
             </div>
           </Card>
+
+          {pages.length > 0 ? (
+            <Card role="region" aria-labelledby="entry-pages" className="flex flex-col gap-2">
+              <h2 id="entry-pages" className="font-medium">
+                On the website
+              </h2>
+              <ul className="flex flex-col gap-1.5 text-[13px]" data-testid="entry-pages">
+                {pages.map((pg) => {
+                  const mark = pageMark(pg.status);
+                  return (
+                    <li key={pg.change_id} className="flex flex-wrap items-center gap-2">
+                      <Link className="text-accent hover:underline" href={`${base}/website/${pg.site_id}/changes/${pg.change_id}`}>
+                        {pg.path}
+                      </Link>
+                      {mark ? <Badge tone={mark.tone}>{mark.label}</Badge> : null}
+                      {pg.status === "published" && pg.url ? (
+                        <a className="text-accent hover:underline" href={pg.url} rel="noreferrer" target="_blank">
+                          Open the page
+                        </a>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+            </Card>
+          ) : null}
 
           {proposals.length > 0 ? (
             <section aria-labelledby="proposals" className="flex flex-col gap-3">

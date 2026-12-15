@@ -8,10 +8,12 @@ import { MODES, fieldLabel } from "@/lib/adaptation";
 import { api, data } from "@/lib/api";
 import { placement } from "@/lib/calendar";
 import { PUBLISHING_ROLES } from "@/lib/publishing";
+import { WRITER_ROLES } from "@/lib/sites";
 import { CONTENT_TONE, STATUS_LABEL } from "@/lib/studio";
 
 import { moveAdaptation } from "../../actions";
 import { PublishingPanel } from "../../publishing-panel";
+import { SitePagePanel } from "../../site-page-panel";
 
 export default async function AdaptationPage({
   params,
@@ -48,6 +50,18 @@ export default async function AdaptationPage({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publishing/accounts", { params: { path } }).then(data),
   ]);
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
+  // Website content becomes a page of the brand's site, not a post (backlog 6.4.1).
+  const onSite = adaptation.channel === "website";
+  const [pages, sites] = onSite
+    ? await Promise.all([
+        client
+          .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/site-changes", {
+            params: { path: { ...path, adaptation_id: adaptation.id } },
+          })
+          .then(data),
+        client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites", { params: { path } }).then(data),
+      ])
+    : [[], []];
   const metrics = Object.fromEntries(
     await Promise.all(
       publications
@@ -224,7 +238,17 @@ export default async function AdaptationPage({
               </Link>
             ) : null}
           </Card>
-          {adaptation.status === "approved" || publications.length || olderLive.length ? (
+          {onSite ? (
+            <SitePagePanel
+              org={org}
+              brand={brand}
+              adaptation={adaptation}
+              changes={pages}
+              sites={sites}
+              canWrite={WRITER_ROLES.includes(role)}
+              timeZone={brandRow.timezone}
+            />
+          ) : adaptation.status === "approved" || publications.length || olderLive.length ? (
             <PublishingPanel
               org={org}
               brand={brand}

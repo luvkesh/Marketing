@@ -45,14 +45,15 @@ test("website: the SEO strategist's proposals cite their evidence, and a person 
   const siteUrl = owner.url();
   const siteId = siteUrl.split("/").at(-1)!;
 
-  // The strategist is a draft until a live evaluation passes, so nobody can ask yet.
+  // The strategist is active (its live evaluation passed), so a writer can ask. Browser
+  // tests run no worker, so the helper below asks and records an answer itself.
   const card = owner.getByRole("region", { name: "SEO proposals" });
   await expect(card.getByTestId("seo-latest")).toContainText("The SEO strategist proposes titles and descriptions");
   await card.getByRole("link", { name: "See SEO proposals" }).click();
   await owner.waitForURL(/\/seo$/);
   const ask = owner.getByRole("region", { name: "Ask for proposals" });
-  await expect(ask.getByText("The SEO strategist is not active yet")).toBeVisible();
-  await expect(ask.getByRole("button", { name: "Ask the SEO strategist" })).toHaveCount(0);
+  await expect(ask.getByRole("button", { name: "Ask the SEO strategist" })).toBeVisible();
+  await expect(ask.getByText("The SEO strategist is not active yet")).toHaveCount(0);
   await expect(owner.getByText("No proposals yet")).toBeVisible();
 
   // The audit finds /about without a description and a broken link on the home page.

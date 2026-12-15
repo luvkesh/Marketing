@@ -460,9 +460,11 @@ class _SimulatedAds:
             return self._create(account, a, action)
         if action.action_type == ads.BUDGET:
             return self._change(a, action)
-        if action.action_type == ads.PAUSE:
+        if action.action_type in (ads.PAUSE, ads.RESUME):
             c = self._find(a, str(action.payload.get("campaign_ref", "")))
-            self._turn(c, on=False)
+            if action.action_type == ads.RESUME and c.last_day < self.today():
+                raise PermanentError("the campaign's last day has passed")
+            self._turn(c, on=action.action_type == ads.RESUME)
             return ExecutionResult("succeeded", c.ref, self._changed_body(c))
         raise PermanentError(f"{action.action_type} is not built for the twin yet")
 
@@ -484,6 +486,8 @@ class _SimulatedAds:
     def _reads_as_asked(self, read: AdCampaignRead, action: ApprovedAction) -> bool:
         if action.action_type == ads.PAUSE:
             return read.status == "paused"
+        if action.action_type == ads.RESUME:
+            return read.status == "active"
         if action.action_type == ads.BUDGET:
             return read.budget == ads.read_budget_change(action.payload).budget
         new = ads.read_create(action.payload)

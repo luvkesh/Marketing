@@ -30,6 +30,8 @@ from mos.orchestration.activities import (
     AdaptationProductionActivities,
     AdCampaignActivities,
     AdCampaignCheckActivities,
+    AdDecisionActivities,
+    AdDecisionCheckActivities,
     AgentActivities,
     ApprovalActivities,
     AuditActivities,
@@ -69,6 +71,7 @@ from mos.orchestration.workflows import (
     AccountSyncWorkflow,
     AdaptationProductionWorkflow,
     AdCampaignWorkflow,
+    AdDecisionWorkflow,
     AgentTaskWorkflow,
     ApprovalWaitWorkflow,
     AuditChainVerifyWorkflow,
@@ -157,6 +160,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         seo_runs = SeoSuggestionActivities(deps.maker)
         template_checks = WhatsAppTemplateCheckActivities(deps.maker)
         launch_checks = AdCampaignCheckActivities(deps.maker)
+        decision_checks = AdDecisionCheckActivities(deps.maker)
         workflows: list[type] = [
             AccountSyncWorkflow,
             IntegrationSyncWorkflow,
@@ -187,6 +191,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             SeoSuggestionWorkflow,
             WhatsAppTemplateWorkflow,
             AdCampaignWorkflow,
+            AdDecisionWorkflow,
             CampaignPauseWorkflow,
         ]
         return workflows, [
@@ -243,6 +248,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             campaign_checks.check,
             template_checks.check,
             launch_checks.check,
+            decision_checks.check,
         ]
     if pool == "agents":
         if deps.agents is None:
@@ -269,6 +275,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         deps.maker, deps.store, deps.limiter, deps.tokens, deps.credentials
     )
     campaign_pauses = CampaignPauseActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
+    decided = AdDecisionActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     return [], [
         sync.sync,
         release.release,
@@ -282,6 +289,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         templates.attempt,
         launches.attempt,
         campaign_pauses.round,
+        decided.attempt,
     ]
 
 

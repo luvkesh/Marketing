@@ -17,6 +17,8 @@ with workflow.unsafe.imports_passed_through():
         AdaptationProductionActivities,
         AdCampaignActivities,
         AdCampaignCheckActivities,
+        AdDecisionActivities,
+        AdDecisionCheckActivities,
         AgentActivities,
         ApprovalActivities,
         AuditActivities,
@@ -69,6 +71,7 @@ with workflow.unsafe.imports_passed_through():
         AdaptationProductionRunRequest,
         AdaptationProductionStep,
         AdCampaignRequest,
+        AdDecisionRequest,
         AgentTaskReport,
         AgentTaskRequest,
         ApprovalOutcome,
@@ -1507,6 +1510,43 @@ class AdCampaignWorkflow:
                 await self._wait(state.retry_after_seconds * request.retry_scale)
             elif state.status == "awaiting_approval":
                 await self._wait(request.approval_poll_seconds)
+        workflow.continue_as_new(request)
+
+
+@workflow.defn(name="AdDecision")
+class AdDecisionWorkflow:
+    """Runs one decision about a running paid campaign, a pause or a resume (backlog
+    7.4.3). The outbox relay starts it under ``request.workflow_id`` when a person decides
+    one. Postgres holds the state; the engine checks it again under a row lock before each
+    attempt (``mos.ads.decisions``). It waits for an approval, asks again after a lost
+    answer (the worker reads the campaign first), and ends once the campaign reads back as
+    decided, or the decision stopped."""
+
+    @workflow.run
+    async def run(self, request: AdDecisionRequest) -> ChangeReport:
+        connectors = sibling(workflow.info().task_queue, "connectors")
+        for done in range(request.rounds_per_run):
+            state: ChangeState = await workflow.execute_activity_method(
+                AdDecisionCheckActivities.check,
+                args=[request.org_id, request.decision_id],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            if state.final:
+                return ChangeReport(status=state.status, attempts=done)
+            state = await workflow.execute_activity_method(
+                AdDecisionActivities.attempt,
+                args=[request.org_id, request.decision_id],
+                task_queue=connectors,
+                start_to_close_timeout=PUBLISH_TIMEOUT,
+                retry_policy=PUBLISH_RETRY,
+            )
+            if state.final:
+                return ChangeReport(status=state.status, attempts=done + 1)
+            if state.retry_after_seconds is not None:
+                await workflow.sleep(max(state.retry_after_seconds * request.retry_scale, 0.1))
+            elif state.status == "awaiting_approval":
+                await workflow.sleep(request.approval_poll_seconds)
         workflow.continue_as_new(request)
 
 

@@ -1,6 +1,7 @@
-"""Paid campaigns and their decisions (backlog 7.4.1, 7.4.2): drafts from approved creative,
-each with its launch decision (rationale, data refs, expected outcome) and policy checks,
-and their launch through the Action Gateway and the connector worker."""
+"""Paid campaigns and their decisions (backlog 7.4.1 to 7.4.3): drafts from approved
+creative, each with its launch decision (rationale, data refs, expected outcome) and policy
+checks, their launch through the Action Gateway and the connector worker, and decisions to
+pause or resume them."""
 
 from datetime import date, datetime
 from typing import Annotated, Any, Literal
@@ -10,7 +11,7 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from mos.ads import campaigns, launch
+from mos.ads import campaigns, decisions, launch
 from mos.ads.models import AdCampaign, AdDecision
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
@@ -100,6 +101,12 @@ class AdDecisionOut(BaseModel):
     proposed_by_type: str
     proposed_by_ref: str
     evaluate_after: date | None
+    requested_by: UUID | None
+    requested_at: datetime | None
+    requests: int
+    attempts: int
+    reason: str | None = Field(description="Why it stopped, or what it waits on.")
+    executed_at: datetime | None
     created_at: datetime
 
 
@@ -171,6 +178,12 @@ def _decision(d: AdDecision) -> AdDecisionOut:
         proposed_by_type=d.proposed_by_type,
         proposed_by_ref=d.proposed_by_ref,
         evaluate_after=d.evaluate_after,
+        requested_by=d.requested_by,
+        requested_at=d.requested_at,
+        requests=d.requests,
+        attempts=d.attempts,
+        reason=d.reason,
+        executed_at=d.executed_at,
         created_at=d.created_at,
     )
 
@@ -263,3 +276,28 @@ async def launch_ad_campaign(
     async with tenant_session(s.ctx, maker) as session:
         c = await launch.request(session, s.ctx, s.brand_id, campaign_id, body)
         return await _out(session, c)
+
+
+@router.post(
+    "/brands/{brand_id}/ad-campaigns/{campaign_id}/decisions",
+    response_model=AdDecisionOut,
+    status_code=201,
+)
+async def decide_ad_campaign(
+    campaign_id: UUID, body: decisions.DecisionChangeIn, s: Manage, maker: Maker
+) -> AdDecisionOut:
+    """Decide to pause an active campaign or resume a paused one, with why, what it rests on
+    and what you expect of a KPI by when. The Action Gateway decides now, as you; the
+    platform's campaign is then changed and read back (``requested`` until then, or
+    ``rejected`` with the gateway's reason). 403 ``people_only``; 409 ``version_conflict``,
+    ``not_active``, ``not_paused``, ``campaign_ended``, ``decision_in_flight``,
+    ``integration_not_connected``; 422 ``unknown_kpi``, ``unknown_data_ref``."""
+    async with tenant_session(s.ctx, maker) as session:
+        d = await decisions.request(session, s.ctx, s.brand_id, campaign_id, body)
+        return _decision(d)
+
+
+@router.get("/brands/{brand_id}/ad-decisions/{decision_id}", response_model=AdDecisionOut)
+async def get_ad_decision(decision_id: UUID, s: Read, maker: Maker) -> AdDecisionOut:
+    async with tenant_session(s.ctx, maker) as session:
+        return _decision(await decisions.get(session, s.brand_id, decision_id))

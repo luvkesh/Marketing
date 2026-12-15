@@ -800,6 +800,22 @@ class AdCampaignRequest(BaseModel):
         return f"ad-campaign:{self.campaign_id}:{self.launch}"
 
 
+class AdDecisionRequest(BaseModel):
+    """Run one decision about a running paid campaign (``AdDecision``, backlog 7.4.3): a
+    pause or a resume. Started by the outbox relay when a person decides one."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    decision_id: UUID
+    approval_poll_seconds: int = Field(default=300, ge=1, le=86_400)
+    retry_scale: float = Field(default=1.0, gt=0, le=1.0)
+    rounds_per_run: int = Field(default=200, ge=1, le=1000)
+
+    @property
+    def workflow_id(self) -> str:
+        return f"ad-decision:{self.decision_id}"
+
+
 class CampaignPauseRequest(BaseModel):
     """Pause every active paid campaign under a pause on the ad platforms (``CampaignPause``,
     backlog 7.8.1). Started by the outbox relay for a pause that also pauses them."""

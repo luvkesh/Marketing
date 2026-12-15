@@ -24,7 +24,7 @@ it: made but not read as asked, or no answer after five attempts. Look for it in
 account then.
 
 After the launch the platform learns for ``Ads.learning_days`` days from its first day:
-until ``learning_until`` nothing but a pause changes it (``changeable``, 409
+until ``learning_until`` nothing but a pause or a resume changes it (``changeable``, 409
 ``learning_period``).
 """
 
@@ -72,6 +72,8 @@ DEPARTMENT: Final = "paid_media"
 REQUESTED: Final = "ads.campaign.launch_requested"
 RATE_LIMIT_FLOOR: Final = 30.0
 UNKNOWN_WAIT: Final = 30.0
+# What changes a campaign while the platform learns.
+LEARNING_OK: Final = frozenset({"pause", "resume"})
 
 
 class LaunchIn(BaseModel):
@@ -130,13 +132,15 @@ def target_of(c: AdCampaign, account: IntegrationAccount) -> dict[str, Any]:
 
 
 def changeable(c: AdCampaign, kind: str, now: datetime | None = None) -> None:
-    """While the platform learns, only a pause changes a campaign (409 ``learning_period``)."""
+    """While the platform learns, only turning a campaign off and on again changes it (409
+    ``learning_period``): no budget, creative or audience change."""
     now = now or datetime.now(UTC)
-    if kind != "pause" and c.learning_until is not None and now < c.learning_until:
+    if kind not in LEARNING_OK and c.learning_until is not None and now < c.learning_until:
         raise ProblemError(
             409,
             "learning_period",
-            f"the platform learns until {c.learning_until.isoformat()}: only a pause until then",
+            f"the platform learns until {c.learning_until.isoformat()}: only a pause or a resume "
+            "until then",
             {"learning_until": c.learning_until.isoformat()},
         )
 
@@ -373,7 +377,7 @@ async def _set(
     await event(session, ctx, c, f"ads.campaign.{state}")
 
 
-async def _approval(session: AsyncSession, asked: ActionRequest) -> tuple[str, Approval | None]:
+async def approval_of(session: AsyncSession, asked: ActionRequest) -> tuple[str, Approval | None]:
     """ready (with the approval, if one was needed), waiting, or the approval's status."""
     if asked.decision == "allow":
         return "ready", None
@@ -388,12 +392,12 @@ async def _approval(session: AsyncSession, asked: ActionRequest) -> tuple[str, A
     return status, None
 
 
-def _wait(problem: ProblemError) -> float:
+def wait_of(problem: ProblemError) -> float:
     detail = problem.detail if isinstance(problem.detail, dict) else {}
     return max(float(detail.get("retry_after_seconds", RATE_LIMIT_FLOOR)), 1.0)
 
 
-async def _executed(session: AsyncSession, request_id: UUID | None) -> ActionExecution | None:
+async def executed_of(session: AsyncSession, request_id: UUID | None) -> ActionExecution | None:
     if request_id is None:
         return None
     found: ActionExecution | None = await session.scalar(
@@ -443,7 +447,7 @@ async def _settle_lost(
         found = await _read_back(session, ctx, c, account, limiter, credentials)
     except ProblemError as problem:
         if problem.status in (429, 503):
-            return LaunchAttempt("unknown", retry_after_seconds=_wait(problem))
+            return LaunchAttempt("unknown", retry_after_seconds=wait_of(problem))
         await _failed(
             session,
             ctx,
@@ -501,7 +505,7 @@ async def attempt(
     account = await session.get(IntegrationAccount, c.integration_account_id)
     assert account is not None  # noqa: S101 (FK)
     rules = campaigns.rules_of(account)
-    previous = await _executed(session, decision.action_request_id)
+    previous = await executed_of(session, decision.action_request_id)
     lost = previous is not None and previous.status == "unknown"
     if account.status != "connected":
         if lost:
@@ -530,7 +534,7 @@ async def attempt(
         )
         if settled is not None:
             return settled
-        previous = await _executed(session, decision.action_request_id)
+        previous = await executed_of(session, decision.action_request_id)
     asked = await session.get(ActionRequest, decision.action_request_id)
     if asked is None or previous is not None:
         # Executed already (its outcome is known now): the next attempt is a new request.
@@ -551,7 +555,7 @@ async def attempt(
     if asked.decision == "deny":
         await _back_to_draft(session, ctx, c, decision, "rejected", _refusal(asked))
         return state_of(c)
-    state, approval = await _approval(session, asked)
+    state, approval = await approval_of(session, asked)
     if state == "waiting":
         if c.launch_state != "awaiting_approval":
             await _set(session, ctx, c, "awaiting_approval", None)
@@ -575,7 +579,7 @@ async def attempt(
         )
     except ProblemError as problem:
         if problem.status == 429:
-            return LaunchAttempt(c.launch_state or "queued", retry_after_seconds=_wait(problem))
+            return LaunchAttempt(c.launch_state or "queued", retry_after_seconds=wait_of(problem))
         if problem.code == "budget_hold_expired":
             # Nothing ran: the hold lapsed while it waited. Hold it again on a new request.
             assert c.launch_requested_by is not None  # noqa: S101 (launching_state)

@@ -23695,6 +23695,254 @@
         "title": "WeightsOut",
         "type": "object"
       },
+      "WhatsAppTemplateIn": {
+        "properties": {
+          "account_id": {
+            "description": "The brand's WhatsApp Business account.",
+            "format": "uuid",
+            "title": "Account Id",
+            "type": "string"
+          },
+          "adaptation_id": {
+            "description": "An approved WhatsApp broadcast adaptation whose QA passed.",
+            "format": "uuid",
+            "title": "Adaptation Id",
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              "MARKETING",
+              "UTILITY"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "language": {
+            "examples": [
+              "en",
+              "en_US",
+              "hi"
+            ],
+            "maxLength": 15,
+            "minLength": 2,
+            "title": "Language",
+            "type": "string"
+          },
+          "name": {
+            "description": "Lower-case letters, digits and _; unique per language in the account.",
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_id",
+          "adaptation_id",
+          "name",
+          "language",
+          "category"
+        ],
+        "title": "WhatsAppTemplateIn",
+        "type": "object"
+      },
+      "WhatsAppTemplateOut": {
+        "properties": {
+          "action_request_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The gateway request that decided it.",
+            "title": "Action Request Id"
+          },
+          "adaptation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None for one made in WhatsApp Manager.",
+            "title": "Adaptation Id"
+          },
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "brand_id": {
+            "format": "uuid",
+            "title": "Brand Id",
+            "type": "string"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "components": {
+            "description": "As Meta takes and returns them.",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Components",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "integration_account_id": {
+            "format": "uuid",
+            "title": "Integration Account Id",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "platform_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Meta's id of the template.",
+            "title": "Platform Ref"
+          },
+          "platform_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Meta's own word for its status.",
+            "title": "Platform Status"
+          },
+          "read_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The newest sync that read it.",
+            "title": "Read At"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it failed, or Meta's rejection or pause reason.",
+            "title": "Reason"
+          },
+          "requested_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested At"
+          },
+          "requested_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested By"
+          },
+          "sendable": {
+            "description": "Only an approved template is ever sent.",
+            "title": "Sendable",
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "awaiting_approval",
+              "unknown",
+              "pending",
+              "approved",
+              "rejected",
+              "paused",
+              "disabled",
+              "deleted",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "brand_id",
+          "integration_account_id",
+          "adaptation_id",
+          "name",
+          "language",
+          "category",
+          "components",
+          "status",
+          "platform_status",
+          "platform_ref",
+          "reason",
+          "sendable",
+          "requested_by",
+          "requested_at",
+          "action_request_id",
+          "attempts",
+          "read_at",
+          "created_at",
+          "data_realm"
+        ],
+        "title": "WhatsAppTemplateOut",
+        "type": "object"
+      },
       "WorkforceOut": {
         "properties": {
           "cmo": {
@@ -44391,6 +44639,272 @@
         "summary": "Suppress",
         "tags": [
           "contacts"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-templates": {
+      "get": {
+        "description": "Newest first: ours and those made in WhatsApp Manager.",
+        "operationId": "list_whatsapp_templates_api_v1_orgs__org_id__brands__brand_id__whatsapp_templates_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "account_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Account Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "queued",
+                    "awaiting_approval",
+                    "unknown",
+                    "pending",
+                    "approved",
+                    "rejected",
+                    "paused",
+                    "disabled",
+                    "deleted",
+                    "failed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WhatsAppTemplateOut"
+                  },
+                  "title": "Response List Whatsapp Templates Api V1 Orgs  Org Id  Brands  Brand Id  Whatsapp Templates Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Whatsapp Templates",
+        "tags": [
+          "whatsapp"
+        ]
+      },
+      "post": {
+        "description": "Makes the template from the adaptation and asks the gateway to submit it. The\nanswer is ``queued`` or ``awaiting_approval``, or ``failed`` when the gateway refused\nit. 409 ``adaptation_not_approved``, ``qa_not_passed``, ``account_not_connected``,\n``template_exists``; 422 ``not_a_broadcast``, ``not_whatsapp``, ``realm_mismatch``,\n``invalid_name``, ``invalid_language``, ``invalid_category``, ``content_incomplete``,\n``variables_not_built``, ``media_not_built``.",
+        "operationId": "submit_whatsapp_template_api_v1_orgs__org_id__brands__brand_id__whatsapp_templates_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhatsAppTemplateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsAppTemplateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Submit Whatsapp Template",
+        "tags": [
+          "whatsapp"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-templates/{template_id}": {
+      "get": {
+        "operationId": "get_whatsapp_template_api_v1_orgs__org_id__brands__brand_id__whatsapp_templates__template_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "template_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Template Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsAppTemplateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Whatsapp Template",
+        "tags": [
+          "whatsapp"
         ]
       }
     },

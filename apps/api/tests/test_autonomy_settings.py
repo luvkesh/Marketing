@@ -21,7 +21,7 @@ from tests.test_api_governance import Org
 from tests.test_connector_sync import make_org
 
 ORGANIC = ["content.publish", "content.edit_published", "content.delete", "whatsapp.broadcast"]
-ORGANIC_ALL = [*ORGANIC, "whatsapp.reply"]
+ORGANIC_ALL = [*ORGANIC, "whatsapp.template_submit", "whatsapp.reply"]
 BRAND = uuid4()
 
 
@@ -198,7 +198,7 @@ async def test_raising_needs_the_preview_acknowledged_and_a_second_factor(
     (event,) = await autonomy_events(test_db, org)
     assert event.data["raises"] is True
     assert event.data["acknowledged"] == shown["preview_hash"]
-    assert (event.data["unlocks"], event.data["changes"]) == (5, 5)
+    assert (event.data["unlocks"], event.data["changes"]) == (len(ORGANIC_ALL), len(ORGANIC_ALL))
     listed = (await client.get(url, headers=auth(org.owner))).json()
     assert [(s["department"], s["level"]) for s in listed["settings"]] == [("organic_social", 3)]
 

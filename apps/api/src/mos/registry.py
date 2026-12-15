@@ -25,6 +25,7 @@ from mos.research import models as research_models
 from mos.tenancy import models as tenancy_models
 from mos.vault import models as vault_models
 from mos.website import models as website_models
+from mos.whatsapp import models as whatsapp_models
 from mos.workflow import models as workflow_models
 
 __all__ = [
@@ -53,5 +54,6 @@ __all__ = [
     "tenancy_models",
     "vault_models",
     "website_models",
+    "whatsapp_models",
     "workflow_models",
 ]

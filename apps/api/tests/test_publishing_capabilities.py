@@ -47,8 +47,12 @@ def test_every_placement_has_an_answer() -> None:
     real = by[("instagram", "post", "instagram")]
     assert (real.mode, real.simulated) == ("assisted", False)
     assert real.reason == "Publishing to Instagram by API is not built yet; a person posts it."
-    whatsapp = by[("whatsapp", "broadcast", None)]
-    assert whatsapp.reason == "No connector publishes to WhatsApp yet; a person posts it."
+    # The WhatsApp twin submits templates; broadcasts through it are not built yet.
+    whatsapp = by[("whatsapp", "broadcast", "simulated_whatsapp")]
+    assert (whatsapp.mode, whatsapp.reason) == (
+        "assisted",
+        "Publishing to WhatsApp by API is not built yet; a person posts it.",
+    )
     assert all(s.reason for s in listed if s.mode == "assisted")
     assert all(not s.reason for s in listed if s.mode == "api")
 

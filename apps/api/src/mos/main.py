@@ -42,6 +42,7 @@ from mos.api.search_routes import router as search_router
 from mos.api.strategy_routes import router as strategy_router
 from mos.api.unsubscribe_routes import router as unsubscribe_router
 from mos.api.website_routes import router as website_router
+from mos.api.whatsapp_routes import router as whatsapp_router
 from mos.api.workflow_routes import router as workflow_router
 from mos.connectors.oauth import configured_apps
 from mos.connectors.ratelimit import RateLimiter
@@ -145,6 +146,7 @@ def create_app(
     app.include_router(email_router)
     app.include_router(unsubscribe_router)
     app.include_router(website_router)
+    app.include_router(whatsapp_router)
     app.include_router(format_router)
     app.include_router(adaptation_router)
     app.include_router(research_router)

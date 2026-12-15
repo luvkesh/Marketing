@@ -57,6 +57,8 @@ from mos.orchestration.activities import (
     SiteChangeCheckActivities,
     SiteReadActivities,
     SyncActivities,
+    WhatsAppTemplateActivities,
+    WhatsAppTemplateCheckActivities,
 )
 from mos.orchestration.agent_tasks import AgentServices
 from mos.orchestration.queues import POOLS, Pool, task_queue
@@ -88,6 +90,7 @@ from mos.orchestration.workflows import (
     TaskGraphWorkflow,
     WebCaptureWorkflow,
     WeeklyReviewWorkflow,
+    WhatsAppTemplateWorkflow,
 )
 from mos.research.fetch import PageFetcher
 
@@ -147,6 +150,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         campaign_checks = EmailCampaignCheckActivities(deps.maker)
         triages = CommunityTriageActivities(deps.maker)
         seo_runs = SeoSuggestionActivities(deps.maker)
+        template_checks = WhatsAppTemplateCheckActivities(deps.maker)
         workflows: list[type] = [
             AccountSyncWorkflow,
             IntegrationSyncWorkflow,
@@ -175,6 +179,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             EmailCampaignWorkflow,
             CommunityTriageWorkflow,
             SeoSuggestionWorkflow,
+            WhatsAppTemplateWorkflow,
         ]
         return workflows, [
             review.prepare,
@@ -228,6 +233,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             change_checks.check,
             site_change_checks.check,
             campaign_checks.check,
+            template_checks.check,
         ]
     if pool == "agents":
         if deps.agents is None:
@@ -249,6 +255,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
     campaigns = EmailCampaignActivities(
         deps.maker, deps.store, deps.limiter, deps.tokens, deps.mail, deps.credentials
     )
+    templates = WhatsAppTemplateActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     return [], [
         sync.sync,
         release.release,
@@ -259,6 +266,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         change.attempt,
         site_change.attempt,
         campaigns.batch,
+        templates.attempt,
     ]
 
 

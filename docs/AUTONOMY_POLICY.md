@@ -27,6 +27,7 @@ Key = (organization, brand?, department, channel?, action_type). Most-specific m
 | email.send | ✔ | | consented list, approved template |
 | whatsapp.broadcast | ✔ | ✔ | Meta-approved template, recorded opt-in for every recipient, within per-day message budget; first broadcast on a new number always human |
 | whatsapp.reply | ✔ | | inside service window, same rules as community.reply |
+| whatsapp.template_submit | | | submits approved creative (QA passed) as a message template for Meta's review; no customer sees it, and only a template Meta approves is ever sent |
 | website.content_update | ✔ | | non-protected page, staged diff validated |
 | website.publish_new_page | ✔ | | blog posts only |
 | ads.create_campaign | ✔ | ✔ | never routine (always approval below L5) |
@@ -69,6 +70,7 @@ The catalogue above is code in `apps/api/src/mos/governance/catalog.py`; the dec
 | community.reply, community.hide_comment | community | actions.execute |
 | email.send (batched: one decision per campaign, one execution per batch), website.content_update, website.publish_new_page | website_seo | actions.execute |
 | whatsapp.broadcast | organic_social | actions.execute |
+| whatsapp.template_submit (asked again as the same person for each attempt after one whose answer was lost) | organic_social | actions.execute |
 | whatsapp.reply | community, organic_social | actions.execute |
 | ads.* | paid_media | ads.manage |
 | experiment.start | experimentation, paid_media | ads.manage |

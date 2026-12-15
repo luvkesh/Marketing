@@ -34,6 +34,7 @@ from mos.connectors.sdk import (
     Realm,
     SyncResult,
     SyncWindow,
+    TemplateRead,
     TransientError,
     Verification,
     VitalsReader,
@@ -524,6 +525,9 @@ class SyncOutcome:
     comments: tuple[CommentDraft, ...] = ()
     # An email provider's events (resource ``email_events``), for mos.email to record.
     email_events: tuple[EmailEvent, ...] = ()
+    # Every message template of a WhatsApp account (resource ``message_templates``), for
+    # mos.whatsapp to mirror; None when the sync read no templates.
+    whatsapp_templates: tuple[TemplateRead, ...] | None = None
 
 
 async def sync(
@@ -597,7 +601,12 @@ async def sync(
     ingest = await measurement.ingest_connector_sync(
         session, ctx, store, source, resource=resource, window=window, result=result
     )
-    return SyncOutcome(ingest, comments=result.comments, email_events=result.email_events)
+    return SyncOutcome(
+        ingest,
+        comments=result.comments,
+        email_events=result.email_events,
+        whatsapp_templates=result.whatsapp_templates,
+    )
 
 
 async def read[T](

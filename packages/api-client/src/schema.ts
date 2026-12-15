@@ -4032,6 +4032,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Whatsapp Templates
+         * @description Newest first: ours and those made in WhatsApp Manager.
+         */
+        get: operations["list_whatsapp_templates_api_v1_orgs__org_id__brands__brand_id__whatsapp_templates_get"];
+        put?: never;
+        /**
+         * Submit Whatsapp Template
+         * @description Makes the template from the adaptation and asks the gateway to submit it. The
+         *     answer is ``queued`` or ``awaiting_approval``, or ``failed`` when the gateway refused
+         *     it. 409 ``adaptation_not_approved``, ``qa_not_passed``, ``account_not_connected``,
+         *     ``template_exists``; 422 ``not_a_broadcast``, ``not_whatsapp``, ``realm_mismatch``,
+         *     ``invalid_name``, ``invalid_language``, ``invalid_category``, ``content_incomplete``,
+         *     ``variables_not_built``, ``media_not_built``.
+         */
+        post: operations["submit_whatsapp_template_api_v1_orgs__org_id__brands__brand_id__whatsapp_templates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-templates/{template_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Whatsapp Template */
+        get: operations["get_whatsapp_template_api_v1_orgs__org_id__brands__brand_id__whatsapp_templates__template_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/workflows": {
         parameters: {
             query?: never;
@@ -13570,6 +13616,122 @@ export interface components {
             /** Version */
             version: number | null;
         };
+        /** WhatsAppTemplateIn */
+        WhatsAppTemplateIn: {
+            /**
+             * Account Id
+             * Format: uuid
+             * @description The brand's WhatsApp Business account.
+             */
+            account_id: string;
+            /**
+             * Adaptation Id
+             * Format: uuid
+             * @description An approved WhatsApp broadcast adaptation whose QA passed.
+             */
+            adaptation_id: string;
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "MARKETING" | "UTILITY";
+            /**
+             * Language
+             * @example en
+             * @example en_US
+             * @example hi
+             */
+            language: string;
+            /**
+             * Name
+             * @description Lower-case letters, digits and _; unique per language in the account.
+             */
+            name: string;
+        };
+        /** WhatsAppTemplateOut */
+        WhatsAppTemplateOut: {
+            /**
+             * Action Request Id
+             * @description The gateway request that decided it.
+             */
+            action_request_id: string | null;
+            /**
+             * Adaptation Id
+             * @description None for one made in WhatsApp Manager.
+             */
+            adaptation_id: string | null;
+            /** Attempts */
+            attempts: number;
+            /**
+             * Brand Id
+             * Format: uuid
+             */
+            brand_id: string;
+            /** Category */
+            category: string;
+            /**
+             * Components
+             * @description As Meta takes and returns them.
+             */
+            components: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Integration Account Id
+             * Format: uuid
+             */
+            integration_account_id: string;
+            /** Language */
+            language: string;
+            /** Name */
+            name: string;
+            /**
+             * Platform Ref
+             * @description Meta's id of the template.
+             */
+            platform_ref: string | null;
+            /**
+             * Platform Status
+             * @description Meta's own word for its status.
+             */
+            platform_status: string | null;
+            /**
+             * Read At
+             * @description The newest sync that read it.
+             */
+            read_at: string | null;
+            /**
+             * Reason
+             * @description Why it failed, or Meta's rejection or pause reason.
+             */
+            reason: string | null;
+            /** Requested At */
+            requested_at: string | null;
+            /** Requested By */
+            requested_by: string | null;
+            /**
+             * Sendable
+             * @description Only an approved template is ever sent.
+             */
+            sendable: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "awaiting_approval" | "unknown" | "pending" | "approved" | "rejected" | "paused" | "disabled" | "deleted" | "failed";
+        };
         /** WorkforceOut */
         WorkforceOut: {
             /**
@@ -23091,6 +23253,112 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SuppressedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_whatsapp_templates_api_v1_orgs__org_id__brands__brand_id__whatsapp_templates_get: {
+        parameters: {
+            query?: {
+                account_id?: string | null;
+                status?: ("queued" | "awaiting_approval" | "unknown" | "pending" | "approved" | "rejected" | "paused" | "disabled" | "deleted" | "failed") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhatsAppTemplateOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_whatsapp_template_api_v1_orgs__org_id__brands__brand_id__whatsapp_templates_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WhatsAppTemplateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhatsAppTemplateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_whatsapp_template_api_v1_orgs__org_id__brands__brand_id__whatsapp_templates__template_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhatsAppTemplateOut"];
                 };
             };
             /** @description Validation Error */

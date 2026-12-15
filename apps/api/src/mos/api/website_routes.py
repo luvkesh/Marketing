@@ -30,6 +30,7 @@ in the person's name. Reading them needs ``brand.read``.
 
 Drafting a new page from an approved blog post or landing page (6.4.1) needs
 ``creative.write``, as any draft does; the content's own approval and QA are checked first.
+The calendar reads the pages of its entries (6.4.2) with ``brand.read``.
 """
 
 from datetime import UTC, date, datetime
@@ -547,6 +548,56 @@ async def list_content_site_changes(adaptation_id: UUID, s: Read, maker: Maker) 
     async with tenant_session(s.ctx, maker) as session:
         rows = await from_content.of_adaptation(session, s.brand_id, [adaptation_id])
         return [_change_out(r) for r in rows]
+
+
+class ContentPageOut(BaseModel):
+    calendar_entry_id: UUID
+    adaptation_id: UUID
+    site_id: UUID
+    change_id: UUID
+    status: ChangeStatus
+    path: str
+    url: str | None = Field(description="The page's public address once verified.")
+    verified_at: datetime | None
+    created_at: datetime
+
+
+@router.get("/brands/{brand_id}/content-pages", response_model=list[ContentPageOut])
+async def list_content_pages(
+    s: Read,
+    maker: Maker,
+    calendar_entry_id: UUID | None = None,
+    calendar_from: date | None = None,
+    calendar_to: date | None = None,
+) -> Any:
+    """The pages drafted from the content of calendar entries (backlog 6.4.2), newest first
+    (at most 500; superseded drafts left out): the calendar shows each website placement's
+    page and its state. ``calendar_from`` and ``calendar_to`` keep the entries planned
+    between those days of the brand's calendar."""
+    async with tenant_session(s.ctx, maker) as session:
+        rows = await from_content.of_entries(
+            session,
+            s.brand_id,
+            calendar_entry_id=calendar_entry_id,
+            calendar_from=calendar_from,
+            calendar_to=calendar_to,
+        )
+        return [
+            ContentPageOut.model_validate(
+                {
+                    "calendar_entry_id": entry_id,
+                    "adaptation_id": row.adaptation_id,
+                    "site_id": row.site_id,
+                    "change_id": row.id,
+                    "status": row.status,
+                    "path": row.path,
+                    "url": row.url,
+                    "verified_at": row.verified_at,
+                    "created_at": row.created_at,
+                }
+            )
+            for entry_id, row in rows
+        ]
 
 
 @router.get("/brands/{brand_id}/sites/{site_id}/changes/{change_id}", response_model=SiteChangeOut)

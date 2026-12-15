@@ -1383,6 +1383,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/content-pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Content Pages
+         * @description The pages drafted from the content of calendar entries (backlog 6.4.2), newest first
+         *     (at most 500; superseded drafts left out): the calendar shows each website placement's
+         *     page and its state. ``calendar_from`` and ``calendar_to`` keep the entries planned
+         *     between those days of the brand's calendar.
+         */
+        get: operations["list_content_pages_api_v1_orgs__org_id__brands__brand_id__content_pages_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/content-productions": {
         parameters: {
             query?: never;
@@ -7260,6 +7283,48 @@ export interface components {
             kind: "contains_terms";
             /** Terms */
             terms: string[];
+        };
+        /** ContentPageOut */
+        ContentPageOut: {
+            /**
+             * Adaptation Id
+             * Format: uuid
+             */
+            adaptation_id: string;
+            /**
+             * Calendar Entry Id
+             * Format: uuid
+             */
+            calendar_entry_id: string;
+            /**
+             * Change Id
+             * Format: uuid
+             */
+            change_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Path */
+            path: string;
+            /**
+             * Site Id
+             * Format: uuid
+             */
+            site_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "in_review" | "approved" | "rejected" | "superseded" | "queued" | "awaiting_approval" | "unknown" | "published" | "failed" | "rolled_back";
+            /**
+             * Url
+             * @description The page's public address once verified.
+             */
+            url: string | null;
+            /** Verified At */
+            verified_at: string | null;
         };
         /**
          * CostAbove
@@ -16899,6 +16964,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ContactDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_content_pages_api_v1_orgs__org_id__brands__brand_id__content_pages_get: {
+        parameters: {
+            query?: {
+                calendar_entry_id?: string | null;
+                calendar_from?: string | null;
+                calendar_to?: string | null;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentPageOut"][];
                 };
             };
             /** @description Validation Error */

@@ -351,8 +351,8 @@ Planned 2026-12-14, once the P5 exit criteria passed in tests on the simulated p
 ### E6.4 Blog and landing pages
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| 6.4.1 | Website formats in the creative pipeline (`website/blog_post`, `website/landing_page`) with their limits; an approved adaptation becomes a new-page site change. Built in part (API, 2026-12-15): `POST /sites/{id}/changes/from-content` drafts an approved adaptation whose newest QA passed as a new page (title, plain text as escaped HTML, description as meta description), one page per piece of content (`site_change.adaptation_id`). The formats keep no limits of their own: the site change's field limits apply when drafted | M | 4.2.x, 6.1.2 | QA runs both the creative and the change checks |
-| 6.4.2 | Calendar: website placements link to their site change and show its state | S | 6.4.1 | the calendar marks a verified page |
+| 6.4.1 | Website formats in the creative pipeline (`website/blog_post`, `website/landing_page`) with their limits; an approved adaptation becomes a new-page site change. Built in part (API, 2026-12-15): `POST /sites/{id}/changes/from-content` drafts an approved adaptation whose newest QA passed as a new page (title, plain text as escaped HTML, description as meta description), one page per piece of content (`site_change.adaptation_id`). The formats keep no limits of their own: the site change's field limits apply when drafted. Studio (2026-12-15): "On the website" on the content's page drafts it and lists its pages | M | 4.2.x, 6.1.2 | QA runs both the creative and the change checks |
+| 6.4.2 | Calendar: website placements link to their site change and show its state. Built 2026-12-15: `GET /content-pages` by calendar period or entry; the calendar marks each website entry with its page's state ("Page live, verified" once published), and the entry links to the change and the live page | S | 6.4.1 | the calendar marks a verified page |
 
 ### E6.5 Contacts, consent and email
 | ID | Task | Size | → | AC |

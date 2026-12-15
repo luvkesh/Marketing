@@ -296,3 +296,24 @@ export async function decideSeo(
   revalidatePath(`${root(org, brand)}/${site}`, "layout");
   return { ok: "Rejected." };
 }
+
+/** Drafts approved website content as a new page of the site (6.4.1), then opens the draft. */
+export async function draftPageFromContent(
+  org: string,
+  brand: string,
+  adaptation: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const site = text(form, "site_id");
+  if (!site) return { error: "Choose the site." };
+  const client = await api(`/o/${org}/b/${brand}/studio/adaptations/${adaptation}`);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/from-content", {
+    params: { path: { org_id: org, brand_id: brand, site_id: site } },
+    body: { adaptation_id: adaptation, page_kind: optional(form, "page_kind"), slug: optional(form, "slug") },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(`/o/${org}/b/${brand}/studio/adaptations/${adaptation}`);
+  revalidatePath(`${root(org, brand)}/${site}`);
+  redirect(`${root(org, brand)}/${site}/changes/${result.data.id}`);
+}

@@ -163,6 +163,7 @@ async def test_an_approved_broadcast_is_submitted_once_and_its_review_comes_with
     )
     assert (sample["language"], sample["category"]) == ("en_US", "UTILITY")
     assert set(await listed(t, status="approved")) == {"monsoon_fares", "hello_world"}
+    assert set(await listed(t, adaptation_id=adaptation["id"])) == {"monsoon_fares"}
 
     async with tenant_session(system(t), test_db.app_maker) as session:
         request = await session.get(ActionRequest, UUID(row["action_request_id"]))

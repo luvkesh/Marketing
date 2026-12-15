@@ -92,6 +92,9 @@ async def list_whatsapp_templates(
     s: Read,
     maker: Maker,
     account_id: Annotated[UUID | None, Query()] = None,
+    adaptation_id: Annotated[
+        UUID | None, Query(description="Only the templates made from this content.")
+    ] = None,
     status: Annotated[TemplateStatus | None, Query()] = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 100,
     offset: Annotated[int, Query(ge=0)] = 0,
@@ -99,7 +102,13 @@ async def list_whatsapp_templates(
     """Newest first: ours and those made in WhatsApp Manager."""
     async with tenant_session(s.ctx, maker) as session:
         rows = await templates.listed(
-            session, s.brand_id, account_id=account_id, status=status, limit=limit, offset=offset
+            session,
+            s.brand_id,
+            account_id=account_id,
+            adaptation_id=adaptation_id,
+            status=status,
+            limit=limit,
+            offset=offset,
         )
         return [_out(r) for r in rows]
 

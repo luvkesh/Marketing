@@ -305,6 +305,7 @@ async def listed(
     brand_id: UUID,
     *,
     account_id: UUID | None = None,
+    adaptation_id: UUID | None = None,
     status: str | None = None,
     limit: int = 100,
     offset: int = 0,
@@ -313,6 +314,8 @@ async def listed(
     query = select(WhatsAppTemplate).where(WhatsAppTemplate.brand_id == brand_id)
     if account_id is not None:
         query = query.where(WhatsAppTemplate.integration_account_id == account_id)
+    if adaptation_id is not None:
+        query = query.where(WhatsAppTemplate.adaptation_id == adaptation_id)
     if status is not None:
         query = query.where(WhatsAppTemplate.status == status)
     rows = await session.scalars(

@@ -375,7 +375,7 @@ Planned 2026-12-14, once the P5 exit criteria passed in tests on the simulated p
 ### E6.7 Exit
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| 6.7.1 | `tests/test_p6_exit.py` shows the four criteria end to end on the twins (relay, Temporal, connector worker), and browser tests cover the Website and email screens; criteria on live sites and providers follow the owner's access | M | E6.1–E6.6 | recorded in PROJECT_STATUS.md |
+| 6.7.1 | **Built 2026-12-15: `tests/test_p6_exit.py` (4 tests; DEVELOPMENT_ROADMAP.md has what each shows).** `tests/test_p6_exit.py` shows the four criteria end to end on the twins (relay, Temporal, connector worker), and browser tests cover the Website and email screens; criteria on live sites and providers follow the owner's access | M | E6.1–E6.6 | recorded in PROJECT_STATUS.md |
 
 ## Phases 3–9 (epic level)
 | Epic | Features | Depends on |

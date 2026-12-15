@@ -1,7 +1,8 @@
 """The brand's replies to comments (backlog 5.6.2, part 1).
 
 A person writes a reply to a comment and asks for it to be sent. It goes out only as a
-``community.reply`` action through the Action Gateway, asked as that person with their
+``community.reply`` action (``whatsapp.reply`` for a WhatsApp message) through the Action
+Gateway, asked as that person with their
 permissions as they are when it is sent: a pause or a policy rule stops it, a rule that
 needs an approval holds it until a person approves. The reply workflow then has the
 connector worker send it with a single-use execution token, and it counts as sent only once
@@ -12,6 +13,13 @@ one request makes at most one reply (constraint 10).
 Only people ask for replies here (``ctx.user_id`` is required), so a comment a rule sent to a
 person is never answered without one (AUTONOMY_POLICY.md section 4). A sent reply marks the
 comment handled by the person who asked for it.
+
+A WhatsApp reply (backlog 6.6.3) goes to the customer's number, which the brand's contact
+holds: the engine gives it to the worker for the one call, so it is never in the request or
+the audit log. It is free-form text, so it goes only inside the customer service window
+(``mos.community.whatsapp.WINDOW``): asked for after the window closed it is refused
+(``window_closed``), and an attempt after it closed fails. Meta's answer means it accepted
+the message; delivery is reported later (status webhooks, 6.6.4).
 """
 
 from dataclasses import dataclass
@@ -23,6 +31,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
+from mos.community import whatsapp
 from mos.community.models import (
     MAX_REPLY,
     MAX_REPLY_ATTEMPTS,
@@ -31,6 +40,7 @@ from mos.community.models import (
     CommunityReply,
 )
 from mos.connectors.ratelimit import RateLimiter
+from mos.connectors.whatsapp_cloud import parse
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
@@ -48,6 +58,7 @@ from mos.outbox import service as outbox
 
 DEPARTMENT = "community"
 ACTION = "community.reply"
+ACTIONS: dict[str, str] = {whatsapp.CHANNEL: "whatsapp.reply"}
 # Waits when the platform or our limiter says so, and between unknown outcomes.
 RATE_LIMIT_FLOOR = 30.0
 # The longest reply each platform takes (X counts a reply as a post, by its weighting). The
@@ -58,7 +69,12 @@ REPLY_LIMITS: dict[str, int] = {
     "linkedin": 1250,
     "x": 280,
     "youtube": 10000,
+    "whatsapp": parse.MAX_TEXT,
 }
+
+
+def action_for(channel: str) -> str:
+    return ACTIONS.get(channel, ACTION)
 
 
 def reply_limit(channel: str) -> int:
@@ -145,10 +161,15 @@ async def request(
             "integration_not_connected",
             f"the {account.display_name} account is {account.status}: reconnect it first",
         )
-    if ACTION not in integrations.connector_for(account.platform).profile.actions:
+    if (
+        action_for(comment.channel)
+        not in integrations.connector_for(account.platform).profile.actions
+    ):
         raise ProblemError(
             422, "reply_not_supported", f"{account.platform} cannot reply to comments by API"
         )
+    if comment.channel == whatsapp.CHANNEL:
+        await _whatsapp_ready(session, comment)
     row = CommunityReply(
         id=uuid7(),
         organization_id=ctx.org_id,
@@ -189,6 +210,36 @@ async def request(
         ),
     )
     return Requested(row, created=True)
+
+
+async def _recipient(session: AsyncSession, comment: CommunityComment) -> str | ProblemError:
+    contact = await whatsapp.author_contact(session, comment)
+    if contact is None or contact.phone is None:
+        return ProblemError(
+            409,
+            "no_phone_number",
+            "WhatsApp reaches this customer by a phone number the brand does not have: "
+            "answer them in WhatsApp itself",
+        )
+    return contact.phone
+
+
+async def _window_open(session: AsyncSession, comment: CommunityComment) -> bool:
+    closes = await whatsapp.window_closes(session, comment)
+    return closes is not None and datetime.now(UTC) < closes
+
+
+async def _whatsapp_ready(session: AsyncSession, comment: CommunityComment) -> None:
+    found = await _recipient(session, comment)
+    if isinstance(found, ProblemError):
+        raise found
+    if not await _window_open(session, comment):
+        raise ProblemError(
+            409,
+            "window_closed",
+            "WhatsApp takes a free-form reply only within 24 hours of the customer's last "
+            "message; send an approved template instead",
+        )
 
 
 async def listed(
@@ -263,7 +314,7 @@ async def _gateway_request(
         person,
         gateway.ActionRequestIn(
             brand_id=row.brand_id,
-            action_type=ACTION,
+            action_type=action_for(row.channel),
             department=DEPARTMENT,
             idempotency_key=attempt_key(row, row.attempts + 1),
             payload={
@@ -352,6 +403,26 @@ async def attempt(
         )
         return _final(row)
 
+    reconcile = row.status == "unknown"
+    recipient = None
+    if row.channel == whatsapp.CHANNEL:
+        found = await _recipient(session, comment)
+        if isinstance(found, ProblemError):
+            await _set(session, ctx, row, "failed", f"{found.title}.")
+            return _final(row)
+        # After an unknown outcome the worker first looks for the message the last attempt
+        # may have sent, whatever the time; a new one past the window Meta would refuse.
+        if not reconcile and not await _window_open(session, comment):
+            await _set(
+                session,
+                ctx,
+                row,
+                "failed",
+                "The 24-hour window closed before it was sent: WhatsApp takes only an "
+                "approved template now.",
+            )
+            return _final(row)
+        recipient = found
     asked_now = await _gateway_request(session, row, comment, account)
     if isinstance(asked_now, ProblemError):
         await _set(session, ctx, row, "failed", asked_now.title)
@@ -370,7 +441,6 @@ async def attempt(
         return _final(row)
 
     token = execution.issue(tokens.key, ctx, asked_now, tokens.ttl_seconds, approval)
-    reconcile = row.status == "unknown"
     try:
         done = await worker.execute(
             session,
@@ -381,6 +451,7 @@ async def attempt(
             limiter,
             account_id=account.id,
             reconcile=reconcile,
+            recipient=recipient,
         )
     except ProblemError as problem:
         if problem.status == 429:

@@ -55,6 +55,16 @@ export const METHOD_LABEL: Record<string, string> = {
 
 export const methodLabel = (method: string): string => METHOD_LABEL[method] ?? method;
 
+/** How a contact came to be. A WhatsApp sender has no opt-in: writing is not consent. */
+export const SOURCE_LABEL: Record<string, string> = {
+  manual: "added by a person",
+  import: "imported",
+  form: "sign-up form",
+  whatsapp: "wrote to the brand on WhatsApp",
+};
+
+export const sourceLabel = (source: string): string => SOURCE_LABEL[source] ?? source;
+
 /** Tags as typed: comma separated, lower-case, blanks and repeats dropped. */
 export function tagsOf(value: string): string[] {
   return [

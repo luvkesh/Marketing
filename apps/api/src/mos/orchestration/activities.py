@@ -18,6 +18,7 @@ from temporalio.exceptions import ApplicationError
 from mos.audit import service as audit
 from mos.community import replies
 from mos.community import service as community
+from mos.community import whatsapp as whatsapp_inbox
 from mos.connectors.ratelimit import RateLimiter
 from mos.connectors.sdk import SyncWindow
 from mos.core.db import OrgContext, tenant_session
@@ -167,6 +168,10 @@ class SyncActivities:
                 if outcome.ingest is not None and outcome.comments:
                     await community.ingest(
                         session, ctx, row, outcome.ingest.run.id, outcome.comments
+                    )
+                if outcome.ingest is not None and outcome.whatsapp_messages:
+                    await whatsapp_inbox.ingest(
+                        session, ctx, row, outcome.ingest.run.id, outcome.whatsapp_messages
                     )
                 if outcome.ingest is not None and outcome.email_events:
                     await email_events.ingest(session, ctx, row, outcome.email_events)

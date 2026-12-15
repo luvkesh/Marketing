@@ -1,6 +1,6 @@
 # WhatsApp Business Platform (Cloud API)
 
-Backlog 6.6. What is built so far: the readers and builders for Meta's own payloads
+Backlog 6.6. What is built so far (templates 6.6.1, inbox and replies 6.6.3): the readers and builders for Meta's own payloads
 (`parse.py`), which the simulated Cloud API (`mos.connectors.simulated.whatsapp`) answers
 with, so the same code reads both. The connector that calls the Cloud API waits for the
 owner's WhatsApp Business Account (a system user token in the vault, the phone number id
@@ -29,6 +29,12 @@ Docs read on 2026-12-15:
 - Sending messages: https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/send-messages
   (`POST /{phone-number-id}/messages`; the customer service window opens for 24 hours with
   each message the customer sends; outside it only approved templates go).
+- Messages webhook: https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages
+  (`value.contacts[]` with `profile.name`, `wa_id` and the business-scoped `user_id`;
+  `value.messages[]` with `from`, `from_user_id`, `id`, `timestamp` and the type's object;
+  `from` and `wa_id` are left out for a customer who uses a username and shares no number,
+  so the inbox names such a customer by `user_id`). Read by `parse.inbound`; the twin's
+  `messages` sync answers with these bodies until the webhook route is built (6.6.4).
 - Message status webhook: https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages/status
   (`sent`, `delivered`, `read`, `failed`, `played`; the send answer only means accepted).
 

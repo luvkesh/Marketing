@@ -14,6 +14,13 @@ template is ``PENDING``; the next read of the templates finishes its review: app
 unless its name contains ``rejectme`` (REJECTED, ``INVALID_FORMAT``); a name containing
 ``pauseme`` is approved and then paused (PAUSED) on the read after.
 
+Messages (6.6.3): each account's number has received two messages from sample customers
+(Asha, who asks about fares, and Ravi, who sends STOP), an hour and half an hour before the
+account was first used; tests add more with ``receive``. The ``messages`` sync returns them
+as Meta's webhook bodies for the window's days. A reply (``whatsapp.reply``) goes to the
+action's ``recipient`` as free-form text: refused once the customer's last message is more
+than 24 hours old (``131047``, as Meta answers), and longer than 4,096 characters.
+
 Failure injection: the account reference's last ``:`` part ``auth_expired`` or
 ``rate_limited`` refuses every call; ``lost`` makes the template and then loses the answer
 (a transient error), so the worker must find it before submitting again.
@@ -24,8 +31,10 @@ read from another process, such as the API's sync route, sees only the sample, s
 would mark the others deleted; Studio offers no "read now" for this reason.
 """
 
+import hashlib
 import json
 from dataclasses import dataclass, field
+from datetime import UTC, date, datetime, timedelta
 from itertools import count
 from typing import Any, Final
 
@@ -50,7 +59,10 @@ from mos.connectors.whatsapp_cloud import parse
 
 PLATFORM: Final = "simulated_whatsapp"
 TEMPLATES: Final = "message_templates"
+MESSAGES: Final = "messages"
 SUBMIT: Final = "whatsapp.template_submit"
+REPLY: Final = "whatsapp.reply"
+WINDOW: Final = timedelta(hours=24)
 PROFILE_WHATSAPP: Final = WhatsApp(name="Simulated WhatsApp Business Platform")
 SAMPLE: Final = {"name": "hello_world", "language": "en_US", "category": "UTILITY"}
 SAMPLE_COMPONENTS: Final[tuple[dict[str, str], ...]] = (
@@ -61,6 +73,11 @@ SAMPLE_COMPONENTS: Final[tuple[dict[str, str], ...]] = (
         "send a WhatsApp message notification from the Cloud API.",
     },
     {"type": "FOOTER", "text": "WhatsApp Business Platform sample message"},
+)
+# The sample customers' messages: wa_id, profile name, text, minutes before first use.
+SAMPLE_MESSAGES: Final = (
+    ("919800000101", "Asha", "Do you have fares to Shimla this weekend?", 60),
+    ("919800000102", "Ravi", "STOP", 30),
 )
 # Meta's limits on a template's text parts (mos.creative.formats has the same).
 _LIMITS: Final = {"HEADER": 60, "BODY": 1_024, "FOOTER": 60}
@@ -92,9 +109,35 @@ class _Template:
 
 
 @dataclass
+class _Received:
+    id: str
+    wa_id: str
+    name: str
+    text: str
+    at: datetime
+
+
+@dataclass
+class _Sent:
+    id: str
+    to: str
+    text: str
+    context: str | None
+    key: str
+
+
+@dataclass
 class _Business:
+    phone_number_id: str
     templates: list[_Template] = field(default_factory=list)
     submitted: int = 0
+    received: list[_Received] = field(default_factory=list)
+    sent: list[_Sent] = field(default_factory=list)
+
+
+def _reply_key(action: ApprovedAction) -> str:
+    """Which reply a message is: every attempt of one reply is its own request (and key)."""
+    return str(action.payload.get("reply_id") or action.idempotency_key)
 
 
 def _flag(account_ref: str) -> str:
@@ -134,9 +177,9 @@ class SimulatedWhatsApp:
             version="1",
             channel="whatsapp",
             simulated=True,
-            sync_resources=(TEMPLATES,),
+            sync_resources=(TEMPLATES, MESSAGES),
             metrics=(),
-            actions=(SUBMIT,),
+            actions=(SUBMIT, REPLY),
             # Meta's business management calls are limited per business; this is well inside.
             rate_limit=BucketSpec(capacity=20, refill_per_second=1.0),
             # Template reviews usually finish within minutes; read them often.
@@ -150,7 +193,7 @@ class SimulatedWhatsApp:
     def _business(self, account_ref: str) -> _Business:
         found = self._accounts.get(account_ref)
         if found is None:
-            found = _Business()
+            found = _Business(phone_number_id=str(next(self._ids)))
             sample = _Template(
                 str(next(self._ids)),
                 str(SAMPLE["name"]),
@@ -160,8 +203,32 @@ class SimulatedWhatsApp:
                 status="APPROVED",
             )
             found.templates.append(sample)
+            # The samples' ids depend on the account only, so a read from another process
+            # finds the same messages (the inbox keeps each message once).
+            now = datetime.now(UTC).replace(microsecond=0)
+            seed = hashlib.sha256(account_ref.encode()).hexdigest()[:16].upper()
+            for n, (wa_id, name, text, ago) in enumerate(SAMPLE_MESSAGES, start=1):
+                found.received.append(
+                    _Received(
+                        f"wamid.SAMPLE{seed}{n}", wa_id, name, text, now - timedelta(minutes=ago)
+                    )
+                )
             self._accounts[account_ref] = found
         return found
+
+    def _wamid(self) -> str:
+        return f"wamid.SIM{next(self._ids)}"
+
+    def receive(
+        self, account_ref: str, wa_id: str, name: str, text: str, at: datetime | None = None
+    ) -> str:
+        """A customer sends the number a message (tests and demos)."""
+        message = _Received(self._wamid(), wa_id, name, text, at or datetime.now(UTC))
+        self._business(account_ref).received.append(message)
+        return message.id
+
+    def sent(self, account_ref: str) -> list[_Sent]:
+        return list(self._business(account_ref).sent)
 
     def submissions(self, account_ref: str) -> int:
         return self._business(account_ref).submitted
@@ -217,15 +284,87 @@ class SimulatedWhatsApp:
         self._review(business)
         return parse.templates(self._listing(business))
 
+    def _webhooks(self, business: _Business, first: date, last: date) -> bytes:
+        """The window's messages as Meta's webhook bodies, one body per message."""
+        bodies = [
+            {
+                "object": "whatsapp_business_account",
+                "entry": [
+                    {
+                        "id": business.phone_number_id,
+                        "changes": [
+                            {
+                                "field": "messages",
+                                "value": {
+                                    "messaging_product": "whatsapp",
+                                    "metadata": {
+                                        "display_phone_number": "15550000000",
+                                        "phone_number_id": business.phone_number_id,
+                                    },
+                                    "contacts": [{"profile": {"name": m.name}, "wa_id": m.wa_id}],
+                                    "messages": [
+                                        {
+                                            "from": m.wa_id,
+                                            "id": m.id,
+                                            "timestamp": str(int(m.at.timestamp())),
+                                            "type": "text",
+                                            "text": {"body": m.text},
+                                        }
+                                    ],
+                                },
+                            }
+                        ],
+                    }
+                ],
+            }
+            for m in business.received
+            if first <= m.at.astimezone(UTC).date() <= last
+        ]
+        return json.dumps(bodies, sort_keys=True, separators=(",", ":")).encode()
+
     async def sync(self, account: Account, resource: str, window: SyncWindow) -> SyncResult:
+        business = self._open(account)
+        if resource == MESSAGES:
+            raw = self._webhooks(business, window.start, window.end)
+            return SyncResult(raw, "application/json", (), whatsapp_messages=parse.inbound(raw))
         if resource != TEMPLATES:
             raise PermanentError(f"unknown resource {resource!r}")
-        business = self._open(account)
         self._review(business)
         raw = self._listing(business)
         return SyncResult(raw, "application/json", (), whatsapp_templates=parse.templates(raw))
 
+    def _reply(
+        self, account: Account, business: _Business, action: ApprovedAction
+    ) -> ExecutionResult:
+        to = (action.recipient or "").lstrip("+")
+        if not to:
+            raise PermanentError("a reply names its recipient")
+        body = str(action.payload.get("text") or "")
+        if not body.strip():
+            raise PermanentError("a reply has text")
+        if len(body) > parse.MAX_TEXT:
+            raise PermanentError(f"a text message takes {parse.MAX_TEXT} characters")
+        last = max((m.at for m in business.received if m.wa_id == to), default=None)
+        if last is None or datetime.now(UTC) - last > WINDOW:
+            raise PermanentError(
+                "(131047) Re-engagement message: more than 24 hours have passed since the "
+                "customer last replied"
+            )
+        context = str(action.payload.get("comment_ref") or "") or None
+        made = _Sent(self._wamid(), to, body, context, _reply_key(action))
+        business.sent.append(made)
+        if _flag(account.account_ref) == "lost":
+            raise TransientError("simulated timeout after the message was accepted")
+        answer = {
+            "messaging_product": "whatsapp",
+            "contacts": [{"input": to, "wa_id": to}],
+            "messages": [{"id": made.id}],
+        }
+        return ExecutionResult("succeeded", made.id, json.dumps(answer).encode())
+
     async def execute(self, account: Account, action: ApprovedAction) -> ExecutionResult:
+        if action.action_type == REPLY:
+            return self._reply(account, self._open(account), action)
         if action.action_type != SUBMIT:
             raise PermanentError(f"{action.action_type} is not built for the twin yet")
         business = self._open(account)
@@ -252,6 +391,14 @@ class SimulatedWhatsApp:
 
     async def find_made(self, account: Account, action: ApprovedAction) -> ExecutionResult | None:
         business = self._open(account)
+        if action.action_type == REPLY:
+            # Meta keeps no idempotency key; the real connector finds a reply by the reply id
+            # it sends as biz_opaque_callback_data, which the status webhooks carry back.
+            sent = next((m for m in business.sent if m.key == _reply_key(action)), None)
+            if sent is None:
+                return None
+            found = json.dumps({"messages": [{"id": sent.id}]}).encode()
+            return ExecutionResult("succeeded", sent.id, found)
         name, language = action.payload.get("name"), action.payload.get("language")
         for t in business.templates:
             if t.name == name and t.language == language:
@@ -263,6 +410,10 @@ class SimulatedWhatsApp:
         self, account: Account, action: ApprovedAction, result: ExecutionResult
     ) -> Verification:
         business = self._open(account)
+        if action.action_type == REPLY:
+            if any(m.id == result.platform_ref for m in business.sent):
+                return Verification(True, "Meta accepted the message; delivery comes later")
+            return Verification(False, "the message is not in the account")
         made = next((t for t in business.templates if t.id == result.platform_ref), None)
         if made is None:
             return Verification(False, "the template is not in the account")

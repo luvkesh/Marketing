@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from mos.api.deps import BrandScope, Maker, Store, brand_scope, require
 from mos.community import service as community
+from mos.community import whatsapp as whatsapp_inbox
 from mos.connectors import registry as connectors
 from mos.connectors.ratelimit import RateLimiter
 from mos.connectors.sdk import SyncWindow
@@ -232,6 +233,10 @@ async def sync(
         if outcome.ingest is not None and outcome.comments:
             comments = await community.ingest(
                 session, s.ctx, row, outcome.ingest.run.id, outcome.comments
+            )
+        if outcome.ingest is not None and outcome.whatsapp_messages:
+            comments = await whatsapp_inbox.ingest(
+                session, s.ctx, row, outcome.ingest.run.id, outcome.whatsapp_messages
             )
         if outcome.ingest is not None and outcome.email_events:
             await email_events.ingest(session, s.ctx, row, outcome.email_events)

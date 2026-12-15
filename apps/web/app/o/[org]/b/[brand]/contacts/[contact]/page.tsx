@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
-import { CHANNEL_LABEL, CONTACT_ROLES, methodLabel, reach, type Channel } from "@/lib/contacts";
+import { CHANNEL_LABEL, CONTACT_ROLES, methodLabel, reach, sourceLabel, type Channel } from "@/lib/contacts";
 
 import { recordConsent } from "../actions";
 
@@ -45,7 +45,7 @@ export default async function ContactPage({ params }: { params: Promise<{ org: s
           <dd>{found.tags.length ? found.tags.join(", ") : "None"}</dd>
           <dt className="text-fg-muted">Added</dt>
           <dd>
-            {when(found.created_at)} ({found.source}){found.data_realm === "demo" ? " · sample contact" : ""}
+            {when(found.created_at)} ({sourceLabel(found.source)}){found.data_realm === "demo" ? " · sample contact" : ""}
           </dd>
           {channels.map((ch) => {
             const r = reach(found.channels[ch]);

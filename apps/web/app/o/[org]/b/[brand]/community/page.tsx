@@ -10,8 +10,11 @@ import {
   COMMUNITY_ROLES,
   FILTERS,
   OPEN_TRIAGE,
+  WHATSAPP_MAX_REPLY,
+  type ReplyWindow,
   categoryText,
   commentStatus,
+  replyWindow,
   repliesByComment,
   replyStatus,
   triageText,
@@ -24,8 +27,9 @@ type Comment = components["schemas"]["CommentOut"];
 type Reply = components["schemas"]["ReplyOut"];
 type Status = Comment["status"];
 
-/** The community inbox (backlog 5.6.1): comments on the brand's posts, read by each
- * account's sync. Nothing here replies at the platform. */
+/** The community inbox (backlog 5.6.1): comments on the brand's posts and messages to its
+ * WhatsApp number (6.6.3), read by each account's sync. Replies go out only through the
+ * Action Gateway, from the reply workflow. */
 export default async function Community({
   params,
   searchParams,
@@ -59,11 +63,12 @@ export default async function Community({
   const latest = triages[0];
   const latestText = latest ? triageText(latest) : null;
   const asking = latest !== undefined && OPEN_TRIAGE.has(latest.status);
+  const now = new Date().getTime();
   return (
     <>
       <PageHeader
         title="Community"
-        description={`Comments people left on the brand's posts, read with each sync of the connected accounts. A comment that names a legal, press, safety or refund topic goes to a person as it arrives. Replies are written by people and go out through the Action Gateway as the person who wrote them. Times are in ${zone}.`}
+        description={`Comments people left on the brand's posts and messages customers sent its WhatsApp number, read with each sync of the connected accounts. A comment that names a legal, press, safety or refund topic goes to a person as it arrives; a WhatsApp STOP opts the number out of marketing by itself. Replies are written by people and go out through the Action Gateway as the person who wrote them. Times are in ${zone}.`}
       />
       <nav aria-label="Filter comments" className="mb-4 flex flex-wrap gap-2 text-[13px]">
         {FILTERS.map((f) => {
@@ -122,6 +127,7 @@ export default async function Community({
               adaptation={c.publication_id ? adaptationOf.get(c.publication_id) : undefined}
               replies={answers.get(c.id) ?? []}
               canDecide={canDecide}
+              window={replyWindow(c, now)}
             />
           ))}
         </ul>
@@ -139,6 +145,7 @@ function CommentItem({
   adaptation,
   replies,
   canDecide,
+  window,
 }: {
   c: Comment;
   org: string;
@@ -148,12 +155,14 @@ function CommentItem({
   adaptation: string | undefined;
   replies: Reply[];
   canDecide: boolean;
+  window: ReplyWindow | null;
 }) {
   const status = commentStatus(c.status);
   const category = categoryText(c);
   const decide = (to: Status) => decideComment.bind(null, org, brand, c.id, to);
   // The agent's draft fills the reply box until someone has replied.
   const suggested = replies.length === 0 ? c.suggested_reply : null;
+  const canReply = canDecide && (window === null || window.kind === "open");
   return (
     <li>
       <Card className="flex flex-col gap-2" data-testid="comment">
@@ -169,7 +178,15 @@ function CommentItem({
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-fg-muted">
           {category ? <span>Category: {category}</span> : <span>Not categorized yet</span>}
           {c.escalated_because ? <span data-testid="escalated-because">Why a person: {c.escalated_because}</span> : null}
-          {adaptation ? (
+          {window !== null ? (
+            c.contact_id ? (
+              <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/contacts/${c.contact_id}`}>
+                WhatsApp message: the contact
+              </Link>
+            ) : (
+              <span>WhatsApp message</span>
+            )
+          ) : adaptation ? (
             <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/studio/adaptations/${adaptation}`}>
               The post in the Studio
             </Link>
@@ -205,7 +222,12 @@ function CommentItem({
             })}
           </ul>
         ) : null}
-        {canDecide ? (
+        {window !== null && c.status !== "handled" && c.status !== "dismissed" ? (
+          <p className="text-[13px] text-fg-muted" data-testid="reply-window">
+            {windowText(window, zone)}
+          </p>
+        ) : null}
+        {canReply ? (
           <ActionForm action={replyToComment.bind(null, org, brand, c.id)} submitLabel="Send reply" resetOnSuccess>
             <Field
               id={`reply-${c.id}`}
@@ -215,10 +237,19 @@ function CommentItem({
                   ? "This comment was sent to a person: you are that person. Check what you promise."
                   : suggested
                     ? "Drafted by the community manager (AI). Edit it before you send: it goes out as you, through the Action Gateway."
-                    : "Sent as you, through the Action Gateway."
+                    : window !== null
+                      ? "Sent as you to the customer's WhatsApp, through the Action Gateway (at most 4,096 characters)."
+                      : "Sent as you, through the Action Gateway."
               }
             >
-              <Textarea id={`reply-${c.id}`} name="text" rows={suggested ? 3 : 2} defaultValue={suggested ?? ""} required />
+              <Textarea
+                id={`reply-${c.id}`}
+                name="text"
+                rows={suggested ? 3 : 2}
+                defaultValue={suggested ?? ""}
+                maxLength={window !== null ? WHATSAPP_MAX_REPLY : undefined}
+                required
+              />
             </Field>
           </ActionForm>
         ) : null}
@@ -255,4 +286,13 @@ function CommentItem({
       </Card>
     </li>
   );
+}
+
+function windowText(window: ReplyWindow, zone: string): string {
+  if (window.kind === "open") return `You can reply on WhatsApp until ${inZone(window.closes, zone)}.`;
+  if (window.kind === "no_number") {
+    return "Meta shares no phone number for this customer, so the reply cannot go from here: answer them in WhatsApp itself.";
+  }
+  const when = window.closes ? ` at ${inZone(window.closes, zone)}` : "";
+  return `The 24-hour window closed${when}: WhatsApp takes only an approved template now, so answer with a broadcast or wait for the customer to write again.`;
 }

@@ -6272,6 +6272,19 @@
             "title": "Commented At",
             "type": "string"
           },
+          "contact_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "WhatsApp: the brand's contact who sent it, while they are one.",
+            "title": "Contact Id"
+          },
           "data_realm": {
             "title": "Data Realm",
             "type": "string"
@@ -6439,6 +6452,19 @@
             ],
             "description": "The community manager's request, if it sorted it.",
             "title": "Triage Id"
+          },
+          "window_closes_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "WhatsApp: when the customer service window closes (24 hours after the customer's newest message); a free-form reply goes only before then.",
+            "title": "Window Closes At"
           }
         },
         "required": [
@@ -30441,7 +30467,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/comments/{comment_id}/replies": {
       "post": {
-        "description": "Queue a person's reply. The reply workflow asks the Action Gateway for\n``community.reply`` as this person and sends it through the connector worker; it is\n``sent`` only once the platform's read returns it.",
+        "description": "Queue a person's reply. The reply workflow asks the Action Gateway for\n``community.reply`` (``whatsapp.reply`` for a WhatsApp message) as this person and sends\nit through the connector worker; it is ``sent`` only once the platform's read returns it\n(WhatsApp: once Meta accepted it). A WhatsApp reply is refused after the customer service\nwindow closed (409 ``window_closed``) and when the brand has no number for the customer\n(409 ``no_phone_number``).",
         "operationId": "reply_to_comment_api_v1_orgs__org_id__brands__brand_id__comments__comment_id__replies_post",
         "parameters": [
           {

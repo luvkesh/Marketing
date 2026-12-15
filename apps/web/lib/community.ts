@@ -106,3 +106,27 @@ export function triageText(t: TriageLike): { text: string; tone: "info" | "dange
   const tail = skipped ? ` ${plural(skipped, "comment was", "comments were")} sorted by people first.` : "";
   return { text: `${parts.join(", ")}.${tail}`, tone: "success" };
 }
+
+/** WhatsApp (backlog 6.6.3): a free-form reply goes only inside the customer service
+ * window, 24 hours from the customer's newest message, and only to a number the brand has. */
+export const WHATSAPP_MAX_REPLY = 4096;
+
+export interface WhatsAppLike {
+  channel: string;
+  contact_id?: string | null;
+  window_closes_at?: string | null;
+}
+
+export type ReplyWindow =
+  | { kind: "open"; closes: string }
+  | { kind: "closed"; closes: string | null }
+  | { kind: "no_number" };
+
+/** Null for comments on posts; for a WhatsApp message, whether a reply can go now. */
+export function replyWindow(c: WhatsAppLike, now: number): ReplyWindow | null {
+  if (c.channel !== "whatsapp") return null;
+  if (!c.contact_id) return { kind: "no_number" };
+  const closes = c.window_closes_at ?? null;
+  if (closes && Date.parse(closes) > now) return { kind: "open", closes };
+  return { kind: "closed", closes };
+}

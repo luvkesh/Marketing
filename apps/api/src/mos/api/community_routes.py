@@ -5,15 +5,17 @@ suggestions (5.6.1 part 2, 5.6.2 part 2) need ``actions.execute``, the permissio
 Action Gateway checks for ``community.reply``. A reply is sent only through the gateway, as
 the person who wrote it; the agent only suggests."""
 
+from collections.abc import Sequence
 from datetime import datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.api.deps import BrandScope, Maker, brand_scope
-from mos.community import replies, triage
+from mos.community import replies, triage, whatsapp
 from mos.community import service as community
 from mos.community.models import (
     CATEGORIES,
@@ -23,6 +25,7 @@ from mos.community.models import (
     REPLY_STATUSES,
     STATUSES,
     TRIAGE_STATUSES,
+    CommunityComment,
 )
 from mos.core.db import tenant_session
 
@@ -67,6 +70,26 @@ class CommentOut(BaseModel):
     suggested_reply: str | None = Field(
         description="A reply the agent suggests, for a person to edit and send."
     )
+    contact_id: UUID | None = Field(
+        None, description="WhatsApp: the brand's contact who sent it, while they are one."
+    )
+    window_closes_at: datetime | None = Field(
+        None,
+        description="WhatsApp: when the customer service window closes (24 hours after the "
+        "customer's newest message); a free-form reply goes only before then.",
+    )
+
+
+async def _out(session: AsyncSession, rows: Sequence[CommunityComment]) -> list[CommentOut]:
+    closes = await whatsapp.windows(session, rows)
+    out = []
+    for row in rows:
+        contact = whatsapp.contact_ref(row)
+        item = CommentOut.model_validate(row)
+        out.append(
+            item.model_copy(update={"contact_id": contact, "window_closes_at": closes.get(row.id)})
+        )
+    return out
 
 
 class CommentsWaitingOut(BaseModel):
@@ -90,9 +113,10 @@ async def list_comments(
 ) -> Any:
     """Escalated first, then new, then the rest; newest first within each (at most 200)."""
     async with tenant_session(s.ctx, maker) as session:
-        return await community.listed(
+        rows = await community.listed(
             session, s.brand_id, status=status, publication_id=publication_id
         )
+        return await _out(session, rows)
 
 
 @router.get("/brands/{brand_id}/comments/waiting", response_model=CommentsWaitingOut)
@@ -104,7 +128,7 @@ async def comments_waiting(s: Read, maker: Maker) -> Any:
 @router.get("/brands/{brand_id}/comments/{comment_id}", response_model=CommentOut)
 async def get_comment(comment_id: UUID, s: Read, maker: Maker) -> Any:
     async with tenant_session(s.ctx, maker) as session:
-        return await community.get(session, s.brand_id, comment_id)
+        return (await _out(session, [await community.get(session, s.brand_id, comment_id)]))[0]
 
 
 @router.post("/brands/{brand_id}/comments/{comment_id}/decision", response_model=CommentOut)
@@ -112,7 +136,7 @@ async def decide_comment(
     comment_id: UUID, body: CommentDecisionIn, s: Respond, maker: Maker
 ) -> Any:
     async with tenant_session(s.ctx, maker) as session:
-        return await community.decide(
+        row = await community.decide(
             session,
             s.ctx,
             s.brand_id,
@@ -121,6 +145,7 @@ async def decide_comment(
             category=body.category,
             note=body.note,
         )
+        return (await _out(session, [row]))[0]
 
 
 class ReplyIn(BaseModel):
@@ -159,8 +184,11 @@ async def reply_to_comment(
     comment_id: UUID, body: ReplyIn, response: Response, s: Respond, maker: Maker
 ) -> Any:
     """Queue a person's reply. The reply workflow asks the Action Gateway for
-    ``community.reply`` as this person and sends it through the connector worker; it is
-    ``sent`` only once the platform's read returns it."""
+    ``community.reply`` (``whatsapp.reply`` for a WhatsApp message) as this person and sends
+    it through the connector worker; it is ``sent`` only once the platform's read returns it
+    (WhatsApp: once Meta accepted it). A WhatsApp reply is refused after the customer service
+    window closed (409 ``window_closed``) and when the brand has no number for the customer
+    (409 ``no_phone_number``)."""
     async with tenant_session(s.ctx, maker) as session:
         done = await replies.request(
             session,

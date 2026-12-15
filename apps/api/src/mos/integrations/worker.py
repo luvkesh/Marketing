@@ -19,7 +19,7 @@ each of its messages unknown, settled later by the provider's events.
 
 import json
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import cast
 from uuid import UUID
 
@@ -122,6 +122,7 @@ async def execute(
     *,
     account_id: UUID | None = None,
     reconcile: bool = False,
+    recipient: str | None = None,
 ) -> Executed:
     request_id = _request_id(token)
     request = await session.get(ActionRequest, request_id) if request_id else None
@@ -147,6 +148,9 @@ async def execute(
             )
 
     redeemed = await execution.redeem(session, ctx, tokens.key, token)
+    if recipient is not None:
+        # A one-to-one message's address, from the brand's contacts for this call only.
+        redeemed = replace(redeemed, action=replace(redeemed.action, recipient=recipient))
     account = account_for(row)
     try:
         found = None

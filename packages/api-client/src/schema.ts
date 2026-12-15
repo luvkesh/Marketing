@@ -1231,8 +1231,11 @@ export interface paths {
         /**
          * Reply To Comment
          * @description Queue a person's reply. The reply workflow asks the Action Gateway for
-         *     ``community.reply`` as this person and sends it through the connector worker; it is
-         *     ``sent`` only once the platform's read returns it.
+         *     ``community.reply`` (``whatsapp.reply`` for a WhatsApp message) as this person and sends
+         *     it through the connector worker; it is ``sent`` only once the platform's read returns it
+         *     (WhatsApp: once Meta accepted it). A WhatsApp reply is refused after the customer service
+         *     window closed (409 ``window_closed``) and when the brand has no number for the customer
+         *     (409 ``no_phone_number``).
          */
         post: operations["reply_to_comment_api_v1_orgs__org_id__brands__brand_id__comments__comment_id__replies_post"];
         delete?: never;
@@ -6903,6 +6906,11 @@ export interface components {
              * Format: date-time
              */
             commented_at: string;
+            /**
+             * Contact Id
+             * @description WhatsApp: the brand's contact who sent it, while they are one.
+             */
+            contact_id?: string | null;
             /** Data Realm */
             data_realm: string;
             /** Decided At */
@@ -6973,6 +6981,11 @@ export interface components {
              * @description The community manager's request, if it sorted it.
              */
             triage_id: string | null;
+            /**
+             * Window Closes At
+             * @description WhatsApp: when the customer service window closes (24 hours after the customer's newest message); a free-form reply goes only before then.
+             */
+            window_closes_at?: string | null;
         };
         /** CommentsWaitingOut */
         CommentsWaitingOut: {

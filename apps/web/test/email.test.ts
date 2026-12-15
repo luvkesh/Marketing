@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { reach, suppressionLabel, summaryLine, tagsOf, type ChannelState } from "@/lib/contacts";
+import { reach, sourceLabel, suppressionLabel, summaryLine, tagsOf, type ChannelState } from "@/lib/contacts";
 import { adaptationLabel, campaignStatus, countsLine, domainLine, IN_FLIGHT, usableSender, type Sender } from "@/lib/email";
 
 const state = (over: Partial<ChannelState>): ChannelState => ({
@@ -65,5 +65,10 @@ describe("email campaigns", () => {
   it("names an email by its subject", () => {
     expect(adaptationLabel({ format: "newsletter", copy: { subject: "Monsoon fares" } })).toBe("Monsoon fares (newsletter)");
     expect(adaptationLabel({ format: "campaign_email", copy: {} })).toBe("Untitled email (campaign email)");
+  });
+
+  it("says how a contact came to be", () => {
+    expect(sourceLabel("whatsapp")).toBe("wrote to the brand on WhatsApp");
+    expect(sourceLabel("import")).toBe("imported");
   });
 });

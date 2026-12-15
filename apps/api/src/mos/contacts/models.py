@@ -25,7 +25,9 @@ CONSENT_STATUSES = ("opted_in", "opted_out")
 # (import), a sign-up form, a confirmed double opt-in, an unsubscribe link, or a WhatsApp
 # "stop" message.
 CONSENT_METHODS = ("manual", "import", "form", "double_opt_in", "unsubscribe", "whatsapp_stop")
-CONTACT_SOURCES = ("manual", "import", "form")
+# How a contact came to be: entered, imported, from a sign-up form, or a WhatsApp message
+# the customer sent (messaging the brand is not consent to marketing).
+CONTACT_SOURCES = ("manual", "import", "form", "whatsapp")
 SUPPRESSION_REASONS = ("unsubscribe", "hard_bounce", "complaint", "whatsapp_opt_out", "manual")
 MAX_TAGS = 20
 MAX_TAG = 40

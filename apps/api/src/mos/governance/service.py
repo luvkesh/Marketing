@@ -30,7 +30,13 @@ from mos.governance.gateway import (
     Requester,
     evaluate,
 )
-from mos.governance.models import ActionRequest, AutonomySetting, PauseSwitch, PlatformPause
+from mos.governance.models import (
+    ActionExecution,
+    ActionRequest,
+    AutonomySetting,
+    PauseSwitch,
+    PlatformPause,
+)
 
 DEFAULT_LEVEL = autonomy.DEFAULT_LEVEL
 # How long a spending action's hold lasts once it may run (allowed, or approved before its
@@ -542,6 +548,8 @@ async def submit(
         policy_denials=rules.denials,
         policy_approvals=rules.approvals,
     )
+    if requester.type == "agent" and action is not None and action.spends:
+        facts = replace(facts, first_spend=await first_spend(session, req))
     asked = GatewayRequest(req.action_type, req.department, req.channel, requester)
     plan: ledger.Plan | None = None
     # The budget step comes last: reserve only for a request every other step lets by.
@@ -612,6 +620,29 @@ async def submit(
         },
     )
     return Submitted(row, replayed=False)
+
+
+async def first_spend(session: AsyncSession, req: ActionRequestIn) -> bool:
+    """Whether the product has never spent on the ad account the request names: no spending
+    ``ads.*`` action there has succeeded yet. A request that names no account counts as a
+    first spend."""
+    if not req.action_type.startswith("ads."):
+        return False
+    named = (req.target_ref or {}).get("integration_account_id")
+    if not isinstance(named, str) or not named:
+        return True
+    spending = [k for k, a in ACTION_TYPES.items() if a.spends and k.startswith("ads.")]
+    found = await session.scalar(
+        select(ActionExecution.id)
+        .join(ActionRequest, ActionRequest.id == ActionExecution.action_request_id)
+        .where(
+            ActionRequest.action_type.in_(spending),
+            ActionRequest.target_ref["integration_account_id"].astext == named,
+            ActionExecution.status == "succeeded",
+        )
+        .limit(1)
+    )
+    return found is None
 
 
 async def _budget_facts(

@@ -51,6 +51,9 @@ turned into Temporal calls:
 - ``whatsapp.template.queued`` starts ``WhatsAppTemplate``, which submits a message template
   for Meta's review through the gateway and the WhatsApp connector (once, found before any
   resend);
+- ``ads.campaign.launch_requested`` starts ``AdCampaign``, which launches a paid campaign
+  through the gateway and the ad platform's connector (made paused, read back, turned on,
+  verified; a lost answer found in the ad account before any retry);
 - ``community.triage_requested`` starts ``CommunityTriage``, which has the community manager
   sort the new comments and suggest replies once (people then send them, or it fails);
 - ``website.seo_suggestions_requested`` starts ``SeoSuggestion``, which has the SEO
@@ -95,6 +98,7 @@ from mos.orchestration.types import (
     PUBLICATION_CHANGED,
     AccountSyncRequest,
     AdaptationProductionRunRequest,
+    AdCampaignRequest,
     ApprovalWaitRequest,
     CommunityTriageRequest,
     ContentProductionRunRequest,
@@ -121,6 +125,7 @@ from mos.orchestration.types import (
 from mos.orchestration.workflows import (
     AccountSyncWorkflow,
     AdaptationProductionWorkflow,
+    AdCampaignWorkflow,
     ApprovalWaitWorkflow,
     CommunityTriageWorkflow,
     ContentProductionWorkflow,
@@ -197,6 +202,7 @@ class Relay:
             "community.triage_requested": self._start_community_triage,
             "website.seo_suggestions_requested": self._start_seo_suggestion,
             "whatsapp.template.queued": self._start_whatsapp_template,
+            "ads.campaign.launch_requested": self._start_ad_campaign,
         }
 
     async def deliver(self, event: OutboxEvent) -> None:
@@ -467,6 +473,23 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # it ran already: the template is settled
             await self._client.start_workflow(
                 WhatsAppTemplateWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_ad_campaign(self, event: OutboxEvent) -> None:
+        raw = (event.data or {}).get("launch")
+        request = AdCampaignRequest(
+            org_id=event.organization_id,
+            campaign_id=event.entity_id,
+            launch=raw if isinstance(raw, int) and raw >= 1 else 1,
+        )
+        with suppress(WorkflowAlreadyStartedError):  # it ran already: this launch is settled
+            await self._client.start_workflow(
+                AdCampaignWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

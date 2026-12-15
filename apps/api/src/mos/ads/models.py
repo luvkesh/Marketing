@@ -3,8 +3,8 @@
 - ``ad_campaign``: a campaign on one of the brand's ad accounts, drafted from approved
   creative with its objective, hypothesis, the KPI that judges it, its budget, schedule and
   audience. Its policy checks are stored with it and run again before it launches. Drafts
-  are cancelled, never deleted; launching, changing and pausing it come with 7.4.2 and
-  7.4.3.
+  are cancelled, never deleted. A launch goes through the Action Gateway and the connector
+  worker (``mos.ads.launch``, 7.4.2); changing and pausing it come with 7.4.3.
 - ``ad_decision``: every change to a campaign, its launch first, is a decision with a
   rationale, the data it rests on (``data_refs``) and the outcome it expects; the outcome
   observed after its window is filled in later (7.4.3, P7 exit criterion 3). Decisions are
@@ -32,9 +32,13 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
 
-# draft → launching → active ⇄ paused → ended; failed when the platform refused it;
-# cancelled when a draft is dropped. 7.4.1 makes drafts and cancels them.
+# draft → launching → active ⇄ paused → ended; failed when the gateway, an approver or the
+# platform refused it; cancelled when a draft is dropped.
 CAMPAIGN_STATUSES = ("draft", "launching", "active", "paused", "ended", "failed", "cancelled")
+# While launching: asked of the gateway and queued, awaiting an approval, or its outcome
+# unknown (the platform's answer was lost; it is found before anything is sent again).
+LAUNCH_STATES = ("queued", "awaiting_approval", "unknown")
+MAX_LAUNCH_ATTEMPTS = 5
 BUDGET_KINDS = ("daily", "lifetime")
 DECISION_KINDS = (
     "launch",
@@ -106,6 +110,21 @@ class AdCampaign(IdMixin, TimestampMixin, Base):
         CheckConstraint(
             "(status = 'cancelled') = (cancelled_at IS NOT NULL)", name="cancelled_complete"
         ),
+        CheckConstraint(
+            f"launch_state IS NULL OR {_in('launch_state', LAUNCH_STATES)}",
+            name="launch_state_valid",
+        ),
+        CheckConstraint(
+            "(status = 'launching') = (launch_state IS NOT NULL)", name="launching_state"
+        ),
+        CheckConstraint(
+            "status NOT IN ('active', 'paused', 'ended') OR (platform_ref IS NOT NULL"
+            " AND launched_at IS NOT NULL AND learning_until IS NOT NULL)",
+            name="launched_complete",
+        ),
+        CheckConstraint(
+            "launch_attempts >= 0 AND launch_requests >= launch_attempts", name="attempts_range"
+        ),
         Index("ix_ad_campaign_brand", "organization_id", "brand_id", "created_at"),
     )
 
@@ -144,6 +163,20 @@ class AdCampaign(IdMixin, TimestampMixin, Base):
     version: Mapped[int] = mapped_column(Integer, default=1)
     created_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
     cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Its launch (7.4.2): the state while launching, the attempts made through the
+    # connector worker and the gateway requests asked, who asked and when (each request
+    # after the first is asked as that person), why it stopped, when the platform's
+    # campaign read back active, and the end of the platform's learning period (only a
+    # pause until then).
+    launch_state: Mapped[str | None] = mapped_column(String(20))
+    launch_attempts: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    # Gateway requests asked for its launch (each its own idempotency key).
+    launch_requests: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    launch_requested_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+    launch_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reason: Mapped[str | None] = mapped_column(String(1000))
+    launched_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    learning_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class AdDecision(IdMixin, TimestampMixin, Base):

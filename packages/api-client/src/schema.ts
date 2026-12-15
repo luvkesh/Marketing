@@ -347,6 +347,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/launch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Launch Ad Campaign
+         * @description Launch a draft whose checks all pass: the Action Gateway decides now, as you, and
+         *     holds the most it can cost in every budget around it; the campaign is then made paused
+         *     on the platform, read back and turned on (``launching`` until then). A refusal leaves a
+         *     draft with the reason. 403 ``people_only``; 409 ``not_a_draft``, ``version_conflict``,
+         *     ``integration_not_connected``, ``checks_failed``.
+         */
+        post: operations["launch_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__launch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptation-productions": {
         parameters: {
             query?: never;
@@ -5174,6 +5198,23 @@ export interface components {
              * Format: date
              */
             last_day: string;
+            /** Launch Attempts */
+            launch_attempts: number;
+            /**
+             * Launch State
+             * @description While launching: queued, awaiting an approval, or its outcome unknown (it is found in the ad account before anything is sent again).
+             */
+            launch_state: ("queued" | "awaiting_approval" | "unknown") | null;
+            /**
+             * Launched At
+             * @description When the platform read it back active.
+             */
+            launched_at: string | null;
+            /**
+             * Learning Until
+             * @description Until then the platform learns and only a pause changes it.
+             */
+            learning_until: string | null;
             /**
              * Most Minor
              * @description What it could cost by the platform's own rules: what launch reserves. None when the account no longer runs paid campaigns.
@@ -5185,6 +5226,11 @@ export interface components {
             objective: string;
             /** Platform Ref */
             platform_ref: string | null;
+            /**
+             * Reason
+             * @description Why its launch stopped or what it waits on.
+             */
+            reason: string | null;
             /**
              * Status
              * @enum {string}
@@ -9063,6 +9109,14 @@ export interface components {
             form_factor: "phone" | "desktop";
             /** Url */
             url: string;
+        };
+        /** LaunchIn */
+        LaunchIn: {
+            /**
+             * Version
+             * @description The version read: a changed draft is not launched.
+             */
+            version: number;
         };
         /**
          * Layout
@@ -15566,6 +15620,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdDecisionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    launch_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__launch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LaunchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdCampaignOut"];
                 };
             };
             /** @description Validation Error */

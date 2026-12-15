@@ -203,6 +203,11 @@ class Ads:
     # Whether a campaign carries a spending cap of its own beside its budget (Meta's
     # ``spend_cap``); without one the budget is the platform's only limit.
     spend_cap: bool = False
+    # Days after a launch during which the product changes nothing but a pause, while the
+    # platform learns (backlog 7.4.2). Google: Smart Bidding's "Learning" status "never
+    # lasts more than 7 days"; Meta reports learning per ad set (``learning_stage_info``:
+    # LEARNING, SUCCESS, FAIL) after a launch or a significant edit. Both twins hold 7.
+    learning_days: int = 7
 
 
 @dataclass(frozen=True)

@@ -28,6 +28,8 @@ from mos.orchestration import client as temporal
 from mos.orchestration.activities import (
     AccountSyncActivities,
     AdaptationProductionActivities,
+    AdCampaignActivities,
+    AdCampaignCheckActivities,
     AgentActivities,
     ApprovalActivities,
     AuditActivities,
@@ -65,6 +67,7 @@ from mos.orchestration.queues import POOLS, Pool, task_queue
 from mos.orchestration.workflows import (
     AccountSyncWorkflow,
     AdaptationProductionWorkflow,
+    AdCampaignWorkflow,
     AgentTaskWorkflow,
     ApprovalWaitWorkflow,
     AuditChainVerifyWorkflow,
@@ -151,6 +154,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         triages = CommunityTriageActivities(deps.maker)
         seo_runs = SeoSuggestionActivities(deps.maker)
         template_checks = WhatsAppTemplateCheckActivities(deps.maker)
+        launch_checks = AdCampaignCheckActivities(deps.maker)
         workflows: list[type] = [
             AccountSyncWorkflow,
             IntegrationSyncWorkflow,
@@ -180,6 +184,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             CommunityTriageWorkflow,
             SeoSuggestionWorkflow,
             WhatsAppTemplateWorkflow,
+            AdCampaignWorkflow,
         ]
         return workflows, [
             review.prepare,
@@ -234,6 +239,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             site_change_checks.check,
             campaign_checks.check,
             template_checks.check,
+            launch_checks.check,
         ]
     if pool == "agents":
         if deps.agents is None:
@@ -256,6 +262,9 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         deps.maker, deps.store, deps.limiter, deps.tokens, deps.mail, deps.credentials
     )
     templates = WhatsAppTemplateActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
+    launches = AdCampaignActivities(
+        deps.maker, deps.store, deps.limiter, deps.tokens, deps.credentials
+    )
     return [], [
         sync.sync,
         release.release,
@@ -267,6 +276,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         site_change.attempt,
         campaigns.batch,
         templates.attempt,
+        launches.attempt,
     ]
 
 

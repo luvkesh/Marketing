@@ -41,6 +41,12 @@ for every currency with an exponent up to 3 and `parse.minor_micros` is exact; r
 `metrics.cost_micros` rounds a remainder below one minor unit half up (the raw payload
 keeps the exact value).
 
+Smart Bidding learning (read 2026-12-15): https://support.google.com/google-ads/answer/13020501
+says the "Learning" status "never lasts more than 7 days"; a new or reactivated bid
+strategy, campaigns or ad groups added to or removed from it, or a significant change of
+conversion goals start it, and budget, target, creative or targeting changes never do. The
+product still holds only a pause for `Ads.learning_days` (7) after a launch (backlog 7.4.2).
+
 Not stated on the pages read, to settle with the live connector (7.2.3): how many days
 cost data is restated (the twin restates three) and the `quotaErrorDetails.retryDelay`
 format (read as seconds, `"30s"`, defaulting to 60).

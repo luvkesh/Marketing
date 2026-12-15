@@ -44,6 +44,7 @@ from mos.measurement.registry import registry
 from mos.planning.models import Campaign
 
 MAX_DAYS = 366
+MAX_NAME = ad_rules.MAX_NAME - 20
 REF = re.compile(r"^(kpi|calculation|observation|spend|ad_campaign):([A-Za-z0-9_.:-]{1,120})$")
 COUNTRY = re.compile(r"^[A-Z]{2}$")
 LANGUAGE = re.compile(r"^[a-z]{2,3}$")
@@ -130,7 +131,8 @@ class CampaignIn(BaseModel):
     integration_account_id: UUID
     adaptation_id: UUID
     campaign_id: UUID | None = Field(default=None, description="The planning campaign.")
-    name: str = Field(min_length=1, max_length=200)
+    # The platform keeps the name with the product's tag after it (``ads.tagged``).
+    name: str = Field(min_length=1, max_length=MAX_NAME)
     objective: str | None = Field(
         default=None, max_length=60, description="The platform's own; its first by default."
     )
@@ -147,7 +149,7 @@ class CampaignIn(BaseModel):
 
 class CampaignChangeIn(BaseModel):
     version: int = Field(ge=1)
-    name: str | None = Field(default=None, min_length=1, max_length=200)
+    name: str | None = Field(default=None, min_length=1, max_length=MAX_NAME)
     objective: str | None = Field(default=None, max_length=60)
     hypothesis: str | None = Field(default=None, min_length=10, max_length=1000)
     audience: AudienceIn | None = None
@@ -440,7 +442,7 @@ async def decisions(session: AsyncSession, campaign_id: UUID) -> list[AdDecision
     return list(rows)
 
 
-async def _draft_for_change(
+async def locked_draft(
     session: AsyncSession, brand_id: UUID, campaign_id: UUID, version: int
 ) -> AdCampaign:
     c = await get(session, brand_id, campaign_id)
@@ -465,7 +467,7 @@ async def change(
     body: CampaignChangeIn,
 ) -> AdCampaign:
     """Change a draft; its checks run again. 409 ``not_a_draft``, ``version_conflict``."""
-    c = await _draft_for_change(session, brand_id, campaign_id, body.version)
+    c = await locked_draft(session, brand_id, campaign_id, body.version)
     account = await integrations.get_account(session, brand_id, c.integration_account_id)
     rules = rules_of(account)
     before = {"budget_kind": c.budget_kind, "budget_minor": c.budget_minor}
@@ -526,7 +528,7 @@ async def cancel(
     session: AsyncSession, ctx: OrgContext, brand_id: UUID, campaign_id: UUID, version: int
 ) -> AdCampaign:
     """Drop a draft. Its proposed decisions are withdrawn; nothing is deleted."""
-    c = await _draft_for_change(session, brand_id, campaign_id, version)
+    c = await locked_draft(session, brand_id, campaign_id, version)
     now = datetime.now(UTC)
     c.status, c.cancelled_at = "cancelled", now
     c.version += 1

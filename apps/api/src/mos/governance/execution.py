@@ -147,23 +147,29 @@ async def redeem(
         problem = approvals.refusal(request, approval)
         if problem is not None:
             raise problem
-    # A suspension or a pause that came after the decision still stops the action.
-    if await suspended(session, ctx.org_id):
+    # A suspension or a pause that came after the decision still stops the action, but a
+    # safety action, which only stops something (ads.pause).
+    action_type = ACTION_TYPES.get(request.action_type)
+    safety = action_type is not None and action_type.safety
+    if not safety and await suspended(session, ctx.org_id):
         raise ProblemError(
             409, "organization_suspended", "the organization is suspended by the platform"
         )
-    paused_at = await covering_pause(
-        session,
-        request.brand_id,
-        request.department,
-        request.channel,
-        request.target_ref.get("campaign_id") and str(request.target_ref["campaign_id"]),
+    paused_at = (
+        None
+        if safety
+        else await covering_pause(
+            session,
+            request.brand_id,
+            request.department,
+            request.channel,
+            request.target_ref.get("campaign_id") and str(request.target_ref["campaign_id"]),
+        )
     )
     if paused_at is not None:
         raise ProblemError(409, "paused", f"actions are paused at {paused_at} scope")
     # Money may move from the first call: a spend's holds become committed before it runs,
     # and a hold that expired or was released stops it (backlog 7.1.2).
-    action_type = ACTION_TYPES.get(request.action_type)
     if (
         action_type is not None
         and action_type.spends

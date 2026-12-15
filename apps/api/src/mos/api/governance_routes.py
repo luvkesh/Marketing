@@ -70,6 +70,12 @@ class PauseIn(BaseModel):
         default=None, description="Department key, channel key or campaign id."
     )
     reason: str = Field(min_length=3, max_length=500)
+    pause_platform: bool = Field(
+        default=False,
+        description="Also pause every active paid campaign in its scope on the ad platform "
+        "(each an ads.pause asked by the pause itself, verified by read). Releasing the pause "
+        "resumes none of them.",
+    )
 
     @model_validator(mode="after")
     def _shape(self) -> "PauseIn":
@@ -114,6 +120,7 @@ class PauseOut(BaseModel):
     released_by: UUID | None
     released_at: datetime | None
     release_reason: str | None
+    pause_platform: bool
 
 
 class PausesOut(BaseModel):
@@ -151,6 +158,7 @@ async def activate_pause(body: PauseIn, response: Response, ctx: Govern, maker: 
             brand_id=body.brand_id,
             scope_key=body.scope_key,
             reason=body.reason,
+            pause_platform=body.pause_platform,
         )
         if not created:
             response.status_code = 200
@@ -160,6 +168,9 @@ async def activate_pause(body: PauseIn, response: Response, ctx: Govern, maker: 
 class BreakGlassIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     reason: str = Field(min_length=3, max_length=500)
+    pause_platform: bool = Field(
+        default=False, description="Also pause every active paid campaign on the ad platforms."
+    )
 
 
 @router.post(
@@ -179,7 +190,7 @@ async def break_glass(
     recent second factor (checked once the pause is otherwise valid; refusing rolls it back).
     Releasing it needs `governance.manage`, as for any pause."""
     async with tenant_session(ctx, maker) as session:
-        switch, created = await service.break_glass(session, ctx, body.reason)
+        switch, created = await service.break_glass(session, ctx, body.reason, body.pause_platform)
         sign_in.require("governance.break_glass")
         if not created:
             response.status_code = 200

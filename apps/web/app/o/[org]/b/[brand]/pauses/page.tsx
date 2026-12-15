@@ -50,9 +50,18 @@ export default async function PauseSwitches({
     </Field>
   );
   const reasonField = (id: string) => (
-    <Field id={id} label="Reason">
-      <Input id={id} name="reason" minLength={3} maxLength={500} required />
-    </Field>
+    <>
+      <Field id={id} label="Reason">
+        <Input id={id} name="reason" minLength={3} maxLength={500} required />
+      </Field>
+      <label className="flex items-start gap-2 text-sm">
+        <input type="checkbox" name="pause_platform" className="mt-1" />
+        <span>
+          Also pause the ad campaigns running under it on the ad platforms. Releasing the pause does not turn them
+          back on.
+        </span>
+      </label>
+    </>
   );
 
   return (
@@ -98,6 +107,8 @@ export default async function PauseSwitches({
                       <dd>
                         {person(p.activated_by)}, {when(p.activated_at)}
                       </dd>
+                      <dt className="text-fg-muted">Ad campaigns</dt>
+                      <dd>{p.pause_platform ? "Also paused on the ad platforms" : "Not paused on the ad platforms"}</dd>
                     </dl>
                     {canPause ? (
                       <ActionForm

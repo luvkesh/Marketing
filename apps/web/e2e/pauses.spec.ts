@@ -28,6 +28,9 @@ test("pause switches: a pause stops agents at once and releasing it needs a seco
   await department.getByRole("button", { name: "Pause department" }).click();
   await expect(page.getByText("Paused. New actions in that scope are refused from now on.")).toBeVisible();
   await expect(active.getByRole("listitem", { name: "Organic social department in Main" })).toContainText("Wrong tone in posts");
+  await expect(active.getByRole("listitem", { name: "Organic social department in Main" })).toContainText(
+    "Not paused on the ad platforms",
+  );
   await expect(page.getByRole("link", { name: "Pause status: Partly paused: 1 switch" })).toBeVisible();
 
   // The gateway refuses an agent's post straight away.
@@ -35,8 +38,12 @@ test("pause switches: a pause stops agents at once and releasing it needs a seco
 
   const organization = page.getByRole("region", { name: "Pause the organization" });
   await organization.getByLabel("Reason").fill("Incident review");
+  await organization.getByLabel("Also pause the ad campaigns").check();
   await organization.getByRole("button", { name: "Pause organization" }).click();
   await expect(page.getByRole("link", { name: "Pause status: Paused: whole organization" })).toBeVisible();
+  await expect(active.getByRole("listitem", { name: "Whole organization" })).toContainText(
+    "Also paused on the ad platforms",
+  );
 
   // Releasing lets agents act again: confirm with a second factor first.
   const whole = active.getByRole("listitem", { name: "Whole organization" });

@@ -20,6 +20,7 @@ with workflow.unsafe.imports_passed_through():
         AgentActivities,
         ApprovalActivities,
         AuditActivities,
+        CampaignPauseActivities,
         CaptureActivities,
         ChangeActivities,
         ChangeCheckActivities,
@@ -73,6 +74,9 @@ with workflow.unsafe.imports_passed_through():
         ApprovalOutcome,
         ApprovalWaitRequest,
         AuditVerifyReport,
+        CampaignPauseReport,
+        CampaignPauseRequest,
+        CampaignPauseRound,
         ChangeReport,
         ChangeState,
         CommunityTriageReport,
@@ -1503,4 +1507,33 @@ class AdCampaignWorkflow:
                 await self._wait(state.retry_after_seconds * request.retry_scale)
             elif state.status == "awaiting_approval":
                 await self._wait(request.approval_poll_seconds)
+        workflow.continue_as_new(request)
+
+
+@workflow.defn(name="CampaignPause")
+class CampaignPauseWorkflow:
+    """Pauses every active paid campaign under a pause on the ad platforms (backlog 7.8.1).
+    The outbox relay starts it under ``request.workflow_id`` for a pause that also pauses
+    the platform's campaigns. Each round asks the gateway, as the pause, for an
+    ``ads.pause`` per campaign not settled yet (``mos.ads.pausing``); it ends when every
+    campaign in scope is paused or failed, or the pause was released."""
+
+    @workflow.run
+    async def run(self, request: CampaignPauseRequest) -> CampaignPauseReport:
+        connectors = sibling(workflow.info().task_queue, "connectors")
+        paused = 0
+        for done in range(request.rounds_per_run):
+            state: CampaignPauseRound = await workflow.execute_activity_method(
+                CampaignPauseActivities.round,
+                args=[request.org_id, request.pause_id],
+                task_queue=connectors,
+                start_to_close_timeout=PUBLISH_TIMEOUT,
+                retry_policy=PUBLISH_RETRY,
+            )
+            paused += state.paused
+            if state.pending == 0:
+                return CampaignPauseReport(paused=paused, failed=state.failed, rounds=done + 1)
+            await workflow.sleep(
+                max((state.retry_after_seconds or 30.0) * request.retry_scale, 0.1)
+            )
         workflow.continue_as_new(request)

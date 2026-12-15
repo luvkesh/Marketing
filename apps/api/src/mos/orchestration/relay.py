@@ -51,6 +51,9 @@ turned into Temporal calls:
 - ``whatsapp.template.queued`` starts ``WhatsAppTemplate``, which submits a message template
   for Meta's review through the gateway and the WhatsApp connector (once, found before any
   resend);
+- ``governance.pause.activated`` and ``governance.pause.platform_requested`` start
+  ``CampaignPause`` for a pause that also pauses the platform's campaigns, which asks for an
+  ``ads.pause`` per active paid campaign under it (once per pause and campaign, verified);
 - ``ads.campaign.launch_requested`` starts ``AdCampaign``, which launches a paid campaign
   through the gateway and the ad platform's connector (made paused, read back, turned on,
   verified; a lost answer found in the ad account before any retry);
@@ -100,6 +103,7 @@ from mos.orchestration.types import (
     AdaptationProductionRunRequest,
     AdCampaignRequest,
     ApprovalWaitRequest,
+    CampaignPauseRequest,
     CommunityTriageRequest,
     ContentProductionRunRequest,
     DataExportRequest,
@@ -127,6 +131,7 @@ from mos.orchestration.workflows import (
     AdaptationProductionWorkflow,
     AdCampaignWorkflow,
     ApprovalWaitWorkflow,
+    CampaignPauseWorkflow,
     CommunityTriageWorkflow,
     ContentProductionWorkflow,
     DataExportWorkflow,
@@ -203,6 +208,8 @@ class Relay:
             "website.seo_suggestions_requested": self._start_seo_suggestion,
             "whatsapp.template.queued": self._start_whatsapp_template,
             "ads.campaign.launch_requested": self._start_ad_campaign,
+            "governance.pause.activated": self._start_campaign_pause,
+            "governance.pause.platform_requested": self._start_campaign_pause,
         }
 
     async def deliver(self, event: OutboxEvent) -> None:
@@ -473,6 +480,20 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # it ran already: the template is settled
             await self._client.start_workflow(
                 WhatsAppTemplateWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_campaign_pause(self, event: OutboxEvent) -> None:
+        if (event.data or {}).get("pause_platform") is not True:
+            return
+        request = CampaignPauseRequest(org_id=event.organization_id, pause_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # it ran already for this pause
+            await self._client.start_workflow(
+                CampaignPauseWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

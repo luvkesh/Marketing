@@ -33,6 +33,7 @@ from mos.orchestration.activities import (
     AgentActivities,
     ApprovalActivities,
     AuditActivities,
+    CampaignPauseActivities,
     CaptureActivities,
     ChangeActivities,
     ChangeCheckActivities,
@@ -72,6 +73,7 @@ from mos.orchestration.workflows import (
     ApprovalWaitWorkflow,
     AuditChainVerifyWorkflow,
     AuditRetentionWorkflow,
+    CampaignPauseWorkflow,
     CommunityTriageWorkflow,
     ContentProductionWorkflow,
     DataExportWorkflow,
@@ -185,6 +187,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             SeoSuggestionWorkflow,
             WhatsAppTemplateWorkflow,
             AdCampaignWorkflow,
+            CampaignPauseWorkflow,
         ]
         return workflows, [
             review.prepare,
@@ -265,6 +268,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
     launches = AdCampaignActivities(
         deps.maker, deps.store, deps.limiter, deps.tokens, deps.credentials
     )
+    campaign_pauses = CampaignPauseActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     return [], [
         sync.sync,
         release.release,
@@ -277,6 +281,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         campaigns.batch,
         templates.attempt,
         launches.attempt,
+        campaign_pauses.round,
     ]
 
 

@@ -51,6 +51,10 @@ class ActionType:
     # redeems its own single-use token, and the pause and approval are checked again each
     # time; the sending module chooses each batch's recipients again at send time.
     batched: bool = False
+    # A safety action only stops something (ads.pause, backlog 7.8.1): a pause or a
+    # suspension never refuses it, and an active pause may ask for it itself (requester
+    # type "pause") when it pauses the platform's campaigns under it.
+    safety: bool = False
 
     @property
     def sensitive(self) -> bool:
@@ -108,7 +112,7 @@ ACTION_TYPES: Final[dict[str, ActionType]] = {
             spends=True,
             never_routine=True,
         ),
-        ActionType("ads.pause", frozenset({"paid_media"}), _ADS, financial=True),
+        ActionType("ads.pause", frozenset({"paid_media"}), _ADS, financial=True, safety=True),
         ActionType(
             "ads.budget_change", frozenset({"paid_media"}), _ADS, financial=True, spends=True
         ),

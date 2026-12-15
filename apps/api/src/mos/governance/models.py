@@ -45,7 +45,8 @@ from mos.governance.catalog import DEPARTMENTS
 PAUSE_SCOPES = ("org", "brand", "department", "channel", "campaign")
 DECISIONS = ("allow", "needs_approval", "deny")
 EXECUTION_STATUSES = ("executing", "succeeded", "failed", "unknown")
-REQUESTER_TYPES = ("user", "agent")
+# "pause": an active pause asking for a safety action itself (backlog 7.8.1).
+REQUESTER_TYPES = ("user", "agent", "pause")
 APPROVAL_STATUSES = ("pending", "approved", "rejected", "expired", "void")
 
 
@@ -105,6 +106,9 @@ class PauseSwitch(IdMixin, Base):
     released_by: Mapped[UUID | None]
     released_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     release_reason: Mapped[str | None] = mapped_column(String(500))
+    # Also pause the platform's campaigns under it (backlog 7.8.1): each active paid campaign
+    # in its scope gets an ``ads.pause`` asked by the pause itself. Releasing resumes nothing.
+    pause_platform: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
 
 
 class AutonomySetting(IdMixin, Base):

@@ -16,6 +16,7 @@ from temporalio import activity
 from temporalio.exceptions import ApplicationError
 
 from mos.ads import launch as ad_launch
+from mos.ads import pausing as ad_pausing
 from mos.audit import service as audit
 from mos.community import replies
 from mos.community import service as community
@@ -60,6 +61,7 @@ from mos.orchestration.types import (
     ApprovalOutcome,
     AuditChainBreak,
     AuditVerifyReport,
+    CampaignPauseRound,
     ChangeState,
     CommunityTriageRequest,
     CommunityTriageStep,
@@ -1272,3 +1274,29 @@ class AdCampaignActivities:
                 session, ctx, self.store, self.tokens, campaign_id, self.limiter, self.credentials
             )
         return _launch_state(found)
+
+
+@dataclass
+class CampaignPauseActivities:
+    """One round of pausing the platform's campaigns under a pause (connectors pool)."""
+
+    maker: async_sessionmaker[AsyncSession]
+    store: ObjectStore
+    limiter: RateLimiter | None
+    tokens: TokenConfig | None
+
+    @activity.defn(name="campaign_pause_round")
+    async def round(self, org_id: UUID, pause_id: UUID) -> CampaignPauseRound:
+        if self.tokens is None:
+            raise ApplicationError("execution tokens are not configured", type="publish_setup")
+        ctx = _system(org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            done = await ad_pausing.run(
+                session, ctx, self.store, self.tokens, pause_id, self.limiter
+            )
+        return CampaignPauseRound(
+            paused=done.paused,
+            failed=done.failed,
+            pending=done.pending,
+            retry_after_seconds=done.retry_after_seconds,
+        )

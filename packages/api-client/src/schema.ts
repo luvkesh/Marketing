@@ -6276,6 +6276,12 @@ export interface components {
         };
         /** BreakGlassIn */
         BreakGlassIn: {
+            /**
+             * Pause Platform
+             * @description Also pause every active paid campaign on the ad platforms.
+             * @default false
+             */
+            pause_platform: boolean;
             /** Reason */
             reason: string;
         };
@@ -10472,6 +10478,12 @@ export interface components {
         PauseIn: {
             /** Brand Id */
             brand_id?: string | null;
+            /**
+             * Pause Platform
+             * @description Also pause every active paid campaign in its scope on the ad platform (each an ads.pause asked by the pause itself, verified by read). Releasing the pause resumes none of them.
+             * @default false
+             */
+            pause_platform: boolean;
             /** Reason */
             reason: string;
             /**
@@ -10504,6 +10516,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Pause Platform */
+            pause_platform: boolean;
             /** Reason */
             reason: string;
             /** Release Reason */

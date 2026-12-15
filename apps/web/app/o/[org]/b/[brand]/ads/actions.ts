@@ -1,0 +1,122 @@
+"use server";
+
+import { isProblem } from "@mos/api-client";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+
+import { decisionBody, draftBody } from "@/lib/ads";
+import { api } from "@/lib/api";
+import { type FormState, problemState, text } from "@/lib/form";
+
+const root = (org: string, brand: string) => `/o/${org}/b/${brand}/ads`;
+
+// Codes said here for paid campaigns (other modules share some of them).
+const ADS_MESSAGES: Record<string, string> = {
+  version_conflict: "Someone changed this campaign since the page loaded. Refresh the page and try again.",
+  people_only: "Only a person launches or changes a paid campaign here.",
+  not_an_ad_account: "That account does not run paid campaigns.",
+  currency_mismatch: "Use the ad account's own currency.",
+  unknown_objective: "The platform has no such objective. Leave it empty for the platform's first.",
+  budget_kind_not_offered: "The platform does not offer that kind of budget.",
+  invalid_schedule: "The days do not work: the first day comes before the last, and a campaign runs at most a year.",
+  unknown_data_ref: "A data reference names nothing the organization has.",
+  not_a_draft: "Only a draft can be changed, launched or cancelled.",
+  checks_failed: "Not every check passes yet. Fix what fails and run the checks again.",
+  not_active: "Only an active campaign can be paused.",
+  not_paused: "Only a paused campaign can be resumed.",
+  not_running: "Only an active or paused campaign's budget changes.",
+  campaign_ended: "The campaign's last day has passed.",
+  learning_period: "The platform is still learning: only a pause or a resume changes the campaign until then.",
+  decision_in_flight: "Another decision on this campaign is still running. Wait for it to finish.",
+  budget_unchanged: "That is the budget it has now.",
+};
+
+function problem(error: unknown): FormState {
+  const state = problemState(error);
+  const code = isProblem(error) ? error.code : "";
+  return ADS_MESSAGES[code] ? { ...state, error: ADS_MESSAGES[code] } : state;
+}
+
+/** A draft from approved creative on one of the brand's ad accounts, with why to launch it. */
+export async function draftCampaign(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const body = draftBody(form);
+  if ("error" in body) return { error: body.error };
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body,
+  });
+  if (result.error) return problem(result.error);
+  revalidatePath(root(org, brand));
+  redirect(`${root(org, brand)}/${result.data.campaign.id}`);
+}
+
+type Path = { org_id: string; brand_id: string; campaign_id: string };
+const pathOf = (org: string, brand: string, campaign: string): Path => ({ org_id: org, brand_id: brand, campaign_id: campaign });
+
+export async function recheckCampaign(org: string, brand: string, campaign: string, _prev: FormState, _form: FormData): Promise<FormState> {
+  const here = `${root(org, brand)}/${campaign}`;
+  const client = await api(here);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/checks", {
+    params: { path: pathOf(org, brand, campaign) },
+  });
+  if (result.error) return problem(result.error);
+  revalidatePath(here);
+  return { ok: result.data.checks_passed ? "Every check passes." : "Some checks still fail." };
+}
+
+/**
+ * Asks the Action Gateway, as you, to launch the draft: the most it can cost is held in
+ * every budget around it, then the campaign is made paused, read back and turned on.
+ */
+export async function launchCampaign(org: string, brand: string, campaign: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const here = `${root(org, brand)}/${campaign}`;
+  const client = await api(here);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/launch", {
+    params: { path: pathOf(org, brand, campaign) },
+    body: { version: Number(text(form, "version")) },
+  });
+  if (result.error) return problem(result.error);
+  revalidatePath(here);
+  const c = result.data;
+  if (c.status === "draft") return { error: c.reason ?? "The Action Gateway did not allow this launch." };
+  if (c.launch_state === "awaiting_approval") return { ok: "Waiting for an approval: it launches once someone approves it." };
+  return { ok: "Launching: it is made paused on the platform, read back and then turned on." };
+}
+
+export async function cancelCampaign(org: string, brand: string, campaign: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const here = `${root(org, brand)}/${campaign}`;
+  const client = await api(here);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/cancel", {
+    params: { path: pathOf(org, brand, campaign) },
+    body: { version: Number(text(form, "version")) },
+  });
+  if (result.error) return problem(result.error);
+  revalidatePath(here);
+  return { ok: "Cancelled. Its launch decision is withdrawn." };
+}
+
+/** A pause, a resume or a new budget, with why, on what data and what it expects. */
+export async function decideCampaign(
+  org: string,
+  brand: string,
+  campaign: string,
+  currency: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const body = decisionBody(form, currency);
+  if ("error" in body) return { error: body.error };
+  const here = `${root(org, brand)}/${campaign}`;
+  const client = await api(here);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/decisions", {
+    params: { path: pathOf(org, brand, campaign) },
+    body,
+  });
+  if (result.error) return problem(result.error);
+  revalidatePath(here);
+  const d = result.data;
+  if (d.status === "rejected") return { error: d.reason ?? "The Action Gateway did not allow this decision." };
+  if (d.reason) return { ok: `Asked. ${d.reason}` };
+  return { ok: "Asked: the platform's campaign is changed and read back next." };
+}

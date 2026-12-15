@@ -28,6 +28,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.ads.models import MAX_BUDGET_MINOR, MAX_DATA_REFS, AdCampaign, AdDecision
 from mos.audit import service as audit
+from mos.budget import spend as spend_ledger
 from mos.budget.models import SpendRecord
 from mos.connectors import ads as ad_rules
 from mos.connectors.sdk import AdAccountRead, AdBudget, Ads, AdsConnector, BudgetKind
@@ -440,6 +441,13 @@ async def decisions(session: AsyncSession, campaign_id: UUID) -> list[AdDecision
         .order_by(AdDecision.created_at, AdDecision.id)
     )
     return list(rows)
+
+
+async def spend(session: AsyncSession, c: AdCampaign) -> list[SpendRecord]:
+    """What the platform reported the campaign spent, day by day (none before launch)."""
+    if c.platform_ref is None:
+        return []
+    return await spend_ledger.of_campaign(session, c.integration_account_id, c.platform_ref)
 
 
 async def locked_draft(

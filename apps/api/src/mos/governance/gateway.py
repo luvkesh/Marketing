@@ -164,7 +164,8 @@ def evaluate(request: GatewayRequest, facts: Facts) -> Verdict:
                 Reason(
                     "autonomy",
                     "first_spend",
-                    "the first spend on a new ad account is approved by a person",
+                    "the first spend on a new ad account or WhatsApp number is approved"
+                    " by a person",
                 )
             )
 

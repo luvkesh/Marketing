@@ -116,6 +116,7 @@ from mos.research import site as sites
 from mos.research.fetch import FetchUnavailableError, PageFetcher
 from mos.website import audit as site_audits
 from mos.website import publishing as site_publishing
+from mos.whatsapp import broadcasting as whatsapp_broadcasting
 from mos.whatsapp import templates as whatsapp_templates
 
 logger = logging.getLogger(__name__)
@@ -1239,6 +1240,44 @@ class WhatsAppTemplateActivities:
                 session, ctx, self.store, self.tokens, template_id, self.limiter
             )
         return _template_state(found)
+
+
+def _broadcast_state(found: whatsapp_broadcasting.BroadcastAttempt) -> ChangeState:
+    return ChangeState(
+        status=found.status, retry_after_seconds=found.retry_after_seconds, final=found.final
+    )
+
+
+@dataclass
+class WhatsAppBroadcastCheckActivities:
+    """Where a WhatsApp broadcast on its way stands (orchestration pool)."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="whatsapp_broadcast_check")
+    async def check(self, org_id: UUID, broadcast_id: UUID) -> ChangeState:
+        async with tenant_session(_system(org_id), self.maker) as session:
+            return _broadcast_state(await whatsapp_broadcasting.check(session, broadcast_id))
+
+
+@dataclass
+class WhatsAppBroadcastActivities:
+    """One batch of a WhatsApp broadcast (connectors pool, like publishing): the batch is
+    claimed and committed, then sent through the connector worker."""
+
+    maker: async_sessionmaker[AsyncSession]
+    store: ObjectStore
+    limiter: RateLimiter | None
+    tokens: TokenConfig | None
+
+    @activity.defn(name="whatsapp_broadcast_batch")
+    async def batch(self, org_id: UUID, broadcast_id: UUID) -> ChangeState:
+        if self.tokens is None:
+            raise ApplicationError("execution tokens are not configured", type="publish_setup")
+        found = await whatsapp_broadcasting.attempt(
+            self.maker, _system(org_id), self.store, self.tokens, broadcast_id, self.limiter
+        )
+        return _broadcast_state(found)
 
 
 def _launch_state(found: ad_launch.LaunchAttempt) -> ChangeState:

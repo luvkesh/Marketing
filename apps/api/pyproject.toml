@@ -101,6 +101,7 @@ layers = [
   "mos.research",
   "mos.tenancy | mos.brand | mos.catalog | mos.audience | mos.contacts | mos.objectives | mos.knowledge | mos.integrations | mos.workflow | mos.agents | mos.data_rights",
   "mos.measurement | mos.governance",
+  "mos.budget",
   "mos.connectors | mos.model_gateway",
   "mos.iam | mos.vault",
   "mos.audit | mos.outbox",

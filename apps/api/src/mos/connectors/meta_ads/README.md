@@ -1,0 +1,51 @@
+# Meta Marketing API (Meta Ads)
+
+Backlog 7.2. Built so far (7.2.1): the readers for Meta's own ad payloads (`parse.py`),
+which the simulated Meta Ads platform (`mos.connectors.simulated.ads`, `simulated_meta_ads`)
+answers with, so the same code reads both. The connector that calls the Marketing API waits
+for the owner's access (7.2.2): a Meta app with `ads_management` and `ads_read` (app review
+and business verification), a Business Manager system user whose token goes in the vault,
+and the owner's ad accounts.
+
+Docs read on 2026-12-15 (Graph API v26.0):
+
+- Campaign: https://developers.facebook.com/docs/graph-api/reference/adcampaigngroup/
+  (`POST /act_{ad_account_id}/campaigns`; `special_ad_categories` required, `[]` when none
+  applies; `objective` one of `OUTCOME_TRAFFIC`, `OUTCOME_SALES`, `OUTCOME_LEADS`,
+  `OUTCOME_AWARENESS`, `OUTCOME_ENGAGEMENT`, `OUTCOME_APP_PROMOTION`; `status` `ACTIVE` or
+  `PAUSED` at creation; a budget on the campaign or on its ad sets, not both; `spend_cap`
+  in the currency's subunit, `922337203685478` removes it; `execution_options` of
+  `validate_only` checks a change without making it; errors 613 and 80004 are rate limits
+  and 190 an invalid token).
+- Ad set: https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/ad-campaign
+  (`daily_budget` int64 "allowed only for ad sets with a duration … longer than 24 hours";
+  `lifetime_budget` needs `end_time`; read back as numeric strings with
+  `budget_remaining`; `status` ACTIVE, PAUSED, DELETED, ARCHIVED; `effective_status` adds
+  CAMPAIGN_PAUSED, IN_PROCESS, WITH_ISSUES; error codes 100, 190, 200, 2500, 2635, 80004).
+- Budgets: https://developers.facebook.com/documentation/ads-commerce/marketing-api/bidding/overview/budgets
+  ("The amount you set for bid and budget are at ad account currencies minimum
+  denomination level, such as cents for USD"; on some days "up to 25% more than your daily
+  budget may be spent"; a daily budget is paced per day, a lifetime budget over the ad
+  set's lifetime).
+- Currencies: https://developers.facebook.com/documentation/ads-commerce/marketing-api/currencies
+  (each currency's offset: 1 for CLP, COP, CRC, HUF, IDR, ISK, JPY, KRW, PYG, TWD and VND,
+  100 for every other, INR, USD and BHD included). `parse.budget_minor` and
+  `parse.budget_value` convert between Meta's amount and ISO 4217 minor units through the
+  offset and the currency's exponent, so HUF 5,000 is 500,000 fillér and BHD 12.34 is
+  12,340 fils, with no float; a cap written to Meta is rounded down.
+- Ad account: https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/ad-account
+  (`currency`, `timezone_name`, `amount_spent`, `spend_cap` ("0" is none),
+  `account_status` 1 active, 2 disabled, 3 unsettled, 7 pending risk review, 9 in grace
+  period, 101 closed; any other reads as disabled).
+- Insights: https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights.md
+  (`/{id}/insights`, numbers as strings, `"spend": "5339.5"` in currency units; read here
+  per campaign and day with `level=campaign&time_increment=1`, `date_start` equal to
+  `date_stop`; spend rounds half up to the minor unit).
+- Error handling and rate limiting (shared with the other Meta connectors, see
+  `mos.connectors.meta_api`): codes 4, 17, 32, 613 and 80004 wait and retry; 1, 2, 341 and
+  368 are transient; 3, 10, 102, 190 and 200 to 299 need a new sign-in.
+
+Not stated on the pages read, to settle with the live connector (7.2.2): how many days
+Insights restate spend (the twin restates three), whether a campaign's tag in its name is
+the best way to find it again (the twin finds a campaign by `[mos <tag>]` at the end of its
+name, `mos.connectors.ads.tagged`), and Meta's weekly limit on daily budgets.

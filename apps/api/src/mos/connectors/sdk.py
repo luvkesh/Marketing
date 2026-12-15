@@ -26,6 +26,7 @@ DEFAULT_RATE_LIMIT = BucketSpec(capacity=60, refill_per_second=1.0)
 PublishMode = Literal["api", "assisted"]
 # The devices Core Web Vitals are read for (CrUX's PHONE and DESKTOP; tablets are left out).
 FormFactor = Literal["phone", "desktop"]
+BudgetKind = Literal["daily", "lifetime"]
 
 
 @dataclass(frozen=True)
@@ -174,6 +175,37 @@ class PageNumbers:
 
 
 @dataclass(frozen=True)
+class Ads:
+    """How an ad platform connector runs a brand's paid campaigns (backlog 7.2).
+
+    Every change goes through the Action Gateway: ``ads.create_campaign`` makes a campaign
+    paused with a platform-side limit no higher than what the gateway reserved (Meta: the
+    campaign's spend cap; Google: a total budget, or a daily budget whose month is
+    reserved at the platform's monthly most), reads it back and only then turns it on;
+    ``ads.budget_change`` sets its budget for the days left; ``ads.pause`` stops it. The
+    payloads are the product's own (``mos.connectors.ads``), the same on every platform.
+    Spend is read per campaign and day in the ad account's time zone (resource
+    ``campaign_spend``); a day may still change for ``settlement_days`` after it ends.
+    """
+
+    # The platform's name as people know it ("Meta Ads").
+    name: str
+    budget_kinds: tuple[BudgetKind, ...]
+    # The platform's own objectives (Meta's ``OUTCOME_*``) or campaign types (Google's
+    # advertising channel types) a campaign may be made with; the first is the default.
+    objectives: tuple[str, ...]
+    # The most one day may spend, as a fraction of a daily budget (numerator, denominator):
+    # Meta (5, 4), "up to 25% more"; Google (2, 1), "up to twice".
+    day_most: tuple[int, int]
+    # The most one calendar month may spend, as a fraction of a daily budget; None when it is
+    # only the days times the day's most. Google: (152, 5), "no more than 30.4 times".
+    month_most: tuple[int, int] | None = None
+    # Whether a campaign carries a spending cap of its own beside its budget (Meta's
+    # ``spend_cap``); without one the budget is the platform's only limit.
+    spend_cap: bool = False
+
+
+@dataclass(frozen=True)
 class CapabilityProfile:
     platform: str
     version: str
@@ -219,6 +251,8 @@ class CapabilityProfile:
     page_numbers: PageNumbers | None = None
     # How it sends WhatsApp messages (backlog 6.6); None for everything else.
     whatsapp: WhatsApp | None = None
+    # How it runs paid campaigns (backlog 7.2); None for everything but ad platforms.
+    ads: Ads | None = None
 
 
 # Makes the proof a provider wants with each call made with an access token (Meta's
@@ -588,6 +622,74 @@ class WhatsAppConnector(Connector, Protocol):
     it looks for the message sent for the same reply (``payload["reply_id"]``)."""
 
     async def templates(self, account: Account) -> tuple[TemplateRead, ...]: ...
+
+    async def find_made(
+        self, account: Account, action: ApprovedAction
+    ) -> ExecutionResult | None: ...
+
+
+@dataclass(frozen=True)
+class AdBudget:
+    """A campaign's budget in the ad account's currency, in minor units: ``daily`` is an
+    average per day (a day may spend up to ``Ads.day_most`` of it), ``lifetime`` the most
+    over the campaign's days."""
+
+    kind: BudgetKind
+    amount_minor: int
+
+
+AdAccountStatus = Literal["active", "pending", "disabled", "closed"]
+AdCampaignStatus = Literal["active", "paused", "removed"]
+
+
+@dataclass(frozen=True)
+class AdAccountRead:
+    account_ref: str
+    name: str
+    currency: str
+    # The IANA zone the platform's days are in ("Asia/Kolkata").
+    time_zone: str
+    status: AdAccountStatus
+    detail: str = ""
+
+
+@dataclass(frozen=True)
+class AdCampaignRead:
+    ref: str
+    name: str
+    status: AdCampaignStatus
+    budget: AdBudget | None
+    # The campaign's own cap on everything it spends (Meta), in minor units.
+    spend_cap_minor: int | None = None
+    first_day: date | None = None
+    last_day: date | None = None
+    # What the product named it by (``mos.connectors.ads.tag``), for campaigns it made.
+    tag: str | None = None
+
+
+@dataclass(frozen=True)
+class SpendDay:
+    """What one campaign spent on one day in the ad account's time zone, as the platform
+    reports it now (it may still change for ``settlement_days``)."""
+
+    campaign_ref: str
+    day: date
+    spend_minor: int
+    impressions: int | None = None
+    clicks: int | None = None
+
+
+class AdsConnector(Connector, Protocol):
+    """An ad platform connector (``profile.ads`` is set). Platforms take no idempotency key
+    for campaigns, so before a retry of an ``unknown`` creation the worker asks
+    ``find_made``, which finds the campaign by its tag (``payload["campaign_key"]``); a
+    budget change or pause is found when the campaign already reads as asked."""
+
+    async def ad_account(self, account: Account) -> AdAccountRead: ...
+
+    async def campaigns(self, account: Account) -> tuple[AdCampaignRead, ...]: ...
+
+    async def spend(self, account: Account, window: SyncWindow) -> tuple[SpendDay, ...]: ...
 
     async def find_made(
         self, account: Account, action: ApprovedAction

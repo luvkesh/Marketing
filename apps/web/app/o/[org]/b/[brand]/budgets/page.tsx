@@ -1,0 +1,184 @@
+import { Badge, Card, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import Link from "next/link";
+
+import { ActionForm } from "@/components/action-form";
+import { api, data } from "@/lib/api";
+import {
+  BUDGET_OWNER_ROLES,
+  CHANNEL_PATTERN,
+  leftLine,
+  periodLabel,
+  PERIODS,
+  scopeLabel,
+  usedLine,
+  usedPercent,
+  windowLabel,
+} from "@/lib/budgets";
+import { isOpen } from "@/lib/campaigns";
+
+import { createBudget } from "./actions";
+import { UsedMeter } from "./used-meter";
+
+export default async function Budgets({ params }: { params: Promise<{ org: string; brand: string }> }) {
+  const { org, brand } = await params;
+  const base = `/o/${org}/b/${brand}/budgets`;
+  const client = await api(base);
+  const orgPath = { params: { path: { org_id: org } } };
+  const [me, budgets, retired, brands, campaigns] = await Promise.all([
+    client.GET("/api/v1/me").then((r) => data(r, base)),
+    client
+      .GET("/api/v1/orgs/{org_id}/budgets", { params: { path: { org_id: org }, query: { brand_id: brand } } })
+      .then((r) => data(r, base)),
+    client
+      .GET("/api/v1/orgs/{org_id}/budgets", {
+        params: { path: { org_id: org }, query: { brand_id: brand, status: "retired" } },
+      })
+      .then((r) => data(r, base)),
+    client.GET("/api/v1/orgs/{org_id}/brands", orgPath).then((r) => data(r, base)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns", { params: { path: { org_id: org, brand_id: brand } } })
+      .then((r) => data(r, base)),
+  ]);
+  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
+  const canCreate = BUDGET_OWNER_ROLES.includes(role);
+  const brandName = (id: string) => brands.find((b) => b.id === id)?.name;
+  const campaignName = (id: string) => campaigns.find((c) => c.id === id)?.name;
+  const here = brandName(brand) ?? "this brand";
+
+  return (
+    <>
+      <PageHeader
+        title="Budgets"
+        description="Spending limits for ads, paid messages and anything else that costs money. Before a spend runs, the Action Gateway holds the most it could cost against every budget that covers it, and refuses it when a hard budget would be passed. Only owners make, raise or retire a budget, after confirming a second factor; owners and admins can lower one."
+      />
+      <div className="flex max-w-4xl flex-col gap-4">
+        <Card role="region" aria-label="Active budgets" className="flex flex-col gap-3">
+          <h2 className="font-medium">Budgets that cover {here}</h2>
+          {budgets.length === 0 ? (
+            <EmptyState title="No budgets yet">
+              Without a budget in its currency, every spend is refused: nothing can buy ads or send paid messages.
+            </EmptyState>
+          ) : (
+            <ul className="flex flex-col gap-3">
+              {budgets.map((b) => (
+                <li key={b.id} aria-label={b.name} className="flex flex-col gap-2 rounded-md border border-border p-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link className="font-medium underline" href={`${base}/${b.id}`}>
+                      {b.name}
+                    </Link>
+                    <Badge tone={b.hard ? "danger" : "warning"}>{b.hard ? "Hard" : "Soft"}</Badge>
+                    {b.protected ? <Badge tone="info">Protected</Badge> : null}
+                  </div>
+                  <p className="text-[13px] text-fg-muted">
+                    {scopeLabel(b, brandName, campaignName)}. {periodLabel(b)}, {b.time_zone}.
+                  </p>
+                  {b.current ? (
+                    <div className="flex flex-col gap-1 text-sm">
+                      <span className="text-[13px] text-fg-muted">{windowLabel(b.current)}</span>
+                      <UsedMeter label={`${b.name} used`} percent={usedPercent(b.current)} />
+                      <span>
+                        {usedLine(b.current, b.currency)}. {leftLine(b.current, b.currency)}.
+                      </span>
+                    </div>
+                  ) : (
+                    <p className="text-[13px] text-fg-muted">Its last day has passed.</p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+        {canCreate ? (
+          <Card role="region" aria-label="Make a budget" className="flex flex-col gap-3">
+            <h2 className="font-medium">Make a budget</h2>
+            <p className="text-[13px] text-fg-muted">
+              A budget limits spends in its own currency only. A spend is held against every budget that covers it: the
+              organization&apos;s, the brand&apos;s, a channel&apos;s and a campaign&apos;s. You confirm a second factor
+              before it is saved.
+            </p>
+            <ActionForm action={createBudget.bind(null, org, brand)} submitLabel="Make budget" className="grid gap-3 sm:grid-cols-2">
+              <Field id="name" label="Name">
+                <Input id="name" name="name" maxLength={120} required />
+              </Field>
+              <Field id="where" label="Covers">
+                <Select id="where" name="where" defaultValue="brand">
+                  <option value="brand">This brand ({here})</option>
+                  <option value="org">The whole organization</option>
+                </Select>
+              </Field>
+              <Field id="channel" label="Channel (optional)" hint="Only this channel's spends, for example meta_ads.">
+                <Input id="channel" name="channel" pattern={CHANNEL_PATTERN} maxLength={40} />
+              </Field>
+              <Field id="campaign_id" label="Campaign (optional)" hint="Only this campaign's spends, in this brand.">
+                <Select id="campaign_id" name="campaign_id" defaultValue="">
+                  <option value="">Any campaign</option>
+                  {campaigns.filter(isOpen).map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field id="period" label="Limit applies">
+                <Select id="period" name="period" defaultValue="month">
+                  {PERIODS.map((p) => (
+                    <option key={p.value} value={p.value}>
+                      {p.label}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field id="time_zone" label="Time zone" hint="Days, weeks and months start at midnight here.">
+                <Input id="time_zone" name="time_zone" defaultValue="Asia/Kolkata" maxLength={64} required />
+              </Field>
+              <Field id="starts_on" label="First day">
+                <Input id="starts_on" name="starts_on" type="date" required />
+              </Field>
+              <Field id="ends_on" label="Last day (optional)" hint="Needed for a budget in total.">
+                <Input id="ends_on" name="ends_on" type="date" />
+              </Field>
+              <Field id="currency" label="Currency">
+                <Input id="currency" name="currency" defaultValue="INR" pattern="[A-Za-z]{3}" maxLength={3} required />
+              </Field>
+              <Field id="limit" label="Limit" hint="For each period, or in total.">
+                <Input id="limit" name="limit" inputMode="decimal" required />
+              </Field>
+              <Field id="hard" label="When it is reached">
+                <Select id="hard" name="hard" defaultValue="hard">
+                  <option value="hard">Hard: nothing passes it</option>
+                  <option value="soft">Soft: passing it needs an approval</option>
+                </Select>
+              </Field>
+              <label className="flex items-start gap-2 self-end text-sm">
+                <input type="checkbox" name="protected" className="mt-1" />
+                <span>Protected: its money is not moved to other budgets</span>
+              </label>
+              <div className="sm:col-span-2">
+                <Field id="note" label="Note (optional)">
+                  <Textarea id="note" name="note" maxLength={500} rows={2} />
+                </Field>
+              </div>
+            </ActionForm>
+          </Card>
+        ) : (
+          <p className="text-[13px] text-fg-muted">Only owners make budgets.</p>
+        )}
+        {retired.length > 0 ? (
+          <Card role="region" aria-label="Retired budgets" className="flex flex-col gap-2">
+            <h2 className="font-medium">Retired budgets</h2>
+            <ul className="flex flex-col gap-1 text-sm">
+              {retired.map((b) => (
+                <li key={b.id}>
+                  <Link className="underline" href={`${base}/${b.id}`}>
+                    {b.name}
+                  </Link>{" "}
+                  <span className="text-fg-muted">({scopeLabel(b, brandName, campaignName)})</span>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        ) : null}
+      </div>
+    </>
+  );
+}

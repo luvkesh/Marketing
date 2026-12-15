@@ -4213,6 +4213,26 @@ export interface paths {
         patch: operations["change_budget_api_v1_orgs__org_id__budgets__budget_id__patch"];
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/budgets/{budget_id}/reservations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Reservations
+         * @description The newest 200 reservations against the budget, in one window or any.
+         */
+        get: operations["list_reservations_api_v1_orgs__org_id__budgets__budget_id__reservations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/budgets/{budget_id}/retire": {
         parameters: {
             query?: never;
@@ -4239,6 +4259,27 @@ export interface paths {
         };
         /** List Revisions */
         get: operations["list_revisions_api_v1_orgs__org_id__budgets__budget_id__revisions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/budgets/{budget_id}/windows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Windows
+         * @description What is held and committed in each window sharing a day with ``from``..``to``, newest
+         *     first (at most 400 days; by default the 90 days up to today).
+         */
+        get: operations["list_windows_api_v1_orgs__org_id__budgets__budget_id__windows_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6196,6 +6237,8 @@ export interface components {
             created_by: string;
             /** Currency */
             currency: string;
+            /** @description The window of today in the budget's time zone (its first before it starts); none after its last day or once retired. */
+            current?: components["schemas"]["WindowOut"] | null;
             /** Ends On */
             ends_on: string | null;
             /** Hard */
@@ -11755,6 +11798,63 @@ export interface components {
             /** Url */
             url: string | null;
         };
+        /** ReservationOut */
+        ReservationOut: {
+            /**
+             * Action Request Id
+             * Format: uuid
+             */
+            action_request_id: string;
+            /**
+             * Action Type
+             * @description None for a request of a brand you cannot see.
+             */
+            action_type: string | null;
+            /** Amount Minor */
+            amount_minor: number;
+            /** Brand Id */
+            brand_id: string | null;
+            /** Committed At */
+            committed_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Currency */
+            currency: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Over Soft */
+            over_soft: boolean;
+            /** Release Reason */
+            release_reason: string | null;
+            /** Released At */
+            released_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "held" | "committed" | "released" | "expired";
+            /**
+             * Window End
+             * Format: date
+             */
+            window_end: string;
+            /**
+             * Window Start
+             * Format: date
+             */
+            window_start: string;
+        };
         /** RestoreIn */
         RestoreIn: {
             /**
@@ -13985,6 +14085,37 @@ export interface components {
              * @enum {string}
              */
             status: "queued" | "awaiting_approval" | "unknown" | "pending" | "approved" | "rejected" | "paused" | "disabled" | "deleted" | "failed";
+        };
+        /** WindowOut */
+        WindowOut: {
+            /**
+             * Committed Minor
+             * @description Reserved by executed actions.
+             */
+            committed_minor: number;
+            /**
+             * End
+             * Format: date
+             * @description Excluded: the window's last day is the one before.
+             */
+            end: string;
+            /**
+             * Held Minor
+             * @description Held for requests not yet executed, not expired.
+             */
+            held_minor: number;
+            /** Limit Minor */
+            limit_minor: number;
+            /**
+             * Remaining Minor
+             * @description Below zero only on a soft budget passed with approval.
+             */
+            remaining_minor: number;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
         };
         /** WorkforceOut */
         WorkforceOut: {
@@ -23944,6 +24075,40 @@ export interface operations {
             };
         };
     };
+    list_reservations_api_v1_orgs__org_id__budgets__budget_id__reservations_get: {
+        parameters: {
+            query?: {
+                window_start?: string | null;
+            };
+            header?: never;
+            path: {
+                budget_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservationOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     retire_budget_api_v1_orgs__org_id__budgets__budget_id__retire_post: {
         parameters: {
             query?: never;
@@ -23999,6 +24164,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RevisionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_windows_api_v1_orgs__org_id__budgets__budget_id__windows_get: {
+        parameters: {
+            query?: {
+                from?: string | null;
+                /** @description Included. */
+                to?: string | null;
+            };
+            header?: never;
+            path: {
+                budget_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WindowOut"][];
                 };
             };
             /** @description Validation Error */

@@ -3951,6 +3951,17 @@
             "title": "Currency",
             "type": "string"
           },
+          "current": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WindowOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The window of today in the budget's time zone (its first before it starts); none after its last day or once retired."
+          },
           "ends_on": {
             "anyOf": [
               {
@@ -18882,6 +18893,140 @@
         "title": "ResearchSourceOut",
         "type": "object"
       },
+      "ReservationOut": {
+        "properties": {
+          "action_request_id": {
+            "format": "uuid",
+            "title": "Action Request Id",
+            "type": "string"
+          },
+          "action_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None for a request of a brand you cannot see.",
+            "title": "Action Type"
+          },
+          "amount_minor": {
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "brand_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brand Id"
+          },
+          "committed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Committed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "over_soft": {
+            "title": "Over Soft",
+            "type": "boolean"
+          },
+          "release_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Reason"
+          },
+          "released_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Released At"
+          },
+          "status": {
+            "enum": [
+              "held",
+              "committed",
+              "released",
+              "expired"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "window_end": {
+            "format": "date",
+            "title": "Window End",
+            "type": "string"
+          },
+          "window_start": {
+            "format": "date",
+            "title": "Window Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "action_request_id",
+          "action_type",
+          "brand_id",
+          "window_start",
+          "window_end",
+          "amount_minor",
+          "currency",
+          "status",
+          "over_soft",
+          "expires_at",
+          "committed_at",
+          "released_at",
+          "release_reason",
+          "created_at"
+        ],
+        "title": "ReservationOut",
+        "type": "object"
+      },
       "RestoreIn": {
         "additionalProperties": false,
         "properties": {
@@ -24432,6 +24577,50 @@
           "data_realm"
         ],
         "title": "WhatsAppTemplateOut",
+        "type": "object"
+      },
+      "WindowOut": {
+        "properties": {
+          "committed_minor": {
+            "description": "Reserved by executed actions.",
+            "title": "Committed Minor",
+            "type": "integer"
+          },
+          "end": {
+            "description": "Excluded: the window's last day is the one before.",
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "held_minor": {
+            "description": "Held for requests not yet executed, not expired.",
+            "title": "Held Minor",
+            "type": "integer"
+          },
+          "limit_minor": {
+            "title": "Limit Minor",
+            "type": "integer"
+          },
+          "remaining_minor": {
+            "description": "Below zero only on a soft budget passed with approval.",
+            "title": "Remaining Minor",
+            "type": "integer"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "limit_minor",
+          "held_minor",
+          "committed_minor",
+          "remaining_minor"
+        ],
+        "title": "WindowOut",
         "type": "object"
       },
       "WorkforceOut": {
@@ -46093,6 +46282,86 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/budgets/{budget_id}/reservations": {
+      "get": {
+        "description": "The newest 200 reservations against the budget, in one window or any.",
+        "operationId": "list_reservations_api_v1_orgs__org_id__budgets__budget_id__reservations_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "budget_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Budget Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "window_start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Window Start"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReservationOut"
+                  },
+                  "title": "Response List Reservations Api V1 Orgs  Org Id  Budgets  Budget Id  Reservations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Reservations",
+        "tags": [
+          "budgets"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/budgets/{budget_id}/retire": {
       "post": {
         "operationId": "retire_budget_api_v1_orgs__org_id__budgets__budget_id__retire_post",
@@ -46218,6 +46487,105 @@
           }
         ],
         "summary": "List Revisions",
+        "tags": [
+          "budgets"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/budgets/{budget_id}/windows": {
+      "get": {
+        "description": "What is held and committed in each window sharing a day with ``from``..``to``, newest\nfirst (at most 400 days; by default the 90 days up to today).",
+        "operationId": "list_windows_api_v1_orgs__org_id__budgets__budget_id__windows_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "budget_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Budget Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "description": "Included.",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Included.",
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WindowOut"
+                  },
+                  "title": "Response List Windows Api V1 Orgs  Org Id  Budgets  Budget Id  Windows Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Windows",
         "tags": [
           "budgets"
         ]

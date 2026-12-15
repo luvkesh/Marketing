@@ -12,12 +12,15 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.api.deps import Maker, RecentSignIn, require
-from mos.budget import service
+from mos.budget import service, usage
 from mos.budget.models import MAX_LIMIT_MINOR, PERIODS, Budget, BudgetRevision
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import forbidden
+from mos.governance.models import ActionRequest
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["budgets"])
 OrgRead = Annotated[OrgContext, Depends(require("org.read"))]
@@ -66,6 +69,17 @@ class RetireIn(BaseModel):
     note: Note
 
 
+class WindowOut(BaseModel):
+    start: date
+    end: date = Field(description="Excluded: the window's last day is the one before.")
+    limit_minor: int
+    held_minor: int = Field(description="Held for requests not yet executed, not expired.")
+    committed_minor: int = Field(description="Reserved by executed actions.")
+    remaining_minor: int = Field(
+        description="Below zero only on a soft budget passed with approval."
+    )
+
+
 class BudgetOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: UUID
@@ -88,6 +102,29 @@ class BudgetOut(BaseModel):
     updated_at: datetime
     retired_at: datetime | None
     retired_by: UUID | None
+    current: WindowOut | None = Field(
+        default=None,
+        description="The window of today in the budget's time zone (its first before it "
+        "starts); none after its last day or once retired.",
+    )
+
+
+class ReservationOut(BaseModel):
+    id: UUID
+    action_request_id: UUID
+    action_type: str | None = Field(description="None for a request of a brand you cannot see.")
+    brand_id: UUID | None
+    window_start: date
+    window_end: date
+    amount_minor: int
+    currency: str
+    status: usage.ReservationStatus
+    over_soft: bool
+    expires_at: datetime
+    committed_at: datetime | None
+    released_at: datetime | None
+    release_reason: str | None
+    created_at: datetime
 
 
 class RevisionOut(BaseModel):
@@ -104,8 +141,30 @@ class RevisionOut(BaseModel):
     created_at: datetime
 
 
-def _out(b: Budget) -> BudgetOut:
-    return BudgetOut.model_validate(b)
+def _window(u: usage.WindowUse) -> WindowOut:
+    return WindowOut(
+        start=u.window.start,
+        end=u.window.end,
+        limit_minor=u.limit_minor,
+        held_minor=u.held_minor,
+        committed_minor=u.committed_minor,
+        remaining_minor=u.remaining_minor,
+    )
+
+
+async def _outs(session: AsyncSession, budgets: list[Budget]) -> list[BudgetOut]:
+    active = [b for b in budgets if b.status == "active"]
+    uses = await usage.current(session, active)
+    out = []
+    for b in budgets:
+        o = BudgetOut.model_validate(b)
+        u = uses.get(b.id)
+        out.append(o.model_copy(update={"current": _window(u) if u else None}))
+    return out
+
+
+async def _out(session: AsyncSession, b: Budget) -> BudgetOut:
+    return (await _outs(session, [b]))[0]
 
 
 @router.get("/budgets", response_model=list[BudgetOut])
@@ -121,7 +180,7 @@ async def list_budgets(
         rows = await service.listed(
             session, ctx, brand_id=brand_id, status=None if status == "all" else status
         )
-        return [_out(b) for b in rows]
+        return await _outs(session, rows)
 
 
 @router.post("/budgets", response_model=BudgetOut, status_code=201)
@@ -131,13 +190,70 @@ async def create_budget(
     sign_in.require("budget.create")
     async with tenant_session(ctx, maker) as session:
         b = await service.create(session, ctx, service.BudgetIn(**body.model_dump()))
-        return _out(b)
+        return await _out(session, b)
 
 
 @router.get("/budgets/{budget_id}", response_model=BudgetOut)
 async def get_budget(budget_id: UUID, ctx: OrgRead, maker: Maker) -> BudgetOut:
     async with tenant_session(ctx, maker) as session:
-        return _out(await service.get(session, ctx, budget_id))
+        return await _out(session, await service.get(session, ctx, budget_id))
+
+
+@router.get("/budgets/{budget_id}/windows", response_model=list[WindowOut])
+async def list_windows(
+    budget_id: UUID,
+    ctx: OrgRead,
+    maker: Maker,
+    from_day: Annotated[date | None, Query(alias="from")] = None,
+    to_day: Annotated[date | None, Query(alias="to", description="Included.")] = None,
+) -> list[WindowOut]:
+    """What is held and committed in each window sharing a day with ``from``..``to``, newest
+    first (at most 400 days; by default the 90 days up to today)."""
+    async with tenant_session(ctx, maker) as session:
+        b = await service.get(session, ctx, budget_id)
+        return [_window(u) for u in await usage.windows(session, b, from_day, to_day)]
+
+
+@router.get("/budgets/{budget_id}/reservations", response_model=list[ReservationOut])
+async def list_reservations(
+    budget_id: UUID,
+    ctx: OrgRead,
+    maker: Maker,
+    window_start: date | None = None,
+) -> list[ReservationOut]:
+    """The newest 200 reservations against the budget, in one window or any."""
+    async with tenant_session(ctx, maker) as session:
+        await service.get(session, ctx, budget_id)
+        found = await usage.reservations(session, budget_id, window_start)
+        ids = [r.row.action_request_id for r in found]
+        requests = {
+            a.id: a
+            for a in await session.scalars(select(ActionRequest).where(ActionRequest.id.in_(ids)))
+        }
+        out = []
+        for r in found:
+            a = requests.get(r.row.action_request_id)
+            seen = a is not None and (ctx.brand_ids is None or a.brand_id in ctx.brand_ids)
+            out.append(
+                ReservationOut(
+                    id=r.row.id,
+                    action_request_id=r.row.action_request_id,
+                    action_type=a.action_type if seen and a else None,
+                    brand_id=a.brand_id if seen and a else None,
+                    window_start=r.row.window_start,
+                    window_end=r.row.window_end,
+                    amount_minor=r.row.amount_minor,
+                    currency=r.row.currency,
+                    status=r.status,
+                    over_soft=r.row.over_soft,
+                    expires_at=r.row.expires_at,
+                    committed_at=r.row.committed_at,
+                    released_at=r.row.released_at,
+                    release_reason=r.row.release_reason,
+                    created_at=r.row.created_at,
+                )
+            )
+        return out
 
 
 @router.get("/budgets/{budget_id}/revisions", response_model=list[RevisionOut])
@@ -164,7 +280,7 @@ async def change_budget(
             service.BudgetChange(**body.model_dump()),
             may_loosen=may_loosen,
         )
-        return _out(b)
+        return await _out(session, b)
 
 
 @router.post("/budgets/{budget_id}/retire", response_model=BudgetOut)
@@ -173,4 +289,5 @@ async def retire_budget(
 ) -> BudgetOut:
     sign_in.require("budget.retire")
     async with tenant_session(ctx, maker) as session:
-        return _out(await service.retire(session, ctx, budget_id, body.version, body.note))
+        b = await service.retire(session, ctx, budget_id, body.version, body.note)
+        return await _out(session, b)

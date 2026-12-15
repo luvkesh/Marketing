@@ -1,7 +1,7 @@
-"""The AdDecision and AdOutcomes workflows (backlog 7.4.3): the relay starts AdDecision when
-a person decides to pause or resume a running campaign, and it runs once through the
-connectors pool (delivering the event again changes nothing more); a read of an ad
-account's spend starts AdOutcomes for that account."""
+"""The AdDecision, AdOutcomes and SpendCheck workflows (backlog 7.4.3, 7.5.1): the relay
+starts AdDecision when a person decides to pause or resume a running campaign, and it runs
+once through the connectors pool (delivering the event again changes nothing more); a read
+of an ad account's spend starts AdOutcomes and SpendCheck for that account."""
 
 import asyncio
 import os
@@ -32,9 +32,15 @@ from mos.orchestration.types import (
     AdOutcomesReport,
     AdOutcomesRequest,
     ChangeReport,
+    SpendCheckReport,
+    SpendCheckRequest,
 )
 from mos.orchestration.worker import Dependencies, build_worker
-from mos.orchestration.workflows import AdDecisionWorkflow, AdOutcomesWorkflow
+from mos.orchestration.workflows import (
+    AdDecisionWorkflow,
+    AdOutcomesWorkflow,
+    SpendCheckWorkflow,
+)
 from mos.outbox.models import OutboxEvent
 from mos.outbox.relay import relay_batch
 from tests.conftest import DbHandles
@@ -118,7 +124,7 @@ async def _account(t: Team, test_db: DbHandles, account: dict[str, Any]) -> Any:
     return integrations.account_for(await row_of(test_db, t, account))
 
 
-async def test_a_spend_read_starts_the_outcomes_of_the_account(
+async def test_a_spend_read_starts_the_outcomes_and_the_spend_check_of_the_account(
     t: Team,
     temporal_client: Client,
     settings: Settings,
@@ -155,7 +161,20 @@ async def test_a_spend_read_starts_the_outcomes_of_the_account(
                 AdOutcomesWorkflow.run, request.workflow_id
             )
             report: AdOutcomesReport = await asyncio.wait_for(handle.result(), timeout=60)
+            checks = SpendCheckRequest(
+                org_id=request.org_id,
+                integration_account_id=request.integration_account_id,
+                sync_run_id=request.sync_run_id,
+            )
+            checked: SpendCheckReport = await asyncio.wait_for(
+                temporal_client.get_workflow_handle_for(
+                    SpendCheckWorkflow.run, checks.workflow_id
+                ).result(),
+                timeout=60,
+            )
     finally:
         await redis.aclose()
     # Its launch's days are not over yet.
     assert (report.evaluated, report.waiting) == (0, 1)
+    # Only days before the account connected were spent (the twin's sample): not checked.
+    assert (checked.days, checked.alerted) == (0, 0)

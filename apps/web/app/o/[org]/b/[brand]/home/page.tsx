@@ -18,7 +18,7 @@ export default async function BrandHome({
   const { org, brand } = await params;
   const client = await api(`/o/${org}/b/${brand}/home`);
   const path = { params: { path: { org_id: org, brand_id: brand } } };
-  const [profile, guidelines, objectives, weights, documents, facts, publications, accounts, comments] = await Promise.all([
+  const [profile, guidelines, objectives, weights, documents, facts, publications, accounts, comments, spend] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/guidelines", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", path).then((r) => data(r)),
@@ -32,8 +32,11 @@ export default async function BrandHome({
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/comments/waiting", path).then((r) => data(r)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/spend-checks", { params: { ...path.params, query: { alerts: "open", limit: 20 } } })
+      .then((r) => data(r)),
   ]);
-  const attention = attentionItems(publications, accounts, `/o/${org}/b/${brand}`, comments);
+  const attention = attentionItems(publications, accounts, `/o/${org}/b/${brand}`, comments, spend);
   const ready = documents.filter((d) => d.status === "ready").length;
   const incomplete = objectives.filter((o) => o.missing.length > 0).length;
   const steps: Step[] = [

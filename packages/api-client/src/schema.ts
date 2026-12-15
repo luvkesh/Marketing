@@ -4101,6 +4101,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/spend-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Spend Checks
+         * @description Newest day first; ``alerts=open`` keeps the days whose alert nobody acknowledged,
+         *     ``alerts=all`` every day that alerted.
+         */
+        get: operations["list_spend_checks_api_v1_orgs__org_id__brands__brand_id__spend_checks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/spend-checks/{check_id}/acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Acknowledge Spend Check
+         * @description Say you looked at a day's alert, and what you found or did. 403 ``people_only``;
+         *     409 ``not_alerted``, ``already_acknowledged``.
+         */
+        post: operations["acknowledge_spend_check_api_v1_orgs__org_id__brands__brand_id__spend_checks__check_id__acknowledge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/strategies": {
         parameters: {
             query?: never;
@@ -4947,6 +4989,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/spend-alert-thresholds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Spend Alert Thresholds */
+        get: operations["list_spend_alert_thresholds_api_v1_orgs__org_id__spend_alert_thresholds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/spend-alert-thresholds/{currency}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Spend Alert Threshold
+         * @description How far past what it was allowed an ad account's day in this currency may spend
+         *     before it alerts: both the amount (minor units) and the percent must be passed.
+         */
+        put: operations["set_spend_alert_threshold_api_v1_orgs__org_id__spend_alert_thresholds__currency__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/unsubscribe/{token}": {
         parameters: {
             query?: never;
@@ -5080,6 +5160,14 @@ export interface components {
             platform: string;
             /** Status */
             status: string;
+        };
+        /** AcknowledgeIn */
+        AcknowledgeIn: {
+            /**
+             * Note
+             * @description What you found or did.
+             */
+            note: string;
         };
         /** ActionRequestOut */
         ActionRequestOut: {
@@ -7105,6 +7193,33 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** CampaignDayOut */
+        CampaignDayOut: {
+            /**
+             * Allowed Minor
+             * @description The most its reservations allowed that day; None when one of them no longer says which days it covers.
+             */
+            allowed_minor: number | null;
+            /**
+             * Campaign Ref
+             * @description The platform's campaign id.
+             */
+            campaign_ref: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "estimated" | "confirmed";
+            /** Over Minor */
+            over_minor: number;
+            /** Reported Minor */
+            reported_minor: number;
+            /**
+             * Reserved
+             * @description False: the product never reserved for it.
+             */
+            reserved: boolean;
+        };
         /** CampaignMessageOut */
         CampaignMessageOut: {
             /** Batch */
@@ -8133,6 +8248,25 @@ export interface components {
              * @description One per currency; every grouping adds up.
              */
             totals: components["schemas"]["CostLineOut"][];
+        };
+        /** CurrencyThresholdOut */
+        CurrencyThresholdOut: {
+            /** Amount Minor */
+            amount_minor: number;
+            /** Currency */
+            currency: string;
+            /** Percent */
+            percent: number;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * Updated By
+             * Format: uuid
+             */
+            updated_by: string;
         };
         /** DataExportOut */
         DataExportOut: {
@@ -13621,6 +13755,71 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** SpendCheckOut */
+        SpendCheckOut: {
+            /** Acknowledged At */
+            acknowledged_at: string | null;
+            /** Acknowledged By */
+            acknowledged_by: string | null;
+            /** Acknowledgement */
+            acknowledgement: string | null;
+            /**
+             * Alerted At
+             * @description When it first passed the threshold.
+             */
+            alerted_at: string | null;
+            /** Allowed Minor */
+            allowed_minor: number;
+            /**
+             * Brand Id
+             * Format: uuid
+             */
+            brand_id: string;
+            /** Campaigns */
+            campaigns: components["schemas"]["CampaignDayOut"][];
+            /** Channel */
+            channel: string;
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+            /** Currency */
+            currency: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Day
+             * Format: date
+             * @description A day of the ad account's time zone.
+             */
+            day: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Integration Account Id
+             * Format: uuid
+             */
+            integration_account_id: string;
+            /**
+             * Kind
+             * @description Confirmed once the platform stops revising every campaign's day.
+             * @enum {string}
+             */
+            kind: "estimated" | "confirmed";
+            /**
+             * Over Minor
+             * @description What campaigns spent past what they were allowed.
+             */
+            over_minor: number;
+            /** Reported Minor */
+            reported_minor: number;
+            /** @description What the day was last compared with. */
+            threshold: components["schemas"]["ThresholdOut"];
+        };
         /** SpendDayOut */
         SpendDayOut: {
             /** Amount Minor */
@@ -14139,6 +14338,30 @@ export interface components {
             x: number;
             /** Y */
             y: number;
+        };
+        /** ThresholdIn */
+        ThresholdIn: {
+            /** Amount Minor */
+            amount_minor: number;
+            /** Percent */
+            percent: number;
+        };
+        /** ThresholdOut */
+        ThresholdOut: {
+            /** Amount Minor */
+            amount_minor: number;
+            /** Percent */
+            percent: number;
+        };
+        /** ThresholdsOut */
+        ThresholdsOut: {
+            /**
+             * Default
+             * @description What a currency without one uses: one unit of it and 1 percent.
+             */
+            default: string;
+            /** Thresholds */
+            thresholds: components["schemas"]["CurrencyThresholdOut"][];
         };
         /** TrackIn */
         TrackIn: {
@@ -24426,6 +24649,80 @@ export interface operations {
             };
         };
     };
+    list_spend_checks_api_v1_orgs__org_id__brands__brand_id__spend_checks_get: {
+        parameters: {
+            query?: {
+                integration_account_id?: string | null;
+                alerts?: ("open" | "all") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpendCheckOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    acknowledge_spend_check_api_v1_orgs__org_id__brands__brand_id__spend_checks__check_id__acknowledge_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                check_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcknowledgeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpendCheckOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_strategies_api_v1_orgs__org_id__brands__brand_id__strategies_get: {
         parameters: {
             query?: {
@@ -26321,6 +26618,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlatformPublishingOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_spend_alert_thresholds_api_v1_orgs__org_id__spend_alert_thresholds_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThresholdsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_spend_alert_threshold_api_v1_orgs__org_id__spend_alert_thresholds__currency__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                currency: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ThresholdIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurrencyThresholdOut"];
                 };
             };
             /** @description Validation Error */

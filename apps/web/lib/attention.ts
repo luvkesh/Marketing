@@ -1,6 +1,7 @@
 import type { Tone } from "@mos/ui";
 
 import { platformLabel } from "./integrations";
+import { formatMinor } from "./money";
 
 /** Something on the brand that waits on a person, with where to act on it. */
 export interface AttentionItem {
@@ -30,20 +31,57 @@ interface CommentsWaiting {
   new: number;
 }
 
+/** A day an ad account spent past what was reserved for it (backlog 7.5.1). */
+interface SpendAlertLike {
+  id: string;
+  integration_account_id: string;
+  day: string;
+  currency: string;
+  over_minor: number;
+  kind: string;
+}
+
+const shortDay = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { timeZone: "UTC", day: "numeric", month: "short" });
+
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /**
  * What the brand's home shows first (backlog 5.3.3): held, failed and unknown publications,
  * posts a person must make, accounts whose sign-in expired or failed, and comments a rule sent
- * to a person (5.6.1). Each names where to act; the reasons are the API's own words.
+ * to a person (5.6.1), and ad account days that spent past what was reserved (7.5.1). Each
+ * names where to act; the reasons are the API's own words.
  */
 export function attentionItems(
   publications: readonly PublicationLike[],
   accounts: readonly AccountLike[],
   base: string,
   comments?: CommentsWaiting,
+  spend: readonly SpendAlertLike[] = [],
 ): AttentionItem[] {
   const items: AttentionItem[] = [];
+  for (const s of spend.slice(0, 3)) {
+    const a = accounts.find((x) => x.id === s.integration_account_id);
+    const who = a ? `${a.display_name} (${platformLabel(a.platform)})` : "An ad account";
+    items.push({
+      key: `spend-${s.id}`,
+      label: "overspend",
+      text: `${who} spent ${formatMinor(s.over_minor, s.currency)} past what was reserved on ${shortDay(s.day)}${
+        s.kind === "estimated" ? " (estimated: the platform may still revise it)" : ""
+      }.`,
+      href: `${base}/ads#spend-checks`,
+      tone: "danger",
+    });
+  }
+  if (spend.length > 3) {
+    items.push({
+      key: "spend-more",
+      label: "overspend",
+      text: `${count(spend.length - 3, "more day", "more days")} spent past what was reserved.`,
+      href: `${base}/ads#spend-checks`,
+      tone: "danger",
+    });
+  }
   if (comments?.escalated) {
     items.push({
       key: "comments",

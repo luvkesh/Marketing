@@ -49,6 +49,7 @@ with workflow.unsafe.imports_passed_through():
         SiteChangeActivities,
         SiteChangeCheckActivities,
         SiteReadActivities,
+        SpendCheckActivities,
         SyncActivities,
         WhatsAppTemplateActivities,
         WhatsAppTemplateCheckActivities,
@@ -135,6 +136,8 @@ with workflow.unsafe.imports_passed_through():
         SiteReadPlan,
         SiteReadReport,
         SiteReadRequest,
+        SpendCheckReport,
+        SpendCheckRequest,
         SyncPlan,
         SyncReport,
         SyncRequest,
@@ -1564,6 +1567,24 @@ class AdOutcomesWorkflow:
         report: AdOutcomesReport = await workflow.execute_activity_method(
             AdOutcomesActivities.evaluate,
             args=[request.org_id, request.integration_account_id],
+            start_to_close_timeout=DB_TIMEOUT,
+            retry_policy=DB_RETRY,
+        )
+        return report
+
+
+@workflow.defn(name="SpendCheck")
+class SpendCheckWorkflow:
+    """Checks each day one read of an ad account recorded against what the product's
+    reservations allowed, alerting once per day past the organization's threshold
+    (backlog 7.5.1). The outbox relay starts it under ``request.workflow_id`` when a sync
+    recorded the account's spend."""
+
+    @workflow.run
+    async def run(self, request: SpendCheckRequest) -> SpendCheckReport:
+        report: SpendCheckReport = await workflow.execute_activity_method(
+            SpendCheckActivities.run,
+            args=[request.org_id, request.integration_account_id, request.sync_run_id],
             start_to_close_timeout=DB_TIMEOUT,
             retry_policy=DB_RETRY,
         )

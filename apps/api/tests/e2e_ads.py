@@ -8,12 +8,14 @@ process's memory only, so every later command starts by replaying, on its own tw
 actions the platform already ran for the campaign (its ids are counted per account, so the
 campaign keeps its id). ``decide <campaign id>`` then runs the engine of each of its
 decisions that is still running;
-``spend <campaign id> <days>`` moves the twin's clock to noon ``days`` after the first day
-and reads the account's spend, as a sync would. Test data only; not part of the product.
+``spend <campaign id> <days> [<extra minor>]`` moves the twin's clock to noon ``days``
+after the first day, has the platform report ``extra minor`` more than it spent on the
+campaign's second day, reads the account's spend as a sync would and checks the days read
+as the SpendCheck workflow would. Test data only; not part of the product.
 
     uv run python -m tests.e2e_ads launch <org id> <campaign id>
     uv run python -m tests.e2e_ads decide <org id> <campaign id>
-    uv run python -m tests.e2e_ads spend <org id> <campaign id> <days>
+    uv run python -m tests.e2e_ads spend <org id> <campaign id> <days> [<extra minor>]
 """
 
 import asyncio
@@ -26,7 +28,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import or_, select
 
 import mos.registry  # noqa: F401 (every model, so foreign keys resolve)
-from mos.ads import campaigns, decisions, launch
+from mos.ads import campaigns, decisions, launch, spend_checks
 from mos.ads.models import AdCampaign, AdDecision
 from mos.connectors import registry
 from mos.connectors.sdk import ApprovedAction, SyncWindow
@@ -118,10 +120,14 @@ async def decided(org_id: UUID, campaign_id: UUID) -> list[str]:
     return out
 
 
-async def spent(org_id: UUID, campaign_id: UUID, days: int) -> int:
+async def spent(org_id: UUID, campaign_id: UUID, days: int, extra_minor: int = 0) -> int:
     c, account = await _replay(org_id, campaign_id)
     twin = registry.get(account.platform)
     assert isinstance(twin, _SimulatedAds)
+    if extra_minor and c.platform_ref:
+        twin.discrepancy(
+            account.account_ref, c.platform_ref, c.first_day + timedelta(days=1), extra_minor
+        )
     day = c.first_day + timedelta(days=days)
     noon = datetime.combine(day, time(12), ZoneInfo(TIME_ZONE)).astimezone(UTC)
     twin.clock = lambda: noon
@@ -139,6 +145,7 @@ async def spent(org_id: UUID, campaign_id: UUID, days: int) -> int:
         )
         if result.problem is not None:
             raise result.problem
+        await spend_checks.check(session, _system(org_id), account.id, now=noon)
         return len(await campaigns.spend(session, c))
 
 
@@ -150,5 +157,6 @@ if __name__ == "__main__":
     elif command == "decide":
         out = asyncio.run(decided(UUID(org), UUID(target)))
     else:
-        out = asyncio.run(spent(UUID(org), UUID(target), int(sys.argv[4])))
+        extra = int(sys.argv[5]) if len(sys.argv) > 5 else 0
+        out = asyncio.run(spent(UUID(org), UUID(target), int(sys.argv[4]), extra))
     sys.stdout.write(json.dumps(out) + "\n")

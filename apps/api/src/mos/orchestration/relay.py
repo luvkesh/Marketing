@@ -60,7 +60,9 @@ turned into Temporal calls:
 - ``ads.decision.requested`` starts ``AdDecision``, which pauses or resumes a running paid
   campaign through the gateway and the connector (read back; a lost answer asked again);
 - ``budget.spend_read`` starts ``AdOutcomes`` for the synced ad account, which fills in
-  the observed outcome of each decision whose days are over and settled;
+  the observed outcome of each decision whose days are over and settled, and
+  ``SpendCheck``, which checks each day the read recorded against what the product's
+  reservations allowed and alerts once per day past the organization's threshold;
 - ``community.triage_requested`` starts ``CommunityTriage``, which has the community manager
   sort the new comments and suggest replies once (people then send them, or it fails);
 - ``website.seo_suggestions_requested`` starts ``SeoSuggestion``, which has the SEO
@@ -128,6 +130,7 @@ from mos.orchestration.types import (
     SiteAuditRequest,
     SiteChangeRequest,
     SiteReadRequest,
+    SpendCheckRequest,
     SyncRequest,
     WebCaptureRequest,
     WhatsAppTemplateRequest,
@@ -158,6 +161,7 @@ from mos.orchestration.workflows import (
     SiteAuditWorkflow,
     SiteChangeWorkflow,
     SiteReadWorkflow,
+    SpendCheckWorkflow,
     TaskGraphWorkflow,
     WebCaptureWorkflow,
     WhatsAppTemplateWorkflow,
@@ -217,7 +221,7 @@ class Relay:
             "whatsapp.template.queued": self._start_whatsapp_template,
             "ads.campaign.launch_requested": self._start_ad_campaign,
             "ads.decision.requested": self._start_ad_decision,
-            "budget.spend_read": self._start_ad_outcomes,
+            "budget.spend_read": self._on_spend_read,
             "governance.pause.activated": self._start_campaign_pause,
             "governance.pause.platform_requested": self._start_campaign_pause,
         }
@@ -540,11 +544,11 @@ class Relay:
                 id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
             )
 
-    async def _start_ad_outcomes(self, event: OutboxEvent) -> None:
+    async def _on_spend_read(self, event: OutboxEvent) -> None:
         run = (event.data or {}).get("sync_run_id")
         if not isinstance(run, str):
             return
-        request = AdOutcomesRequest(
+        outcomes = AdOutcomesRequest(
             org_id=event.organization_id,
             integration_account_id=event.entity_id,
             sync_run_id=UUID(run),
@@ -552,8 +556,22 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # it ran already for this sync
             await self._client.start_workflow(
                 AdOutcomesWorkflow.run,
-                request,
-                id=request.workflow_id,
+                outcomes,
+                id=outcomes.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+        checks = SpendCheckRequest(
+            org_id=event.organization_id,
+            integration_account_id=event.entity_id,
+            sync_run_id=UUID(run),
+        )
+        with suppress(WorkflowAlreadyStartedError):  # it ran already for this sync
+            await self._client.start_workflow(
+                SpendCheckWorkflow.run,
+                checks,
+                id=checks.workflow_id,
                 task_queue=self._queue,
                 id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
                 id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,

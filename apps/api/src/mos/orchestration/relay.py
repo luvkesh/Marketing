@@ -50,6 +50,8 @@ turned into Temporal calls:
   ``email.campaign.cancelled`` signals it to read the campaign again;
 - ``community.triage_requested`` starts ``CommunityTriage``, which has the community manager
   sort the new comments and suggest replies once (people then send them, or it fails);
+- ``website.seo_suggestions_requested`` starts ``SeoSuggestion``, which has the SEO
+  strategist propose titles and descriptions once (people accept them as site change drafts);
 - ``org.deletion_scheduled`` starts ``OrgDeletion``, which purges the organization when the
   deletion is due, and ``org.deletion_cancelled`` signals it to read the deletion again;
 - events about a workflow run that a ``TaskGraph`` drives (the event names it as the run's
@@ -104,6 +106,7 @@ from mos.orchestration.types import (
     PublishRequest,
     ReplyRequest,
     ResearchQuestionRunRequest,
+    SeoSuggestionRequest,
     SignInReleaseRequest,
     SiteAuditRequest,
     SiteChangeRequest,
@@ -128,6 +131,7 @@ from mos.orchestration.workflows import (
     PublishWorkflow,
     ReplyWorkflow,
     ResearchQuestionWorkflow,
+    SeoSuggestionWorkflow,
     SignInReleaseWorkflow,
     SiteAuditWorkflow,
     SiteChangeWorkflow,
@@ -186,6 +190,7 @@ class Relay:
             "email.campaign.queued": self._start_email_campaign,
             "email.campaign.cancelled": self._signal_email_campaign,
             "community.triage_requested": self._start_community_triage,
+            "website.seo_suggestions_requested": self._start_seo_suggestion,
         }
 
     async def deliver(self, event: OutboxEvent) -> None:
@@ -368,6 +373,18 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # sorted once already
             await self._client.start_workflow(
                 CommunityTriageWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_seo_suggestion(self, event: OutboxEvent) -> None:
+        request = SeoSuggestionRequest(org_id=event.organization_id, suggestion_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # proposed once already
+            await self._client.start_workflow(
+                SeoSuggestionWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

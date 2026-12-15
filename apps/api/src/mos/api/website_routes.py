@@ -23,6 +23,10 @@ Linking the site to the Search Console and Analytics accounts that read its page
 The site's technical audits and their issues (6.3.3) are read with ``brand.read``. They are
 made when a read of the site (Research, ``brand.site_read``) finishes; nothing here
 changes them.
+
+Asking the SEO strategist for proposals (6.3.4), and accepting or rejecting one, need
+``creative.write``, as drafting a change does: an accepted proposal is a site change draft
+in the person's name. Reading them needs ``brand.read``.
 """
 
 from datetime import UTC, date, datetime
@@ -42,10 +46,11 @@ from mos.integrations import service as integrations
 from mos.measurement import web_vitals as numbers
 from mos.measurement.values import MetricValue
 from mos.website import audit as site_audits
-from mos.website import changes, page_numbers, publishing, sites, vitals, zones
+from mos.website import changes, page_numbers, publishing, seo, sites, vitals, zones
 from mos.website.models import (
     CHANGE_KINDS,
     CHANGE_STATUSES,
+    SeoSuggestion,
     Site,
     SiteAuditIssue,
     SiteChange,
@@ -1003,3 +1008,171 @@ async def list_site_audit_issues(
         site = await sites.get(session, s.brand_id, site_id)
         rows = await site_audits.issues(session, site.id, status)
         return [_issue_out(r) for r in rows]
+
+
+# --- SEO proposals (6.3.4) ---------------------------------------------------------------
+
+
+class SeoEvidenceOut(BaseModel):
+    ref: str
+    kind: Literal["audit_issue", "search", "query", "vitals"]
+    text: str
+
+
+class SeoPageFieldOut(BaseModel):
+    name: str
+    value: str = Field(description="As the CMS returned it when the proposals were asked for.")
+    limit: int = Field(description="The longest value the agent may propose.")
+
+
+class SeoPageOut(BaseModel):
+    ref: str
+    path: str
+    kind: str
+    fields: list[SeoPageFieldOut]
+    evidence: list[SeoEvidenceOut]
+
+
+class SeoProposedFieldOut(BaseModel):
+    name: str
+    value: str
+    before: str
+
+
+class SeoProposalOut(BaseModel):
+    page_ref: str
+    path: str | None
+    fields: list[SeoProposedFieldOut]
+    evidence: list[str] = Field(description="Refs of the evidence it answers.")
+    rationale: str
+    confidence: Literal["low", "medium", "high"]
+    issues: list[str] = Field(description="Why it cannot be accepted, if anything.")
+    warnings: list[str] = Field(description="What its checks flagged, for the person deciding.")
+    status: Literal["pending", "accepted", "rejected"]
+    change_id: UUID | None = None
+    decided_by: UUID | None = None
+    decided_at: datetime | None = None
+    note: str | None = None
+
+
+class SeoSuggestionOut(BaseModel):
+    id: UUID
+    site_id: UUID
+    status: Literal["requested", "analysing", "answered", "failed"]
+    requested_by: UUID
+    pages: list[SeoPageOut]
+    site_evidence: list[SeoEvidenceOut]
+    agent_execution_id: UUID | None
+    gaps: list[str]
+    confidence: Literal["low", "medium", "high"] | None
+    proposals: list[SeoProposalOut]
+    reason: str | None
+    data_realm: str
+    created_at: datetime
+    finished_at: datetime | None
+
+
+class SeoAskIn(BaseModel):
+    page_refs: list[str] | None = Field(
+        default=None,
+        max_length=10,
+        description="The pages to look at; otherwise the pages the evidence is about.",
+    )
+
+
+class SeoRejectIn(BaseModel):
+    note: str | None = Field(default=None, max_length=500)
+
+
+class SeoAcceptOut(BaseModel):
+    suggestion: SeoSuggestionOut
+    change: SiteChangeOut
+
+
+def _seo_out(row: SeoSuggestion) -> SeoSuggestionOut:
+    request = row.request
+    return SeoSuggestionOut(
+        id=row.id,
+        site_id=row.site_id,
+        status=row.status,
+        requested_by=row.requested_by,
+        pages=[SeoPageOut.model_validate(p) for p in request["pages"]],
+        site_evidence=[SeoEvidenceOut.model_validate(e) for e in request["site_evidence"]],
+        agent_execution_id=row.agent_execution_id,
+        gaps=list(row.gaps),
+        confidence=row.confidence,
+        proposals=[SeoProposalOut.model_validate(p) for p in row.proposals],
+        reason=row.reason,
+        data_realm=row.data_realm,
+        created_at=row.created_at,
+        finished_at=row.finished_at,
+    )
+
+
+@router.post(
+    "/brands/{brand_id}/sites/{site_id}/seo-suggestions",
+    response_model=SeoSuggestionOut,
+    status_code=202,
+)
+async def ask_seo_suggestions(site_id: UUID, body: SeoAskIn, s: Write, maker: Maker) -> Any:
+    """Asks the SEO strategist for new titles and descriptions. The pages' fields are read
+    from the CMS now and kept with what the audit, Search Console and Core Web Vitals say
+    about them; the agent answers later. 422 ``no_evidence`` when nothing is known yet."""
+    async with tenant_session(s.ctx, maker) as session:
+        site = await sites.get(session, s.brand_id, site_id)
+        row = await seo.ask(
+            session, s.ctx, site, page_refs=body.page_refs, today=datetime.now(UTC).date()
+        )
+        return _seo_out(row)
+
+
+@router.get(
+    "/brands/{brand_id}/sites/{site_id}/seo-suggestions", response_model=list[SeoSuggestionOut]
+)
+async def list_seo_suggestions(site_id: UUID, s: Read, maker: Maker) -> Any:
+    """Newest first (at most 20)."""
+    async with tenant_session(s.ctx, maker) as session:
+        site = await sites.get(session, s.brand_id, site_id)
+        return [_seo_out(r) for r in await seo.listed(session, site)]
+
+
+@router.get(
+    "/brands/{brand_id}/sites/{site_id}/seo-suggestions/{suggestion_id}",
+    response_model=SeoSuggestionOut,
+)
+async def get_seo_suggestion(site_id: UUID, suggestion_id: UUID, s: Read, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        site = await sites.get(session, s.brand_id, site_id)
+        return _seo_out(await seo.get(session, site, suggestion_id))
+
+
+@router.post(
+    "/brands/{brand_id}/sites/{site_id}/seo-suggestions/{suggestion_id}/proposals/{index}/accept",
+    response_model=SeoAcceptOut,
+)
+async def accept_seo_proposal(
+    site_id: UUID, suggestion_id: UUID, index: int, s: Write, maker: Maker
+) -> Any:
+    """Drafts the proposal as a site change in the person's name, to check, review and
+    publish like any other. 409 ``page_changed`` when the page reads differently now."""
+    async with tenant_session(s.ctx, maker) as session:
+        site = await sites.get(session, s.brand_id, site_id)
+        row, change = await seo.accept(
+            session, s.ctx, site, suggestion_id, index, datetime.now(UTC)
+        )
+        return SeoAcceptOut(suggestion=_seo_out(row), change=_change_out(change))
+
+
+@router.post(
+    "/brands/{brand_id}/sites/{site_id}/seo-suggestions/{suggestion_id}/proposals/{index}/reject",
+    response_model=SeoSuggestionOut,
+)
+async def reject_seo_proposal(
+    site_id: UUID, suggestion_id: UUID, index: int, body: SeoRejectIn, s: Write, maker: Maker
+) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        site = await sites.get(session, s.brand_id, site_id)
+        row = await seo.reject(
+            session, s.ctx, site, suggestion_id, index, body.note, datetime.now(UTC)
+        )
+        return _seo_out(row)

@@ -3651,6 +3651,87 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/seo-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Seo Suggestions
+         * @description Newest first (at most 20).
+         */
+        get: operations["list_seo_suggestions_api_v1_orgs__org_id__brands__brand_id__sites__site_id__seo_suggestions_get"];
+        put?: never;
+        /**
+         * Ask Seo Suggestions
+         * @description Asks the SEO strategist for new titles and descriptions. The pages' fields are read
+         *     from the CMS now and kept with what the audit, Search Console and Core Web Vitals say
+         *     about them; the agent answers later. 422 ``no_evidence`` when nothing is known yet.
+         */
+        post: operations["ask_seo_suggestions_api_v1_orgs__org_id__brands__brand_id__sites__site_id__seo_suggestions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/seo-suggestions/{suggestion_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Seo Suggestion */
+        get: operations["get_seo_suggestion_api_v1_orgs__org_id__brands__brand_id__sites__site_id__seo_suggestions__suggestion_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/seo-suggestions/{suggestion_id}/proposals/{index}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept Seo Proposal
+         * @description Drafts the proposal as a site change in the person's name, to check, review and
+         *     publish like any other. 409 ``page_changed`` when the page reads differently now.
+         */
+        post: operations["accept_seo_proposal_api_v1_orgs__org_id__brands__brand_id__sites__site_id__seo_suggestions__suggestion_id__proposals__index__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/seo-suggestions/{suggestion_id}/proposals/{index}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Seo Proposal */
+        post: operations["reject_seo_proposal_api_v1_orgs__org_id__brands__brand_id__sites__site_id__seo_suggestions__suggestion_id__proposals__index__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/vitals": {
         parameters: {
             query?: never;
@@ -11782,6 +11863,163 @@ export interface components {
             ready: boolean;
             /** Spf */
             spf: boolean;
+        };
+        /** SeoAcceptOut */
+        SeoAcceptOut: {
+            change: components["schemas"]["SiteChangeOut"];
+            suggestion: components["schemas"]["SeoSuggestionOut"];
+        };
+        /** SeoAskIn */
+        SeoAskIn: {
+            /**
+             * Page Refs
+             * @description The pages to look at; otherwise the pages the evidence is about.
+             */
+            page_refs?: string[] | null;
+        };
+        /** SeoEvidenceOut */
+        SeoEvidenceOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "audit_issue" | "search" | "query" | "vitals";
+            /** Ref */
+            ref: string;
+            /** Text */
+            text: string;
+        };
+        /** SeoPageFieldOut */
+        SeoPageFieldOut: {
+            /**
+             * Limit
+             * @description The longest value the agent may propose.
+             */
+            limit: number;
+            /** Name */
+            name: string;
+            /**
+             * Value
+             * @description As the CMS returned it when the proposals were asked for.
+             */
+            value: string;
+        };
+        /** SeoPageOut */
+        SeoPageOut: {
+            /** Evidence */
+            evidence: components["schemas"]["SeoEvidenceOut"][];
+            /** Fields */
+            fields: components["schemas"]["SeoPageFieldOut"][];
+            /** Kind */
+            kind: string;
+            /** Path */
+            path: string;
+            /** Ref */
+            ref: string;
+        };
+        /** SeoProposalOut */
+        SeoProposalOut: {
+            /** Change Id */
+            change_id?: string | null;
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "low" | "medium" | "high";
+            /** Decided At */
+            decided_at?: string | null;
+            /** Decided By */
+            decided_by?: string | null;
+            /**
+             * Evidence
+             * @description Refs of the evidence it answers.
+             */
+            evidence: string[];
+            /** Fields */
+            fields: components["schemas"]["SeoProposedFieldOut"][];
+            /**
+             * Issues
+             * @description Why it cannot be accepted, if anything.
+             */
+            issues: string[];
+            /** Note */
+            note?: string | null;
+            /** Page Ref */
+            page_ref: string;
+            /** Path */
+            path: string | null;
+            /** Rationale */
+            rationale: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "accepted" | "rejected";
+            /**
+             * Warnings
+             * @description What its checks flagged, for the person deciding.
+             */
+            warnings: string[];
+        };
+        /** SeoProposedFieldOut */
+        SeoProposedFieldOut: {
+            /** Before */
+            before: string;
+            /** Name */
+            name: string;
+            /** Value */
+            value: string;
+        };
+        /** SeoRejectIn */
+        SeoRejectIn: {
+            /** Note */
+            note?: string | null;
+        };
+        /** SeoSuggestionOut */
+        SeoSuggestionOut: {
+            /** Agent Execution Id */
+            agent_execution_id: string | null;
+            /** Confidence */
+            confidence: ("low" | "medium" | "high") | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Finished At */
+            finished_at: string | null;
+            /** Gaps */
+            gaps: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Pages */
+            pages: components["schemas"]["SeoPageOut"][];
+            /** Proposals */
+            proposals: components["schemas"]["SeoProposalOut"][];
+            /** Reason */
+            reason: string | null;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /** Site Evidence */
+            site_evidence: components["schemas"]["SeoEvidenceOut"][];
+            /**
+             * Site Id
+             * Format: uuid
+             */
+            site_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "requested" | "analysing" | "answered" | "failed";
         };
         /**
          * SeriesOut
@@ -21902,6 +22140,184 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProtectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_seo_suggestions_api_v1_orgs__org_id__brands__brand_id__sites__site_id__seo_suggestions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeoSuggestionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_seo_suggestions_api_v1_orgs__org_id__brands__brand_id__sites__site_id__seo_suggestions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeoAskIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeoSuggestionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_seo_suggestion_api_v1_orgs__org_id__brands__brand_id__sites__site_id__seo_suggestions__suggestion_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                suggestion_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeoSuggestionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_seo_proposal_api_v1_orgs__org_id__brands__brand_id__sites__site_id__seo_suggestions__suggestion_id__proposals__index__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                suggestion_id: string;
+                index: number;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeoAcceptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_seo_proposal_api_v1_orgs__org_id__brands__brand_id__sites__site_id__seo_suggestions__suggestion_id__proposals__index__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                suggestion_id: string;
+                index: number;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeoRejectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeoSuggestionOut"];
                 };
             };
             /** @description Validation Error */

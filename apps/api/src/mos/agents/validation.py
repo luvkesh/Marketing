@@ -41,6 +41,13 @@ field's limit, as the platform counts it, a forbidden character, too many items,
 mentions block the output: an adaptation is never cut to fit. Figures follow the copy
 guard, with the master content's claims as the only support; a target left unanswered is
 flagged.
+
+The SEO guard (backlog 6.3.4): a proposal is for a page it was given, once, changes only
+that page's fields, each once, to a value that differs from the current one, is not empty
+and fits the field's limit, and cites only evidence it was given (the page's or the
+site's). A percentage, multiplier or price in a new value that the page does not already
+state blocks the proposal (the page would make a claim nobody checked); any other number in
+a value or the rationale that neither the page nor the evidence contains is flagged.
 """
 
 import re
@@ -75,6 +82,8 @@ from mos.agents.contracts import (
     OpportunityRequest,
     ResearchFindings,
     ResearchRequest,
+    SeoProposals,
+    SeoRequest,
     TaskGraphProposal,
     TriageRequest,
 )
@@ -627,6 +636,68 @@ def _triage(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[I
     return issues
 
 
+def _seo(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
+    """Proposals for the pages given, each once, within their fields' limits, citing only the
+    evidence given; figures only from the page's own current text."""
+    del read
+    assert isinstance(output, SeoProposals)  # noqa: S101 (registered for this contract)
+    assert isinstance(given, SeoRequest)  # noqa: S101
+    pages = {p.ref: p for p in given.pages}
+    issues = _links(
+        [p.page_ref for p in output.proposals],
+        set(pages),
+        "proposals",
+        "unknown_page",
+        "duplicate_page",
+    )
+    site = {e.ref: e for e in given.site_evidence}
+    answered: set[str] = set()
+    for i, proposal in enumerate(output.proposals):
+        at = f"proposals[{i}]"
+        page = pages.get(proposal.page_ref)
+        if page is None or proposal.page_ref in answered:
+            continue  # reported above
+        answered.add(proposal.page_ref)
+        evidence = {**site, **{e.ref: e for e in page.evidence}}
+        issues += _links(
+            proposal.evidence,
+            set(evidence),
+            f"{at}.evidence",
+            "unknown_evidence",
+            "duplicate_evidence",
+        )
+        current = {f.name: f for f in page.fields}
+        seen: set[str] = set()
+        changed: list[tuple[str, str]] = []
+        for j, entry in enumerate(proposal.fields):
+            where = f"{at}.fields[{j}]"
+            field = current.get(entry.name)
+            if field is None:
+                issues.append(Issue("field_not_writable", "block", where, entry.name))
+                continue
+            if entry.name in seen:
+                issues.append(Issue("duplicate_field", "block", where, entry.name))
+                continue
+            seen.add(entry.name)
+            value = entry.value.strip()
+            if not value:
+                issues.append(Issue("empty_value", "block", where, entry.name))
+            elif normal(value) == normal(field.value.strip()):
+                issues.append(Issue("unchanged", "block", where, entry.name))
+            elif len(value) > field.limit:
+                issues.append(Issue("too_long", "block", where, f"{len(value)} > {field.limit}"))
+            else:
+                changed.append((f"{where}.value", value))
+        page_text = [f.value for f in page.fields]
+        cited = " ".join(e.text for e in evidence.values())
+        mentioned = " ".join([*page_text, cited])
+        issues += _figure_issues(changed, page_text, mentioned)
+        for token in numbers(proposal.rationale):
+            if not _mentions(mentioned, token):
+                issues.append(Issue("unsupported_number", "flag", f"{at}.rationale", token))
+    return issues
+
+
 CHECKS: Final[dict[str, Check]] = {
     "data_analyst.narrative@1": _narrative,
     "cmo.task_graph@1": _task_graph,
@@ -639,6 +710,7 @@ CHECKS: Final[dict[str, Check]] = {
     "creative.master_copy@1": _master_copy,
     "creative.adaptations@1": _adaptations,
     "community.triage@1": _triage,
+    "website.seo_proposals@1": _seo,
 }
 
 

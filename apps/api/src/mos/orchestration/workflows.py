@@ -38,6 +38,7 @@ with workflow.unsafe.imports_passed_through():
         ReplyCheckActivities,
         ResearchQuestionActivities,
         ReviewActivities,
+        SeoSuggestionActivities,
         SiteAuditActivities,
         SiteChangeActivities,
         SiteChangeCheckActivities,
@@ -106,6 +107,9 @@ with workflow.unsafe.imports_passed_through():
         ReviewPlan,
         ReviewReport,
         ReviewRequest,
+        SeoSuggestionReport,
+        SeoSuggestionRequest,
+        SeoSuggestionStep,
         SignInReleaseReport,
         SignInReleaseRequest,
         SiteAuditReport,
@@ -943,6 +947,46 @@ class CommunityTriageWorkflow:
             )
         return CommunityTriageReport(
             triage_id=request.triage_id, status=step.status, reason=step.reason
+        )
+
+
+SEO_FAILED = "The SEO proposal workflow failed. Ask for proposals again."
+
+
+@workflow.defn(name="SeoSuggestion")
+class SeoSuggestionWorkflow:
+    """Proposes titles and descriptions for a site's pages (seo_suggestion.py, backlog
+    6.3.4), started by the outbox relay under ``request.workflow_id``: the SEO strategist
+    reads the evidence kept when the person asked, and each proposal waits for a person to
+    accept it into a site change draft. A step that fails fails the request, so a person can
+    ask again."""
+
+    @workflow.run
+    async def run(self, request: SeoSuggestionRequest) -> SeoSuggestionReport:
+        try:
+            step: SeoSuggestionStep = await workflow.execute_activity_method(
+                SeoSuggestionActivities.prepare,
+                request,
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            if step.next == "propose" and step.task_id is not None:
+                await _agent_task(request.org_id, step.task_id)
+                step = await workflow.execute_activity_method(
+                    SeoSuggestionActivities.record,
+                    args=[request, step.task_id],
+                    start_to_close_timeout=DB_TIMEOUT,
+                    retry_policy=DB_RETRY,
+                )
+        except (ActivityError, ChildWorkflowError):
+            step = await workflow.execute_activity_method(
+                SeoSuggestionActivities.fail,
+                args=[request, SEO_FAILED],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+        return SeoSuggestionReport(
+            suggestion_id=request.suggestion_id, status=step.status, reason=step.reason
         )
 
 

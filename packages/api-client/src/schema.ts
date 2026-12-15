@@ -342,12 +342,16 @@ export interface paths {
         put?: never;
         /**
          * Decide Ad Campaign
-         * @description Decide to pause an active campaign or resume a paused one, with why, what it rests on
-         *     and what you expect of a KPI by when. The Action Gateway decides now, as you; the
-         *     platform's campaign is then changed and read back (``requested`` until then, or
-         *     ``rejected`` with the gateway's reason). 403 ``people_only``; 409 ``version_conflict``,
-         *     ``not_active``, ``not_paused``, ``campaign_ended``, ``decision_in_flight``,
-         *     ``integration_not_connected``; 422 ``unknown_kpi``, ``unknown_data_ref``.
+         * @description Decide to pause an active campaign, resume a paused one or change a running one's
+         *     budget (``budget_minor``, of the campaign's kind; not while the platform learns), with
+         *     why, what it rests on and what you expect of a KPI by when. The Action Gateway decides
+         *     now, as you, and a budget change holds the most the new budget can spend in place of
+         *     what the launch held for the days left; the platform's campaign is then changed and read
+         *     back (``requested`` until then, or ``rejected`` with the gateway's reason). 403
+         *     ``people_only``; 409 ``version_conflict``, ``not_active``, ``not_paused``,
+         *     ``not_running``, ``campaign_ended``, ``learning_period``, ``decision_in_flight``,
+         *     ``integration_not_connected``; 422 ``unknown_kpi``, ``unknown_data_ref``,
+         *     ``budget_unchanged``.
          */
         post: operations["decide_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__decisions_post"];
         delete?: never;
@@ -8113,6 +8117,11 @@ export interface components {
         };
         /** DecisionChangeIn */
         DecisionChangeIn: {
+            /**
+             * Budget Minor
+             * @description A budget change: the new budget, of the campaign's kind (daily or total).
+             */
+            budget_minor?: number | null;
             /** Data Refs */
             data_refs: string[];
             expected_outcome: components["schemas"]["OutcomeIn"];
@@ -8120,7 +8129,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "pause" | "resume";
+            kind: "pause" | "resume" | "budget_change";
             /** Rationale */
             rationale: string;
             /**

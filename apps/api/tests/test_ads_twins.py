@@ -223,7 +223,10 @@ async def test_a_budget_change_applies_from_its_first_day_and_meta_raises_its_ca
     read = {c.ref: c for c in await twin.campaigns(acct)}[ref]
     assert read.budget == higher
     if twin.rules.spend_cap:
-        assert read.spend_cap_minor == spent + money["total_minor"]
+        # What it spent before today, and the new budget from today on.
+        before = twin.spent(acct.account_ref, ref, before=today)
+        assert before < spent
+        assert read.spend_cap_minor == before + money["total_minor"]
     # Not from yesterday, not another kind, not more than was reserved.
     for bad in (
         {"first_day": (today - timedelta(days=1)).isoformat()},

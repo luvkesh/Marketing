@@ -1305,6 +1305,7 @@ class AdDecisionActivities:
     store: ObjectStore
     limiter: RateLimiter | None
     tokens: TokenConfig | None
+    credentials: CredentialAccess | None = None
 
     @activity.defn(name="ad_decision_attempt")
     async def attempt(self, org_id: UUID, decision_id: UUID) -> ChangeState:
@@ -1313,7 +1314,7 @@ class AdDecisionActivities:
         ctx = _system(org_id)
         async with tenant_session(ctx, self.maker) as session:
             found = await ad_decisions.attempt(
-                session, ctx, self.store, self.tokens, decision_id, self.limiter
+                session, ctx, self.store, self.tokens, decision_id, self.limiter, self.credentials
             )
         return _decision_state(found)
 

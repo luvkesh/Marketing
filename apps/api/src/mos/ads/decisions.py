@@ -1,4 +1,4 @@
-"""Changes to a running paid campaign as decisions (backlog 7.4.3, part 1: pause and resume).
+"""Changes to a running paid campaign as decisions (backlog 7.4.3: pause, resume, budget).
 
 A person with ``ads.manage`` decides to pause an active campaign or to turn a paused one on
 again. Like its launch, the decision states why (a rationale), what it rests on (data refs
@@ -18,11 +18,25 @@ again cannot hold anything twice. A resume states no new spend: the launch's res
 still holds the campaign's days. What stops a decision leaves the campaign as it was, with
 the decision ``rejected`` (the gateway or an approver) or ``failed`` (the platform, or no
 answer after five attempts) and its reason.
+
+A budget change (``ads.budget_change``, not while the platform learns) states the new
+budget; the engine writes the rest from the platform's rules (``payload_of``). It applies
+from the account's today (the campaign's first day if it has not started) to its last day
+and reserves the most the new budget can spend then; that reservation replaces the
+launch's (``spend.replaces_from``, ``mos.budget.ledger``), so a raise holds only what it
+adds and a cut frees room once the platform says it ran. A daily budget keeps today in the
+old reservation and must run today: its hold lapses at midnight in the account's time
+zone, and the decision fails (decide again). A new total budget bounds the whole campaign
+and replaces the old one from its first day. ``payload.budget.change_percent`` (the size of
+the change, rounded up) is there for policy rules. A lost answer is found by reading the
+campaign before anything is sent again (``execution.settle``), so its hold is never held
+twice.
 """
 
+import json
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
-from typing import Any, Final, Literal
+from datetime import UTC, date, datetime, timedelta
+from typing import Any, Final, Literal, cast
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
@@ -31,24 +45,38 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.ads import campaigns, launch
-from mos.ads.models import AdCampaign, AdDecision
+from mos.ads.models import MAX_BUDGET_MINOR, AdCampaign, AdDecision
 from mos.audit import service as audit
 from mos.connectors import ads as ad_rules
 from mos.connectors.ratelimit import RateLimiter
+from mos.connectors.sdk import (
+    AdBudget,
+    AdCampaignRead,
+    Ads,
+    AdsConnector,
+    BudgetKind,
+    ExecutionResult,
+    Verification,
+)
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.storage import ObjectStore
 from mos.governance import execution
 from mos.governance import service as gateway
-from mos.governance.models import ActionRequest
+from mos.governance.models import ActionExecution, ActionRequest
 from mos.iam import service as iam
 from mos.integrations import service as integrations
 from mos.integrations import worker
+from mos.integrations.credentials import CredentialAccess
 from mos.integrations.models import IntegrationAccount
 from mos.integrations.service import TokenConfig
 from mos.outbox import service as outbox
 
-ACTIONS: Final = {"pause": ad_rules.PAUSE, "resume": ad_rules.RESUME}
+ACTIONS: Final = {
+    "pause": ad_rules.PAUSE,
+    "resume": ad_rules.RESUME,
+    "budget_change": ad_rules.BUDGET,
+}
 REQUESTED: Final = "ads.decision.requested"
 MAX_ATTEMPTS: Final = 5
 RATE_LIMIT_FLOOR: Final = 30.0
@@ -56,8 +84,14 @@ UNKNOWN_WAIT: Final = 30.0
 
 
 class DecisionChangeIn(campaigns.DecisionIn):
-    kind: Literal["pause", "resume"]
+    kind: Literal["pause", "resume", "budget_change"]
     version: int = Field(ge=1, description="The campaign's version read.")
+    budget_minor: int | None = Field(
+        default=None,
+        gt=0,
+        le=MAX_BUDGET_MINOR,
+        description="A budget change: the new budget, of the campaign's kind (daily or total).",
+    )
 
 
 @dataclass(frozen=True)
@@ -77,8 +111,44 @@ def attempt_key(d: AdDecision) -> str:
     return f"ad-decision:{d.id}:{d.requests}"
 
 
-def _today(c: AdCampaign) -> Any:
+def _today(c: AdCampaign) -> date:
     return datetime.now(UTC).astimezone(ZoneInfo(c.time_zone)).date()
+
+
+def change_percent(previous: int, new: int) -> int:
+    """The size of a budget change in percent of the old budget, rounded up."""
+    return -(-abs(new - previous) * 100 // previous)
+
+
+def payload_of(c: AdCampaign, d: AdDecision, rules: Ads, today: date) -> dict[str, Any]:
+    """The decision's action in the product's own shape (``mos.connectors.ads``)."""
+    if d.kind != "budget_change":
+        return {"campaign_ref": c.platform_ref}
+    previous, new = int(d.change["previous_minor"]), int(d.change["budget_minor"])
+    budget = AdBudget(cast("BudgetKind", c.budget_kind), new)
+    first = max(today, c.first_day)
+    if budget.kind == "lifetime":
+        # A total bounds every day of the campaign: it replaces the old one from the first.
+        spend = ad_rules.exposure(rules, budget, c.first_day, c.last_day, c.time_zone, c.currency)
+        spend["replaces_from"] = c.first_day.isoformat()
+    else:
+        # Today already spent under the old budget: the old reservation keeps it.
+        spend = ad_rules.exposure(rules, budget, first, c.last_day, c.time_zone, c.currency)
+        if first < c.last_day:
+            spend["replaces_from"] = (first + timedelta(days=1)).isoformat()
+    return {
+        "campaign_ref": c.platform_ref,
+        "budget": {
+            "kind": budget.kind,
+            "amount_minor": new,
+            "previous_minor": previous,
+            "change_percent": change_percent(previous, new),
+        },
+        "first_day": first.isoformat(),
+        "last_day": c.last_day.isoformat(),
+        "time_zone": c.time_zone,
+        "spend": spend,
+    }
 
 
 async def _event(
@@ -106,6 +176,7 @@ async def _ask(
     """A new gateway request for the decision, asked as the person who decided."""
     d.requests += 1
     target = launch.target_of(c, account) | {"ad_decision_id": str(d.id)}
+    rules = campaigns.rules_of(account)
     submitted = await gateway.submit(
         session,
         person,
@@ -114,7 +185,7 @@ async def _ask(
             action_type=ACTIONS[d.kind],
             department=launch.DEPARTMENT,
             idempotency_key=attempt_key(d),
-            payload={"campaign_ref": c.platform_ref},
+            payload=payload_of(c, d, rules, _today(c)),
             channel=c.channel,
             target_ref=target,
         ),
@@ -145,20 +216,21 @@ async def _executed(session: AsyncSession, ctx: OrgContext, c: AdCampaign, d: Ad
     d.status, d.reason, d.executed_at = "executed", None, now
     within = int(d.expected_outcome.get("within_days", 0))
     d.evaluate_after = _today(c) + timedelta(days=within)
+    data: dict[str, object] = {}
     if d.kind == "pause":
         c.status, c.reason = "paused", f"Paused: {d.rationale}"[:1000]
-    else:
+        kind = "ads.campaign.paused"
+    elif d.kind == "resume":
         c.status, c.reason = "active", None
+        kind = "ads.campaign.resumed"
+    else:
+        data = {"previous_minor": c.budget_minor, "budget_minor": d.change["budget_minor"]}
+        c.budget_minor = int(d.change["budget_minor"])
+        kind = "ads.campaign.budget_changed"
     c.version += 1
     await session.flush()
     await _event(session, ctx, c, d, "ads.decision.executed")
-    await launch.event(
-        session,
-        ctx,
-        c,
-        "ads.campaign.paused" if d.kind == "pause" else "ads.campaign.resumed",
-        decision_id=str(d.id),
-    )
+    await launch.event(session, ctx, c, kind, decision_id=str(d.id), **data)
 
 
 def _refusal(asked: ActionRequest) -> str:
@@ -177,7 +249,22 @@ async def _in_flight(session: AsyncSession, c: AdCampaign) -> AdDecision | None:
     return found
 
 
-def _can(c: AdCampaign, kind: str) -> None:
+def _can(c: AdCampaign, kind: str, budget_minor: int | None) -> None:
+    if (kind == "budget_change") != (budget_minor is not None):
+        raise ProblemError(
+            422,
+            "validation_failed",
+            "a budget change states budget_minor, and only a budget change does",
+        )
+    if kind == "budget_change":
+        if c.status not in ("active", "paused"):
+            raise ProblemError(
+                409, "not_running", f"only a running campaign's budget changes; it is {c.status}"
+            )
+        if c.last_day < _today(c):
+            raise ProblemError(409, "campaign_ended", "the campaign's last day has passed")
+        if budget_minor == c.budget_minor:
+            raise ProblemError(422, "budget_unchanged", "that is the budget it has")
     if kind == "pause" and c.status != "active":
         raise ProblemError(
             409, "not_active", f"only an active campaign is paused; it is {c.status}"
@@ -201,8 +288,9 @@ async def request(
 ) -> AdDecision:
     """Decide to pause or resume a running campaign, and ask the gateway at once. 403
     ``people_only``; 409 ``version_conflict``, ``not_active``, ``not_paused``,
-    ``campaign_ended``, ``decision_in_flight``, ``integration_not_connected``; 422
-    ``unknown_kpi``, ``unknown_data_ref``. One the gateway refuses is ``rejected``."""
+    ``campaign_ended``, ``not_running``, ``learning_period``, ``decision_in_flight``,
+    ``integration_not_connected``; 422 ``unknown_kpi``, ``unknown_data_ref``,
+    ``budget_unchanged``. One the gateway refuses is ``rejected``."""
     if ctx.actor_type != "user" or ctx.user_id is None:
         raise ProblemError(403, "people_only", "a person decides this for now")
     c = await campaigns.get(session, brand_id, campaign_id)
@@ -214,7 +302,7 @@ async def request(
             "the campaign changed since it was read",
             {"version": c.version},
         )
-    _can(c, body.kind)
+    _can(c, body.kind, body.budget_minor)
     if await _in_flight(session, c) is not None:
         raise ProblemError(409, "decision_in_flight", "another change to it is still running")
     campaigns.known_kpi(body.expected_outcome.kpi_key)
@@ -231,7 +319,15 @@ async def request(
         brand_id=brand_id,
         ad_campaign_id=c.id,
         kind=body.kind,
-        change={},
+        change=(
+            {
+                "budget_kind": c.budget_kind,
+                "previous_minor": c.budget_minor,
+                "budget_minor": body.budget_minor,
+            }
+            if body.budget_minor is not None
+            else {}
+        ),
         rationale=body.rationale,
         data_refs=body.data_refs,
         expected_outcome=body.expected_outcome.model_dump(exclude_none=True),
@@ -262,6 +358,79 @@ async def get(session: AsyncSession, brand_id: UUID, decision_id: UUID) -> AdDec
 # The AdDecision workflow's attempts.
 
 
+async def _read(
+    session: AsyncSession,
+    ctx: OrgContext,
+    c: AdCampaign,
+    account: IntegrationAccount,
+    limiter: RateLimiter | None,
+    credentials: CredentialAccess | None,
+) -> AdCampaignRead | None:
+    async def call(connector: Any, platform_account: Any) -> tuple[AdCampaignRead, ...]:
+        return await cast("AdsConnector", connector).campaigns(platform_account)
+
+    listed = await integrations.read(
+        session, ctx, account, call, limiter=limiter, credentials=credentials
+    )
+    return next((r for r in listed if r.ref == c.platform_ref), None)
+
+
+async def _settle_lost(
+    session: AsyncSession,
+    ctx: OrgContext,
+    store: ObjectStore,
+    c: AdCampaign,
+    d: AdDecision,
+    account: IntegrationAccount,
+    lost: ActionExecution,
+    limiter: RateLimiter | None,
+    credentials: CredentialAccess | None,
+) -> DecisionAttempt | None:
+    """A budget change whose answer was lost: read the campaign before anything is sent
+    again, so its hold is never held twice. None: it did not change, ask again."""
+    rules = campaigns.rules_of(account)
+    try:
+        found = await _read(session, ctx, c, account, limiter, credentials)
+    except ProblemError as problem:
+        if problem.status in (429, 503):
+            return DecisionAttempt("requested", retry_after_seconds=launch.wait_of(problem))
+        await _stopped(
+            session,
+            ctx,
+            c,
+            d,
+            "failed",
+            f"Its outcome is unknown and the ad account could not be read ({problem.title}): "
+            "look at the campaign's budget there.",
+        )
+        return state_of(d)
+    asked = AdBudget(cast("BudgetKind", c.budget_kind), int(d.change["budget_minor"]))
+    if found is None or found.budget != asked:
+        await execution.settle(
+            session,
+            ctx,
+            store,
+            lost.id,
+            ExecutionResult("failed", None, b"", "not changed: the campaign has its old budget"),
+            None,
+        )
+        return None
+    raw = json.dumps(
+        {"id": found.ref, "budget": {"kind": asked.kind, "amount_minor": asked.amount_minor}},
+        sort_keys=True,
+    ).encode()
+    await execution.settle(
+        session,
+        ctx,
+        store,
+        lost.id,
+        ExecutionResult("succeeded", found.ref, raw),
+        Verification(True, f"{rules.name}: read back with the new budget"),
+    )
+    await _executed(session, ctx, c, d)
+    return state_of(d)
+
+
 async def attempt(
     session: AsyncSession,
     ctx: OrgContext,
@@ -269,6 +438,7 @@ async def attempt(
     tokens: TokenConfig,
     decision_id: UUID,
     limiter: RateLimiter | None = None,
+    credentials: CredentialAccess | None = None,
 ) -> DecisionAttempt:
     """One attempt to run a requested decision through the connector worker."""
     d = await session.get(AdDecision, decision_id, with_for_update=True)
@@ -293,6 +463,10 @@ async def attempt(
         return state_of(d)
     asked = await session.get(ActionRequest, d.action_request_id)
     ran = await launch.executed_of(session, d.action_request_id)
+    if ran is not None and ran.status == "unknown" and d.kind == "budget_change":
+        settled = await _settle_lost(session, ctx, store, c, d, account, ran, limiter, credentials)
+        if settled is not None:
+            return settled
     if asked is None or ran is not None:
         # Its last request ran with an unknown outcome: ask again, as the same person (the
         # worker reads the campaign before it sends anything).
@@ -329,7 +503,14 @@ async def attempt(
     except ProblemError as problem:
         if problem.status == 429:
             return DecisionAttempt("requested", retry_after_seconds=launch.wait_of(problem))
-        await _stopped(session, ctx, c, d, "failed", f"It did not run: {problem.title}.")
+        if problem.code == "budget_hold_expired":
+            why = (
+                "Its budget hold lapsed before it ran (a daily budget changes on the day it "
+                "was decided): decide again."
+            )
+        else:
+            why = f"It did not run: {problem.title}."
+        await _stopped(session, ctx, c, d, "failed", why)
         return state_of(d)
     ran = done.execution
     d.attempts += 1

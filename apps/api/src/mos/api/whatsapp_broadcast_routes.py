@@ -7,6 +7,7 @@ to the Action Gateway decides the whole broadcast with the most it can cost held
 budgets, as that person, and the WhatsAppBroadcast workflow sends it in batches.
 """
 
+from dataclasses import asdict
 from datetime import date, datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
@@ -17,9 +18,10 @@ from pydantic import BaseModel, Field
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.contacts.models import MAX_TAG
 from mos.core.db import tenant_session
-from mos.whatsapp import broadcasts
+from mos.whatsapp import broadcasts, statuses
 from mos.whatsapp.models import (
     BROADCAST_STATUSES,
+    DELIVERIES,
     MAX_TAGS,
     MESSAGE_STATUSES,
     WhatsAppBroadcast,
@@ -34,6 +36,7 @@ IdemKey = Annotated[str, Field(min_length=8, max_length=200, pattern=r"^[A-Za-z0
 Tag = Annotated[str, Field(min_length=1, max_length=MAX_TAG)]
 BroadcastStatus = Literal[BROADCAST_STATUSES]  # type: ignore[valid-type]
 MessageStatus = Literal[MESSAGE_STATUSES]  # type: ignore[valid-type]
+Delivery = Literal[DELIVERIES]  # type: ignore[valid-type]
 
 
 class WhatsAppBroadcastIn(BaseModel):
@@ -60,6 +63,22 @@ class BroadcastCountsOut(BaseModel):
     failed: int
     unknown: int = Field(description="Sent without an answer; never sent again.")
     skipped: int
+
+
+class BroadcastDeliveryOut(BaseModel):
+    """What Meta's status webhooks reported on the messages it took, and what they cost."""
+
+    delivered: int = Field(description="Reached the phone (read ones too).")
+    read: int
+    failed: int = Field(description="Meta could not deliver them.")
+    waiting: int = Field(description="Taken by Meta, nothing reported since.")
+    charged: int = Field(description="Delivered and charged by Meta's pricing.")
+    free: int = Field(description="Delivered free (inside a customer service window).")
+    unpriced: int = Field(description="Charged, without a confirmed rate to price them.")
+    cost_minor: int | None = Field(
+        description="What the charged messages cost by Meta's rates, in minor units, rounded"
+        " up; None while any is unpriced."
+    )
 
 
 class WhatsAppBroadcastOut(BaseModel):
@@ -95,6 +114,7 @@ class WhatsAppBroadcastOut(BaseModel):
     finished_at: datetime | None
     data_realm: str
     counts: BroadcastCountsOut | None = None
+    delivery: BroadcastDeliveryOut | None = None
 
 
 class WhatsAppPreflightOut(BaseModel):
@@ -118,9 +138,22 @@ class BroadcastMessageOut(BaseModel):
     error: str | None
     skip_reason: str | None
     sent_at: datetime | None
+    delivery: Delivery | None = Field(description="What Meta's status webhooks reported.")
+    delivered_at: datetime | None
+    read_at: datetime | None
+    delivery_error: str | None
+    pricing_type: str | None = Field(description="Meta's pricing type, as given.")
+    pricing_category: str | None
+    charge_per_thousand: int | None = Field(
+        description="What it cost by Meta's rates, in minor units per 1,000; 0 when free."
+    )
 
 
-def _out(row: WhatsAppBroadcast, counts: dict[str, int] | None = None) -> dict[str, Any]:
+def _out(
+    row: WhatsAppBroadcast,
+    counts: dict[str, int] | None = None,
+    delivery: statuses.Delivery | None = None,
+) -> dict[str, Any]:
     return {
         "id": row.id,
         "brand_id": row.brand_id,
@@ -148,6 +181,7 @@ def _out(row: WhatsAppBroadcast, counts: dict[str, int] | None = None) -> dict[s
         "finished_at": row.finished_at,
         "data_realm": row.data_realm,
         "counts": counts,
+        "delivery": asdict(delivery) if delivery is not None else None,
     }
 
 
@@ -180,7 +214,11 @@ async def create_whatsapp_broadcast(body: WhatsAppBroadcastIn, s: Write, maker: 
                 name=body.name, template_id=body.template_id, audience_tags=list(body.audience_tags)
             ),
         )
-        return _out(row, await broadcasts.counts(session, row.id))
+        return _out(
+            row,
+            await broadcasts.counts(session, row.id),
+            await statuses.delivery(session, row.id),
+        )
 
 
 @router.get(
@@ -190,7 +228,11 @@ async def get_whatsapp_broadcast(broadcast_id: UUID, s: Read, maker: Maker) -> A
     """With its recipients counted by status."""
     async with tenant_session(s.ctx, maker) as session:
         row = await broadcasts.get(session, s.brand_id, broadcast_id)
-        return _out(row, await broadcasts.counts(session, row.id))
+        return _out(
+            row,
+            await broadcasts.counts(session, row.id),
+            await statuses.delivery(session, row.id),
+        )
 
 
 @router.get(
@@ -233,7 +275,11 @@ async def send_whatsapp_broadcast(
         done = await broadcasts.request_send(
             session, s.ctx, s.brand_id, broadcast_id, body.idempotency_key
         )
-        out = _out(done.broadcast, await broadcasts.counts(session, done.broadcast.id))
+        out = _out(
+            done.broadcast,
+            await broadcasts.counts(session, done.broadcast.id),
+            await statuses.delivery(session, done.broadcast.id),
+        )
     if not done.created:
         response.status_code = 200
     return out
@@ -248,7 +294,11 @@ async def cancel_whatsapp_broadcast(broadcast_id: UUID, s: Execute, maker: Maker
     called back). 409 ``not_cancellable`` once it is sent, failed or cancelled."""
     async with tenant_session(s.ctx, maker) as session:
         row = await broadcasts.cancel(session, s.ctx, s.brand_id, broadcast_id)
-        return _out(row, await broadcasts.counts(session, row.id))
+        return _out(
+            row,
+            await broadcasts.counts(session, row.id),
+            await statuses.delivery(session, row.id),
+        )
 
 
 @router.get(
@@ -279,6 +329,13 @@ async def list_broadcast_messages(
                 "error": m.message.error,
                 "skip_reason": m.message.skip_reason,
                 "sent_at": m.message.sent_at,
+                "delivery": m.message.delivery,
+                "delivered_at": m.message.delivered_at,
+                "read_at": m.message.read_at,
+                "delivery_error": m.message.delivery_error,
+                "pricing_type": m.message.pricing_type,
+                "pricing_category": m.message.pricing_category,
+                "charge_per_thousand": m.message.charge_per_thousand,
             }
             for m in found
         ]

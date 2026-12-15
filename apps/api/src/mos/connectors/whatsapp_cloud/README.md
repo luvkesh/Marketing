@@ -37,6 +37,15 @@ Docs read on 2026-12-15:
   `messages` sync answers with these bodies until the webhook route is built (6.6.4).
 - Message status webhook: https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages/status
   (`sent`, `delivered`, `read`, `failed`, `played`; the send answer only means accepted).
+  Read again on 2026-12-15 for broadcast statuses (`parse.statuses`): each of
+  `value.statuses[]` has `id`, `status`, `timestamp`, `recipient_id` (left out of what the
+  product keeps), `biz_opaque_callback_data` when the business set it, `errors[]` (`code`,
+  `title`, `message`, `error_data.details`) only on `failed`, and `pricing` (`pricing_model`
+  `PMP`, `type`, `category`; `billable` is deprecated) on only one of the message's sent or
+  delivered/read statuses and never on a failed one. A message delivered and read at once
+  has only a `read` status. The pricing page: only a delivered message is charged; `type`
+  `regular` is charged, `free_customer_service` is not; categories are lower case there
+  (`marketing`). `played` is kept as read; a status word not listed is skipped.
 
 Read on 2026-12-15 for broadcasts (6.6.2):
 

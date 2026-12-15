@@ -4213,6 +4213,69 @@
         "title": "BroadcastCountsOut",
         "type": "object"
       },
+      "BroadcastDeliveryOut": {
+        "description": "What Meta's status webhooks reported on the messages it took, and what they cost.",
+        "properties": {
+          "charged": {
+            "description": "Delivered and charged by Meta's pricing.",
+            "title": "Charged",
+            "type": "integer"
+          },
+          "cost_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the charged messages cost by Meta's rates, in minor units, rounded up; None while any is unpriced.",
+            "title": "Cost Minor"
+          },
+          "delivered": {
+            "description": "Reached the phone (read ones too).",
+            "title": "Delivered",
+            "type": "integer"
+          },
+          "failed": {
+            "description": "Meta could not deliver them.",
+            "title": "Failed",
+            "type": "integer"
+          },
+          "free": {
+            "description": "Delivered free (inside a customer service window).",
+            "title": "Free",
+            "type": "integer"
+          },
+          "read": {
+            "title": "Read",
+            "type": "integer"
+          },
+          "unpriced": {
+            "description": "Charged, without a confirmed rate to price them.",
+            "title": "Unpriced",
+            "type": "integer"
+          },
+          "waiting": {
+            "description": "Taken by Meta, nothing reported since.",
+            "title": "Waiting",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "delivered",
+          "read",
+          "failed",
+          "waiting",
+          "charged",
+          "free",
+          "unpriced",
+          "cost_minor"
+        ],
+        "title": "BroadcastDeliveryOut",
+        "type": "object"
+      },
       "BroadcastMessageOut": {
         "properties": {
           "batch": {
@@ -4226,10 +4289,62 @@
             ],
             "title": "Batch"
           },
+          "charge_per_thousand": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it cost by Meta's rates, in minor units per 1,000; 0 when free.",
+            "title": "Charge Per Thousand"
+          },
           "contact_id": {
             "format": "uuid",
             "title": "Contact Id",
             "type": "string"
+          },
+          "delivered_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivered At"
+          },
+          "delivery": {
+            "anyOf": [
+              {
+                "enum": [
+                  "delivered",
+                  "read",
+                  "failed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What Meta's status webhooks reported.",
+            "title": "Delivery"
+          },
+          "delivery_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Error"
           },
           "error": {
             "anyOf": [
@@ -4269,6 +4384,29 @@
             ],
             "title": "Phone"
           },
+          "pricing_category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pricing Category"
+          },
+          "pricing_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Meta's pricing type, as given.",
+            "title": "Pricing Type"
+          },
           "provider_ref": {
             "anyOf": [
               {
@@ -4279,6 +4417,18 @@
               }
             ],
             "title": "Provider Ref"
+          },
+          "read_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read At"
           },
           "sent_at": {
             "anyOf": [
@@ -4326,7 +4476,14 @@
           "provider_ref",
           "error",
           "skip_reason",
-          "sent_at"
+          "sent_at",
+          "delivery",
+          "delivered_at",
+          "read_at",
+          "delivery_error",
+          "pricing_type",
+          "pricing_category",
+          "charge_per_thousand"
         ],
         "title": "BroadcastMessageOut",
         "type": "object"
@@ -25852,6 +26009,16 @@
           "data_realm": {
             "title": "Data Realm",
             "type": "string"
+          },
+          "delivery": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastDeliveryOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "finished_at": {
             "anyOf": [

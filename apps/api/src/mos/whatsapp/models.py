@@ -142,6 +142,9 @@ BROADCAST_IN_FLIGHT = ("queued", "awaiting_approval", "sending")
 # a send whose answer was never recorded reads as unknown (it may have gone; never sent
 # again), not pending.
 MESSAGE_STATUSES = ("pending", "sending", "sent", "failed", "unknown", "skipped")
+# What Meta's status webhooks said became of a message it took (backlog 6.6.2): it reached
+# the phone, was read there, or could not be delivered. Moves only forward (a trigger).
+DELIVERIES = ("delivered", "read", "failed")
 MAX_TAGS = 10
 MAX_RECIPIENTS = 100_000
 
@@ -270,6 +273,23 @@ class BroadcastMessage(IdMixin, TimestampMixin, Base):
             "(status IN ('pending', 'skipped')) = (batch IS NULL)", name="sent_has_batch"
         ),
         CheckConstraint("(status = 'skipped') = (skip_reason IS NOT NULL)", name="skip_has_why"),
+        CheckConstraint(
+            f"delivery IS NULL OR ({_in('delivery', DELIVERIES)}"
+            " AND status IN ('sending', 'sent', 'unknown'))",
+            name="delivery_valid",
+        ),
+        CheckConstraint(
+            "coalesce(delivery IN ('delivered', 'read'), false) = (delivered_at IS NOT NULL)",
+            name="delivered_has_time",
+        ),
+        CheckConstraint(
+            "coalesce(delivery = 'read', false) = (read_at IS NOT NULL)", name="read_has_time"
+        ),
+        CheckConstraint(
+            "charge_per_thousand IS NULL OR (charge_per_thousand >= 0"
+            " AND pricing_type IS NOT NULL)",
+            name="charge_priced",
+        ),
         Index(
             "ix_whatsapp_broadcast_message_open",
             "broadcast_id",
@@ -296,8 +316,32 @@ class BroadcastMessage(IdMixin, TimestampMixin, Base):
     error: Mapped[str | None] = mapped_column(String(500))
     skip_reason: Mapped[str | None] = mapped_column(String(200))
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # From Meta's status webhooks: what became of it, when, and why it was not delivered.
+    delivery: Mapped[str | None] = mapped_column(String(10))
+    delivered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    delivery_error: Mapped[str | None] = mapped_column(String(300))
+    # Meta's pricing object as given (``regular`` is charged once delivered), kept once.
+    pricing_type: Mapped[str | None] = mapped_column(String(40))
+    pricing_category: Mapped[str | None] = mapped_column(String(20))
+    # What a charged message costs by Meta's rates on its delivery day, in minor units per
+    # 1,000 (``mos.connectors.whatsapp_cloud.rates``); 0 when free; None until it is known
+    # to be charged, or when no confirmed rate covers it (unpriced, never counted as zero).
+    charge_per_thousand: Mapped[int | None] = mapped_column(BigInteger)
 
 
 def message_key(broadcast_id: UUID, contact_id: UUID) -> str:
     """A message's key: one per contact per broadcast."""
     return f"whatsapp-broadcast:{broadcast_id}:{contact_id}"
+
+
+def parse_key(key: str | None) -> tuple[UUID, UUID] | None:
+    """The broadcast and contact a message key names, or None when it is not one of ours."""
+    prefix, _, rest = (key or "").partition(":")
+    broadcast, _, contact = rest.partition(":")
+    if prefix != "whatsapp-broadcast":
+        return None
+    try:
+        return UUID(broadcast), UUID(contact)
+    except ValueError:
+        return None

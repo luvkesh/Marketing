@@ -7,8 +7,8 @@ people with the right permission, never by agents (SECURITY_AND_GOVERNANCE.md §
 import hashlib
 import json
 from collections.abc import Mapping
-from dataclasses import dataclass
-from datetime import UTC, datetime
+from dataclasses import dataclass, replace
+from datetime import UTC, datetime, timedelta
 from typing import Any, Protocol
 from uuid import UUID
 
@@ -16,6 +16,8 @@ from sqlalchemy import and_, or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
+from mos.budget import exposure as spend
+from mos.budget import ledger
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.governance import approvals, autonomy, policy, policy_store
@@ -31,6 +33,9 @@ from mos.governance.gateway import (
 from mos.governance.models import ActionRequest, AutonomySetting, PauseSwitch, PlatformPause
 
 DEFAULT_LEVEL = autonomy.DEFAULT_LEVEL
+# How long a spending action's hold lasts once it may run (allowed, or approved before its
+# approval expires); not executed by then, it stops counting and the action is asked again.
+HOLD_TTL = timedelta(hours=24)
 # Broadest first: a request reports the broadest pause that covers it.
 _SCOPE_ORDER = ("org", "brand", "department", "channel", "campaign")
 
@@ -464,6 +469,24 @@ async def submit(
         raise not_found("brand")
     if (req.estimated_cost_minor is None) != (req.currency is None):
         raise ProblemError(422, "validation_failed", "a cost needs a currency and vice versa")
+    action = ACTION_TYPES.get(req.action_type)
+    exposure, unreadable = None, None
+    if action is not None and action.spends:
+        # The estimated cost of a spend is the most it can cost (backlog 7.1.2).
+        try:
+            exposure = spend.parse(req.payload)
+        except spend.UnreadableSpendError as exc:
+            unreadable = str(exc)
+        if exposure is not None:
+            most = (exposure.total_minor, exposure.currency)
+            if req.estimated_cost_minor is None:
+                req = replace(req, estimated_cost_minor=most[0], currency=most[1])
+            elif (req.estimated_cost_minor, req.currency) != most:
+                raise ProblemError(
+                    422,
+                    "validation_failed",
+                    "a spend's estimated cost is the most it can cost (spend.total_minor)",
+                )
     digest = payload_hash(req)
     await session.execute(
         text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"),
@@ -486,7 +509,6 @@ async def submit(
             delegated=(delegations or NoDelegations()).delegated(requester.ref),
         )
     campaign = (req.target_ref or {}).get("campaign_id")
-    action = ACTION_TYPES.get(req.action_type)
     rules = await policy_store.outcome_for(
         session,
         policy.Subject(
@@ -520,9 +542,13 @@ async def submit(
         policy_denials=rules.denials,
         policy_approvals=rules.approvals,
     )
-    verdict = evaluate(
-        GatewayRequest(req.action_type, req.department, req.channel, requester), facts
-    )
+    asked = GatewayRequest(req.action_type, req.department, req.channel, requester)
+    plan: ledger.Plan | None = None
+    # The budget step comes last: reserve only for a request every other step lets by.
+    spends = action is not None and action.spends
+    if spends and evaluate(asked, replace(facts, budget_reserved=True)).decision != "deny":
+        facts, plan = await _budget_facts(session, req, facts, exposure, unreadable, campaign)
+    verdict = evaluate(asked, facts)
     row = ActionRequest(
         organization_id=ctx.org_id,
         brand_id=req.brand_id,
@@ -549,6 +575,11 @@ async def submit(
     await session.flush()
     if verdict.decision == "needs_approval" and open_approval:
         await approvals.open_for(session, ctx, row)
+    if plan is not None and verdict.decision != "deny":
+        waits = approvals.APPROVAL_TTL if verdict.decision == "needs_approval" else timedelta(0)
+        held = await ledger.hold(session, ctx, row.id, plan, datetime.now(UTC) + waits + HOLD_TTL)
+    else:
+        held = []
     await audit.record(
         session,
         ctx,
@@ -563,9 +594,60 @@ async def submit(
             "policy_version": rules.version,
             "dry_run": [r.code for r in rules.dry_run],
             "routine": routine,
+            **(
+                {
+                    "held": [
+                        {
+                            "budget_id": str(h.budget_id),
+                            "window_start": h.window_start.isoformat(),
+                            "amount_minor": h.amount_minor,
+                            "currency": h.currency,
+                        }
+                        for h in held
+                    ]
+                }
+                if held
+                else {}
+            ),
         },
     )
     return Submitted(row, replayed=False)
+
+
+async def _budget_facts(
+    session: AsyncSession,
+    req: ActionRequestIn,
+    facts: Facts,
+    exposure: spend.Exposure | None,
+    unreadable: str | None,
+    campaign: object,
+) -> tuple[Facts, ledger.Plan | None]:
+    if exposure is None:
+        return replace(
+            facts,
+            budget_denial=Reason("budget", "spend_unknown", unreadable or "no spend stated"),
+        ), None
+    try:
+        campaign_id = UUID(str(campaign)) if campaign else None
+    except ValueError:
+        campaign_id = None
+    plan = await ledger.check(
+        session,
+        brand_id=req.brand_id,
+        channel=req.channel,
+        campaign_id=campaign_id,
+        exposure=exposure,
+    )
+    if plan.refusal is not None:
+        return replace(
+            facts,
+            budget_denial=Reason("budget", plan.refusal.code, plan.refusal.message),
+        ), None
+    soft = tuple(
+        Reason("budget", "over_soft_budget", f"passes soft budget {b} and needs an approval")
+        for b in plan.over_soft
+    )
+    return replace(facts, budget_reserved=True, budget_approvals=soft), plan
 
 
 def _reason(r: Reason) -> dict[str, str]:

@@ -387,9 +387,11 @@ async def test_routine_comes_from_the_submitting_module(test_db: DbHandles, org:
     assert not_opened is None
 
 
-async def test_spending_is_refused_until_the_budget_ledger_exists(
+async def test_a_spend_that_does_not_state_its_most_is_refused(
     test_db: DbHandles, org: Org
 ) -> None:
+    # The budget ledger (7.1.2) holds the most a spend can cost; one that does not say is
+    # refused at the budget step (tests/test_budget_reservations.py has the rest).
     result = await submit(
         test_db,
         org,
@@ -403,7 +405,7 @@ async def test_spending_is_refused_until_the_budget_ledger_exists(
             currency="INR",
         ),
     )
-    assert result.request.reasons[-1]["code"] == "budget_unavailable"
+    assert result.request.reasons[-1]["code"] == "spend_unknown"
     with pytest.raises(ProblemError):
         await submit(test_db, org, publish(org, "ads-2", estimated_cost_minor=1))
 

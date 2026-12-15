@@ -6,6 +6,11 @@
   reservations (7.1.2) will name it.
 - ``budget_revision``: append-only; the budget as each change left it, version 1 being how
   it was made, with who changed it and why.
+- ``budget_reservation`` (7.1.2): what one action request holds in one window of one
+  budget: the most it could spend there. Held when the gateway decides, committed when it
+  is executed (money may move from the first call), released when it fails, is rejected or
+  its approval expires; a hold not executed by ``expires_at`` stops counting. Rows are
+  never deleted.
 """
 
 from datetime import date, datetime
@@ -33,6 +38,7 @@ from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
 # ``total`` is one limit for every day from ``starts_on`` to ``ends_on``.
 PERIODS = ("day", "week", "month", "quarter", "year", "total")
 STATUSES = ("active", "retired")
+RESERVATION_STATUSES = ("held", "committed", "released")
 MAX_LIMIT_MINOR = 10**15
 
 
@@ -121,6 +127,57 @@ class BudgetRevision(IdMixin, Base):
     loosened: Mapped[bool] = mapped_column(Boolean)
     note: Mapped[str | None] = mapped_column(String(500))
     changed_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class BudgetReservation(IdMixin, Base):
+    __tablename__ = "budget_reservation"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["organization_id", "budget_id"],
+            ["budget.organization_id", "budget.id"],
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "action_request_id"],
+            ["action_request.organization_id", "action_request.id"],
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("action_request_id", "budget_id", "window_start"),
+        CheckConstraint(_in("status", RESERVATION_STATUSES), name="status_valid"),
+        CheckConstraint(
+            f"amount_minor > 0 AND amount_minor <= {MAX_LIMIT_MINOR}", name="amount_range"
+        ),
+        CheckConstraint("window_end > window_start", name="window_ordered"),
+        CheckConstraint("currency ~ '^[A-Z]{3}$'", name="currency_format"),
+        CheckConstraint(
+            "(status = 'committed') = (committed_at IS NOT NULL) OR status = 'released'",
+            name="committed_complete",
+        ),
+        CheckConstraint(
+            "(status = 'released') = (released_at IS NOT NULL)"
+            " AND (released_at IS NULL) = (release_reason IS NULL)",
+            name="released_complete",
+        ),
+        Index("ix_budget_reservation_window", "budget_id", "window_start"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    budget_id: Mapped[UUID]
+    action_request_id: Mapped[UUID] = mapped_column(index=True)
+    window_start: Mapped[date] = mapped_column(Date)
+    window_end: Mapped[date] = mapped_column(Date)  # excluded
+    amount_minor: Mapped[int] = mapped_column(BigInteger)
+    currency: Mapped[str] = mapped_column(String(3))
+    status: Mapped[str] = mapped_column(String(10), default="held")
+    # Over a soft budget: held only with an owner's approval.
+    over_soft: Mapped[bool] = mapped_column(Boolean, default=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    committed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    released_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    release_reason: Mapped[str | None] = mapped_column(String(20))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )

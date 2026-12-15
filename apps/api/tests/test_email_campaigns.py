@@ -226,7 +226,12 @@ async def test_a_campaign_reaches_each_consented_contact_once_with_an_unsubscrib
     token = link.page.rsplit("/", 1)[1]
     assert unsubscribe.read(MAIL.unsubscribe_key, token) == (UUID(t.org), UUID(message["id"]))
     assert unsubscribe.read(b"another key", token) is None
-    assert unsubscribe.read(MAIL.unsubscribe_key, token[:-2] + "AA") is None
+    # A changed character in the middle (the last ones may only carry padding bits, and a
+    # fixed replacement can equal what was there).
+    middle = len(token) // 2
+    other = "A" if token[middle] != "A" else "B"
+    tampered = token[:middle] + other + token[middle + 1 :]
+    assert unsubscribe.read(MAIL.unsubscribe_key, tampered) is None
     assert link.one_click == f"{link.page}/one-click"
 
 

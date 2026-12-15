@@ -1,9 +1,10 @@
 """New pages from approved content (backlog 6.4.1): an approved blog post or landing page
 whose newest creative QA passed becomes a draft new-page site change, which then runs the
 change checks, is decided by another person and is published as any change. One page per
-piece of content."""
+piece of content. The calendar shows each website placement's page and its state (6.4.2)."""
 
 from collections.abc import AsyncIterator
+from datetime import date, timedelta
 from typing import Any
 from uuid import uuid4
 
@@ -89,6 +90,13 @@ async def of_content(t: Team, a: dict[str, Any]) -> list[str]:
     return [r["status"] for r in rows.json()]
 
 
+async def content_pages(t: Team, query: str) -> list[dict[str, Any]]:
+    r = await t.call("viewer", "GET", f"/content-pages?{query}")
+    assert r.status_code == 200, r.text
+    out: list[dict[str, Any]] = r.json()
+    return out
+
+
 def test_plain_text_becomes_escaped_paragraphs_headings_and_lists() -> None:
     assert from_content.body_html(POST["text"]) == BODY
     assert from_content.body_html("# One\n\n### Two\n\n<script>x</script>") == (
@@ -168,6 +176,23 @@ async def test_an_approved_blog_post_becomes_a_new_page_checked_decided_and_publ
     assert problem(elsewhere) == (409, "already_on_site")
     assert await of_content(t, post) == ["published", "superseded"]
 
+    # The calendar entry it serves shows its page, verified (6.4.2); superseded drafts are
+    # left out.
+    entry = post["calendar_entry_id"]
+    pages = await content_pages(t, f"calendar_entry_id={entry}")
+    assert [(p["change_id"], p["status"], p["url"]) for p in pages] == [
+        (again["id"], "published", done["url"])
+    ]
+    assert pages[0]["verified_at"] is not None
+    planned = (await t.made("viewer", "GET", f"/calendar-entries/{entry}", None))["planned_at"]
+    day = date.fromisoformat(planned[:10])
+    window = f"calendar_from={day - timedelta(days=1)}&calendar_to={day + timedelta(days=1)}"
+    listed = await content_pages(t, window)
+    assert [p["calendar_entry_id"] for p in listed] == [entry]
+    assert await content_pages(t, "calendar_from=2020-01-01&calendar_to=2020-01-31") == []
+    half = await t.call("viewer", "GET", "/content-pages?calendar_from=2020-01-01")
+    assert problem(half) == (422, "invalid_period")
+
 
 async def test_only_approved_website_content_with_passing_qa_becomes_a_page(
     t: Team, site: dict[str, Any], test_db: DbHandles
@@ -223,6 +248,10 @@ async def test_pages_from_content_stay_in_their_organization(
     theirs = await other.call("owner", "GET", f"/adaptations/{post['id']}/site-changes")
     assert theirs.status_code == 200
     assert theirs.json() == []
+    entry = post["calendar_entry_id"]
+    their_pages = await other.call("owner", "GET", f"/content-pages?calendar_entry_id={entry}")
+    assert their_pages.json() == []
+    assert len(await content_pages(t, f"calendar_entry_id={entry}")) == 1
     their_site = await other.made(
         "owner",
         "POST",

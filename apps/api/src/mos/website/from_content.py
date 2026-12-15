@@ -20,10 +20,14 @@ One piece of content has one page: drafting it again replaces its open draft at 
 address and is refused (409 ``already_on_site``) while another of its changes is open
 elsewhere, on its way to a site, or published. A rejected, failed or rolled back change
 frees it.
+
+The calendar (6.4.2) reads the pages of its entries (:func:`of_entries`): each website
+placement links to its page's change and shows its state, verified once published.
 """
 
 import re
 import unicodedata
+from datetime import date
 from html import escape
 from typing import Final
 from uuid import UUID
@@ -36,6 +40,9 @@ from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.creative import qa as creative_qa
 from mos.creative.models import ChannelAdaptation, MasterContent
+from mos.planning import calendar
+from mos.planning.models import CalendarEntry
+from mos.tenancy.models import Brand
 from mos.website import changes
 from mos.website.models import CHANGE_OPEN, MAX_CHANGE_CLAIMS, Site, SiteChange
 
@@ -138,6 +145,44 @@ async def of_adaptation(
         .order_by(SiteChange.created_at.desc(), SiteChange.id)
     )
     return list(rows)
+
+
+MAX_LISTED: Final = 500
+
+
+async def of_entries(
+    session: AsyncSession,
+    brand_id: UUID,
+    *,
+    calendar_entry_id: UUID | None = None,
+    calendar_from: date | None = None,
+    calendar_to: date | None = None,
+) -> list[tuple[UUID, SiteChange]]:
+    """The pages drafted from the content of calendar entries (backlog 6.4.2), with the entry
+    each serves, newest first; superseded drafts left out. ``calendar_from`` and
+    ``calendar_to`` (both or neither) keep the entries planned between those days of the
+    brand's calendar, as the calendar lists them."""
+    query = (
+        select(ChannelAdaptation.calendar_entry_id, SiteChange)
+        .join(ChannelAdaptation, ChannelAdaptation.id == SiteChange.adaptation_id)
+        .where(SiteChange.brand_id == brand_id, SiteChange.status != "superseded")
+    )
+    if calendar_entry_id is not None:
+        query = query.where(ChannelAdaptation.calendar_entry_id == calendar_entry_id)
+    if (calendar_from is None) != (calendar_to is None):
+        raise ProblemError(422, "invalid_period", "give both calendar_from and calendar_to")
+    if calendar_from is not None and calendar_to is not None:
+        brand = await session.get(Brand, brand_id)
+        if brand is None:
+            raise not_found("brand")
+        low, high = calendar.local_range(calendar.zone(brand), calendar_from, calendar_to)
+        query = query.join(
+            CalendarEntry, CalendarEntry.id == ChannelAdaptation.calendar_entry_id
+        ).where(CalendarEntry.planned_at >= low, CalendarEntry.planned_at < high)
+    rows = await session.execute(
+        query.order_by(SiteChange.created_at.desc(), SiteChange.id).limit(MAX_LISTED)
+    )
+    return [(entry_id, change) for entry_id, change in rows]
 
 
 async def draft(

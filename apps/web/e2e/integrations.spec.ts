@@ -41,6 +41,8 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
     "Simulated Search Console",
     "Simulated Google Analytics",
     "Simulated WhatsApp",
+    "Simulated Meta Ads",
+    "Simulated Google Ads",
   ]);
 
   await page.getByLabel("Display name").fill("Demo page");

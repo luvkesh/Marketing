@@ -280,7 +280,9 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         deps.maker, deps.store, deps.limiter, deps.tokens, deps.credentials
     )
     campaign_pauses = CampaignPauseActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
-    decided = AdDecisionActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
+    decided = AdDecisionActivities(
+        deps.maker, deps.store, deps.limiter, deps.tokens, deps.credentials
+    )
     return [], [
         sync.sync,
         release.release,

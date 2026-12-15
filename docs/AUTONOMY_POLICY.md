@@ -33,7 +33,7 @@ Key = (organization, brand?, department, channel?, action_type). Most-specific m
 | ads.create_campaign | ✔ | ✔ | never routine (always approval below L5) |
 | ads.pause | | ✔ | a safety action: no pause or suspension refuses it; asked by a pause itself it needs no approval (§ emergency pause as built); otherwise pausing is always allowed at ≥ L2 when triggered by a policy rule |
 | ads.resume | ✔ | ✔ | turns a paused campaign on again within its days and what its launch reserved (it states no new spend); a pause refuses it |
-| ads.budget_change | | ✔ | change ≤ 20% and within campaign/channel/day budgets |
+| ads.budget_change | | ✔ | change ≤ 20% and within campaign/channel/day budgets; as built (7.4.3) a person decides it, its request states `budget.change_percent` (the size of the change, rounded up) for policy rules, and its reservation replaces what the launch held for the days left |
 | ads.creative_swap | ✔ | ✔ | creative already approved |
 | ads.audience_change | ✔ | ✔ | within approved audience library |
 | experiment.start | | ✔ | uses experimentation budget only |

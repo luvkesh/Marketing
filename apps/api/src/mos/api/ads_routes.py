@@ -286,12 +286,16 @@ async def launch_ad_campaign(
 async def decide_ad_campaign(
     campaign_id: UUID, body: decisions.DecisionChangeIn, s: Manage, maker: Maker
 ) -> AdDecisionOut:
-    """Decide to pause an active campaign or resume a paused one, with why, what it rests on
-    and what you expect of a KPI by when. The Action Gateway decides now, as you; the
-    platform's campaign is then changed and read back (``requested`` until then, or
-    ``rejected`` with the gateway's reason). 403 ``people_only``; 409 ``version_conflict``,
-    ``not_active``, ``not_paused``, ``campaign_ended``, ``decision_in_flight``,
-    ``integration_not_connected``; 422 ``unknown_kpi``, ``unknown_data_ref``."""
+    """Decide to pause an active campaign, resume a paused one or change a running one's
+    budget (``budget_minor``, of the campaign's kind; not while the platform learns), with
+    why, what it rests on and what you expect of a KPI by when. The Action Gateway decides
+    now, as you, and a budget change holds the most the new budget can spend in place of
+    what the launch held for the days left; the platform's campaign is then changed and read
+    back (``requested`` until then, or ``rejected`` with the gateway's reason). 403
+    ``people_only``; 409 ``version_conflict``, ``not_active``, ``not_paused``,
+    ``not_running``, ``campaign_ended``, ``learning_period``, ``decision_in_flight``,
+    ``integration_not_connected``; 422 ``unknown_kpi``, ``unknown_data_ref``,
+    ``budget_unchanged``."""
     async with tenant_session(s.ctx, maker) as session:
         d = await decisions.request(session, s.ctx, s.brand_id, campaign_id, body)
         return _decision(d)

@@ -301,11 +301,13 @@ class _SimulatedAds:
                 out.append((day, amount))
         return out
 
-    def spent(self, account_ref: str, campaign_ref: str) -> int:
-        """Everything the campaign has spent so far, fully counted (tests)."""
+    def spent(self, account_ref: str, campaign_ref: str, before: date | None = None) -> int:
+        """Everything the campaign has spent so far (today too), fully counted, or only on
+        the days before ``before`` (tests)."""
         a = self._accounts[account_ref]
         c = next(x for x in a.campaigns if x.ref == campaign_ref)
-        return sum(self._final(c, self.today()).values())
+        days = self._final(c, self.today())
+        return sum(v for d, v in days.items() if before is None or d < before)
 
     # The connector contract.
 
@@ -451,7 +453,12 @@ class _SimulatedAds:
         c.budgets = [(s, b) for s, b in c.budgets if s < change.first_day]
         c.budgets.append((change.first_day, change.budget))
         if self.rules.spend_cap:
-            c.cap_minor = spent + change.spend.total_minor
+            # What it spent before the days the new reservation covers, and that reservation:
+            # a new total covers the whole campaign.
+            before = sum(
+                v for d, v in self._final(c, self.today()).items() if d < change.spend.first_day
+            )
+            c.cap_minor = before + change.spend.total_minor
         return ExecutionResult("succeeded", c.ref, self._changed_body(c))
 
     async def execute(self, account: Account, action: ApprovedAction) -> ExecutionResult:

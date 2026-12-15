@@ -16,6 +16,7 @@ function pause(scope_type: Pause["scope_type"], brand_id: string | null = null, 
     released_by: null,
     released_at: null,
     release_reason: null,
+    pause_platform: false,
   };
 }
 

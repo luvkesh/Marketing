@@ -14,7 +14,8 @@ from mos.governance.catalog import ACTION_TYPES
 
 Decision = Literal["allow", "needs_approval", "deny"]
 IntegrationState = Literal["connected", "not_connected", "token_expired", "scope_missing"]
-RequesterType = Literal["user", "agent"]
+# "pause": an active pause asking for a safety action itself (ref: the pause's id).
+RequesterType = Literal["user", "agent", "pause"]
 
 
 @dataclass(frozen=True)
@@ -84,16 +85,17 @@ def evaluate(request: GatewayRequest, facts: Facts) -> Verdict:
     def deny(step: str, code: str, message: str) -> Verdict:
         return Verdict("deny", (*approvals, Reason(step, code, message)), level)
 
+    action = ACTION_TYPES.get(request.action_type)
+    safety = action is not None and action.safety
     # 1. Pause: nothing runs in a suspended organization or under an active pause, whoever
-    # asks.
-    if facts.suspended:
+    # asks, but a safety action, which only stops something.
+    if facts.suspended and not safety:
         return deny(
             "pause", "organization_suspended", "the organization is suspended by the platform"
         )
-    if facts.paused_at is not None:
+    if facts.paused_at is not None and not safety:
         return deny("pause", "paused", f"actions are paused at {facts.paused_at} scope")
 
-    action = ACTION_TYPES.get(request.action_type)
     if action is None:
         return deny("catalogue", "unknown_action_type", f"unknown action {request.action_type}")
     if request.department not in action.departments:
@@ -112,8 +114,12 @@ def evaluate(request: GatewayRequest, facts: Facts) -> Verdict:
             + facts.integration.replace("_", " "),
         )
 
-    # 3. Authority.
-    if agent:
+    # 3. Authority. A pause asks only for safety actions.
+    by_pause = request.requester.type == "pause"
+    if by_pause:
+        if not safety:
+            return deny("authority", "pause_safety_only", "a pause asks only for safety actions")
+    elif agent:
         if action.always_human:
             return deny("authority", "always_human", f"{action.key} is always done by a person")
         if action.key not in request.requester.delegated:
@@ -157,10 +163,11 @@ def evaluate(request: GatewayRequest, facts: Facts) -> Verdict:
                 )
             )
 
-    # 5. Policy rules.
-    if facts.policy_denials:
+    # 5. Policy rules; a pause's own safety action is that pause's decision.
+    if facts.policy_denials and not by_pause:
         return Verdict("deny", (*approvals, *facts.policy_denials), level)
-    approvals.extend(facts.policy_approvals)
+    if not by_pause:
+        approvals.extend(facts.policy_approvals)
 
     # 6. Budget: hard limits apply to everyone at every level.
     if action.spends:

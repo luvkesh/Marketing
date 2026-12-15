@@ -37,6 +37,7 @@ from mos.governance.models import (
     PauseSwitch,
     PlatformPause,
 )
+from mos.outbox import service as outbox
 
 DEFAULT_LEVEL = autonomy.DEFAULT_LEVEL
 # How long a spending action's hold lasts once it may run (allowed, or approved before its
@@ -159,8 +160,10 @@ async def pause(
     brand_id: UUID | None,
     scope_key: str | None,
     reason: str,
+    pause_platform: bool = False,
 ) -> tuple[PauseSwitch, bool]:
-    """Activate a pause. Activating one that is already active returns it unchanged."""
+    """Activate a pause. Activating one that is already active returns it unchanged, except
+    that asking to also pause the platform's campaigns turns that on for it."""
     if ctx.user_id is None:
         raise ProblemError(403, "forbidden", "only people change governance settings")
     await session.execute(
@@ -180,6 +183,10 @@ async def pause(
         )
     )
     if existing is not None:
+        if pause_platform and not existing.pause_platform:
+            existing.pause_platform = True
+            await session.flush()
+            await _pause_event(session, ctx, existing, "governance.pause.platform_requested")
         return existing, False
     switch = PauseSwitch(
         organization_id=ctx.org_id,
@@ -188,28 +195,43 @@ async def pause(
         scope_key=scope_key,
         reason=reason,
         activated_by=ctx.user_id,
+        pause_platform=pause_platform,
     )
     session.add(switch)
     await session.flush()
-    await audit.record(
-        session,
-        ctx,
-        "governance.pause.activated",
-        "pause_switch",
-        switch.id,
-        {"scope": scope_type, "brand_id": brand_id and str(brand_id), "key": scope_key},
-    )
+    await _pause_event(session, ctx, switch, "governance.pause.activated")
     return switch, True
 
 
+async def _pause_event(
+    session: AsyncSession, ctx: OrgContext, switch: PauseSwitch, kind: str
+) -> None:
+    """Audited, and on the event stream: the relay starts ``CampaignPause`` for a pause that
+    also pauses the platform's campaigns."""
+    body: dict[str, Any] = {
+        "scope": switch.scope_type,
+        "brand_id": switch.brand_id and str(switch.brand_id),
+        "key": switch.scope_key,
+        "pause_platform": switch.pause_platform,
+    }
+    await audit.record(session, ctx, kind, "pause_switch", switch.id, body)
+    await outbox.emit(session, ctx, kind, "pause_switch", switch.id, body, brand_id=switch.brand_id)
+
+
 async def break_glass(
-    session: AsyncSession, ctx: OrgContext, reason: str
+    session: AsyncSession, ctx: OrgContext, reason: str, pause_platform: bool = False
 ) -> tuple[PauseSwitch, bool]:
     """The emergency stop: any member pauses the whole organization (the caller checks MFA
     step-up). Audited as its own action, so a review can tell it from an ordinary pause;
     using it again while the organization is paused returns that pause."""
     switch, created = await pause(
-        session, ctx, scope_type="org", brand_id=None, scope_key=None, reason=reason
+        session,
+        ctx,
+        scope_type="org",
+        brand_id=None,
+        scope_key=None,
+        reason=reason,
+        pause_platform=pause_platform,
     )
     await audit.record(
         session,
@@ -246,6 +268,16 @@ async def release(
         "pause_switch",
         switch.id,
         {"scope": switch.scope_type, "reason": reason},
+    )
+    # On the stream only: releasing a pause resumes nothing on its own.
+    await outbox.emit(
+        session,
+        ctx,
+        "governance.pause.released",
+        "pause_switch",
+        switch.id,
+        {"scope": switch.scope_type, "pause_platform": switch.pause_platform},
+        brand_id=switch.brand_id,
     )
     return switch
 

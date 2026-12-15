@@ -59,6 +59,10 @@ export default async function EmergencyStop({
             <Field id="stop-reason" label="What is going wrong?">
               <Input id="stop-reason" name="reason" minLength={3} maxLength={500} required />
             </Field>
+            <label className="flex items-start gap-2 text-sm">
+              <input type="checkbox" name="pause_platform" className="mt-1" />
+              <span>Also pause every running ad campaign on the ad platforms.</span>
+            </label>
           </ActionForm>
         </Card>
       )}

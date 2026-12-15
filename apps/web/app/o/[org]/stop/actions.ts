@@ -14,7 +14,7 @@ export async function stopEverything(org: string, _prev: FormState, form: FormDa
   const client = await api(path);
   const result = await client.POST("/api/v1/orgs/{org_id}/governance/pauses/break-glass", {
     params: { path: { org_id: org } },
-    body: { reason },
+    body: { reason, pause_platform: form.get("pause_platform") === "on" },
   });
   if (result.error) return problemState(result.error);
   revalidatePath(`/o/${org}`, "layout");

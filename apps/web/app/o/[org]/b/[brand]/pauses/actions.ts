@@ -32,6 +32,7 @@ export async function activatePause(
       brand_id: scope === "org" ? null : brandId,
       scope_key: scope === "department" || scope === "channel" ? key : null,
       reason,
+      pause_platform: form.get("pause_platform") === "on",
     },
   });
   if (result.error) return problemState(result.error);

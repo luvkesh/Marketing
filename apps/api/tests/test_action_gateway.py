@@ -135,6 +135,44 @@ def test_pause_denies_everyone_first(scope: str) -> None:
         )
 
 
+def by_pause() -> Requester:
+    return Requester("pause", "pause-1")
+
+
+@pytest.mark.parametrize("scope", ["global", "org", "brand", "department", "channel", "campaign"])
+def test_a_safety_action_runs_under_a_pause_and_a_suspension(scope: str) -> None:
+    action = ACTION_TYPES["ads.pause"]
+    assert action.safety
+    assert [k for k, a in ACTION_TYPES.items() if a.safety] == ["ads.pause"]
+    stopped = replace(CLEAR, paused_at=scope, suspended=True)
+    for requester in (person(action.permission), by_pause()):
+        assert evaluate(request(action, requester, "meta_ads"), stopped).decision == "allow"
+    # Its other steps still hold: a person needs the permission, the account a connection.
+    assert codes(evaluate(request(action, person(), "meta_ads"), stopped)) == ["missing_permission"]
+    assert codes(
+        evaluate(
+            request(action, by_pause(), "meta_ads"), replace(stopped, integration="not_connected")
+        )
+    ) == ["integration_not_connected"]
+
+
+def test_a_pause_asks_only_for_safety_actions_and_its_policy_is_the_pause() -> None:
+    for key, action in ACTION_TYPES.items():
+        verdict = evaluate(request(action, by_pause()), CLEAR)
+        if action.safety:
+            assert verdict.decision == "allow", key
+        else:
+            assert codes(verdict)[-1] in ("pause_safety_only",), key
+    ruled = replace(
+        CLEAR,
+        policy_denials=(Reason("policy", "blocked", "x"),),
+        policy_approvals=(Reason("policy", "review", "y"),),
+    )
+    action = ACTION_TYPES["ads.pause"]
+    assert evaluate(request(action, by_pause()), ruled).decision == "allow"
+    assert evaluate(request(action, person(action.permission)), ruled).decision == "deny"
+
+
 def test_suspended_organization_denies_everyone_before_anything_else() -> None:
     action = ACTION_TYPES["content.publish"]
     for requester in (person(action.permission), agent(action.key)):
@@ -239,6 +277,7 @@ facts_strategy = st.builds(
 requester_strategy = st.one_of(
     st.builds(lambda p: person(*p), st.frozensets(st.sampled_from(sorted(PERMISSIONS)))),
     st.builds(lambda d: agent(*d), st.frozensets(st.sampled_from(ALL_TYPES))),
+    st.just(Requester("pause", "pause-1")),
 )
 
 
@@ -247,20 +286,22 @@ def test_allow_needs_every_condition(key: str, requester: Requester, facts: Fact
     action = ACTION_TYPES[key]
     verdict = evaluate(request(action, requester), facts)
     if verdict.decision == "allow":
-        assert not facts.suspended
-        assert facts.paused_at is None
+        assert action.safety or not facts.suspended
+        assert action.safety or facts.paused_at is None
         assert not action.needs_integration or facts.integration == "connected"
-        assert not facts.policy_denials
-        assert not facts.policy_approvals
+        assert requester.type == "pause" or not facts.policy_denials
+        assert requester.type == "pause" or not facts.policy_approvals
         assert not action.spends or facts.budget_reserved
-        if requester.type == "agent":
+        if requester.type == "pause":
+            assert action.safety
+        elif requester.type == "agent":
             assert not action.always_human
             assert key in requester.delegated
             assert facts.autonomy_level >= action.allow_from_level
             assert not (action.spends and facts.first_spend)
         else:
             assert action.permission in requester.permissions
-    if facts.suspended or facts.paused_at is not None:
+    if (facts.suspended or facts.paused_at is not None) and not action.safety:
         assert verdict.decision == "deny"
     if requester.type == "agent" and facts.autonomy_level == 1:
         assert verdict.decision == "deny"

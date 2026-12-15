@@ -798,3 +798,33 @@ class AdCampaignRequest(BaseModel):
     @property
     def workflow_id(self) -> str:
         return f"ad-campaign:{self.campaign_id}:{self.launch}"
+
+
+class CampaignPauseRequest(BaseModel):
+    """Pause every active paid campaign under a pause on the ad platforms (``CampaignPause``,
+    backlog 7.8.1). Started by the outbox relay for a pause that also pauses them."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    pause_id: UUID
+    # Waits before trying again are the engine's (rate limits, unknown outcomes) times this.
+    retry_scale: float = Field(default=1.0, gt=0, le=1.0)
+    rounds_per_run: int = Field(default=200, ge=1, le=1000)
+
+    @property
+    def workflow_id(self) -> str:
+        return f"campaign-pause:{self.pause_id}"
+
+
+class CampaignPauseRound(BaseModel):
+    paused: int
+    failed: int
+    pending: int
+    retry_after_seconds: float | None = None
+
+
+class CampaignPauseReport(BaseModel):
+    # Paused by this pause over every round; failed ones stay active (look in the account).
+    paused: int
+    failed: int
+    rounds: int

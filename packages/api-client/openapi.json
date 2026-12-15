@@ -3477,6 +3477,12 @@
       "BreakGlassIn": {
         "additionalProperties": false,
         "properties": {
+          "pause_platform": {
+            "default": false,
+            "description": "Also pause every active paid campaign on the ad platforms.",
+            "title": "Pause Platform",
+            "type": "boolean"
+          },
           "reason": {
             "maxLength": 500,
             "minLength": 3,
@@ -15022,6 +15028,12 @@
             ],
             "title": "Brand Id"
           },
+          "pause_platform": {
+            "default": false,
+            "description": "Also pause every active paid campaign in its scope on the ad platform (each an ads.pause asked by the pause itself, verified by read). Releasing the pause resumes none of them.",
+            "title": "Pause Platform",
+            "type": "boolean"
+          },
           "reason": {
             "maxLength": 500,
             "minLength": 3,
@@ -15091,6 +15103,10 @@
             "title": "Id",
             "type": "string"
           },
+          "pause_platform": {
+            "title": "Pause Platform",
+            "type": "boolean"
+          },
           "reason": {
             "title": "Reason",
             "type": "string"
@@ -15156,7 +15172,8 @@
           "activated_at",
           "released_by",
           "released_at",
-          "release_reason"
+          "release_reason",
+          "pause_platform"
         ],
         "title": "PauseOut",
         "type": "object"

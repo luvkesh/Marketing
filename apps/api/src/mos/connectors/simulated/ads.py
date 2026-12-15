@@ -46,6 +46,7 @@ from mos.connectors.sdk import (
     AdBudget,
     AdCampaignRead,
     Ads,
+    AdSpendRead,
     ApprovedAction,
     CapabilityProfile,
     ConnectorError,
@@ -339,8 +340,9 @@ class _SimulatedAds:
         if resource != ads.SPEND:
             raise PermanentError(f"unknown resource {resource!r}")
         raw = self._spend_raw(a, window)
+        days = self._read_spend(raw, a.currency)
         drafts: list[ObservationDraft] = []
-        for d in self._read_spend(raw, a.currency):
+        for d in days:
             common: dict[str, Any] = {
                 "period_start": d.day,
                 "period_end": d.day,
@@ -355,7 +357,8 @@ class _SimulatedAds:
             for key, value in (("impressions", d.impressions), ("clicks", d.clicks)):
                 if value is not None:
                     drafts.append(ObservationDraft(key, value=value, **common))
-        return SyncResult(raw, "application/json", tuple(drafts))
+        read = AdSpendRead(a.currency, TIME_ZONE, self.today(), days)
+        return SyncResult(raw, "application/json", tuple(drafts), ad_spend=read)
 
     def _find(self, a: _AdAccount, ref: str) -> _Campaign:
         found = next((c for c in a.campaigns if c.ref == ref and c.status != "removed"), None)

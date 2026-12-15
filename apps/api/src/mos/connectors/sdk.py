@@ -385,6 +385,30 @@ class InboundMessage:
 
 
 @dataclass(frozen=True)
+class SpendDay:
+    """What one campaign spent on one day in the ad account's time zone, as the platform
+    reports it now (it may still change for ``settlement_days``)."""
+
+    campaign_ref: str
+    day: date
+    spend_minor: int
+    impressions: int | None = None
+    clicks: int | None = None
+
+
+@dataclass(frozen=True)
+class AdSpendRead:
+    """An ad account's spend per campaign and day (resource ``campaign_spend``), for the
+    budget ledger (backlog 7.1.3). ``today`` is the platform's day in the account's time
+    zone when it was read: a day older than ``settlement_days`` before it is final."""
+
+    currency: str
+    time_zone: str
+    today: date
+    days: tuple[SpendDay, ...]
+
+
+@dataclass(frozen=True)
 class SyncResult:
     # The platform's response, stored unchanged so every number traces back to it.
     raw: bytes
@@ -398,6 +422,9 @@ class SyncResult:
     whatsapp_templates: tuple[TemplateRead, ...] | None = None
     # Messages customers sent the account's WhatsApp number (resource ``messages``).
     whatsapp_messages: tuple[InboundMessage, ...] = ()
+    # An ad account's spend per campaign and day (resource ``campaign_spend``), for the
+    # budget ledger; the same numbers go to measurement as observations.
+    ad_spend: AdSpendRead | None = None
 
 
 @dataclass(frozen=True)
@@ -665,18 +692,6 @@ class AdCampaignRead:
     last_day: date | None = None
     # What the product named it by (``mos.connectors.ads.tag``), for campaigns it made.
     tag: str | None = None
-
-
-@dataclass(frozen=True)
-class SpendDay:
-    """What one campaign spent on one day in the ad account's time zone, as the platform
-    reports it now (it may still change for ``settlement_days``)."""
-
-    campaign_ref: str
-    day: date
-    spend_minor: int
-    impressions: int | None = None
-    clicks: int | None = None
 
 
 class AdsConnector(Connector, Protocol):

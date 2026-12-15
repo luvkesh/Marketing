@@ -5,14 +5,17 @@ import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { actionLabel } from "@/lib/approvals";
 import {
+  adChannelLabel,
   BUDGET_OWNER_ROLES,
   budgetMessage,
+  countedLine,
   GOVERNING_ROLES,
   leftLine,
   periodLabel,
   RELEASE_REASON,
   RESERVATION_STATUS,
   scopeLabel,
+  spentLine,
   usedLine,
   usedPercent,
   windowLabel,
@@ -50,6 +53,19 @@ export default async function BudgetDetail({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns", { params: { path: { org_id: org, brand_id: brand } } })
       .then((r) => data(r, base)),
   ]);
+  const [spend, accounts] = await Promise.all([
+    b.current
+      ? client
+          .GET("/api/v1/orgs/{org_id}/budgets/{budget_id}/spend", {
+            params: { path: { org_id: org, budget_id: id }, query: { window_start: b.current.start } },
+          })
+          .then((r) => data(r, base))
+      : Promise.resolve([]),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path: { org_id: org, brand_id: brand } } })
+      .then((r) => data(r, base)),
+  ]);
+  const accountName = (x: string | null) => (x ? accounts.find((a) => a.id === x)?.display_name : undefined);
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const active = b.status === "active";
   const canChange = active && GOVERNING_ROLES.includes(role);
@@ -107,6 +123,7 @@ export default async function BudgetDetail({
               <span>
                 {usedLine(b.current, b.currency)}. {leftLine(b.current, b.currency)}.
               </span>
+              <span className="text-[13px] text-fg-muted">{spentLine(b.current, b.currency)}.</span>
             </div>
           ) : null}
         </Card>
@@ -115,7 +132,9 @@ export default async function BudgetDetail({
           <h2 className="px-4 pt-4 font-medium">By period</h2>
           <p className="px-4 pb-2 text-[13px] text-fg-muted">
             Held: reserved for requests that have not run yet. Committed: reserved by actions that ran. A hold the
-            request no longer needs is released, and an expired one counts nothing.
+            request no longer needs is released, and an expired one counts nothing. Spent: what the ad platforms
+            report, estimated until they stop revising the day. Each campaign counts the larger of what is reserved
+            for it and what it spent.
           </p>
           {windows.length === 0 ? (
             <div className="p-4">
@@ -128,6 +147,8 @@ export default async function BudgetDetail({
                   <th className="px-4 py-2 font-medium">Period</th>
                   <th className="px-4 py-2 text-right font-medium">Committed</th>
                   <th className="px-4 py-2 text-right font-medium">Held</th>
+                  <th className="px-4 py-2 text-right font-medium">Spent</th>
+                  <th className="px-4 py-2 text-right font-medium">Counted</th>
                   <th className="px-4 py-2 text-right font-medium">Left</th>
                 </tr>
               </thead>
@@ -137,6 +158,11 @@ export default async function BudgetDetail({
                     <td className="px-4 py-2">{windowLabel(w)}</td>
                     <td className="px-4 py-2 text-right tabular-nums">{money(w.committed_minor)}</td>
                     <td className="px-4 py-2 text-right tabular-nums">{money(w.held_minor)}</td>
+                    <td className="px-4 py-2 text-right tabular-nums">
+                      {money(w.estimated_minor + w.confirmed_minor)}
+                      {w.estimated_minor > 0 ? <span className="block text-[12px] text-fg-muted">not all confirmed</span> : null}
+                    </td>
+                    <td className="px-4 py-2 text-right tabular-nums">{money(w.used_minor)}</td>
                     <td className="px-4 py-2 text-right tabular-nums">{leftLine(w, b.currency)}</td>
                   </tr>
                 ))}
@@ -144,6 +170,41 @@ export default async function BudgetDetail({
             </table>
           )}
         </Card>
+
+        {b.current ? (
+          <Card role="region" aria-label="Ad campaigns" className="flex flex-col gap-3">
+            <h2 className="font-medium">Ad campaigns, {windowLabel(b.current)}</h2>
+            {spend.length === 0 ? (
+              <EmptyState title="No ad campaign has reserved or spent anything in this period" />
+            ) : (
+              <ul className="flex flex-col gap-2 text-sm">
+                {spend.map((c, i) => (
+                  <li
+                    key={c.campaign_ref ?? `hidden-${i}`}
+                    className="flex flex-col gap-1 border-b border-border pb-2 last:border-0"
+                  >
+                    <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <span className="tabular-nums font-medium">{money(c.counted_minor)}</span>
+                      <span>
+                        {c.campaign_ref
+                          ? `${adChannelLabel(c.channel)} campaign ${c.campaign_ref}`
+                          : "A campaign in another brand"}
+                      </span>
+                      {accountName(c.integration_account_id) ? (
+                        <span className="text-[13px] text-fg-muted">{accountName(c.integration_account_id)}</span>
+                      ) : null}
+                      {c.reserved_minor === 0 ? <Badge tone="warning">Not reserved</Badge> : null}
+                    </span>
+                    <span className="text-[13px] text-fg-muted">
+                      {countedLine(c, b.currency)}. {spentLine(c, b.currency)}
+                      {c.last_read_at ? `, read ${when(c.last_read_at)}` : ""}.
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        ) : null}
 
         <Card role="region" aria-label="Reservations" className="flex flex-col gap-3">
           <h2 className="font-medium">Reservations</h2>

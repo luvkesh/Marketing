@@ -5725,6 +5725,106 @@
         "title": "CampaignPatch",
         "type": "object"
       },
+      "CampaignSpendOut": {
+        "properties": {
+          "brand_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brand Id"
+          },
+          "campaign_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The platform's campaign id; None for a brand you cannot see.",
+            "title": "Campaign Ref"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "confirmed_minor": {
+            "title": "Confirmed Minor",
+            "type": "integer"
+          },
+          "counted_minor": {
+            "description": "The larger of reserved and spent.",
+            "title": "Counted Minor",
+            "type": "integer"
+          },
+          "days": {
+            "description": "Days with spend read in this window.",
+            "title": "Days",
+            "type": "integer"
+          },
+          "estimated_minor": {
+            "title": "Estimated Minor",
+            "type": "integer"
+          },
+          "integration_account_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Integration Account Id"
+          },
+          "last_read_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Read At"
+          },
+          "reserved_minor": {
+            "description": "Held and committed for it in this window.",
+            "title": "Reserved Minor",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "campaign_ref",
+          "brand_id",
+          "channel",
+          "integration_account_id",
+          "reserved_minor",
+          "estimated_minor",
+          "confirmed_minor",
+          "counted_minor",
+          "days",
+          "last_read_at"
+        ],
+        "title": "CampaignSpendOut",
+        "type": "object"
+      },
       "ChainReportOut": {
         "properties": {
           "events_checked": {
@@ -24586,11 +24686,21 @@
             "title": "Committed Minor",
             "type": "integer"
           },
+          "confirmed_minor": {
+            "description": "Spend on days the platforms no longer revise.",
+            "title": "Confirmed Minor",
+            "type": "integer"
+          },
           "end": {
             "description": "Excluded: the window's last day is the one before.",
             "format": "date",
             "title": "End",
             "type": "string"
+          },
+          "estimated_minor": {
+            "description": "Spend ad platforms reported for days they may still revise.",
+            "title": "Estimated Minor",
+            "type": "integer"
           },
           "held_minor": {
             "description": "Held for requests not yet executed, not expired.",
@@ -24602,7 +24712,7 @@
             "type": "integer"
           },
           "remaining_minor": {
-            "description": "Below zero only on a soft budget passed with approval.",
+            "description": "Below zero on a soft budget passed with approval, or when campaigns the product did not reserve for spend past the limit.",
             "title": "Remaining Minor",
             "type": "integer"
           },
@@ -24610,6 +24720,11 @@
             "format": "date",
             "title": "Start",
             "type": "string"
+          },
+          "used_minor": {
+            "description": "What the gateway counts: holds of requests without a campaign yet, and for each ad campaign the larger of its reservations and its spend.",
+            "title": "Used Minor",
+            "type": "integer"
           }
         },
         "required": [
@@ -24618,6 +24733,9 @@
           "limit_minor",
           "held_minor",
           "committed_minor",
+          "estimated_minor",
+          "confirmed_minor",
+          "used_minor",
           "remaining_minor"
         ],
         "title": "WindowOut",
@@ -46487,6 +46605,79 @@
           }
         ],
         "summary": "List Revisions",
+        "tags": [
+          "budgets"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/budgets/{budget_id}/spend": {
+      "get": {
+        "description": "The ad campaigns that use up one window of the budget: what is reserved for each,\nwhat it spent (estimated and confirmed) and what the budget counts.",
+        "operationId": "list_spend_api_v1_orgs__org_id__budgets__budget_id__spend_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "budget_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Budget Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "window_start",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Window Start",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CampaignSpendOut"
+                  },
+                  "title": "Response List Spend Api V1 Orgs  Org Id  Budgets  Budget Id  Spend Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Spend",
         "tags": [
           "budgets"
         ]

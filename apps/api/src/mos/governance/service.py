@@ -631,12 +631,15 @@ async def _budget_facts(
         campaign_id = UUID(str(campaign)) if campaign else None
     except ValueError:
         campaign_id = None
+    named = req.payload.get("campaign_ref")
     plan = await ledger.check(
         session,
         brand_id=req.brand_id,
         channel=req.channel,
         campaign_id=campaign_id,
         exposure=exposure,
+        # A change to a campaign names it; a new one is named once the platform made it.
+        campaign_ref=named if isinstance(named, str) and 0 < len(named) <= 300 else None,
     )
     if plan.refusal is not None:
         return replace(

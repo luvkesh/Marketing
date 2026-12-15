@@ -236,6 +236,15 @@ async def record(
     if result.status == "failed" and execution.batch == 0 and kind is not None and kind.spends:
         # Nothing was spent: the platform refused. An unknown outcome keeps its commitment.
         await ledger.release(session, redeemed.request.id, "failed")
+    if (
+        result.status == "succeeded"
+        and result.platform_ref
+        and kind is not None
+        and kind.spends
+        and not kind.batched
+    ):
+        # The campaign the holds are for, so its spend counts against them (7.1.3).
+        await ledger.link(session, redeemed.request.id, result.platform_ref)
     await audit.record(
         session,
         ctx,

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   type Budget,
   budgetMessage,
+  countedLine,
   dayBefore,
   leftLine,
   loosens,
@@ -10,6 +11,7 @@ import {
   readBudgetForm,
   readChangeForm,
   scopeLabel,
+  spentLine,
   usedLine,
   usedPercent,
   windowLabel,
@@ -55,14 +57,55 @@ describe("budgets", () => {
     );
   });
 
-  it("writes out what is used and left, and what an approval let pass", () => {
-    const w = { start: "2027-01-01", end: "2027-02-01", limit_minor: 500_000, held_minor: 20_000, committed_minor: 30_000, remaining_minor: 450_000 };
+  it("writes out what is used and left, and how far past the limit", () => {
+    const w = {
+      start: "2027-01-01",
+      end: "2027-02-01",
+      limit_minor: 500_000,
+      held_minor: 20_000,
+      committed_minor: 30_000,
+      estimated_minor: 0,
+      confirmed_minor: 0,
+      used_minor: 50_000,
+      remaining_minor: 450_000,
+    };
     expect(usedLine(w, "INR")).toBe("₹500.00 used of ₹5,000.00");
     expect(leftLine(w, "INR")).toBe("₹4,500.00 left");
     expect(usedPercent(w)).toBe(10);
-    const over = { ...w, held_minor: 530_000, remaining_minor: -60_000 };
-    expect(leftLine(over, "INR")).toBe("₹600.00 over, with approval");
+    const over = { ...w, used_minor: 560_000, remaining_minor: -60_000 };
+    expect(leftLine(over, "INR")).toBe("₹600.00 over the limit");
     expect(usedPercent(over)).toBe(100);
+  });
+
+  it("writes out what the platforms report was spent", () => {
+    expect(spentLine({ estimated_minor: 0, confirmed_minor: 0 }, "INR")).toBe("No spend reported");
+    expect(spentLine({ estimated_minor: 0, confirmed_minor: 100_000 }, "INR")).toBe("₹1,000.00 spent, all confirmed");
+    expect(spentLine({ estimated_minor: 35_000, confirmed_minor: 0 }, "INR")).toBe("₹350.00 spent, not yet confirmed");
+    expect(spentLine({ estimated_minor: 250_000, confirmed_minor: 100_000 }, "INR")).toBe(
+      "₹3,500.00 spent, ₹1,000.00 of it confirmed",
+    );
+  });
+
+  it("says why a campaign counts what it does", () => {
+    const c = {
+      campaign_ref: "c-1",
+      brand_id: null,
+      channel: "meta_ads",
+      integration_account_id: null,
+      reserved_minor: 300_000,
+      estimated_minor: 200_000,
+      confirmed_minor: 0,
+      counted_minor: 300_000,
+      days: 1,
+      last_read_at: null,
+    };
+    expect(countedLine(c, "INR")).toBe("₹3,000.00 reserved counts until it spends more");
+    expect(countedLine({ ...c, estimated_minor: 350_000, counted_minor: 350_000 }, "INR")).toBe(
+      "Spent ₹3,500.00, more than the ₹3,000.00 reserved: what it spent counts",
+    );
+    expect(countedLine({ ...c, reserved_minor: 0, counted_minor: 200_000 }, "INR")).toBe(
+      "Nothing reserved for it: all ₹2,000.00 it spent counts",
+    );
   });
 
   it("reads the new-budget form as the API takes it", () => {

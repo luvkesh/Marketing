@@ -30,6 +30,8 @@ from mos.outbox import service as outbox
 
 RECORDED: Final = "budget.spend_recorded"
 READ: Final = "budget.spend_read"
+# A campaign runs at most a year at a time (mos.connectors.ads.MAX_DAYS).
+MAX_DAYS_SHOWN: Final = 400
 
 
 @dataclass(frozen=True)
@@ -164,3 +166,19 @@ async def record(
         )
     await _read(session, ctx, brand_id, integration_account_id, sync_run_id, out)
     return out
+
+
+async def of_campaign(
+    session: AsyncSession, integration_account_id: UUID, campaign_ref: str
+) -> list[SpendRecord]:
+    """What one campaign of an ad account spent, day by day, oldest first."""
+    rows = await session.scalars(
+        select(SpendRecord)
+        .where(
+            SpendRecord.integration_account_id == integration_account_id,
+            SpendRecord.campaign_ref == campaign_ref,
+        )
+        .order_by(SpendRecord.day)
+        .limit(MAX_DAYS_SHOWN)
+    )
+    return list(rows)

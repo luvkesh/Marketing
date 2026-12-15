@@ -1,0 +1,43 @@
+import { Field, Input, Select, Textarea } from "@mos/ui";
+
+import { DIRECTIONS } from "@/lib/ads";
+
+/** Why, on what data and expecting what: every launch and change of a paid campaign says so. */
+export function DecisionFields({ prefix = "", kpi, refs }: { prefix?: string; kpi: string; refs: string }) {
+  const id = (name: string) => `${prefix}${name}`;
+  return (
+    <fieldset className="flex flex-col gap-3 rounded border border-border p-3">
+      <legend className="px-1 text-sm font-medium">The decision</legend>
+      <Field id={id("rationale")} label="Why" hint="What you saw and why this should help, in a sentence or two.">
+        <Textarea id={id("rationale")} name={id("rationale")} required minLength={10} maxLength={2000} rows={2} />
+      </Field>
+      <Field
+        id={id("data_refs")}
+        label="Based on"
+        hint="Comma separated: kpi:<key>, spend:<id>, observation:<id>, calculation:<id> or ad_campaign:<id>."
+      >
+        <Input id={id("data_refs")} name={id("data_refs")} required maxLength={2000} defaultValue={refs} />
+      </Field>
+      <div className="grid gap-3 sm:grid-cols-4">
+        <Field id={id("kpi_key")} label="Expected: KPI">
+          <Input id={id("kpi_key")} name={id("kpi_key")} required maxLength={80} defaultValue={kpi} />
+        </Field>
+        <Field id={id("direction")} label="Expected: it">
+          <Select id={id("direction")} name={id("direction")} defaultValue="decrease">
+            {DIRECTIONS.map((d) => (
+              <option key={d.value} value={d.value}>
+                {d.label}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Field id={id("by")} label="Expected: by or to" hint="Percent for up or down, the value otherwise.">
+          <Input id={id("by")} name={id("by")} required maxLength={20} inputMode="decimal" />
+        </Field>
+        <Field id={id("within_days")} label="Expected: within days">
+          <Input id={id("within_days")} name={id("within_days")} type="number" min={1} max={90} required defaultValue="7" />
+        </Field>
+      </div>
+    </fieldset>
+  );
+}

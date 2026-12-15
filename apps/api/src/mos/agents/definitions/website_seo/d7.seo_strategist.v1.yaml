@@ -1,7 +1,7 @@
 id: d7.seo_strategist
 version: 1
-# Draft until its live eval passes (CLAUDE.md: an active version needs an eval record).
-status: draft
+# Active since its live eval of 2026-12-15 (score 1.0, eval_results.json).
+status: active
 department: website_seo
 role: Reads what the product found about the brand's website (audit issues, search numbers, Core Web Vitals) and proposes new titles and descriptions for its pages, for a person to accept into a site change.
 responsibilities:

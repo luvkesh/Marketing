@@ -89,6 +89,13 @@ async def ready(t: Team, test_db: DbHandles) -> tuple[dict[str, Any], dict[str, 
     return account, adaptation
 
 
+async def many(t: Team, path: str, who: str = "marketer") -> list[dict[str, Any]]:
+    r = await t.call(who, "GET", path)
+    assert r.status_code == 200, r.text
+    out: list[dict[str, Any]] = r.json()
+    return out
+
+
 async def draft(t: Team, b: dict[str, Any], who: str = "marketer") -> Response:
     return await t.call(who, "POST", "/ad-campaigns", b)
 
@@ -137,9 +144,9 @@ async def test_a_draft_comes_with_its_launch_decision_and_its_checks(
     }
     assert decision["proposed_by_type"] == "user"
 
-    listed = await t.made("viewer", "GET", "/ad-campaigns", None)
+    listed = await many(t, "/ad-campaigns", "viewer")
     assert [x["id"] for x in listed] == [c["id"]]
-    decisions = await t.made("viewer", "GET", f"/ad-campaigns/{c['id']}/decisions", None)
+    decisions = await many(t, f"/ad-campaigns/{c['id']}/decisions", "viewer")
     assert [d["id"] for d in decisions] == [decision["id"]]
 
     ctx = OrgContext(org_id=UUID(t.org), actor_type="system", actor_id=None)
@@ -180,7 +187,7 @@ async def test_a_launch_without_rationale_data_refs_or_expected_outcome_is_refus
     for ref in ("kpi:no_such_kpi", f"observation:{uuid4()}", "spend:not-an-id"):
         r = await draft(t, body(account, adaptation, launch=launch(data_refs=[ref])))
         assert problem(r) == (422, "unknown_data_ref"), r.text
-    assert await t.made("marketer", "GET", "/ad-campaigns", None) == []
+    assert await many(t, "/ad-campaigns") == []
 
     # The database refuses one too, whoever writes it.
     made = await draft(t, body(account, adaptation))
@@ -312,7 +319,7 @@ async def test_a_cancelled_draft_withdraws_its_launch_and_stays_on_record(
     cancelled = await t.made("marketer", "POST", f"{path}/cancel", {"version": 1})
     assert (cancelled["status"], cancelled["version"]) == ("cancelled", 2)
     assert cancelled["cancelled_at"] is not None
-    decisions = await t.made("marketer", "GET", f"{path}/decisions", None)
+    decisions = await many(t, f"{path}/decisions")
     assert [d["status"] for d in decisions] == ["withdrawn"]
     for method, sub, b in (
         ("POST", "/cancel", {"version": 2}),
@@ -323,7 +330,7 @@ async def test_a_cancelled_draft_withdraws_its_launch_and_stays_on_record(
             409,
             "not_a_draft",
         )
-    listed = await t.made("marketer", "GET", "/ad-campaigns?status=cancelled", None)
+    listed = await many(t, "/ad-campaigns?status=cancelled")
     assert [x["id"] for x in listed] == [c["id"]]
 
 

@@ -235,6 +235,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Ad Campaigns
+         * @description Newest first.
+         */
+        get: operations["list_ad_campaigns_api_v1_orgs__org_id__brands__brand_id__ad_campaigns_get"];
+        put?: never;
+        /**
+         * Draft Ad Campaign
+         * @description A draft campaign from approved creative, with its proposed launch decision. 404 for
+         *     an account, content or planning campaign not of this brand; 409
+         *     ``integration_not_connected``; 422 ``not_an_ad_account``, ``currency_mismatch``,
+         *     ``unknown_objective``, ``budget_kind_not_offered``, ``unknown_kpi``,
+         *     ``invalid_schedule``, ``unknown_data_ref``, or a launch without its rationale, data
+         *     refs or expected outcome.
+         */
+        post: operations["draft_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Ad Campaign */
+        get: operations["get_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change Ad Campaign
+         * @description Change a draft (names the version read); its checks run again. 409 ``not_a_draft``,
+         *     ``version_conflict``; 422 as for a draft.
+         */
+        patch: operations["change_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Ad Campaign
+         * @description Drop a draft; its proposed launch is withdrawn. 409 ``not_a_draft``,
+         *     ``version_conflict``.
+         */
+        post: operations["cancel_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Recheck Ad Campaign
+         * @description Run a draft's policy checks again. 409 ``not_a_draft``.
+         */
+        post: operations["recheck_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__checks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Ad Decisions
+         * @description Oldest first: the launch, then every change.
+         */
+        get: operations["list_ad_decisions_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__decisions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptation-productions": {
         parameters: {
             query?: never;
@@ -4989,6 +5101,151 @@ export interface components {
             /** Last Run At */
             last_run_at: string | null;
         };
+        /** AdCampaignOut */
+        AdCampaignOut: {
+            /**
+             * Adaptation Id
+             * Format: uuid
+             */
+            adaptation_id: string;
+            /** Audience */
+            audience: {
+                [key: string]: unknown;
+            };
+            /**
+             * Brand Id
+             * Format: uuid
+             */
+            brand_id: string;
+            /** Budget Kind */
+            budget_kind: string;
+            /** Budget Minor */
+            budget_minor: number;
+            /** Campaign Id */
+            campaign_id: string | null;
+            /** Cancelled At */
+            cancelled_at: string | null;
+            /** Channel */
+            channel: string;
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+            /** Checks */
+            checks: components["schemas"]["mos__api__ads_routes__CheckOut"][];
+            /** Checks Passed */
+            checks_passed: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /** Currency */
+            currency: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * First Day
+             * Format: date
+             */
+            first_day: string;
+            /** Hypothesis */
+            hypothesis: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Integration Account Id
+             * Format: uuid
+             */
+            integration_account_id: string;
+            /** Kpi Key */
+            kpi_key: string;
+            /**
+             * Last Day
+             * Format: date
+             */
+            last_day: string;
+            /**
+             * Most Minor
+             * @description What it could cost by the platform's own rules: what launch reserves. None when the account no longer runs paid campaigns.
+             */
+            most_minor: number | null;
+            /** Name */
+            name: string;
+            /** Objective */
+            objective: string;
+            /** Platform Ref */
+            platform_ref: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "launching" | "active" | "paused" | "ended" | "failed" | "cancelled";
+            /**
+             * Time Zone
+             * @description The ad account's, as the platform reports it.
+             */
+            time_zone: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version */
+            version: number;
+        };
+        /** AdDecisionOut */
+        AdDecisionOut: {
+            /** Action Request Id */
+            action_request_id: string | null;
+            /**
+             * Ad Campaign Id
+             * Format: uuid
+             */
+            ad_campaign_id: string;
+            /** Change */
+            change: {
+                [key: string]: unknown;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Refs */
+            data_refs: string[];
+            /** Evaluate After */
+            evaluate_after: string | null;
+            expected_outcome: components["schemas"]["OutcomeOut"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Observed Outcome */
+            observed_outcome: {
+                [key: string]: unknown;
+            } | null;
+            /** Proposed By Ref */
+            proposed_by_ref: string;
+            /** Proposed By Type */
+            proposed_by_type: string;
+            /** Rationale */
+            rationale: string;
+            /** Status */
+            status: string;
+        };
         /** AdaptationIn */
         AdaptationIn: {
             /**
@@ -5692,22 +5949,6 @@ export interface components {
         AssetVersionUploadStarted: {
             upload: components["schemas"]["UploadTicket"];
             version: components["schemas"]["AssetVersionOut"];
-        };
-        /** AudienceIn */
-        AudienceIn: {
-            /**
-             * Definition
-             * @default {}
-             */
-            definition: {
-                [key: string]: unknown;
-            };
-            /** Description */
-            description?: string | null;
-            /** Journey Stage */
-            journey_stage?: ("awareness" | "consideration" | "conversion" | "retention" | "advocacy") | null;
-            /** Name */
-            name: string;
         };
         /** AudienceOut */
         AudienceOut: {
@@ -6694,44 +6935,25 @@ export interface components {
             /** Version */
             version: number;
         };
-        /** CampaignIn */
-        CampaignIn: {
-            /**
-             * Campaign Type
-             * @enum {string}
-             */
-            campaign_type: "always_on" | "launch" | "seasonal" | "promotion" | "brand_building" | "performance" | "other";
-            /** Description */
-            description?: string | null;
-            /**
-             * End Date
-             * @description Included; none = open-ended.
-             */
-            end_date?: string | null;
-            /**
-             * Kpi Keys
-             * @description Keys of the KPI registry.
-             */
-            kpi_keys?: string[];
+        /** CampaignChangeIn */
+        CampaignChangeIn: {
+            audience?: components["schemas"]["mos__ads__campaigns__AudienceIn"] | null;
+            /** Budget Kind */
+            budget_kind?: ("daily" | "lifetime") | null;
+            /** Budget Minor */
+            budget_minor?: number | null;
+            /** First Day */
+            first_day?: string | null;
+            /** Hypothesis */
+            hypothesis?: string | null;
+            /** Last Day */
+            last_day?: string | null;
             /** Name */
-            name: string;
-            /** Objective Ids */
-            objective_ids?: string[];
-            /**
-             * Parent Id
-             * @description Up to 4 levels; inside the parent's dates.
-             */
-            parent_id?: string | null;
-            /**
-             * Start Date
-             * Format: date
-             */
-            start_date: string;
-            /**
-             * Strategy Id
-             * @description An approved strategy version.
-             */
-            strategy_id?: string | null;
+            name?: string | null;
+            /** Objective */
+            objective?: string | null;
+            /** Version */
+            version: number;
         };
         /** CampaignMessageOut */
         CampaignMessageOut: {
@@ -7011,25 +7233,6 @@ export interface components {
              */
             why: ("no_address" | "no_consent" | "opted_out" | "suppressed") | null;
         };
-        /** CheckOut */
-        CheckOut: {
-            /** Check */
-            check: string;
-            /** Findings */
-            findings: components["schemas"]["FindingOut"][];
-            /**
-             * Outcome
-             * @enum {string}
-             */
-            outcome: "passed" | "failed" | "warned";
-            /**
-             * Severity
-             * @enum {string}
-             */
-            severity: "error" | "warning";
-            /** Version */
-            version: number;
-        };
         /** ChecksOut */
         ChecksOut: {
             /**
@@ -7038,7 +7241,7 @@ export interface components {
              */
             at: string;
             /** Checks */
-            checks: components["schemas"]["CheckOut"][];
+            checks: components["schemas"]["mos__api__website_routes__CheckOut"][];
             /**
              * Outcome
              * @enum {string}
@@ -7914,6 +8117,11 @@ export interface components {
         DownloadOut: {
             /** Url */
             url: string;
+        };
+        /** DraftOut */
+        DraftOut: {
+            campaign: components["schemas"]["AdCampaignOut"];
+            launch: components["schemas"]["AdDecisionOut"];
         };
         /** EmailCampaignIn */
         EmailCampaignIn: {
@@ -10016,6 +10224,38 @@ export interface components {
             legal_name?: string | null;
             /** Name */
             name?: string | null;
+        };
+        /**
+         * OutcomeIn
+         * @description What the decision expects of the campaign's KPI, and by when.
+         */
+        OutcomeIn: {
+            /** Change Percent */
+            change_percent?: number | null;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "increase" | "decrease" | "at_most" | "at_least";
+            /** Kpi Key */
+            kpi_key: string;
+            /** Target */
+            target?: string | null;
+            /** Within Days */
+            within_days: number;
+        };
+        /** OutcomeOut */
+        OutcomeOut: {
+            /** Change Percent */
+            change_percent?: number | null;
+            /** Direction */
+            direction: string;
+            /** Kpi Key */
+            kpi_key: string;
+            /** Target */
+            target?: string | null;
+            /** Within Days */
+            within_days: number;
         };
         /**
          * OutsideHours
@@ -13855,6 +14095,11 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /** VersionIn */
+        VersionIn: {
+            /** Version */
+            version: number;
+        };
         /** VersionRef */
         VersionRef: {
             /**
@@ -14242,6 +14487,92 @@ export interface components {
              */
             source: "default" | "platform" | "brand";
         };
+        /** AudienceIn */
+        mos__ads__campaigns__AudienceIn: {
+            /**
+             * Age Max
+             * @description 65 means 65 and over.
+             * @default 65
+             */
+            age_max: number;
+            /**
+             * Age Min
+             * @default 18
+             */
+            age_min: number;
+            /**
+             * Languages
+             * @description ISO 639.
+             */
+            languages?: string[];
+            /**
+             * Locations
+             * @description ISO 3166-1 alpha-2.
+             */
+            locations: string[];
+        };
+        /** CampaignIn */
+        mos__ads__campaigns__CampaignIn: {
+            /**
+             * Adaptation Id
+             * Format: uuid
+             */
+            adaptation_id: string;
+            audience: components["schemas"]["mos__ads__campaigns__AudienceIn"];
+            /**
+             * Budget Kind
+             * @enum {string}
+             */
+            budget_kind: "daily" | "lifetime";
+            /** Budget Minor */
+            budget_minor: number;
+            /**
+             * Campaign Id
+             * @description The planning campaign.
+             */
+            campaign_id?: string | null;
+            /**
+             * Currency
+             * @description The ad account's currency.
+             */
+            currency: string;
+            /**
+             * First Day
+             * Format: date
+             */
+            first_day: string;
+            /** Hypothesis */
+            hypothesis: string;
+            /**
+             * Integration Account Id
+             * Format: uuid
+             */
+            integration_account_id: string;
+            /** Kpi Key */
+            kpi_key: string;
+            /**
+             * Last Day
+             * Format: date
+             */
+            last_day: string;
+            /** @description Why launch it, on what data, expecting what. */
+            launch: components["schemas"]["mos__ads__campaigns__DecisionIn"];
+            /** Name */
+            name: string;
+            /**
+             * Objective
+             * @description The platform's own; its first by default.
+             */
+            objective?: string | null;
+        };
+        /** DecisionIn */
+        mos__ads__campaigns__DecisionIn: {
+            /** Data Refs */
+            data_refs: string[];
+            expected_outcome: components["schemas"]["OutcomeIn"];
+            /** Rationale */
+            rationale: string;
+        };
         /** TargetIn */
         mos__api__adaptation_production_routes__TargetIn: {
             /**
@@ -14284,6 +14615,31 @@ export interface components {
              */
             state: "pending" | "reviewing" | "passed";
         };
+        /** CheckOut */
+        mos__api__ads_routes__CheckOut: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            /** Passed */
+            passed: boolean;
+        };
+        /** AudienceIn */
+        mos__api__bi_schemas__AudienceIn: {
+            /**
+             * Definition
+             * @default {}
+             */
+            definition: {
+                [key: string]: unknown;
+            };
+            /** Description */
+            description?: string | null;
+            /** Journey Stage */
+            journey_stage?: ("awareness" | "consideration" | "conversion" | "retention" | "advocacy") | null;
+            /** Name */
+            name: string;
+        };
         /** ImportOut */
         mos__api__bi_schemas__ImportOut: {
             /** Created */
@@ -14294,6 +14650,45 @@ export interface components {
             }[];
             /** Updated */
             updated: number;
+        };
+        /** CampaignIn */
+        mos__api__campaign_routes__CampaignIn: {
+            /**
+             * Campaign Type
+             * @enum {string}
+             */
+            campaign_type: "always_on" | "launch" | "seasonal" | "promotion" | "brand_building" | "performance" | "other";
+            /** Description */
+            description?: string | null;
+            /**
+             * End Date
+             * @description Included; none = open-ended.
+             */
+            end_date?: string | null;
+            /**
+             * Kpi Keys
+             * @description Keys of the KPI registry.
+             */
+            kpi_keys?: string[];
+            /** Name */
+            name: string;
+            /** Objective Ids */
+            objective_ids?: string[];
+            /**
+             * Parent Id
+             * @description Up to 4 levels; inside the parent's dates.
+             */
+            parent_id?: string | null;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * Strategy Id
+             * @description An approved strategy version.
+             */
+            strategy_id?: string | null;
         };
         /** ImportOut */
         mos__api__contacts_routes__ImportOut: {
@@ -14427,6 +14822,25 @@ export interface components {
             query: string;
             /** Results */
             results: components["schemas"]["SearchHitOut"][];
+        };
+        /** CheckOut */
+        mos__api__website_routes__CheckOut: {
+            /** Check */
+            check: string;
+            /** Findings */
+            findings: components["schemas"]["FindingOut"][];
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "passed" | "failed" | "warned";
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "error" | "warning";
+            /** Version */
+            version: number;
         };
         /** DecisionIn */
         mos__api__website_routes__DecisionIn: {
@@ -14907,6 +15321,251 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ActionRequestOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_ad_campaigns_api_v1_orgs__org_id__brands__brand_id__ad_campaigns_get: {
+        parameters: {
+            query?: {
+                status?: ("draft" | "launching" | "active" | "paused" | "ended" | "failed" | "cancelled") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdCampaignOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["mos__ads__campaigns__CampaignIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdCampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignChangeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdCampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdCampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recheck_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__checks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdCampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_ad_decisions_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__decisions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdDecisionOut"][];
                 };
             };
             /** @description Validation Error */
@@ -15949,7 +16608,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AudienceIn"];
+                "application/json": components["schemas"]["mos__api__bi_schemas__AudienceIn"];
             };
         };
         responses: {
@@ -15986,7 +16645,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AudienceIn"];
+                "application/json": components["schemas"]["mos__api__bi_schemas__AudienceIn"];
             };
         };
         responses: {
@@ -16623,7 +17282,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CampaignIn"];
+                "application/json": components["schemas"]["mos__api__campaign_routes__CampaignIn"];
             };
         };
         responses: {

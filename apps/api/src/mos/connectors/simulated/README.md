@@ -174,3 +174,34 @@ Demo realm only, no network calls; numbers are made up from a hash of the page a
   reference's last `:` part: `auth_expired` and `rate_limited` refuse every call;
   `sampled` (Analytics) marks the pages report sampled, so every number is missing;
   `thresholded` (Analytics) withholds pages with fewer than ten sessions on a day.
+
+## Ads twins (`simulated_meta_ads`, `simulated_google_ads`, P7 7.2.1)
+
+`ads.py` stands in for the brand's ad accounts under the channels `meta_ads` and
+`google_ads`, in the platforms' own shapes, read by the real readers
+(`mos.connectors.meta_ads.parse`, `mos.connectors.google_ads.parse`; their READMEs list the
+docs read). Demo realm only, no network calls, everything in the process's memory. Days are
+the ad account's, in Asia/Kolkata; the account's currency is the integration account's.
+
+- Actions take the product's own payloads (`mos.connectors.ads`): `ads.create_campaign`
+  makes the campaign paused, with Meta's spend cap set to what was reserved, reads it back
+  and only then turns it on; one whose budget could spend more than was reserved, in
+  another currency or on other days is refused. `ads.budget_change` sets the budget from
+  a day on (Meta raises the cap to what was spent plus the new reservation; the budget's
+  kind cannot change). `ads.pause` stops it. Meta takes a daily budget only for more than a
+  day; Google offers a total budget only for Search, Video, Performance Max, Demand Gen and
+  Shopping, and refuses a second campaign of the same name.
+- Spend runs on `clock` (tests set it): most days 55% to 130% of a daily budget, about one
+  in seven up to the day's most (Meta 125%, Google 200%), a Google month never past 30.4
+  times the budget, never past Meta's cap or a lifetime total, only on days the campaign
+  was on. Today reads as the share of the day gone by; the last three days read at 85%,
+  90% and 95% and are restated upwards (`settlement_days` 3).
+- Resource `campaign_spend`: spend, impressions and clicks per campaign and day (entity
+  `ad_campaign`, the platform's campaign id or resource name) into measurement.
+- Each account starts with a paused campaign the brand ran itself before connecting: 30
+  days at 2,000 currency units a day, ending the day before the account was first used.
+- Failure injection: account references ending in `:auth_expired` or `:rate_limited`
+  answer with the platform's error body (Meta 190 and 80004; Google UNAUTHENTICATED and
+  RESOURCE_EXHAUSTED); `:lost` makes the campaign and loses the answer, so `find_made`
+  must find it (by its tag) before another is made; `discrepancy()` adds to what the
+  platform reports for a day, for reconciliation tests (7.5.1).

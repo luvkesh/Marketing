@@ -8,14 +8,19 @@ one platform.
 import json
 from collections.abc import Mapping
 from dataclasses import replace
-from datetime import date, timedelta
-from typing import cast
+from datetime import date, datetime, timedelta
+from typing import Any, cast, get_args
 from uuid import uuid4
+from zoneinfo import ZoneInfo
 
 import pytest
 
+from mos.connectors import ads
 from mos.connectors.sdk import (
     Account,
+    AdAccountStatus,
+    AdBudget,
+    AdsConnector,
     ApprovedAction,
     Connector,
     EmailMessage,
@@ -367,7 +372,127 @@ async def check_whatsapp(connector: WhatsAppConnector, account: Account) -> None
             await connector.execute(account, bad)
 
 
+def ad_campaign(
+    rules: Any, key: str, budget: AdBudget, first: date, last: date, zone: str, currency: str
+) -> dict[str, Any]:
+    """An ``ads.create_campaign`` payload as the ads engine builds one (test-only)."""
+    return {
+        "campaign_key": key,
+        "name": "Conformance",
+        "objective": rules.objectives[0],
+        "budget": {"kind": budget.kind, "amount_minor": budget.amount_minor},
+        "first_day": first.isoformat(),
+        "last_day": last.isoformat(),
+        "time_zone": zone,
+        "spend": ads.exposure(rules, budget, first, last, zone, currency),
+    }
+
+
+async def check_ads(connector: AdsConnector, account: Account) -> None:
+    """Ad platforms (``profile.ads`` set): a campaign is made only within what was reserved
+    for it, with the platform's cap no higher, found by its tag before anything is made
+    again and verified by the platform's read; its budget changes and it pauses as asked;
+    spend reads as whole minor units per campaign and day."""
+    rules = connector.profile.ads
+    assert rules is not None
+    assert rules.name
+    assert rules.budget_kinds
+    assert rules.objectives
+    assert set(ads.ACTIONS) <= set(connector.profile.actions)
+    assert ads.SPEND in connector.profile.sync_resources
+    num, den = rules.day_most
+    assert num >= den > 0
+    held = await connector.ad_account(account)
+    assert len(held.currency) == 3, held.currency
+    assert held.currency.isupper(), held.currency
+    ZoneInfo(held.time_zone)
+    assert held.status in get_args(AdAccountStatus)
+    zone, currency = held.time_zone, held.currency
+    today = datetime.now(ZoneInfo(zone)).date()
+    first, last = today + timedelta(days=1), today + timedelta(days=14)
+    budget = AdBudget("daily" if "daily" in rules.budget_kinds else "lifetime", 100_000)
+    payload = ad_campaign(rules, "conformance-campaign", budget, first, last, zone, currency)
+    create = approved(ads.CREATE, key="conformance-ads-1", **payload)
+    assert await connector.find_made(account, create) is None
+    # The platform caps too: a reservation below what the budget could spend is refused.
+    short = {**payload["spend"], "total_minor": payload["spend"]["total_minor"] - 1}
+    with pytest.raises(PermanentError):
+        await connector.execute(
+            account,
+            approved(ads.CREATE, key="conformance-ads-short", **{**payload, "spend": short}),
+        )
+    other = {**payload["spend"], "currency": "XTS"}
+    with pytest.raises(PermanentError):
+        await connector.execute(
+            account,
+            approved(ads.CREATE, key="conformance-ads-xts", **{**payload, "spend": other}),
+        )
+    made = await connector.execute(account, create)
+    assert made.status == "succeeded", made
+    assert made.platform_ref is not None
+    assert (await connector.verify_execution(account, create, made)).verified
+    found = await connector.find_made(account, create)
+    assert found is not None
+    assert found.platform_ref == made.platform_ref
+    listed = {c.ref: c for c in await connector.campaigns(account)}
+    campaign = listed[made.platform_ref]
+    assert (campaign.status, campaign.budget, campaign.tag) == (
+        "active",
+        budget,
+        ads.tag("conformance-campaign"),
+    )
+    assert (campaign.first_day, campaign.last_day) == (first, last)
+    if rules.spend_cap:
+        assert campaign.spend_cap_minor is not None
+        assert campaign.spend_cap_minor <= payload["spend"]["total_minor"]
+    # Made already: another attempt must find it, not make a second.
+    with pytest.raises(PermanentError):
+        await connector.execute(account, approved(ads.CREATE, key="conformance-ads-2", **payload))
+
+    lower = AdBudget(budget.kind, 60_000)
+    change = approved(
+        ads.BUDGET,
+        key="conformance-ads-budget",
+        campaign_ref=made.platform_ref,
+        budget={"kind": lower.kind, "amount_minor": lower.amount_minor},
+        first_day=first.isoformat(),
+        last_day=last.isoformat(),
+        time_zone=zone,
+        spend=ads.exposure(rules, lower, first, last, zone, currency),
+    )
+    assert await connector.find_made(account, change) is None
+    changed = await connector.execute(account, change)
+    assert changed.status == "succeeded", changed
+    assert (await connector.verify_execution(account, change, changed)).verified
+    assert await connector.find_made(account, change) is not None
+    after = {c.ref: c for c in await connector.campaigns(account)}[made.platform_ref]
+    assert after.budget == lower
+    pause = approved(ads.PAUSE, key="conformance-ads-pause", campaign_ref=made.platform_ref)
+    paused = await connector.execute(account, pause)
+    assert paused.status == "succeeded", paused
+    assert (await connector.verify_execution(account, pause, paused)).verified
+    assert await connector.find_made(account, pause) is not None
+    with pytest.raises(PermanentError):
+        await connector.execute(
+            account, approved(ads.PAUSE, key="conformance-ads-none", campaign_ref="nothing")
+        )
+
+    window = SyncWindow(today - timedelta(days=13), today)
+    for d in await connector.spend(account, window):
+        assert window.start <= d.day <= window.end
+        assert isinstance(d.spend_minor, int)
+        assert d.spend_minor >= 0
+        assert d.impressions is None or d.impressions >= 0
+        assert d.clicks is None or d.clicks >= 0
+    synced = await connector.sync(account, ads.SPEND, window)
+    check_sync(synced, connector, window)
+    assert {o.entity_type for o in synced.observations} <= {"ad_campaign"}
+
+
 async def check_execute(connector: Connector, account: Account) -> None:
+    if connector.profile.ads is not None:
+        await check_ads(cast("AdsConnector", connector), account)
+        return
     if connector.profile.publishing is not None:
         await check_publish(cast("Publisher", connector), account)
         return

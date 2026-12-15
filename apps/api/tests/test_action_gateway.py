@@ -204,6 +204,18 @@ def test_spending_needs_a_budget_reservation_for_everyone(key: str) -> None:
         assert (verdict.decision, codes(verdict)[-1]) == ("deny", "budget_unavailable")
 
 
+@pytest.mark.parametrize("key", ["ads.create_campaign", "ads.budget_change"])
+@pytest.mark.parametrize("level", [2, 3, 4, 5])
+def test_an_agents_first_spend_on_an_ad_account_waits_for_a_person(key: str, level: int) -> None:
+    action = ACTION_TYPES[key]
+    first = replace(CLEAR, autonomy_level=level, first_spend=True)
+    verdict = evaluate(request(action, agent(key)), first)
+    assert verdict.decision == "needs_approval"
+    assert "first_spend" in codes(verdict)
+    # A person spending on it is the person: their own request runs.
+    assert evaluate(request(action, person(action.permission)), first).decision == "allow"
+
+
 def test_pausing_ads_needs_no_budget() -> None:
     action = ACTION_TYPES["ads.pause"]
     verdict = evaluate(request(action, person("ads.manage")), replace(CLEAR, budget_reserved=False))
@@ -222,6 +234,7 @@ facts_strategy = st.builds(
     policy_denials=st.sampled_from([(), (Reason("policy", "blocked", "x"),)]),
     policy_approvals=st.sampled_from([(), (Reason("policy", "review", "y"),)]),
     budget_reserved=st.booleans(),
+    first_spend=st.booleans(),
 )
 requester_strategy = st.one_of(
     st.builds(lambda p: person(*p), st.frozensets(st.sampled_from(sorted(PERMISSIONS)))),
@@ -244,6 +257,7 @@ def test_allow_needs_every_condition(key: str, requester: Requester, facts: Fact
             assert not action.always_human
             assert key in requester.delegated
             assert facts.autonomy_level >= action.allow_from_level
+            assert not (action.spends and facts.first_spend)
         else:
             assert action.permission in requester.permissions
     if facts.suspended or facts.paused_at is not None:

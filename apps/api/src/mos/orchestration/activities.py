@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from temporalio import activity
 from temporalio.exceptions import ApplicationError
 
+from mos.ads import launch as ad_launch
 from mos.audit import service as audit
 from mos.community import replies
 from mos.community import service as community
@@ -1231,3 +1232,43 @@ class WhatsAppTemplateActivities:
                 session, ctx, self.store, self.tokens, template_id, self.limiter
             )
         return _template_state(found)
+
+
+def _launch_state(found: ad_launch.LaunchAttempt) -> ChangeState:
+    return ChangeState(
+        status=found.status, retry_after_seconds=found.retry_after_seconds, final=found.final
+    )
+
+
+@dataclass
+class AdCampaignCheckActivities:
+    """Where a paid campaign's launch stands (orchestration pool)."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="ad_campaign_check")
+    async def check(self, org_id: UUID, campaign_id: UUID) -> ChangeState:
+        async with tenant_session(_system(org_id), self.maker) as session:
+            return _launch_state(await ad_launch.check(session, campaign_id))
+
+
+@dataclass
+class AdCampaignActivities:
+    """One attempt to launch a paid campaign (connectors pool, like publishing)."""
+
+    maker: async_sessionmaker[AsyncSession]
+    store: ObjectStore
+    limiter: RateLimiter | None
+    tokens: TokenConfig | None
+    credentials: CredentialAccess | None = None
+
+    @activity.defn(name="ad_campaign_attempt")
+    async def attempt(self, org_id: UUID, campaign_id: UUID) -> ChangeState:
+        if self.tokens is None:
+            raise ApplicationError("execution tokens are not configured", type="publish_setup")
+        ctx = _system(org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            found = await ad_launch.attempt(
+                session, ctx, self.store, self.tokens, campaign_id, self.limiter, self.credentials
+            )
+        return _launch_state(found)

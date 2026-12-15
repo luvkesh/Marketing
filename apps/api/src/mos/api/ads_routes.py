@@ -1,5 +1,6 @@
-"""Paid campaigns and their decisions (backlog 7.4.1): drafts from approved creative, each
-with its launch decision (rationale, data refs, expected outcome) and policy checks."""
+"""Paid campaigns and their decisions (backlog 7.4.1, 7.4.2): drafts from approved creative,
+each with its launch decision (rationale, data refs, expected outcome) and policy checks,
+and their launch through the Action Gateway and the connector worker."""
 
 from datetime import date, datetime
 from typing import Annotated, Any, Literal
@@ -9,7 +10,7 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from mos.ads import campaigns
+from mos.ads import campaigns, launch
 from mos.ads.models import AdCampaign, AdDecision
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
@@ -22,6 +23,8 @@ Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
 Manage = Annotated[BrandScope, Depends(brand_scope("ads.manage"))]
 # The same as mos.ads.models.CAMPAIGN_STATUSES (a test keeps them equal).
 CampaignStatus = Literal["draft", "launching", "active", "paused", "ended", "failed", "cancelled"]
+# The same as mos.ads.models.LAUNCH_STATES.
+LaunchState = Literal["queued", "awaiting_approval", "unknown"]
 
 
 class CheckOut(BaseModel):
@@ -53,7 +56,17 @@ class AdCampaignOut(BaseModel):
     last_day: date
     time_zone: str = Field(description="The ad account's, as the platform reports it.")
     status: CampaignStatus
+    launch_state: LaunchState | None = Field(
+        description="While launching: queued, awaiting an approval, or its outcome unknown "
+        "(it is found in the ad account before anything is sent again)."
+    )
+    launch_attempts: int
+    reason: str | None = Field(description="Why its launch stopped or what it waits on.")
     platform_ref: str | None
+    launched_at: datetime | None = Field(description="When the platform read it back active.")
+    learning_until: datetime | None = Field(
+        description="Until then the platform learns and only a pause changes it."
+    )
     checks: list[CheckOut]
     checks_passed: bool
     checked_at: datetime
@@ -125,7 +138,12 @@ async def _out(session: AsyncSession, c: AdCampaign) -> AdCampaignOut:
         last_day=c.last_day,
         time_zone=c.time_zone,
         status=c.status,
+        launch_state=c.launch_state,
+        launch_attempts=c.launch_attempts,
+        reason=c.reason,
         platform_ref=c.platform_ref,
+        launched_at=c.launched_at,
+        learning_until=c.learning_until,
         checks=[CheckOut(**x) for x in c.checks],
         checks_passed=bool(c.checks) and all(x["passed"] for x in c.checks),
         checked_at=c.checked_at,
@@ -230,4 +248,18 @@ async def cancel_ad_campaign(
     ``version_conflict``."""
     async with tenant_session(s.ctx, maker) as session:
         c = await campaigns.cancel(session, s.ctx, s.brand_id, campaign_id, body.version)
+        return await _out(session, c)
+
+
+@router.post("/brands/{brand_id}/ad-campaigns/{campaign_id}/launch", response_model=AdCampaignOut)
+async def launch_ad_campaign(
+    campaign_id: UUID, body: launch.LaunchIn, s: Manage, maker: Maker
+) -> AdCampaignOut:
+    """Launch a draft whose checks all pass: the Action Gateway decides now, as you, and
+    holds the most it can cost in every budget around it; the campaign is then made paused
+    on the platform, read back and turned on (``launching`` until then). A refusal leaves a
+    draft with the reason. 403 ``people_only``; 409 ``not_a_draft``, ``version_conflict``,
+    ``integration_not_connected``, ``checks_failed``."""
+    async with tenant_session(s.ctx, maker) as session:
+        c = await launch.request(session, s.ctx, s.brand_id, campaign_id, body)
         return await _out(session, c)

@@ -45,6 +45,14 @@ Docs read on 2026-12-15 (Graph API v26.0):
   `mos.connectors.meta_api`): codes 4, 17, 32, 613 and 80004 wait and retry; 1, 2, 341 and
   368 are transient; 3, 10, 102, 190 and 200 to 299 need a new sign-in.
 
+- Ad Campaign Learning Stage Info (read 2026-12-15):
+  https://developers.facebook.com/docs/marketing-api/reference/ad-campaign-learning-stage-info
+  (per ad set: `status` LEARNING, "The ad set exited the learning phase" SUCCESS, FAIL "isn't
+  generating enough results to exit the learning phase"; `conversions` since the last
+  significant edit; `last_sig_edit_ts`). The product holds only a pause for
+  `Ads.learning_days` (7) after a launch (backlog 7.4.2); the live connector can read this
+  field to show the platform's own state.
+
 Not stated on the pages read, to settle with the live connector (7.2.2): how many days
 Insights restate spend (the twin restates three), whether a campaign's tag in its name is
 the best way to find it again (the twin finds a campaign by `[mos <tag>]` at the end of its

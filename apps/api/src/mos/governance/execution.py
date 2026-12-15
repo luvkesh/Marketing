@@ -232,19 +232,7 @@ async def record(
         execution.verification_detail = "not verified"
     execution.finished_at = datetime.now(UTC)
     await session.flush()
-    kind = ACTION_TYPES.get(redeemed.request.action_type)
-    if result.status == "failed" and execution.batch == 0 and kind is not None and kind.spends:
-        # Nothing was spent: the platform refused. An unknown outcome keeps its commitment.
-        await ledger.release(session, redeemed.request.id, "failed")
-    if (
-        result.status == "succeeded"
-        and result.platform_ref
-        and kind is not None
-        and kind.spends
-        and not kind.batched
-    ):
-        # The campaign the holds are for, so its spend counts against them (7.1.3).
-        await ledger.link(session, redeemed.request.id, result.platform_ref)
+    await _reserved(session, redeemed.request, execution.batch, result)
     await audit.record(
         session,
         ctx,
@@ -258,6 +246,76 @@ async def record(
             "verified": execution.verified,
             "platform_ref": execution.platform_ref,
             **({"batch": execution.batch} if execution.batch else {}),
+        },
+    )
+    return execution
+
+
+async def _reserved(
+    session: AsyncSession, request: ActionRequest, batch: int, result: ExecutionResult
+) -> None:
+    """What a known outcome means for the request's budget holds."""
+    kind = ACTION_TYPES.get(request.action_type)
+    if kind is None or not kind.spends:
+        return
+    if result.status == "failed" and batch == 0:
+        # Nothing was spent: the platform refused. An unknown outcome keeps its commitment.
+        await ledger.release(session, request.id, "failed")
+    if result.status == "succeeded" and result.platform_ref and not kind.batched:
+        # The campaign the holds are for, so its spend counts against them (7.1.3).
+        await ledger.link(session, request.id, result.platform_ref)
+
+
+async def settle(
+    session: AsyncSession,
+    ctx: OrgContext,
+    store: ObjectStore,
+    execution_id: UUID,
+    result: ExecutionResult,
+    verification: Verification | None,
+) -> ActionExecution:
+    """An ``unknown`` outcome found out later by reading the platform (backlog 7.4.2): the
+    engine read it before asking the gateway again, so a lost answer is never sent twice
+    and its budget hold is never held twice. ``failed`` means the platform has nothing it
+    made: the hold is freed. Only an unknown outcome is settled, once."""
+    if result.status == "unknown":
+        raise ValueError("a settled outcome is known")
+    execution = await session.get(ActionExecution, execution_id, with_for_update=True)
+    if execution is None:
+        raise ProblemError(404, "not_found", "no such execution")
+    if execution.status != "unknown":
+        raise ProblemError(409, "already_recorded", f"this execution is {execution.status}")
+    request = await session.get(ActionRequest, execution.action_request_id)
+    assert request is not None  # noqa: S101 (FK)
+    if result.raw:
+        key = f"org/{ctx.org_id}/actions/{request.id}/{execution.id}.settled.raw"
+        await store.put_once(key, result.raw, "application/octet-stream")
+        execution.raw_storage_key = key
+        execution.raw_sha256 = hashlib.sha256(result.raw).hexdigest()
+    before = execution.error
+    execution.status = result.status
+    execution.platform_ref = result.platform_ref
+    execution.error = result.error
+    if result.status == "succeeded":
+        execution.verified = verification.verified if verification is not None else False
+        execution.verification_detail = (
+            verification.detail if verification is not None else "not verified"
+        )
+    await session.flush()
+    await _reserved(session, request, execution.batch, result)
+    await audit.record(
+        session,
+        ctx,
+        "governance.action.settled",
+        "action_execution",
+        execution.id,
+        {
+            "action_request_id": str(request.id),
+            "action_type": request.action_type,
+            "status": execution.status,
+            "verified": execution.verified,
+            "platform_ref": execution.platform_ref,
+            "was": before,
         },
     )
     return execution

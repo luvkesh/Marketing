@@ -63,6 +63,10 @@ class Facts:
     budget_reserved: bool = False
     budget_denial: Reason | None = None
     budget_approvals: tuple[Reason, ...] = ()
+    # The product has never spent on the ad account the request names (no succeeded spend
+    # there yet): an agent's first spend there waits for a person at every level
+    # (AUTONOMY_POLICY.md §4).
+    first_spend: bool = False
 
 
 @dataclass(frozen=True)
@@ -143,6 +147,14 @@ def evaluate(request: GatewayRequest, facts: Facts) -> Verdict:
         elif action.routine_only and not facts.routine:
             approvals.append(
                 Reason("autonomy", "not_routine", f"{action.key} runs alone only when routine")
+            )
+        if action.spends and facts.first_spend:
+            approvals.append(
+                Reason(
+                    "autonomy",
+                    "first_spend",
+                    "the first spend on a new ad account is approved by a person",
+                )
             )
 
     # 5. Policy rules.

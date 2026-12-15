@@ -775,3 +775,26 @@ class WhatsAppTemplateRequest(BaseModel):
     @property
     def workflow_id(self) -> str:
         return f"whatsapp-template:{self.template_id}"
+
+
+AD_CAMPAIGN_CHANGED = "ad_campaign_changed"
+
+
+class AdCampaignRequest(BaseModel):
+    """Launch one paid campaign (``AdCampaign``, backlog 7.4.2). Started by the outbox relay
+    when a person asks to launch one."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    campaign_id: UUID
+    # Which launch of the campaign (a launch that stopped leaves a draft to launch again).
+    launch: int = Field(default=1, ge=1)
+    # How often it is read again while it waits for an approval (tests shorten it).
+    approval_poll_seconds: int = Field(default=300, ge=1, le=86_400)
+    # Waits before trying again are the engine's (rate limits, unknown outcomes) times this.
+    retry_scale: float = Field(default=1.0, gt=0, le=1.0)
+    rounds_per_run: int = Field(default=200, ge=1, le=1000)
+
+    @property
+    def workflow_id(self) -> str:
+        return f"ad-campaign:{self.campaign_id}:{self.launch}"

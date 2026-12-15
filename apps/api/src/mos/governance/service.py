@@ -655,15 +655,19 @@ async def submit(
 
 
 async def first_spend(session: AsyncSession, req: ActionRequestIn) -> bool:
-    """Whether the product has never spent on the ad account the request names: no spending
-    ``ads.*`` action there has succeeded yet. A request that names no account counts as a
-    first spend."""
-    if not req.action_type.startswith("ads."):
+    """Whether the product has never spent on the account the request names: no spending
+    ``ads.*`` action has succeeded on the ad account yet, or no ``whatsapp.broadcast`` on
+    the WhatsApp number (backlog 6.6.2: the first broadcast on a new number always needs a
+    person). A request that names no account counts as a first spend."""
+    if req.action_type.startswith("ads."):
+        spending = [k for k, a in ACTION_TYPES.items() if a.spends and k.startswith("ads.")]
+    elif req.action_type == "whatsapp.broadcast":
+        spending = ["whatsapp.broadcast"]
+    else:
         return False
     named = (req.target_ref or {}).get("integration_account_id")
     if not isinstance(named, str) or not named:
         return True
-    spending = [k for k, a in ACTION_TYPES.items() if a.spends and k.startswith("ads.")]
     found = await session.scalar(
         select(ActionExecution.id)
         .join(ActionRequest, ActionRequest.id == ActionExecution.action_request_id)

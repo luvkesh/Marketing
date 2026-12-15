@@ -51,6 +51,9 @@ turned into Temporal calls:
 - ``whatsapp.template.queued`` starts ``WhatsAppTemplate``, which submits a message template
   for Meta's review through the gateway and the WhatsApp connector (once, found before any
   resend);
+- ``whatsapp.broadcast.queued`` starts ``WhatsAppBroadcast``, which sends a broadcast in
+  batches paced by the messaging limit through the gateway and the WhatsApp connector (one
+  message per contact), and ``whatsapp.broadcast.cancelled`` signals it to read it again;
 - ``governance.pause.activated`` and ``governance.pause.platform_requested`` start
   ``CampaignPause`` for a pause that also pauses the platform's campaigns, which asks for an
   ``ads.pause`` per active paid campaign under it (once per pause and campaign, verified);
@@ -109,6 +112,7 @@ from mos.orchestration.types import (
     EMAIL_CAMPAIGN_CHANGED,
     GRAPH_CHANGED,
     PUBLICATION_CHANGED,
+    WHATSAPP_BROADCAST_CHANGED,
     AccountSyncRequest,
     AdaptationProductionRunRequest,
     AdCampaignRequest,
@@ -138,6 +142,7 @@ from mos.orchestration.types import (
     SpendCheckRequest,
     SyncRequest,
     WebCaptureRequest,
+    WhatsAppBroadcastRequest,
     WhatsAppTemplateRequest,
 )
 from mos.orchestration.workflows import (
@@ -170,6 +175,7 @@ from mos.orchestration.workflows import (
     SpendCheckWorkflow,
     TaskGraphWorkflow,
     WebCaptureWorkflow,
+    WhatsAppBroadcastWorkflow,
     WhatsAppTemplateWorkflow,
 )
 from mos.outbox import stream
@@ -225,6 +231,8 @@ class Relay:
             "community.triage_requested": self._start_community_triage,
             "website.seo_suggestions_requested": self._start_seo_suggestion,
             "whatsapp.template.queued": self._start_whatsapp_template,
+            "whatsapp.broadcast.queued": self._start_whatsapp_broadcast,
+            "whatsapp.broadcast.cancelled": self._signal_whatsapp_broadcast,
             "ads.campaign.launch_requested": self._start_ad_campaign,
             "ads.decision.requested": self._start_ad_decision,
             "budget.spend_read": self._on_spend_read,
@@ -495,6 +503,26 @@ class Relay:
                 id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
                 id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
             )
+
+    async def _start_whatsapp_broadcast(self, event: OutboxEvent) -> None:
+        request = WhatsAppBroadcastRequest(
+            org_id=event.organization_id, broadcast_id=event.entity_id
+        )
+        with suppress(WorkflowAlreadyStartedError):  # it ran already: the broadcast is settled
+            await self._client.start_workflow(
+                WhatsAppBroadcastWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _signal_whatsapp_broadcast(self, event: OutboxEvent) -> None:
+        request = WhatsAppBroadcastRequest(
+            org_id=event.organization_id, broadcast_id=event.entity_id
+        )
+        await self._signal(request.workflow_id, WHATSAPP_BROADCAST_CHANGED)
 
     async def _start_whatsapp_template(self, event: OutboxEvent) -> None:
         request = WhatsAppTemplateRequest(org_id=event.organization_id, template_id=event.entity_id)

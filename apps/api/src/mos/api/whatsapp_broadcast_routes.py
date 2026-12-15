@@ -1,0 +1,284 @@
+"""WhatsApp broadcasts (backlog 6.6.2).
+
+Reading broadcasts needs ``brand.read``; their recipients and what sending would find are
+about contacts, so they need ``contacts.read``. Writing one needs ``creative.write``. Asking
+to send one, or cancelling it, needs ``actions.execute``: one ``whatsapp.broadcast`` request
+to the Action Gateway decides the whole broadcast with the most it can cost held in the
+budgets, as that person, and the WhatsAppBroadcast workflow sends it in batches.
+"""
+
+from datetime import date, datetime
+from typing import Annotated, Any, Literal
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, Query, Response
+from pydantic import BaseModel, Field
+
+from mos.api.deps import BrandScope, Maker, brand_scope
+from mos.contacts.models import MAX_TAG
+from mos.core.db import tenant_session
+from mos.whatsapp import broadcasts
+from mos.whatsapp.models import (
+    BROADCAST_STATUSES,
+    MAX_TAGS,
+    MESSAGE_STATUSES,
+    WhatsAppBroadcast,
+)
+
+router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["whatsapp"])
+Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
+People = Annotated[BrandScope, Depends(brand_scope("contacts.read"))]
+Write = Annotated[BrandScope, Depends(brand_scope("creative.write"))]
+Execute = Annotated[BrandScope, Depends(brand_scope("actions.execute"))]
+IdemKey = Annotated[str, Field(min_length=8, max_length=200, pattern=r"^[A-Za-z0-9._:-]+$")]
+Tag = Annotated[str, Field(min_length=1, max_length=MAX_TAG)]
+BroadcastStatus = Literal[BROADCAST_STATUSES]  # type: ignore[valid-type]
+MessageStatus = Literal[MESSAGE_STATUSES]  # type: ignore[valid-type]
+
+
+class WhatsAppBroadcastIn(BaseModel):
+    name: str = Field(min_length=1, max_length=broadcasts.MAX_NAME)
+    template_id: UUID = Field(
+        description="A template Meta approved, made here from approved creative."
+    )
+    audience_tags: list[Tag] = Field(
+        default_factory=list,
+        max_length=MAX_TAGS,
+        description="Contacts with any of these tags; every contact who agreed to WhatsApp"
+        " messages if empty.",
+    )
+
+
+class WhatsAppSendIn(BaseModel):
+    idempotency_key: IdemKey
+
+
+class BroadcastCountsOut(BaseModel):
+    pending: int
+    sending: int
+    sent: int
+    failed: int
+    unknown: int = Field(description="Sent without an answer; never sent again.")
+    skipped: int
+
+
+class WhatsAppBroadcastOut(BaseModel):
+    id: UUID
+    brand_id: UUID
+    name: str
+    template_id: UUID
+    integration_account_id: UUID
+    template_name: str
+    language: str
+    category: str
+    audience_tags: list[str]
+    status: BroadcastStatus
+    reason: str | None = Field(description="Why it failed or is waiting.")
+    created_by: UUID
+    created_at: datetime
+    requested_by: UUID | None
+    requested_at: datetime | None
+    action_request_id: UUID | None = Field(description="The gateway request that decided it.")
+    recipient_count: int = Field(description="Contacts chosen when the send was asked.")
+    batches: int
+    currency: str | None = Field(description="The currency Meta bills the account in.")
+    reserved_minor: int | None = Field(
+        description="The most it can cost, in minor units, held in the budgets."
+    )
+    send_until: date | None = Field(description="The last day (UTC) a batch may go.")
+    reserved_until: date | None = Field(
+        description="The last day (UTC) a message may still be delivered and charged."
+    )
+    messaging_limit: int | None = Field(
+        description="Customers the number may message in 24 hours, as read; None: unlimited."
+    )
+    finished_at: datetime | None
+    data_realm: str
+    counts: BroadcastCountsOut | None = None
+
+
+class WhatsAppPreflightOut(BaseModel):
+    audience: int = Field(description="Contacts it would go to now.")
+    unpriced: int = Field(description="Contacts skipped: no rate for their number's country.")
+    currency: str
+    most_minor: int | None = Field(description="The most it would cost, in minor units.")
+    messaging_limit: int | None
+    send_until: date
+    reserved_until: date
+
+
+class BroadcastMessageOut(BaseModel):
+    id: UUID
+    contact_id: UUID
+    phone: str | None
+    name: str | None
+    status: MessageStatus
+    batch: int | None
+    provider_ref: str | None
+    error: str | None
+    skip_reason: str | None
+    sent_at: datetime | None
+
+
+def _out(row: WhatsAppBroadcast, counts: dict[str, int] | None = None) -> dict[str, Any]:
+    return {
+        "id": row.id,
+        "brand_id": row.brand_id,
+        "name": row.name,
+        "template_id": row.template_id,
+        "integration_account_id": row.integration_account_id,
+        "template_name": row.template_name,
+        "language": row.language,
+        "category": row.category,
+        "audience_tags": list(row.audience_tags),
+        "status": row.status,
+        "reason": row.reason,
+        "created_by": row.created_by,
+        "created_at": row.created_at,
+        "requested_by": row.requested_by,
+        "requested_at": row.requested_at,
+        "action_request_id": row.action_request_id,
+        "recipient_count": row.recipient_count,
+        "batches": row.batches,
+        "currency": row.currency,
+        "reserved_minor": row.reserved_minor,
+        "send_until": row.send_until,
+        "reserved_until": row.reserved_until,
+        "messaging_limit": row.messaging_limit,
+        "finished_at": row.finished_at,
+        "data_realm": row.data_realm,
+        "counts": counts,
+    }
+
+
+@router.get("/brands/{brand_id}/whatsapp-broadcasts", response_model=list[WhatsAppBroadcastOut])
+async def list_whatsapp_broadcasts(
+    s: Read,
+    maker: Maker,
+    status: Annotated[BroadcastStatus | None, Query()] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> Any:
+    """Newest first."""
+    async with tenant_session(s.ctx, maker) as session:
+        rows = await broadcasts.listed(session, s.brand_id, status, limit, offset)
+        return [_out(r) for r in rows]
+
+
+@router.post(
+    "/brands/{brand_id}/whatsapp-broadcasts", response_model=WhatsAppBroadcastOut, status_code=201
+)
+async def create_whatsapp_broadcast(body: WhatsAppBroadcastIn, s: Write, maker: Maker) -> Any:
+    """Writes a draft. 409 ``template_not_approved``; 422 ``template_not_ours``,
+    ``category_not_sent``, ``not_whatsapp``."""
+    async with tenant_session(s.ctx, maker) as session:
+        row = await broadcasts.create(
+            session,
+            s.ctx,
+            s.brand_id,
+            broadcasts.BroadcastIn(
+                name=body.name, template_id=body.template_id, audience_tags=list(body.audience_tags)
+            ),
+        )
+        return _out(row, await broadcasts.counts(session, row.id))
+
+
+@router.get(
+    "/brands/{brand_id}/whatsapp-broadcasts/{broadcast_id}", response_model=WhatsAppBroadcastOut
+)
+async def get_whatsapp_broadcast(broadcast_id: UUID, s: Read, maker: Maker) -> Any:
+    """With its recipients counted by status."""
+    async with tenant_session(s.ctx, maker) as session:
+        row = await broadcasts.get(session, s.brand_id, broadcast_id)
+        return _out(row, await broadcasts.counts(session, row.id))
+
+
+@router.get(
+    "/brands/{brand_id}/whatsapp-broadcasts/{broadcast_id}/preflight",
+    response_model=WhatsAppPreflightOut,
+)
+async def preflight_whatsapp_broadcast(broadcast_id: UUID, s: People, maker: Maker) -> Any:
+    """What sending it now would find: whom it reaches, the most it would cost and the days
+    it would be sent and charged on."""
+    async with tenant_session(s.ctx, maker) as session:
+        row = await broadcasts.get(session, s.brand_id, broadcast_id)
+        found = await broadcasts.preflight(session, s.ctx, row)
+        return {
+            "audience": len(found.recipients),
+            "unpriced": len(found.unpriced),
+            "currency": found.business.currency,
+            "most_minor": found.most_minor,
+            "messaging_limit": found.business.messaging_limit,
+            "send_until": found.send_until,
+            "reserved_until": found.reserved_until,
+        }
+
+
+@router.post(
+    "/brands/{brand_id}/whatsapp-broadcasts/{broadcast_id}/send",
+    response_model=WhatsAppBroadcastOut,
+    status_code=202,
+)
+async def send_whatsapp_broadcast(
+    broadcast_id: UUID, body: WhatsAppSendIn, s: Execute, maker: Maker, response: Response
+) -> Any:
+    """Chooses the recipients (contacts who agreed to WhatsApp messages, not suppressed, in
+    a country with a known rate), reserves the most it can cost and asks the Action Gateway
+    once, as this person: ``queued`` (allowed), ``awaiting_approval`` or ``failed`` (refused,
+    with the reason, such as a budget it would pass). The WhatsAppBroadcast workflow then
+    sends it in batches. 409 ``already_sent``, ``template_not_approved``,
+    ``template_changed``, ``account_not_connected``; 422 ``no_recipients``,
+    ``too_many_recipients``. The same key returns it again (200)."""
+    async with tenant_session(s.ctx, maker) as session:
+        done = await broadcasts.request_send(
+            session, s.ctx, s.brand_id, broadcast_id, body.idempotency_key
+        )
+        out = _out(done.broadcast, await broadcasts.counts(session, done.broadcast.id))
+    if not done.created:
+        response.status_code = 200
+    return out
+
+
+@router.post(
+    "/brands/{brand_id}/whatsapp-broadcasts/{broadcast_id}/cancel",
+    response_model=WhatsAppBroadcastOut,
+)
+async def cancel_whatsapp_broadcast(broadcast_id: UUID, s: Execute, maker: Maker) -> Any:
+    """Stops it: recipients not reached yet are skipped (a batch already with Meta is not
+    called back). 409 ``not_cancellable`` once it is sent, failed or cancelled."""
+    async with tenant_session(s.ctx, maker) as session:
+        row = await broadcasts.cancel(session, s.ctx, s.brand_id, broadcast_id)
+        return _out(row, await broadcasts.counts(session, row.id))
+
+
+@router.get(
+    "/brands/{brand_id}/whatsapp-broadcasts/{broadcast_id}/messages",
+    response_model=list[BroadcastMessageOut],
+)
+async def list_broadcast_messages(
+    broadcast_id: UUID,
+    s: People,
+    maker: Maker,
+    status: Annotated[MessageStatus | None, Query()] = None,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> Any:
+    """Its recipients in the order they are sent."""
+    async with tenant_session(s.ctx, maker) as session:
+        row = await broadcasts.get(session, s.brand_id, broadcast_id)
+        found = await broadcasts.messages(session, row.id, status, limit, offset)
+        return [
+            {
+                "id": m.message.id,
+                "contact_id": m.message.contact_id,
+                "phone": m.phone,
+                "name": m.name,
+                "status": m.message.status,
+                "batch": m.message.batch,
+                "provider_ref": m.message.provider_ref,
+                "error": m.message.error,
+                "skip_reason": m.message.skip_reason,
+                "sent_at": m.message.sent_at,
+            }
+            for m in found
+        ]

@@ -777,6 +777,28 @@ class WhatsAppTemplateRequest(BaseModel):
         return f"whatsapp-template:{self.template_id}"
 
 
+WHATSAPP_BROADCAST_CHANGED = "whatsapp_broadcast_changed"
+
+
+class WhatsAppBroadcastRequest(BaseModel):
+    """Send one WhatsApp broadcast in batches (``WhatsAppBroadcast``, backlog 6.6.2).
+    Started by the outbox relay when a person asks to send a broadcast."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    broadcast_id: UUID
+    # How often it is read again while it waits for an approval (tests shorten it).
+    approval_poll_seconds: int = Field(default=300, ge=1, le=86_400)
+    # Waits before trying again are the engine's (the messaging limit, rate limits, pauses)
+    # times this.
+    retry_scale: float = Field(default=1.0, gt=0, le=1.0)
+    rounds_per_run: int = Field(default=200, ge=1, le=1000)
+
+    @property
+    def workflow_id(self) -> str:
+        return f"whatsapp-broadcast:{self.broadcast_id}"
+
+
 AD_CAMPAIGN_CHANGED = "ad_campaign_changed"
 
 

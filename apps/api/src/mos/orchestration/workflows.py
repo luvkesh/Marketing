@@ -52,6 +52,8 @@ with workflow.unsafe.imports_passed_through():
         SiteReadActivities,
         SpendCheckActivities,
         SyncActivities,
+        WhatsAppBroadcastActivities,
+        WhatsAppBroadcastCheckActivities,
         WhatsAppTemplateActivities,
         WhatsAppTemplateCheckActivities,
     )
@@ -67,6 +69,7 @@ with workflow.unsafe.imports_passed_through():
         PUBLICATION_CHANGED,
         REPLY_CHANGED,
         SITE_CHANGE_CHANGED,
+        WHATSAPP_BROADCAST_CHANGED,
         WHATSAPP_TEMPLATE_CHANGED,
         AccountSyncReport,
         AccountSyncRequest,
@@ -145,6 +148,7 @@ with workflow.unsafe.imports_passed_through():
         SyncRequest,
         WebCaptureReport,
         WebCaptureRequest,
+        WhatsAppBroadcastRequest,
         WhatsAppTemplateRequest,
     )
 
@@ -1460,6 +1464,55 @@ class WhatsAppTemplateWorkflow:
             state = await workflow.execute_activity_method(
                 WhatsAppTemplateActivities.attempt,
                 args=[request.org_id, request.template_id],
+                task_queue=connectors,
+                start_to_close_timeout=PUBLISH_TIMEOUT,
+                retry_policy=PUBLISH_RETRY,
+            )
+            if state.final:
+                return ChangeReport(status=state.status, attempts=done + 1)
+            if state.retry_after_seconds is not None:
+                await self._wait(state.retry_after_seconds * request.retry_scale)
+            elif state.status == "awaiting_approval":
+                await self._wait(request.approval_poll_seconds)
+        workflow.continue_as_new(request)
+
+
+@workflow.defn(name="WhatsAppBroadcast")
+class WhatsAppBroadcastWorkflow:
+    """Sends one WhatsApp broadcast in batches (backlog 6.6.2). The outbox relay starts it
+    under ``request.workflow_id`` when a person asks to send a broadcast. Postgres holds the
+    state; each round sends at most one batch (``mos.whatsapp.broadcasting``), and it waits
+    while the gateway wants an approval, a pause holds it, the messaging limit has no room
+    or the platform limits the rate. It ends when the broadcast is sent, failed or
+    cancelled."""
+
+    def __init__(self) -> None:
+        self._nudged = False
+
+    @workflow.signal(name=WHATSAPP_BROADCAST_CHANGED)
+    def changed(self) -> None:
+        self._nudged = True
+
+    async def _wait(self, seconds: float) -> None:
+        with contextlib.suppress(asyncio.TimeoutError):
+            await workflow.wait_condition(lambda: self._nudged, timeout=max(seconds, 1.0))
+
+    @workflow.run
+    async def run(self, request: WhatsAppBroadcastRequest) -> ChangeReport:
+        connectors = sibling(workflow.info().task_queue, "connectors")
+        for done in range(request.rounds_per_run):
+            self._nudged = False
+            state: ChangeState = await workflow.execute_activity_method(
+                WhatsAppBroadcastCheckActivities.check,
+                args=[request.org_id, request.broadcast_id],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            if state.final:
+                return ChangeReport(status=state.status, attempts=done)
+            state = await workflow.execute_activity_method(
+                WhatsAppBroadcastActivities.batch,
+                args=[request.org_id, request.broadcast_id],
                 task_queue=connectors,
                 start_to_close_timeout=PUBLISH_TIMEOUT,
                 retry_policy=PUBLISH_RETRY,

@@ -835,6 +835,26 @@ class AdOutcomesReport(BaseModel):
     waiting: int
 
 
+class SpendCheckRequest(BaseModel):
+    """Check each day one read of an ad account recorded against what the product's
+    reservations allowed (``SpendCheck``, backlog 7.5.1), alerting once per day past the
+    organization's threshold."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    integration_account_id: UUID
+    sync_run_id: UUID
+
+    @property
+    def workflow_id(self) -> str:
+        return f"spend-check:{self.integration_account_id}:{self.sync_run_id}"
+
+
+class SpendCheckReport(BaseModel):
+    days: int
+    alerted: int
+
+
 class CampaignPauseRequest(BaseModel):
     """Pause every active paid campaign under a pause on the ad platforms (``CampaignPause``,
     backlog 7.8.1). Started by the outbox relay for a pause that also pauses them."""

@@ -19,6 +19,7 @@ from mos.ads import decisions as ad_decisions
 from mos.ads import launch as ad_launch
 from mos.ads import outcomes as ad_outcomes
 from mos.ads import pausing as ad_pausing
+from mos.ads import spend_checks
 from mos.audit import service as audit
 from mos.community import replies
 from mos.community import service as community
@@ -100,6 +101,7 @@ from mos.orchestration.types import (
     SiteReadPlan,
     SiteReadReport,
     SiteReadRequest,
+    SpendCheckReport,
     SyncPlan,
     SyncReport,
     SyncRequest,
@@ -1332,6 +1334,25 @@ class AdOutcomesActivities:
         async with tenant_session(ctx, self.maker) as session:
             done = await ad_outcomes.evaluate_due(session, ctx, integration_account_id)
         return AdOutcomesReport(evaluated=done.evaluated, waiting=done.waiting)
+
+
+@dataclass
+class SpendCheckActivities:
+    """Daily spend checks of one ad account (orchestration pool: it reads stored spend and
+    reservations only)."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="spend_check_run")
+    async def run(
+        self, org_id: UUID, integration_account_id: UUID, sync_run_id: UUID
+    ) -> SpendCheckReport:
+        ctx = _system(org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            done = await spend_checks.check(
+                session, ctx, integration_account_id, sync_run_id=sync_run_id
+            )
+        return SpendCheckReport(days=done.days, alerted=done.alerted)
 
 
 @dataclass

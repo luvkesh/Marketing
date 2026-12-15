@@ -10,6 +10,12 @@
   rationale, the data it rests on (``data_refs``) and the outcome it expects; the outcome
   observed after its window is filled in later (7.4.3, P7 exit criterion 3). Decisions are
   never deleted.
+- ``spend_check`` (backlog 7.5.1): per ad account and day, what the platform reported its
+  campaigns spent against what the product's reservations allowed them that day, with the
+  campaigns behind it. A day spending more than allowed by more than the organization's
+  threshold (``spend_alert_threshold``, per currency) raises one alert, which a person
+  acknowledges. Rows are kept; a later read of the day updates the numbers, never the
+  alert.
 """
 
 from datetime import date, datetime
@@ -25,6 +31,7 @@ from sqlalchemy import (
     ForeignKeyConstraint,
     Index,
     Integer,
+    SmallInteger,
     String,
     UniqueConstraint,
     text,
@@ -64,6 +71,8 @@ DECISION_STATUSES = (
 )
 MAX_BUDGET_MINOR = 10**15
 MAX_DATA_REFS = 20
+SPEND_KINDS = ("estimated", "confirmed")
+MAX_THRESHOLD_PERCENT = 1000
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -254,3 +263,96 @@ class AdDecision(IdMixin, TimestampMixin, Base):
     attempts: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     reason: Mapped[str | None] = mapped_column(String(1000))
     executed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class SpendCheck(IdMixin, TimestampMixin, Base):
+    __tablename__ = "spend_check"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "integration_account_id"],
+            [
+                "integration_account.organization_id",
+                "integration_account.brand_id",
+                "integration_account.id",
+            ],
+        ),
+        UniqueConstraint("integration_account_id", "day"),
+        CheckConstraint(_in("kind", SPEND_KINDS), name="kind_valid"),
+        CheckConstraint("currency ~ '^[A-Z]{3}$'", name="currency_format"),
+        CheckConstraint(
+            "reported_minor >= 0 AND allowed_minor >= 0 AND over_minor >= 0"
+            " AND over_minor <= reported_minor",
+            name="amounts_range",
+        ),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        CheckConstraint("jsonb_typeof(campaigns) = 'array'", name="campaigns_list"),
+        CheckConstraint("jsonb_typeof(threshold) = 'object'", name="threshold_object"),
+        CheckConstraint("alerted_at IS NULL OR over_minor > 0", name="alert_over"),
+        CheckConstraint(
+            "(acknowledged_at IS NULL) = (acknowledged_by IS NULL)"
+            " AND (acknowledged_at IS NULL OR alerted_at IS NOT NULL)",
+            name="acknowledged_complete",
+        ),
+        Index("ix_spend_check_brand_day", "organization_id", "brand_id", "day"),
+        Index(
+            "ix_spend_check_open_alerts",
+            "organization_id",
+            "brand_id",
+            postgresql_where=text("alerted_at IS NOT NULL AND acknowledged_at IS NULL"),
+        ),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    integration_account_id: Mapped[UUID]
+    channel: Mapped[str] = mapped_column(String(40))
+    # A day of the ad account's time zone.
+    day: Mapped[date] = mapped_column(Date)
+    currency: Mapped[str] = mapped_column(String(3))
+    # What the platform reported for the day, over every campaign of the account.
+    reported_minor: Mapped[int] = mapped_column(BigInteger)
+    # The most the product's reservations allowed the account's campaigns that day.
+    allowed_minor: Mapped[int] = mapped_column(BigInteger)
+    # What campaigns spent past what they were allowed, summed (a campaign the product
+    # never reserved for is allowed nothing).
+    over_minor: Mapped[int] = mapped_column(BigInteger)
+    # Confirmed once every campaign's day is; estimated while the platform may revise it.
+    kind: Mapped[str] = mapped_column(String(10))
+    # [{"campaign_ref", "reported_minor", "allowed_minor", "over_minor", "reserved",
+    #   "kind"}], one per campaign the platform reported for the day.
+    campaigns: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    # What the day was last compared with: {"amount_minor", "percent"}.
+    threshold: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    data_realm: Mapped[str] = mapped_column(String(10))
+    sync_run_id: Mapped[UUID | None]
+    checked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # Once per account and day: when the day first went past the threshold.
+    alerted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    acknowledged_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    acknowledged_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+    acknowledgement: Mapped[str | None] = mapped_column(String(500))
+
+
+class SpendAlertThreshold(IdMixin, TimestampMixin, Base):
+    """How far past what it was allowed an ad account's day may spend before it alerts, per
+    organization and currency: both the amount and the percent must be passed (backlog
+    7.5.1). An organization without one for a currency uses ``spend_checks.DEFAULT``."""
+
+    __tablename__ = "spend_alert_threshold"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "currency"),
+        CheckConstraint("currency ~ '^[A-Z]{3}$'", name="currency_format"),
+        CheckConstraint(
+            f"amount_minor >= 0 AND amount_minor <= {MAX_BUDGET_MINOR}", name="amount_range"
+        ),
+        CheckConstraint(
+            f"percent >= 0 AND percent <= {MAX_THRESHOLD_PERCENT}", name="percent_range"
+        ),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    currency: Mapped[str] = mapped_column(String(3))
+    amount_minor: Mapped[int] = mapped_column(BigInteger)
+    percent: Mapped[int] = mapped_column(SmallInteger)
+    updated_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))

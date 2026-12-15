@@ -65,3 +65,12 @@ def most(
             return None
         total += max(r for r in rates if r is not None)
     return -(-total // 1_000)
+
+
+def charged(currency: str, number: str, category: str, day: date) -> int | None:
+    """What one delivered message of ``category`` to ``number`` cost on ``day``, per 1,000
+    in minor units: only a confirmed rate. None past ``CONFIRMED_UNTIL`` or without a rate,
+    so a margin meant for reserving is never kept as what Meta charged."""
+    if day > CONFIRMED_UNTIL:
+        return None
+    return per_thousand(currency, number, category, day)

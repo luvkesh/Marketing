@@ -8,7 +8,7 @@ one platform.
 import json
 from collections.abc import Mapping
 from dataclasses import replace
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any, cast, get_args
 from uuid import uuid4
 from zoneinfo import ZoneInfo
@@ -405,6 +405,16 @@ async def check_whatsapp_sending(connector: WhatsAppConnector, account: Account)
     assert [r.key for r in results] == [m.key for m in good]
     assert all(r.status == "sent" and r.provider_ref for r in results), results
     assert len({r.provider_ref for r in results}) == len(results)
+    # What Meta reports on them comes with the messages read, by key and Meta's id only.
+    today = datetime.now(UTC).date()
+    read = await connector.sync(account, "messages", SyncWindow(today, today + timedelta(days=1)))
+    refs = {r.key: r.provider_ref for r in results}
+    for status in read.whatsapp_statuses:
+        if status.key in refs:
+            assert status.platform_message_id == refs[status.key], status
+        assert status.status in ("sent", "delivered", "read", "failed")
+        assert (status.status == "failed") == (status.error_code is not None), status
+        assert status.status != "failed" or status.pricing_type is None, status
     for batch in (
         (message("other:1", "919800000299", name="another_template"),),
         tuple(message(f"many:{n}", f"91980001{n:04d}") for n in range(whatsapp.max_batch + 1)),

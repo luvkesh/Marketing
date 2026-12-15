@@ -30,6 +30,7 @@ from mos.connectors.sdk import (
     FormFactor,
     Health,
     InboundMessage,
+    MessageStatus,
     PageReader,
     PermanentError,
     RateLimitedError,
@@ -532,6 +533,8 @@ class SyncOutcome:
     whatsapp_templates: tuple[TemplateRead, ...] | None = None
     # Messages customers sent a WhatsApp number (resource ``messages``), for the inbox.
     whatsapp_messages: tuple[InboundMessage, ...] = ()
+    # What became of the messages the number sent (resource ``messages``), for mos.whatsapp.
+    whatsapp_statuses: tuple[MessageStatus, ...] = ()
 
 
 async def sync(
@@ -624,6 +627,7 @@ async def sync(
         email_events=result.email_events,
         whatsapp_templates=result.whatsapp_templates,
         whatsapp_messages=result.whatsapp_messages,
+        whatsapp_statuses=result.whatsapp_statuses,
     )
 
 

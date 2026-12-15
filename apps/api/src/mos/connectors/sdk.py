@@ -392,6 +392,29 @@ class InboundMessage:
     sent_at: datetime
 
 
+# What became of a message the business sent, as Meta's status webhooks say (``played`` is
+# kept as ``read``): ``sent`` only means Meta took it.
+DeliveryStatus = Literal["sent", "delivered", "read", "failed"]
+
+
+@dataclass(frozen=True)
+class MessageStatus:
+    """What the platform reports about a message the business sent (backlog 6.6.2), by the
+    platform's message id and, for a broadcast's message, our key (its callback data). Never
+    the recipient's number. ``pricing_type`` and ``pricing_category`` are Meta's pricing
+    object as given (``regular`` is charged once delivered; ``free_customer_service`` is
+    not), on one status of the message only; a failed status has an error instead."""
+
+    platform_message_id: str
+    status: DeliveryStatus
+    at: datetime
+    key: str | None = None
+    pricing_type: str | None = None
+    pricing_category: str | None = None
+    error_code: int | None = None
+    error: str | None = None
+
+
 @dataclass(frozen=True)
 class SpendDay:
     """What one campaign spent on one day in the ad account's time zone, as the platform
@@ -430,6 +453,8 @@ class SyncResult:
     whatsapp_templates: tuple[TemplateRead, ...] | None = None
     # Messages customers sent the account's WhatsApp number (resource ``messages``).
     whatsapp_messages: tuple[InboundMessage, ...] = ()
+    # What became of the messages the number sent (resource ``messages`` too).
+    whatsapp_statuses: tuple[MessageStatus, ...] = ()
     # An ad account's spend per campaign and day (resource ``campaign_spend``), for the
     # budget ledger; the same numbers go to measurement as observations.
     ad_spend: AdSpendRead | None = None

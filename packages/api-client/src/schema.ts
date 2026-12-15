@@ -6811,15 +6811,72 @@ export interface components {
              */
             unknown: number;
         };
+        /**
+         * BroadcastDeliveryOut
+         * @description What Meta's status webhooks reported on the messages it took, and what they cost.
+         */
+        BroadcastDeliveryOut: {
+            /**
+             * Charged
+             * @description Delivered and charged by Meta's pricing.
+             */
+            charged: number;
+            /**
+             * Cost Minor
+             * @description What the charged messages cost by Meta's rates, in minor units, rounded up; None while any is unpriced.
+             */
+            cost_minor: number | null;
+            /**
+             * Delivered
+             * @description Reached the phone (read ones too).
+             */
+            delivered: number;
+            /**
+             * Failed
+             * @description Meta could not deliver them.
+             */
+            failed: number;
+            /**
+             * Free
+             * @description Delivered free (inside a customer service window).
+             */
+            free: number;
+            /** Read */
+            read: number;
+            /**
+             * Unpriced
+             * @description Charged, without a confirmed rate to price them.
+             */
+            unpriced: number;
+            /**
+             * Waiting
+             * @description Taken by Meta, nothing reported since.
+             */
+            waiting: number;
+        };
         /** BroadcastMessageOut */
         BroadcastMessageOut: {
             /** Batch */
             batch: number | null;
             /**
+             * Charge Per Thousand
+             * @description What it cost by Meta's rates, in minor units per 1,000; 0 when free.
+             */
+            charge_per_thousand: number | null;
+            /**
              * Contact Id
              * Format: uuid
              */
             contact_id: string;
+            /** Delivered At */
+            delivered_at: string | null;
+            /**
+             * Delivery
+             * @description What Meta's status webhooks reported.
+             */
+            delivery: ("delivered" | "read" | "failed") | null;
+            /** Delivery Error */
+            delivery_error: string | null;
             /** Error */
             error: string | null;
             /**
@@ -6831,8 +6888,17 @@ export interface components {
             name: string | null;
             /** Phone */
             phone: string | null;
+            /** Pricing Category */
+            pricing_category: string | null;
+            /**
+             * Pricing Type
+             * @description Meta's pricing type, as given.
+             */
+            pricing_type: string | null;
             /** Provider Ref */
             provider_ref: string | null;
+            /** Read At */
+            read_at: string | null;
             /** Sent At */
             sent_at: string | null;
             /** Skip Reason */
@@ -15057,6 +15123,7 @@ export interface components {
             currency: string | null;
             /** Data Realm */
             data_realm: string;
+            delivery?: components["schemas"]["BroadcastDeliveryOut"] | null;
             /** Finished At */
             finished_at: string | null;
             /**

@@ -24,7 +24,17 @@ CONSENT_STATUSES = ("opted_in", "opted_out")
 # How a consent event was recorded: a person entered it (manual), a file brought it
 # (import), a sign-up form, a confirmed double opt-in, an unsubscribe link, or a WhatsApp
 # "stop" message.
-CONSENT_METHODS = ("manual", "import", "form", "double_opt_in", "unsubscribe", "whatsapp_stop")
+# ``marketing_stopped``: Meta reported that the customer stopped the business's marketing
+# messages in WhatsApp (error 131050 on a broadcast's message).
+CONSENT_METHODS = (
+    "manual",
+    "import",
+    "form",
+    "double_opt_in",
+    "unsubscribe",
+    "whatsapp_stop",
+    "marketing_stopped",
+)
 # How a contact came to be: entered, imported, from a sign-up form, or a WhatsApp message
 # the customer sent (messaging the brand is not consent to marketing).
 CONTACT_SOURCES = ("manual", "import", "form", "whatsapp")

@@ -15,6 +15,7 @@ export const NAV: readonly NavItem[] = [
   { segment: "autonomy", label: "Autonomy" },
   { segment: "pauses", label: "Pause switches" },
   { segment: "policies", label: "Policy rules" },
+  { segment: "budgets", label: "Budgets" },
   { segment: "workflows", label: "Workflows" },
   { segment: "workforce", label: "AI workforce" },
   { segment: "company", label: "Company profile" },

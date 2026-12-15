@@ -1,0 +1,257 @@
+import { Badge, Card, EmptyState, Field, InlineAlert, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import Link from "next/link";
+
+import { ActionForm } from "@/components/action-form";
+import { api, data } from "@/lib/api";
+import { actionLabel } from "@/lib/approvals";
+import {
+  BUDGET_OWNER_ROLES,
+  budgetMessage,
+  GOVERNING_ROLES,
+  leftLine,
+  periodLabel,
+  RELEASE_REASON,
+  RESERVATION_STATUS,
+  scopeLabel,
+  usedLine,
+  usedPercent,
+  windowLabel,
+} from "@/lib/budgets";
+import { formatMinor, minorToDecimal } from "@/lib/money";
+
+import { changeBudget, retireBudget } from "../actions";
+import { UsedMeter } from "../used-meter";
+
+const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
+
+export default async function BudgetDetail({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ org: string; brand: string; budget: string }>;
+  searchParams: Promise<{ done?: string | string[] }>;
+}) {
+  const { org, brand, budget: id } = await params;
+  const done = budgetMessage((await searchParams).done);
+  const list = `/o/${org}/b/${brand}/budgets`;
+  const base = `${list}/${id}`;
+  const client = await api(base);
+  const orgPath = { params: { path: { org_id: org } } };
+  const path = { params: { path: { org_id: org, budget_id: id } } };
+  const [me, b, windows, reservations, revisions, brands, members, campaigns] = await Promise.all([
+    client.GET("/api/v1/me").then((r) => data(r, base)),
+    client.GET("/api/v1/orgs/{org_id}/budgets/{budget_id}", path).then((r) => data(r, base)),
+    client.GET("/api/v1/orgs/{org_id}/budgets/{budget_id}/windows", path).then((r) => data(r, base)),
+    client.GET("/api/v1/orgs/{org_id}/budgets/{budget_id}/reservations", path).then((r) => data(r, base)),
+    client.GET("/api/v1/orgs/{org_id}/budgets/{budget_id}/revisions", path).then((r) => data(r, base)),
+    client.GET("/api/v1/orgs/{org_id}/brands", orgPath).then((r) => data(r, base)),
+    client.GET("/api/v1/orgs/{org_id}/members", orgPath).then((r) => data(r, base)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns", { params: { path: { org_id: org, brand_id: brand } } })
+      .then((r) => data(r, base)),
+  ]);
+  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
+  const active = b.status === "active";
+  const canChange = active && GOVERNING_ROLES.includes(role);
+  const isOwner = BUDGET_OWNER_ROLES.includes(role);
+  const brandName = (x: string) => brands.find((v) => v.id === x)?.name;
+  const campaignName = (x: string) => campaigns.find((c) => c.id === x)?.name;
+  const person = (x: string) => {
+    const m = members.find((v) => v.user_id === x);
+    return m ? (m.name ?? m.email) : "A former member";
+  };
+  const money = (minor: number) => formatMinor(minor, b.currency);
+
+  return (
+    <>
+      <PageHeader title={b.name} description={`${scopeLabel(b, brandName, campaignName)}. ${periodLabel(b)}.`} />
+      <div className="flex max-w-4xl flex-col gap-4">
+        <p className="text-[13px]">
+          <Link className="underline" href={list}>
+            All budgets
+          </Link>
+        </p>
+        {done ? <InlineAlert tone="success" title={done} /> : null}
+        <Card role="region" aria-label="Budget" className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone={active ? "success" : "neutral"}>{active ? "Active" : "Retired"}</Badge>
+            <Badge tone={b.hard ? "danger" : "warning"}>{b.hard ? "Hard" : "Soft"}</Badge>
+            {b.protected ? <Badge tone="info">Protected</Badge> : null}
+          </div>
+          <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[9rem_1fr]">
+            <dt className="text-fg-muted">Limit</dt>
+            <dd>
+              {money(b.limit_minor)} {b.period === "total" ? "in total" : `per ${b.period}`}
+            </dd>
+            <dt className="text-fg-muted">Time zone</dt>
+            <dd>{b.time_zone}</dd>
+            <dt className="text-fg-muted">When reached</dt>
+            <dd>{b.hard ? "Nothing passes it." : "A spend that passes it waits for an approval."}</dd>
+            <dt className="text-fg-muted">Made by</dt>
+            <dd>
+              {person(b.created_by)}, {when(b.created_at)}
+            </dd>
+            {b.retired_at && b.retired_by ? (
+              <>
+                <dt className="text-fg-muted">Retired by</dt>
+                <dd>
+                  {person(b.retired_by)}, {when(b.retired_at)}
+                </dd>
+              </>
+            ) : null}
+          </dl>
+          {b.current ? (
+            <div className="flex flex-col gap-1 text-sm">
+              <span className="text-[13px] text-fg-muted">Now: {windowLabel(b.current)}</span>
+              <UsedMeter label={`${b.name} used`} percent={usedPercent(b.current)} />
+              <span>
+                {usedLine(b.current, b.currency)}. {leftLine(b.current, b.currency)}.
+              </span>
+            </div>
+          ) : null}
+        </Card>
+
+        <Card role="region" aria-label="By period" className="overflow-x-auto p-0">
+          <h2 className="px-4 pt-4 font-medium">By period</h2>
+          <p className="px-4 pb-2 text-[13px] text-fg-muted">
+            Held: reserved for requests that have not run yet. Committed: reserved by actions that ran. A hold the
+            request no longer needs is released, and an expired one counts nothing.
+          </p>
+          {windows.length === 0 ? (
+            <div className="p-4">
+              <EmptyState title="No periods to show" />
+            </div>
+          ) : (
+            <table className="w-full text-sm">
+              <thead className="border-y border-border text-left text-[13px] text-fg-muted">
+                <tr>
+                  <th className="px-4 py-2 font-medium">Period</th>
+                  <th className="px-4 py-2 text-right font-medium">Committed</th>
+                  <th className="px-4 py-2 text-right font-medium">Held</th>
+                  <th className="px-4 py-2 text-right font-medium">Left</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {windows.map((w) => (
+                  <tr key={w.start}>
+                    <td className="px-4 py-2">{windowLabel(w)}</td>
+                    <td className="px-4 py-2 text-right tabular-nums">{money(w.committed_minor)}</td>
+                    <td className="px-4 py-2 text-right tabular-nums">{money(w.held_minor)}</td>
+                    <td className="px-4 py-2 text-right tabular-nums">{leftLine(w, b.currency)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </Card>
+
+        <Card role="region" aria-label="Reservations" className="flex flex-col gap-3">
+          <h2 className="font-medium">Reservations</h2>
+          {reservations.length === 0 ? (
+            <EmptyState title="Nothing is held against this budget yet" />
+          ) : (
+            <ul className="flex flex-col gap-2 text-sm">
+              {reservations.map((r) => {
+                const status = RESERVATION_STATUS[r.status];
+                return (
+                  <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border pb-2 last:border-0">
+                    <span className="tabular-nums font-medium">{formatMinor(r.amount_minor, r.currency)}</span>
+                    <Badge tone={status.tone}>{status.label}</Badge>
+                    <span>{r.action_type ? actionLabel(r.action_type) : "A request in another brand"}</span>
+                    {r.over_soft ? <Badge tone="warning">Over a soft budget</Badge> : null}
+                    <span className="text-[13px] text-fg-muted">
+                      {windowLabel({ start: r.window_start, end: r.window_end })}
+                      {r.status === "held" ? `, held until ${when(r.expires_at)}` : ""}
+                      {r.status === "released" && r.release_reason
+                        ? `, released: ${RELEASE_REASON[r.release_reason] ?? r.release_reason}`
+                        : ""}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Card>
+
+        {canChange ? (
+          <Card role="region" aria-label="Change the budget" className="flex flex-col gap-3">
+            <h2 className="font-medium">Change the budget</h2>
+            <p className="text-[13px] text-fg-muted">
+              Lowering the limit, making it hard or protecting it applies at once.{" "}
+              {isOwner
+                ? "Raising the limit, making it soft or taking its protection off asks you to confirm a second factor."
+                : "Only an owner can raise the limit, make it soft or take its protection off."}
+            </p>
+            <ActionForm
+              action={changeBudget.bind(null, org, brand, { id: b.id, currency: b.currency, version: b.version })}
+              submitLabel="Save changes"
+              className="grid gap-3 sm:grid-cols-2"
+            >
+              <input type="hidden" name="version" value={b.version} />
+              <Field id="name" label="Name">
+                <Input id="name" name="name" defaultValue={b.name} maxLength={120} required />
+              </Field>
+              <Field id="limit" label={`Limit (${b.currency})`}>
+                <Input id="limit" name="limit" defaultValue={minorToDecimal(b.limit_minor, b.currency)} inputMode="decimal" required />
+              </Field>
+              <Field id="hard" label="When it is reached">
+                <Select id="hard" name="hard" defaultValue={b.hard ? "hard" : "soft"}>
+                  <option value="hard">Hard: nothing passes it</option>
+                  <option value="soft">Soft: passing it needs an approval</option>
+                </Select>
+              </Field>
+              <label className="flex items-start gap-2 self-end text-sm">
+                <input type="checkbox" name="protected" defaultChecked={b.protected} className="mt-1" />
+                <span>Protected: its money is not moved to other budgets</span>
+              </label>
+              <div className="sm:col-span-2">
+                <Field id="note" label="Note (optional)">
+                  <Textarea id="note" name="note" maxLength={500} rows={2} />
+                </Field>
+              </div>
+            </ActionForm>
+          </Card>
+        ) : null}
+
+        {active && isOwner ? (
+          <Card role="region" aria-label="Retire the budget" className="flex flex-col gap-3">
+            <h2 className="font-medium">Retire the budget</h2>
+            <p className="text-[13px] text-fg-muted">
+              A retired budget limits nothing. Spends it covered need another budget in {b.currency}, or they are refused.
+              You confirm a second factor first.
+            </p>
+            <ActionForm action={retireBudget.bind(null, org, brand, b.id)} submitLabel="Retire budget" variant="danger">
+              <input type="hidden" name="version" value={b.version} />
+              <Field id="retire-note" label="Note (optional)">
+                <Input id="retire-note" name="note" maxLength={500} />
+              </Field>
+            </ActionForm>
+          </Card>
+        ) : null}
+
+        <Card role="region" aria-label="History" className="flex flex-col gap-3">
+          <h2 className="font-medium">History</h2>
+          <ol className="flex flex-col gap-2 text-sm">
+            {[...revisions].reverse().map((r) => (
+              <li key={r.version} className="flex flex-col gap-0.5 border-b border-border pb-2 last:border-0">
+                <span className="flex flex-wrap items-center gap-2">
+                  <span className="font-medium">Version {r.version}</span>
+                  <span>
+                    {r.name}: {money(r.limit_minor)}, {r.hard ? "hard" : "soft"}
+                    {r.protected ? ", protected" : ""}
+                    {r.status === "retired" ? ", retired" : ""}
+                  </span>
+                  {r.loosened && r.version > 1 ? <Badge tone="warning">Loosened</Badge> : null}
+                </span>
+                <span className="text-[13px] text-fg-muted">
+                  {person(r.changed_by)}, {when(r.created_at)}
+                  {r.note ? `: ${r.note}` : ""}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </Card>
+      </div>
+    </>
+  );
+}

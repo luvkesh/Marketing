@@ -7,7 +7,13 @@ from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from typing import Any, Final
 
-from mos.connectors.sdk import InboundMessage, PermanentError, TemplateRead, TemplateStatus
+from mos.connectors.sdk import (
+    InboundMessage,
+    PermanentError,
+    TemplateRead,
+    TemplateStatus,
+    WhatsAppBusinessRead,
+)
 
 VERSION: Final = "v26.0"
 NAME: Final = re.compile(r"^[a-z0-9_]{1,512}$")
@@ -206,3 +212,71 @@ def text_message(to: str, body: str, *, context: str | None = None) -> dict[str,
     if context:
         out["context"] = {"message_id": context}
     return out
+
+
+# A broadcast's messages (backlog 6.6.2).
+
+# The WhatsApp Business Account's fields a broadcast reads (Graph API reference, WhatsApp
+# Business Account): what Meta charges it in, and its messaging limit.
+BUSINESS_FIELDS: Final = "name,currency,whatsapp_business_manager_messaging_limit"
+# The lowest messaging limit Meta lists (TIER_50): a value the product does not know, or
+# UNTIERED, paces a broadcast at it, never faster than Meta may allow.
+LOWEST_LIMIT: Final = 50
+_TIER: Final = re.compile(r"^TIER_(\d+)(K?)$")
+# ``biz_opaque_callback_data``: sent with a message, returned on its status webhooks.
+MAX_CALLBACK: Final = 512
+
+
+def messaging_limit(value: str) -> int | None:
+    """Unique customers a business may message outside a service window in a moving 24
+    hours (``TIER_250``, ``TIER_2K``, ``TIER_100K``); None for ``TIER_UNLIMITED``."""
+    word = value.strip().upper()
+    if word == "TIER_UNLIMITED":
+        return None
+    found = _TIER.match(word)
+    if found is None or int(found[1]) == 0:
+        return LOWEST_LIMIT
+    return int(found[1]) * (1_000 if found[2] else 1)
+
+
+def business(raw: bytes) -> WhatsAppBusinessRead:
+    """The WhatsApp Business Account as ``GET /{WABA-ID}?fields=`` + ``BUSINESS_FIELDS``
+    answers."""
+    try:
+        body = json.loads(raw)
+        currency = str(body["currency"]).upper()
+        limit = str(body.get("whatsapp_business_manager_messaging_limit") or "")
+    except (ValueError, KeyError, TypeError) as exc:
+        raise PermanentError(f"the business account is not readable: {exc}") from None
+    if not re.fullmatch(r"[A-Z]{3}", currency):
+        raise PermanentError(f"the business account's currency {currency!r} is not ISO 4217")
+    return WhatsAppBusinessRead(
+        name=str(body.get("name") or ""),
+        currency=currency,
+        messaging_limit=messaging_limit(limit),
+        platform_limit=limit,
+    )
+
+
+def template_message(to: str, name: str, language: str, callback: str) -> dict[str, Any]:
+    """An approved template without variables as ``POST /{phone-number-id}/messages`` takes
+    it; ``callback`` (the message's key) comes back on its status webhooks."""
+    if len(callback) > MAX_CALLBACK:
+        raise PermanentError(f"callback data takes {MAX_CALLBACK} characters")
+    return {
+        "messaging_product": "whatsapp",
+        "recipient_type": "individual",
+        "to": to,
+        "type": "template",
+        "template": {"name": name, "language": {"code": language}},
+        "biz_opaque_callback_data": callback,
+    }
+
+
+def sent_id(raw: bytes) -> str:
+    """The message id in a send's answer (``{"messages": [{"id": "wamid…"}]}``); the
+    answer means accepted, delivery comes by the status webhooks."""
+    try:
+        return str(json.loads(raw)["messages"][0]["id"])
+    except (ValueError, KeyError, IndexError, TypeError) as exc:
+        raise PermanentError(f"the send answer is not readable: {exc}") from None

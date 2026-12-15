@@ -394,6 +394,10 @@ async def send(
     by_key = {message_key(row.id, m.contact_id): m for m in chosen}
     tally = {"sent": 0, "failed": 0, "unknown": 0}
     for result in sent.results:
+        if result.status == "unsent":
+            # Never given to the provider: it goes in a later batch.
+            _unsent([by_key[result.key]])
+            continue
         campaigns.record(by_key[result.key], result.status, result.provider_ref, result.error)
         tally[result.status] += 1
     await session.flush()

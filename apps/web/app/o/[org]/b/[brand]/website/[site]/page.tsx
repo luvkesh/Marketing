@@ -6,6 +6,8 @@ import { api, data } from "@/lib/api";
 import { problemState } from "@/lib/form";
 import { platformLabel } from "@/lib/integrations";
 import { inZone } from "@/lib/publishing";
+import { day } from "@/lib/research";
+import { proposalSummary, SEO_STATUS } from "@/lib/seo";
 import {
   CHANGE_STATUS,
   type SiteChange,
@@ -21,15 +23,15 @@ import { PageAccounts } from "./page-accounts";
 import { Vitals } from "./vitals";
 
 /**
- * One site: its pages (protected ones say why), its technical audit, Core Web Vitals and page
- * numbers, the changes to its pages and its protected zones.
+ * One site: its pages (protected ones say why), its technical audit, its SEO proposals, Core
+ * Web Vitals and page numbers, the changes to its pages and its protected zones.
  */
 export default async function SitePage({ params }: { params: Promise<{ org: string; brand: string; site: string }> }) {
   const { org, brand, site: siteId } = await params;
   const base = `/o/${org}/b/${brand}/website`;
   const client = await api(`${base}/${siteId}`);
   const path = { org_id: org, brand_id: brand, site_id: siteId };
-  const [brandRow, me, site, changes, vitals, connectors, pageAccounts, audits, openIssues, fixedIssues] = await Promise.all([
+  const [brandRow, me, site, changes, vitals, connectors, pageAccounts, audits, openIssues, fixedIssues, seo] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path: { org_id: org, brand_id: brand } } }).then(data),
     client.GET("/api/v1/me").then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}", { params: { path } }).then(data),
@@ -48,6 +50,7 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
         params: { path, query: { status: "fixed" } },
       })
       .then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/seo-suggestions", { params: { path } }).then(data),
   ]);
   const vitalsPlatforms = connectors
     .filter((c) => c.web_vitals && c.connectable)
@@ -155,6 +158,24 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
         canWrite={canWrite}
         zone={zone}
       />
+
+      {site.mode === "cms" ? (
+        <Card role="region" aria-labelledby="seo" className="mb-4 flex flex-col gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="seo" className="font-medium">
+              SEO proposals
+            </h2>
+            <Link className="text-[13px] text-accent hover:underline" href={`${base}/${siteId}/seo`}>
+              See SEO proposals
+            </Link>
+          </div>
+          <p className="text-[13px] text-fg-muted" data-testid="seo-latest">
+            {seo[0]
+              ? `Latest: asked ${day(seo[0].created_at)}, ${SEO_STATUS[seo[0].status].label.toLowerCase()}. ${proposalSummary(seo[0])}`
+              : "The SEO strategist proposes titles and descriptions from the audit, Search Console and Core Web Vitals; a person accepts each into a change."}
+          </p>
+        </Card>
+      ) : null}
 
       <Vitals
         org={org}

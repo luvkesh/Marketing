@@ -1,0 +1,70 @@
+import { describe, expect, it } from "vitest";
+
+import { before, evidenceByRef, fieldLabel, proposalSummary, type SeoProposal, type SeoSuggestion } from "@/lib/seo";
+
+function proposal(status: SeoProposal["status"]): SeoProposal {
+  return {
+    page_ref: "1",
+    path: "/about",
+    fields: [{ name: "meta_description", value: "Who we are.", before: "" }],
+    evidence: ["issue:a"],
+    rationale: "No description.",
+    confidence: "medium",
+    issues: [],
+    warnings: [],
+    status,
+  };
+}
+
+function suggestion(status: SeoSuggestion["status"], proposals: SeoProposal[], pages = 2): SeoSuggestion {
+  return {
+    id: "s",
+    site_id: "site",
+    status,
+    requested_by: "u",
+    pages: Array.from({ length: pages }, (_, n) => ({
+      ref: String(n),
+      path: `/p${n}`,
+      kind: "page",
+      fields: [],
+      evidence: [{ ref: `issue:${n}`, kind: "audit_issue", text: `Issue ${n}` }],
+    })),
+    site_evidence: [{ ref: "query:1", kind: "query", text: "A query" }],
+    agent_execution_id: null,
+    gaps: [],
+    confidence: null,
+    proposals,
+    reason: null,
+    data_realm: "demo",
+    created_at: "2026-12-15T10:00:00Z",
+    finished_at: null,
+  };
+}
+
+describe("SEO proposals", () => {
+  it("says how many pages were looked at and how many proposals wait", () => {
+    expect(proposalSummary(suggestion("analysing", []))).toBe("2 pages looked at.");
+    expect(proposalSummary(suggestion("answered", [], 1))).toBe(
+      "1 page looked at; no proposals: nothing in the evidence called for a change.",
+    );
+    expect(proposalSummary(suggestion("answered", [proposal("pending"), proposal("accepted")]))).toBe(
+      "2 pages looked at; 2 proposals, 1 waiting for a person.",
+    );
+    expect(proposalSummary(suggestion("answered", [proposal("rejected")]))).toBe(
+      "2 pages looked at; 1 proposal, all decided.",
+    );
+  });
+
+  it("finds the evidence a proposal cites, the page's or the site's", () => {
+    const found = evidenceByRef(suggestion("answered", []));
+    expect([...found.keys()].sort()).toEqual(["issue:0", "issue:1", "query:1"]);
+    expect(found.get("query:1")?.text).toBe("A query");
+  });
+
+  it("names fields and empty values in words", () => {
+    expect(fieldLabel("meta_description")).toBe("Meta description");
+    expect(fieldLabel("other")).toBe("other");
+    expect(before("  ")).toBe("(empty)");
+    expect(before("Home")).toBe("Home");
+  });
+});

@@ -205,6 +205,13 @@ async def queued(t: Team, who: str, path: str, body: Any) -> dict[str, Any]:
     return out
 
 
+async def rows(t: Team, path: str) -> list[dict[str, Any]]:
+    r = await t.call("viewer", "GET", path)
+    assert r.status_code == 200, r.text
+    out: list[dict[str, Any]] = r.json()
+    return out
+
+
 def base(site: dict[str, Any]) -> str:
     return f"/sites/{site['id']}/seo-suggestions"
 
@@ -401,7 +408,7 @@ async def test_proposals_answer_the_evidence_and_become_site_change_drafts(
         "medium",
         ["No query data per page."],
     )
-    first, second, third = shown["proposals"]
+    first, second, _ = shown["proposals"]
     assert (first["path"], first["status"], first["warnings"], first["issues"]) == (
         "/flights-to-goa",
         "pending",
@@ -449,7 +456,7 @@ async def test_proposals_answer_the_evidence_and_become_site_change_drafts(
         row.proposals = moved
     changed = await t.call("marketer", "POST", f"{url}/2/accept")
     assert problem(changed) == (409, "page_changed")
-    drafts = await t.made("viewer", "GET", f"/sites/{site['id']}/changes", None)
+    drafts = await rows(t, f"/sites/{site['id']}/changes")
     assert [c["id"] for c in drafts] == [change["id"]]
 
     async with tenant_session(system(t), test_db.app_maker) as session:
@@ -466,8 +473,7 @@ async def test_proposals_answer_the_evidence_and_become_site_change_drafts(
         "website.seo_proposal_accepted",
         "website.seo_proposal_rejected",
     ]
-    listed = await t.made("viewer", "GET", base(site), None)
-    assert [s["id"] for s in listed] == [asked["id"]]
+    assert [s["id"] for s in await rows(t, base(site))] == [asked["id"]]
 
 
 @pytest.mark.integration
@@ -476,8 +482,7 @@ async def test_the_person_may_choose_the_pages(
     t: Team, test_db: DbHandles, s3_store: S3ObjectStore
 ) -> None:
     site = await ready(t, test_db, s3_store)
-    listed = await t.made("viewer", "GET", f"/sites/{site['id']}/pages", None)
-    refs = {p["path"]: p["ref"] for p in listed}
+    refs = {p["path"]: p["ref"] for p in await rows(t, f"/sites/{site['id']}/pages")}
     chosen = await queued(t, "marketer", base(site), {"page_refs": [refs["/about"]]})
     assert [p["path"] for p in chosen["pages"]] == ["/about"]
     cart = await t.call("marketer", "POST", base(site), {"page_refs": [refs["/cart"]]})
@@ -559,4 +564,4 @@ async def test_the_relay_starts_the_proposals_and_they_wait_for_people(
     shown = await t.made("viewer", "GET", f"{base(site)}/{asked['id']}", None)
     assert [p["status"] for p in shown["proposals"]] == ["pending"] * 3
     # Nothing was drafted: a person accepts a proposal.
-    assert await t.made("viewer", "GET", f"/sites/{site['id']}/changes", None) == []
+    assert await rows(t, f"/sites/{site['id']}/changes") == []

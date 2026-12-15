@@ -160,10 +160,8 @@ async def _search(
                 today=today,
             )
             shown = "; ".join(_value(v.value) for v in values[0])
-            text = (
-                f"Numbers from {row.display_name}, {WINDOW_DAYS} days from {window[0].isoformat()} to "
-                f"{window[1].isoformat()}: {shown}."
-            )
+            days = f"{window[0].isoformat()} to {window[1].isoformat()}"
+            text = f"Numbers from {row.display_name}, {WINDOW_DAYS} days from {days}: {shown}."
             found.setdefault(_path(page.path), []).append(
                 SeoEvidence(ref=f"search:{page.ref}:{n}", kind="search", text=text[:600])
             )

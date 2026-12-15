@@ -75,8 +75,17 @@ class WindowOut(BaseModel):
     limit_minor: int
     held_minor: int = Field(description="Held for requests not yet executed, not expired.")
     committed_minor: int = Field(description="Reserved by executed actions.")
+    estimated_minor: int = Field(
+        description="Spend ad platforms reported for days they may still revise."
+    )
+    confirmed_minor: int = Field(description="Spend on days the platforms no longer revise.")
+    used_minor: int = Field(
+        description="What the gateway counts: holds of requests without a campaign yet, and "
+        "for each ad campaign the larger of its reservations and its spend."
+    )
     remaining_minor: int = Field(
-        description="Below zero only on a soft budget passed with approval."
+        description="Below zero on a soft budget passed with approval, or when campaigns "
+        "the product did not reserve for spend past the limit."
     )
 
 
@@ -127,6 +136,21 @@ class ReservationOut(BaseModel):
     created_at: datetime
 
 
+class CampaignSpendOut(BaseModel):
+    campaign_ref: str | None = Field(
+        description="The platform's campaign id; None for a brand you cannot see."
+    )
+    brand_id: UUID | None
+    channel: str | None
+    integration_account_id: UUID | None
+    reserved_minor: int = Field(description="Held and committed for it in this window.")
+    estimated_minor: int
+    confirmed_minor: int
+    counted_minor: int = Field(description="The larger of reserved and spent.")
+    days: int = Field(description="Days with spend read in this window.")
+    last_read_at: datetime | None
+
+
 class RevisionOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     version: int
@@ -148,6 +172,9 @@ def _window(u: usage.WindowUse) -> WindowOut:
         limit_minor=u.limit_minor,
         held_minor=u.held_minor,
         committed_minor=u.committed_minor,
+        estimated_minor=u.estimated_minor,
+        confirmed_minor=u.confirmed_minor,
+        used_minor=u.used_minor,
         remaining_minor=u.remaining_minor,
     )
 
@@ -254,6 +281,35 @@ async def list_reservations(
                 )
             )
         return out
+
+
+@router.get("/budgets/{budget_id}/spend", response_model=list[CampaignSpendOut])
+async def list_spend(
+    budget_id: UUID, ctx: OrgRead, maker: Maker, window_start: date
+) -> list[CampaignSpendOut]:
+    """The ad campaigns that use up one window of the budget: what is reserved for each,
+    what it spent (estimated and confirmed) and what the budget counts."""
+    async with tenant_session(ctx, maker) as session:
+        b = await service.get(session, ctx, budget_id)
+        _, found = await usage.campaigns(session, b, window_start)
+    out = []
+    for c in found:
+        seen = ctx.brand_ids is None or (c.brand_id is not None and c.brand_id in ctx.brand_ids)
+        out.append(
+            CampaignSpendOut(
+                campaign_ref=c.campaign_ref if seen else None,
+                brand_id=c.brand_id if seen else None,
+                channel=c.channel,
+                integration_account_id=c.integration_account_id if seen else None,
+                reserved_minor=c.reserved_minor,
+                estimated_minor=c.estimated_minor,
+                confirmed_minor=c.confirmed_minor,
+                counted_minor=c.counted_minor,
+                days=c.days,
+                last_read_at=c.last_read_at,
+            )
+        )
+    return out
 
 
 @router.get("/budgets/{budget_id}/revisions", response_model=list[RevisionOut])

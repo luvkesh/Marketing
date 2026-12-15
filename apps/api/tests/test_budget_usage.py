@@ -76,6 +76,9 @@ async def test_a_budget_shows_what_is_held_and_committed_in_each_window(
         "limit_minor": 10_000,
         "held_minor": 2_000,
         "committed_minor": 3_000,
+        "estimated_minor": 0,
+        "confirmed_minor": 0,
+        "used_minor": 5_000,
         "remaining_minor": 5_000,
     }
     one = await get(client, org, f"/budgets/{b.id}")

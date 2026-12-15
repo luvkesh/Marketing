@@ -1,7 +1,8 @@
 /**
- * Budgets (backlog 7.1.1, 7.1.2): spending limits the Action Gateway holds every spend
- * against. Only owners make, raise, soften, unprotect or retire a budget, after a second
- * factor; owners and admins can lower or tighten one. The API checks both again.
+ * Budgets (backlog 7.1.1, 7.1.2, 7.1.3): spending limits the Action Gateway holds every
+ * spend against, and what ad platforms report was spent. Only owners make, raise, soften,
+ * unprotect or retire a budget, after a second factor; owners and admins can lower or
+ * tighten one. The API checks both again.
  */
 import type { components } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
@@ -12,6 +13,7 @@ import { formatMinor, toMinor } from "./money";
 export type Budget = components["schemas"]["BudgetOut"];
 export type BudgetWindow = components["schemas"]["WindowOut"];
 export type Reservation = components["schemas"]["ReservationOut"];
+export type CampaignSpend = components["schemas"]["CampaignSpendOut"];
 export type Revision = components["schemas"]["RevisionOut"];
 export type BudgetBody = components["schemas"]["BudgetIn"];
 export type BudgetChangeBody = components["schemas"]["BudgetChangeIn"];
@@ -97,20 +99,47 @@ export function scopeLabel(
 
 /** "₹1,200.00 used of ₹5,000.00". */
 export function usedLine(w: BudgetWindow, currency: string): string {
-  return `${formatMinor(w.held_minor + w.committed_minor, currency)} used of ${formatMinor(w.limit_minor, currency)}`;
+  return `${formatMinor(w.used_minor, currency)} used of ${formatMinor(w.limit_minor, currency)}`;
 }
 
-/** "₹3,800.00 left", or what an approval let it pass by. */
+/** "₹3,800.00 left", or how far past the limit it is. */
 export function leftLine(w: BudgetWindow, currency: string): string {
   return w.remaining_minor >= 0
     ? `${formatMinor(w.remaining_minor, currency)} left`
-    : `${formatMinor(-w.remaining_minor, currency)} over, with approval`;
+    : `${formatMinor(-w.remaining_minor, currency)} over the limit`;
+}
+
+/** "₹3,500.00 spent, ₹1,000.00 of it confirmed", as the ad platforms report it. */
+export function spentLine(w: Pick<BudgetWindow, "estimated_minor" | "confirmed_minor">, currency: string): string {
+  const spent = w.estimated_minor + w.confirmed_minor;
+  if (spent === 0) return "No spend reported";
+  if (w.estimated_minor === 0) return `${formatMinor(spent, currency)} spent, all confirmed`;
+  if (w.confirmed_minor === 0) return `${formatMinor(spent, currency)} spent, not yet confirmed`;
+  return `${formatMinor(spent, currency)} spent, ${formatMinor(w.confirmed_minor, currency)} of it confirmed`;
+}
+
+const AD_CHANNELS: Record<string, string> = { meta_ads: "Meta Ads", google_ads: "Google Ads" };
+
+/** "meta_ads" → "Meta Ads"; other channels as they are named. */
+export function adChannelLabel(channel: string | null | undefined): string {
+  if (!channel) return "An ad account";
+  return AD_CHANNELS[channel] ?? channel;
+}
+
+/** Why a campaign counts what it does against the budget. */
+export function countedLine(c: CampaignSpend, currency: string): string {
+  const spent = c.estimated_minor + c.confirmed_minor;
+  if (c.reserved_minor === 0) return `Nothing reserved for it: all ${formatMinor(spent, currency)} it spent counts`;
+  if (spent > c.reserved_minor) {
+    return `Spent ${formatMinor(spent, currency)}, more than the ${formatMinor(c.reserved_minor, currency)} reserved: what it spent counts`;
+  }
+  return `${formatMinor(c.reserved_minor, currency)} reserved counts until it spends more`;
 }
 
 /** How full the window is, 0 to 100, for a meter. */
 export function usedPercent(w: BudgetWindow): number {
   if (w.limit_minor <= 0) return 100;
-  return Math.min(100, Math.round(((w.held_minor + w.committed_minor) * 100) / w.limit_minor));
+  return Math.min(100, Math.round((w.used_minor * 100) / w.limit_minor));
 }
 
 export type Parsed<T> = { body: T; error?: undefined } | { body?: undefined; error: string };

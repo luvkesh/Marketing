@@ -4267,6 +4267,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/budgets/{budget_id}/spend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Spend
+         * @description The ad campaigns that use up one window of the budget: what is reserved for each,
+         *     what it spent (estimated and confirmed) and what the budget counts.
+         */
+        get: operations["list_spend_api_v1_orgs__org_id__budgets__budget_id__spend_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/budgets/{budget_id}/windows": {
         parameters: {
             query?: never;
@@ -6842,6 +6863,41 @@ export interface components {
             start_date?: string | null;
             /** Strategy Id */
             strategy_id?: string | null;
+        };
+        /** CampaignSpendOut */
+        CampaignSpendOut: {
+            /** Brand Id */
+            brand_id: string | null;
+            /**
+             * Campaign Ref
+             * @description The platform's campaign id; None for a brand you cannot see.
+             */
+            campaign_ref: string | null;
+            /** Channel */
+            channel: string | null;
+            /** Confirmed Minor */
+            confirmed_minor: number;
+            /**
+             * Counted Minor
+             * @description The larger of reserved and spent.
+             */
+            counted_minor: number;
+            /**
+             * Days
+             * @description Days with spend read in this window.
+             */
+            days: number;
+            /** Estimated Minor */
+            estimated_minor: number;
+            /** Integration Account Id */
+            integration_account_id: string | null;
+            /** Last Read At */
+            last_read_at: string | null;
+            /**
+             * Reserved Minor
+             * @description Held and committed for it in this window.
+             */
+            reserved_minor: number;
         };
         /** ChainReportOut */
         ChainReportOut: {
@@ -14094,11 +14150,21 @@ export interface components {
              */
             committed_minor: number;
             /**
+             * Confirmed Minor
+             * @description Spend on days the platforms no longer revise.
+             */
+            confirmed_minor: number;
+            /**
              * End
              * Format: date
              * @description Excluded: the window's last day is the one before.
              */
             end: string;
+            /**
+             * Estimated Minor
+             * @description Spend ad platforms reported for days they may still revise.
+             */
+            estimated_minor: number;
             /**
              * Held Minor
              * @description Held for requests not yet executed, not expired.
@@ -14108,7 +14174,7 @@ export interface components {
             limit_minor: number;
             /**
              * Remaining Minor
-             * @description Below zero only on a soft budget passed with approval.
+             * @description Below zero on a soft budget passed with approval, or when campaigns the product did not reserve for spend past the limit.
              */
             remaining_minor: number;
             /**
@@ -14116,6 +14182,11 @@ export interface components {
              * Format: date
              */
             start: string;
+            /**
+             * Used Minor
+             * @description What the gateway counts: holds of requests without a campaign yet, and for each ad campaign the larger of its reservations and its spend.
+             */
+            used_minor: number;
         };
         /** WorkforceOut */
         WorkforceOut: {
@@ -24164,6 +24235,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RevisionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_spend_api_v1_orgs__org_id__budgets__budget_id__spend_get: {
+        parameters: {
+            query: {
+                window_start: string;
+            };
+            header?: never;
+            path: {
+                budget_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignSpendOut"][];
                 };
             };
             /** @description Validation Error */

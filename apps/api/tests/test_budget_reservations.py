@@ -340,7 +340,10 @@ async def test_concurrent_spends_never_pass_a_hard_budget(test_db: DbHandles, or
     async with tenant_session(org.ctx(), test_db.app_maker) as session:
         for budget_id, end in windows.items():
             window = periods.Window(JAN, end)
-            assert await ledger.used(session, budget_id, window, datetime.now(UTC)) == 1_000
+            b = await session.get(Budget, budget_id)
+            assert b is not None
+            uses = await ledger.use(session, b, [window], datetime.now(UTC))
+            assert uses[window.start].used_minor == 1_000
 
 
 _currencies = (f"Q{a}{b}" for a, b in itertools.product("ABCDEFGHIJKLMNOPQRSTUVWXYZ", repeat=2))

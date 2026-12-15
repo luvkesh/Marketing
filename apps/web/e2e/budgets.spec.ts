@@ -77,3 +77,61 @@ test("budgets: an owner makes one with a second factor, spends are held against 
   await expect(page.getByText("No budgets yet")).toBeVisible();
   await expect(page.getByRole("region", { name: "Retired budgets" }).getByRole("link", { name: "Paid media" })).toBeVisible();
 });
+
+test("budgets: what an ad account reports it spent counts, even with nothing reserved for it", async ({ browser }) => {
+  const zone = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" });
+  const today = zone.format(new Date());
+  const daysAgo = (n: number) => zone.format(new Date(Date.now() - n * 86_400_000));
+  const page = await onboard(browser, `budget-spend-${Date.now()}@example.test`, "Thrift Co", "Main");
+
+  // The simulated Meta Ads account comes with a campaign the brand ran before connecting it
+  // (30 days, ending yesterday), which the product never reserved for.
+  await page.getByRole("link", { name: "Integrations" }).click();
+  await page.getByLabel("Platform").selectOption({ label: "Simulated Meta Ads" });
+  await page.getByLabel("Display name").fill("Meta account");
+  await page.getByLabel("Account ID").fill(`ads-${Date.now()}`);
+  await page.getByRole("button", { name: "Connect", exact: true }).click();
+  const account = page.getByRole("region", { name: "Meta account account" });
+  await account.getByText("Sync numbers").click();
+  await expect(account.getByLabel("Data")).toHaveValue("campaign_spend");
+  await account.getByLabel("From").fill(daysAgo(30));
+  await account.getByLabel("To").fill(daysAgo(1));
+  await account.getByRole("button", { name: "Sync now" }).click();
+  await expect(account.getByText(/^Synced: stored \d+ new or changed numbers/)).toBeVisible();
+
+  // A ₹1,000 budget over those days: the campaign already spent past it.
+  await page.getByRole("link", { name: "Budgets" }).click();
+  const make = page.getByRole("region", { name: "Make a budget" });
+  const fill = async () => {
+    await make.getByLabel("Name").fill("Meta spend");
+    await make.getByLabel("Limit applies").selectOption({ label: "In total, from the first day to the last" });
+    await make.getByLabel("First day").fill(daysAgo(30));
+    await make.getByLabel("Last day (optional)").fill(today);
+    await make.getByLabel("Limit", { exact: true }).fill("1000");
+  };
+  await fill();
+  await make.getByRole("button", { name: "Make budget" }).click();
+  await make.getByRole("link", { name: "Confirm it's you" }).click();
+  await page.getByLabel("Authentication code").fill("246810");
+  await page.getByRole("button", { name: "Confirm" }).click();
+  await page.waitForURL(/\/budgets$/);
+  await fill();
+  await make.getByRole("button", { name: "Make budget" }).click();
+  await expect(page.getByRole("heading", { name: "Meta spend" })).toBeVisible();
+
+  const budget = page.getByRole("region", { name: "Budget", exact: true });
+  await expect(budget.getByText(/over the limit\.$/)).toBeVisible();
+  // The last three days are still estimates; older days are confirmed.
+  await expect(budget.getByText(/^₹[\d,]+\.\d\d spent, ₹[\d,]+\.\d\d of it confirmed\.$/)).toBeVisible();
+  await expect(page.getByRole("meter", { name: "Meta spend used" })).toHaveAttribute("aria-valuenow", "100");
+  const campaigns = page.getByRole("region", { name: "Ad campaigns" }).getByRole("listitem");
+  await expect(campaigns).toHaveCount(1);
+  await expect(campaigns.first()).toContainText(/Meta Ads campaign \d+/);
+  await expect(campaigns.first()).toContainText("Meta account");
+  await expect(campaigns.first()).toContainText("Not reserved");
+  await expect(campaigns.first()).toContainText("Nothing reserved for it");
+  await expect(page.getByRole("region", { name: "By period" }).getByText("not all confirmed")).toBeVisible();
+
+  // Nothing more fits: the gateway counts the same spend.
+  expect(spend(page, today, 100)).toBe("deny");
+});

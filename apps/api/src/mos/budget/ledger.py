@@ -17,20 +17,26 @@ organization's budgets limit only spends in their own currency (OD-18).
 Reservations count while held and not past ``expires_at``, and once committed. They are
 committed when the action is executed, released when it fails, is rejected or its approval
 expires.
+
+Spend the platforms report (``spend_record``, 7.1.3) counts too: ``use`` takes, for each ad
+campaign, the larger of what its reservations hold in the window and what it spent there,
+and all of what campaigns without a reservation in the budget spent. A campaign spending
+within what was reserved changes nothing; one made on the platform, or spending past its
+reservation, uses the budget up as it spends.
 """
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import func, or_, select, update
+from sqlalchemy import and_, case, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.budget import periods
 from mos.budget.exposure import Exposure
-from mos.budget.models import Budget, BudgetReservation
+from mos.budget.models import Budget, BudgetReservation, SpendRecord
 from mos.core.db import OrgContext
 
 RELEASE_REASONS = ("failed", "rejected", "expired")
@@ -60,6 +66,21 @@ class Plan:
     refusal: Refusal | None = None
     # Soft budgets the spend would pass: it may be held only with an approval.
     over_soft: tuple[UUID, ...] = ()
+    # The ad campaign the spend is for, when the request names one (a budget change).
+    campaign_ref: str | None = None
+
+
+@dataclass(frozen=True)
+class Use:
+    """What uses up one window of a budget. ``used_minor`` is what the gateway counts: the
+    holds of requests without a campaign yet, and for each campaign the larger of its
+    reservations (held and committed) and its spend (estimated and confirmed)."""
+
+    held_minor: int = 0
+    committed_minor: int = 0
+    estimated_minor: int = 0
+    confirmed_minor: int = 0
+    used_minor: int = 0
 
 
 def counting(now: datetime) -> Any:
@@ -107,17 +128,88 @@ def _windows(b: Budget, exposure: Exposure) -> list[tuple[periods.Window, int]]:
     return out
 
 
-async def used(
-    session: AsyncSession, budget_id: UUID, window: periods.Window, now: datetime
-) -> int:
-    total = await session.scalar(
-        select(func.coalesce(func.sum(BudgetReservation.amount_minor), 0)).where(
-            BudgetReservation.budget_id == budget_id,
-            BudgetReservation.window_start == window.start,
+def spend_scope(b: Budget, start: date, end: date) -> list[Any]:
+    """Spend the budget encloses from ``start`` to ``end`` (excluded), by currency, brand
+    and channel; a planning campaign's budget further keeps only campaigns it reserved."""
+    clauses: list[Any] = [
+        SpendRecord.currency == b.currency,
+        SpendRecord.day >= start,
+        SpendRecord.day < end,
+    ]
+    if b.brand_id is not None:
+        clauses.append(SpendRecord.brand_id == b.brand_id)
+    if b.channel is not None:
+        clauses.append(SpendRecord.channel == b.channel)
+    return clauses
+
+
+async def use(
+    session: AsyncSession, b: Budget, windows: Sequence[periods.Window], now: datetime
+) -> dict[date, Use]:
+    """What uses up each of the budget's ``windows`` (keyed by their first day)."""
+    if not windows:
+        return {}
+    ordered = sorted(windows)
+    reserved: dict[date, dict[str | None, dict[str, int]]] = {w.start: {} for w in ordered}
+    rows = await session.execute(
+        select(
+            BudgetReservation.window_start,
+            BudgetReservation.campaign_ref,
+            BudgetReservation.status,
+            func.sum(BudgetReservation.amount_minor),
+        )
+        .where(
+            BudgetReservation.budget_id == b.id,
+            BudgetReservation.window_start.in_([w.start for w in ordered]),
             counting(now),
         )
+        .group_by(
+            BudgetReservation.window_start,
+            BudgetReservation.campaign_ref,
+            BudgetReservation.status,
+        )
     )
-    return int(total or 0)
+    for start, ref, status, total in rows:
+        by_status = reserved[start].setdefault(ref, {})
+        by_status[status] = by_status.get(status, 0) + int(total)
+
+    # A spend day counts in the window that holds its date (the ad account's day).
+    index = case(
+        *(
+            (and_(SpendRecord.day >= w.start, SpendRecord.day < w.end), i)
+            for i, w in enumerate(ordered)
+        ),
+        else_=None,
+    ).label("w")
+    q = select(
+        index, SpendRecord.campaign_ref, SpendRecord.kind, func.sum(SpendRecord.amount_minor)
+    ).where(*spend_scope(b, ordered[0].start, ordered[-1].end))
+    spent: dict[date, dict[str, dict[str, int]]] = {w.start: {} for w in ordered}
+    for i, ref, kind, total in await session.execute(
+        q.group_by(index, SpendRecord.campaign_ref, SpendRecord.kind)
+    ):
+        if i is None:
+            continue
+        by_kind = spent[ordered[i].start].setdefault(ref, {})
+        by_kind[kind] = by_kind.get(kind, 0) + int(total)
+
+    out: dict[date, Use] = {}
+    for w in ordered:
+        res, sp = reserved[w.start], spent[w.start]
+        if b.campaign_id is not None:
+            # Spend is in a planning campaign only through a reservation that names it.
+            sp = {ref: v for ref, v in sp.items() if ref in res}
+        used = sum(res.get(None, {}).values())
+        for ref in {r for r in res if r is not None} | set(sp):
+            used += max(sum(res.get(ref, {}).values()), sum(sp.get(ref, {}).values()))
+        out[w.start] = Use(
+            held_minor=sum(v.get("held", 0) for v in res.values()),
+            committed_minor=sum(v.get("committed", 0) for v in res.values()),
+            estimated_minor=sum(v.get("estimated", 0) for v in sp.values()),
+            confirmed_minor=sum(v.get("confirmed", 0) for v in sp.values()),
+            used_minor=used,
+        )
+    return out
 
 
 async def check(
@@ -127,6 +219,7 @@ async def check(
     channel: str | None,
     campaign_id: UUID | None,
     exposure: Exposure,
+    campaign_ref: str | None = None,
     now: datetime | None = None,
 ) -> Plan:
     """Lock the enclosing budgets and decide. The locks last until the transaction ends."""
@@ -151,8 +244,12 @@ async def check(
     holds: list[Hold] = []
     over_soft: list[UUID] = []
     for b in budgets:
-        for window, most in _windows(b, exposure):
-            already = await used(session, b.id, window, now)
+        spans = _windows(b, exposure)
+        uses = await use(session, b, [w for w, _ in spans], now)
+        for window, most in spans:
+            # Counting the new hold on top of what is used is never less than ``use`` would
+            # count with it (a campaign's spend may already be above its reservations).
+            already = uses[window.start].used_minor
             over = already + most > b.limit_minor
             if over and b.hard:
                 return Plan(
@@ -176,7 +273,12 @@ async def check(
             if over:
                 over_soft.append(b.id)
             holds.append(Hold(b.id, window, most, over))
-    return Plan(exposure.currency, tuple(holds), over_soft=tuple(dict.fromkeys(over_soft)))
+    return Plan(
+        exposure.currency,
+        tuple(holds),
+        over_soft=tuple(dict.fromkeys(over_soft)),
+        campaign_ref=campaign_ref,
+    )
 
 
 async def hold(
@@ -198,6 +300,7 @@ async def hold(
             status="held",
             over_soft=h.over_soft,
             expires_at=expires_at,
+            campaign_ref=plan.campaign_ref,
         )
         for h in plan.holds
     ]
@@ -253,5 +356,18 @@ async def release(
             BudgetReservation.status != "released",
         )
         .values(status="released", released_at=now or datetime.now(UTC), release_reason=reason)
+    )
+    return int(getattr(result, "rowcount", 0) or 0)
+
+
+async def link(session: AsyncSession, action_request_id: UUID, campaign_ref: str) -> int:
+    """Name the campaign a request's reservations are for, once the platform made it."""
+    result = await session.execute(
+        update(BudgetReservation)
+        .where(
+            BudgetReservation.action_request_id == action_request_id,
+            BudgetReservation.campaign_ref.is_(None),
+        )
+        .values(campaign_ref=campaign_ref[:300])
     )
     return int(getattr(result, "rowcount", 0) or 0)

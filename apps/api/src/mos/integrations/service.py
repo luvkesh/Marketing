@@ -16,6 +16,7 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
+from mos.budget import spend as budget_spend
 from mos.connectors import oauth
 from mos.connectors import registry as connectors
 from mos.connectors.ratelimit import RateLimiter
@@ -604,6 +605,19 @@ async def sync(
     ingest = await measurement.ingest_connector_sync(
         session, ctx, store, source, resource=resource, window=window, result=result
     )
+    if result.ad_spend is not None:
+        # The budget ledger keeps the same spend per campaign and day (backlog 7.1.3).
+        await budget_spend.record(
+            session,
+            ctx,
+            brand_id=row.brand_id,
+            integration_account_id=row.id,
+            channel=row.channel,
+            realm=row.data_realm,
+            sync_run_id=ingest.run.id,
+            settlement_days=connector.profile.settlement_days,
+            read=result.ad_spend,
+        )
     return SyncOutcome(
         ingest,
         comments=result.comments,

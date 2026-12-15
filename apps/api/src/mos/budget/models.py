@@ -10,7 +10,11 @@
   budget: the most it could spend there. Held when the gateway decides, committed when it
   is executed (money may move from the first call), released when it fails, is rejected or
   its approval expires; a hold not executed by ``expires_at`` stops counting. Rows are
-  never deleted.
+  never deleted. ``campaign_ref`` names the ad campaign it is for, once known (7.1.3).
+- ``spend_record`` (7.1.3): what one campaign of a brand's ad account spent on one day, as
+  the platform last reported it: estimated while the platform may still revise the day,
+  then confirmed. One row per account, campaign and day, so a restated day replaces its
+  amount and never adds to it.
 """
 
 from datetime import date, datetime
@@ -39,6 +43,8 @@ from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
 PERIODS = ("day", "week", "month", "quarter", "year", "total")
 STATUSES = ("active", "retired")
 RESERVATION_STATUSES = ("held", "committed", "released")
+SPEND_KINDS = ("estimated", "confirmed")
+REALMS = ("live", "demo", "test")
 MAX_LIMIT_MINOR = 10**15
 
 
@@ -178,6 +184,59 @@ class BudgetReservation(IdMixin, Base):
     committed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     released_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     release_reason: Mapped[str | None] = mapped_column(String(20))
+    # The ad campaign the spend is for (the platform's id): from the payload of a change to
+    # a campaign, or the platform's answer once a new one is made. The ledger counts a
+    # campaign's spend against its reservations, the larger of the two (7.1.3).
+    campaign_ref: Mapped[str | None] = mapped_column(String(300))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
+
+
+class SpendRecord(IdMixin, TimestampMixin, Base):
+    __tablename__ = "spend_record"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "integration_account_id"],
+            [
+                "integration_account.organization_id",
+                "integration_account.brand_id",
+                "integration_account.id",
+            ],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "sync_run_id"], ["sync_run.organization_id", "sync_run.id"]
+        ),
+        UniqueConstraint("integration_account_id", "campaign_ref", "day"),
+        CheckConstraint(_in("kind", SPEND_KINDS), name="kind_valid"),
+        CheckConstraint(_in("data_realm", REALMS), name="realm_valid"),
+        CheckConstraint(
+            f"amount_minor >= 0 AND amount_minor <= {MAX_LIMIT_MINOR}", name="amount_range"
+        ),
+        CheckConstraint("currency ~ '^[A-Z]{3}$'", name="currency_format"),
+        CheckConstraint("revisions >= 0", name="revisions_positive"),
+        CheckConstraint(
+            "(kind = 'confirmed') = (confirmed_at IS NOT NULL)", name="confirmed_complete"
+        ),
+        Index("ix_spend_record_day", "organization_id", "currency", "day"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    integration_account_id: Mapped[UUID]
+    channel: Mapped[str] = mapped_column(String(40))
+    # The platform's campaign id (Meta) or resource name (Google).
+    campaign_ref: Mapped[str] = mapped_column(String(300))
+    # A day of the ad account's time zone.
+    day: Mapped[date] = mapped_column(Date)
+    currency: Mapped[str] = mapped_column(String(3))
+    amount_minor: Mapped[int] = mapped_column(BigInteger)
+    kind: Mapped[str] = mapped_column(String(10))
+    data_realm: Mapped[str] = mapped_column(String(10))
+    # The read that last changed the amount or the kind (its raw response is kept).
+    sync_run_id: Mapped[UUID]
+    # How many times a later read changed the amount.
+    revisions: Mapped[int] = mapped_column(Integer, default=0)
+    read_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

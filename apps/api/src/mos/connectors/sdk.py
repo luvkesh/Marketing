@@ -119,25 +119,6 @@ class Email:
 
 
 @dataclass(frozen=True)
-class WhatsApp:
-    """How a WhatsApp Business Platform connector sends a brand's messages (backlog 6.6).
-
-    Message templates are the brand's, approved by Meta: a new one is submitted for review
-    only through the Action Gateway (``whatsapp.template_submit``), and the brand's
-    templates and their review status come with the account's sync (resource
-    ``message_templates``). Only an approved template is ever sent. Free-form replies go
-    only inside the customer service window, which a customer's message opens for
-    ``service_window_hours``.
-    """
-
-    # The platform's name as people know it ("WhatsApp Business Platform").
-    name: str
-    # Categories the product submits templates in (never AUTHENTICATION: no one-time codes).
-    template_categories: tuple[str, ...] = ("MARKETING", "UTILITY")
-    service_window_hours: int = 24
-
-
-@dataclass(frozen=True)
 class WebVitals:
     """How a connector reads a website's Core Web Vitals (backlog 6.3.1).
 
@@ -217,8 +198,6 @@ class CapabilityProfile:
     web_vitals: WebVitals | None = None
     # How it reads numbers for single pages (backlog 6.3.2); None for everything else.
     page_numbers: PageNumbers | None = None
-    # How it sends WhatsApp messages (backlog 6.6); None for everything else.
-    whatsapp: WhatsApp | None = None
 
 
 # Makes the proof a provider wants with each call made with an access token (Meta's
@@ -311,28 +290,6 @@ class EmailEvent:
     provider_ref: str | None = None
 
 
-# A template's review status as the product keeps it (Meta's statuses mapped by the
-# connector): only ``approved`` is ever sent.
-TemplateStatus = Literal["pending", "approved", "rejected", "paused", "disabled", "deleted"]
-
-
-@dataclass(frozen=True)
-class TemplateRead:
-    """A message template as the WhatsApp Business Platform returns it (backlog 6.6.1): its
-    id, name and language (a template is one name in one language), category, status as
-    the product keeps it and the platform's own word for it, why it was rejected or paused,
-    and its components (header, body, footer, buttons) as the platform returns them."""
-
-    ref: str
-    name: str
-    language: str
-    category: str
-    status: TemplateStatus
-    platform_status: str
-    components: tuple[Mapping[str, Any], ...]
-    reason: str | None = None
-
-
 @dataclass(frozen=True)
 class SyncResult:
     # The platform's response, stored unchanged so every number traces back to it.
@@ -343,8 +300,6 @@ class SyncResult:
     comments: tuple[CommentDraft, ...] = ()
     # An email provider's events (resource ``email_events``), never with an address.
     email_events: tuple[EmailEvent, ...] = ()
-    # The account's WhatsApp message templates (resource ``message_templates``), all of them.
-    whatsapp_templates: tuple[TemplateRead, ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -556,18 +511,6 @@ class MessageResult:
     status: Literal["sent", "failed", "unknown"]
     provider_ref: str | None
     error: str | None = None
-
-
-class WhatsAppConnector(Connector, Protocol):
-    """A WhatsApp Business Platform connector (``profile.whatsapp`` is set). Template names
-    are unique per language, so before a retry of an ``unknown`` submission the worker asks
-    ``find_made`` whether the first one made the template."""
-
-    async def templates(self, account: Account) -> tuple[TemplateRead, ...]: ...
-
-    async def find_made(
-        self, account: Account, action: ApprovedAction
-    ) -> ExecutionResult | None: ...
 
 
 class EmailSender(Connector, Protocol):

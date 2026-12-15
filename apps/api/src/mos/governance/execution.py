@@ -24,6 +24,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
+from mos.budget import ledger
 from mos.connectors.sdk import ApprovedAction, ExecutionResult, Verification
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError
@@ -160,6 +161,17 @@ async def redeem(
     )
     if paused_at is not None:
         raise ProblemError(409, "paused", f"actions are paused at {paused_at} scope")
+    # Money may move from the first call: a spend's holds become committed before it runs,
+    # and a hold that expired or was released stops it (backlog 7.1.2).
+    action_type = ACTION_TYPES.get(request.action_type)
+    if (
+        action_type is not None
+        and action_type.spends
+        and not await ledger.commit(session, request.id)
+    ):
+        raise ProblemError(
+            409, "budget_hold_expired", "the budget hold for this spend lapsed; ask again"
+        )
 
     execution_id = await session.scalar(
         insert(ActionExecution)
@@ -220,6 +232,10 @@ async def record(
         execution.verification_detail = "not verified"
     execution.finished_at = datetime.now(UTC)
     await session.flush()
+    kind = ACTION_TYPES.get(redeemed.request.action_type)
+    if result.status == "failed" and execution.batch == 0 and kind is not None and kind.spends:
+        # Nothing was spent: the platform refused. An unknown outcome keeps its commitment.
+        await ledger.release(session, redeemed.request.id, "failed")
     await audit.record(
         session,
         ctx,

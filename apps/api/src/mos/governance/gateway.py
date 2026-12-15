@@ -56,9 +56,13 @@ class Facts:
     policy_version: str = "none"
     policy_denials: tuple[Reason, ...] = ()
     policy_approvals: tuple[Reason, ...] = ()
-    # Whether a budget reservation for the worst-case cost succeeded. Spending actions are
-    # refused until the budget ledger exists (E7.1).
+    # Whether the budget ledger can hold the worst-case cost (backlog 7.1.2): every enclosing
+    # budget has room, or a soft one is passed with an approval (``budget_approvals``). When
+    # it cannot, ``budget_denial`` says why (no budget in the currency, a hard budget full,
+    # the most it can spend unstated).
     budget_reserved: bool = False
+    budget_denial: Reason | None = None
+    budget_approvals: tuple[Reason, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -147,8 +151,13 @@ def evaluate(request: GatewayRequest, facts: Facts) -> Verdict:
     approvals.extend(facts.policy_approvals)
 
     # 6. Budget: hard limits apply to everyone at every level.
-    if action.spends and not facts.budget_reserved:
-        return deny("budget", "budget_unavailable", "no budget reservation for this spend")
+    if action.spends:
+        if not facts.budget_reserved:
+            refused = facts.budget_denial or Reason(
+                "budget", "budget_unavailable", "no budget reservation for this spend"
+            )
+            return Verdict("deny", (*approvals, refused), level)
+        approvals.extend(facts.budget_approvals)
 
     if approvals:
         return Verdict("needs_approval", tuple(approvals), level)

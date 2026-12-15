@@ -18,6 +18,7 @@ from sqlalchemy import ColumnElement, and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
+from mos.budget import ledger
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, forbidden, not_found
 from mos.governance.models import ActionRequest, Approval
@@ -228,6 +229,9 @@ async def _close(
     row.decided_at = now or _now()
     row.comment = comment
     await session.flush()
+    if status in ("rejected", "expired"):
+        # What a spend held while it waited is free again (backlog 7.1.2).
+        await ledger.release(session, row.action_request_id, status, row.decided_at)
     data = {"action_request_id": str(row.action_request_id), "status": status}
     await audit.record(session, ctx, f"governance.approval.{status}", "approval", row.id, data)
     await outbox.emit(

@@ -183,6 +183,23 @@
         "title": "AccountPublishingOut",
         "type": "object"
       },
+      "AcknowledgeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "description": "What you found or did.",
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "note"
+        ],
+        "title": "AcknowledgeIn",
+        "type": "object"
+      },
       "ActionRequestOut": {
         "properties": {
           "action_type": {
@@ -5742,6 +5759,58 @@
         "title": "CampaignChangeIn",
         "type": "object"
       },
+      "CampaignDayOut": {
+        "properties": {
+          "allowed_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The most its reservations allowed that day; None when one of them no longer says which days it covers.",
+            "title": "Allowed Minor"
+          },
+          "campaign_ref": {
+            "description": "The platform's campaign id.",
+            "title": "Campaign Ref",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "estimated",
+              "confirmed"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "over_minor": {
+            "title": "Over Minor",
+            "type": "integer"
+          },
+          "reported_minor": {
+            "title": "Reported Minor",
+            "type": "integer"
+          },
+          "reserved": {
+            "description": "False: the product never reserved for it.",
+            "title": "Reserved",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "campaign_ref",
+          "reported_minor",
+          "allowed_minor",
+          "over_minor",
+          "reserved",
+          "kind"
+        ],
+        "title": "CampaignDayOut",
+        "type": "object"
+      },
       "CampaignMessageOut": {
         "properties": {
           "batch": {
@@ -8561,6 +8630,41 @@
           "lines"
         ],
         "title": "CostReportOut",
+        "type": "object"
+      },
+      "CurrencyThresholdOut": {
+        "properties": {
+          "amount_minor": {
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "percent": {
+            "title": "Percent",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "updated_by": {
+            "format": "uuid",
+            "title": "Updated By",
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency",
+          "amount_minor",
+          "percent",
+          "updated_at",
+          "updated_by"
+        ],
+        "title": "CurrencyThresholdOut",
         "type": "object"
       },
       "DataExportOut": {
@@ -23038,6 +23142,151 @@
         "title": "SourceOut",
         "type": "object"
       },
+      "SpendCheckOut": {
+        "properties": {
+          "acknowledged_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acknowledged At"
+          },
+          "acknowledged_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acknowledged By"
+          },
+          "acknowledgement": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acknowledgement"
+          },
+          "alerted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it first passed the threshold.",
+            "title": "Alerted At"
+          },
+          "allowed_minor": {
+            "title": "Allowed Minor",
+            "type": "integer"
+          },
+          "brand_id": {
+            "format": "uuid",
+            "title": "Brand Id",
+            "type": "string"
+          },
+          "campaigns": {
+            "items": {
+              "$ref": "#/components/schemas/CampaignDayOut"
+            },
+            "title": "Campaigns",
+            "type": "array"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "day": {
+            "description": "A day of the ad account's time zone.",
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "integration_account_id": {
+            "format": "uuid",
+            "title": "Integration Account Id",
+            "type": "string"
+          },
+          "kind": {
+            "description": "Confirmed once the platform stops revising every campaign's day.",
+            "enum": [
+              "estimated",
+              "confirmed"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "over_minor": {
+            "description": "What campaigns spent past what they were allowed.",
+            "title": "Over Minor",
+            "type": "integer"
+          },
+          "reported_minor": {
+            "title": "Reported Minor",
+            "type": "integer"
+          },
+          "threshold": {
+            "$ref": "#/components/schemas/ThresholdOut",
+            "description": "What the day was last compared with."
+          }
+        },
+        "required": [
+          "id",
+          "brand_id",
+          "integration_account_id",
+          "channel",
+          "day",
+          "currency",
+          "reported_minor",
+          "allowed_minor",
+          "over_minor",
+          "kind",
+          "campaigns",
+          "threshold",
+          "data_realm",
+          "checked_at",
+          "alerted_at",
+          "acknowledged_at",
+          "acknowledged_by",
+          "acknowledgement"
+        ],
+        "title": "SpendCheckOut",
+        "type": "object"
+      },
       "SpendDayOut": {
         "properties": {
           "amount_minor": {
@@ -24221,6 +24470,69 @@
           "colour"
         ],
         "title": "TextSlot",
+        "type": "object"
+      },
+      "ThresholdIn": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_minor": {
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "percent": {
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Percent",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "amount_minor",
+          "percent"
+        ],
+        "title": "ThresholdIn",
+        "type": "object"
+      },
+      "ThresholdOut": {
+        "properties": {
+          "amount_minor": {
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "percent": {
+            "title": "Percent",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "amount_minor",
+          "percent"
+        ],
+        "title": "ThresholdOut",
+        "type": "object"
+      },
+      "ThresholdsOut": {
+        "properties": {
+          "default": {
+            "description": "What a currency without one uses: one unit of it and 1 percent.",
+            "title": "Default",
+            "type": "string"
+          },
+          "thresholds": {
+            "items": {
+              "$ref": "#/components/schemas/CurrencyThresholdOut"
+            },
+            "title": "Thresholds",
+            "type": "array"
+          }
+        },
+        "required": [
+          "thresholds",
+          "default"
+        ],
+        "title": "ThresholdsOut",
         "type": "object"
       },
       "TrackIn": {
@@ -46683,6 +46995,208 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/spend-checks": {
+      "get": {
+        "description": "Newest day first; ``alerts=open`` keeps the days whose alert nobody acknowledged,\n``alerts=all`` every day that alerted.",
+        "operationId": "list_spend_checks_api_v1_orgs__org_id__brands__brand_id__spend_checks_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "integration_account_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Integration Account Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "alerts",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "open",
+                    "all"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Alerts"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 400,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SpendCheckOut"
+                  },
+                  "title": "Response List Spend Checks Api V1 Orgs  Org Id  Brands  Brand Id  Spend Checks Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Spend Checks",
+        "tags": [
+          "ads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/spend-checks/{check_id}/acknowledge": {
+      "post": {
+        "description": "Say you looked at a day's alert, and what you found or did. 403 ``people_only``;\n409 ``not_alerted``, ``already_acknowledged``.",
+        "operationId": "acknowledge_spend_check_api_v1_orgs__org_id__brands__brand_id__spend_checks__check_id__acknowledge_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "check_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Check Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcknowledgeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpendCheckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Acknowledge Spend Check",
+        "tags": [
+          "ads"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/strategies": {
       "get": {
         "description": "Newest period first, then newest version first.",
@@ -50459,6 +50973,123 @@
         "summary": "List Platforms",
         "tags": [
           "publishing"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/spend-alert-thresholds": {
+      "get": {
+        "operationId": "list_spend_alert_thresholds_api_v1_orgs__org_id__spend_alert_thresholds_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThresholdsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Spend Alert Thresholds",
+        "tags": [
+          "ads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/spend-alert-thresholds/{currency}": {
+      "put": {
+        "description": "How far past what it was allowed an ad account's day in this currency may spend\nbefore it alerts: both the amount (minor units) and the percent must be passed.",
+        "operationId": "set_spend_alert_threshold_api_v1_orgs__org_id__spend_alert_thresholds__currency__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "currency",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Z]{3}$",
+              "title": "Currency",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThresholdIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrencyThresholdOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Spend Alert Threshold",
+        "tags": [
+          "ads"
         ]
       }
     },

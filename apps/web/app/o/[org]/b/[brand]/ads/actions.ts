@@ -29,6 +29,8 @@ const ADS_MESSAGES: Record<string, string> = {
   learning_period: "The platform is still learning: only a pause or a resume changes the campaign until then.",
   decision_in_flight: "Another decision on this campaign is still running. Wait for it to finish.",
   budget_unchanged: "That is the budget it has now.",
+  not_alerted: "This day raised no alert.",
+  already_acknowledged: "Someone already acknowledged this alert.",
 };
 
 function problem(error: unknown): FormState {
@@ -119,4 +121,16 @@ export async function decideCampaign(
   if (d.status === "rejected") return { error: d.reason ?? "The Action Gateway did not allow this decision." };
   if (d.reason) return { ok: `Asked. ${d.reason}` };
   return { ok: "Asked: the platform's campaign is changed and read back next." };
+}
+
+/** A person looked at a day that spent past what was reserved, and says what they found. */
+export async function acknowledgeSpendCheck(org: string, brand: string, check: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const client = await api(root(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/spend-checks/{check_id}/acknowledge", {
+    params: { path: { org_id: org, brand_id: brand, check_id: check } },
+    body: { note: text(form, "note").trim() },
+  });
+  if (result.error) return problem(result.error);
+  revalidatePath(root(org, brand));
+  return { ok: "Acknowledged. It no longer shows on the home page." };
 }

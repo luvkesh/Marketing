@@ -14,6 +14,7 @@ import { formatMinor, toMinor } from "./money";
 export type AdCampaign = Schemas["AdCampaignOut"];
 export type AdDecision = Schemas["AdDecisionOut"];
 export type AdSpend = Schemas["AdSpendOut"];
+export type SpendCheck = Schemas["SpendCheckOut"];
 export type DraftBody = Schemas["mos__ads__campaigns__CampaignIn"];
 export type DecisionBody = Schemas["DecisionChangeIn"];
 type Outcome = Schemas["OutcomeIn"];
@@ -202,4 +203,17 @@ export function creativeLabel(a: { channel: string; format: string; copy: Record
   const words = typeof raw === "string" ? raw.trim() : "No text";
   const short = words.length > 60 ? `${words.slice(0, 59)}…` : words;
   return `${a.channel} ${a.format.replaceAll("_", " ")}: ${short}`;
+}
+
+/** "₹4,100.00 reported, ₹2,500.00 allowed: ₹1,600.00 over" for a day of an ad account. */
+export function spendCheckLine(c: Pick<SpendCheck, "reported_minor" | "allowed_minor" | "over_minor" | "currency">): string {
+  const money = (minor: number) => formatMinor(minor, c.currency);
+  return `${money(c.reported_minor)} reported, ${money(c.allowed_minor)} allowed: ${money(c.over_minor)} over`;
+}
+
+/** The campaigns that spent past what they were allowed, and whether the product reserved for them. */
+export function overCampaigns(c: Pick<SpendCheck, "campaigns" | "currency">): string[] {
+  return c.campaigns
+    .filter((x) => x.over_minor > 0)
+    .map((x) => `${x.campaign_ref}: ${formatMinor(x.over_minor, c.currency)} over${x.reserved ? "" : " (never reserved here: made on the platform)"}`);
 }

@@ -10,8 +10,11 @@ import {
   expectedLine,
   learning,
   observedLine,
+  overCampaigns,
   refsOf,
+  spendCheckLine,
 } from "@/lib/ads";
+import { attentionItems } from "@/lib/attention";
 
 const form = (fields: Record<string, string>): FormData => {
   const f = new FormData();
@@ -157,5 +160,45 @@ describe("ads", () => {
     expect(creativeLabel({ channel: "instagram", format: "feed_post", copy: { text: "x".repeat(80) } })).toBe(
       `instagram feed post: ${"x".repeat(59)}…`,
     );
+  });
+});
+
+describe("spend checks", () => {
+  const day = {
+    reported_minor: 410_000,
+    allowed_minor: 250_000,
+    over_minor: 160_000,
+    currency: "INR",
+    campaigns: [
+      { campaign_ref: "120", reported_minor: 410_000, allowed_minor: 250_000, over_minor: 160_000, reserved: true, kind: "estimated" as const },
+      { campaign_ref: "121", reported_minor: 5_000, allowed_minor: 0, over_minor: 0, reserved: false, kind: "estimated" as const },
+      { campaign_ref: "122", reported_minor: 7_000, allowed_minor: 0, over_minor: 7_000, reserved: false, kind: "confirmed" as const },
+    ],
+  };
+
+  it("says what a day reported, was allowed and spent past it, by campaign", () => {
+    expect(spendCheckLine(day)).toBe("₹4,100.00 reported, ₹2,500.00 allowed: ₹1,600.00 over");
+    expect(overCampaigns(day)).toEqual(["120: ₹1,600.00 over", "122: ₹70.00 over (never reserved here: made on the platform)"]);
+  });
+
+  it("puts open alerts first on the home page, three at most", () => {
+    const accounts = [{ id: "a", display_name: "Paid social", platform: "simulated_meta_ads", status: "connected" }];
+    const alert = (n: number, kind = "estimated") => ({
+      id: `s${n}`,
+      integration_account_id: "a",
+      day: `2090-01-0${n}`,
+      currency: "INR",
+      over_minor: 160_000,
+      kind,
+    });
+    const items = attentionItems([], accounts, "/o/x/b/y", undefined, [alert(1), alert(2, "confirmed"), alert(3), alert(4), alert(5)]);
+    expect(items.map((i) => i.key)).toEqual(["spend-s1", "spend-s2", "spend-s3", "spend-more"]);
+    expect(items[0]!.text).toBe(
+      "Paid social (Simulated Meta Ads) spent ₹1,600.00 past what was reserved on 1 Jan (estimated: the platform may still revise it).",
+    );
+    expect(items[1]!.text).toBe("Paid social (Simulated Meta Ads) spent ₹1,600.00 past what was reserved on 2 Jan.");
+    expect(items[3]!.text).toBe("2 more days spent past what was reserved.");
+    expect(items.every((i) => i.href === "/o/x/b/y/ads#spend-checks" && i.tone === "danger")).toBe(true);
+    expect(attentionItems([], accounts, "/o/x/b/y")).toEqual([]);
   });
 });

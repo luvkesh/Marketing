@@ -27,7 +27,7 @@ async function fillDecision(scope: ReturnType<Page["getByRole"]>, why: string, d
   await scope.getByLabel("Expected: by or to").fill(by);
 }
 
-test("ads: a campaign is drafted from approved creative, launched within a budget, shows its spend by day and is paused by a decision", async ({
+test("ads: a campaign is drafted from approved creative, launched within a budget, shows its spend by day, alerts once on a day past what was reserved and is paused by a decision", async ({
   browser,
 }) => {
   test.setTimeout(180_000);
@@ -100,8 +100,9 @@ test("ads: a campaign is drafted from approved creative, launched within a budge
   await expect(decisions.first()).toContainText("Done");
   await expect(decisions.first()).toContainText("Expected: CPC is at most 12.50 within 7 days");
 
-  // Five days read: the platform still revises the newest, so they are estimates.
-  expect(ads(writer, "spend", writer.url().split("/").at(-1)!, "5")).toBe(5);
+  // Five days read: the platform still revises the newest, so they are estimates. The
+  // platform reports ₹3,000 more for the second day than the campaign could spend.
+  expect(ads(writer, "spend", writer.url().split("/").at(-1)!, "5", "300000")).toBe(5);
   await writer.reload();
   const spend = writer.getByRole("region", { name: "Spend" });
   await expect(spend.getByText("demo: simulated platform")).toBeVisible();
@@ -110,6 +111,25 @@ test("ads: a campaign is drafted from approved creative, launched within a budge
   await expect(days.first()).toContainText("confirmed");
   await expect(days.last()).toContainText("estimated");
   await expect(spend.getByTestId("ad-spend-total")).toContainText("of at most ₹12,500.00.");
+  const campaignUrl = writer.url();
+
+  // The day past what was reserved alerts once: on the home page, and on the Ads page
+  // until someone acknowledges it.
+  await writer.getByRole("link", { name: "Home", exact: true }).click();
+  const attention = writer.getByRole("region", { name: "Needs attention" });
+  const overspend = attention.getByRole("listitem").filter({ hasText: "past what was reserved" });
+  await expect(overspend).toContainText(/Paid social \(Simulated Meta Ads\) spent ₹[\d,.]+ past what was reserved/);
+  await overspend.getByRole("link", { name: "Open" }).click();
+  const spendChecks = writer.getByRole("region", { name: "Spend checks" });
+  const alerted = spendChecks.getByTestId("spend-alerts").getByRole("listitem").filter({ hasText: "Overspent" });
+  await expect(alerted).toHaveCount(1);
+  await expect(alerted).toContainText(/₹[\d,.]+ reported, ₹2,500.00 allowed: ₹[\d,.]+ over/);
+  await alerted.getByLabel("What you found or did").fill("Meta billed the day twice; support case opened.");
+  await alerted.getByRole("button", { name: "Acknowledge" }).click();
+  await expect(spendChecks.getByText("Acknowledged: Meta billed the day twice; support case opened.")).toBeVisible();
+  await writer.getByRole("link", { name: "Home", exact: true }).click();
+  await expect(writer.getByText(/past what was reserved/)).toHaveCount(0);
+  await writer.goto(campaignUrl);
 
   // While the platform learns only a pause is offered; it runs and reads back paused.
   const decide = writer.getByRole("region", { name: "Decide" });

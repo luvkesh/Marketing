@@ -2,12 +2,12 @@ import { Badge, Card, EmptyState, Field, Input, PageHeader, Select, Textarea } f
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
-import { adAccounts, budgetLine, CAMPAIGN_STATUS, creativeLabel, MANAGER_ROLES } from "@/lib/ads";
+import { adAccounts, budgetLine, CAMPAIGN_STATUS, creativeLabel, MANAGER_ROLES, overCampaigns, spendCheckLine } from "@/lib/ads";
 import { api, data } from "@/lib/api";
 import { formatDay } from "@/lib/budgets";
 import { platformLabel } from "@/lib/integrations";
 
-import { draftCampaign } from "./actions";
+import { acknowledgeSpendCheck, draftCampaign } from "./actions";
 import { DecisionFields } from "./decision-fields";
 
 const tomorrow = (): string => {
@@ -23,21 +23,26 @@ export default async function Ads({ params }: { params: Promise<{ org: string; b
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/ads`);
   const path = { org_id: org, brand_id: brand };
-  const [me, campaigns] = await Promise.all([
+  const [me, campaigns, accounts, alerts] = await Promise.all([
     client.GET("/api/v1/me").then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns", { params: { path, query: { limit: 100 } } }).then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path } }).then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/spend-checks", { params: { path, query: { alerts: "all", limit: 50 } } }).then(data),
   ]);
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const manager = MANAGER_ROLES.includes(role);
-  const [accounts, connectors, adaptations] = manager
+  const [connectors, adaptations] = manager
     ? await Promise.all([
-        client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path } }).then(data),
         client.GET("/api/v1/orgs/{org_id}/connectors", { params: { path: { org_id: org } } }).then(data),
         client
           .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations", { params: { path, query: { status: "approved", limit: 200 } } })
           .then(data),
       ])
-    : [[], [], []];
+    : [[], []];
+  const accountName = (id: string) => {
+    const a = accounts.find((x) => x.id === id);
+    return a ? `${platformLabel(a.platform)}: ${a.display_name}` : "An ad account";
+  };
   const usable = adAccounts(accounts, connectors);
   const first = tomorrow();
   return (
@@ -74,6 +79,51 @@ export default async function Ads({ params }: { params: Promise<{ org: string; b
           })}
         </ul>
       )}
+      <Card role="region" aria-labelledby="spend-checks-title" id="spend-checks" className="mb-4 flex flex-col gap-3">
+        <h2 id="spend-checks-title" className="font-medium">
+          Spend checks
+        </h2>
+        <p className="text-[13px] text-fg-muted">
+          After every read of an ad account&apos;s spend, each day is checked against the most the reservations allowed its
+          campaigns. A day past the organization&apos;s threshold alerts once; a campaign made on the platform itself is
+          allowed nothing.
+        </p>
+        {alerts.length === 0 ? (
+          <p className="text-sm" data-testid="spend-checks-quiet">
+            No day has spent past what was reserved.
+          </p>
+        ) : (
+          <ul className="flex flex-col gap-3" data-testid="spend-alerts">
+            {alerts.map((a) => (
+              <li key={a.id} className="flex flex-col gap-1 border-b border-border pb-3 last:border-0 last:pb-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-medium">
+                    {accountName(a.integration_account_id)}, {formatDay(a.day)}
+                  </span>
+                  <Badge tone={a.acknowledged_at ? "neutral" : "danger"}>{a.acknowledged_at ? "Acknowledged" : "Overspent"}</Badge>
+                  <Badge tone={a.kind === "confirmed" ? "success" : "neutral"}>{a.kind}</Badge>
+                  {a.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+                </div>
+                <p className="text-sm">{spendCheckLine(a)}</p>
+                <ul className="text-[13px] text-fg-muted">
+                  {overCampaigns(a).map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+                {a.acknowledged_at ? (
+                  <p className="text-[13px] text-fg-muted">Acknowledged: {a.acknowledgement}</p>
+                ) : manager ? (
+                  <ActionForm action={acknowledgeSpendCheck.bind(null, org, brand, a.id)} submitLabel="Acknowledge" variant="secondary">
+                    <Field id={`note-${a.id}`} label="What you found or did">
+                      <Input id={`note-${a.id}`} name="note" required minLength={3} maxLength={500} />
+                    </Field>
+                  </ActionForm>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
       {manager ? (
         <Card role="region" aria-labelledby="new-ad-campaign" className="flex flex-col gap-3">
           <h2 id="new-ad-campaign" className="font-medium">

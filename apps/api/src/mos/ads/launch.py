@@ -290,7 +290,7 @@ async def _launched(
         )
         return
     c.status, c.reason = "active", None
-    decision.status = "executed"
+    decision.status, decision.executed_at = "executed", now
     within = int(decision.expected_outcome.get("within_days", 0))
     decision.evaluate_after = max(c.first_day, now.astimezone(zone).date()) + timedelta(days=within)
     await session.flush()

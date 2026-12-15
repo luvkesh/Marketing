@@ -128,6 +128,10 @@ def blocking(issues: Iterable[Issue]) -> bool:
     return any(i.severity == "block" for i in issues)
 
 
+# A numbered list's markers ("1. ", "2) " at the start of a line) count items, not figures.
+_LIST_MARKER = re.compile(r"(?m)^[ \t]*\d{1,2}[.)][ \t]+")
+
+
 def numbers(text: str) -> list[str]:
     """Every number in ``text``, as written."""
     return [m.group(0) for m in _NUMBER.finditer(text)]
@@ -410,8 +414,9 @@ def _keywords(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list
 
 def _profile(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
     """Proposals are for the sections asked for, one each, and cite only pages of the site
-    the agent read in this execution. A number in a proposal that none of its quotes
-    contains is flagged, and so is a proposal that would replace a confirmed section."""
+    the agent read in this execution, each passage once (one page may give several). A
+    number in a proposal that none of its quotes contains is flagged, and so is a proposal
+    that would replace a confirmed section."""
     assert isinstance(output, BrandProfileProposals)  # noqa: S101 (registered for this contract)
     assert isinstance(given, BrandProfileRequest)  # noqa: S101
     pages = {p.source_id for p in given.pages}
@@ -427,18 +432,20 @@ def _profile(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[
         elif proposal.section in confirmed:
             issues.append(Issue("replaces_confirmed", "flag", f"{at}.section", proposal.section))
         proposed.add(proposal.section)
-        cited: set[UUID] = set()
+        # Several passages of one page may back a proposal; the same passage twice may not.
+        cited: set[tuple[UUID, str]] = set()
         for j, citation in enumerate(proposal.citations):
             path, source = f"{at}.citations[{j}].source_id", str(citation.source_id)
-            if citation.source_id in cited:
+            passage = (citation.source_id, " ".join(citation.quote.split()).casefold())
+            if passage in cited:
                 issues.append(Issue("duplicate_source", "block", path, source))
             elif citation.source_id not in pages:
                 issues.append(Issue("unknown_source", "block", path, source))
             elif f"source:{source}" not in read:
                 issues.append(Issue("source_not_read", "block", path, source))
-            cited.add(citation.source_id)
+            cited.add(passage)
         quoted = " ".join(c.quote for c in proposal.citations)
-        for token in numbers(proposal.text):
+        for token in numbers(_LIST_MARKER.sub(" ", proposal.text)):
             if token.rstrip("%") not in quoted:
                 issues.append(Issue("unsupported_number", "flag", f"{at}.text", token))
     return issues

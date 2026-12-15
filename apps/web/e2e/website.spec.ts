@@ -6,8 +6,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { onboard } from "./helpers";
 
 /**
- * The worker's read needs the network and the brand profiler stays a draft until a live
- * evaluation: the test helper reads the waiting read from a stand-in brand.example, and asks
+ * The worker's read needs the network and the brand profiler a live model: the test helper
+ * reads the waiting read from a stand-in brand.example, and asks
  * the profiler as the brand's owner, doing what the workflow does. Returns the helper's last
  * output line (the modules it borrows from may log first).
  */
@@ -29,7 +29,8 @@ test("our website: an owner has it read, and the profiler's proposals wait for a
   await expect(page.getByRole("heading", { name: "Our website", level: 1 })).toBeVisible();
   await expect(page.getByText("The website has not been read yet")).toBeVisible();
   const ask = page.getByRole("region", { name: "Ask for guideline proposals" });
-  await expect(ask).toContainText("The brand profiler is not active yet");
+  // The profiler is active (live evaluation of 2026-12-15); it needs a read first.
+  await expect(ask).toContainText("Read the website first.");
 
   // The owner confirms the domain; without the tick nothing is read.
   const read = page.getByRole("region", { name: "Read our website" });

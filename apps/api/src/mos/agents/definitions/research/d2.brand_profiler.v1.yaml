@@ -1,8 +1,7 @@
 id: d2.brand_profiler
 version: 1
-# Draft until a recorded eval of at least 80% (P3 ground rule: agents are drafts until
-# evaluated, which needs a live model run).
-status: draft
+# Active since its live eval of 2026-12-15 (score 0.8, eval_results.json).
+status: active
 department: research
 role: Reads the pages of the brand's own website and proposes guideline sections (positioning, voice, values, terminology, calls to action) for people to confirm.
 responsibilities:

@@ -238,7 +238,9 @@ async def record_answer(
             proposal.section,
             {"text": proposal.text},
             rationale=proposal.rationale,
-            source_refs=[f"research_source:{c.source_id}" for c in proposal.citations],
+            source_refs=list(
+                dict.fromkeys(f"research_source:{c.source_id}" for c in proposal.citations)
+            ),
         )
         kept.append(
             {

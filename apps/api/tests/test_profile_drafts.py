@@ -122,7 +122,7 @@ def profilers(*, active: bool = True) -> list[AgentDefinition]:
 
 @pytest.fixture
 def active_profiler(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The real definitions, with the profiler active (it is a draft until a live eval)."""
+    """The real definitions, with the profiler active."""
     real = [d for d in registry.registry().versions() if d.id != profile_drafts.PROFILER]
     agents = registry.Registry(real + profilers())
     monkeypatch.setattr(agent_tasks, "registry", lambda: agents)
@@ -268,8 +268,14 @@ async def test_people_who_write_guidelines_ask_and_viewers_only_read(
 
 
 async def test_without_an_active_profiler_the_request_fails_saying_so(
-    client: AsyncClient, test_db: DbHandles, s3_store: S3ObjectStore
+    client: AsyncClient,
+    test_db: DbHandles,
+    s3_store: S3ObjectStore,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    real = [d for d in registry.registry().versions() if d.id != profile_drafts.PROFILER]
+    agents = registry.Registry(real + profilers(active=False))
+    monkeypatch.setattr(agent_tasks, "registry", lambda: agents)
     b = await brand(client)
     read = await site_read(client, test_db, s3_store, b, brand_site())
     asked = (await ask(client, b, read)).json()

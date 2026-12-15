@@ -73,13 +73,16 @@ def test_proposals_cite_pages_it_read_for_sections_asked_once() -> None:
                 "positioning",
                 "Simple, honest family trips across India.",
                 (HOME, "Book flights and hotels across India."),
+                # Another passage of the same page is fine; the same passage again is not.
                 (HOME, "Simple prices."),
+                (HOME, "simple  prices."),
                 (UNREAD, "We are hiring."),
             ),
             proposal("positioning", "Again.", (ABOUT, "We started in Pune.")),
             proposal(
                 "tone_of_voice",
-                "Warm; 24x7 help from over 2,000 partner hotels and 98% happy customers.",
+                "Warm; 24x7 help from over 2,000 partner hotels and 98% happy customers.\n"
+                "1. Numbered points are not figures.\n2) Nor is this one.",
                 (ABOUT, "Over 2,000 partner hotels. Help any time."),
                 (ELSEWHERE, "Text from another site."),
             ),
@@ -87,8 +90,8 @@ def test_proposals_cite_pages_it_read_for_sections_asked_once() -> None:
         confidence="medium",
     )
     assert codes(output, request(confirmed=("tone_of_voice",))) == [
-        ("duplicate_source", "block", "proposals[0].citations[1].source_id"),
-        ("source_not_read", "block", "proposals[0].citations[2].source_id"),
+        ("duplicate_source", "block", "proposals[0].citations[2].source_id"),
+        ("source_not_read", "block", "proposals[0].citations[3].source_id"),
         ("duplicate_section", "block", "proposals[1].section"),
         # A person confirmed this section: accepting the proposal would replace it.
         ("replaces_confirmed", "flag", "proposals[2].section"),
@@ -117,10 +120,10 @@ def test_only_the_sections_asked_for_and_a_site_can_show() -> None:
         )
 
 
-def test_the_definition_is_a_draft_that_only_reads_and_the_eval_set_fits() -> None:
+def test_the_definition_is_active_only_reads_and_the_eval_set_fits() -> None:
     definition = registry.registry().get(PROFILER, 1)
     assert definition is not None
-    assert definition.status == "draft"
+    assert definition.status == "active"
     assert definition.tools_allowed == ("research.source.read", "guidelines.read")
     assert definition.actions_prohibited == ("*",)
     eval_set = evaluation.eval_sets()[PROFILER]

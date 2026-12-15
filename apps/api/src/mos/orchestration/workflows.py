@@ -23,6 +23,7 @@ with workflow.unsafe.imports_passed_through():
         AgentActivities,
         ApprovalActivities,
         AuditActivities,
+        BudgetStopActivities,
         CampaignPauseActivities,
         CaptureActivities,
         ChangeActivities,
@@ -81,6 +82,7 @@ with workflow.unsafe.imports_passed_through():
         ApprovalOutcome,
         ApprovalWaitRequest,
         AuditVerifyReport,
+        BudgetStopRequest,
         CampaignPauseReport,
         CampaignPauseRequest,
         CampaignPauseRound,
@@ -1582,13 +1584,49 @@ class SpendCheckWorkflow:
 
     @workflow.run
     async def run(self, request: SpendCheckRequest) -> SpendCheckReport:
+        args = [request.org_id, request.integration_account_id, request.sync_run_id]
         report: SpendCheckReport = await workflow.execute_activity_method(
             SpendCheckActivities.run,
-            args=[request.org_id, request.integration_account_id, request.sync_run_id],
+            args=args,
             start_to_close_timeout=DB_TIMEOUT,
             retry_policy=DB_RETRY,
         )
-        return report
+        reached: int = await workflow.execute_activity_method(
+            SpendCheckActivities.budgets,
+            args=args,
+            start_to_close_timeout=DB_TIMEOUT,
+            retry_policy=DB_RETRY,
+        )
+        return report.model_copy(update={"reached": reached})
+
+
+@workflow.defn(name="BudgetStop")
+class BudgetStopWorkflow:
+    """Pauses every active paid campaign under a hard budget its spend reached (backlog
+    7.5.2). The outbox relay starts it under ``request.workflow_id`` on
+    ``ads.budget_reached``. Each round asks the gateway, as the budget, for an ``ads.pause``
+    per campaign not settled yet (``mos.ads.budget_stops``); it ends when every campaign
+    under it is paused or failed, or the budget changed."""
+
+    @workflow.run
+    async def run(self, request: BudgetStopRequest) -> CampaignPauseReport:
+        connectors = sibling(workflow.info().task_queue, "connectors")
+        paused = 0
+        for done in range(request.rounds_per_run):
+            state: CampaignPauseRound = await workflow.execute_activity_method(
+                BudgetStopActivities.round,
+                args=[request.org_id, request.stop_id],
+                task_queue=connectors,
+                start_to_close_timeout=PUBLISH_TIMEOUT,
+                retry_policy=PUBLISH_RETRY,
+            )
+            paused += state.paused
+            if state.pending == 0:
+                return CampaignPauseReport(paused=paused, failed=state.failed, rounds=done + 1)
+            await workflow.sleep(
+                max((state.retry_after_seconds or 30.0) * request.retry_scale, 0.1)
+            )
+        workflow.continue_as_new(request)
 
 
 @workflow.defn(name="CampaignPause")

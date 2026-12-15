@@ -36,6 +36,7 @@ from mos.orchestration.activities import (
     AgentActivities,
     ApprovalActivities,
     AuditActivities,
+    BudgetStopActivities,
     CampaignPauseActivities,
     CaptureActivities,
     ChangeActivities,
@@ -79,6 +80,7 @@ from mos.orchestration.workflows import (
     ApprovalWaitWorkflow,
     AuditChainVerifyWorkflow,
     AuditRetentionWorkflow,
+    BudgetStopWorkflow,
     CampaignPauseWorkflow,
     CommunityTriageWorkflow,
     ContentProductionWorkflow,
@@ -200,6 +202,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             AdDecisionWorkflow,
             AdOutcomesWorkflow,
             SpendCheckWorkflow,
+            BudgetStopWorkflow,
             CampaignPauseWorkflow,
         ]
         return workflows, [
@@ -259,6 +262,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             decision_checks.check,
             outcomes.evaluate,
             spend_checks.run,
+            spend_checks.budgets,
         ]
     if pool == "agents":
         if deps.agents is None:
@@ -285,6 +289,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         deps.maker, deps.store, deps.limiter, deps.tokens, deps.credentials
     )
     campaign_pauses = CampaignPauseActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
+    budget_stops = BudgetStopActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     decided = AdDecisionActivities(
         deps.maker, deps.store, deps.limiter, deps.tokens, deps.credentials
     )
@@ -301,6 +306,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         templates.attempt,
         launches.attempt,
         campaign_pauses.round,
+        budget_stops.round,
         decided.attempt,
     ]
 

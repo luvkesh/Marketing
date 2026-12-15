@@ -62,7 +62,11 @@ turned into Temporal calls:
 - ``budget.spend_read`` starts ``AdOutcomes`` for the synced ad account, which fills in
   the observed outcome of each decision whose days are over and settled, and
   ``SpendCheck``, which checks each day the read recorded against what the product's
-  reservations allowed and alerts once per day past the organization's threshold;
+  reservations allowed and alerts once per day past the organization's threshold, then
+  records the hard budgets the read's spend reached;
+- ``ads.budget_reached`` starts ``BudgetStop``, which asks for an ``ads.pause`` per active
+  paid campaign under the reached budget, as the budget itself (once per stop and
+  campaign, verified);
 - ``community.triage_requested`` starts ``CommunityTriage``, which has the community manager
   sort the new comments and suggest replies once (people then send them, or it fails);
 - ``website.seo_suggestions_requested`` starts ``SeoSuggestion``, which has the SEO
@@ -111,6 +115,7 @@ from mos.orchestration.types import (
     AdDecisionRequest,
     AdOutcomesRequest,
     ApprovalWaitRequest,
+    BudgetStopRequest,
     CampaignPauseRequest,
     CommunityTriageRequest,
     ContentProductionRunRequest,
@@ -142,6 +147,7 @@ from mos.orchestration.workflows import (
     AdDecisionWorkflow,
     AdOutcomesWorkflow,
     ApprovalWaitWorkflow,
+    BudgetStopWorkflow,
     CampaignPauseWorkflow,
     CommunityTriageWorkflow,
     ContentProductionWorkflow,
@@ -222,6 +228,7 @@ class Relay:
             "ads.campaign.launch_requested": self._start_ad_campaign,
             "ads.decision.requested": self._start_ad_decision,
             "budget.spend_read": self._on_spend_read,
+            "ads.budget_reached": self._start_budget_stop,
             "governance.pause.activated": self._start_campaign_pause,
             "governance.pause.platform_requested": self._start_campaign_pause,
         }
@@ -508,6 +515,18 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # it ran already for this pause
             await self._client.start_workflow(
                 CampaignPauseWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_budget_stop(self, event: OutboxEvent) -> None:
+        request = BudgetStopRequest(org_id=event.organization_id, stop_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # it ran already for this stop
+            await self._client.start_workflow(
+                BudgetStopWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

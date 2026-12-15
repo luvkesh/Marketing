@@ -46,7 +46,8 @@ PAUSE_SCOPES = ("org", "brand", "department", "channel", "campaign")
 DECISIONS = ("allow", "needs_approval", "deny")
 EXECUTION_STATUSES = ("executing", "succeeded", "failed", "unknown")
 # "pause": an active pause asking for a safety action itself (backlog 7.8.1).
-REQUESTER_TYPES = ("user", "agent", "pause")
+# "budget": a hard budget its spend reached, pausing the campaigns under it (7.5.2).
+REQUESTER_TYPES = ("user", "agent", "pause", "budget")
 APPROVAL_STATUSES = ("pending", "approved", "rejected", "expired", "void")
 
 

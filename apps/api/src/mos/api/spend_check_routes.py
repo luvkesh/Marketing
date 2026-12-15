@@ -1,6 +1,7 @@
 """Daily spend checks (backlog 7.5.1): per ad account and day, what the platform reported
 against what the product's reservations allowed, the alert raised once a day passes the
-organization's threshold, and the thresholds themselves."""
+organization's threshold, and the thresholds themselves. Hard budgets the reported spend
+reached, which pause their campaigns (7.5.2)."""
 
 from datetime import date, datetime
 from typing import Annotated, Literal
@@ -9,7 +10,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Path, Query
 from pydantic import BaseModel, ConfigDict, Field
 
-from mos.ads import spend_checks
+from mos.ads import budget_stops, spend_checks
 from mos.ads.models import MAX_BUDGET_MINOR, MAX_THRESHOLD_PERCENT, SpendCheck
 from mos.api.deps import BrandScope, Maker, brand_scope, require
 from mos.core.db import OrgContext, tenant_session
@@ -186,3 +187,77 @@ async def set_spend_alert_threshold(
             updated_at=r.updated_at,
             updated_by=r.updated_by,
         )
+
+
+class BudgetStopOut(BaseModel):
+    id: UUID
+    budget_id: UUID
+    budget_name: str
+    brand_id: UUID | None = Field(description="The budget's brand; None: the organization's.")
+    window_start: date = Field(description="In the budget's time zone.")
+    window_end: date = Field(description="Excluded.")
+    currency: str
+    limit_minor: int = Field(description="The budget's limit when its spend reached it.")
+    spent_minor: int = Field(description="What the platforms reported in the window then.")
+    kind: Literal["estimated", "confirmed"]
+    data_realm: str
+    integration_account_id: UUID = Field(description="The ad account whose read reached it.")
+    reached_at: datetime
+    paused: int = Field(description="Campaigns it paused.")
+    failed: int = Field(description="Campaigns it could not pause: they stay active.")
+    settled_at: datetime | None = Field(description="When no campaign under it was left.")
+    in_force: bool = Field(
+        description="The budget is still as it was reached: its campaigns stay paused in "
+        "the window until it is raised."
+    )
+
+
+@router.get("/budget-stops", response_model=list[BudgetStopOut])
+async def list_budget_stops(
+    ctx: OrgRead,
+    maker: Maker,
+    budget_id: Annotated[UUID | None, Query()] = None,
+    brand_id: Annotated[
+        UUID | None, Query(description="That brand's budgets and the organization's.")
+    ] = None,
+    open: Annotated[bool, Query(description="Only those in force in today's window.")] = False,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> list[BudgetStopOut]:
+    """Hard budgets the reported spend reached, newest first (backlog 7.5.2)."""
+    seen = ctx.brand_ids
+    if brand_id is not None:
+        seen = frozenset({brand_id}) if seen is None or brand_id in seen else frozenset()
+    async with tenant_session(ctx, maker) as session:
+        rows = await budget_stops.listed(
+            session,
+            budget_id=budget_id,
+            brand_ids=None if seen is None else sorted(seen),
+            open_only=open,
+            limit=limit,
+            offset=offset,
+        )
+        return [
+            BudgetStopOut.model_validate(
+                {
+                    "id": h.stop.id,
+                    "budget_id": h.budget.id,
+                    "budget_name": h.budget.name,
+                    "brand_id": h.budget.brand_id,
+                    "window_start": h.stop.window_start,
+                    "window_end": h.stop.window_end,
+                    "currency": h.stop.currency,
+                    "limit_minor": h.stop.limit_minor,
+                    "spent_minor": h.stop.spent_minor,
+                    "kind": h.stop.kind,
+                    "data_realm": h.stop.data_realm,
+                    "integration_account_id": h.stop.integration_account_id,
+                    "reached_at": h.stop.reached_at,
+                    "paused": h.stop.paused,
+                    "failed": h.stop.failed,
+                    "settled_at": h.stop.settled_at,
+                    "in_force": budget_stops.in_force(h.stop, h.budget),
+                }
+            )
+            for h in rows
+        ]

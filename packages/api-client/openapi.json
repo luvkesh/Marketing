@@ -4556,6 +4556,135 @@
         "title": "BudgetOut",
         "type": "object"
       },
+      "BudgetStopOut": {
+        "properties": {
+          "brand_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The budget's brand; None: the organization's.",
+            "title": "Brand Id"
+          },
+          "budget_id": {
+            "format": "uuid",
+            "title": "Budget Id",
+            "type": "string"
+          },
+          "budget_name": {
+            "title": "Budget Name",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "failed": {
+            "description": "Campaigns it could not pause: they stay active.",
+            "title": "Failed",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "in_force": {
+            "description": "The budget is still as it was reached: its campaigns stay paused in the window until it is raised.",
+            "title": "In Force",
+            "type": "boolean"
+          },
+          "integration_account_id": {
+            "description": "The ad account whose read reached it.",
+            "format": "uuid",
+            "title": "Integration Account Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "estimated",
+              "confirmed"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "limit_minor": {
+            "description": "The budget's limit when its spend reached it.",
+            "title": "Limit Minor",
+            "type": "integer"
+          },
+          "paused": {
+            "description": "Campaigns it paused.",
+            "title": "Paused",
+            "type": "integer"
+          },
+          "reached_at": {
+            "format": "date-time",
+            "title": "Reached At",
+            "type": "string"
+          },
+          "settled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When no campaign under it was left.",
+            "title": "Settled At"
+          },
+          "spent_minor": {
+            "description": "What the platforms reported in the window then.",
+            "title": "Spent Minor",
+            "type": "integer"
+          },
+          "window_end": {
+            "description": "Excluded.",
+            "format": "date",
+            "title": "Window End",
+            "type": "string"
+          },
+          "window_start": {
+            "description": "In the budget's time zone.",
+            "format": "date",
+            "title": "Window Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "budget_id",
+          "budget_name",
+          "brand_id",
+          "window_start",
+          "window_end",
+          "currency",
+          "limit_minor",
+          "spent_minor",
+          "kind",
+          "data_realm",
+          "integration_account_id",
+          "reached_at",
+          "paused",
+          "failed",
+          "settled_at",
+          "in_force"
+        ],
+        "title": "BudgetStopOut",
+        "type": "object"
+      },
       "CalculationIn": {
         "additionalProperties": false,
         "properties": {
@@ -48610,6 +48739,130 @@
         "summary": "Resume Run",
         "tags": [
           "workflows"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/budget-stops": {
+      "get": {
+        "description": "Hard budgets the reported spend reached, newest first (backlog 7.5.2).",
+        "operationId": "list_budget_stops_api_v1_orgs__org_id__budget_stops_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "budget_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Budget Id"
+            }
+          },
+          {
+            "description": "That brand's budgets and the organization's.",
+            "in": "query",
+            "name": "brand_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "That brand's budgets and the organization's.",
+              "title": "Brand Id"
+            }
+          },
+          {
+            "description": "Only those in force in today's window.",
+            "in": "query",
+            "name": "open",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Only those in force in today's window.",
+              "title": "Open",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BudgetStopOut"
+                  },
+                  "title": "Response List Budget Stops Api V1 Orgs  Org Id  Budget Stops Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Budget Stops",
+        "tags": [
+          "ads"
         ]
       }
     },

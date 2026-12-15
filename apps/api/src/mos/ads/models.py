@@ -16,6 +16,10 @@
   threshold (``spend_alert_threshold``, per currency) raises one alert, which a person
   acknowledges. Rows are kept; a later read of the day updates the numbers, never the
   alert.
+- ``budget_stop`` (backlog 7.5.2): a hard budget the platforms' reported spend reached in
+  one of its windows, once per window and version of the budget. It pauses the campaigns
+  under it (``mos.ads.budget_stops``) and, while the budget stays as it was, keeps them
+  from being resumed in that window. Rows are kept.
 """
 
 from datetime import date, datetime
@@ -356,3 +360,48 @@ class SpendAlertThreshold(IdMixin, TimestampMixin, Base):
     amount_minor: Mapped[int] = mapped_column(BigInteger)
     percent: Mapped[int] = mapped_column(SmallInteger)
     updated_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+
+
+class BudgetStop(IdMixin, TimestampMixin, Base):
+    """A hard budget reached by the spend the ad platforms reported, in one of its windows
+    (backlog 7.5.2): the campaigns under it are paused, asked by the budget itself."""
+
+    __tablename__ = "budget_stop"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["organization_id", "budget_id"], ["budget.organization_id", "budget.id"]
+        ),
+        UniqueConstraint("budget_id", "window_start", "budget_version"),
+        CheckConstraint(_in("kind", SPEND_KINDS), name="kind_valid"),
+        CheckConstraint("currency ~ '^[A-Z]{3}$'", name="currency_format"),
+        CheckConstraint("window_end > window_start", name="window_valid"),
+        CheckConstraint("spent_minor > 0 AND spent_minor >= limit_minor", name="reached"),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        CheckConstraint("paused >= 0 AND failed >= 0", name="counts_positive"),
+        Index("ix_budget_stop_budget", "organization_id", "budget_id", "window_start"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    budget_id: Mapped[UUID]
+    # The budget as it was when it was reached: a change to it (a higher limit, say) is a
+    # new version, which its spend has to reach again.
+    budget_version: Mapped[int] = mapped_column(Integer)
+    # The window, in the budget's time zone (end excluded).
+    window_start: Mapped[date] = mapped_column(Date)
+    window_end: Mapped[date] = mapped_column(Date)
+    currency: Mapped[str] = mapped_column(String(3))
+    limit_minor: Mapped[int] = mapped_column(BigInteger)
+    # What the platforms reported in the window when it was reached: estimated while any
+    # of it may still be revised.
+    spent_minor: Mapped[int] = mapped_column(BigInteger)
+    kind: Mapped[str] = mapped_column(String(10))
+    # The realm of the ad account whose read reached it.
+    data_realm: Mapped[str] = mapped_column(String(10))
+    integration_account_id: Mapped[UUID]
+    sync_run_id: Mapped[UUID | None]
+    reached_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # Campaigns it paused and those it could not (they stay active, with the reason), and
+    # when no campaign under it was left to ask.
+    paused: Mapped[int] = mapped_column(Integer, default=0)
+    failed: Mapped[int] = mapped_column(Integer, default=0)
+    settled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

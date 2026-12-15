@@ -139,6 +139,10 @@ def by_pause() -> Requester:
     return Requester("pause", "pause-1")
 
 
+def by_budget() -> Requester:
+    return Requester("budget", "budget-1")
+
+
 @pytest.mark.parametrize("scope", ["global", "org", "brand", "department", "channel", "campaign"])
 def test_a_safety_action_runs_under_a_pause_and_a_suspension(scope: str) -> None:
     action = ACTION_TYPES["ads.pause"]
@@ -171,6 +175,27 @@ def test_a_pause_asks_only_for_safety_actions_and_its_policy_is_the_pause() -> N
     action = ACTION_TYPES["ads.pause"]
     assert evaluate(request(action, by_pause()), ruled).decision == "allow"
     assert evaluate(request(action, person(action.permission)), ruled).decision == "deny"
+
+
+def test_a_reached_budget_asks_only_for_safety_actions_like_a_pause() -> None:
+    for key, action in ACTION_TYPES.items():
+        verdict = evaluate(request(action, by_budget()), CLEAR)
+        if action.safety:
+            assert verdict.decision == "allow", key
+        else:
+            assert codes(verdict)[-1] == "budget_safety_only", key
+    ruled = replace(
+        CLEAR,
+        paused_at="org",
+        policy_denials=(Reason("policy", "blocked", "x"),),
+        policy_approvals=(Reason("policy", "review", "y"),),
+    )
+    action = ACTION_TYPES["ads.pause"]
+    assert evaluate(request(action, by_budget()), ruled).decision == "allow"
+    disconnected = replace(CLEAR, integration="not_connected")
+    assert codes(evaluate(request(action, by_budget(), "meta_ads"), disconnected)) == [
+        "integration_not_connected"
+    ]
 
 
 def test_suspended_organization_denies_everyone_before_anything_else() -> None:

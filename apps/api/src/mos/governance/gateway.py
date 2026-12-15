@@ -15,7 +15,11 @@ from mos.governance.catalog import ACTION_TYPES
 Decision = Literal["allow", "needs_approval", "deny"]
 IntegrationState = Literal["connected", "not_connected", "token_expired", "scope_missing"]
 # "pause": an active pause asking for a safety action itself (ref: the pause's id).
-RequesterType = Literal["user", "agent", "pause"]
+# "budget": a hard budget its spend reached, asking for a safety action itself (ref: the
+# budget's id; backlog 7.5.2).
+RequesterType = Literal["user", "agent", "pause", "budget"]
+# Requesters that only stop things: safety actions alone, decided already.
+STOPPERS: frozenset[str] = frozenset({"pause", "budget"})
 
 
 @dataclass(frozen=True)
@@ -114,11 +118,12 @@ def evaluate(request: GatewayRequest, facts: Facts) -> Verdict:
             + facts.integration.replace("_", " "),
         )
 
-    # 3. Authority. A pause asks only for safety actions.
-    by_pause = request.requester.type == "pause"
+    # 3. Authority. A pause, or a hard budget its spend reached, asks only for safety actions.
+    by_pause = request.requester.type in STOPPERS
     if by_pause:
         if not safety:
-            return deny("authority", "pause_safety_only", "a pause asks only for safety actions")
+            who = request.requester.type
+            return deny("authority", f"{who}_safety_only", f"a {who} asks only for safety actions")
     elif agent:
         if action.always_human:
             return deny("authority", "always_human", f"{action.key} is always done by a person")
@@ -163,7 +168,7 @@ def evaluate(request: GatewayRequest, facts: Facts) -> Verdict:
                 )
             )
 
-    # 5. Policy rules; a pause's own safety action is that pause's decision.
+    # 5. Policy rules; a pause's (or a reached budget's) own safety action is its decision.
     if facts.policy_denials and not by_pause:
         return Verdict("deny", (*approvals, *facts.policy_denials), level)
     if not by_pause:

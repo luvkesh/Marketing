@@ -253,3 +253,46 @@ export async function setPageAccounts(
         : `${n} account${n === 1 ? " reads" : "s read"} this site's pages. A change's page is read once it is live.`,
   };
 }
+
+/** Asks the SEO strategist for proposals: the pages and the evidence are read now. */
+export async function askSeo(org: string, brand: string, site: string, _prev: FormState, _form: FormData): Promise<FormState> {
+  const client = await api(`${root(org, brand)}/${site}/seo`);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/seo-suggestions", {
+    params: { path: { org_id: org, brand_id: brand, site_id: site } },
+    body: {},
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(`${root(org, brand)}/${site}`, "layout");
+  redirect(`${root(org, brand)}/${site}/seo/${result.data.id}`);
+}
+
+/** Accepts a proposal into a site change draft (and opens it), or rejects it with a note. */
+export async function decideSeo(
+  org: string,
+  brand: string,
+  site: string,
+  suggestion: string,
+  index: number,
+  accept: boolean,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const client = await api(`${root(org, brand)}/${site}/seo/${suggestion}`);
+  const params = { path: { org_id: org, brand_id: brand, site_id: site, suggestion_id: suggestion, index } };
+  if (accept) {
+    const result = await client.POST(
+      "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/seo-suggestions/{suggestion_id}/proposals/{index}/accept",
+      { params },
+    );
+    if (result.error) return problemState(result.error);
+    revalidatePath(`${root(org, brand)}/${site}`, "layout");
+    redirect(`${root(org, brand)}/${site}/changes/${result.data.change.id}`);
+  }
+  const result = await client.POST(
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/seo-suggestions/{suggestion_id}/proposals/{index}/reject",
+    { params, body: { note: optional(form, "note") } },
+  );
+  if (result.error) return problemState(result.error);
+  revalidatePath(`${root(org, brand)}/${site}`, "layout");
+  return { ok: "Rejected." };
+}

@@ -21,9 +21,20 @@ as Meta's webhook bodies for the window's days. A reply (``whatsapp.reply``) goe
 action's ``recipient`` as free-form text: refused once the customer's last message is more
 than 24 hours old (``131047``, as Meta answers), and longer than 4,096 characters.
 
+Broadcasts (6.6.2): the business is billed in INR with Meta's starting messaging limit
+(``TIER_250``; tests change it with ``set_business``). A batch of template messages goes one
+message at a time, as the Cloud API takes them: only an approved template of the account in
+that language is sent (``132001`` otherwise, ``132015`` paused, ``132016`` disabled); a
+number ending in ``0000`` is not on WhatsApp (``131026``); and once the business has
+messaged as many customers outside a service window in the last 24 hours as its limit,
+each new one is refused (Meta's page does not say how it refuses, so the twin's words are
+its own). A message not of the template the broadcast decided on refuses the whole batch.
+
 Failure injection: the account reference's last ``:`` part ``auth_expired`` or
 ``rate_limited`` refuses every call; ``lost`` makes the template and then loses the answer
-(a transient error), so the worker must find it before submitting again.
+(a transient error), so the worker must find it before submitting again; in a batch it
+sends the first message, loses its answer (``unknown``) and sends none after it
+(``unsent``).
 
 Its templates live in one process: submitting (the WhatsAppTemplate workflow) and the hourly
 read (the account's sync) both run on the connectors worker, so they see the same ones. A
@@ -46,14 +57,17 @@ from mos.connectors.sdk import (
     CapabilityProfile,
     ExecutionResult,
     Health,
+    MessageResult,
     PermanentError,
     RateLimitedError,
     SyncResult,
     SyncWindow,
+    TemplateMessage,
     TemplateRead,
     TransientError,
     Verification,
     WhatsApp,
+    WhatsAppBusinessRead,
 )
 from mos.connectors.whatsapp_cloud import parse
 
@@ -62,6 +76,8 @@ TEMPLATES: Final = "message_templates"
 MESSAGES: Final = "messages"
 SUBMIT: Final = "whatsapp.template_submit"
 REPLY: Final = "whatsapp.reply"
+BROADCAST: Final = "whatsapp.broadcast"
+SENDABLE: Final = frozenset({"APPROVED", "FLAGGED", "REINSTATED"})
 WINDOW: Final = timedelta(hours=24)
 PROFILE_WHATSAPP: Final = WhatsApp(name="Simulated WhatsApp Business Platform")
 SAMPLE: Final = {"name": "hello_world", "language": "en_US", "category": "UTILITY"}
@@ -124,6 +140,11 @@ class _Sent:
     text: str
     context: str | None
     key: str
+    # A broadcast's template (its name), or None for a reply.
+    template: str | None = None
+    at: datetime = field(default_factory=lambda: datetime.now(UTC))
+    # Sent while the customer had no service window open: counts toward the limit.
+    outside: bool = False
 
 
 @dataclass
@@ -133,6 +154,8 @@ class _Business:
     submitted: int = 0
     received: list[_Received] = field(default_factory=list)
     sent: list[_Sent] = field(default_factory=list)
+    currency: str = "INR"
+    limit: str = "TIER_250"
 
 
 def _reply_key(action: ApprovedAction) -> str:
@@ -179,7 +202,7 @@ class SimulatedWhatsApp:
             simulated=True,
             sync_resources=(TEMPLATES, MESSAGES),
             metrics=(),
-            actions=(SUBMIT, REPLY),
+            actions=(SUBMIT, REPLY, BROADCAST),
             # Meta's business management calls are limited per business; this is well inside.
             rate_limit=BucketSpec(capacity=20, refill_per_second=1.0),
             # Template reviews usually finish within minutes; read them often.
@@ -229,6 +252,14 @@ class SimulatedWhatsApp:
 
     def sent(self, account_ref: str) -> list[_Sent]:
         return list(self._business(account_ref).sent)
+
+    def set_business(
+        self, account_ref: str, *, limit: str | None = None, currency: str | None = None
+    ) -> None:
+        """As Meta raising the messaging limit, or a business billed in another currency."""
+        business = self._business(account_ref)
+        business.limit = limit or business.limit
+        business.currency = currency or business.currency
 
     def submissions(self, account_ref: str) -> int:
         return self._business(account_ref).submitted
@@ -332,6 +363,95 @@ class SimulatedWhatsApp:
         self._review(business)
         raw = self._listing(business)
         return SyncResult(raw, "application/json", (), whatsapp_templates=parse.templates(raw))
+
+    async def business(self, account: Account) -> WhatsAppBusinessRead:
+        business = self._open(account)
+        body = {
+            "id": business.phone_number_id,
+            "name": "Simulated business",
+            "currency": business.currency,
+            "whatsapp_business_manager_messaging_limit": business.limit,
+        }
+        return parse.business(json.dumps(body).encode())
+
+    def _open_window(self, business: _Business, wa_id: str, now: datetime) -> bool:
+        return any(m.wa_id == wa_id and now - m.at <= WINDOW for m in business.received)
+
+    def _reached(self, business: _Business, to: str, now: datetime) -> bool:
+        """Whether a template to ``to`` would message one customer more outside a service
+        window than the business may in a moving 24 hours."""
+        limit = parse.messaging_limit(business.limit)
+        if limit is None or self._open_window(business, to, now):
+            return False
+        recent = {m.to for m in business.sent if m.outside and now - m.at < WINDOW}
+        return to not in recent and len(recent) >= limit
+
+    def _one(self, business: _Business, message: TemplateMessage, now: datetime) -> MessageResult:
+        made = next(
+            (
+                t
+                for t in business.templates
+                if t.name == message.template_name and t.language == message.language
+            ),
+            None,
+        )
+        if made is None or made.status not in SENDABLE | {"PAUSED", "DISABLED"}:
+            error = "(132001) Template name does not exist in the translation"
+            return MessageResult(message.key, "failed", None, error)
+        if made.status == "PAUSED":
+            return MessageResult(message.key, "failed", None, "(132015) Template is paused")
+        if made.status == "DISABLED":
+            return MessageResult(message.key, "failed", None, "(132016) Template is disabled")
+        if not (message.to.isdigit() and 8 <= len(message.to) <= 15):
+            return MessageResult(message.key, "failed", None, "(131009) the number is not valid")
+        if message.to.endswith("0000"):
+            error = "(131026) Message undeliverable: the number is not on WhatsApp"
+            return MessageResult(message.key, "failed", None, error)
+        if self._reached(business, message.to, now):
+            error = f"(simulated) the messaging limit {business.limit} is reached"
+            return MessageResult(message.key, "failed", None, error)
+        body = parse.text_of(made.components)["body"]
+        sent = _Sent(
+            self._wamid(),
+            message.to,
+            str(body),
+            None,
+            message.key,
+            template=made.name,
+            at=now,
+            outside=not self._open_window(business, message.to, now),
+        )
+        business.sent.append(sent)
+        answer = json.dumps({"messaging_product": "whatsapp", "messages": [{"id": sent.id}]})
+        return MessageResult(message.key, "sent", parse.sent_id(answer.encode()))
+
+    async def send_templates(
+        self, account: Account, action: ApprovedAction, messages: tuple[TemplateMessage, ...]
+    ) -> tuple[MessageResult, ...]:
+        if action.action_type != BROADCAST or action.batch < 1:
+            raise PermanentError("template messages go only as a batch of a broadcast")
+        business = self._open(account)
+        if len(messages) > PROFILE_WHATSAPP.max_batch:
+            raise PermanentError(f"a batch takes at most {PROFILE_WHATSAPP.max_batch} messages")
+        name, language = action.payload.get("template_name"), action.payload.get("language")
+        if any(m.template_name != name or m.language != language for m in messages):
+            raise PermanentError("a message is not the template the broadcast decided on")
+        for m in messages:
+            parse.template_message(m.to, m.template_name, m.language, m.key)
+        lost = _flag(account.account_ref) == "lost"
+        out: list[MessageResult] = []
+        stopped = False
+        for message in messages:
+            if stopped:
+                # The real connector stops at a lost answer: the rest wait for a later batch.
+                out.append(MessageResult(message.key, "unsent", None, "the batch stopped"))
+                continue
+            result = self._one(business, message, datetime.now(UTC))
+            if lost and result.status == "sent":
+                result = MessageResult(message.key, "unknown", None, "simulated timeout")
+                stopped = True
+            out.append(result)
+        return tuple(out)
 
     def _reply(
         self, account: Account, business: _Business, action: ApprovedAction

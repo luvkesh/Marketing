@@ -136,6 +136,9 @@ class WhatsApp:
     # Categories the product submits templates in (never AUTHENTICATION: no one-time codes).
     template_categories: tuple[str, ...] = ("MARKETING", "UTILITY")
     service_window_hours: int = 24
+    # Template messages per batch of a broadcast (``whatsapp.broadcast``), at most. The
+    # Cloud API takes one message per call; a batch is one execution of the broadcast.
+    max_batch: int = 50
 
 
 @dataclass(frozen=True)
@@ -641,10 +644,38 @@ class EmailMessage:
 @dataclass(frozen=True)
 class MessageResult:
     key: str
-    # "unknown": it may have gone; never sent again (provider events settle it).
-    status: Literal["sent", "failed", "unknown"]
+    # "unknown": it may have gone; never sent again (provider events settle it). "unsent":
+    # never given to the provider (the batch stopped before it, at a rate limit or a lost
+    # answer), so a later batch may send it.
+    status: Literal["sent", "failed", "unknown", "unsent"]
     provider_ref: str | None
     error: str | None = None
+
+
+@dataclass(frozen=True)
+class TemplateMessage:
+    """One approved template to one recipient, a message of a broadcast (backlog 6.6.2).
+    ``key`` is its idempotency key (broadcast and contact); the connector sends it as the
+    message's callback data, so the platform's status webhooks name it."""
+
+    key: str
+    # Digits with the country code ("919800000101").
+    to: str
+    template_name: str
+    language: str
+
+
+@dataclass(frozen=True)
+class WhatsAppBusinessRead:
+    """The WhatsApp Business Account a number belongs to, as the platform reads it: the
+    currency Meta charges it in, and its messaging limit (unique customers it may message
+    outside a customer service window in a moving 24 hours, shared by every number of the
+    business portfolio; None when unlimited)."""
+
+    name: str
+    currency: str
+    messaging_limit: int | None
+    platform_limit: str
 
 
 class WhatsAppConnector(Connector, Protocol):
@@ -658,6 +689,18 @@ class WhatsAppConnector(Connector, Protocol):
     async def find_made(
         self, account: Account, action: ApprovedAction
     ) -> ExecutionResult | None: ...
+
+    async def business(self, account: Account) -> WhatsAppBusinessRead: ...
+
+    async def send_templates(
+        self, account: Account, action: ApprovedAction, messages: tuple[TemplateMessage, ...]
+    ) -> tuple[MessageResult, ...]:
+        """Sends one batch of an allowed ``whatsapp.broadcast``, one call per message, in
+        order: a result for each. A message whose answer is lost is ``unknown`` and the ones
+        after it ``unsent``, as after a rate limit. Raises ``RateLimitedError`` or
+        ``AuthExpiredError`` only before the first message, and ``PermanentError`` before
+        sending anything when a message is not the template the broadcast decided on."""
+        ...
 
 
 @dataclass(frozen=True)

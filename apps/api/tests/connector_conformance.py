@@ -31,6 +31,7 @@ from mos.connectors.sdk import (
     SiteConnector,
     SyncResult,
     SyncWindow,
+    TemplateMessage,
     WhatsAppConnector,
 )
 from mos.core import site_paths
@@ -370,6 +371,49 @@ async def check_whatsapp(connector: WhatsAppConnector, account: Account) -> None
         )  # fmt: skip
         with pytest.raises(PermanentError):
             await connector.execute(account, bad)
+    await check_whatsapp_sending(connector, account)
+
+
+async def check_whatsapp_sending(connector: WhatsAppConnector, account: Account) -> None:
+    """A broadcast's batch (backlog 6.6.2): the business reads with its currency and
+    messaging limit; an approved template goes to each number with one result per message
+    in order; a message of another template, a batch over ``max_batch`` or a batch of
+    another action is refused before anything is sent."""
+    whatsapp = connector.profile.whatsapp
+    assert whatsapp is not None
+    assert "whatsapp.broadcast" in connector.profile.actions
+    assert ACTION_TYPES["whatsapp.broadcast"].batched
+    assert whatsapp.max_batch > 0
+    business = await connector.business(account)
+    assert len(business.currency) == 3
+    assert business.currency.isupper()
+    assert business.messaging_limit is None or business.messaging_limit >= 50
+    sendable = next(t for t in await connector.templates(account) if t.status == "approved")
+    action = replace(
+        approved(
+            "whatsapp.broadcast", "conformance-broadcast",
+            template_name=sendable.name, language=sendable.language,
+        ),
+        batch=1,
+    )  # fmt: skip
+
+    def message(key: str, to: str, name: str = sendable.name) -> TemplateMessage:
+        return TemplateMessage(key, to, name, sendable.language)
+
+    good = tuple(message(f"conformance:{n}", f"9198000002{n:02d}") for n in range(2))
+    results = await connector.send_templates(account, action, good)
+    assert [r.key for r in results] == [m.key for m in good]
+    assert all(r.status == "sent" and r.provider_ref for r in results), results
+    assert len({r.provider_ref for r in results}) == len(results)
+    for batch in (
+        (message("other:1", "919800000299", name="another_template"),),
+        tuple(message(f"many:{n}", f"91980001{n:04d}") for n in range(whatsapp.max_batch + 1)),
+    ):
+        with pytest.raises(PermanentError):
+            await connector.send_templates(account, action, batch)
+    reply = replace(approved("whatsapp.reply", "conformance-not-a-batch"), batch=1)
+    with pytest.raises(PermanentError):
+        await connector.send_templates(account, reply, good[:1])
 
 
 def ad_campaign(

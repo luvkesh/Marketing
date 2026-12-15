@@ -14,11 +14,13 @@ for a template submission (6.6.1), and an ad platform for a campaign by its tag 
 
 An email batch (``send_batch``, backlog 6.5.5) is one execution of a batched ``email.send``:
 the provider is never asked twice for a message, and a batch whose outcome is unknown leaves
-each of its messages unknown, settled later by the provider's events.
+each of its messages unknown, settled later by the provider's events. A WhatsApp broadcast's
+batch of template messages (``send_templates``, 6.6.2) goes the same way.
 """
 
 import json
 import logging
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, replace
 from typing import cast
 from uuid import UUID
@@ -29,8 +31,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.audit import service as audit
 from mos.connectors.ratelimit import RateLimiter
 from mos.connectors.sdk import (
+    Account,
     AdsConnector,
+    ApprovedAction,
     AuthExpiredError,
+    Connector,
     EmailMessage,
     EmailSender,
     ExecutionResult,
@@ -39,6 +44,7 @@ from mos.connectors.sdk import (
     Publisher,
     RateLimitedError,
     SiteConnector,
+    TemplateMessage,
     TransientError,
     Verification,
     WhatsAppConnector,
@@ -201,10 +207,10 @@ class BatchSent:
 
 
 def _batch_result(
-    messages: tuple[EmailMessage, ...], results: tuple[MessageResult, ...]
+    count: int, results: tuple[MessageResult, ...]
 ) -> tuple[ExecutionResult, Verification | None]:
     """The batch as one execution: unknown if any message is, failed if none was sent. The
-    raw answer names message keys and outcomes, never an address."""
+    raw answer names message keys and outcomes, never an address or a number."""
     raw = json.dumps(
         [
             {"key": r.key, "status": r.status, "provider_ref": r.provider_ref, "error": r.error}
@@ -217,23 +223,29 @@ def _batch_result(
         return ExecutionResult("unknown", None, raw, "the provider did not answer for some"), None
     sent = statuses.count("sent")
     if sent == 0:
-        return ExecutionResult("failed", None, raw, "the provider refused every message"), None
-    detail = f"the provider took {sent} of {len(messages)} messages; delivery comes by events"
+        return ExecutionResult("failed", None, raw, "the provider sent none of the messages"), None
+    detail = f"the provider took {sent} of {count} messages; delivery comes by events"
     return ExecutionResult("succeeded", None, raw), Verification(True, detail)
 
 
-async def send_batch(
+Sends = Callable[[Connector, Account, ApprovedAction], Awaitable[tuple[MessageResult, ...]]]
+
+
+async def _batch(
     session: AsyncSession,
     ctx: OrgContext,
     store: ObjectStore,
     tokens: TokenConfig,
     token: str,
-    limiter: RateLimiter | None = None,
-    *,
+    limiter: RateLimiter | None,
     account_id: UUID,
-    messages: tuple[EmailMessage, ...],
+    keys: tuple[str, ...],
+    sends: Sends,
+    able: Callable[[Connector], bool],
+    refusal: tuple[str, str],
 ) -> BatchSent:
-    """Sends one batch of an allowed ``email.send`` through its provider account."""
+    """One batch of a batched action through the account it names: checked, redeemed and
+    sent once, every outcome recorded."""
     request_id = _request_id(token)
     request = await session.get(ActionRequest, request_id) if request_id else None
     if request is None:
@@ -243,8 +255,8 @@ async def send_batch(
     if row is None:
         raise ProblemError(409, "integration_not_connected", "no connected account can do this")
     connector = connector_for(row.platform)
-    if connector.profile.email is None:
-        raise ProblemError(409, "not_an_email_provider", f"{row.platform} does not send email")
+    if not able(connector):
+        raise ProblemError(409, refusal[0], f"{row.platform} {refusal[1]}")
     if limiter is not None:
         wait = await limiter.try_acquire(
             row.platform, row.account_ref, connector.profile.rate_limit
@@ -258,7 +270,7 @@ async def send_batch(
     results: tuple[MessageResult, ...] = ()
     refused: ExecutionResult | None = None
     try:
-        results = await cast("EmailSender", connector).send(account, redeemed.action, messages)
+        results = await sends(connector, account, redeemed.action)
     except RateLimitedError as exc:
         if limiter is not None:
             await limiter.block(row.platform, row.account_ref, exc.retry_after_seconds)
@@ -273,19 +285,84 @@ async def send_batch(
         refused = ExecutionResult("failed", None, b"", str(exc)[:500])
     except TransientError:
         # Some messages may have gone: every message of the batch is unknown, never resent.
-        logger.warning("email batch interrupted", extra={"platform": row.platform})
-        results = tuple(MessageResult(m.key, "unknown", None, "no answer") for m in messages)
+        logger.warning("batch interrupted", extra={"platform": row.platform})
+        results = tuple(MessageResult(k, "unknown", None, "no answer") for k in keys)
     except Exception:
-        logger.exception("email batch failed", extra={"platform": row.platform})
-        results = tuple(MessageResult(m.key, "unknown", None, "no answer") for m in messages)
+        logger.exception("batch failed", extra={"platform": row.platform})
+        results = tuple(MessageResult(k, "unknown", None, "no answer") for k in keys)
     if refused is not None:
         recorded = await execution.record(session, ctx, store, redeemed, refused, None)
         return BatchSent(recorded, ())
     by_key = {r.key: r for r in results}
     # A provider that answers for fewer messages than it was given leaves the rest unknown.
-    ordered = tuple(
-        by_key.get(m.key) or MessageResult(m.key, "unknown", None, "no answer") for m in messages
-    )
-    result, verification = _batch_result(messages, ordered)
+    ordered = tuple(by_key.get(k) or MessageResult(k, "unknown", None, "no answer") for k in keys)
+    result, verification = _batch_result(len(keys), ordered)
     recorded = await execution.record(session, ctx, store, redeemed, result, verification)
     return BatchSent(recorded, ordered)
+
+
+async def send_batch(
+    session: AsyncSession,
+    ctx: OrgContext,
+    store: ObjectStore,
+    tokens: TokenConfig,
+    token: str,
+    limiter: RateLimiter | None = None,
+    *,
+    account_id: UUID,
+    messages: tuple[EmailMessage, ...],
+) -> BatchSent:
+    """Sends one batch of an allowed ``email.send`` through its provider account."""
+
+    async def sends(
+        connector: Connector, account: Account, action: ApprovedAction
+    ) -> tuple[MessageResult, ...]:
+        return await cast("EmailSender", connector).send(account, action, messages)
+
+    return await _batch(
+        session,
+        ctx,
+        store,
+        tokens,
+        token,
+        limiter,
+        account_id,
+        tuple(m.key for m in messages),
+        sends,
+        lambda c: c.profile.email is not None,
+        ("not_an_email_provider", "does not send email"),
+    )
+
+
+async def send_templates(
+    session: AsyncSession,
+    ctx: OrgContext,
+    store: ObjectStore,
+    tokens: TokenConfig,
+    token: str,
+    limiter: RateLimiter | None = None,
+    *,
+    account_id: UUID,
+    messages: tuple[TemplateMessage, ...],
+) -> BatchSent:
+    """Sends one batch of an allowed ``whatsapp.broadcast`` through its WhatsApp account
+    (backlog 6.6.2): the numbers reach the connector only here, never the request."""
+
+    async def sends(
+        connector: Connector, account: Account, action: ApprovedAction
+    ) -> tuple[MessageResult, ...]:
+        return await cast("WhatsAppConnector", connector).send_templates(account, action, messages)
+
+    return await _batch(
+        session,
+        ctx,
+        store,
+        tokens,
+        token,
+        limiter,
+        account_id,
+        tuple(m.key for m in messages),
+        sends,
+        lambda c: c.profile.whatsapp is not None,
+        ("not_a_whatsapp_account", "does not send WhatsApp messages"),
+    )

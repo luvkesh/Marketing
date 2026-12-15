@@ -38,6 +38,46 @@ Docs read on 2026-12-15:
 - Message status webhook: https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages/status
   (`sent`, `delivered`, `read`, `failed`, `played`; the send answer only means accepted).
 
+Read on 2026-12-15 for broadcasts (6.6.2):
+
+- Pricing: https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing
+  (per message since 2025-07-01: only a delivered template message is charged, by the
+  template's category and the recipient's country calling code; utility templates inside an
+  open customer service window are free; rates change only on 1 January, 1 April, 1 July
+  and 1 October; Indian businesses are billed in INR from 2026-01-01 and must move to INR
+  by 2026-12-31; the status webhook's `pricing` object has `billable`, `pricing_model`
+  `PMP`, `type` and `category`). Meta's rate card file was not readable here; the India
+  INR rates in `rates.py` (marketing ₹0.8631, utility ₹0.1150 a delivered message, from
+  2026-01-01 and unchanged for the quarter from 2026-10-01) come from two secondary sources
+  that agree, to check against Meta's file when the owner's account is connected.
+- Messaging limits: https://developers.facebook.com/documentation/business-messaging/whatsapp/messaging-limits
+  (unique customers a business may message outside a customer service window in a moving
+  24 hours, 250, 2,000, 10,000, 100,000 or unlimited, set per business portfolio and
+  shared by all its numbers; read as `whatsapp_business_manager_messaging_limit`, Graph
+  v27.0 in the example, `"TIER_250"`; the page does not say how a message past the limit
+  is refused).
+- WhatsApp Business Account reference: https://developers.facebook.com/docs/graph-api/reference/whats-app-business-account
+  (fields `currency`, `name`, `timezone_id`, `whatsapp_business_manager_messaging_limit`
+  from `TIER_50` to `TIER_UNLIMITED` or `UNTIERED`; `parse.BUSINESS_FIELDS`).
+- Marketing message max price (beta): https://developers.facebook.com/documentation/business-messaging/whatsapp/marketing-messages/pricing.md
+  (`bid_amount` is per 1,000 deliveries in the currency's smallest unit, ₹0.87 a delivery
+  being `87000`, the unit `rates.py` keeps; only through the Marketing Messages API, and a
+  max-price template sent to the Cloud API is refused with 131061, so the product does not
+  use it; charges are tied to delivery and the invoice is final).
+- Message time-to-live: https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/time-to-live
+  (`message_send_ttl_seconds` set on the template: marketing 12 hours to 30 days, utility
+  30 seconds to 12 hours, 30 days by default; an undelivered message is dropped when it
+  lapses). A broadcast's reservation therefore runs to 30 days after its last batch.
+- Error codes: https://developers.facebook.com/documentation/business-messaging/whatsapp/support/error-codes
+  (130429 throughput, 131026 undeliverable, 131047 outside the window, 131048 restricted as
+  spam, 131049 and 131050 marketing not delivered or stopped by the customer, 131056 too
+  many to one customer, 132001 no such approved template in the language, 132015 paused,
+  132016 disabled, 190 and 0 the token, 131042 payment).
+- Template messages are sent with `POST /{phone-number-id}/messages`, `type` `template`,
+  `template.name` and `template.language.code`, one call per message, and
+  `biz_opaque_callback_data` (at most 512 characters) returned on the status webhooks
+  (`parse.template_message`).
+
 How the product keeps a template's status (`STATUSES` in `parse.py`): APPROVED, FLAGGED
 and REINSTATED are `approved` (FLAGGED is a lower quality rating, still sendable);
 PENDING, IN_APPEAL and UNARCHIVED `pending`; REJECTED and LIMIT_EXCEEDED `rejected`;

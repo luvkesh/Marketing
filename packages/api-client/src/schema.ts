@@ -23270,6 +23270,8 @@ export interface operations {
         parameters: {
             query?: {
                 account_id?: string | null;
+                /** @description Only the templates made from this content. */
+                adaptation_id?: string | null;
                 status?: ("queued" | "awaiting_approval" | "unknown" | "pending" | "approved" | "rejected" | "paused" | "disabled" | "deleted" | "failed") | null;
                 limit?: number;
                 offset?: number;

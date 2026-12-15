@@ -10,10 +10,12 @@ import { placement } from "@/lib/calendar";
 import { PUBLISHING_ROLES } from "@/lib/publishing";
 import { WRITER_ROLES } from "@/lib/sites";
 import { CONTENT_TONE, STATUS_LABEL } from "@/lib/studio";
+import { SUBMITTER_ROLES } from "@/lib/whatsapp";
 
 import { moveAdaptation } from "../../actions";
 import { PublishingPanel } from "../../publishing-panel";
 import { SitePagePanel } from "../../site-page-panel";
+import { WhatsAppTemplatePanel } from "../../whatsapp-template-panel";
 
 export default async function AdaptationPage({
   params,
@@ -62,6 +64,15 @@ export default async function AdaptationPage({
         client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/sites", { params: { path } }).then(data),
       ])
     : [[], []];
+  // A WhatsApp broadcast is sent as a template Meta approved (backlog 6.6.1).
+  const broadcast = adaptation.channel === "whatsapp" && adaptation.format === "broadcast";
+  const templates = broadcast
+    ? await client
+        .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-templates", {
+          params: { path, query: { adaptation_id: adaptation.id } },
+        })
+        .then(data)
+    : [];
   const metrics = Object.fromEntries(
     await Promise.all(
       publications
@@ -261,6 +272,15 @@ export default async function AdaptationPage({
               olderLive={olderLive}
               timeZone={brandRow.timezone}
               canPublish={PUBLISHING_ROLES.includes(role)}
+            />
+          ) : null}
+          {broadcast ? (
+            <WhatsAppTemplatePanel
+              org={org}
+              brand={brand}
+              adaptation={adaptation}
+              templates={templates}
+              canSubmit={SUBMITTER_ROLES.includes(role)}
             />
           ) : null}
           <QaPanel reviews={reviews} />

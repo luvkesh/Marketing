@@ -44685,6 +44685,25 @@
             }
           },
           {
+            "description": "Only the templates made from this content.",
+            "in": "query",
+            "name": "adaptation_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only the templates made from this content.",
+              "title": "Adaptation Id"
+            }
+          },
+          {
             "in": "query",
             "name": "status",
             "required": false,

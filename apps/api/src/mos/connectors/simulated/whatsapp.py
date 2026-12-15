@@ -17,6 +17,11 @@ unless its name contains ``rejectme`` (REJECTED, ``INVALID_FORMAT``); a name con
 Failure injection: the account reference's last ``:`` part ``auth_expired`` or
 ``rate_limited`` refuses every call; ``lost`` makes the template and then loses the answer
 (a transient error), so the worker must find it before submitting again.
+
+Its templates live in one process: submitting (the WhatsAppTemplate workflow) and the hourly
+read (the account's sync) both run on the connectors worker, so they see the same ones. A
+read from another process, such as the API's sync route, sees only the sample, so the mirror
+would mark the others deleted; Studio offers no "read now" for this reason.
 """
 
 import json

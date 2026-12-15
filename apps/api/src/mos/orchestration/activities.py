@@ -15,11 +15,11 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from temporalio import activity
 from temporalio.exceptions import ApplicationError
 
+from mos.ads import budget_stops, spend_checks
 from mos.ads import decisions as ad_decisions
 from mos.ads import launch as ad_launch
 from mos.ads import outcomes as ad_outcomes
 from mos.ads import pausing as ad_pausing
-from mos.ads import spend_checks
 from mos.audit import service as audit
 from mos.community import replies
 from mos.community import service as community
@@ -1353,6 +1353,42 @@ class SpendCheckActivities:
                 session, ctx, integration_account_id, sync_run_id=sync_run_id
             )
         return SpendCheckReport(days=done.days, alerted=done.alerted)
+
+    @activity.defn(name="budget_stop_check")
+    async def budgets(self, org_id: UUID, integration_account_id: UUID, sync_run_id: UUID) -> int:
+        """The hard budgets this read's spend reached (new ones)."""
+        ctx = _system(org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            reached = await budget_stops.check(
+                session, ctx, integration_account_id, sync_run_id=sync_run_id
+            )
+        return len(reached)
+
+
+@dataclass
+class BudgetStopActivities:
+    """One round of pausing the campaigns under a reached hard budget (connectors pool)."""
+
+    maker: async_sessionmaker[AsyncSession]
+    store: ObjectStore
+    limiter: RateLimiter | None
+    tokens: TokenConfig | None
+
+    @activity.defn(name="budget_stop_round")
+    async def round(self, org_id: UUID, stop_id: UUID) -> CampaignPauseRound:
+        if self.tokens is None:
+            raise ApplicationError("execution tokens are not configured", type="publish_setup")
+        ctx = _system(org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            done = await budget_stops.run(
+                session, ctx, self.store, self.tokens, stop_id, self.limiter
+            )
+        return CampaignPauseRound(
+            paused=done.paused,
+            failed=done.failed,
+            pending=done.pending,
+            retry_after_seconds=done.retry_after_seconds,
+        )
 
 
 @dataclass

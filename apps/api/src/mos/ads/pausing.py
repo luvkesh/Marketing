@@ -13,6 +13,9 @@ nothing on its own (a resume is a decision, 7.4.3).
 
 In scope: the organization, the brand, the ``paid_media`` department, the campaign's
 channel or its planning campaign, as ``mos.governance.service.covering_pause`` reads them.
+
+A hard budget its spend reached pauses the campaigns under it the same way
+(``mos.ads.budget_stops``, 7.5.2): ``stop`` takes who asks (an ``Asker``) and the campaigns.
 """
 
 from dataclasses import dataclass
@@ -46,6 +49,32 @@ MAX_ATTEMPTS: Final = 5
 # Campaigns asked per round; the workflow comes back at once for the rest.
 PER_ROUND: Final = 25
 RETRY_SECONDS: Final = 30.0
+
+
+@dataclass(frozen=True)
+class Asker:
+    """Who asks for the pauses, and what each campaign and event is told."""
+
+    requester: Requester
+    # Idempotency keys are ``<prefix>:<campaign>:<n>``.
+    prefix: str
+    # Added to each request's target_ref and to each event.
+    target: dict[str, str]
+    scope: str
+    paused_reason: str
+    # How a refusal reads on the campaign, before why.
+    failed_prefix: str
+
+
+def of_switch(switch: PauseSwitch) -> Asker:
+    return Asker(
+        requester=Requester("pause", str(switch.id)),
+        prefix=f"ads-pause:{switch.id}",
+        target={"pause_id": str(switch.id)},
+        scope=switch.scope_type,
+        paused_reason=f"Paused with the {switch.scope_type} pause: {switch.reason}",
+        failed_prefix=f"The {switch.scope_type} pause could not pause it: ",
+    )
 
 
 @dataclass(frozen=True)
@@ -83,17 +112,17 @@ def covers(switch: PauseSwitch, c: AdCampaign) -> bool:
 
 
 def key_prefix(switch: PauseSwitch, c: AdCampaign) -> str:
-    return f"ads-pause:{switch.id}:{c.id}"
+    return f"{of_switch(switch).prefix}:{c.id}"
 
 
 async def _asked(
-    session: AsyncSession, switch: PauseSwitch, c: AdCampaign
+    session: AsyncSession, asker: Asker, c: AdCampaign
 ) -> list[tuple[ActionRequest, ActionExecution | None]]:
-    """This pause's requests for the campaign, oldest first, with their executions."""
+    """This asker's requests for the campaign, oldest first, with their executions."""
     rows = await session.execute(
         select(ActionRequest, ActionExecution)
         .outerjoin(ActionExecution, ActionExecution.action_request_id == ActionRequest.id)
-        .where(ActionRequest.idempotency_key.startswith(f"{key_prefix(switch, c)}:"))
+        .where(ActionRequest.idempotency_key.startswith(f"{asker.prefix}:{c.id}:"))
         .order_by(ActionRequest.created_at, ActionRequest.id)
     )
     return [(r, e) for r, e in rows]
@@ -103,15 +132,15 @@ async def _event(
     session: AsyncSession,
     ctx: OrgContext,
     c: AdCampaign,
-    switch: PauseSwitch,
+    asker: Asker,
     kind: str,
     **data: object,
 ) -> None:
     body: dict[str, Any] = {
         "status": c.status,
         "platform_ref": c.platform_ref,
-        "pause_id": str(switch.id),
-        "scope": switch.scope_type,
+        **asker.target,
+        "scope": asker.scope,
         "reason": c.reason,
         **data,
     }
@@ -119,22 +148,20 @@ async def _event(
     await outbox.emit(session, ctx, kind, "ad_campaign", c.id, body, brand_id=c.brand_id)
 
 
-async def _paused(
-    session: AsyncSession, ctx: OrgContext, c: AdCampaign, switch: PauseSwitch
-) -> None:
+async def _paused(session: AsyncSession, ctx: OrgContext, c: AdCampaign, asker: Asker) -> None:
     c.status = "paused"
-    c.reason = f"Paused with the {switch.scope_type} pause: {switch.reason}"[:1000]
+    c.reason = asker.paused_reason[:1000]
     c.version += 1
     await session.flush()
-    await _event(session, ctx, c, switch, "ads.campaign.paused")
+    await _event(session, ctx, c, asker, "ads.campaign.paused")
 
 
 async def _failed(
-    session: AsyncSession, ctx: OrgContext, c: AdCampaign, switch: PauseSwitch, why: str
+    session: AsyncSession, ctx: OrgContext, c: AdCampaign, asker: Asker, why: str
 ) -> str:
-    c.reason = f"The {switch.scope_type} pause could not pause it: {why}"[:1000]
+    c.reason = f"{asker.failed_prefix}{why}"[:1000]
     await session.flush()
-    await _event(session, ctx, c, switch, "ads.campaign.pause_failed")
+    await _event(session, ctx, c, asker, "ads.campaign.pause_failed")
     return "failed"
 
 
@@ -145,7 +172,7 @@ async def _not_run(
     tokens: TokenConfig,
     token: str,
     c: AdCampaign,
-    switch: PauseSwitch,
+    asker: Asker,
     why: str,
 ) -> str:
     """The worker refused to run it (its ad account is no longer connected, say): recorded
@@ -157,7 +184,7 @@ async def _not_run(
     else:
         result = ExecutionResult("failed", None, why.encode(), error=why)
         await execution.record(session, ctx, store, redeemed, result, None)
-    return await _failed(session, ctx, c, switch, why)
+    return await _failed(session, ctx, c, asker, why)
 
 
 def _rate_limited(ran: ActionExecution) -> bool:
@@ -188,13 +215,13 @@ async def _one(
     ctx: OrgContext,
     store: ObjectStore,
     tokens: TokenConfig,
-    switch: PauseSwitch,
+    asker: Asker,
     c: AdCampaign,
     limiter: RateLimiter | None,
 ) -> tuple[str, float | None]:
     """paused, failed, or pending (with how long to wait). Each outcome is recorded once:
-    a later round reads it from this pause's requests."""
-    asked = await _asked(session, switch, c)
+    a later round reads it from this asker's requests."""
+    asked = await _asked(session, asker, c)
     settled = _settled(asked)
     if settled is not None:
         return settled, None
@@ -207,7 +234,7 @@ async def _one(
             "ad_campaign_id": str(c.id),
             "integration_account_id": str(account.id),
             "platform": account.platform,
-            "pause_id": str(switch.id),
+            **asker.target,
         }
         submitted = await gateway.submit(
             session,
@@ -216,12 +243,12 @@ async def _one(
                 brand_id=c.brand_id,
                 action_type=ACTION,
                 department=DEPARTMENT,
-                idempotency_key=f"{key_prefix(switch, c)}:{len(asked) + 1}",
+                idempotency_key=f"{asker.prefix}:{c.id}:{len(asked) + 1}",
                 payload={"campaign_ref": c.platform_ref},
                 channel=c.channel,
                 target_ref=target,
             ),
-            Requester("pause", str(switch.id)),
+            asker.requester,
             integrations=integrations.AccountIntegrations(),
         )
         request = submitted.request
@@ -229,7 +256,7 @@ async def _one(
     if request.decision != "allow":
         reasons = "; ".join(str(r.get("message")) for r in request.reasons)
         why = f"the Action Gateway refused it: {reasons}"
-        return await _failed(session, ctx, c, switch, why), None
+        return await _failed(session, ctx, c, asker, why), None
     token = execution.issue(tokens.key, ctx, request, tokens.ttl_seconds, None)
     try:
         done = await worker.execute(
@@ -246,11 +273,11 @@ async def _one(
         if problem.status == 429:
             detail = problem.detail if isinstance(problem.detail, dict) else {}
             return "pending", max(float(detail.get("retry_after_seconds", RETRY_SECONDS)), 1.0)
-        return await _not_run(session, ctx, store, tokens, token, c, switch, problem.title), None
+        return await _not_run(session, ctx, store, tokens, token, c, asker, problem.title), None
     ran = done.execution
     asked[-1] = (request, ran)
     if ran.status == "succeeded" and ran.verified:
-        await _paused(session, ctx, c, switch)
+        await _paused(session, ctx, c, asker)
         return "paused", None
     if _settled(asked) is None:
         return "pending", RETRY_SECONDS
@@ -260,7 +287,41 @@ async def _one(
         why = f"no answer after {MAX_ATTEMPTS} attempts; pause it in the ad account"
     else:
         why = ran.error or "refused"
-    return await _failed(session, ctx, c, switch, why), None
+    return await _failed(session, ctx, c, asker, why), None
+
+
+async def stop(
+    session: AsyncSession,
+    ctx: OrgContext,
+    store: ObjectStore,
+    tokens: TokenConfig,
+    asker: Asker,
+    campaigns: list[AdCampaign],
+    limiter: RateLimiter | None = None,
+) -> PauseRound:
+    """One round: ask to pause each of ``campaigns`` (active, locked by the caller) not
+    settled yet, at most ``PER_ROUND`` of them."""
+    paused = failed = pending = worked = 0
+    waits: list[float] = []
+    for c in campaigns:
+        settled = _settled(await _asked(session, asker, c))
+        if settled is None and worked >= PER_ROUND:
+            pending += 1  # the next round, at once
+            waits.append(1.0)
+            continue
+        if settled is None:
+            worked += 1
+            outcome, wait = await _one(session, ctx, store, tokens, asker, c, limiter)
+        else:
+            outcome, wait = settled, None
+        if outcome == "paused":
+            paused += 1
+        elif outcome == "failed":
+            failed += 1
+        else:
+            pending += 1
+            waits.append(wait or RETRY_SECONDS)
+    return PauseRound(paused, failed, pending, min(waits) if waits else None)
 
 
 async def run(
@@ -283,24 +344,5 @@ async def run(
             .with_for_update(skip_locked=True)
         )
     )
-    paused = failed = pending = worked = 0
-    waits: list[float] = []
-    for c in (c for c in rows if covers(switch, c)):
-        settled = _settled(await _asked(session, switch, c))
-        if settled is None and worked >= PER_ROUND:
-            pending += 1  # the next round, at once
-            waits.append(1.0)
-            continue
-        if settled is None:
-            worked += 1
-            outcome, wait = await _one(session, ctx, store, tokens, switch, c, limiter)
-        else:
-            outcome, wait = settled, None
-        if outcome == "paused":
-            paused += 1
-        elif outcome == "failed":
-            failed += 1
-        else:
-            pending += 1
-            waits.append(wait or RETRY_SECONDS)
-    return PauseRound(paused, failed, pending, min(waits) if waits else None)
+    in_scope = [c for c in rows if covers(switch, c)]
+    return await stop(session, ctx, store, tokens, of_switch(switch), in_scope, limiter)

@@ -53,7 +53,8 @@ class ActionType:
     batched: bool = False
     # A safety action only stops something (ads.pause, backlog 7.8.1): a pause or a
     # suspension never refuses it, and an active pause may ask for it itself (requester
-    # type "pause") when it pauses the platform's campaigns under it.
+    # type "pause") when it pauses the platform's campaigns under it, as may a hard budget
+    # its spend reached (requester type "budget", 7.5.2).
     safety: bool = False
 
     @property

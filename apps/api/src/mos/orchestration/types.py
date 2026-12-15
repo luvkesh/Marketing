@@ -853,6 +853,24 @@ class SpendCheckRequest(BaseModel):
 class SpendCheckReport(BaseModel):
     days: int
     alerted: int
+    # Hard budgets this read's spend reached (each starts ``BudgetStop`` through the relay).
+    reached: int = 0
+
+
+class BudgetStopRequest(BaseModel):
+    """Pause every active paid campaign under a hard budget its spend reached
+    (``BudgetStop``, backlog 7.5.2). Started by the outbox relay on ``ads.budget_reached``."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    stop_id: UUID
+    # Waits before trying again are the engine's (rate limits, unknown outcomes) times this.
+    retry_scale: float = Field(default=1.0, gt=0, le=1.0)
+    rounds_per_run: int = Field(default=200, ge=1, le=1000)
+
+    @property
+    def workflow_id(self) -> str:
+        return f"budget-stop:{self.stop_id}"
 
 
 class CampaignPauseRequest(BaseModel):

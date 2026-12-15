@@ -44,7 +44,7 @@ from pydantic import Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from mos.ads import campaigns, launch
+from mos.ads import budget_stops, campaigns, launch
 from mos.ads.models import MAX_BUDGET_MINOR, AdCampaign, AdDecision
 from mos.audit import service as audit
 from mos.connectors import ads as ad_rules
@@ -289,7 +289,8 @@ async def request(
     """Decide to pause or resume a running campaign, and ask the gateway at once. 403
     ``people_only``; 409 ``version_conflict``, ``not_active``, ``not_paused``,
     ``campaign_ended``, ``not_running``, ``learning_period``, ``decision_in_flight``,
-    ``integration_not_connected``; 422 ``unknown_kpi``, ``unknown_data_ref``,
+    ``integration_not_connected``, ``budget_reached`` (a resume under a hard budget its
+    spend reached, 7.5.2); 422 ``unknown_kpi``, ``unknown_data_ref``,
     ``budget_unchanged``. One the gateway refuses is ``rejected``."""
     if ctx.actor_type != "user" or ctx.user_id is None:
         raise ProblemError(403, "people_only", "a person decides this for now")
@@ -303,6 +304,14 @@ async def request(
             {"version": c.version},
         )
     _can(c, body.kind, body.budget_minor)
+    if body.kind == "resume" and (held := await budget_stops.holding(session, c)) is not None:
+        last = held.stop.window_end - timedelta(days=1)
+        raise ProblemError(
+            409,
+            "budget_reached",
+            f"the hard budget {held.budget.name} is spent until {last.isoformat()}:"
+            " it is raised before the campaign resumes",
+        )
     if await _in_flight(session, c) is not None:
         raise ProblemError(409, "decision_in_flight", "another change to it is still running")
     campaigns.known_kpi(body.expected_outcome.kpi_key)
@@ -463,6 +472,21 @@ async def attempt(
         return state_of(d)
     asked = await session.get(ActionRequest, d.action_request_id)
     ran = await launch.executed_of(session, d.action_request_id)
+    if d.kind == "resume" and ran is None:
+        # A hard budget its spend reached after the resume was decided (7.5.2).
+        held = await budget_stops.holding(session, c)
+        if held is not None:
+            last = held.stop.window_end - timedelta(days=1)
+            await _stopped(
+                session,
+                ctx,
+                c,
+                d,
+                "failed",
+                f"The hard budget {held.budget.name} is spent until {last.isoformat()}: "
+                "raise it, then decide again.",
+            )
+            return state_of(d)
     if ran is not None and ran.status == "unknown" and d.kind == "budget_change":
         settled = await _settle_lost(session, ctx, store, c, d, account, ran, limiter, credentials)
         if settled is not None:

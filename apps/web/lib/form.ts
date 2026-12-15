@@ -243,6 +243,9 @@ const MESSAGES: Record<string, string> = {
   already_sent: "This campaign was sent already. Write a new one to send again.",
   content_changed: "The email changed since this campaign was written. Write the campaign again.",
   account_not_connected: "The provider account is not connected. Reconnect it under Integrations.",
+  version_conflict: "Someone changed this budget since the page loaded. Refresh the page and try again.",
+  budget_retired: "This budget is retired, so it can no longer change.",
+  people_only: "Only a person can set budgets.",
 };
 
 /** Turns an API problem into a message a person can act on. */

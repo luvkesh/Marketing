@@ -1,0 +1,197 @@
+/**
+ * Budgets (backlog 7.1.1, 7.1.2): spending limits the Action Gateway holds every spend
+ * against. Only owners make, raise, soften, unprotect or retire a budget, after a second
+ * factor; owners and admins can lower or tighten one. The API checks both again.
+ */
+import type { components } from "@mos/api-client";
+import type { Tone } from "@mos/ui";
+
+import { optional, text } from "./form";
+import { formatMinor, toMinor } from "./money";
+
+export type Budget = components["schemas"]["BudgetOut"];
+export type BudgetWindow = components["schemas"]["WindowOut"];
+export type Reservation = components["schemas"]["ReservationOut"];
+export type Revision = components["schemas"]["RevisionOut"];
+export type BudgetBody = components["schemas"]["BudgetIn"];
+export type BudgetChangeBody = components["schemas"]["BudgetChangeIn"];
+export type Period = BudgetBody["period"];
+
+/** `governance.manage`: lower a limit, make a budget hard or protected, rename it. */
+export const GOVERNING_ROLES: readonly string[] = ["owner", "admin"];
+/** `budget.manage`: make, raise, soften, unprotect and retire budgets. */
+export const BUDGET_OWNER_ROLES: readonly string[] = ["owner"];
+
+export const PERIODS: { value: Period; label: string }[] = [
+  { value: "month", label: "Each month" },
+  { value: "week", label: "Each week (from Monday)" },
+  { value: "day", label: "Each day" },
+  { value: "quarter", label: "Each quarter" },
+  { value: "year", label: "Each year" },
+  { value: "total", label: "In total, from the first day to the last" },
+];
+
+const PERIOD_LABEL = Object.fromEntries(PERIODS.map((p) => [p.value, p.label])) as Record<Period, string>;
+
+export const RESERVATION_STATUS: Record<Reservation["status"], { label: string; tone: Tone }> = {
+  held: { label: "Held", tone: "info" },
+  committed: { label: "Committed", tone: "success" },
+  released: { label: "Released", tone: "neutral" },
+  expired: { label: "Expired", tone: "neutral" },
+};
+
+export const RELEASE_REASON: Record<string, string> = {
+  failed: "the action failed",
+  rejected: "the approval was rejected",
+  expired: "the approval expired",
+};
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const CURRENCY = /^[A-Z]{3}$/;
+export const CHANNEL_PATTERN = "[a-z0-9_]+";
+
+/** "2027-01-05" → "5 Jan 2027", read as a calendar day (no time zone shift). */
+export function formatDay(iso: string): string {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", {
+    timeZone: "UTC",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+/** The day before `iso`: windows end on the day after their last. */
+export function dayBefore(iso: string): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
+}
+
+/** "1 Jan 2027 to 31 Jan 2027", or one day. */
+export function windowLabel(w: Pick<BudgetWindow, "start" | "end">): string {
+  const last = dayBefore(w.end);
+  return last === w.start ? formatDay(w.start) : `${formatDay(w.start)} to ${formatDay(last)}`;
+}
+
+/** "Each month from 1 Jan 2027", "In total from 1 Jan 2027 to 31 Mar 2027". */
+export function periodLabel(b: Pick<Budget, "period" | "starts_on" | "ends_on">): string {
+  const from = `from ${formatDay(b.starts_on)}`;
+  const to = b.ends_on ? ` to ${formatDay(b.ends_on)}` : "";
+  if (b.period === "total") return `In total ${from}${to}`;
+  return `${PERIOD_LABEL[b.period as Period] ?? b.period} ${from}${to}`;
+}
+
+type Names = (id: string) => string | undefined;
+
+/** "Whole organization", "Brand Main, meta_ads channel, campaign Diwali sale". */
+export function scopeLabel(
+  b: Pick<Budget, "brand_id" | "channel" | "campaign_id">,
+  brandName: Names,
+  campaignName: Names = () => undefined,
+): string {
+  const parts = [b.brand_id ? `Brand ${brandName(b.brand_id) ?? "another brand"}` : "Whole organization"];
+  if (b.channel) parts.push(`${b.channel} channel`);
+  if (b.campaign_id) parts.push(`campaign ${campaignName(b.campaign_id) ?? "another campaign"}`);
+  return parts.join(", ");
+}
+
+/** "₹1,200.00 used of ₹5,000.00". */
+export function usedLine(w: BudgetWindow, currency: string): string {
+  return `${formatMinor(w.held_minor + w.committed_minor, currency)} used of ${formatMinor(w.limit_minor, currency)}`;
+}
+
+/** "₹3,800.00 left", or what an approval let it pass by. */
+export function leftLine(w: BudgetWindow, currency: string): string {
+  return w.remaining_minor >= 0
+    ? `${formatMinor(w.remaining_minor, currency)} left`
+    : `${formatMinor(-w.remaining_minor, currency)} over, with approval`;
+}
+
+/** How full the window is, 0 to 100, for a meter. */
+export function usedPercent(w: BudgetWindow): number {
+  if (w.limit_minor <= 0) return 100;
+  return Math.min(100, Math.round(((w.held_minor + w.committed_minor) * 100) / w.limit_minor));
+}
+
+export type Parsed<T> = { body: T; error?: undefined } | { body?: undefined; error: string };
+
+/** The new-budget form, checked as the API will check it. */
+export function readBudgetForm(form: FormData, brandId: string): Parsed<BudgetBody> {
+  const name = text(form, "name");
+  if (!name || name.length > 120) return { error: "Give the budget a name of up to 120 characters." };
+  const period = text(form, "period") as Period;
+  if (!PERIODS.some((p) => p.value === period)) return { error: "Choose how often the limit applies." };
+  const startsOn = text(form, "starts_on");
+  if (!DAY.test(startsOn)) return { error: "Choose the first day." };
+  const endsOn = optional(form, "ends_on");
+  if (endsOn !== null && !DAY.test(endsOn)) return { error: "Choose the last day, or leave it empty." };
+  if (period === "total" && endsOn === null) return { error: "A budget in total needs its last day." };
+  if (endsOn !== null && endsOn < startsOn) return { error: "The last day is before the first." };
+  const currency = text(form, "currency").toUpperCase();
+  if (!CURRENCY.test(currency)) return { error: "Enter a three-letter currency code, for example INR." };
+  const limit = toMinor(text(form, "limit"), currency);
+  if (limit === null || limit <= 0) return { error: `Enter the limit in ${currency}, for example 50000.00.` };
+  const channel = optional(form, "channel");
+  if (channel !== null && !new RegExp(`^${CHANNEL_PATTERN}$`).test(channel)) {
+    return { error: "Write the channel as the platform is named in integrations, for example meta_ads." };
+  }
+  const forBrand = text(form, "where") === "brand";
+  const campaignId = optional(form, "campaign_id");
+  if (campaignId !== null && !forBrand) return { error: "A campaign's budget belongs to this brand." };
+  return {
+    body: {
+      name,
+      brand_id: forBrand ? brandId : null,
+      channel,
+      campaign_id: campaignId,
+      period,
+      starts_on: startsOn,
+      ends_on: endsOn,
+      time_zone: text(form, "time_zone") || "Asia/Kolkata",
+      limit_minor: limit,
+      currency,
+      hard: text(form, "hard") !== "soft",
+      protected: form.get("protected") === "on",
+      note: optional(form, "note"),
+    },
+  };
+}
+
+/** The change form: every field, sent as it stands (an unchanged budget stays as it is). */
+export function readChangeForm(form: FormData, budget: Pick<Budget, "currency">): Parsed<BudgetChangeBody> {
+  const version = Number(text(form, "version"));
+  if (!Number.isInteger(version) || version < 1) return { error: "Refresh the page and try again." };
+  const name = text(form, "name");
+  if (!name || name.length > 120) return { error: "Give the budget a name of up to 120 characters." };
+  const limit = toMinor(text(form, "limit"), budget.currency);
+  if (limit === null || limit <= 0) return { error: `Enter the limit in ${budget.currency}, for example 50000.00.` };
+  return {
+    body: {
+      version,
+      name,
+      limit_minor: limit,
+      hard: text(form, "hard") !== "soft",
+      protected: form.get("protected") === "on",
+      note: optional(form, "note"),
+    },
+  };
+}
+
+/** Whether a change loosens the budget (mirrors mos.budget.service.loosens): then only an
+ * owner may make it, after a second factor. */
+export function loosens(before: Pick<Budget, "limit_minor" | "hard" | "protected">, after: BudgetChangeBody): boolean {
+  return (
+    (after.limit_minor ?? before.limit_minor) > before.limit_minor ||
+    (before.hard && after.hard === false) ||
+    (before.protected && after.protected === false)
+  );
+}
+
+export const BUDGET_DONE: Record<string, string> = {
+  created: "Budget made. Spends in its currency and scope are held against it from now on.",
+  retired: "Budget retired. It no longer limits anything; what it held stays on record.",
+};
+
+export function budgetMessage(done: string | string[] | undefined): string | undefined {
+  return typeof done === "string" ? BUDGET_DONE[done] : undefined;
+}

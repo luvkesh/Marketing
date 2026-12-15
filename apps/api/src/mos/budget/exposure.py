@@ -13,11 +13,18 @@ model::
 ``total_minor`` is required: nothing spends without a most-it-can-cost. The days are the
 platform account's, in its time zone; a budget kept in another zone counts a day more on
 each side, since a platform day then touches two of its days.
+
+A change to a running campaign (``ads.budget_change``) states the most the campaign can
+spend from its ``first_day`` on, under the new budget, and ``replaces_from``: the first
+day the campaign's earlier reservations stop counting (``mos.budget.ledger``). A daily
+budget changed today keeps today in the earlier reservations (``replaces_from`` is
+tomorrow), since today already spent under the old budget; a total budget bounds the
+whole campaign, so its new reservation covers every day and replaces from the first.
 """
 
 import re
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from typing import Any
 
@@ -40,6 +47,29 @@ class Exposure:
     total_minor: int
     per_day_minor: int | None = None
     per_month_minor: int | None = None
+    # The first day the campaign's earlier reservations stop counting (a budget change).
+    replaces_from: date | None = None
+
+    def until(self, day: date) -> "Exposure | None":
+        """The same spend kept to the days before ``day``; None when none is left."""
+        if day <= self.first_day:
+            return None
+        return replace(self, last_day=min(self.last_day, day - timedelta(days=1)))
+
+    def as_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {
+            "currency": self.currency,
+            "first_day": self.first_day.isoformat(),
+            "last_day": self.last_day.isoformat(),
+            "time_zone": self.time_zone,
+            "total_minor": self.total_minor,
+        }
+        for key in ("per_day_minor", "per_month_minor"):
+            if getattr(self, key) is not None:
+                out[key] = getattr(self, key)
+        if self.replaces_from is not None:
+            out["replaces_from"] = self.replaces_from.isoformat()
+        return out
 
     def most_in(self, window: periods.Window, time_zone: str) -> int:
         """The most this could spend in a budget's window (kept in ``time_zone``)."""
@@ -101,6 +131,13 @@ def parse(payload: Mapping[str, Any]) -> Exposure:
         periods.check_time_zone(zone if isinstance(zone, str) else "")
     except ValueError as exc:
         raise UnreadableSpendError(f"spend.time_zone: {exc}") from None
+    replaces_from = None
+    if raw.get("replaces_from") is not None:
+        replaces_from = _day(raw, "replaces_from")
+        if not first <= replaces_from <= last:
+            raise UnreadableSpendError(
+                "spend.replaces_from is a day from spend.first_day to spend.last_day"
+            )
     return Exposure(
         currency=currency,
         first_day=first,
@@ -109,4 +146,15 @@ def parse(payload: Mapping[str, Any]) -> Exposure:
         total_minor=_amount(raw, "total_minor"),
         per_day_minor=_optional(raw, "per_day_minor"),
         per_month_minor=_optional(raw, "per_month_minor"),
+        replaces_from=replaces_from,
     )
+
+
+def stored(raw: object) -> Exposure | None:
+    """A reservation's stored spend; None when there is none or it no longer reads."""
+    if not isinstance(raw, dict):
+        return None
+    try:
+        return parse({"spend": raw})
+    except UnreadableSpendError:
+        return None

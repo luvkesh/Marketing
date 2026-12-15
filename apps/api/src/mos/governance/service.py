@@ -695,6 +695,17 @@ async def _budget_facts(
     except ValueError:
         campaign_id = None
     named = req.payload.get("campaign_ref")
+    if exposure.replaces_from is not None and not (
+        isinstance(named, str) and 0 < len(named) <= 300
+    ):
+        return replace(
+            facts,
+            budget_denial=Reason(
+                "budget",
+                "spend_unknown",
+                "a spend that replaces a campaign's earlier reservations names the campaign",
+            ),
+        ), None
     plan = await ledger.check(
         session,
         brand_id=req.brand_id,

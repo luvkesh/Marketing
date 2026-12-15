@@ -15,7 +15,9 @@ held (``mos.budget.exposure``): ``exposure`` writes it from the platform's rules
 connector refuses a campaign whose most-it-can-spend is above it.
 
 ``ads.budget_change``: ``{"campaign_ref", "budget", "first_day", "last_day", "time_zone",
-"spend"}`` for the days left (``first_day`` is the first day the new budget applies).
+"spend"}`` for the days left (``first_day`` is the first day the new budget applies); its
+``spend.replaces_from`` says from which day the campaign's earlier reservations stop
+counting (``mos.budget.ledger``).
 ``ads.pause`` and ``ads.resume`` (turn a paused campaign on again, within its days and
 what its launch reserved): ``{"campaign_ref"}``.
 """

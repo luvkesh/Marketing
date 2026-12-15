@@ -7210,7 +7210,7 @@ export interface components {
             last_read_at: string | null;
             /**
              * Reserved Minor
-             * @description Held and committed for it in this window.
+             * @description What its reservations count in this window: held and committed, the earlier ones counted only before the day a budget change replaces them from.
              */
             reserved_minor: number;
         };
@@ -12235,6 +12235,11 @@ export interface components {
             action_type: string | null;
             /** Amount Minor */
             amount_minor: number;
+            /**
+             * Applied At
+             * @description When the platform said the action ran.
+             */
+            applied_at: string | null;
             /** Brand Id */
             brand_id: string | null;
             /** Committed At */
@@ -12262,6 +12267,11 @@ export interface components {
             release_reason: string | null;
             /** Released At */
             released_at: string | null;
+            /**
+             * Replaces From
+             * @description A budget change: from this day the campaign's earlier reservations stop counting.
+             */
+            replaces_from: string | null;
             /**
              * Status
              * @enum {string}

@@ -377,6 +377,82 @@ Planned 2026-12-14, once the P5 exit criteria passed in tests on the simulated p
 |---|---|---|---|---|
 | 6.7.1 | **Built 2026-12-15: `tests/test_p6_exit.py` (4 tests; DEVELOPMENT_ROADMAP.md has what each shows).** `tests/test_p6_exit.py` shows the four criteria end to end on the twins (relay, Temporal, connector worker), and browser tests cover the Website and email screens; criteria on live sites and providers follow the owner's access | M | E6.1–E6.6 | recorded in PROJECT_STATUS.md |
 
+## Phase 7 — Paid & commercial (task level, 2026-12-15)
+Planned 2026-12-15, once the P6 exit criteria passed in tests on the twins (live sites, the email provider and WhatsApp wait on the owner's access), by the owner's standing instruction to continue straight into later phases. P7 exit criteria are in DEVELOPMENT_ROADMAP.md. The first ad platforms follow OD-05 (India first, most prominent channels first): Meta (Facebook and Instagram) and Google Ads (Search and YouTube); LinkedIn Ads come after them and TikTok Ads stay out while TikTok is unavailable in India (OD-17).
+
+**Ground rules for P7.**
+- **Money is integers**: every amount is integer minor units with an ISO 4217 currency (constraint 11). Platform amounts are converted at the connector boundary by the currency's exponent, never through a float: Google's micros exactly (a remainder below one minor unit is kept in the raw payload and rounded up only where a worst case is computed), Meta's numeric strings with `Decimal`. A budget has one currency and only reserves amounts in it; there is no exchange rate in governance, and totals in different currencies are shown side by side, never added (OD-18).
+- **Reserve the worst case before anything can spend**: every spending action (`ads.create_campaign`, `ads.budget_change`, `experiment.start`, `whatsapp.broadcast`) carries the most the platform could charge for what will be sent, computed in code from the payload and the platform's documented rules (Google: up to twice an average daily budget on one day and no more than 30.4 times it in a month; a total budget is its total). The gateway's budget step (step 6) inserts a `budget_reservation` in a serializable transaction that checks `Σ committed + Σ held + new ≤ limit` for every enclosing budget (organization, brand, channel, campaign and experiment budgets, by day, month, quarter or year) and retries on a serialization failure. A hold is committed when the execution succeeds, released when it fails or is cancelled, and expires if it is never executed (P7 exit 1).
+- **The platform caps too**: every campaign we create carries a platform-side limit no higher than its reservation (Meta: the campaign's `spend_cap`, or a lifetime budget with an end time; Google: a campaign total budget where the campaign type takes one, otherwise a daily budget whose month is reserved at 30.4 times), so a ledger fault cannot spend past what was reserved.
+- **Budgets are set by people only**: ceilings are raised by owners with a recent second factor, never by an agent at any autonomy level; hard budgets cannot be exceeded by any approval; protected budgets cannot be reallocated (SECURITY_AND_GOVERNANCE.md). Reallocation within ceilings follows AUTONOMY_POLICY.md (±20% per campaign per 24 h, ±10% of a channel's monthly budget per week).
+- **Spend has three kinds**: committed (what our executed reservations allow), estimated (the platform's figures for days still open) and confirmed (a day's figures once the platform stops restating it). Only `measurement` writes spend observations (constraint 5); a day stays provisional until confirmed; a platform day is a day in the ad account's time zone and is counted in the budget period that contains its date.
+- **Every ad decision is a record**: launch, scale, revise, pause or stop carries its rationale, the observation and calculation ids it relied on, and the expected outcome (KPI, direction, size, window); after the window, code fills in the observed outcome with its classification (P7 exit 3). Agents only propose. The first spend on a new ad account always needs a person (AUTONOMY_POLICY.md).
+- **No sums across platforms**: platform-reported conversions stay per platform and are labelled `platform_reported`; totals come only from first-party orders and conversions, deduplicated by their key. Every attribution view names its model, window and limitations; attributed and incremental revenue are separate KPIs, and incremental needs an experiment (P8) (P7 exit 4).
+- **The emergency pause stops spend first**: a pause already denies every new action at the gateway's first step; P7 measures it under 5 seconds and adds an option to pause the platform campaigns too, as `ads.pause` requests that the gateway lets through under a pause because they only stop spending (P7 exit 5).
+- **Simulated first, live when access exists**: twins for Meta Ads and Google Ads (`data_realm='demo'`, badged) spend on a simulated clock within each platform's documented limits, restate recent days, and inject discrepancies, lost answers, rate limits and expired sign-ins. Live needs a Meta app with Marketing API access (`ads_management`, `ads_read`, app review and business verification), a Google Ads developer token with Basic or Standard access under a manager account, and the owner's ad accounts.
+- **Docs before code**: each connector's README lists the official pages read and the date (constraint 14).
+
+**Read 2026-12-15 (official docs).** Meta Marketing API (Graph v26.0): a campaign is created with `POST /act_{ad_account_id}/campaigns`; `special_ad_categories` is required (`[]` or `NONE` when none applies); `objective` takes the outcome objectives (`OUTCOME_TRAFFIC`, `OUTCOME_SALES`, `OUTCOME_LEADS`, `OUTCOME_AWARENESS`, `OUTCOME_ENGAGEMENT`, `OUTCOME_APP_PROMOTION`); `status` is `ACTIVE` or `PAUSED` at creation; a budget is set on the campaign or on its ad sets, not both; the campaign's `spend_cap` is in the currency's subunit (at least about USD 100; `922337203685478` removes it); `status=PAUSED` pauses it and its ad sets and ads show `CAMPAIGN_PAUSED`; `execution_options=["validate_only"]` checks a change without making it; errors 613 and 80004 are rate limits and 190 an invalid token ([campaign](https://developers.facebook.com/docs/graph-api/reference/adcampaigngroup/)). An ad set takes `daily_budget` (only when it runs more than 24 hours) or `lifetime_budget` (which needs `end_time`) and reports `budget_remaining` ([ad set](https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/ad-campaign)). An ad account has `currency`, `timezone_name`, `amount_spent`, `spend_cap` (`"0"` is none) and `account_status` (1 active, 2 disabled, 3 unsettled, 7 pending risk review, 9 in grace period, 101 closed…) ([ad account](https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/ad-account)). Insights are read per account, campaign, ad set or ad (`/{id}/insights`), numbers as strings (`"spend": "5339.5"`) ([insights](https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights.md)). Not stated on the pages read, to settle before 7.2.2: the unit of `daily_budget` and `lifetime_budget` (the account page gives `spend_cap` in cents when read but in whole units when written), how long Insights restate a day, and how far a day's delivery may exceed a daily budget. Google Ads API: a budget is a `CampaignBudget` made with `CampaignBudgetService.MutateCampaignBudgets`: `amount_micros` with period `DAILY` (an average daily budget), or `total_amount_micros` with period `CUSTOM_PERIOD` (a campaign total budget: not shared, the campaign needs a start and end time, for Demand Gen, Performance Max, Search, Standard Shopping and YouTube campaigns); `explicitly_shared` is true unless set false; a campaign's budget type cannot change after it is created ([create budgets](https://developers.google.com/google-ads/api/docs/campaigns/budgets/create-budgets)). Google Ads Help: "On a given day, your campaign might spend up to twice your average daily budget", and "you will have spent no more than 30.4 times your average daily budget" in a month ([overdelivery](https://support.google.com/google-ads/answer/1704443)).
+
+**Order.** E7.1 first (the ledger unblocks every spending action), then the ads twins (7.2.1), campaigns with decision records and the emergency pause (E7.4, E7.8), spend reconciliation (E7.5), WhatsApp broadcasts (6.6.2, now that a broadcast can reserve its cost), hero content (E7.3), first-party conversions and attribution (E7.6), commercial dashboards (E7.7), exit (E7.9). Real connectors follow as the owner's access arrives.
+
+### E7.1 Budget ledger
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 7.1.1 | `budget` (organization, brand or none, channel or none, campaign or experiment or none; period day, month, quarter or year with its time zone, or a campaign's dates; `limit_minor`, currency, hard, protected) and its change history; owners raise a limit with a recent second factor, `governance.manage` lowers one; every change audited; routes under `/budgets` and a Studio "Budgets" page with held, committed, estimated, confirmed and remaining amounts | M | 2.4.1, 1.2.8 | nobody but an owner with a second factor raises a limit; no agent can change one (tests) |
+| 7.1.2 | `budget_reservation` (budget, action request, amount, held → committed, released or expired, `expires_at`) and the gateway's budget step: the worst case computed in code per action type and platform (`mos.budget.worst_case`), one serializable transaction over every enclosing budget, retried on conflict; the gateway's `budget_reserved` fact comes from it, so spending actions stop being refused outright; executions commit or release their hold | L | 7.1.1 | P7 exit 1: property-based and concurrent tests never exceed an enclosing budget |
+| 7.1.3 | Spend in the ledger: `spend_record` (ad account, day, amount, kind committed, estimated or confirmed, source sync run) linked to budgets; remaining = limit − the larger of committed and confirmed, with the times each was read; a confirmed day replaces its estimate, never adds to it | M | 7.1.2, 2.6.x | a restated day changes the total once (test) |
+
+### E7.2 Ads connectors
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 7.2.1 | The SDK's `Ads` profile (`AdsConnector`: account, campaigns, create paused, activate, set budget, pause, read spend by day, `find_made`) and twins `simulated_meta_ads` and `simulated_google_ads`: Meta's and Google's shapes read by the real parsers, spend on a simulated clock within the documented limits, restated recent days, injectable discrepancies, lost answers, rate limits (Meta 613 and 80004) and expired sign-ins; the conformance kit's `check_ads` | M | 2.5.3, 7.1.2 | the kit runs on both twins |
+| 7.2.2 | Meta Marketing API: the owner's Business Manager system user (token in the vault), campaigns created paused with a `spend_cap`, then activated once read back; daily Insights per campaign; amounts in each currency's exponent | M | 7.2.1, Meta app access | amounts parse without floats for every supported currency (tests) |
+| 7.2.3 | Google Ads API: developer token and OAuth (manager account as `login-customer-id`), non-shared budgets, campaigns created paused, `metrics.cost_micros` by `segments.date` | M | 7.2.1, developer token | micros convert exactly (tests) |
+| 7.2.4 | LinkedIn Ads (later, wave D); TikTok Ads not for India (OD-05) | M | 7.2.1 | the kit runs |
+
+### E7.3 Hero content
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 7.3.1 | Baselines in `measurement`: per brand, channel and format (and audience where the platform reports it), the trailing 90 days of verified posts' KPIs; each post's percentile and robust z-score (median and MAD) against its baseline; fewer than 20 posts is `unavailable` with the reason | M | 5.5.x | missing is never zero; a thin baseline is unavailable (tests) |
+| 7.3.2 | Hero score `hero_score@1` in code: performance against the baseline, commercial intent (clicks to product or landing pages, first-party conversions where known), brand fit (QA and brand review passed) and asset quality, each shown with its weight; a Studio list of hero candidates with why | S | 7.3.1 | the score is reproduced from stored inputs (test) |
+
+### E7.4 Paid campaigns
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 7.4.1 | `ad_campaign`, `ad_group`, `advertisement` (ad account, platform ids, objective, budget, schedule, status, creative refs) and `ad_decision` (kind, rationale, data refs, expected outcome, observed outcome, status); a draft campaign from a hero post or an approved adaptation with its objective, hypothesis, KPI, test budget, audience and schedule; creative and ad policy checks | L | 7.1.2, 7.2.1, 4.4.x | a decision without rationale, data refs or an expected outcome is refused (422) |
+| 7.4.2 | Launch: `ads.create_campaign` through the gateway with its worst case reserved, the `AdCampaign` workflow (created paused, read back, activated, verified; a lost answer found before any retry); a learning period per platform during which changes other than a pause are refused (409 `learning_period`) | L | 7.4.1 | the first spend on a new ad account needs a person (test) |
+| 7.4.3 | Changes as decisions: `ads.budget_change` (thresholds computed in code), `ads.pause`, `ads.creative_swap`, `ads.audience_change`; after each decision's window, the observed outcome filled in from measurement with its classification | M | 7.4.2, 2.6.x | P7 exit 3 |
+| 7.4.4 | Draft paid media agent (D8): proposes decisions with evidence as drafts; eval set of at least 5 cases with one adversarial | M | 7.4.3, 2.3.x | stays draft until a live evaluation passes; never executes |
+| 7.4.5 | Studio "Ads": campaigns with spend (and its kind), decisions and their outcomes, approve and reject, pause | M | 7.4.3 | numbers show their classification |
+
+### E7.5 Spend reconciliation
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 7.5.1 | Daily per ad account and day: what we committed against what the platform reports (estimated, then confirmed); spend observations into measurement (`ad_spend`, provisional until confirmed); a difference above the organization's threshold (amount and percent) raises one alert (Home, notification, audit) per account and day | M | 7.1.3, 7.2.1 | P7 exit 2 on an injected discrepancy |
+| 7.5.2 | A hard budget reached by estimated or confirmed spend pauses the campaigns under it (`ads.pause`) and alerts | S | 7.5.1, 7.8.1 | twin overdelivery stops at the budget (test) |
+
+### E7.6 Conversions, orders and attribution
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 7.6.1 | `conversion` and `order` (brand, source, external id, value, refunds, margin where given, a keyed-hash customer ref, `dedup_key` unique): a signed server-to-server API per brand (key in the vault, idempotent by external id) and CSV import; Shopify orders for Shopify brands later (OD-19) | L | 2.6.x | the same conversion sent twice counts once (test) |
+| 7.6.2 | Touchpoints from our tagged links (UTM parameters naming our campaign and content ids) and the click ids in first-party orders; `attribution_record` per order and model: first touch, last touch, linear (only above the configured coverage) and platform reported (labelled) | L | 7.6.1 | P7 exit 4: no cross-platform conversion sum (registry rule and test) |
+
+### E7.7 Commercial dashboards
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 7.7.1 | Registry KPIs and a Studio "Commercial" page: confirmed spend, first-party revenue, MER, ROAS (attributed revenue over spend, model and window always in the output), CAC (cost scope per organization, OD-11), contribution where margins are known; each with its model, window, limitations and classification | M | 7.6.2, 7.5.1 | every number names its model and window |
+
+### E7.8 Emergency pause
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 7.8.1 | A test times activation to the first refused action (under 5 seconds at the gateway and at the worker's check before it executes); the pause's "also pause platform campaigns" option issues `ads.pause` for every active campaign under it (allowed under a pause, idempotent per pause and campaign, verified by read); releasing a pause resumes nothing on its own | M | 7.4.2 | P7 exit 5 |
+
+### E7.9 Exit
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 7.9.1 | `tests/test_p7_exit.py` shows the five criteria end to end on the twins (relay, Temporal, connector worker); live criteria follow the owner's ad accounts | M | E7.1–E7.8 | recorded in PROJECT_STATUS.md |
+
 ## Phases 3–9 (epic level)
 | Epic | Features | Depends on |
 |---|---|---|
@@ -401,7 +477,7 @@ Planned 2026-12-14, once the P5 exit criteria passed in tests on the simulated p
 | E6.3 Blog & landing pages | production via E4 pipeline | E4, E6.1 |
 | E6.4 Conversion tracking | site events, consent mode | E2.6 |
 | E6.5 Email | ESP connector, consent, suppression | E2.4, OD-12 |
-| **P7** E7.1 Budget ledger | budgets, atomic reservations, committed/estimated/confirmed | E2.4.1 |
+| **P7** E7.1 Budget ledger (task level in "Phase 7" above, with E7.8 emergency pause and E7.9 exit) | budgets, atomic reservations, committed/estimated/confirmed | E2.4.1 |
 | E7.2 Ads connectors | Meta, Google, LinkedIn, TikTok ads | E2.5, E7.1 |
 | E7.3 Hero content | normalized baselines, scoring | E5.5 |
 | E7.4 Paid campaign planning & execution | lifecycle, approvals, decision records | E7.1–E7.3 |

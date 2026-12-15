@@ -12,10 +12,12 @@ import {
   GOVERNING_ROLES,
   leftLine,
   periodLabel,
+  reachedLine,
   RELEASE_REASON,
   RESERVATION_STATUS,
   scopeLabel,
   spentLine,
+  stoppedLine,
   usedLine,
   usedPercent,
   windowLabel,
@@ -53,7 +55,7 @@ export default async function BudgetDetail({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/campaigns", { params: { path: { org_id: org, brand_id: brand } } })
       .then((r) => data(r, base)),
   ]);
-  const [spend, accounts] = await Promise.all([
+  const [spend, accounts, stops] = await Promise.all([
     b.current
       ? client
           .GET("/api/v1/orgs/{org_id}/budgets/{budget_id}/spend", {
@@ -63,6 +65,11 @@ export default async function BudgetDetail({
       : Promise.resolve([]),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path: { org_id: org, brand_id: brand } } })
+      .then((r) => data(r, base)),
+    client
+      .GET("/api/v1/orgs/{org_id}/budget-stops", {
+        params: { path: { org_id: org }, query: { budget_id: id, limit: 20 } },
+      })
       .then((r) => data(r, base)),
   ]);
   const accountName = (x: string | null) => (x ? accounts.find((a) => a.id === x)?.display_name : undefined);
@@ -127,6 +134,36 @@ export default async function BudgetDetail({
             </div>
           ) : null}
         </Card>
+
+        {stops.length > 0 ? (
+          <Card role="region" aria-labelledby="stops-title" className="flex flex-col gap-3">
+            <h2 id="stops-title" className="font-medium">
+              Reached by spend
+            </h2>
+            <p className="text-[13px] text-fg-muted">
+              When what the ad platforms report reaches this hard budget, its running campaigns are paused. While it stays
+              as it was, they cannot be resumed in that period: an owner raises it first.
+            </p>
+            <ul className="flex flex-col gap-2" data-testid="budget-stops">
+              {stops.map((s) => (
+                <li key={s.id} className="flex flex-col gap-1 rounded-md border border-border p-3 text-sm">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge tone={s.in_force ? "danger" : "neutral"}>{s.in_force ? "Campaigns held" : "Lifted"}</Badge>
+                    {s.data_realm === "demo" ? <Badge tone="info">Demo</Badge> : null}
+                    <span className="text-[13px] text-fg-muted">
+                      {windowLabel({ start: s.window_start, end: s.window_end })}, reached {when(s.reached_at)}
+                    </span>
+                  </div>
+                  <span>{reachedLine(s)}.</span>
+                  <span>{stoppedLine(s)}</span>
+                  {s.in_force ? null : (
+                    <span className="text-[13px] text-fg-muted">The budget changed since: its campaigns may resume.</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </Card>
+        ) : null}
 
         <Card role="region" aria-label="By period" className="overflow-x-auto p-0">
           <h2 className="px-4 pt-4 font-medium">By period</h2>

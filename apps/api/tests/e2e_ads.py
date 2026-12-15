@@ -10,8 +10,10 @@ campaign keeps its id). ``decide <campaign id>`` then runs the engine of each of
 decisions that is still running;
 ``spend <campaign id> <days> [<extra minor>]`` moves the twin's clock to noon ``days``
 after the first day, has the platform report ``extra minor`` more than it spent on the
-campaign's second day, reads the account's spend as a sync would and checks the days read
-as the SpendCheck workflow would. Test data only; not part of the product.
+campaign's second day, reads the account's spend as a sync would, checks the days read and
+weighs the hard budgets over it as the SpendCheck workflow would, and pauses the campaigns
+under a budget the spend reached as BudgetStop would. Test data only; not part of the
+product.
 
     uv run python -m tests.e2e_ads launch <org id> <campaign id>
     uv run python -m tests.e2e_ads decide <org id> <campaign id>
@@ -28,7 +30,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import or_, select
 
 import mos.registry  # noqa: F401 (every model, so foreign keys resolve)
-from mos.ads import campaigns, decisions, launch, spend_checks
+from mos.ads import budget_stops, campaigns, decisions, launch, spend_checks
 from mos.ads.models import AdCampaign, AdDecision
 from mos.connectors import registry
 from mos.connectors.sdk import ApprovedAction, SyncWindow
@@ -146,6 +148,12 @@ async def spent(org_id: UUID, campaign_id: UUID, days: int, extra_minor: int = 0
         if result.problem is not None:
             raise result.problem
         await spend_checks.check(session, _system(org_id), account.id, now=noon)
+        _, tokens = _deps()
+        for stop in await budget_stops.check(session, _system(org_id), account.id, now=noon):
+            for _ in range(ATTEMPTS):
+                done = await budget_stops.run(session, _system(org_id), store, tokens, stop.id)
+                if done.final:
+                    break
         return len(await campaigns.spend(session, c))
 
 

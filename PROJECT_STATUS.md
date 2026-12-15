@@ -12,6 +12,11 @@ Last updated: 2026-12-15 · Current phase: **P7 Paid & commercial (planned 2026-
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P7 PR "Studio notice when a hard budget stops its campaigns": backlog 7.5.2 (Studio), on the ads twins.
+  - Home "Needs attention" lists each hard budget in force that the reported spend reached (`GET /budget-stops?brand_id=&open=true`), first: "The hard budget Paid media is spent until 31 Jan (₹52,310.00 of ₹50,000.00). 1 campaign paused: they resume once it is raised.", linked to the budget's page.
+  - The budget's page has a "Reached by spend" card: each window it was reached in, what was reported against the limit (estimated or confirmed), how many campaigns it paused and could not, and whether it still holds them (a changed budget is "Lifted"). A resume refused under it says so on the campaign's page.
+  - Verified: `apps/web/test/attention.test.ts` and `test/budgets.test.ts` (the notice and the lines), `e2e/ads.spec.ts` (now also resumes the campaign by a decision, then the platform overdelivers until the ₹50,000 total budget is reached: the campaign is paused with the budget's reason, a resume is refused, Home lists the budget and its page shows the stop); the e2e helper's `spend` runs the budget stop as the workflows would.
+  - Not done: an email notice.
 - P7 PR "A hard budget reached by spend pauses its campaigns": backlog 7.5.2, on the ads twins.
   - After the spend checks of each read (the `SpendCheck` workflow), every active hard budget enclosing the account's spend is weighed in today's window: once what the platforms reported there, estimated or confirmed, reaches its limit, it is reached once per window and budget version (`budget_stop`, migration 0091; audited and `ads.budget_reached` on the event stream).
   - The relay starts `BudgetStop`, which asks the gateway for an `ads.pause` of every active campaign under the budget that may still spend in the window, as the budget itself: a new requester type `budget`, which like a pause asks only for safety actions and is not subject to policy rules or approvals. Each is read back paused. Campaigns made in the ad account count but are not paused. `mos.ads.pausing` now takes who asks (an `Asker`), so the emergency pause and the budget share one engine.

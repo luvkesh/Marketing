@@ -27,10 +27,10 @@ async function fillDecision(scope: ReturnType<Page["getByRole"]>, why: string, d
   await scope.getByLabel("Expected: by or to").fill(by);
 }
 
-test("ads: a campaign is drafted from approved creative, launched within a budget, shows its spend by day, alerts once on a day past what was reserved and is paused by a decision", async ({
+test("ads: a campaign is drafted from approved creative, launched within a budget, shows its spend by day, alerts once on a day past what was reserved, is paused and resumed by decisions and is stopped by the hard budget its spend reaches", async ({
   browser,
 }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(240_000);
   const stamp = Date.now();
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
   const owner = await onboard(browser, `ads-${stamp}@example.test`, "Ads Co", "Main");
@@ -47,7 +47,9 @@ test("ads: a campaign is drafted from approved creative, launched within a budge
   const make = owner.getByRole("region", { name: "Make a budget" });
   const fill = async () => {
     await make.getByLabel("Name").fill("Paid media");
+    await make.getByLabel("Limit applies").selectOption({ label: "In total, from the first day to the last" });
     await make.getByLabel("First day").fill(today);
+    await make.getByLabel("Last day (optional)").fill(dayFromNow(60));
     await make.getByLabel("Limit", { exact: true }).fill("50000");
   };
   await fill();
@@ -145,4 +147,32 @@ test("ads: a campaign is drafted from approved creative, launched within a budge
   await expect(decisions.last()).toContainText("Done");
   await expect(decisions.last()).toContainText("Expected: CPC goes down by 100% within 7 days");
   await expect(decide.getByLabel("Decision").locator("option")).toHaveText(["Resume"]);
+
+  // Resumed by a decision, read back active.
+  await fillDecision(decide, "The landing page is fixed; run it again.", "Is at most", "12.50");
+  await decide.getByRole("button", { name: "Decide" }).click();
+  await expect(decide.getByText("Asked: the platform's campaign is changed and read back next.")).toBeVisible();
+  expect(ads(writer, "decide", writer.url().split("/").at(-1)!)).toEqual(["executed"]);
+  await writer.reload();
+  await expect(writer.getByTestId("ad-campaign-status")).toHaveText("Active");
+
+  // The platform then reports ₹48,000 more for the second day: the spend reaches the
+  // ₹50,000 hard budget, which pauses the campaign and keeps it from resuming.
+  expect(ads(writer, "spend", writer.url().split("/").at(-1)!, "5", "4800000")).toBe(5);
+  await writer.reload();
+  await expect(writer.getByTestId("ad-campaign-status")).toHaveText("Paused");
+  await expect(writer.getByText(/Paused: the hard budget Paid media is spent until/)).toBeVisible();
+  await fillDecision(decide, "Spend looks fine to me; run it again.", "Is at most", "12.50");
+  await decide.getByRole("button", { name: "Decide" }).click();
+  await expect(decide.getByText(/A hard budget over this campaign is spent for now/)).toBeVisible();
+
+  await writer.getByRole("link", { name: "Home", exact: true }).click();
+  const stopped = attention.getByRole("listitem").filter({ hasText: "The hard budget Paid media is spent" });
+  await expect(stopped).toContainText(/\(₹[\d,.]+ of ₹50,000\.00\)\. 1 campaign paused: they resume once it is raised\./);
+  await stopped.getByRole("link", { name: "Open" }).click();
+  const reached = writer.getByRole("region", { name: "Reached by spend" });
+  await expect(reached.getByTestId("budget-stops").getByRole("listitem")).toHaveCount(1);
+  await expect(reached).toContainText("Campaigns held");
+  await expect(reached).toContainText("1 campaign paused.");
+  await expect(reached).toContainText(/₹[\d,.]+ reported of ₹50,000\.00/);
 });

@@ -456,7 +456,10 @@ NO_ANSWER: Final = "the attempt that sent it ended before its answer was recorde
 
 
 def record(message: BroadcastMessage, status: str, ref: str | None, error: str | None) -> None:
-    """A message's outcome from the platform."""
+    """A message's outcome from the platform. One Meta already reported on went, whatever
+    the answer (``mos.whatsapp.statuses`` may read its status while its batch is in flight)."""
+    if status == "unknown" and message.delivery is not None:
+        status = "sent"
     message.status = status
     message.provider_ref = ref
     message.error = error[:500] if error else None

@@ -95,6 +95,20 @@ SAMPLE_MESSAGES: Final = (
     ("919800000101", "Asha", "Do you have fares to Shimla this weekend?", 60),
     ("919800000102", "Ravi", "STOP", 30),
 )
+# What Meta reports on a sent template message, by the number's last digits (tests and
+# demos): not delivered, with Meta's error; only sent so far; delivered and read at once
+# (one ``read`` status, no ``delivered``); delivered then read. Any other is delivered.
+UNDELIVERED: Final = {
+    "1111": (131049, "This message was not delivered to maintain healthy ecosystem engagement."),
+    "2222": (
+        131050,
+        "Unable to deliver the message. This recipient has chosen to stop receiving"
+        " marketing messages on WhatsApp from your business.",
+    ),
+}
+ONLY_SENT: Final = "3333"
+READ_AT_ONCE: Final = "9"
+READ_LATER: Final = "8"
 # Meta's limits on a template's text parts (mos.creative.formats has the same).
 _LIMITS: Final = {"HEADER": 60, "BODY": 1_024, "FOOTER": 60}
 _MAX_BUTTONS: Final = 10
@@ -143,6 +157,8 @@ class _Sent:
     # A broadcast's template (its name), or None for a reply.
     template: str | None = None
     at: datetime = field(default_factory=lambda: datetime.now(UTC))
+    # The template's category when it went (Meta prices by it).
+    category: str | None = None
     # Sent while the customer had no service window open: counts toward the limit.
     outside: bool = False
 
@@ -315,8 +331,94 @@ class SimulatedWhatsApp:
         self._review(business)
         return parse.templates(self._listing(business))
 
+    @staticmethod
+    def _pricing(sent: _Sent) -> dict[str, Any]:
+        if sent.template is None:
+            kind, category = "free_customer_service", "service"
+        else:
+            category = (sent.category or "MARKETING").lower()
+            free = category == "utility" and not sent.outside
+            kind = "free_customer_service" if free else "regular"
+        return {
+            "billable": kind == "regular",
+            "pricing_model": "PMP",
+            "type": kind,
+            "category": category,
+        }
+
+    def _statuses(self, sent: _Sent) -> list[dict[str, Any]]:
+        """What Meta reports on one message it took, as status objects."""
+
+        def status(word: str, seconds: int, *, priced: bool = False) -> dict[str, Any]:
+            out: dict[str, Any] = {
+                "id": sent.id,
+                "status": word,
+                "timestamp": str(int((sent.at + timedelta(seconds=seconds)).timestamp())),
+                "recipient_id": sent.to,
+            }
+            if sent.template is not None:
+                out["biz_opaque_callback_data"] = sent.key
+            if priced:
+                out["pricing"] = self._pricing(sent)
+            return out
+
+        failure = next((v for k, v in UNDELIVERED.items() if sent.to.endswith(k)), None)
+        if sent.template is not None and failure is not None:
+            code, title = failure
+            failed = status("failed", 1)
+            failed["errors"] = [
+                {
+                    "code": code,
+                    "title": title,
+                    "message": title,
+                    "error_data": {"details": title},
+                }
+            ]
+            return [failed]
+        if sent.template is not None and sent.to.endswith(ONLY_SENT):
+            return [status("sent", 1)]
+        if sent.template is not None and sent.to.endswith(READ_AT_ONCE):
+            return [status("sent", 1), status("read", 3, priced=True)]
+        out = [status("sent", 1), status("delivered", 2, priced=True)]
+        if sent.template is not None and sent.to.endswith(READ_LATER):
+            out.append(status("read", 60))
+        return out
+
+    def _status_bodies(self, business: _Business, first: date, last: date) -> list[Any]:
+        bodies: list[Any] = []
+        for sent in business.sent:
+            for s in self._statuses(sent):
+                at = datetime.fromtimestamp(int(s["timestamp"]), UTC)
+                if not first <= at.date() <= last:
+                    continue
+                bodies.append(
+                    {
+                        "object": "whatsapp_business_account",
+                        "entry": [
+                            {
+                                "id": business.phone_number_id,
+                                "changes": [
+                                    {
+                                        "field": "messages",
+                                        "value": {
+                                            "messaging_product": "whatsapp",
+                                            "metadata": {
+                                                "display_phone_number": "15550000000",
+                                                "phone_number_id": business.phone_number_id,
+                                            },
+                                            "statuses": [s],
+                                        },
+                                    }
+                                ],
+                            }
+                        ],
+                    }
+                )
+        return bodies
+
     def _webhooks(self, business: _Business, first: date, last: date) -> bytes:
-        """The window's messages as Meta's webhook bodies, one body per message."""
+        """The window's messages as Meta's webhook bodies, one body per message, then the
+        status updates of the messages the number sent, one body each."""
         bodies = [
             {
                 "object": "whatsapp_business_account",
@@ -351,13 +453,20 @@ class SimulatedWhatsApp:
             for m in business.received
             if first <= m.at.astimezone(UTC).date() <= last
         ]
+        bodies += self._status_bodies(business, first, last)
         return json.dumps(bodies, sort_keys=True, separators=(",", ":")).encode()
 
     async def sync(self, account: Account, resource: str, window: SyncWindow) -> SyncResult:
         business = self._open(account)
         if resource == MESSAGES:
             raw = self._webhooks(business, window.start, window.end)
-            return SyncResult(raw, "application/json", (), whatsapp_messages=parse.inbound(raw))
+            return SyncResult(
+                raw,
+                "application/json",
+                (),
+                whatsapp_messages=parse.inbound(raw),
+                whatsapp_statuses=parse.statuses(raw),
+            )
         if resource != TEMPLATES:
             raise PermanentError(f"unknown resource {resource!r}")
         self._review(business)
@@ -419,6 +528,7 @@ class SimulatedWhatsApp:
             message.key,
             template=made.name,
             at=now,
+            category=made.category,
             outside=not self._open_window(business, message.to, now),
         )
         business.sent.append(sent)

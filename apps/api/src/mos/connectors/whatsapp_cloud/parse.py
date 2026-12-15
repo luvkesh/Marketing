@@ -8,7 +8,9 @@ from datetime import UTC, datetime
 from typing import Any, Final
 
 from mos.connectors.sdk import (
+    DeliveryStatus,
     InboundMessage,
+    MessageStatus,
     PermanentError,
     TemplateRead,
     TemplateStatus,
@@ -280,3 +282,74 @@ def sent_id(raw: bytes) -> str:
         return str(json.loads(raw)["messages"][0]["id"])
     except (ValueError, KeyError, IndexError, TypeError) as exc:
         raise PermanentError(f"the send answer is not readable: {exc}") from None
+
+
+# What became of the messages the number sent (backlog 6.6.2): the status webhook.
+
+# Meta's status words; ``played`` (a voice message's first playback) counts as read.
+DELIVERY: Final[Mapping[str, DeliveryStatus]] = {
+    "sent": "sent",
+    "delivered": "delivered",
+    "read": "read",
+    "played": "read",
+    "failed": "failed",
+}
+# The pricing ``type`` Meta charges for once the message is delivered; the free types
+# (``free_customer_service``, ``free_entry_point``, ...) are not.
+CHARGED: Final = "regular"
+MAX_ERROR: Final = 300
+
+
+def _values(raw: bytes) -> list[Mapping[str, Any]]:
+    """The ``value`` of each ``messages`` change in one webhook body or a list of them."""
+    body = json.loads(raw)
+    out: list[Mapping[str, Any]] = []
+    for item in body if isinstance(body, list) else [body]:
+        for entry in item.get("entry") or []:
+            for change in entry.get("changes") or []:
+                if change.get("field") == "messages":
+                    out.append(change.get("value") or {})
+    return out
+
+
+def _error(status: Mapping[str, Any]) -> tuple[int | None, str | None]:
+    for e in status.get("errors") or []:
+        details = str((e.get("error_data") or {}).get("details") or "")
+        title = str(e.get("title") or e.get("message") or "")
+        text = f"{title}: {details}" if details and details != title else title
+        return (int(e["code"]) if e.get("code") is not None else None), text[:MAX_ERROR] or None
+    return None, None
+
+
+def statuses(raw: bytes) -> tuple[MessageStatus, ...]:
+    """Status updates from webhook bodies (``value.statuses[]``): the message's id, Meta's
+    status, when, the callback data the business set, the pricing object and a failure's
+    error. The recipient's number (``recipient_id``) is left out. A status word Meta adds
+    later is skipped, not guessed."""
+    try:
+        out: list[MessageStatus] = []
+        for value in _values(raw):
+            for s in value.get("statuses") or []:
+                status = DELIVERY.get(str(s.get("status") or ""))
+                if status is None:
+                    continue
+                pricing = s.get("pricing") or {}
+                code, error = _error(s) if status == "failed" else (None, None)
+                callback = s.get("biz_opaque_callback_data")
+                out.append(
+                    MessageStatus(
+                        platform_message_id=str(s["id"]),
+                        status=status,
+                        at=datetime.fromtimestamp(int(s["timestamp"]), UTC),
+                        key=str(callback)[:MAX_CALLBACK] if callback else None,
+                        pricing_type=str(pricing["type"]) if pricing.get("type") else None,
+                        pricing_category=(
+                            str(pricing["category"]).lower() if pricing.get("category") else None
+                        ),
+                        error_code=code,
+                        error=error,
+                    )
+                )
+        return tuple(out)
+    except (ValueError, KeyError, TypeError, AttributeError) as exc:
+        raise PermanentError(f"the webhook body is not readable: {exc}") from None

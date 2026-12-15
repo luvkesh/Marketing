@@ -61,6 +61,8 @@ class ChangeIn:
     page_kind: str | None = None
     slug: str | None = None
     claim_ids: tuple[UUID, ...] = ()
+    # A new page from approved content: set only by ``mos.website.from_content``.
+    adaptation_id: UUID | None = None
 
 
 def person(ctx: OrgContext) -> UUID:
@@ -240,6 +242,7 @@ async def draft(session: AsyncSession, ctx: OrgContext, site: Site, body: Change
         slug=slug,
         fields=fields,
         claim_ids=list(dict.fromkeys(body.claim_ids)),
+        adaptation_id=body.adaptation_id if kind == "new" else None,
         before=before,
         before_version=before["version"] if before else None,
         before_hash=fields_hash(before["fields"]) if before else None,
@@ -267,6 +270,7 @@ async def draft(session: AsyncSession, ctx: OrgContext, site: Site, body: Change
             "kind": kind,
             "path": path,
             "superseded": [str(s.id) for s in superseded],
+            **({"adaptation_id": str(row.adaptation_id)} if row.adaptation_id else {}),
         },
     )
     return row

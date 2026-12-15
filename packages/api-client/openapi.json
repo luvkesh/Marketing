@@ -9504,6 +9504,47 @@
         "title": "FormatSource",
         "type": "object"
       },
+      "FromContentIn": {
+        "properties": {
+          "adaptation_id": {
+            "description": "An approved blog post or landing page.",
+            "format": "uuid",
+            "title": "Adaptation Id",
+            "type": "string"
+          },
+          "page_kind": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The CMS's kind of page; a blog post is a post and a landing page a page.",
+            "title": "Page Kind"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Made from the title when not given.",
+            "title": "Slug"
+          }
+        },
+        "required": [
+          "adaptation_id"
+        ],
+        "title": "FromContentIn",
+        "type": "object"
+      },
       "GatewayReasonOut": {
         "properties": {
           "code": {
@@ -20667,6 +20708,19 @@
             "description": "The newest attempt's gateway request.",
             "title": "Action Request Id"
           },
+          "adaptation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A new page drafted from this approved website content.",
+            "title": "Adaptation Id"
+          },
           "attempts": {
             "title": "Attempts",
             "type": "integer"
@@ -25549,6 +25603,79 @@
         "summary": "Get Adaptation",
         "tags": [
           "adaptations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/site-changes": {
+      "get": {
+        "description": "The site changes drafted from this content, newest first.",
+        "operationId": "list_content_site_changes_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__site_changes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "adaptation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Adaptation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SiteChangeOut"
+                  },
+                  "title": "Response List Content Site Changes Api V1 Orgs  Org Id  Brands  Brand Id  Adaptations  Adaptation Id  Site Changes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Content Site Changes",
+        "tags": [
+          "website"
         ]
       }
     },
@@ -41500,6 +41627,85 @@
           }
         ],
         "summary": "Draft Site Change",
+        "tags": [
+          "website"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/from-content": {
+      "post": {
+        "description": "Drafts an approved website adaptation whose newest QA passed as a new page\n(backlog 6.4.1): its title, its text as the body and its description as the meta\ndescription. Then it is reviewed and published as any change. One page per piece of\ncontent: ``already_on_site`` while another of its changes is open, on its way or\npublished.",
+        "operationId": "draft_page_from_content_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes_from_content_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Site Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FromContentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteChangeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Draft Page From Content",
         "tags": [
           "website"
         ]

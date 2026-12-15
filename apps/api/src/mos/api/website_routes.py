@@ -27,6 +27,9 @@ changes them.
 Asking the SEO strategist for proposals (6.3.4), and accepting or rejecting one, need
 ``creative.write``, as drafting a change does: an accepted proposal is a site change draft
 in the person's name. Reading them needs ``brand.read``.
+
+Drafting a new page from an approved blog post or landing page (6.4.1) needs
+``creative.write``, as any draft does; the content's own approval and QA are checked first.
 """
 
 from datetime import UTC, date, datetime
@@ -46,7 +49,16 @@ from mos.integrations import service as integrations
 from mos.measurement import web_vitals as numbers
 from mos.measurement.values import MetricValue
 from mos.website import audit as site_audits
-from mos.website import changes, page_numbers, publishing, seo, sites, vitals, zones
+from mos.website import (
+    changes,
+    from_content,
+    page_numbers,
+    publishing,
+    seo,
+    sites,
+    vitals,
+    zones,
+)
 from mos.website.models import (
     CHANGE_KINDS,
     CHANGE_STATUSES,
@@ -389,6 +401,9 @@ class SiteChangeOut(BaseModel):
     url: str | None = Field(description="The page's public address once verified.")
     verified_at: datetime | None
     reason: str | None = Field(description="Why it failed, or what is not known yet.")
+    adaptation_id: UUID | None = Field(
+        default=None, description="A new page drafted from this approved website content."
+    )
 
 
 class PublishIn(BaseModel):
@@ -448,6 +463,7 @@ def _change_out(row: SiteChange) -> SiteChangeOut:
             "url": row.url,
             "verified_at": row.verified_at,
             "reason": row.reason,
+            "adaptation_id": row.adaptation_id,
         }
     )
 
@@ -487,6 +503,50 @@ async def draft_site_change(site_id: UUID, body: SiteChangeIn, s: Write, maker: 
             ),
         )
         return _change_out(row)
+
+
+class FromContentIn(BaseModel):
+    adaptation_id: UUID = Field(description="An approved blog post or landing page.")
+    page_kind: str | None = Field(
+        default=None,
+        max_length=40,
+        description="The CMS's kind of page; a blog post is a post and a landing page a page.",
+    )
+    slug: str | None = Field(
+        default=None, max_length=100, description="Made from the title when not given."
+    )
+
+
+@router.post(
+    "/brands/{brand_id}/sites/{site_id}/changes/from-content",
+    response_model=SiteChangeOut,
+    status_code=201,
+)
+async def draft_page_from_content(
+    site_id: UUID, body: FromContentIn, s: Write, maker: Maker
+) -> Any:
+    """Drafts an approved website adaptation whose newest QA passed as a new page
+    (backlog 6.4.1): its title, its text as the body and its description as the meta
+    description. Then it is reviewed and published as any change. One page per piece of
+    content: ``already_on_site`` while another of its changes is open, on its way or
+    published."""
+    async with tenant_session(s.ctx, maker) as session:
+        site = await sites.get(session, s.brand_id, site_id)
+        row = await from_content.draft(
+            session, s.ctx, site, body.adaptation_id, page_kind=body.page_kind, slug=body.slug
+        )
+        return _change_out(row)
+
+
+@router.get(
+    "/brands/{brand_id}/adaptations/{adaptation_id}/site-changes",
+    response_model=list[SiteChangeOut],
+)
+async def list_content_site_changes(adaptation_id: UUID, s: Read, maker: Maker) -> Any:
+    """The site changes drafted from this content, newest first."""
+    async with tenant_session(s.ctx, maker) as session:
+        rows = await from_content.of_adaptation(session, s.brand_id, [adaptation_id])
+        return [_change_out(r) for r in rows]
 
 
 @router.get("/brands/{brand_id}/sites/{site_id}/changes/{change_id}", response_model=SiteChangeOut)

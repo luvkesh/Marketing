@@ -280,6 +280,21 @@ class SiteChange(IdMixin, TimestampMixin, Base):
             postgresql_where=text(_in("status", IN_FLIGHT)),
         ),
         Index("ix_site_change_site", "site_id", "created_at"),
+        # A new page made from approved content (6.4.1): the website adaptation it shows.
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "adaptation_id"],
+            [
+                "channel_adaptation.organization_id",
+                "channel_adaptation.brand_id",
+                "channel_adaptation.id",
+            ],
+        ),
+        CheckConstraint("adaptation_id IS NULL OR kind = 'new'", name="adaptation_is_new_page"),
+        Index(
+            "ix_site_change_adaptation",
+            "adaptation_id",
+            postgresql_where=text("adaptation_id IS NOT NULL"),
+        ),
     )
 
     organization_id: Mapped[UUID] = mapped_column(index=True)
@@ -328,6 +343,8 @@ class SiteChange(IdMixin, TimestampMixin, Base):
     url: Mapped[str | None] = mapped_column(String(2000))
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     reason: Mapped[str | None] = mapped_column(String(1000))
+    # A new page drafted from an approved website adaptation (6.4.1), or None.
+    adaptation_id: Mapped[UUID | None]
 
 
 class SiteAudit(IdMixin, Base):

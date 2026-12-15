@@ -323,6 +323,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/site-changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Content Site Changes
+         * @description The site changes drafted from this content, newest first.
+         */
+        get: operations["list_content_site_changes_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__site_changes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/status": {
         parameters: {
             query?: never;
@@ -3429,6 +3449,30 @@ export interface paths {
          *     ``protected_zone`` when a zone covers the page. It supersedes the page's open change.
          */
         post: operations["draft_site_change_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/from-content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft Page From Content
+         * @description Drafts an approved website adaptation whose newest QA passed as a new page
+         *     (backlog 6.4.1): its title, its text as the body and its description as the meta
+         *     description. Then it is reviewed and published as any change. One page per piece of
+         *     content: ``already_on_site`` while another of its changes is open, on its way or
+         *     published.
+         */
+        post: operations["draft_page_from_content_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes_from_content_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8019,6 +8063,25 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** FromContentIn */
+        FromContentIn: {
+            /**
+             * Adaptation Id
+             * Format: uuid
+             * @description An approved blog post or landing page.
+             */
+            adaptation_id: string;
+            /**
+             * Page Kind
+             * @description The CMS's kind of page; a blog post is a post and a landing page a page.
+             */
+            page_kind?: string | null;
+            /**
+             * Slug
+             * @description Made from the title when not given.
+             */
+            slug?: string | null;
+        };
         /** GatewayReasonOut */
         GatewayReasonOut: {
             /** Code */
@@ -12314,6 +12377,11 @@ export interface components {
              * @description The newest attempt's gateway request.
              */
             action_request_id: string | null;
+            /**
+             * Adaptation Id
+             * @description A new page drafted from this approved website content.
+             */
+            adaptation_id?: string | null;
             /** Attempts */
             attempts: number;
             before: components["schemas"]["BeforeOut"] | null;
@@ -14367,6 +14435,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdaptationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_content_site_changes_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__site_changes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                adaptation_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteChangeOut"][];
                 };
             };
             /** @description Validation Error */
@@ -21741,6 +21842,43 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["SiteChangeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_page_from_content_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes_from_content_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FromContentIn"];
             };
         };
         responses: {

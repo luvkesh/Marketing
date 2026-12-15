@@ -12,7 +12,16 @@ Last updated: 2026-12-14 · Current phase: **P6 Website, SEO and owned channels 
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
-- P6 PR "Studio SEO proposals": backlog 6.3.4, the rest.
+- P6 PR "Pages from content": backlog 6.4.1, built on the twins.
+  - An approved blog post or landing page (`website/blog_post`, `website/landing_page`) whose newest creative QA passed is drafted as a new page of a CMS site: `POST /sites/{id}/changes/from-content {adaptation_id, page_kind?, slug?}` (`creative.write`). The change names it (`site_change.adaptation_id`, migration 0079; only new pages name one).
+  - Its title is the page's title, its text the body and its description the meta description (and a post's excerpt), each only where the CMS takes that field. The text is plain: blank lines part paragraphs, `#` lines are H2 (`###` H3), `- ` blocks are lists, and everything else is escaped.
+  - A blog post becomes a `post` and a landing page a `page` unless the person picks another kind; the slug comes from the title unless given (422 `slug_needed` when the title has no letters an address can use). The master content's claims back the figure check.
+  - From there it is any change: the change checks run when it is sent for review, another person decides it, and publishing goes through the Action Gateway with verification. So the content passes both the creative and the change checks.
+  - One page per piece of content: drafting it again replaces its open draft at the same address; 409 `already_on_site` while another of its changes is open elsewhere, on its way or published. 409 `adaptation_not_approved`, `qa_not_passed`; 422 `not_a_page`, `content_incomplete`, `realm_mismatch` (demo content goes only to a demo site).
+  - `GET /adaptations/{id}/site-changes` lists the changes drafted from it.
+  - Tests: `tests/test_site_pages_from_content.py` (5: the text as HTML and the slugs; a blog post drafted, checked, decided, replaced, published and then refused elsewhere; only approved website content with passing QA; landing pages, given slugs and kinds; other organizations).
+  - Not done: Studio (draft a page from the content's page) and the calendar showing the page's state (6.4.2), next.
+- P6 PR "Studio SEO proposals" (merged): backlog 6.3.4, the rest.
   - The site's page has an "SEO proposals" card. It links to the site's SEO page, which shows the requests newest first.
   - Writers (owners, admins and marketers) can ask for proposals only once the SEO strategist is active. Until then the page says it is not active yet and shows no button.
   - A request's page shows what the strategist was given: each page's audit issues, search numbers and Core Web Vitals, and the site's queries, in words.

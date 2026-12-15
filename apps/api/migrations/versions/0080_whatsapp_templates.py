@@ -74,9 +74,7 @@ def upgrade() -> None:
         sa.CheckConstraint(
             "jsonb_typeof(components) = 'array'", name=op.f("ck_whatsapp_template_components_list")
         ),
-        sa.CheckConstraint(
-            "name ~ '^[a-z0-9_]+$'", name=op.f("ck_whatsapp_template_name_valid")
-        ),
+        sa.CheckConstraint("name ~ '^[a-z0-9_]+$'", name=op.f("ck_whatsapp_template_name_valid")),
         sa.CheckConstraint(
             "status IN ('queued', 'awaiting_approval', 'unknown', 'pending', 'approved', 'rejected', 'paused', 'disabled', 'deleted', 'failed')",
             name=op.f("ck_whatsapp_template_status_valid"),

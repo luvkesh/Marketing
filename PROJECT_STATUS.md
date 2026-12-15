@@ -12,7 +12,15 @@ Last updated: 2026-12-14 · Current phase: **P6 Website, SEO and owned channels 
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
-- P6 PR "Pages from content in Studio and the calendar": backlog 6.4.1 (Studio) and 6.4.2, built on the twins.
+- P6 PR "WhatsApp message templates": backlog 6.6.1 and the simulated Cloud API of 6.6.4, API only.
+  - Meta's Cloud API docs were read on 2026-12-15 (templates, components, statuses; links in `connectors/whatsapp_cloud/README.md`). The twin `simulated_whatsapp` answers in Meta's shapes, which `mos.connectors.whatsapp_cloud.parse` reads, so the real connector's readers already run on it. Each twin account starts with Meta's sample `hello_world`.
+  - An approved `whatsapp/broadcast` adaptation whose newest QA passed becomes a template: its header, text, footer and buttons become a text header, the body, the footer and quick-reply buttons. A person with `actions.execute` names it, picks the language and the category (marketing or utility) and submits it: `POST /whatsapp-templates`.
+  - The gateway decides then (`whatsapp.template_submit`, department `organic_social`, not public-facing: no customer sees a template). The `WhatsAppTemplate` workflow (relay event `whatsapp.template.queued`) submits it through the connector worker. When the answer is lost, the next attempt finds it by name and language before sending anything, as a new gateway request in the same person's name.
+  - The account's sync (resource `message_templates`) mirrors every template of the account and its review: ours move from pending to approved, rejected (with Meta's reason) or paused; templates made in WhatsApp Manager are kept too; one no longer listed is marked deleted. Only an approved template is `sendable`. Stored in `whatsapp_template` (migration 0080).
+  - Refused for now: a header with an image, video or document (422 `media_not_built`: Meta needs the sample uploaded first) and text with `{{` variables (422 `variables_not_built`).
+  - Verified: `tests/test_whatsapp_templates.py` (6: submitted once and reviewed by the sync with the sample mirrored; rejections, pauses and deletions; a lost answer found, not sent again; an expired sign-in fails it and a failed name is free again; what cannot become a template; other organizations), `tests/test_whatsapp_template_workflow.py` (the relay starts it; a lost answer is found on the second attempt), the conformance kit's new WhatsApp check, and the gateway matrix and autonomy tests with the new action type.
+  - Not done: Studio pages for templates, broadcasts (6.6.2, which spend and stay refused until the P7 budget ledger), the inbox and replies (6.6.3), and the real Cloud API connector (6.6.4, needs the owner's WhatsApp Business Account).
+- P6 PR "Pages from content in Studio and the calendar" (merged): backlog 6.4.1 (Studio) and 6.4.2, built on the twins.
   - An approved blog post or landing page shows "On the website" on its Studio page instead of the posting panel. The panel lists:
     - the pages drafted from it, each with its state, a link to the change and, once live, the verified address and time;
     - for writers, a form to draft it as a new page: the site (active CMS sites), the kind of page (as the format suggests, or the other) and an optional slug, with the slug the title gives.

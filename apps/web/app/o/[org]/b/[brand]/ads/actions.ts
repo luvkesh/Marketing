@@ -31,6 +31,8 @@ const ADS_MESSAGES: Record<string, string> = {
   budget_unchanged: "That is the budget it has now.",
   not_alerted: "This day raised no alert.",
   already_acknowledged: "Someone already acknowledged this alert.",
+  budget_reached:
+    "A hard budget over this campaign is spent for now, so it stays paused. An owner raises the budget before it resumes.",
 };
 
 function problem(error: unknown): FormState {

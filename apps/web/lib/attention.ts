@@ -41,6 +41,22 @@ interface SpendAlertLike {
   kind: string;
 }
 
+/** A hard budget the ad platforms' reported spend reached (backlog 7.5.2). */
+interface BudgetStopLike {
+  id: string;
+  budget_id: string;
+  budget_name: string;
+  window_end: string;
+  currency: string;
+  limit_minor: number;
+  spent_minor: number;
+  paused: number;
+  failed: number;
+  settled_at?: string | null;
+}
+
+const dayBefore = (iso: string) => new Date(Date.parse(`${iso}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+
 const shortDay = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { timeZone: "UTC", day: "numeric", month: "short" });
 
@@ -49,8 +65,9 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
 /**
  * What the brand's home shows first (backlog 5.3.3): held, failed and unknown publications,
  * posts a person must make, accounts whose sign-in expired or failed, and comments a rule sent
- * to a person (5.6.1), and ad account days that spent past what was reserved (7.5.1). Each
- * names where to act; the reasons are the API's own words.
+ * to a person (5.6.1), hard budgets the reported spend reached (7.5.2) and ad account days
+ * that spent past what was reserved (7.5.1). Each names where to act; the reasons are the
+ * API's own words.
  */
 export function attentionItems(
   publications: readonly PublicationLike[],
@@ -58,8 +75,27 @@ export function attentionItems(
   base: string,
   comments?: CommentsWaiting,
   spend: readonly SpendAlertLike[] = [],
+  stops: readonly BudgetStopLike[] = [],
 ): AttentionItem[] {
   const items: AttentionItem[] = [];
+  for (const b of stops.slice(0, 3)) {
+    const done =
+      b.paused === 0 && b.failed === 0
+        ? b.settled_at
+          ? "No campaign under it was running"
+          : "Its campaigns are being paused"
+        : `${count(b.paused, "campaign", "campaigns")} paused${b.failed > 0 ? `, ${b.failed} could not be` : ""}`;
+    items.push({
+      key: `stop-${b.id}`,
+      label: "budget spent",
+      text: `The hard budget ${b.budget_name} is spent until ${shortDay(dayBefore(b.window_end))} (${formatMinor(
+        b.spent_minor,
+        b.currency,
+      )} of ${formatMinor(b.limit_minor, b.currency)}). ${done}: they resume once it is raised.`,
+      href: `${base}/budgets/${b.budget_id}`,
+      tone: "danger",
+    });
+  }
   for (const s of spend.slice(0, 3)) {
     const a = accounts.find((x) => x.id === s.integration_account_id);
     const who = a ? `${a.display_name} (${platformLabel(a.platform)})` : "An ad account";

@@ -17,6 +17,7 @@ export type CampaignSpend = components["schemas"]["CampaignSpendOut"];
 export type Revision = components["schemas"]["RevisionOut"];
 export type BudgetBody = components["schemas"]["BudgetIn"];
 export type BudgetChangeBody = components["schemas"]["BudgetChangeIn"];
+export type BudgetStop = components["schemas"]["BudgetStopOut"];
 export type Period = BudgetBody["period"];
 
 /** `governance.manage`: lower a limit, make a budget hard or protected, rename it. */
@@ -223,4 +224,20 @@ export const BUDGET_DONE: Record<string, string> = {
 
 export function budgetMessage(done: string | string[] | undefined): string | undefined {
   return typeof done === "string" ? BUDGET_DONE[done] : undefined;
+}
+
+/** "₹52,310.00 reported of ₹50,000.00 (estimated)": what reached a hard budget (7.5.2). */
+export function reachedLine(s: Pick<BudgetStop, "spent_minor" | "limit_minor" | "currency" | "kind">): string {
+  const kind = s.kind === "estimated" ? " (estimated: the platform may still revise it)" : "";
+  return `${formatMinor(s.spent_minor, s.currency)} reported of ${formatMinor(s.limit_minor, s.currency)}${kind}`;
+}
+
+/** What a reached budget did to its campaigns. */
+export function stoppedLine(s: Pick<BudgetStop, "paused" | "failed" | "settled_at">): string {
+  if (s.paused === 0 && s.failed === 0) {
+    return s.settled_at ? "No campaign under it was running." : "Its campaigns are being paused.";
+  }
+  const paused = `${s.paused} ${s.paused === 1 ? "campaign" : "campaigns"} paused`;
+  if (s.failed === 0) return `${paused}.`;
+  return `${paused}; ${s.failed} could not be paused: pause ${s.failed === 1 ? "it" : "them"} in the ad account.`;
 }

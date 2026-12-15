@@ -9,8 +9,10 @@ import {
   loosens,
   periodLabel,
   readBudgetForm,
+  reachedLine,
   readChangeForm,
   scopeLabel,
+  stoppedLine,
   spentLine,
   usedLine,
   usedPercent,
@@ -163,5 +165,17 @@ describe("budgets", () => {
     );
     expect(budgetMessage("created")).toMatch(/^Budget made\./);
     expect(budgetMessage(["created"])).toBeUndefined();
+  });
+
+  it("says what reached a hard budget and what it did to its campaigns", () => {
+    const stop = { spent_minor: 5_231_000, limit_minor: 5_000_000, currency: "INR", kind: "estimated" } as const;
+    expect(reachedLine(stop)).toBe("₹52,310.00 reported of ₹50,000.00 (estimated: the platform may still revise it)");
+    expect(reachedLine({ ...stop, kind: "confirmed" })).toBe("₹52,310.00 reported of ₹50,000.00");
+    expect(stoppedLine({ paused: 1, failed: 0, settled_at: "x" })).toBe("1 campaign paused.");
+    expect(stoppedLine({ paused: 2, failed: 1, settled_at: "x" })).toBe(
+      "2 campaigns paused; 1 could not be paused: pause it in the ad account.",
+    );
+    expect(stoppedLine({ paused: 0, failed: 0, settled_at: null })).toBe("Its campaigns are being paused.");
+    expect(stoppedLine({ paused: 0, failed: 0, settled_at: "x" })).toBe("No campaign under it was running.");
   });
 });

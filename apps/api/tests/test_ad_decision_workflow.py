@@ -1,10 +1,12 @@
-"""The AdDecision workflow (backlog 7.4.3): the relay starts it when a person decides to
-pause or resume a running campaign; it runs it once through the connectors pool.
-Delivering the event again changes nothing more."""
+"""The AdDecision and AdOutcomes workflows (backlog 7.4.3): the relay starts AdDecision when
+a person decides to pause or resume a running campaign, and it runs once through the
+connectors pool (delivering the event again changes nothing more); a read of an ad
+account's spend starts AdOutcomes for that account."""
 
 import asyncio
 import os
 from collections.abc import AsyncIterator
+from datetime import date, timedelta
 from typing import Any
 from uuid import UUID
 
@@ -16,23 +18,30 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from temporalio.client import Client
 
 from mos.ads import decisions
+from mos.connectors.sdk import SyncWindow
 from mos.core.config import Settings, get_settings
+from mos.core.db import tenant_session
 from mos.core.ids import uuid7
 from mos.core.storage import S3ObjectStore
 from mos.integrations import service as integrations
 from mos.orchestration import client as temporal
 from mos.orchestration.queues import task_queue
 from mos.orchestration.relay import Relay
-from mos.orchestration.types import AdDecisionRequest, ChangeReport
+from mos.orchestration.types import (
+    AdDecisionRequest,
+    AdOutcomesReport,
+    AdOutcomesRequest,
+    ChangeReport,
+)
 from mos.orchestration.worker import Dependencies, build_worker
-from mos.orchestration.workflows import AdDecisionWorkflow
+from mos.orchestration.workflows import AdDecisionWorkflow, AdOutcomesWorkflow
 from mos.outbox.models import OutboxEvent
 from mos.outbox.relay import relay_batch
 from tests.conftest import DbHandles
 from tests.helpers import make_client
 from tests.test_ad_decisions import decide, running
 from tests.test_ad_launch import _account as row_of
-from tests.test_ad_launch import budget, shown, twin
+from tests.test_ad_launch import budget, shown, system, twin
 from tests.test_calendar import Team, team
 from tests.test_outbox_relay import drain
 from tests.test_publish_engine import TOKENS
@@ -107,3 +116,45 @@ async def test_the_relay_starts_it_and_it_runs_the_decision_once(
 
 async def _account(t: Team, test_db: DbHandles, account: dict[str, Any]) -> Any:
     return integrations.account_for(await row_of(test_db, t, account))
+
+
+async def test_a_spend_read_starts_the_outcomes_of_the_account(
+    t: Team,
+    temporal_client: Client,
+    settings: Settings,
+    test_db: DbHandles,
+    s3_store: S3ObjectStore,
+    relay_maker: async_sessionmaker[AsyncSession],
+) -> None:
+    await budget(t, test_db)
+    account, _ = await running(t, test_db, s3_store)
+    await drain(relay_maker)
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        row = await integrations.get_account(session, UUID(t.brand), UUID(account["id"]))
+        done = await integrations.sync(
+            session,
+            system(t),
+            s3_store,
+            row,
+            resource="campaign_spend",
+            window=SyncWindow(date.today() - timedelta(days=40), date.today()),
+        )
+    redis = Redis.from_url(str(get_settings().redis_url))
+    relay = Relay(redis, temporal_client, task_queue(settings, "orchestration"), maxlen=100)
+    deps = Dependencies(maker=test_db.app_maker, store=s3_store, limiter=None, tokens=TOKENS)
+    request = AdOutcomesRequest(
+        org_id=UUID(t.org),
+        integration_account_id=UUID(account["id"]),
+        sync_run_id=done.ingest.run.id,
+    )
+    try:
+        async with build_worker(temporal_client, settings, "orchestration", deps):
+            assert await relay_batch(relay_maker, relay.deliver) >= 1
+            handle = temporal_client.get_workflow_handle_for(
+                AdOutcomesWorkflow.run, request.workflow_id
+            )
+            report: AdOutcomesReport = await asyncio.wait_for(handle.result(), timeout=60)
+    finally:
+        await redis.aclose()
+    # Its launch's days are not over yet.
+    assert (report.evaluated, report.waiting) == (0, 1)

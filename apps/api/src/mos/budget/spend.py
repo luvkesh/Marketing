@@ -16,6 +16,7 @@ uses the budget up.
 
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
+from typing import Final
 from uuid import UUID
 
 from sqlalchemy import select
@@ -25,6 +26,10 @@ from mos.audit import service as audit
 from mos.budget.models import MAX_LIMIT_MINOR, REALMS, SpendRecord
 from mos.connectors.sdk import AdSpendRead
 from mos.core.db import OrgContext
+from mos.outbox import service as outbox
+
+RECORDED: Final = "budget.spend_recorded"
+READ: Final = "budget.spend_read"
 
 
 @dataclass(frozen=True)
@@ -34,6 +39,32 @@ class Recorded:
     confirmed: int = 0
     # Days a platform changed after they were confirmed (reconciliation looks at these).
     restated_after_confirmed: int = 0
+
+
+async def _read(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    integration_account_id: UUID,
+    sync_run_id: UUID,
+    out: "Recorded",
+) -> None:
+    """Every read of an ad account's spend is on the event stream, changed or not: the
+    decisions on its campaigns are judged once their days settle (backlog 7.4.3)."""
+    await outbox.emit(
+        session,
+        ctx,
+        READ,
+        "integration_account",
+        integration_account_id,
+        {
+            "sync_run_id": str(sync_run_id),
+            "new": out.new,
+            "changed": out.changed,
+            "confirmed": out.confirmed,
+        },
+        brand_id=brand_id,
+    )
 
 
 async def record(
@@ -59,6 +90,7 @@ async def record(
             raise ValueError(f"spend out of range: {d.spend_minor}")
         latest[(d.campaign_ref, d.day)] = d.spend_minor
     if not latest:
+        await _read(session, ctx, brand_id, integration_account_id, sync_run_id, Recorded())
         return Recorded()
     days = [day for _, day in latest]
     rows = await session.scalars(
@@ -116,7 +148,7 @@ async def record(
         await audit.record(
             session,
             ctx,
-            "budget.spend_recorded",
+            RECORDED,
             "integration_account",
             integration_account_id,
             {
@@ -130,4 +162,5 @@ async def record(
                 "restated_after_confirmed": restated,
             },
         )
+    await _read(session, ctx, brand_id, integration_account_id, sync_run_id, out)
     return out

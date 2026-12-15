@@ -816,6 +816,25 @@ class AdDecisionRequest(BaseModel):
         return f"ad-decision:{self.decision_id}"
 
 
+class AdOutcomesRequest(BaseModel):
+    """Fill in the observed outcomes of paid campaign decisions on one ad account
+    (``AdOutcomes``, backlog 7.4.3), after a sync recorded its spend."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    integration_account_id: UUID
+    sync_run_id: UUID
+
+    @property
+    def workflow_id(self) -> str:
+        return f"ad-outcomes:{self.integration_account_id}:{self.sync_run_id}"
+
+
+class AdOutcomesReport(BaseModel):
+    evaluated: int
+    waiting: int
+
+
 class CampaignPauseRequest(BaseModel):
     """Pause every active paid campaign under a pause on the ad platforms (``CampaignPause``,
     backlog 7.8.1). Started by the outbox relay for a pause that also pauses them."""

@@ -32,6 +32,7 @@ from mos.orchestration.activities import (
     AdCampaignCheckActivities,
     AdDecisionActivities,
     AdDecisionCheckActivities,
+    AdOutcomesActivities,
     AgentActivities,
     ApprovalActivities,
     AuditActivities,
@@ -72,6 +73,7 @@ from mos.orchestration.workflows import (
     AdaptationProductionWorkflow,
     AdCampaignWorkflow,
     AdDecisionWorkflow,
+    AdOutcomesWorkflow,
     AgentTaskWorkflow,
     ApprovalWaitWorkflow,
     AuditChainVerifyWorkflow,
@@ -161,6 +163,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         template_checks = WhatsAppTemplateCheckActivities(deps.maker)
         launch_checks = AdCampaignCheckActivities(deps.maker)
         decision_checks = AdDecisionCheckActivities(deps.maker)
+        outcomes = AdOutcomesActivities(deps.maker)
         workflows: list[type] = [
             AccountSyncWorkflow,
             IntegrationSyncWorkflow,
@@ -192,6 +195,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             WhatsAppTemplateWorkflow,
             AdCampaignWorkflow,
             AdDecisionWorkflow,
+            AdOutcomesWorkflow,
             CampaignPauseWorkflow,
         ]
         return workflows, [
@@ -249,6 +253,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             template_checks.check,
             launch_checks.check,
             decision_checks.check,
+            outcomes.evaluate,
         ]
     if pool == "agents":
         if deps.agents is None:

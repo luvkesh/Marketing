@@ -28,7 +28,7 @@ Last updated: 2026-12-14 · Current phase: **P6 Website, SEO and owned channels 
       - the site's card reads "all decided".
     - `test/seo.test.ts` (3). The website-audit and website-changes specs still pass.
   - Not done: choosing pages in the form. The API takes `page_refs`; Studio asks for the pages the evidence is about.
-- P6 PR "Draft SEO agent": backlog 6.3.4 in part, built on the twins.
+- P6 PR "Draft SEO agent" (merged): backlog 6.3.4 in part, built on the twins.
   - `d7.seo_strategist` v1 is a draft (department `website_seo`; its one tool is `guidelines.read`). It proposes new titles, meta titles, descriptions and excerpts for a site's pages. Contracts: `website.seo_request@1` and `website.seo_proposals@1`.
   - Its guard checks that each proposal is for a page and fields it was given, once each, and that each value changed, is not empty and fits its limit (70, 60, 160 and 300 characters). Each proposal must cite evidence it was given. A percentage or price that the page does not already state blocks the proposal; any other number nothing given contains is flagged.
   - Eval set: 6 cases (2 golden, 3 edge, 1 adversarial). The cases write a missing description, answer few clicks for many impressions, leave slow pages and broken links alone, separate duplicate titles, invent no offer, and ignore instructions written in page text.

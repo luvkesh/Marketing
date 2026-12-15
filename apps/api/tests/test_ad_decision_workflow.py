@@ -139,6 +139,7 @@ async def test_a_spend_read_starts_the_outcomes_of_the_account(
             resource="campaign_spend",
             window=SyncWindow(date.today() - timedelta(days=40), date.today()),
         )
+    assert done.ingest is not None
     redis = Redis.from_url(str(get_settings().redis_url))
     relay = Relay(redis, temporal_client, task_queue(settings, "orchestration"), maxlen=100)
     deps = Dependencies(maker=test_db.app_maker, store=s3_store, limiter=None, tokens=TOKENS)

@@ -377,6 +377,70 @@ Planned 2026-12-14, once the P5 exit criteria passed in tests on the simulated p
 |---|---|---|---|---|
 | 6.7.1 | **Built 2026-12-15: `tests/test_p6_exit.py` (4 tests; DEVELOPMENT_ROADMAP.md has what each shows).** `tests/test_p6_exit.py` shows the four criteria end to end on the twins (relay, Temporal, connector worker), and browser tests cover the Website and email screens; criteria on live sites and providers follow the owner's access | M | E6.1–E6.6 | recorded in PROJECT_STATUS.md |
 
+## Phase 6 additions — organic growth and community visibility (task level, 2026-12-15)
+
+Asked by the owner on 2026-12-15:
+- find discussions about the company's topics in online communities (Discord, Quora and the like) and reply there;
+- make SEO pages for trending topics, put them live automatically, and add them to the site's sitemaps and crawlable text files at once;
+- more features of this kind, built and live.
+
+The P6 exit criteria already pass, so these are additions, built on twins first like every phase. The ground rules stay the same:
+- every reply, page and notification goes out only through the Action Gateway;
+- the brand's autonomy levels decide who approves;
+- no model takes a governance decision;
+- the product never scrapes or browser-automates against a platform's terms (CLAUDE.md 14).
+
+**Read 2026-12-15 (official pages unless noted).**
+- **Quora** has no public API for reading or posting, and its site disallows automated fetching (its robots.txt refused our reader). So the product finds Quora questions only through a web search API (OD-04). A person posts the drafted answer and pastes its link back.
+- **Discord** [Developer Policy](https://support-dev.discord.com/hc/en-us/articles/8563934450327) (effective 2024-07-08): an app must not contact users without permission (5), target users with advertising or marketing (6), automate messages to keep a server active (13), mine or scrape (20), or train AI on message content (21). An app works in a server only once installed there. So Discord means the brand's own servers, or servers whose admins install the brand's app; never a user account run by software.
+- **Reddit's** Responsible Builder Policy (read through a third-party summary that quotes it; Reddit's own page is to be read when applying):
+  - API access needs Reddit's approval since 2025-11-11, and commercial use needs written approval;
+  - bots are registered and labelled;
+  - no automated spam and no near-identical comments across subreddits;
+  - 100 queries a minute per client.
+- **Stack Overflow** bans answers written by generative AI. So Stack Exchange sites are for finding questions only, and a person writes the answer.
+- **Web search APIs:** [Google's Custom Search JSON API](https://programmablesearchengine.googleblog.com/) no longer takes new customers and shuts down on 2027-01-01, so discovery on the open web needs another provider (OD-04).
+- **Google's [spam policies](https://developers.google.com/search/docs/essentials/spam-policies):**
+  - *scaled content abuse* is many pages made mainly to manipulate rankings with little value to users, however they were made, generative AI included;
+  - *site reputation abuse* covers third-party content published to borrow a host's ranking signals.
+- **Google indexing:**
+  - the [Indexing API](https://developers.google.com/search/apis/indexing-api/v3/using-api) is only for pages with `JobPosting` or `BroadcastEvent` in a `VideoObject`;
+  - the [sitemaps ping endpoint](https://developers.google.com/search/blog/2023/06/sitemaps-lastmod-ping) is gone (2023);
+  - Google finds new pages through sitemaps (with `lastmod`) and links, and Search Console's API can resubmit a sitemap.
+- **[IndexNow](https://www.indexnow.org/documentation)** tells Bing, Yandex, Naver, Seznam and others about new or changed URLs at once, using a key file hosted on the site. Google does not use it.
+- **`llms.txt`** is a proposal ([llmstxt.org](https://llmstxt.org)). Google said no AI system uses it now, so it is kept because it costs little, not counted on.
+- **[Google Trends API](https://developers.google.com/search/apis/trends)** is an alpha with early access by application.
+
+**Order.** E6.9 first: trend pages build on the site changes, CMS twins and SEO agent that exist. Then E6.8 (discovery and drafts on twins; posting only where a platform's API allows it), then E6.10.
+
+### E6.8 Conversations beyond the brand's own accounts
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 6.8.1 | Communities the brand watches (`community_source` per brand): the platform (reddit, discord, stackexchange, hackernews, web), what to read (a subreddit, a server's channel where the brand's app is installed, a site's tag, search terms), and its rules as a person enters them: links allowed, brand replies welcome, AI-written replies allowed. Topics come from the brand profile, products and keywords | M | 5.6.x, 3.2.x | a source on a platform with no allowed read connector cannot be added |
+| 6.8.2 | Discovery: one read connector per platform, twins first. Reddit search and listings (after Reddit approves the app); Discord messages in channels of servers that installed the brand's app (Message Content intent); Stack Exchange search (read only); Hacker News search; a web search API (OD-04) for Quora, blogs and forums, fetching only what robots.txt allows. Each thread is kept once (text, author handle, time, link, engagement) and scored for relevance and intent: in code from the brand's topics, then an agent classifier (draft, with evals) | L | 6.8.1, OD-04 | the same thread found twice is kept once; nothing is fetched that robots.txt disallows |
+| 6.8.3 | Reply drafting (`d5.community_writer`, draft with evals): a helpful answer that says it is the brand, follows the community's rules (no link where links are not allowed), uses only approved claims. QA checks: the disclosure is there, the text is not near-identical to another reply of the brand's, the claims, the tone | M | 6.8.2, 4.4.x | a draft without the disclosure fails QA |
+| 6.8.4 | Posting: a new action type `community.external_reply` (public-facing) goes through the gateway to platforms whose API allows it: Reddit once approved, and Discord in servers that installed the app. Quora, Stack Exchange and blogs are "post it yourself": a person copies the draft, posts it and pastes the link, which the product records. Below L4 every reply needs approval. At L4 a reply is routine only in a source a person marked "replies welcome", with QA passed, at most a set number per source per day and once per thread. It is never routine in a source whose rules forbid brand or AI-written replies | M | 6.8.3 | a reply to a source marked "no AI-written replies" is refused at every level |
+| 6.8.5 | Outcomes: each posted reply's votes and answers (where the platform reports them), and referral visits from links tagged with UTM where links are allowed, into measurement | S | 6.8.4 | a reply's numbers name their source |
+| 6.8.6 | Studio "Conversations": found threads with their scores, drafts, approvals, posted replies and their numbers | M | 6.8.4 | browser test: draft, approve, post on a twin |
+
+### E6.9 Trending-topic pages, live fast
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 6.9.1 | Trend signals, scored in code:<br>- the site's rising Search Console queries (week over week, from stored numbers);<br>- Wikipedia page views for the brand's topics (public API);<br>- Google Trends once access is granted;<br>- the brand's own searches and bookings through the orders source (OD-19).<br>The opportunity engine (E3.3) gains a "trending topic" kind with its evidence | M | 3.3.x, 6.3.2 | a trend names the numbers it rests on, and missing numbers are never zero |
+| 6.9.2 | From trend to page: the opportunity becomes a brief, then master content (SEO writer), then a `website/blog_post` adaptation. Before it may go out:<br>- it is not a near-duplicate of a page the site already has (similarity over the stored site read);<br>- no other page of the site already ranks for its main query (cannibalization);<br>- its facts have sources;<br>- the site is within its daily quota of new trend pages (default 3), against scaled content abuse | M | 6.9.1, 6.4.1 | a near-duplicate of an existing page is refused with the page it repeats |
+| 6.9.3 | Auto-live: `website.publish_new_page` for a blog post is already routine at L4 (AUTONOMY_POLICY), so with QA passed and within the quota a brand at L4 gets trend pages live without a person; at L1 to L3 they wait for approval. A trend page whose trend faded and that got no clicks for a set number of days is proposed for an update or `noindex` | M | 6.9.2, 6.1.x | at L4 a page in quota goes live and is verified; the next one over quota waits |
+| 6.9.4 | Found at once: in the same execution that publishes the page and verifies it:<br>- the CMS's sitemap is read back with the page listed and its `lastmod` (WordPress core, Shopify and Webflow sitemaps list new pages themselves);<br>- Search Console resubmits the sitemap;<br>- IndexNow is told the URL (its key file served on the site);<br>- the site's `llms.txt` gains the page where the CMS can serve it.<br>`robots.txt` keeps its `Sitemap:` line but is a protected zone, so the product never changes its rules | M | 6.9.3, 6.2.x | a page missing from the sitemap read back is not "published" |
+| 6.9.5 | Studio "Trends": trends with their evidence, the pages made from them, their state and their numbers | M | 6.9.4 | browser test: a trend becomes a live page on a twin |
+
+### E6.10 More organic growth tools
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 6.10.1 | Internal links: once a page is live, the SEO agent proposes links to it from related pages, as site changes that respect protected zones | M | 6.9.4, 6.3.4 | a proposed link names its source page and anchor text |
+| 6.10.2 | Content refresh: a page that lost clicks or position over 28 days, from stored Search Console numbers, gets a refresh proposal | M | 6.3.2, 6.3.4 | the proposal shows the before and after numbers it rests on |
+| 6.10.3 | Cannibalization and gaps: queries where two of the site's pages compete, and queries with impressions but no fitting page, become opportunities | M | 6.3.2, 3.3.x | each names its queries and pages |
+| 6.10.4 | Structured data: JSON-LD for new pages (`Article`, `BreadcrumbList`, `Organization`), checked against schema.org types before publishing | S | 6.9.4 | invalid JSON-LD blocks the page |
+| 6.10.5 | Unlinked brand mentions: mentions found by discovery (6.8.2) that do not link to the brand become outreach drafts for a person; no automated email to third parties | S | 6.8.2 | a draft never sends itself |
+
 ## Phase 7 — Paid & commercial (task level, 2026-12-15)
 Planned 2026-12-15, once the P6 exit criteria passed in tests on the twins (live sites, the email provider and WhatsApp wait on the owner's access), by the owner's standing instruction to continue straight into later phases. P7 exit criteria are in DEVELOPMENT_ROADMAP.md. The first ad platforms follow OD-05 (India first, most prominent channels first): Meta (Facebook and Instagram) and Google Ads (Search and YouTube); LinkedIn Ads come after them and TikTok Ads stay out while TikTok is unavailable in India (OD-17).
 

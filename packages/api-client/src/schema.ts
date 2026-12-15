@@ -4265,6 +4265,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/trends": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Trends
+         * @description Newest window first, then by the newer window's impressions.
+         */
+        get: operations["list_trends_api_v1_orgs__org_id__brands__brand_id__trends_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/trends/detect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Detect Trends
+         * @description Compares the newest two weeks of the brand's Search Console queries (409
+         *     ``not_enough_days`` without rows on each of the 14 days). Kept once per window.
+         */
+        post: operations["detect_trends_api_v1_orgs__org_id__brands__brand_id__trends_detect_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/trends/{trend_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Trend */
+        get: operations["get_trend_api_v1_orgs__org_id__brands__brand_id__trends__trend_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/trends/{trend_id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dismiss Trend */
+        post: operations["dismiss_trend_api_v1_orgs__org_id__brands__brand_id__trends__trend_id__dismiss_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/trends/{trend_id}/opportunity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Opportunity From Trend
+         * @description Cites the trend as research (a source and a finding) and makes a ``trend``
+         *     opportunity linked to that finding; the trend becomes ``used``.
+         */
+        post: operations["opportunity_from_trend_api_v1_orgs__org_id__brands__brand_id__trends__trend_id__opportunity_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-broadcasts": {
         parameters: {
             query?: never;
@@ -8707,6 +8803,80 @@ export interface components {
              */
             status: "ok" | "failing";
         };
+        /** DetectIn */
+        DetectIn: {
+            /**
+             * Data Source Id
+             * @description Use one source when several report the brand's queries.
+             */
+            data_source_id?: string | null;
+            /**
+             * Realm
+             * @default live
+             * @enum {string}
+             */
+            realm: "live" | "demo" | "test";
+        };
+        /** DetectOut */
+        DetectOut: {
+            /**
+             * Considered
+             * @description Queries listed every day of the newer window with enough impressions.
+             */
+            considered: number;
+            /** Created */
+            created: components["schemas"]["TrendOut"][];
+            /**
+             * Current End
+             * Format: date
+             */
+            current_end: string;
+            /**
+             * Current Start
+             * Format: date
+             */
+            current_start: string;
+            /**
+             * Data Source Id
+             * Format: uuid
+             */
+            data_source_id: string;
+            /** Methodology */
+            methodology: string;
+            /** Min Growth */
+            min_growth: string;
+            /** Min Impressions */
+            min_impressions: number;
+            /** Notes */
+            notes: string[];
+            /**
+             * Partial
+             * @description Of those, listed on only some days of the week before.
+             */
+            partial: number;
+            /**
+             * Previous End
+             * Format: date
+             */
+            previous_end: string;
+            /**
+             * Previous Start
+             * Format: date
+             */
+            previous_start: string;
+            /** Provisional */
+            provisional: boolean;
+            /**
+             * Unchanged
+             * @description Trends of this window already kept.
+             */
+            unchanged: number;
+        };
+        /** DismissIn */
+        DismissIn: {
+            /** Reason */
+            reason: string;
+        };
         /** DocumentLimits */
         DocumentLimits: {
             /** Max Bytes */
@@ -10569,6 +10739,11 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "topic" | "trend";
             /** Objective Ids */
             objective_ids: string[];
             /**
@@ -10590,6 +10765,11 @@ export interface components {
             status_reason: string | null;
             /** Topic */
             topic: string;
+            /**
+             * Trend Signal Id
+             * @description The trend it was made from (kind trend).
+             */
+            trend_signal_id: string | null;
             /**
              * Updated At
              * Format: date-time
@@ -14760,6 +14940,131 @@ export interface components {
             }[];
             /** Truncated */
             truncated: boolean;
+        };
+        /** TrendOpportunityIn */
+        TrendOpportunityIn: {
+            /** Audience Fit */
+            audience_fit?: number | null;
+            /** Audience Segment Ids */
+            audience_segment_ids?: string[];
+            /** Effort */
+            effort?: number | null;
+            /** Objective Ids */
+            objective_ids?: string[];
+            /**
+             * Relevance
+             * @description A person's judgment of how relevant the trend is to the brand, 0 to 1.
+             */
+            relevance: number | string;
+            /** Risk Level */
+            risk_level?: number | null;
+        };
+        /** TrendOut */
+        TrendOut: {
+            /**
+             * Clicks
+             * @description Clicks in the newer window.
+             */
+            clicks: number | null;
+            /**
+             * Computed At
+             * Format: date-time
+             */
+            computed_at: string;
+            /**
+             * Current Days
+             * @description Days of the newer window the source listed it.
+             */
+            current_days: number;
+            /**
+             * Current End
+             * Format: date
+             */
+            current_end: string;
+            /**
+             * Current Start
+             * Format: date
+             */
+            current_start: string;
+            /** Current Value */
+            current_value: number;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Data Source Id
+             * Format: uuid
+             */
+            data_source_id: string;
+            /**
+             * Evidence
+             * @description The numbers it rests on, in words.
+             */
+            evidence: string;
+            /**
+             * Growth
+             * @description (current - previous) / previous; 1.25 is +125%.
+             */
+            growth: string | null;
+            /**
+             * Growth Reason
+             * @description Why growth is unavailable.
+             */
+            growth_reason: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "rising" | "emerging";
+            /**
+             * Measure
+             * @constant
+             */
+            measure: "impressions";
+            /** Methodology */
+            methodology: string;
+            /** Previous Clicks */
+            previous_clicks: number | null;
+            /** Previous Days */
+            previous_days: number;
+            /**
+             * Previous End
+             * Format: date
+             */
+            previous_end: string;
+            /**
+             * Previous Start
+             * Format: date
+             */
+            previous_start: string;
+            /**
+             * Previous Value
+             * @description Null: not listed in the previous window, which is not zero.
+             */
+            previous_value: number | null;
+            /**
+             * Provisional
+             * @description The source may still revise these numbers.
+             */
+            provisional: boolean;
+            /**
+             * Source
+             * @constant
+             */
+            source: "search_console";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "dismissed" | "used";
+            /** Status Reason */
+            status_reason: string | null;
+            /** Term */
+            term: string;
         };
         /** TriageOut */
         TriageOut: {
@@ -25535,6 +25840,184 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SuppressedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_trends_api_v1_orgs__org_id__brands__brand_id__trends_get: {
+        parameters: {
+            query?: {
+                status?: ("new" | "dismissed" | "used") | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrendOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    detect_trends_api_v1_orgs__org_id__brands__brand_id__trends_detect_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DetectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_trend_api_v1_orgs__org_id__brands__brand_id__trends__trend_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trend_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrendOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dismiss_trend_api_v1_orgs__org_id__brands__brand_id__trends__trend_id__dismiss_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trend_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DismissIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrendOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    opportunity_from_trend_api_v1_orgs__org_id__brands__brand_id__trends__trend_id__opportunity_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trend_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrendOpportunityIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityOut"];
                 };
             };
             /** @description Validation Error */

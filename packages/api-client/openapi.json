@@ -443,6 +443,322 @@
         "title": "ActivityOut",
         "type": "object"
       },
+      "AdCampaignOut": {
+        "properties": {
+          "adaptation_id": {
+            "format": "uuid",
+            "title": "Adaptation Id",
+            "type": "string"
+          },
+          "audience": {
+            "additionalProperties": true,
+            "title": "Audience",
+            "type": "object"
+          },
+          "brand_id": {
+            "format": "uuid",
+            "title": "Brand Id",
+            "type": "string"
+          },
+          "budget_kind": {
+            "title": "Budget Kind",
+            "type": "string"
+          },
+          "budget_minor": {
+            "title": "Budget Minor",
+            "type": "integer"
+          },
+          "campaign_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campaign Id"
+          },
+          "cancelled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled At"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/mos__api__ads_routes__CheckOut"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "checks_passed": {
+            "title": "Checks Passed",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "format": "uuid",
+            "title": "Created By",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "first_day": {
+            "format": "date",
+            "title": "First Day",
+            "type": "string"
+          },
+          "hypothesis": {
+            "title": "Hypothesis",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "integration_account_id": {
+            "format": "uuid",
+            "title": "Integration Account Id",
+            "type": "string"
+          },
+          "kpi_key": {
+            "title": "Kpi Key",
+            "type": "string"
+          },
+          "last_day": {
+            "format": "date",
+            "title": "Last Day",
+            "type": "string"
+          },
+          "most_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it could cost by the platform's own rules: what launch reserves. None when the account no longer runs paid campaigns.",
+            "title": "Most Minor"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "objective": {
+            "title": "Objective",
+            "type": "string"
+          },
+          "platform_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platform Ref"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "launching",
+              "active",
+              "paused",
+              "ended",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "time_zone": {
+            "description": "The ad account's, as the platform reports it.",
+            "title": "Time Zone",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "brand_id",
+          "integration_account_id",
+          "channel",
+          "adaptation_id",
+          "campaign_id",
+          "name",
+          "objective",
+          "hypothesis",
+          "kpi_key",
+          "audience",
+          "budget_kind",
+          "budget_minor",
+          "currency",
+          "most_minor",
+          "first_day",
+          "last_day",
+          "time_zone",
+          "status",
+          "platform_ref",
+          "checks",
+          "checks_passed",
+          "checked_at",
+          "data_realm",
+          "version",
+          "created_by",
+          "created_at",
+          "updated_at",
+          "cancelled_at"
+        ],
+        "title": "AdCampaignOut",
+        "type": "object"
+      },
+      "AdDecisionOut": {
+        "properties": {
+          "action_request_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action Request Id"
+          },
+          "ad_campaign_id": {
+            "format": "uuid",
+            "title": "Ad Campaign Id",
+            "type": "string"
+          },
+          "change": {
+            "additionalProperties": true,
+            "title": "Change",
+            "type": "object"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_refs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Data Refs",
+            "type": "array"
+          },
+          "evaluate_after": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evaluate After"
+          },
+          "expected_outcome": {
+            "$ref": "#/components/schemas/OutcomeOut"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "observed_outcome": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed Outcome"
+          },
+          "proposed_by_ref": {
+            "title": "Proposed By Ref",
+            "type": "string"
+          },
+          "proposed_by_type": {
+            "title": "Proposed By Type",
+            "type": "string"
+          },
+          "rationale": {
+            "title": "Rationale",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "ad_campaign_id",
+          "kind",
+          "change",
+          "rationale",
+          "data_refs",
+          "expected_outcome",
+          "observed_outcome",
+          "status",
+          "action_request_id",
+          "proposed_by_type",
+          "proposed_by_ref",
+          "evaluate_after",
+          "created_at"
+        ],
+        "title": "AdDecisionOut",
+        "type": "object"
+      },
       "AdaptationIn": {
         "additionalProperties": false,
         "properties": {
@@ -2370,56 +2686,6 @@
           "upload"
         ],
         "title": "AssetVersionUploadStarted",
-        "type": "object"
-      },
-      "AudienceIn": {
-        "properties": {
-          "definition": {
-            "additionalProperties": true,
-            "default": {},
-            "title": "Definition",
-            "type": "object"
-          },
-          "description": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Description"
-          },
-          "journey_stage": {
-            "anyOf": [
-              {
-                "enum": [
-                  "awareness",
-                  "consideration",
-                  "conversion",
-                  "retention",
-                  "advocacy"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Journey Stage"
-          },
-          "name": {
-            "maxLength": 200,
-            "minLength": 1,
-            "title": "Name",
-            "type": "string"
-          }
-        },
-        "required": [
-          "name"
-        ],
-        "title": "AudienceIn",
         "type": "object"
       },
       "AudienceOut": {
@@ -5160,35 +5426,47 @@
         "title": "CalendarRevisionOut",
         "type": "object"
       },
-      "CampaignIn": {
-        "additionalProperties": false,
+      "CampaignChangeIn": {
         "properties": {
-          "campaign_type": {
-            "enum": [
-              "always_on",
-              "launch",
-              "seasonal",
-              "promotion",
-              "brand_building",
-              "performance",
-              "other"
-            ],
-            "title": "Campaign Type",
-            "type": "string"
-          },
-          "description": {
+          "audience": {
             "anyOf": [
               {
-                "maxLength": 5000,
+                "$ref": "#/components/schemas/mos__ads__campaigns__AudienceIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "budget_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "daily",
+                  "lifetime"
+                ],
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Description"
+            "title": "Budget Kind"
           },
-          "end_date": {
+          "budget_minor": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 1000000000000000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Minor"
+          },
+          "first_day": {
             "anyOf": [
               {
                 "format": "date",
@@ -5198,73 +5476,68 @@
                 "type": "null"
               }
             ],
-            "description": "Included; none = open-ended.",
-            "title": "End Date"
+            "title": "First Day"
           },
-          "kpi_keys": {
-            "description": "Keys of the KPI registry.",
-            "items": {
-              "maxLength": 60,
-              "minLength": 1,
-              "type": "string"
-            },
-            "maxItems": 10,
-            "title": "Kpi Keys",
-            "type": "array"
+          "hypothesis": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hypothesis"
+          },
+          "last_day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Day"
           },
           "name": {
-            "maxLength": 200,
-            "minLength": 1,
-            "title": "Name",
-            "type": "string"
-          },
-          "objective_ids": {
-            "items": {
-              "format": "uuid",
-              "type": "string"
-            },
-            "maxItems": 10,
-            "title": "Objective Ids",
-            "type": "array"
-          },
-          "parent_id": {
             "anyOf": [
               {
-                "format": "uuid",
+                "maxLength": 200,
+                "minLength": 1,
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Up to 4 levels; inside the parent's dates.",
-            "title": "Parent Id"
+            "title": "Name"
           },
-          "start_date": {
-            "format": "date",
-            "title": "Start Date",
-            "type": "string"
-          },
-          "strategy_id": {
+          "objective": {
             "anyOf": [
               {
-                "format": "uuid",
+                "maxLength": 60,
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "An approved strategy version.",
-            "title": "Strategy Id"
+            "title": "Objective"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
           }
         },
         "required": [
-          "name",
-          "campaign_type",
-          "start_date"
+          "version"
         ],
-        "title": "CampaignIn",
+        "title": "CampaignChangeIn",
         "type": "object"
       },
       "CampaignMessageOut": {
@@ -6142,51 +6415,6 @@
         "title": "ChannelStateOut",
         "type": "object"
       },
-      "CheckOut": {
-        "properties": {
-          "check": {
-            "title": "Check",
-            "type": "string"
-          },
-          "findings": {
-            "items": {
-              "$ref": "#/components/schemas/FindingOut"
-            },
-            "title": "Findings",
-            "type": "array"
-          },
-          "outcome": {
-            "enum": [
-              "passed",
-              "failed",
-              "warned"
-            ],
-            "title": "Outcome",
-            "type": "string"
-          },
-          "severity": {
-            "enum": [
-              "error",
-              "warning"
-            ],
-            "title": "Severity",
-            "type": "string"
-          },
-          "version": {
-            "title": "Version",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "check",
-          "version",
-          "severity",
-          "outcome",
-          "findings"
-        ],
-        "title": "CheckOut",
-        "type": "object"
-      },
       "ChecksOut": {
         "properties": {
           "at": {
@@ -6196,7 +6424,7 @@
           },
           "checks": {
             "items": {
-              "$ref": "#/components/schemas/CheckOut"
+              "$ref": "#/components/schemas/mos__api__website_routes__CheckOut"
             },
             "title": "Checks",
             "type": "array"
@@ -8547,6 +8775,22 @@
           "url"
         ],
         "title": "DownloadOut",
+        "type": "object"
+      },
+      "DraftOut": {
+        "properties": {
+          "campaign": {
+            "$ref": "#/components/schemas/AdCampaignOut"
+          },
+          "launch": {
+            "$ref": "#/components/schemas/AdDecisionOut"
+          }
+        },
+        "required": [
+          "campaign",
+          "launch"
+        ],
+        "title": "DraftOut",
         "type": "object"
       },
       "EmailCampaignIn": {
@@ -14229,6 +14473,110 @@
           }
         },
         "title": "OrganizationUpdate",
+        "type": "object"
+      },
+      "OutcomeIn": {
+        "description": "What the decision expects of the campaign's KPI, and by when.",
+        "properties": {
+          "change_percent": {
+            "anyOf": [
+              {
+                "maximum": 1000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Percent"
+          },
+          "direction": {
+            "enum": [
+              "increase",
+              "decrease",
+              "at_most",
+              "at_least"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "kpi_key": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Kpi Key",
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "pattern": "^-?\\d{1,12}(\\.\\d{1,6})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "within_days": {
+            "maximum": 90.0,
+            "minimum": 1.0,
+            "title": "Within Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kpi_key",
+          "direction",
+          "within_days"
+        ],
+        "title": "OutcomeIn",
+        "type": "object"
+      },
+      "OutcomeOut": {
+        "properties": {
+          "change_percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Percent"
+          },
+          "direction": {
+            "title": "Direction",
+            "type": "string"
+          },
+          "kpi_key": {
+            "title": "Kpi Key",
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "within_days": {
+            "title": "Within Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kpi_key",
+          "direction",
+          "within_days"
+        ],
+        "title": "OutcomeOut",
         "type": "object"
       },
       "OutsideHours": {
@@ -23945,6 +24293,20 @@
         "title": "ValidationError",
         "type": "object"
       },
+      "VersionIn": {
+        "properties": {
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "title": "VersionIn",
+        "type": "object"
+      },
       "VersionRef": {
         "properties": {
           "id": {
@@ -24868,6 +25230,189 @@
         "title": "ZoneOut",
         "type": "object"
       },
+      "mos__ads__campaigns__AudienceIn": {
+        "properties": {
+          "age_max": {
+            "default": 65,
+            "description": "65 means 65 and over.",
+            "maximum": 65.0,
+            "minimum": 13.0,
+            "title": "Age Max",
+            "type": "integer"
+          },
+          "age_min": {
+            "default": 18,
+            "maximum": 65.0,
+            "minimum": 13.0,
+            "title": "Age Min",
+            "type": "integer"
+          },
+          "languages": {
+            "description": "ISO 639.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Languages",
+            "type": "array"
+          },
+          "locations": {
+            "description": "ISO 3166-1 alpha-2.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Locations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "locations"
+        ],
+        "title": "AudienceIn",
+        "type": "object"
+      },
+      "mos__ads__campaigns__CampaignIn": {
+        "properties": {
+          "adaptation_id": {
+            "format": "uuid",
+            "title": "Adaptation Id",
+            "type": "string"
+          },
+          "audience": {
+            "$ref": "#/components/schemas/mos__ads__campaigns__AudienceIn"
+          },
+          "budget_kind": {
+            "enum": [
+              "daily",
+              "lifetime"
+            ],
+            "title": "Budget Kind",
+            "type": "string"
+          },
+          "budget_minor": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000000000000.0,
+            "title": "Budget Minor",
+            "type": "integer"
+          },
+          "campaign_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The planning campaign.",
+            "title": "Campaign Id"
+          },
+          "currency": {
+            "description": "The ad account's currency.",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "first_day": {
+            "format": "date",
+            "title": "First Day",
+            "type": "string"
+          },
+          "hypothesis": {
+            "maxLength": 1000,
+            "minLength": 10,
+            "title": "Hypothesis",
+            "type": "string"
+          },
+          "integration_account_id": {
+            "format": "uuid",
+            "title": "Integration Account Id",
+            "type": "string"
+          },
+          "kpi_key": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Kpi Key",
+            "type": "string"
+          },
+          "last_day": {
+            "format": "date",
+            "title": "Last Day",
+            "type": "string"
+          },
+          "launch": {
+            "$ref": "#/components/schemas/mos__ads__campaigns__DecisionIn",
+            "description": "Why launch it, on what data, expecting what."
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "objective": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The platform's own; its first by default.",
+            "title": "Objective"
+          }
+        },
+        "required": [
+          "integration_account_id",
+          "adaptation_id",
+          "name",
+          "hypothesis",
+          "kpi_key",
+          "audience",
+          "budget_kind",
+          "budget_minor",
+          "currency",
+          "first_day",
+          "last_day",
+          "launch"
+        ],
+        "title": "CampaignIn",
+        "type": "object"
+      },
+      "mos__ads__campaigns__DecisionIn": {
+        "properties": {
+          "data_refs": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Data Refs",
+            "type": "array"
+          },
+          "expected_outcome": {
+            "$ref": "#/components/schemas/OutcomeIn"
+          },
+          "rationale": {
+            "maxLength": 2000,
+            "minLength": 10,
+            "title": "Rationale",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rationale",
+          "data_refs",
+          "expected_outcome"
+        ],
+        "title": "DecisionIn",
+        "type": "object"
+      },
       "mos__api__adaptation_production_routes__TargetIn": {
         "additionalProperties": false,
         "properties": {
@@ -24972,6 +25517,79 @@
         "title": "TargetOut",
         "type": "object"
       },
+      "mos__api__ads_routes__CheckOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "passed",
+          "message"
+        ],
+        "title": "CheckOut",
+        "type": "object"
+      },
+      "mos__api__bi_schemas__AudienceIn": {
+        "properties": {
+          "definition": {
+            "additionalProperties": true,
+            "default": {},
+            "title": "Definition",
+            "type": "object"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "journey_stage": {
+            "anyOf": [
+              {
+                "enum": [
+                  "awareness",
+                  "consideration",
+                  "conversion",
+                  "retention",
+                  "advocacy"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Journey Stage"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "AudienceIn",
+        "type": "object"
+      },
       "mos__api__bi_schemas__ImportOut": {
         "properties": {
           "created": {
@@ -24997,6 +25615,113 @@
           "errors"
         ],
         "title": "ImportOut",
+        "type": "object"
+      },
+      "mos__api__campaign_routes__CampaignIn": {
+        "additionalProperties": false,
+        "properties": {
+          "campaign_type": {
+            "enum": [
+              "always_on",
+              "launch",
+              "seasonal",
+              "promotion",
+              "brand_building",
+              "performance",
+              "other"
+            ],
+            "title": "Campaign Type",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 5000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Included; none = open-ended.",
+            "title": "End Date"
+          },
+          "kpi_keys": {
+            "description": "Keys of the KPI registry.",
+            "items": {
+              "maxLength": 60,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Kpi Keys",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "objective_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Objective Ids",
+            "type": "array"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Up to 4 levels; inside the parent's dates.",
+            "title": "Parent Id"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "strategy_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An approved strategy version.",
+            "title": "Strategy Id"
+          }
+        },
+        "required": [
+          "name",
+          "campaign_type",
+          "start_date"
+        ],
+        "title": "CampaignIn",
         "type": "object"
       },
       "mos__api__contacts_routes__ImportOut": {
@@ -25380,6 +26105,51 @@
           "results"
         ],
         "title": "SearchOut",
+        "type": "object"
+      },
+      "mos__api__website_routes__CheckOut": {
+        "properties": {
+          "check": {
+            "title": "Check",
+            "type": "string"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/FindingOut"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "outcome": {
+            "enum": [
+              "passed",
+              "failed",
+              "warned"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "check",
+          "version",
+          "severity",
+          "outcome",
+          "findings"
+        ],
+        "title": "CheckOut",
         "type": "object"
       },
       "mos__api__website_routes__DecisionIn": {
@@ -26218,6 +26988,550 @@
         "summary": "List Action Requests",
         "tags": [
           "governance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns": {
+      "get": {
+        "description": "Newest first.",
+        "operationId": "list_ad_campaigns_api_v1_orgs__org_id__brands__brand_id__ad_campaigns_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "draft",
+                    "launching",
+                    "active",
+                    "paused",
+                    "ended",
+                    "failed",
+                    "cancelled"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AdCampaignOut"
+                  },
+                  "title": "Response List Ad Campaigns Api V1 Orgs  Org Id  Brands  Brand Id  Ad Campaigns Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Ad Campaigns",
+        "tags": [
+          "ads"
+        ]
+      },
+      "post": {
+        "description": "A draft campaign from approved creative, with its proposed launch decision. 404 for\nan account, content or planning campaign not of this brand; 409\n``integration_not_connected``; 422 ``not_an_ad_account``, ``currency_mismatch``,\n``unknown_objective``, ``budget_kind_not_offered``, ``unknown_kpi``,\n``invalid_schedule``, ``unknown_data_ref``, or a launch without its rationale, data\nrefs or expected outcome.",
+        "operationId": "draft_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mos__ads__campaigns__CampaignIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Draft Ad Campaign",
+        "tags": [
+          "ads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}": {
+      "get": {
+        "operationId": "get_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdCampaignOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Ad Campaign",
+        "tags": [
+          "ads"
+        ]
+      },
+      "patch": {
+        "description": "Change a draft (names the version read); its checks run again. 409 ``not_a_draft``,\n``version_conflict``; 422 as for a draft.",
+        "operationId": "change_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignChangeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdCampaignOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Ad Campaign",
+        "tags": [
+          "ads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/cancel": {
+      "post": {
+        "description": "Drop a draft; its proposed launch is withdrawn. 409 ``not_a_draft``,\n``version_conflict``.",
+        "operationId": "cancel_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdCampaignOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Ad Campaign",
+        "tags": [
+          "ads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/checks": {
+      "post": {
+        "description": "Run a draft's policy checks again. 409 ``not_a_draft``.",
+        "operationId": "recheck_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__checks_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdCampaignOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Recheck Ad Campaign",
+        "tags": [
+          "ads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/decisions": {
+      "get": {
+        "description": "Oldest first: the launch, then every change.",
+        "operationId": "list_ad_decisions_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__decisions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AdDecisionOut"
+                  },
+                  "title": "Response List Ad Decisions Api V1 Orgs  Org Id  Brands  Brand Id  Ad Campaigns  Campaign Id  Decisions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Ad Decisions",
+        "tags": [
+          "ads"
         ]
       }
     },
@@ -28585,7 +29899,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AudienceIn"
+                "$ref": "#/components/schemas/mos__api__bi_schemas__AudienceIn"
               }
             }
           },
@@ -28722,7 +30036,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AudienceIn"
+                "$ref": "#/components/schemas/mos__api__bi_schemas__AudienceIn"
               }
             }
           },
@@ -30130,7 +31444,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CampaignIn"
+                "$ref": "#/components/schemas/mos__api__campaign_routes__CampaignIn"
               }
             }
           },

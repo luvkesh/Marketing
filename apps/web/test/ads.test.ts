@@ -1,0 +1,161 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  adAccounts,
+  budgetLine,
+  creativeLabel,
+  decisionBody,
+  decisionKinds,
+  draftBody,
+  expectedLine,
+  learning,
+  observedLine,
+  refsOf,
+} from "@/lib/ads";
+
+const form = (fields: Record<string, string>): FormData => {
+  const f = new FormData();
+  for (const [k, v] of Object.entries(fields)) f.set(k, v);
+  return f;
+};
+
+const why = (prefix = "", over: Record<string, string> = {}): Record<string, string> => ({
+  [`${prefix}rationale`]: "Clicks got cheaper after the first week.",
+  [`${prefix}data_refs`]: "kpi:cpc, kpi:cpc,\nspend:0193",
+  [`${prefix}kpi_key`]: "cpc",
+  [`${prefix}direction`]: "decrease",
+  [`${prefix}by`]: "20",
+  [`${prefix}within_days`]: "7",
+  ...over,
+});
+
+describe("ads", () => {
+  it("offers only connected accounts on platforms that make paid campaigns", () => {
+    const accounts = [
+      { id: "1", platform: "simulated_meta_ads", status: "connected", display_name: "Meta" },
+      { id: "2", platform: "simulated_meta_ads", status: "revoked", display_name: "Old" },
+      { id: "3", platform: "simulated_linkedin", status: "connected", display_name: "Page" },
+    ];
+    const connectors = [
+      { platform: "simulated_meta_ads", actions: ["ads.create_campaign", "ads.pause"] },
+      { platform: "simulated_linkedin", actions: ["social.publish"] },
+    ];
+    expect(adAccounts(accounts, connectors).map((a) => a.id)).toEqual(["1"]);
+  });
+
+  it("says a budget and an expected outcome in words", () => {
+    expect(budgetLine({ budget_kind: "daily", budget_minor: 200_000, currency: "INR" })).toBe("₹2,000.00 a day");
+    expect(budgetLine({ budget_kind: "lifetime", budget_minor: 2_000_000, currency: "INR" })).toBe("₹20,000.00 in total");
+    expect(expectedLine({ kpi_key: "cpc", direction: "decrease", change_percent: 20, within_days: 7 })).toBe(
+      "CPC goes down by 20% within 7 days",
+    );
+    expect(expectedLine({ kpi_key: "ctr", direction: "at_least", target: "1.5", within_days: 1 })).toBe("CTR is at least 1.5 within 1 day");
+  });
+
+  it("shows what happened, or why it is unavailable", () => {
+    expect(observedLine(null)).toBeNull();
+    expect(
+      observedLine({
+        after: { value: "0.95" },
+        before: { value: "1.20" },
+        change_percent: "-20.83",
+        met: true,
+        classification: "calculated",
+      }),
+    ).toEqual({ text: "0.95 (was 1.20, -20.83%): met, calculated", tone: "success" });
+    expect(observedLine({ after: { value: "14.00" }, met: false, classification: "calculated" })).toEqual({
+      text: "14.00: not met, calculated",
+      tone: "danger",
+    });
+    expect(observedLine({ after: { value: null, reason: "no spend read" }, met: null, reason: null })?.text).toBe(
+      "Unavailable: no spend read",
+    );
+  });
+
+  it("reads refs once each, trimmed", () => {
+    expect(refsOf(" kpi:cpc, kpi:cpc,\nspend:1 ,, ")).toEqual(["kpi:cpc", "spend:1"]);
+  });
+
+  it("builds a draft with its launch decision, money in minor units", () => {
+    const body = draftBody(
+      form({
+        integration_account_id: "acc",
+        adaptation_id: "ad",
+        name: " Monsoon ",
+        objective: "",
+        hypothesis: "Saved posts bring cheap clicks.",
+        kpi_key: "cpc",
+        locations: "IN, in",
+        languages: "en",
+        age_min: "21",
+        age_max: "45",
+        budget_kind: "daily",
+        budget: "2,000.50",
+        currency: "inr",
+        first_day: "2090-01-01",
+        last_day: "2090-01-14",
+        ...why("launch_", { launch_direction: "at_most", launch_by: "12.50" }),
+      }),
+    );
+    expect(body).toMatchObject({
+      name: "Monsoon",
+      budget_minor: 200_050,
+      currency: "INR",
+      budget_kind: "daily",
+      audience: { locations: ["IN", "in"], age_min: 21, age_max: 45, languages: ["en"] },
+      launch: {
+        data_refs: ["kpi:cpc", "spend:0193"],
+        expected_outcome: { kpi_key: "cpc", direction: "at_most", target: "12.50", within_days: 7 },
+      },
+    });
+    expect("objective" in body).toBe(false);
+    expect(draftBody(form({ budget: "20.123", currency: "INR" }))).toEqual({
+      error: "Write the budget as an amount in INR, such as 2000.",
+    });
+  });
+
+  it("refuses a decision without a measure it can be judged by", () => {
+    expect(decisionBody(form({ kind: "pause", version: "3", ...why("", { by: "twenty" }) }), "INR")).toEqual({
+      error: "Say by how many percent, as a whole number.",
+    });
+    expect(decisionBody(form({ kind: "pause", version: "3", ...why("", { direction: "at_most", by: "cheap" }) }), "INR")).toEqual({
+      error: "Give the value it should reach, such as 85.50.",
+    });
+    expect(decisionBody(form({ kind: "pause", version: "3", ...why("", { within_days: "0" }) }), "INR")).toEqual({
+      error: "Give the days, from 1 to 90.",
+    });
+  });
+
+  it("sends a new budget only with a budget change", () => {
+    const pause = decisionBody(form({ kind: "pause", version: "3", budget: "999", ...why() }), "INR");
+    expect(pause).toMatchObject({ kind: "pause", version: 3, expected_outcome: { change_percent: 20 } });
+    expect("budget_minor" in pause).toBe(false);
+    expect(decisionBody(form({ kind: "budget_change", version: "3", budget: "2500", ...why() }), "INR")).toMatchObject({
+      budget_minor: 250_000,
+    });
+    expect(decisionBody(form({ kind: "budget_change", version: "3", budget: "", ...why() }), "INR")).toEqual({
+      error: "Write the new budget as an amount in INR, such as 2500.",
+    });
+  });
+
+  it("offers the decisions the campaign can take now", () => {
+    expect(decisionKinds("active", true)).toEqual(["pause"]);
+    expect(decisionKinds("active", false)).toEqual(["pause", "budget_change"]);
+    expect(decisionKinds("paused", false)).toEqual(["resume", "budget_change"]);
+    expect(decisionKinds("draft", false)).toEqual([]);
+    expect(decisionKinds("ended", false)).toEqual([]);
+    const now = new Date("2090-01-05T00:00:00Z");
+    expect(learning({ learning_until: "2090-01-08T00:00:00Z" }, now)).toBe(true);
+    expect(learning({ learning_until: "2090-01-01T00:00:00Z" }, now)).toBe(false);
+    expect(learning({ learning_until: null }, now)).toBe(false);
+  });
+
+  it("names creative by channel, format and its first words", () => {
+    expect(creativeLabel({ channel: "linkedin", format: "post", copy: { text: "Five hill stations" } })).toBe(
+      "linkedin post: Five hill stations",
+    );
+    expect(creativeLabel({ channel: "instagram", format: "feed_post", copy: { text: "x".repeat(80) } })).toBe(
+      `instagram feed post: ${"x".repeat(59)}…`,
+    );
+  });
+});

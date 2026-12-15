@@ -384,6 +384,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/spend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Ad Campaign Spend
+         * @description What the platform reported the campaign spent, day by day, as the ledger keeps it
+         *     (backlog 7.1.3): a day is estimated until the platform stops revising it. Nothing is
+         *     listed before it launched, and a day not read is missing, not zero.
+         */
+        get: operations["get_ad_campaign_spend_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__spend_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-decisions/{decision_id}": {
         parameters: {
             query?: never;
@@ -5336,6 +5358,37 @@ export interface components {
             requests: number;
             /** Status */
             status: string;
+        };
+        /** AdSpendOut */
+        AdSpendOut: {
+            /** Confirmed Minor */
+            confirmed_minor: number;
+            /** Currency */
+            currency: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Days
+             * @description Oldest first; a day not read is not listed.
+             */
+            days: components["schemas"]["SpendDayOut"][];
+            /** Estimated Minor */
+            estimated_minor: number;
+            /**
+             * Last Read At
+             * @description None: nothing read yet.
+             */
+            last_read_at: string | null;
+            /**
+             * Most Minor
+             * @description What it could cost by the platform's rules.
+             */
+            most_minor: number | null;
+            /**
+             * Spent Minor
+             * @description Estimated and confirmed.
+             */
+            spent_minor: number;
         };
         /** AdaptationIn */
         AdaptationIn: {
@@ -13568,6 +13621,33 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** SpendDayOut */
+        SpendDayOut: {
+            /** Amount Minor */
+            amount_minor: number;
+            /**
+             * Day
+             * Format: date
+             * @description A day of the ad account's time zone.
+             */
+            day: string;
+            /**
+             * Kind
+             * @description Estimated while the platform may still revise the day.
+             * @enum {string}
+             */
+            kind: "estimated" | "confirmed";
+            /**
+             * Read At
+             * Format: date-time
+             */
+            read_at: string;
+            /**
+             * Revisions
+             * @description How many times a later read changed the amount.
+             */
+            revisions: number;
+        };
         /** StatusChange */
         StatusChange: {
             /** Reason */
@@ -15786,6 +15866,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdCampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_ad_campaign_spend_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__spend_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdSpendOut"];
                 };
             };
             /** @description Validation Error */

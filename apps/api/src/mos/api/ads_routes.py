@@ -1,10 +1,10 @@
 """Paid campaigns and their decisions (backlog 7.4.1 to 7.4.3): drafts from approved
 creative, each with its launch decision (rationale, data refs, expected outcome) and policy
-checks, their launch through the Action Gateway and the connector worker, and decisions to
-pause or resume them."""
+checks, their launch through the Action Gateway and the connector worker, what they spent,
+and decisions to pause or resume them or change their budget."""
 
 from datetime import date, datetime
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, cast
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
@@ -108,6 +108,27 @@ class AdDecisionOut(BaseModel):
     reason: str | None = Field(description="Why it stopped, or what it waits on.")
     executed_at: datetime | None
     created_at: datetime
+
+
+class SpendDayOut(BaseModel):
+    day: date = Field(description="A day of the ad account's time zone.")
+    amount_minor: int
+    kind: Literal["estimated", "confirmed"] = Field(
+        description="Estimated while the platform may still revise the day."
+    )
+    revisions: int = Field(description="How many times a later read changed the amount.")
+    read_at: datetime
+
+
+class AdSpendOut(BaseModel):
+    currency: str
+    estimated_minor: int
+    confirmed_minor: int
+    spent_minor: int = Field(description="Estimated and confirmed.")
+    most_minor: int | None = Field(description="What it could cost by the platform's rules.")
+    data_realm: str
+    last_read_at: datetime | None = Field(description="None: nothing read yet.")
+    days: list[SpendDayOut] = Field(description="Oldest first; a day not read is not listed.")
 
 
 class DraftOut(BaseModel):
@@ -232,6 +253,38 @@ async def list_ad_decisions(campaign_id: UUID, s: Read, maker: Maker) -> list[Ad
     async with tenant_session(s.ctx, maker) as session:
         c = await campaigns.get(session, s.brand_id, campaign_id)
         return [_decision(d) for d in await campaigns.decisions(session, c.id)]
+
+
+@router.get("/brands/{brand_id}/ad-campaigns/{campaign_id}/spend", response_model=AdSpendOut)
+async def get_ad_campaign_spend(campaign_id: UUID, s: Read, maker: Maker) -> AdSpendOut:
+    """What the platform reported the campaign spent, day by day, as the ledger keeps it
+    (backlog 7.1.3): a day is estimated until the platform stops revising it. Nothing is
+    listed before it launched, and a day not read is missing, not zero."""
+    async with tenant_session(s.ctx, maker) as session:
+        c = await campaigns.get(session, s.brand_id, campaign_id)
+        rows = await campaigns.spend(session, c)
+        out = await _out(session, c)
+        estimated = sum(r.amount_minor for r in rows if r.kind == "estimated")
+        confirmed = sum(r.amount_minor for r in rows if r.kind == "confirmed")
+        return AdSpendOut(
+            currency=c.currency,
+            estimated_minor=estimated,
+            confirmed_minor=confirmed,
+            spent_minor=estimated + confirmed,
+            most_minor=out.most_minor,
+            data_realm=c.data_realm,
+            last_read_at=max((r.read_at for r in rows), default=None),
+            days=[
+                SpendDayOut(
+                    day=r.day,
+                    amount_minor=r.amount_minor,
+                    kind=cast("Literal['estimated', 'confirmed']", r.kind),
+                    revisions=r.revisions,
+                    read_at=r.read_at,
+                )
+                for r in rows
+            ],
+        )
 
 
 @router.patch("/brands/{brand_id}/ad-campaigns/{campaign_id}", response_model=AdCampaignOut)

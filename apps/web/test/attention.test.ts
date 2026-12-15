@@ -45,6 +45,42 @@ describe("attentionItems", () => {
     ]);
   });
 
+  it("puts hard budgets the reported spend reached first, linked to the budget", () => {
+    const stop = {
+      id: "s1",
+      budget_id: "b1",
+      budget_name: "Paid media",
+      window_end: "2027-02-01",
+      currency: "INR",
+      limit_minor: 5_000_000,
+      spent_minor: 5_231_000,
+      paused: 2,
+      failed: 1,
+      settled_at: "2027-01-10T10:00:00Z",
+    };
+    const items = attentionItems([{ status: "failed", reason: "x" }], [], "/b", undefined, [], [
+      stop,
+      { ...stop, id: "s2", paused: 0, failed: 0, settled_at: null },
+    ]);
+    expect(items.slice(0, 2)).toEqual([
+      {
+        key: "stop-s1",
+        label: "budget spent",
+        text: "The hard budget Paid media is spent until 31 Jan (₹52,310.00 of ₹50,000.00). 2 campaigns paused, 1 could not be: they resume once it is raised.",
+        href: "/b/budgets/b1",
+        tone: "danger",
+      },
+      {
+        key: "stop-s2",
+        label: "budget spent",
+        text: "The hard budget Paid media is spent until 31 Jan (₹52,310.00 of ₹50,000.00). Its campaigns are being paused: they resume once it is raised.",
+        href: "/b/budgets/b1",
+        tone: "danger",
+      },
+    ]);
+    expect(items[2]?.key).not.toMatch(/^stop-/);
+  });
+
   it("is empty when nothing waits", () => {
     expect(attentionItems([{ status: "published" }], [], "/b", { escalated: 0, new: 3 })).toEqual([]);
   });

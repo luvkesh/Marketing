@@ -133,7 +133,8 @@ Status: Phase 0 draft v0.1. ERD: `diagrams/02-erd.md`. Physical DDL is produced 
 |---|---|
 | ad_account | brand, platform, external_id, currency, timezone, status |
 | ad_campaign / ad_group / advertisement | ad_account, external_id, objective, status, daily_budget_minor, creative refs |
-| budget | org/brand, scope (annual/quarter/month/day/channel/campaign/experiment/ai_production), period, limit_minor, currency, protected bool, hard bool |
+| budget | Built in P7 7.1.1 (migration 0082): org, brand? (composite FK), channel? (a channel key), campaign? (a planning campaign of that brand, composite FK; needs the brand), name, period (day, week from Monday, month, quarter or year: a limit for each calendar period in `time_zone`; or total: one limit from `starts_on` to `ends_on`, which it then needs), starts_on, ends_on? (included, not before starts_on), time_zone (IANA, checked by the service), limit_minor (1 to 10^15) and currency (ISO 4217, one per budget, OD-18), hard (nothing reserves past it), protected (its money is not moved elsewhere), status active or retired (with retired_at and retired_by; never deleted, the app role has no DELETE), version (each change adds one), created_by. Experiment budgets come with experiments (P8) |
+| budget_revision | Built in P7 7.1.1 (migration 0082): append-only, the budget as each change left it: version (unique per budget; 1 is how it was made), name, limit, hard, protected, status, loosened (more money, soft, unprotected or retired: an owner with a second factor made it), note, changed_by |
 | budget_reservation | budget, action_request_id, amount_minor, status (held/committed/released/expired), expires_at |
 | spend_record | budget?, ad_account, period_date, amount_minor, kind (committed/estimated/confirmed), source, sync_run_id |
 | conversion | brand, source, external_id, event_type, value_minor, occurred_at, dedup_key |

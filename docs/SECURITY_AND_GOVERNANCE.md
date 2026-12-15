@@ -75,7 +75,7 @@ Branch protection, required reviews, SAST (Semgrep), SCA (pip-audit/npm audit/os
 ## 9. Governance responsibilities (RACI excerpt)
 | Decision | Owner | Can delegate to AI? |
 |---|---|---|
-| Budget ceilings | Account Owner | No |
+| Budget ceilings (as built, 7.1.1: making a budget, raising it, making it soft, unprotecting or retiring it needs `budget.manage` and a recent second factor; lowering it or making it stricter needs `governance.manage`) | Account Owner | No |
 | Autonomy levels | Owner/Admin | No |
 | Policies | Admin + Brand/Legal | No |
 | Approved claims | Brand Manager + Legal | No (AI proposes) |

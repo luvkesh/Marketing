@@ -7371,6 +7371,93 @@
         "title": "ContainsTerms",
         "type": "object"
       },
+      "ContentPageOut": {
+        "properties": {
+          "adaptation_id": {
+            "format": "uuid",
+            "title": "Adaptation Id",
+            "type": "string"
+          },
+          "calendar_entry_id": {
+            "format": "uuid",
+            "title": "Calendar Entry Id",
+            "type": "string"
+          },
+          "change_id": {
+            "format": "uuid",
+            "title": "Change Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "site_id": {
+            "format": "uuid",
+            "title": "Site Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "in_review",
+              "approved",
+              "rejected",
+              "superseded",
+              "queued",
+              "awaiting_approval",
+              "unknown",
+              "published",
+              "failed",
+              "rolled_back"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The page's public address once verified.",
+            "title": "Url"
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified At"
+          }
+        },
+        "required": [
+          "calendar_entry_id",
+          "adaptation_id",
+          "site_id",
+          "change_id",
+          "status",
+          "path",
+          "url",
+          "verified_at",
+          "created_at"
+        ],
+        "title": "ContentPageOut",
+        "type": "object"
+      },
       "CostAbove": {
         "additionalProperties": false,
         "description": "The estimated cost is above an amount. A cost in another currency matches, and so\ndoes a missing estimate for an action type that spends: an unknown cost is not known to\nbe below the limit. Action types that cannot spend have nothing to limit.",
@@ -31016,6 +31103,120 @@
         "summary": "Record Consent",
         "tags": [
           "contacts"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/content-pages": {
+      "get": {
+        "description": "The pages drafted from the content of calendar entries (backlog 6.4.2), newest first\n(at most 500; superseded drafts left out): the calendar shows each website placement's\npage and its state. ``calendar_from`` and ``calendar_to`` keep the entries planned\nbetween those days of the brand's calendar.",
+        "operationId": "list_content_pages_api_v1_orgs__org_id__brands__brand_id__content_pages_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "calendar_entry_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Calendar Entry Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "calendar_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Calendar From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "calendar_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Calendar To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ContentPageOut"
+                  },
+                  "title": "Response List Content Pages Api V1 Orgs  Org Id  Brands  Brand Id  Content Pages Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Content Pages",
+        "tags": [
+          "website"
         ]
       }
     },

@@ -5,6 +5,7 @@ import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { monthLabel, WAITING } from "@/lib/monthly-plans";
 import { postMarks } from "@/lib/publishing";
+import { pageMarks } from "@/lib/content-pages";
 import {
   anchorDay,
   CALENDAR_VIEW_LABEL,
@@ -48,7 +49,7 @@ export default async function Calendar({
   const today = todayIn(brandRow.timezone);
   const anchor = anchorDay(query.date, today);
   const p = period(view, anchor);
-  const [entries, waiting, plans, campaigns, { choices, names }, posts] = await Promise.all([
+  const [entries, waiting, plans, campaigns, { choices, names }, posts, pages] = await Promise.all([
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-entries", {
         params: { path, query: { from: p.start, to: p.end } },
@@ -73,10 +74,16 @@ export default async function Calendar({
         params: { path, query: { calendar_from: p.start, calendar_to: p.end } },
       })
       .then((r) => data(r, returnTo)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/content-pages", {
+        params: { path, query: { calendar_from: p.start, calendar_to: p.end } },
+      })
+      .then((r) => data(r, returnTo)),
   ]);
   const href = (id: string) => `${base}/calendar/${id}`;
   // The posts of each entry (backlog 5.4.7): the most urgent one shows on the entry.
-  const marks = postMarks(posts);
+  // Website entries show their page instead (backlog 6.4.2): verified once it is live.
+  const marks = new Map([...pageMarks(pages), ...postMarks(posts)]);
   const unit = UNIT_WORD[p.unit];
 
   return (

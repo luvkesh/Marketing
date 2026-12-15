@@ -40,7 +40,7 @@ Last updated: 2026-12-14 · Current phase: **P6 Website, SEO and owned channels 
   - "Draft this change" opens the site change it became, to review and publish as any other. "Reject" takes a note.
   - Verified:
     - `e2e/website-seo.spec.ts`:
-      - "not active yet" with no ask button;
+      - "not active yet" with no ask button (since the strategist was activated, the spec checks for the ask button instead);
       - a read and audit of the simulated site, then proposals answered by a scripted strategist through the e2e helper `tests/e2e_seo_suggestion.py`;
       - two proposals with their evidence and a warning for 2012;
       - rejecting keeps its note;

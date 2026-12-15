@@ -19,6 +19,7 @@ with workflow.unsafe.imports_passed_through():
         AdCampaignCheckActivities,
         AdDecisionActivities,
         AdDecisionCheckActivities,
+        AdOutcomesActivities,
         AgentActivities,
         ApprovalActivities,
         AuditActivities,
@@ -72,6 +73,8 @@ with workflow.unsafe.imports_passed_through():
         AdaptationProductionStep,
         AdCampaignRequest,
         AdDecisionRequest,
+        AdOutcomesReport,
+        AdOutcomesRequest,
         AgentTaskReport,
         AgentTaskRequest,
         ApprovalOutcome,
@@ -1548,6 +1551,23 @@ class AdDecisionWorkflow:
             elif state.status == "awaiting_approval":
                 await workflow.sleep(request.approval_poll_seconds)
         workflow.continue_as_new(request)
+
+
+@workflow.defn(name="AdOutcomes")
+class AdOutcomesWorkflow:
+    """Fills in the observed outcome of each paid campaign decision on an ad account whose
+    days are over and whose numbers are settled (backlog 7.4.3). The outbox relay starts it
+    under ``request.workflow_id`` when a sync recorded the account's spend."""
+
+    @workflow.run
+    async def run(self, request: AdOutcomesRequest) -> AdOutcomesReport:
+        report: AdOutcomesReport = await workflow.execute_activity_method(
+            AdOutcomesActivities.evaluate,
+            args=[request.org_id, request.integration_account_id],
+            start_to_close_timeout=DB_TIMEOUT,
+            retry_policy=DB_RETRY,
+        )
+        return report
 
 
 @workflow.defn(name="CampaignPause")

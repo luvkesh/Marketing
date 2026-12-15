@@ -57,6 +57,10 @@ turned into Temporal calls:
 - ``ads.campaign.launch_requested`` starts ``AdCampaign``, which launches a paid campaign
   through the gateway and the ad platform's connector (made paused, read back, turned on,
   verified; a lost answer found in the ad account before any retry);
+- ``ads.decision.requested`` starts ``AdDecision``, which pauses or resumes a running paid
+  campaign through the gateway and the connector (read back; a lost answer asked again);
+- ``budget.spend_read`` starts ``AdOutcomes`` for the synced ad account, which fills in
+  the observed outcome of each decision whose days are over and settled;
 - ``community.triage_requested`` starts ``CommunityTriage``, which has the community manager
   sort the new comments and suggest replies once (people then send them, or it fails);
 - ``website.seo_suggestions_requested`` starts ``SeoSuggestion``, which has the SEO
@@ -103,6 +107,7 @@ from mos.orchestration.types import (
     AdaptationProductionRunRequest,
     AdCampaignRequest,
     AdDecisionRequest,
+    AdOutcomesRequest,
     ApprovalWaitRequest,
     CampaignPauseRequest,
     CommunityTriageRequest,
@@ -132,6 +137,7 @@ from mos.orchestration.workflows import (
     AdaptationProductionWorkflow,
     AdCampaignWorkflow,
     AdDecisionWorkflow,
+    AdOutcomesWorkflow,
     ApprovalWaitWorkflow,
     CampaignPauseWorkflow,
     CommunityTriageWorkflow,
@@ -211,6 +217,7 @@ class Relay:
             "whatsapp.template.queued": self._start_whatsapp_template,
             "ads.campaign.launch_requested": self._start_ad_campaign,
             "ads.decision.requested": self._start_ad_decision,
+            "budget.spend_read": self._start_ad_outcomes,
             "governance.pause.activated": self._start_campaign_pause,
             "governance.pause.platform_requested": self._start_campaign_pause,
         }
@@ -526,6 +533,25 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # it ran already: the decision is settled
             await self._client.start_workflow(
                 AdDecisionWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_ad_outcomes(self, event: OutboxEvent) -> None:
+        run = (event.data or {}).get("sync_run_id")
+        if not isinstance(run, str):
+            return
+        request = AdOutcomesRequest(
+            org_id=event.organization_id,
+            integration_account_id=event.entity_id,
+            sync_run_id=UUID(run),
+        )
+        with suppress(WorkflowAlreadyStartedError):  # it ran already for this sync
+            await self._client.start_workflow(
+                AdOutcomesWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

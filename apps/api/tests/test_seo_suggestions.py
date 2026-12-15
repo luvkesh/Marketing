@@ -345,11 +345,11 @@ def test_proposals_are_for_the_pages_and_fields_given_within_limits() -> None:
     ]
 
 
-def test_the_agent_is_a_draft_with_an_eval_set() -> None:
+def test_the_agent_is_active_with_an_eval_set() -> None:
     from mos.agents import evaluation
 
     definition = next(d for d in registry.registry().versions() if d.id == seo.AGENT)
-    assert (definition.status, definition.department) == ("draft", "website_seo")
+    assert (definition.status, definition.department) == ("active", "website_seo")
     assert definition.tools_allowed == ("guidelines.read",)
     cases = evaluation.eval_sets()[seo.AGENT].cases
     assert len(cases) >= evaluation.MIN_CASES
@@ -494,7 +494,7 @@ async def test_the_person_may_choose_the_pages(
 
 @pytest.mark.integration
 async def test_without_evidence_or_an_active_agent_nothing_is_proposed(
-    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     bare = await site_at(t, f"wp-{uuid4().hex[:8]}")
     assert problem(await t.call("marketer", "POST", base(bare), {})) == (422, "no_evidence")
@@ -502,7 +502,10 @@ async def test_without_evidence_or_an_active_agent_nothing_is_proposed(
     assisted = await t.made("owner", "POST", "/sites", blog)
     assert problem(await t.call("marketer", "POST", base(assisted), {})) == (409, "assisted_site")
 
-    # The SEO strategist stays a draft until a live evaluation passes.
+    # Without an active SEO strategist the request fails, saying so.
+    real = [d for d in registry.registry().versions() if d.id != seo.AGENT]
+    agents = registry.Registry(real + strategists(active=False))
+    monkeypatch.setattr(agent_tasks, "registry", lambda: agents)
     site = await ready(t, test_db, s3_store)
     asked = await queued(t, "marketer", base(site), {})
     status, reason = await answered(t, test_db, asked["id"], Strategist())

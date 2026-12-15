@@ -9,7 +9,7 @@ actions through the Action Gateway (5.6.2).
 """
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
@@ -40,6 +40,8 @@ class Ingested:
     new: int
     known: int
     escalated: int
+    # The platform ids of the comments kept for the first time, and their rows.
+    added: dict[str, UUID] = field(default_factory=dict)
 
 
 def _clip(value: str, limit: int) -> str:
@@ -103,11 +105,18 @@ async def ingest(
                 CommunityComment.platform_comment_id,
             ]
         )
-        .returning(CommunityComment.id, CommunityComment.status)
+        .returning(
+            CommunityComment.id, CommunityComment.status, CommunityComment.platform_comment_id
+        )
     )
     added = list(await session.execute(statement))
-    escalated = [str(cid) for cid, status in added if status == "escalated"]
-    result = Ingested(len(added), len(rows) - len(added), len(escalated))
+    escalated = [str(cid) for cid, status, _ in added if status == "escalated"]
+    result = Ingested(
+        len(added),
+        len(rows) - len(added),
+        len(escalated),
+        {ref: cid for cid, _, ref in added},
+    )
     if added:
         data = {
             "integration_account_id": str(account.id),

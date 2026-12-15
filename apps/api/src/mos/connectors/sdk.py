@@ -334,6 +334,23 @@ class TemplateRead:
 
 
 @dataclass(frozen=True)
+class InboundMessage:
+    """One message a customer sent the brand's WhatsApp number (backlog 6.6.3), as the
+    platform reported it. Meta names the sender by a business-scoped user id (``user_id``)
+    and, when it shares one, a phone number (``wa_id``, digits with the country code). Kinds
+    other than text keep a short description (``text`` "(image)"). Each opens the customer
+    service window for 24 hours."""
+
+    platform_message_id: str
+    wa_id: str | None
+    user_id: str | None
+    profile_name: str
+    kind: str
+    text: str
+    sent_at: datetime
+
+
+@dataclass(frozen=True)
 class SyncResult:
     # The platform's response, stored unchanged so every number traces back to it.
     raw: bytes
@@ -345,6 +362,8 @@ class SyncResult:
     email_events: tuple[EmailEvent, ...] = ()
     # The account's WhatsApp message templates (resource ``message_templates``), all of them.
     whatsapp_templates: tuple[TemplateRead, ...] | None = None
+    # Messages customers sent the account's WhatsApp number (resource ``messages``).
+    whatsapp_messages: tuple[InboundMessage, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -365,6 +384,10 @@ class ApprovedAction:
     idempotency_key: str
     # 0, or which batch of a batched action this execution sends (email.send).
     batch: int = 0
+    # Whom a one-to-one message goes to (whatsapp.reply: a phone number with its country
+    # code, or Meta's user id). The engine gives it to the worker for one call from the
+    # brand's contacts; it is never part of the request, so it stays out of the audit log.
+    recipient: str | None = None
 
 
 @dataclass(frozen=True)
@@ -561,7 +584,8 @@ class MessageResult:
 class WhatsAppConnector(Connector, Protocol):
     """A WhatsApp Business Platform connector (``profile.whatsapp`` is set). Template names
     are unique per language, so before a retry of an ``unknown`` submission the worker asks
-    ``find_made`` whether the first one made the template."""
+    ``find_made`` whether the first one made the template; for a reply (``whatsapp.reply``)
+    it looks for the message sent for the same reply (``payload["reply_id"]``)."""
 
     async def templates(self, account: Account) -> tuple[TemplateRead, ...]: ...
 

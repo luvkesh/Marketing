@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { categoryText, commentStatus, repliesByComment, replyStatus, triageText } from "@/lib/community";
+import { categoryText, commentStatus, repliesByComment, replyStatus, replyWindow, triageText } from "@/lib/community";
 
 describe("community", () => {
   it("says who categorized a comment", () => {
@@ -45,5 +45,16 @@ describe("community", () => {
     expect(triageText({ status: "answered", comment_ids: ["a", "b", "c"], results }).text).toBe(
       "Sorted 2 comments, sent 1 to a person, suggested 1 reply. 1 comment was sorted by people first.",
     );
+  });
+
+  it("says whether a WhatsApp reply can go now", () => {
+    const now = Date.parse("2026-12-15T10:00:00Z");
+    expect(replyWindow({ channel: "instagram" }, now)).toBeNull();
+    expect(replyWindow({ channel: "whatsapp", contact_id: null }, now)).toEqual({ kind: "no_number" });
+    const open = { channel: "whatsapp", contact_id: "c1", window_closes_at: "2026-12-16T09:00:00Z" };
+    expect(replyWindow(open, now)).toEqual({ kind: "open", closes: "2026-12-16T09:00:00Z" });
+    const closed = { ...open, window_closes_at: "2026-12-15T09:59:59Z" };
+    expect(replyWindow(closed, now)).toEqual({ kind: "closed", closes: "2026-12-15T09:59:59Z" });
+    expect(replyWindow({ ...open, window_closes_at: null }, now)).toEqual({ kind: "closed", closes: null });
   });
 });

@@ -35,6 +35,7 @@ from mos.contacts.models import (
 )
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
+from mos.core.ids import uuid7
 
 Channel = Literal["email", "whatsapp"]
 PURPOSE = "marketing"
@@ -299,6 +300,58 @@ async def add(
     for consent in body.consent:
         await record_consent(session, ctx, contact, consent)
     return contact
+
+
+async def of_whatsapp_sender(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    wa_id: str,
+    name: str | None,
+    *,
+    realm: str,
+) -> Contact | None:
+    """The brand's contact with the number a WhatsApp message came from (``wa_id``: digits
+    with the country code), made when there is none (``source`` whatsapp, no consent:
+    writing to the brand is not consent to marketing). None for a number that cannot be read
+    as one. The system makes it, so nobody is its creator."""
+    try:
+        phone = addresses.phone(f"+{wa_id.lstrip('+')}")
+    except addresses.AddressError:
+        return None
+    phone_hash = addresses.address_hash(ctx.org_id, "phone", phone)
+    made = await session.scalar(
+        insert(Contact)
+        .values(
+            id=uuid7(),
+            organization_id=ctx.org_id,
+            brand_id=brand_id,
+            phone=phone,
+            phone_hash=phone_hash,
+            name=(" ".join((name or "").split())[:MAX_NAME] or None),
+            tags=[],
+            source="whatsapp",
+            data_realm=realm,
+        )
+        .on_conflict_do_nothing(
+            index_elements=["brand_id", "phone_hash"],
+            index_where=Contact.phone_hash.is_not(None),
+        )
+        .returning(Contact.id)
+    )
+    if made is not None:
+        await audit.record(
+            session,
+            ctx,
+            "contacts.contact_added",
+            "contact",
+            made,
+            {"email": False, "phone": True, "tags": 0, "source": "whatsapp"},
+        )
+    found: Contact | None = await session.scalar(
+        select(Contact).where(Contact.brand_id == brand_id, Contact.phone_hash == phone_hash)
+    )
+    return found
 
 
 async def get(session: AsyncSession, brand_id: UUID, contact_id: UUID) -> Contact:

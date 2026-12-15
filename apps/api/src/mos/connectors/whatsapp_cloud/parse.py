@@ -4,9 +4,10 @@ in the same shapes, so these run on both (README.md has the docs and the date re
 import json
 import re
 from collections.abc import Mapping, Sequence
+from datetime import UTC, datetime
 from typing import Any, Final
 
-from mos.connectors.sdk import PermanentError, TemplateRead, TemplateStatus
+from mos.connectors.sdk import InboundMessage, PermanentError, TemplateRead, TemplateStatus
 
 VERSION: Final = "v26.0"
 NAME: Final = re.compile(r"^[a-z0-9_]{1,512}$")
@@ -97,4 +98,111 @@ def text_of(parts: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
             out[kind.lower()] = str(part.get("text") or "")
         elif kind == "BUTTONS":
             out["buttons"] = [str(b.get("text") or "") for b in part.get("buttons") or []]
+    return out
+
+
+# A free-form text message inside the customer service window (Meta's text messages page;
+# mos.creative.formats notes the same).
+MAX_TEXT: Final = 4_096
+# Words a customer sends to stop marketing messages, as the whole message (case and
+# punctuation aside): English and the India-first languages' usual ones, and the quick reply
+# button Meta suggests for marketing templates ("Stop promotions").
+STOP_WORDS: Final = frozenset(
+    {
+        "stop",
+        "stop promotions",
+        "stop all",
+        "stopall",
+        "unsubscribe",
+        "cancel",
+        "end",
+        "quit",
+        "opt out",
+        "optout",
+        "band",
+        "band karo",
+        "बंद",
+        "बंद करो",
+        "रोकें",
+        "रोको",
+    }
+)
+
+
+def is_stop(text: str) -> bool:
+    """Whether the whole message asks to stop (STOP, "Stop!", "unsubscribe", "बंद करो")."""
+    words = re.sub(r"[^\w\s\u0900-\u097f]", " ", text.casefold())
+    return " ".join(words.split()) in STOP_WORDS
+
+
+def _described(message: Mapping[str, Any]) -> tuple[str, str]:
+    kind = str(message.get("type") or "unknown")
+    if kind == "text":
+        return kind, str((message.get("text") or {}).get("body") or "")
+    if kind == "button":
+        return kind, str((message.get("button") or {}).get("text") or "(button)")
+    if kind == "interactive":
+        reply = message.get("interactive") or {}
+        chosen = reply.get("button_reply") or reply.get("list_reply") or {}
+        return kind, str(chosen.get("title") or "(interactive reply)")
+    caption = (
+        (message.get(kind) or {}).get("caption") if isinstance(message.get(kind), dict) else None
+    )
+    return kind, f"({kind}) {caption}" if caption else f"({kind})"
+
+
+def inbound(raw: bytes) -> tuple[InboundMessage, ...]:
+    """Customers' messages from webhook bodies (``{"object": "whatsapp_business_account",
+    "entry": [{"changes": [{"field": "messages", "value": {...}}]}]}``), one body or a list
+    of them. Status updates and errors in the same bodies are left for their own readers."""
+    try:
+        body = json.loads(raw)
+        bodies = body if isinstance(body, list) else [body]
+        out: list[InboundMessage] = []
+        for item in bodies:
+            for entry in item.get("entry") or []:
+                for change in entry.get("changes") or []:
+                    if change.get("field") != "messages":
+                        continue
+                    value = change.get("value") or {}
+                    names: dict[str, str] = {}
+                    for c in value.get("contacts") or []:
+                        name = str((c.get("profile") or {}).get("name") or "")
+                        for key in (c.get("wa_id"), c.get("user_id")):
+                            if key:
+                                names[str(key)] = name
+                    for m in value.get("messages") or []:
+                        wa_id = str(m["from"]) if m.get("from") else None
+                        user_id = str(m["from_user_id"]) if m.get("from_user_id") else None
+                        if wa_id is None and user_id is None:
+                            raise ValueError("a message names no sender")
+                        kind, text = _described(m)
+                        out.append(
+                            InboundMessage(
+                                platform_message_id=str(m["id"]),
+                                wa_id=wa_id,
+                                user_id=user_id,
+                                profile_name=names.get(wa_id or "", names.get(user_id or "", "")),
+                                kind=kind,
+                                text=text,
+                                sent_at=datetime.fromtimestamp(int(m["timestamp"]), UTC),
+                            )
+                        )
+        return tuple(out)
+    except (ValueError, KeyError, TypeError, AttributeError) as exc:
+        raise PermanentError(f"the webhook body is not readable: {exc}") from None
+
+
+def text_message(to: str, body: str, *, context: str | None = None) -> dict[str, Any]:
+    """A free-form text message as ``POST /{phone-number-id}/messages`` takes it; ``context``
+    quotes the customer's message it answers."""
+    out: dict[str, Any] = {
+        "messaging_product": "whatsapp",
+        "recipient_type": "individual",
+        "to": to,
+        "type": "text",
+        "text": {"body": body, "preview_url": False},
+    }
+    if context:
+        out["context"] = {"message_id": context}
     return out

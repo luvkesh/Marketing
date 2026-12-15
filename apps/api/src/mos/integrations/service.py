@@ -28,6 +28,7 @@ from mos.connectors.sdk import (
     ExecutionResult,
     FormFactor,
     Health,
+    InboundMessage,
     PageReader,
     PermanentError,
     RateLimitedError,
@@ -528,6 +529,8 @@ class SyncOutcome:
     # Every message template of a WhatsApp account (resource ``message_templates``), for
     # mos.whatsapp to mirror; None when the sync read no templates.
     whatsapp_templates: tuple[TemplateRead, ...] | None = None
+    # Messages customers sent a WhatsApp number (resource ``messages``), for the inbox.
+    whatsapp_messages: tuple[InboundMessage, ...] = ()
 
 
 async def sync(
@@ -606,6 +609,7 @@ async def sync(
         comments=result.comments,
         email_events=result.email_events,
         whatsapp_templates=result.whatsapp_templates,
+        whatsapp_messages=result.whatsapp_messages,
     )
 
 

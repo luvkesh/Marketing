@@ -1,11 +1,13 @@
-"""The brand's WhatsApp message templates (backlog 6.6.1)."""
+"""The brand's WhatsApp message templates (backlog 6.6.1) and broadcasts (6.6.2)."""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 from uuid import UUID
 
 from sqlalchemy import (
+    BigInteger,
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
@@ -13,8 +15,9 @@ from sqlalchemy import (
     Integer,
     String,
     UniqueConstraint,
+    text,
 )
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
@@ -120,3 +123,181 @@ class WhatsAppTemplate(IdMixin, TimestampMixin, Base):
     # The newest sync that read it.
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     data_realm: Mapped[str] = mapped_column(String(10))
+
+
+# Broadcasts (backlog 6.6.2), kept as email campaigns are (mos.email.models): draft, then
+# queued or awaiting_approval once a person asks to send it, sending while batches go,
+# then sent, failed (with the reason) or cancelled.
+BROADCAST_STATUSES = (
+    "draft",
+    "queued",
+    "awaiting_approval",
+    "sending",
+    "sent",
+    "failed",
+    "cancelled",
+)
+BROADCAST_IN_FLIGHT = ("queued", "awaiting_approval", "sending")
+# As email messages: sending is taken into a batch and committed before the batch goes, so
+# a send whose answer was never recorded reads as unknown (it may have gone; never sent
+# again), not pending.
+MESSAGE_STATUSES = ("pending", "sending", "sent", "failed", "unknown", "skipped")
+MAX_TAGS = 10
+MAX_RECIPIENTS = 100_000
+
+
+class WhatsAppBroadcast(IdMixin, TimestampMixin, Base):
+    """An approved template made from the brand's approved creative, sent from its WhatsApp
+    account to the contacts who agreed to WhatsApp messages and carry one of its tags (all
+    of them with no tags). The recipients are chosen and the most it can cost reserved
+    when a person asks to send it; one gateway request decides it, and each batch reads
+    consent and the suppression list again."""
+
+    __tablename__ = "whatsapp_broadcast"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "template_id"],
+            [
+                "whatsapp_template.organization_id",
+                "whatsapp_template.brand_id",
+                "whatsapp_template.id",
+            ],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "integration_account_id"],
+            [
+                "integration_account.organization_id",
+                "integration_account.brand_id",
+                "integration_account.id",
+            ],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "action_request_id"],
+            ["action_request.organization_id", "action_request.id"],
+        ),
+        UniqueConstraint("organization_id", "idempotency_key"),
+        CheckConstraint(_in("status", BROADCAST_STATUSES), name="status_valid"),
+        CheckConstraint(_in("category", ("MARKETING", "UTILITY")), name="category_valid"),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        CheckConstraint(f"cardinality(audience_tags) <= {MAX_TAGS}", name="tags_limited"),
+        CheckConstraint("batches >= 0 AND recipient_count >= 0", name="counts_valid"),
+        CheckConstraint(
+            "(status = 'draft') = (requested_by IS NULL AND requested_at IS NULL"
+            " AND idempotency_key IS NULL)",
+            name="sent_has_requester",
+        ),
+        # Asked to send, it states the most it can cost and the days it may send and be
+        # charged on.
+        CheckConstraint(
+            "(status = 'draft') = (currency IS NULL)"
+            " AND (currency IS NULL OR (reserved_minor > 0 AND send_until IS NOT NULL"
+            " AND reserved_until >= send_until))",
+            name="sent_has_reservation",
+        ),
+        CheckConstraint(
+            "(status IN ('sent', 'failed', 'cancelled')) = (finished_at IS NOT NULL)",
+            name="settled_has_time",
+        ),
+        CheckConstraint(
+            "status NOT IN ('failed', 'cancelled') OR reason IS NOT NULL", name="says_why"
+        ),
+        Index("ix_whatsapp_broadcast_brand", "brand_id", "created_at"),
+        Index("ix_whatsapp_broadcast_account", "integration_account_id"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    name: Mapped[str] = mapped_column(String(200))
+    template_id: Mapped[UUID]
+    integration_account_id: Mapped[UUID]
+    # The template as it was when the broadcast was written: each batch checks it is still
+    # approved and in the same category (Meta may change it, and the price with it).
+    template_name: Mapped[str] = mapped_column(String(512))
+    language: Mapped[str] = mapped_column(String(15))
+    category: Mapped[str] = mapped_column(String(20))
+    audience_tags: Mapped[list[str]] = mapped_column(ARRAY(String(40)), server_default=text("'{}'"))
+    status: Mapped[str] = mapped_column(String(20), default="draft")
+    reason: Mapped[str | None] = mapped_column(String(1000))
+    created_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    requested_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+    requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    idempotency_key: Mapped[str | None] = mapped_column(String(200))
+    action_request_id: Mapped[UUID | None]
+    recipient_count: Mapped[int] = mapped_column(Integer, default=0)
+    # Batches handed to the platform so far; the next batch's number is one more.
+    batches: Mapped[int] = mapped_column(Integer, default=0)
+    # What was reserved when a person asked to send it (mos.budget.exposure): the currency
+    # Meta bills the account in, the most it can cost, the last day a batch may go (UTC)
+    # and the last day a message may still be delivered and charged.
+    currency: Mapped[str | None] = mapped_column(String(3))
+    reserved_minor: Mapped[int | None] = mapped_column(BigInteger)
+    send_until: Mapped[date | None] = mapped_column(Date)
+    reserved_until: Mapped[date | None] = mapped_column(Date)
+    # The account's messaging limit as read then (None: unlimited) and Meta's word for it.
+    messaging_limit: Mapped[int | None] = mapped_column(Integer)
+    platform_limit: Mapped[str | None] = mapped_column(String(30))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    data_realm: Mapped[str] = mapped_column(String(10))
+
+
+class BroadcastMessage(IdMixin, TimestampMixin, Base):
+    """One recipient of a broadcast: one message per contact per broadcast, whatever the
+    retries (unique). Its key is ``whatsapp-broadcast:<broadcast>:<contact>``, sent as the
+    message's callback data. It moves only forward, as an email message does (a trigger
+    keeps it so)."""
+
+    __tablename__ = "whatsapp_broadcast_message"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "broadcast_id"],
+            [
+                "whatsapp_broadcast.organization_id",
+                "whatsapp_broadcast.brand_id",
+                "whatsapp_broadcast.id",
+            ],
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "contact_id"],
+            ["contact.organization_id", "contact.brand_id", "contact.id"],
+        ),
+        UniqueConstraint("broadcast_id", "contact_id"),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        CheckConstraint(_in("status", MESSAGE_STATUSES), name="status_valid"),
+        CheckConstraint(
+            "(status IN ('pending', 'skipped')) = (batch IS NULL)", name="sent_has_batch"
+        ),
+        CheckConstraint("(status = 'skipped') = (skip_reason IS NOT NULL)", name="skip_has_why"),
+        Index(
+            "ix_whatsapp_broadcast_message_open",
+            "broadcast_id",
+            "status",
+            "id",
+            postgresql_where=text("status IN ('pending', 'sending')"),
+        ),
+        # What went out in the last 24 hours, against the messaging limit.
+        Index(
+            "ix_whatsapp_broadcast_message_sent",
+            "broadcast_id",
+            "sent_at",
+            postgresql_where=text("sent_at IS NOT NULL"),
+        ),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    broadcast_id: Mapped[UUID]
+    contact_id: Mapped[UUID]
+    status: Mapped[str] = mapped_column(String(10), default="pending")
+    batch: Mapped[int | None] = mapped_column(Integer)
+    provider_ref: Mapped[str | None] = mapped_column(String(200))
+    error: Mapped[str | None] = mapped_column(String(500))
+    skip_reason: Mapped[str | None] = mapped_column(String(200))
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+def message_key(broadcast_id: UUID, contact_id: UUID) -> str:
+    """A message's key: one per contact per broadcast."""
+    return f"whatsapp-broadcast:{broadcast_id}:{contact_id}"

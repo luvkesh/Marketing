@@ -4265,6 +4265,139 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-broadcasts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Whatsapp Broadcasts
+         * @description Newest first.
+         */
+        get: operations["list_whatsapp_broadcasts_api_v1_orgs__org_id__brands__brand_id__whatsapp_broadcasts_get"];
+        put?: never;
+        /**
+         * Create Whatsapp Broadcast
+         * @description Writes a draft. 409 ``template_not_approved``; 422 ``template_not_ours``,
+         *     ``category_not_sent``, ``not_whatsapp``.
+         */
+        post: operations["create_whatsapp_broadcast_api_v1_orgs__org_id__brands__brand_id__whatsapp_broadcasts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-broadcasts/{broadcast_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Whatsapp Broadcast
+         * @description With its recipients counted by status.
+         */
+        get: operations["get_whatsapp_broadcast_api_v1_orgs__org_id__brands__brand_id__whatsapp_broadcasts__broadcast_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-broadcasts/{broadcast_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Whatsapp Broadcast
+         * @description Stops it: recipients not reached yet are skipped (a batch already with Meta is not
+         *     called back). 409 ``not_cancellable`` once it is sent, failed or cancelled.
+         */
+        post: operations["cancel_whatsapp_broadcast_api_v1_orgs__org_id__brands__brand_id__whatsapp_broadcasts__broadcast_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-broadcasts/{broadcast_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Broadcast Messages
+         * @description Its recipients in the order they are sent.
+         */
+        get: operations["list_broadcast_messages_api_v1_orgs__org_id__brands__brand_id__whatsapp_broadcasts__broadcast_id__messages_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-broadcasts/{broadcast_id}/preflight": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preflight Whatsapp Broadcast
+         * @description What sending it now would find: whom it reaches, the most it would cost and the days
+         *     it would be sent and charged on.
+         */
+        get: operations["preflight_whatsapp_broadcast_api_v1_orgs__org_id__brands__brand_id__whatsapp_broadcasts__broadcast_id__preflight_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-broadcasts/{broadcast_id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Whatsapp Broadcast
+         * @description Chooses the recipients (contacts who agreed to WhatsApp messages, not suppressed, in
+         *     a country with a known rate), reserves the most it can cost and asks the Action Gateway
+         *     once, as this person: ``queued`` (allowed), ``awaiting_approval`` or ``failed`` (refused,
+         *     with the reason, such as a budget it would pass). The WhatsAppBroadcast workflow then
+         *     sends it in batches. 409 ``already_sent``, ``template_not_approved``,
+         *     ``template_changed``, ``account_not_connected``; 422 ``no_recipients``,
+         *     ``too_many_recipients``. The same key returns it again (200).
+         */
+        post: operations["send_whatsapp_broadcast_api_v1_orgs__org_id__brands__brand_id__whatsapp_broadcasts__broadcast_id__send_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-templates": {
         parameters: {
             query?: never;
@@ -6659,6 +6792,56 @@ export interface components {
              * @default
              */
             topic: string;
+        };
+        /** BroadcastCountsOut */
+        BroadcastCountsOut: {
+            /** Failed */
+            failed: number;
+            /** Pending */
+            pending: number;
+            /** Sending */
+            sending: number;
+            /** Sent */
+            sent: number;
+            /** Skipped */
+            skipped: number;
+            /**
+             * Unknown
+             * @description Sent without an answer; never sent again.
+             */
+            unknown: number;
+        };
+        /** BroadcastMessageOut */
+        BroadcastMessageOut: {
+            /** Batch */
+            batch: number | null;
+            /**
+             * Contact Id
+             * Format: uuid
+             */
+            contact_id: string;
+            /** Error */
+            error: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string | null;
+            /** Phone */
+            phone: string | null;
+            /** Provider Ref */
+            provider_ref: string | null;
+            /** Sent At */
+            sent_at: string | null;
+            /** Skip Reason */
+            skip_reason: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "sending" | "sent" | "failed" | "unknown" | "skipped";
         };
         /** BudgetChangeIn */
         BudgetChangeIn: {
@@ -14821,6 +15004,158 @@ export interface components {
             raw_total: number;
             /** Version */
             version: number | null;
+        };
+        /** WhatsAppBroadcastIn */
+        WhatsAppBroadcastIn: {
+            /**
+             * Audience Tags
+             * @description Contacts with any of these tags; every contact who agreed to WhatsApp messages if empty.
+             */
+            audience_tags?: string[];
+            /** Name */
+            name: string;
+            /**
+             * Template Id
+             * Format: uuid
+             * @description A template Meta approved, made here from approved creative.
+             */
+            template_id: string;
+        };
+        /** WhatsAppBroadcastOut */
+        WhatsAppBroadcastOut: {
+            /**
+             * Action Request Id
+             * @description The gateway request that decided it.
+             */
+            action_request_id: string | null;
+            /** Audience Tags */
+            audience_tags: string[];
+            /** Batches */
+            batches: number;
+            /**
+             * Brand Id
+             * Format: uuid
+             */
+            brand_id: string;
+            /** Category */
+            category: string;
+            counts?: components["schemas"]["BroadcastCountsOut"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /**
+             * Currency
+             * @description The currency Meta bills the account in.
+             */
+            currency: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Integration Account Id
+             * Format: uuid
+             */
+            integration_account_id: string;
+            /** Language */
+            language: string;
+            /**
+             * Messaging Limit
+             * @description Customers the number may message in 24 hours, as read; None: unlimited.
+             */
+            messaging_limit: number | null;
+            /** Name */
+            name: string;
+            /**
+             * Reason
+             * @description Why it failed or is waiting.
+             */
+            reason: string | null;
+            /**
+             * Recipient Count
+             * @description Contacts chosen when the send was asked.
+             */
+            recipient_count: number;
+            /** Requested At */
+            requested_at: string | null;
+            /** Requested By */
+            requested_by: string | null;
+            /**
+             * Reserved Minor
+             * @description The most it can cost, in minor units, held in the budgets.
+             */
+            reserved_minor: number | null;
+            /**
+             * Reserved Until
+             * @description The last day (UTC) a message may still be delivered and charged.
+             */
+            reserved_until: string | null;
+            /**
+             * Send Until
+             * @description The last day (UTC) a batch may go.
+             */
+            send_until: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "queued" | "awaiting_approval" | "sending" | "sent" | "failed" | "cancelled";
+            /**
+             * Template Id
+             * Format: uuid
+             */
+            template_id: string;
+            /** Template Name */
+            template_name: string;
+        };
+        /** WhatsAppPreflightOut */
+        WhatsAppPreflightOut: {
+            /**
+             * Audience
+             * @description Contacts it would go to now.
+             */
+            audience: number;
+            /** Currency */
+            currency: string;
+            /** Messaging Limit */
+            messaging_limit: number | null;
+            /**
+             * Most Minor
+             * @description The most it would cost, in minor units.
+             */
+            most_minor: number | null;
+            /**
+             * Reserved Until
+             * Format: date
+             */
+            reserved_until: string;
+            /**
+             * Send Until
+             * Format: date
+             */
+            send_until: string;
+            /**
+             * Unpriced
+             * @description Contacts skipped: no rate for their number's country.
+             */
+            unpriced: number;
+        };
+        /** WhatsAppSendIn */
+        WhatsAppSendIn: {
+            /** Idempotency Key */
+            idempotency_key: string;
         };
         /** WhatsAppTemplateIn */
         WhatsAppTemplateIn: {
@@ -25133,6 +25468,251 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SuppressedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_whatsapp_broadcasts_api_v1_orgs__org_id__brands__brand_id__whatsapp_broadcasts_get: {
+        parameters: {
+            query?: {
+                status?: ("draft" | "queued" | "awaiting_approval" | "sending" | "sent" | "failed" | "cancelled") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhatsAppBroadcastOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_whatsapp_broadcast_api_v1_orgs__org_id__brands__brand_id__whatsapp_broadcasts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WhatsAppBroadcastIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhatsAppBroadcastOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_whatsapp_broadcast_api_v1_orgs__org_id__brands__brand_id__whatsapp_broadcasts__broadcast_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                broadcast_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhatsAppBroadcastOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_whatsapp_broadcast_api_v1_orgs__org_id__brands__brand_id__whatsapp_broadcasts__broadcast_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                broadcast_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhatsAppBroadcastOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_broadcast_messages_api_v1_orgs__org_id__brands__brand_id__whatsapp_broadcasts__broadcast_id__messages_get: {
+        parameters: {
+            query?: {
+                status?: ("pending" | "sending" | "sent" | "failed" | "unknown" | "skipped") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                broadcast_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BroadcastMessageOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preflight_whatsapp_broadcast_api_v1_orgs__org_id__brands__brand_id__whatsapp_broadcasts__broadcast_id__preflight_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                broadcast_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhatsAppPreflightOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_whatsapp_broadcast_api_v1_orgs__org_id__brands__brand_id__whatsapp_broadcasts__broadcast_id__send_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                broadcast_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WhatsAppSendIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhatsAppBroadcastOut"];
                 };
             };
             /** @description Validation Error */

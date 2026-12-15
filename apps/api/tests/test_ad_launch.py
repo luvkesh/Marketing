@@ -469,11 +469,12 @@ async def test_an_agent_s_first_spend_on_a_new_ad_account_waits_for_a_person(
     assert (later.decision, later.reasons) == ("allow", [])
 
 
-def test_only_a_pause_changes_a_campaign_while_the_platform_learns() -> None:
+def test_only_a_pause_or_a_resume_changes_a_campaign_while_the_platform_learns() -> None:
     now = datetime(2027, 1, 10, 12, tzinfo=UTC)
     c = AdCampaign(learning_until=now + timedelta(hours=1))
     launch.changeable(c, "pause", now)
-    for kind in ("budget_change", "creative_swap", "audience_change", "resume"):
+    launch.changeable(c, "resume", now)
+    for kind in ("budget_change", "creative_swap", "audience_change"):
         with pytest.raises(ProblemError) as refused:
             launch.changeable(c, kind, now)
         assert (refused.value.status, refused.value.code) == (409, "learning_period")

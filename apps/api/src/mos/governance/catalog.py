@@ -113,6 +113,11 @@ ACTION_TYPES: Final[dict[str, ActionType]] = {
             never_routine=True,
         ),
         ActionType("ads.pause", frozenset({"paid_media"}), _ADS, financial=True, safety=True),
+        # Turns a paused campaign on again within its days: what its launch reserved still
+        # holds it, so it states no new spend.
+        ActionType(
+            "ads.resume", frozenset({"paid_media"}), _ADS, public_facing=True, financial=True
+        ),
         ActionType(
             "ads.budget_change", frozenset({"paid_media"}), _ADS, financial=True, spends=True
         ),

@@ -102,6 +102,7 @@ from mos.orchestration.types import (
     AccountSyncRequest,
     AdaptationProductionRunRequest,
     AdCampaignRequest,
+    AdDecisionRequest,
     ApprovalWaitRequest,
     CampaignPauseRequest,
     CommunityTriageRequest,
@@ -130,6 +131,7 @@ from mos.orchestration.workflows import (
     AccountSyncWorkflow,
     AdaptationProductionWorkflow,
     AdCampaignWorkflow,
+    AdDecisionWorkflow,
     ApprovalWaitWorkflow,
     CampaignPauseWorkflow,
     CommunityTriageWorkflow,
@@ -208,6 +210,7 @@ class Relay:
             "website.seo_suggestions_requested": self._start_seo_suggestion,
             "whatsapp.template.queued": self._start_whatsapp_template,
             "ads.campaign.launch_requested": self._start_ad_campaign,
+            "ads.decision.requested": self._start_ad_decision,
             "governance.pause.activated": self._start_campaign_pause,
             "governance.pause.platform_requested": self._start_campaign_pause,
         }
@@ -511,6 +514,18 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # it ran already: this launch is settled
             await self._client.start_workflow(
                 AdCampaignWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_ad_decision(self, event: OutboxEvent) -> None:
+        request = AdDecisionRequest(org_id=event.organization_id, decision_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # it ran already: the decision is settled
+            await self._client.start_workflow(
+                AdDecisionWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

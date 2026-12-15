@@ -340,7 +340,16 @@ export interface paths {
          */
         get: operations["list_ad_decisions_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__decisions_get"];
         put?: never;
-        post?: never;
+        /**
+         * Decide Ad Campaign
+         * @description Decide to pause an active campaign or resume a paused one, with why, what it rests on
+         *     and what you expect of a KPI by when. The Action Gateway decides now, as you; the
+         *     platform's campaign is then changed and read back (``requested`` until then, or
+         *     ``rejected`` with the gateway's reason). 403 ``people_only``; 409 ``version_conflict``,
+         *     ``not_active``, ``not_paused``, ``campaign_ended``, ``decision_in_flight``,
+         *     ``integration_not_connected``; 422 ``unknown_kpi``, ``unknown_data_ref``.
+         */
+        post: operations["decide_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__decisions_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -365,6 +374,23 @@ export interface paths {
          *     ``integration_not_connected``, ``checks_failed``.
          */
         post: operations["launch_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__launch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-decisions/{decision_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Ad Decision */
+        get: operations["get_ad_decision_api_v1_orgs__org_id__brands__brand_id__ad_decisions__decision_id__get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5258,6 +5284,8 @@ export interface components {
              * Format: uuid
              */
             ad_campaign_id: string;
+            /** Attempts */
+            attempts: number;
             /** Change */
             change: {
                 [key: string]: unknown;
@@ -5271,6 +5299,8 @@ export interface components {
             data_refs: string[];
             /** Evaluate After */
             evaluate_after: string | null;
+            /** Executed At */
+            executed_at: string | null;
             expected_outcome: components["schemas"]["OutcomeOut"];
             /**
              * Id
@@ -5289,6 +5319,17 @@ export interface components {
             proposed_by_type: string;
             /** Rationale */
             rationale: string;
+            /**
+             * Reason
+             * @description Why it stopped, or what it waits on.
+             */
+            reason: string | null;
+            /** Requested At */
+            requested_at: string | null;
+            /** Requested By */
+            requested_by: string | null;
+            /** Requests */
+            requests: number;
             /** Status */
             status: string;
         };
@@ -8069,6 +8110,24 @@ export interface components {
             tables: {
                 [key: string]: number;
             };
+        };
+        /** DecisionChangeIn */
+        DecisionChangeIn: {
+            /** Data Refs */
+            data_refs: string[];
+            expected_outcome: components["schemas"]["OutcomeIn"];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "pause" | "resume";
+            /** Rationale */
+            rationale: string;
+            /**
+             * Version
+             * @description The campaign's version read.
+             */
+            version: number;
         };
         /** DeletionIn */
         DeletionIn: {
@@ -15647,6 +15706,43 @@ export interface operations {
             };
         };
     };
+    decide_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__decisions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionChangeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdDecisionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     launch_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__launch_post: {
         parameters: {
             query?: never;
@@ -15671,6 +15767,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdCampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_ad_decision_api_v1_orgs__org_id__brands__brand_id__ad_decisions__decision_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                decision_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdDecisionOut"];
                 };
             };
             /** @description Validation Error */

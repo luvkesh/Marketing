@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from temporalio import activity
 from temporalio.exceptions import ApplicationError
 
+from mos.ads import decisions as ad_decisions
 from mos.ads import launch as ad_launch
 from mos.ads import pausing as ad_pausing
 from mos.audit import service as audit
@@ -1274,6 +1275,45 @@ class AdCampaignActivities:
                 session, ctx, self.store, self.tokens, campaign_id, self.limiter, self.credentials
             )
         return _launch_state(found)
+
+
+def _decision_state(found: ad_decisions.DecisionAttempt) -> ChangeState:
+    return ChangeState(
+        status=found.status, retry_after_seconds=found.retry_after_seconds, final=found.final
+    )
+
+
+@dataclass
+class AdDecisionCheckActivities:
+    """Where a decision about a running paid campaign stands (orchestration pool)."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="ad_decision_check")
+    async def check(self, org_id: UUID, decision_id: UUID) -> ChangeState:
+        async with tenant_session(_system(org_id), self.maker) as session:
+            return _decision_state(await ad_decisions.check(session, decision_id))
+
+
+@dataclass
+class AdDecisionActivities:
+    """One attempt to run a decision about a paid campaign (connectors pool)."""
+
+    maker: async_sessionmaker[AsyncSession]
+    store: ObjectStore
+    limiter: RateLimiter | None
+    tokens: TokenConfig | None
+
+    @activity.defn(name="ad_decision_attempt")
+    async def attempt(self, org_id: UUID, decision_id: UUID) -> ChangeState:
+        if self.tokens is None:
+            raise ApplicationError("execution tokens are not configured", type="publish_setup")
+        ctx = _system(org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            found = await ad_decisions.attempt(
+                session, ctx, self.store, self.tokens, decision_id, self.limiter
+            )
+        return _decision_state(found)
 
 
 @dataclass

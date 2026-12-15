@@ -4,7 +4,8 @@
   creative with its objective, hypothesis, the KPI that judges it, its budget, schedule and
   audience. Its policy checks are stored with it and run again before it launches. Drafts
   are cancelled, never deleted. A launch goes through the Action Gateway and the connector
-  worker (``mos.ads.launch``, 7.4.2); changing and pausing it come with 7.4.3.
+  worker (``mos.ads.launch``, 7.4.2); pausing and resuming it are decisions
+  (``mos.ads.decisions``, 7.4.3).
 - ``ad_decision``: every change to a campaign, its launch first, is a decision with a
   rationale, the data it rests on (``data_refs``) and the outcome it expects; the outcome
   observed after its window is filled in later (7.4.3, P7 exit criterion 3). Decisions are
@@ -26,6 +27,7 @@ from sqlalchemy import (
     Integer,
     String,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
@@ -210,6 +212,17 @@ class AdDecision(IdMixin, TimestampMixin, Base):
             "status <> 'evaluated' OR observed_outcome IS NOT NULL", name="evaluated_observed"
         ),
         Index("ix_ad_decision_campaign", "ad_campaign_id", "created_at"),
+        # One change in flight per campaign at a time.
+        Index(
+            "uq_ad_decision_in_flight",
+            "ad_campaign_id",
+            unique=True,
+            postgresql_where=text("status = 'requested' AND kind <> 'launch'"),
+        ),
+        CheckConstraint(
+            "attempts >= 0 AND requests >= 0 AND attempts <= requests * 5",
+            name="attempts_range",
+        ),
     )
 
     organization_id: Mapped[UUID] = mapped_column(index=True)
@@ -233,3 +246,11 @@ class AdDecision(IdMixin, TimestampMixin, Base):
     proposed_by_ref: Mapped[str] = mapped_column(String(200))
     # The first day its outcome may be judged: the day it ran plus ``within_days``.
     evaluate_after: Mapped[date | None] = mapped_column(Date)
+    # A change's way through the gateway and the connector worker (7.4.3): who asked for it
+    # and when, the gateway requests asked and attempts made, why it stopped, when it ran.
+    requested_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+    requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    requests: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    attempts: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    reason: Mapped[str | None] = mapped_column(String(1000))
+    executed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

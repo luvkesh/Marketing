@@ -16,7 +16,8 @@ connector refuses a campaign whose most-it-can-spend is above it.
 
 ``ads.budget_change``: ``{"campaign_ref", "budget", "first_day", "last_day", "time_zone",
 "spend"}`` for the days left (``first_day`` is the first day the new budget applies).
-``ads.pause``: ``{"campaign_ref"}``.
+``ads.pause`` and ``ads.resume`` (turn a paused campaign on again, within its days and
+what its launch reserved): ``{"campaign_ref"}``.
 """
 
 import hashlib
@@ -33,7 +34,8 @@ from mos.core.money import exponent
 CREATE: Final = "ads.create_campaign"
 BUDGET: Final = "ads.budget_change"
 PAUSE: Final = "ads.pause"
-ACTIONS: Final = (CREATE, BUDGET, PAUSE)
+RESUME: Final = "ads.resume"
+ACTIONS: Final = (CREATE, BUDGET, PAUSE, RESUME)
 SPEND: Final = "campaign_spend"
 MAX_NAME: Final = 200
 MAX_DAYS: Final = 366

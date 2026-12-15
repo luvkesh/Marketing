@@ -49,9 +49,16 @@ Docs read on 2026-12-15 (Graph API v26.0):
   https://developers.facebook.com/docs/marketing-api/reference/ad-campaign-learning-stage-info
   (per ad set: `status` LEARNING, "The ad set exited the learning phase" SUCCESS, FAIL "isn't
   generating enough results to exit the learning phase"; `conversions` since the last
-  significant edit; `last_sig_edit_ts`). The product holds only a pause for
+  significant edit; `last_sig_edit_ts`). The product holds only a pause or a resume for
   `Ads.learning_days` (7) after a launch (backlog 7.4.2); the live connector can read this
   field to show the platform's own state.
+- Pausing and resuming (read 2026-12-15, the Campaign page above): "You can update a
+  Campaign by making a POST request to `/{campaign_id}`"; `status` is ACTIVE, PAUSED,
+  DELETED or ARCHIVED ("Only `ACTIVE` and `PAUSED` are valid during creation. Other
+  statuses can be used for update"); "If this status is `PAUSED`, all its active ad sets
+  and ads will be paused and have an effective status `CAMPAIGN_PAUSED`". `ads.pause` sets
+  PAUSED and `ads.resume` ACTIVE; the twin reads the campaign back for either (backlog
+  7.4.3).
 
 Not stated on the pages read, to settle with the live connector (7.2.2): how many days
 Insights restate spend (the twin restates three), whether a campaign's tag in its name is

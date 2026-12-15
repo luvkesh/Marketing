@@ -45,7 +45,16 @@ Smart Bidding learning (read 2026-12-15): https://support.google.com/google-ads/
 says the "Learning" status "never lasts more than 7 days"; a new or reactivated bid
 strategy, campaigns or ad groups added to or removed from it, or a significant change of
 conversion goals start it, and budget, target, creative or targeting changes never do. The
-product still holds only a pause for `Ads.learning_days` (7) after a launch (backlog 7.4.2).
+product still holds only a pause or a resume for `Ads.learning_days` (7) after a launch
+(backlog 7.4.2).
+
+Pausing and resuming (read 2026-12-15): https://developers.google.com/google-ads/api/samples/update-campaign
+changes a campaign through `CampaignService` mutate with an update mask of the fields it
+sets, setting `status` to `PAUSED`. `ads.pause` sets `PAUSED` and `ads.resume` `ENABLED`
+(`CampaignStatus`,
+https://developers.google.com/google-ads/api/reference/rpc/v26/CampaignStatusEnum.CampaignStatus;
+the twin reads `ENABLED`, `PAUSED` and `REMOVED` as on the campaign fields page), and the
+campaign is read back for either (backlog 7.4.3).
 
 Not stated on the pages read, to settle with the live connector (7.2.3): how many days
 cost data is restated (the twin restates three) and the `quotaErrorDetails.retryDelay`

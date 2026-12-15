@@ -183,7 +183,7 @@ def most_minor(c: AdCampaign, rules: Ads) -> int:
     return int(spend["total_minor"])
 
 
-def _known_kpi(key: str) -> None:
+def known_kpi(key: str) -> None:
     if key not in registry():
         raise ProblemError(422, "unknown_kpi", f"no KPI {key!r} in the registry")
 
@@ -327,8 +327,8 @@ async def draft(
     objective = _objective(rules, new.objective)
     _budget_kind(rules, new.budget_kind)
     _schedule(new.first_day, new.last_day)
-    _known_kpi(new.kpi_key)
-    _known_kpi(new.launch.expected_outcome.kpi_key)
+    known_kpi(new.kpi_key)
+    known_kpi(new.launch.expected_outcome.kpi_key)
     await check_refs(session, brand_id, new.launch.data_refs)
     await adaptations.get(session, brand_id, new.adaptation_id)
     if new.campaign_id is not None:

@@ -48,6 +48,9 @@ turned into Temporal calls:
 - ``email.campaign.queued`` starts ``EmailCampaign``, which sends a campaign in batches
   through the gateway and the email connector (one message per contact), and
   ``email.campaign.cancelled`` signals it to read the campaign again;
+- ``whatsapp.template.queued`` starts ``WhatsAppTemplate``, which submits a message template
+  for Meta's review through the gateway and the WhatsApp connector (once, found before any
+  resend);
 - ``community.triage_requested`` starts ``CommunityTriage``, which has the community manager
   sort the new comments and suggest replies once (people then send them, or it fails);
 - ``website.seo_suggestions_requested`` starts ``SeoSuggestion``, which has the SEO
@@ -113,6 +116,7 @@ from mos.orchestration.types import (
     SiteReadRequest,
     SyncRequest,
     WebCaptureRequest,
+    WhatsAppTemplateRequest,
 )
 from mos.orchestration.workflows import (
     AccountSyncWorkflow,
@@ -138,6 +142,7 @@ from mos.orchestration.workflows import (
     SiteReadWorkflow,
     TaskGraphWorkflow,
     WebCaptureWorkflow,
+    WhatsAppTemplateWorkflow,
 )
 from mos.outbox import stream
 from mos.outbox.models import OutboxEvent
@@ -191,6 +196,7 @@ class Relay:
             "email.campaign.cancelled": self._signal_email_campaign,
             "community.triage_requested": self._start_community_triage,
             "website.seo_suggestions_requested": self._start_seo_suggestion,
+            "whatsapp.template.queued": self._start_whatsapp_template,
         }
 
     async def deliver(self, event: OutboxEvent) -> None:
@@ -449,6 +455,18 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # it ran already: the campaign is settled
             await self._client.start_workflow(
                 EmailCampaignWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_whatsapp_template(self, event: OutboxEvent) -> None:
+        request = WhatsAppTemplateRequest(org_id=event.organization_id, template_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # it ran already: the template is settled
+            await self._client.start_workflow(
+                WhatsAppTemplateWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

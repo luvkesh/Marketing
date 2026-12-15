@@ -22,6 +22,7 @@ from mos.integrations import sign_in as sign_ins
 from mos.integrations.models import IntegrationSignIn
 from mos.integrations.service import Outcome, TokenConfig
 from mos.integrations.sign_in import SignInDeps
+from mos.whatsapp import templates as whatsapp_templates
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["integrations"])
 OrgRead = Annotated[OrgContext, Depends(require("org.read"))]
@@ -234,6 +235,8 @@ async def sync(
             )
         if outcome.ingest is not None and outcome.email_events:
             await email_events.ingest(session, s.ctx, row, outcome.email_events)
+        if outcome.ingest is not None and outcome.whatsapp_templates is not None:
+            await whatsapp_templates.mirror(session, s.ctx, row, outcome.whatsapp_templates)
     if outcome.problem is not None:
         raise outcome.problem
     assert outcome.ingest is not None  # noqa: S101 (set when there is no problem)

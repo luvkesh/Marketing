@@ -13,6 +13,7 @@ from mos.connectors.simulated.pages import SimulatedAnalytics, SimulatedSearchCo
 from mos.connectors.simulated.publishing import TWINS, SimulatedPublisher
 from mos.connectors.simulated.web_vitals import SimulatedWebVitals
 from mos.connectors.simulated.website import CMS, SimulatedSite
+from mos.connectors.simulated.whatsapp import SimulatedWhatsApp
 
 
 @cache
@@ -29,6 +30,7 @@ def connectors() -> dict[str, Connector]:
         SimulatedWebVitals(),
         SimulatedSearchConsole(),
         SimulatedAnalytics(),
+        SimulatedWhatsApp(),
     ]
     return {c.profile.platform: c for c in available}
 

@@ -26,10 +26,12 @@ from mos.connectors.sdk import (
     SiteConnector,
     SyncResult,
     SyncWindow,
+    WhatsAppConnector,
 )
 from mos.core import site_paths
 from mos.governance.catalog import ACTION_TYPES
 from mos.measurement.service import metric_units
+from mos.whatsapp.models import REVIEWED as TEMPLATE_STATUSES
 
 CHANNEL_PATTERN = "abcdefghijklmnopqrstuvwxyz0123456789_.:-"
 
@@ -328,6 +330,43 @@ async def check_site(connector: SiteConnector, account: Account) -> None:
     assert (await connector.fetch_public(account, page.path)).status_code == 404
 
 
+async def check_whatsapp(connector: WhatsAppConnector, account: Account) -> None:
+    """WhatsApp connectors (``profile.whatsapp`` set): a submitted template is found by name
+    and language before anything is sent again, verified by the platform's read and listed
+    with a status the product knows; a second one with the same name and language, and one
+    with variables or without a body, is refused."""
+    whatsapp = connector.profile.whatsapp
+    assert whatsapp is not None
+    assert whatsapp.name
+    assert "whatsapp.template_submit" in connector.profile.actions
+    assert set(whatsapp.template_categories) <= {"MARKETING", "UTILITY"}
+    body = [{"type": "BODY", "text": "Conformance"}]
+    submit = approved(
+        "whatsapp.template_submit", key="conformance-template", name="conformance_check",
+        language="en", category=whatsapp.template_categories[0], components=body,
+    )  # fmt: skip
+    assert await connector.find_made(account, submit) is None
+    made = await connector.execute(account, submit)
+    assert made.status == "succeeded", made
+    assert made.platform_ref is not None
+    assert (await connector.verify_execution(account, submit, made)).verified
+    found = await connector.find_made(account, submit)
+    assert found is not None
+    assert found.platform_ref == made.platform_ref
+    listed = {t.ref: t for t in await connector.templates(account)}
+    assert listed[made.platform_ref].name == "conformance_check"
+    assert all(t.status in TEMPLATE_STATUSES for t in listed.values())
+    with pytest.raises(PermanentError):
+        await connector.execute(account, submit)
+    for parts in ([{"type": "BODY", "text": "Hello {{1}}"}], [{"type": "FOOTER", "text": "x"}]):
+        bad = approved(
+            "whatsapp.template_submit", key="conformance-bad", name="conformance_bad",
+            language="en", category=whatsapp.template_categories[0], components=parts,
+        )  # fmt: skip
+        with pytest.raises(PermanentError):
+            await connector.execute(account, bad)
+
+
 async def check_execute(connector: Connector, account: Account) -> None:
     if connector.profile.publishing is not None:
         await check_publish(cast("Publisher", connector), account)
@@ -337,6 +376,9 @@ async def check_execute(connector: Connector, account: Account) -> None:
         return
     if connector.profile.email is not None:
         await check_email(cast("EmailSender", connector), account)
+        return
+    if connector.profile.whatsapp is not None:
+        await check_whatsapp(cast("WhatsAppConnector", connector), account)
         return
     for action_type in connector.profile.actions:
         action = approved(action_type, key=f"conformance-{action_type}")

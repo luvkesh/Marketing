@@ -9,7 +9,8 @@ retryable.
 A publication names its account (``account_id``). When an earlier attempt's outcome is
 unknown, the next attempt reads first (``reconcile``): if the platform already has the post,
 that is recorded as the result and nothing is sent again (backlog 5.3.2). A CMS is read the
-same way for a site change (``find_made``, backlog 6.1.4).
+same way for a site change (``find_made``, backlog 6.1.4), and the WhatsApp Business Platform
+for a template submission (6.6.1).
 
 An email batch (``send_batch``, backlog 6.5.5) is one execution of a batched ``email.send``:
 the provider is never asked twice for a message, and a batch whose outcome is unknown leaves
@@ -39,6 +40,7 @@ from mos.connectors.sdk import (
     SiteConnector,
     TransientError,
     Verification,
+    WhatsAppConnector,
 )
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError
@@ -153,6 +155,8 @@ async def execute(
             found = await cast("Publisher", connector).find_published(account, redeemed.action)
         elif reconcile and connector.profile.website is not None:
             found = await cast("SiteConnector", connector).find_made(account, redeemed.action)
+        elif reconcile and connector.profile.whatsapp is not None:
+            found = await cast("WhatsAppConnector", connector).find_made(account, redeemed.action)
         result = found or await connector.execute(account, redeemed.action)
     except RateLimitedError as exc:
         if limiter is not None:

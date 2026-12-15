@@ -84,6 +84,9 @@ ACTION_TYPES: Final[dict[str, ActionType]] = {
             spends=True,
             batched=True,
         ),
+        # Submitting a message template for Meta's review (backlog 6.6.1): an external write,
+        # seen by no customer; only an approved template is ever sent.
+        ActionType("whatsapp.template_submit", frozenset({"organic_social"}), _PUBLISH),
         ActionType(
             "whatsapp.reply",
             frozenset({"community", "organic_social"}),

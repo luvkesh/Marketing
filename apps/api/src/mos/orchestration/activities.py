@@ -117,6 +117,7 @@ from mos.research.fetch import FetchUnavailableError, PageFetcher
 from mos.website import audit as site_audits
 from mos.website import publishing as site_publishing
 from mos.whatsapp import broadcasting as whatsapp_broadcasting
+from mos.whatsapp import costs as whatsapp_costs
 from mos.whatsapp import statuses as whatsapp_statuses
 from mos.whatsapp import templates as whatsapp_templates
 
@@ -185,6 +186,9 @@ class SyncActivities:
                     )
                 if outcome.ingest is not None and outcome.whatsapp_statuses:
                     await whatsapp_statuses.ingest(session, ctx, row, outcome.whatsapp_statuses)
+                if outcome.ingest is not None and request.resource == whatsapp_costs.MESSAGES:
+                    # Broadcasts whose last reserved day passed settle to what was charged.
+                    await whatsapp_costs.sweep(session, ctx, row.id)
                 if outcome.ingest is not None and outcome.email_events:
                     await email_events.ingest(session, ctx, row, outcome.email_events)
                 if outcome.ingest is not None and outcome.whatsapp_templates is not None:

@@ -242,6 +242,8 @@ class AmazonSES:
             version="1",
             channel="email",
             simulated=False,
+            deployment_access=True,
+            source_kind="email_provider",
             sync_resources=(EVENTS,),
             # Numbers per campaign come from the recorded events (follow-up), not from here.
             metrics=(),

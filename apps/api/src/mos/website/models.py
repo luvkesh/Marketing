@@ -653,3 +653,43 @@ class SeoSuggestion(IdMixin, TimestampMixin, Base):
     reason: Mapped[str | None] = mapped_column(String(1000))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     data_realm: Mapped[str] = mapped_column(String(10))
+
+
+class TrendPage(IdMixin, TimestampMixin, Base):
+    """A page made for a trend opportunity (backlog 6.9.2): the calendar entry that plans it
+    as a ``website/blog_post`` and the site it is for. Its stage is read from the rows it
+    leads to (brief, master content, adaptation, site change), never stored, so it cannot
+    drift from them (``mos.website.trend_flow``). One per opportunity."""
+
+    __tablename__ = "trend_page"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "opportunity_id"],
+            [
+                "content_opportunity.organization_id",
+                "content_opportunity.brand_id",
+                "content_opportunity.id",
+            ],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "site_id"],
+            ["site.organization_id", "site.brand_id", "site.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "calendar_entry_id"],
+            ["calendar_entry.organization_id", "calendar_entry.brand_id", "calendar_entry.id"],
+        ),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        UniqueConstraint("opportunity_id"),
+        UniqueConstraint("calendar_entry_id"),
+        Index("ix_trend_page_brand", "brand_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    opportunity_id: Mapped[UUID]
+    site_id: Mapped[UUID]
+    calendar_entry_id: Mapped[UUID]
+    started_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    data_realm: Mapped[str] = mapped_column(String(10))

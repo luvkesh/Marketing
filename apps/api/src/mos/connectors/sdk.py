@@ -224,6 +224,17 @@ class Ads:
     # lasts more than 7 days"; Meta reports learning per ad set (``learning_stage_info``:
     # LEARNING, SUCCESS, FAIL) after a launch or a significant edit. Both twins hold 7.
     learning_days: int = 7
+    # What of the product's audience (``mos.connectors.ads.Audience``) the platform's ad
+    # groups take, as its docs describe: locations, ages, genders, languages, interests.
+    # A field not here is refused, never dropped.
+    audience_fields: frozenset[str] = frozenset({"locations", "ages"})
+    # Ages the platform targets in ranges: a range starts on one of these and ends the
+    # year before the next (the last is "and over"). None: any whole year in 13..65.
+    age_steps: tuple[int, ...] | None = None
+    # The objectives (campaign types) whose campaigns carry ad groups the product makes,
+    # and those whose ad groups carry ads made from approved creative.
+    ad_group_objectives: frozenset[str] = frozenset()
+    ad_objectives: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -809,6 +820,39 @@ class AdCampaignRead:
     tag: str | None = None
 
 
+AdGroupStatus = Literal["active", "paused", "removed"]
+
+
+@dataclass(frozen=True)
+class AdRead:
+    """An ad in an ad group (Meta: an ad; Google: an ad group ad), with the creative it
+    shows and the platform's ids of its uploaded images (Meta: image hashes; Google: asset
+    resource names)."""
+
+    ref: str
+    name: str
+    status: AdGroupStatus
+    creative_ref: str | None
+    image_refs: tuple[str, ...] = ()
+    tag: str | None = None
+    # The platform's own state, as it reports it (Meta's effective_status, say).
+    detail: str = ""
+
+
+@dataclass(frozen=True)
+class AdGroupRead:
+    """A campaign's ad group (Meta: an ad set; Google: an ad group) with its audience in
+    the product's own shape (``mos.connectors.ads.Audience.stored``) and its ads."""
+
+    ref: str
+    campaign_ref: str
+    name: str
+    status: AdGroupStatus
+    audience: Mapping[str, Any]
+    ads: tuple[AdRead, ...] = ()
+    tag: str | None = None
+
+
 class AdsConnector(Connector, Protocol):
     """An ad platform connector (``profile.ads`` is set). Platforms take no idempotency key
     for campaigns, so before a retry of an ``unknown`` creation the worker asks
@@ -820,6 +864,8 @@ class AdsConnector(Connector, Protocol):
     async def campaigns(self, account: Account) -> tuple[AdCampaignRead, ...]: ...
 
     async def spend(self, account: Account, window: SyncWindow) -> tuple[SpendDay, ...]: ...
+
+    async def ad_groups(self, account: Account, campaign_ref: str) -> tuple[AdGroupRead, ...]: ...
 
     async def find_made(
         self, account: Account, action: ApprovedAction

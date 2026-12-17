@@ -198,6 +198,13 @@ export default async function Ads({
                   </Select>
                 </Field>
               </div>
+              <Field
+                id="destination_url"
+                label="Where the ad links to"
+                hint="An https:// address. Ads made from the creative need one (Meta traffic and awareness campaigns)."
+              >
+                <Input id="destination_url" name="destination_url" type="url" maxLength={2000} placeholder="https://" />
+              </Field>
               <Field id="hypothesis" label="The idea behind it" hint="What you expect these ads to do, in a sentence or two.">
                 <Textarea
                   id="hypothesis"

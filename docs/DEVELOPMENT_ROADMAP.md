@@ -92,6 +92,8 @@ Planned 2026-12-15; tasks in ENGINEERING_BACKLOG.md (Phase 7), built on Meta Ads
 4. Attribution views show model and limitations; no cross-platform conversion sums.
 5. Emergency pause stops new actions < 5 s and (optionally) pauses platform campaigns.
 
+Status 2026-12-17: the five criteria pass in tests on the Meta Ads and Google Ads twins and first-party orders (`apps/api/tests/test_p7_exit.py`, through the outbox relay, Temporal and the connector worker). Live criteria wait for the owner's ad accounts, the Meta app's review for Marketing API access, a Google Ads developer token, and the live evaluation of the paid media agent.
+
 ### P8 — Optimization
 1. Optimization refuses action under insufficient data (tests with small samples).
 2. Experiments record design, sample size, uncertainty; conclusions reviewed.

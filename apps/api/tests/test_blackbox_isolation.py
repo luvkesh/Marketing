@@ -56,6 +56,7 @@ from tests.test_creative_fatigue import TIRING, snapshots
 from tests.test_creative_fatigue import send as send_snapshots
 from tests.test_email_campaigns import campaign as email_campaign
 from tests.test_email_campaigns import email_adaptation
+from tests.test_experiments import body as experiment_body
 from tests.test_metric_anomalies import SPIKE as ANOMALY_DAY
 from tests.test_metric_anomalies import history as anomaly_history
 from tests.test_publications import approved_adaptation, connect, schedule
@@ -84,6 +85,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "assistant/messages/": "assistant_message",
     "adaptation-productions/": "adaptation_production",
     "adaptations/": "channel_adaptation",
+    "analyses/": "experiment_analysis",
     "executions/": "agent_execution",
     "approvals/": "approval",
     "asset-versions/": "asset_version",
@@ -582,7 +584,7 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     publication, an email campaign, a submitted WhatsApp template, a paid campaign
     draft with its launch decision, a reply approved for a thread in a watched community,
     two weeks of Search Console query rows with the trend signals found in them, a manual
-    sync run and a saved results report."""
+    sync run, a saved results report and a started, analysed experiment."""
     t = await team(client, test_db)
     owner_sub = t.subs["owner"]
     master = await approved_master(t)
@@ -635,6 +637,17 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     await t.made("owner", "POST", f"/community-sources/{watched['id']}/discover", {"days": 10})
     mentioned = await t.made("owner", "POST", "/brand-mentions/find", {})
     assert mentioned["new"], mentioned
+
+    # A started experiment of two approved adaptations, analysed once (no post numbers yet).
+    other = await approved_adaptation(t, test_db, copy={"text": MARKER})
+    arms = [
+        {"name": "A", "is_control": True, "adaptation_id": post["id"]},
+        {"name": "B", "adaptation_id": other["id"]},
+    ]
+    experiment = await t.made("owner", "POST", "/experiments", experiment_body(arms))
+    started = await t.made("owner", "POST", f"/experiments/{experiment['id']}/start", None)
+    assert started["decision"] == "allow", started
+    await t.made("owner", "POST", f"/experiments/{experiment['id']}/analyses", None)
 
     manual = await data_source(client, t.base, t.subs["owner"])
     synced = await upload(client, t.base, t.subs["owner"], manual["id"], [obs("clicks", 10)])
@@ -807,8 +820,8 @@ _NOT_CREATES = {
     "accept", "acknowledge", "approve", "archive", "break-glass", "cancel", "complete",
     "connect", "consent", "decision", "deletion", "download", "launch", "pause", "posted",
     "preview", "publish", "reject", "release", "rescore", "reschedule", "restore", "resume",
-    "retire", "revoke", "rollback", "send", "start", "status", "stop", "submit", "suspend",
-    "sync",
+    "retire", "review", "revoke", "rollback", "send", "start", "status", "stop", "submit",
+    "suspend", "sync",
 }  # fmt: skip
 
 

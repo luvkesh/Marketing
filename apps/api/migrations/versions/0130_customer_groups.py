@@ -7,7 +7,7 @@ version, ready or unavailable with the reason, counts per group) and
 only; the app role may only read and insert (a snapshot is never changed).
 
 Revision ID: 0130
-Revises: 0117
+Revises: 0118
 """
 
 import sqlalchemy as sa
@@ -17,7 +17,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0130"
-down_revision = "0117"
+down_revision = "0118"
 branch_labels = None
 depends_on = None
 

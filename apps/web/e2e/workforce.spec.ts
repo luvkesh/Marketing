@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 /** Nothing in the web app starts an agent yet: run one Data Analyst task as the worker would. */
 function runAgentTask(page: Page): string {
@@ -19,7 +19,7 @@ test("workforce: the hierarchy shows each agent's runs, an agent's page its defi
   browser,
 }) => {
   const page = await onboard(browser, `workforce-${Date.now()}@example.test`, "Crew Co", "Main");
-  await page.getByRole("link", { name: "AI workforce" }).click();
+  await openPage(page, "AI team");
   await expect(page.getByRole("region", { name: "AI CMO" }).getByRole("listitem", { name: "CMO planner" })).toBeVisible();
   const analytics = page.getByRole("region", { name: "Analytics" });
   await expect(analytics.getByRole("listitem", { name: "Data analyst" })).toContainText("No runs");

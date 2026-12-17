@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 /** An agent asks to publish through the real Action Gateway (apps/api/tests/e2e_seed_approval.py). */
 function agentPublishes(page: Page, text: string): string {
@@ -17,7 +17,7 @@ function agentPublishes(page: Page, text: string): string {
 
 test("policy rules: a rule on trial run only records, enforced it blocks, and each change is a version", async ({ browser }) => {
   const page = await onboard(browser, `policies-${Date.now()}@example.test`, "Rules Co", "Main");
-  await page.getByRole("link", { name: "Policy rules" }).click();
+  await openPage(page, "Rules");
   const current = page.getByRole("region", { name: "Current rules" });
   await expect(current.getByText("No policy rules yet")).toBeVisible();
 

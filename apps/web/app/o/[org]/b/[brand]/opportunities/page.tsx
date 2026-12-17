@@ -119,7 +119,7 @@ export default async function Opportunities({
   return (
     <>
       <PageHeader
-        title="Opportunities"
+        title="Ideas"
         description="Topics worth creating content about, ranked by a score computed in code from the brand's objective weights, the research behind each idea and a person's ratings. Prioritization, not prediction: the score says which ideas best match what the brand says matters, not what results they will get."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">

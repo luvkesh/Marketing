@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 /**
  * Agents do not submit actions through the product until publishing (P4/P5), so an agent's
@@ -22,7 +22,7 @@ function seedApproval(page: Page, text: string): void {
 test("approvals: a person rejects with a reason and approves the exact content", async ({ browser }) => {
   const page = await onboard(browser, `appr-${Date.now()}@example.test`, "Queue Co", "Main");
   seedApproval(page, "Monsoon fares to Goa from ₹3,999");
-  await page.getByRole("link", { name: "Approvals", exact: true }).click();
+  await openPage(page, "Approvals");
   const request = page.getByRole("region", { name: "Content publish request" });
   await expect(request.getByText("Monsoon fares to Goa from ₹3,999")).toBeVisible();
   await expect(request.getByText("Agent d6.channel_specialist (version 1)")).toBeVisible();

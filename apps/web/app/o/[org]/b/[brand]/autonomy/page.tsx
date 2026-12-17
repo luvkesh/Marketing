@@ -64,7 +64,7 @@ export default async function Autonomy({
   return (
     <>
       <PageHeader
-        title="Autonomy"
+        title="AI permissions"
         description={`How much agents may do on their own, by brand, department, channel and action. Wherever nothing is set, agents are at ${levelLabel(overview.default_level)}. For public-facing and financial actions the lowest level that applies wins.`}
       />
       {search.saved ? (

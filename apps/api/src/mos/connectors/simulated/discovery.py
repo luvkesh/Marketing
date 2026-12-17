@@ -4,7 +4,8 @@ One twin per platform (``simulated_reddit``, ``simulated_discord``,
 ``simulated_stackexchange``, ``simulated_hackernews``, ``simulated_web``). They make no
 network calls and serve only ``demo`` sources. Each returns the same threads for the same
 place, terms and day, so a second read finds the same threads again: some ask about the
-terms (questions), some only mention them, and one a day is unrelated.
+terms (questions), some only mention them, and one a day is unrelated. About one web
+result in three has a link ending ``/private``, for tests of pages robots.txt disallows.
 """
 
 import hashlib
@@ -132,7 +133,8 @@ class SimulatedDiscovery:
         text = template.format(t=term)
         return FoundThread(
             platform_ref=ref,
-            url=_LINKS[self.profile.platform].format(place=place, id=ref),
+            url=_LINKS[self.profile.platform].format(place=place, id=ref)
+            + ("/private" if self.profile.platform == "web" and seed % 3 == 0 else ""),
             title=text.split("?")[0][:120],
             text=text,
             author_handle=f"simu_{seed % 9973}",

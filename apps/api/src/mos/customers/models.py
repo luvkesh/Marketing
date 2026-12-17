@@ -274,3 +274,102 @@ class Referral(IdMixin, TimestampMixin, Base):
     friend_reward_minor: Mapped[int] = mapped_column(BigInteger, default=0)
     confirm_after: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     settled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+# --- loyalty points (backlog H.2.3) ------------------------------------------------------------
+
+LOYALTY_STATUSES = ("draft", "active", "paused")
+LEDGER_KINDS = ("earn", "reverse", "expire", "adjust")
+MAX_TIERS = 6
+
+
+class LoyaltyProgramme(IdMixin, TimestampMixin, Base):
+    """A brand's points: ``points_per_unit`` for every whole ``unit_minor`` of an order's
+    value after refunds, in ``currency``; tiers by balance; the whole balance lapses after
+    ``expiry_days`` without an order (NULL: never). One per brand."""
+
+    __tablename__ = "loyalty_programme"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        UniqueConstraint("brand_id"),
+        CheckConstraint(_in("status", LOYALTY_STATUSES), name="status_valid"),
+        CheckConstraint("currency ~ '^[A-Z]{3}$'", name="currency_format"),
+        CheckConstraint(
+            "unit_minor >= 1 AND points_per_unit BETWEEN 1 AND 10000", name="earn_range"
+        ),
+        CheckConstraint(
+            "expiry_days IS NULL OR expiry_days BETWEEN 30 AND 3650", name="expiry_range"
+        ),
+        CheckConstraint(f"jsonb_array_length(tiers) <= {MAX_TIERS}", name="tiers_limit"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    name: Mapped[str] = mapped_column(String(120))
+    status: Mapped[str] = mapped_column(String(10))
+    starts_on: Mapped[date] = mapped_column(Date)
+    currency: Mapped[str] = mapped_column(String(3))
+    unit_minor: Mapped[int] = mapped_column(BigInteger)
+    points_per_unit: Mapped[int] = mapped_column(Integer)
+    # [{"name": "Silver", "min_points": 0}, …], lowest first.
+    tiers: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    expiry_days: Mapped[int | None] = mapped_column(SmallInteger)
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    created_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+
+
+class LoyaltyEntry(IdMixin, Base):
+    """Append-only points ledger: a customer's balance is the sum of their entries. An
+    order earns once (``earn``); a later refund takes back the difference (``reverse``);
+    a lapse takes the whole balance (``expire``); a person records a redemption or a
+    correction (``adjust``, with a note)."""
+
+    __tablename__ = "loyalty_entry"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "programme_id"],
+            [
+                "loyalty_programme.organization_id",
+                "loyalty_programme.brand_id",
+                "loyalty_programme.id",
+            ],
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "order_id"],
+            ["customer_order.organization_id", "customer_order.id"],
+            ondelete="CASCADE",
+        ),
+        Index("ix_loyalty_entry_customer", "programme_id", "customer_ref", "occurred_at"),
+        Index(
+            "uq_loyalty_entry_earn",
+            "programme_id",
+            "order_id",
+            unique=True,
+            postgresql_where=text("kind = 'earn'"),
+        ),
+        CheckConstraint(_in("kind", LEDGER_KINDS), name="kind_valid"),
+        CheckConstraint("(kind = 'adjust') = (note IS NOT NULL)", name="adjust_has_note"),
+        CheckConstraint("kind IN ('adjust', 'expire') OR order_id IS NOT NULL", name="order_given"),
+        CheckConstraint(
+            "(kind = 'earn' AND points >= 0) OR (kind IN ('reverse', 'expire') AND points <= 0)"
+            " OR kind = 'adjust'",
+            name="points_sign",
+        ),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    programme_id: Mapped[UUID]
+    customer_ref: Mapped[str] = mapped_column(String(64))
+    kind: Mapped[str] = mapped_column(String(10))
+    points: Mapped[int] = mapped_column(BigInteger)
+    order_id: Mapped[UUID | None]
+    note: Mapped[str | None] = mapped_column(String(500))
+    occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    created_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=text("now()")
+    )

@@ -1474,6 +1474,34 @@
         "title": "AdaptationProductionOut",
         "type": "object"
       },
+      "AdjustmentIn": {
+        "additionalProperties": false,
+        "properties": {
+          "customer": {
+            "$ref": "#/components/schemas/mos__customers__referrals__CustomerBody"
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Note",
+            "type": "string"
+          },
+          "points": {
+            "description": "Negative for a redemption.",
+            "maximum": 1000000000000.0,
+            "minimum": -1000000000000.0,
+            "title": "Points",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "customer",
+          "points",
+          "note"
+        ],
+        "title": "AdjustmentIn",
+        "type": "object"
+      },
       "AgentDetailOut": {
         "properties": {
           "activity": {
@@ -3734,6 +3762,37 @@
           "preview"
         ],
         "title": "AutonomySetOut",
+        "type": "object"
+      },
+      "BalanceOut": {
+        "properties": {
+          "customer_ref": {
+            "description": "The customer's keyed reference, never an address.",
+            "title": "Customer Ref",
+            "type": "string"
+          },
+          "points": {
+            "title": "Points",
+            "type": "integer"
+          },
+          "tier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tier"
+          }
+        },
+        "required": [
+          "customer_ref",
+          "points",
+          "tier"
+        ],
+        "title": "BalanceOut",
         "type": "object"
       },
       "BeforeOut": {
@@ -15335,6 +15394,136 @@
           "nominal_p"
         ],
         "title": "LookOut",
+        "type": "object"
+      },
+      "LoyaltyProgrammeOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "expiry_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiry Days"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "points_per_unit": {
+            "title": "Points Per Unit",
+            "type": "integer"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "active",
+              "paused"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tiers": {
+            "items": {
+              "$ref": "#/components/schemas/TierOut"
+            },
+            "title": "Tiers",
+            "type": "array"
+          },
+          "unit_minor": {
+            "title": "Unit Minor",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "status",
+          "starts_on",
+          "currency",
+          "unit_minor",
+          "points_per_unit",
+          "tiers",
+          "expiry_days",
+          "version",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "LoyaltyProgrammeOut",
+        "type": "object"
+      },
+      "LoyaltyStatusIn": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "active",
+              "paused"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "LoyaltyStatusIn",
+        "type": "object"
+      },
+      "LoyaltySummaryOut": {
+        "properties": {
+          "by_tier": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "By Tier",
+            "type": "object"
+          },
+          "members": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Customers with points."
+          },
+          "points_outstanding": {
+            "$ref": "#/components/schemas/MetricValue"
+          }
+        },
+        "required": [
+          "members",
+          "points_outstanding",
+          "by_tier"
+        ],
+        "title": "LoyaltySummaryOut",
         "type": "object"
       },
       "MarginOut": {
@@ -30698,6 +30887,70 @@
         "title": "TenantOut",
         "type": "object"
       },
+      "TermsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "expiry_days": {
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 30.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiry Days"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "points_per_unit": {
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Points Per Unit",
+            "type": "integer"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          },
+          "tiers": {
+            "items": {
+              "$ref": "#/components/schemas/TierIn"
+            },
+            "maxItems": 6,
+            "title": "Tiers",
+            "type": "array"
+          },
+          "unit_minor": {
+            "description": "Order value per earning step.",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Unit Minor",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "starts_on",
+          "currency",
+          "unit_minor",
+          "points_per_unit"
+        ],
+        "title": "TermsIn",
+        "type": "object"
+      },
       "TextLimit": {
         "description": "A text field's limit. ``each`` limits every item of a list field (a thread's posts,\na template's buttons); ``max_items`` caps how many items it holds.",
         "properties": {
@@ -30948,6 +31201,47 @@
           "cooling_off_hours"
         ],
         "title": "ThresholdsIn",
+        "type": "object"
+      },
+      "TierIn": {
+        "additionalProperties": false,
+        "properties": {
+          "min_points": {
+            "maximum": 1000000000000.0,
+            "minimum": 0.0,
+            "title": "Min Points",
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "min_points"
+        ],
+        "title": "TierIn",
+        "type": "object"
+      },
+      "TierOut": {
+        "properties": {
+          "min_points": {
+            "title": "Min Points",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "min_points"
+        ],
+        "title": "TierOut",
         "type": "object"
       },
       "TouchpointBody": {
@@ -48158,6 +48452,413 @@
         "summary": "List Kpis",
         "tags": [
           "objectives"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/loyalty-programme": {
+      "get": {
+        "operationId": "get_programme_api_v1_orgs__org_id__brands__brand_id__loyalty_programme_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoyaltyProgrammeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Programme",
+        "tags": [
+          "loyalty"
+        ]
+      },
+      "put": {
+        "description": "Create (201, as a draft) or change the brand's programme; changes apply to orders\nearned after them.",
+        "operationId": "save_programme_api_v1_orgs__org_id__brands__brand_id__loyalty_programme_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TermsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoyaltyProgrammeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Programme",
+        "tags": [
+          "loyalty"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/loyalty-programme/adjustments": {
+      "post": {
+        "description": "Record a redemption or a correction with a note. 409 ``not_enough_points``; 422\n``customer_required``, ``invalid_customer``.",
+        "operationId": "adjust_points_api_v1_orgs__org_id__brands__brand_id__loyalty_programme_adjustments_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdjustmentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BalanceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Adjust Points",
+        "tags": [
+          "loyalty"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/loyalty-programme/balances": {
+      "get": {
+        "description": "Customers with points, most first.",
+        "operationId": "list_balances_api_v1_orgs__org_id__brands__brand_id__loyalty_programme_balances_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BalanceOut"
+                  },
+                  "title": "Response List Balances Api V1 Orgs  Org Id  Brands  Brand Id  Loyalty Programme Balances Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Balances",
+        "tags": [
+          "loyalty"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/loyalty-programme/status": {
+      "post": {
+        "description": "Active: orders earn points from the next batch on. Paused: nothing accrues.",
+        "operationId": "set_programme_status_api_v1_orgs__org_id__brands__brand_id__loyalty_programme_status_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoyaltyStatusIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoyaltyProgrammeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Programme Status",
+        "tags": [
+          "loyalty"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/loyalty-programme/summary": {
+      "get": {
+        "operationId": "programme_summary_api_v1_orgs__org_id__brands__brand_id__loyalty_programme_summary_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoyaltySummaryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Programme Summary",
+        "tags": [
+          "loyalty"
         ]
       }
     },

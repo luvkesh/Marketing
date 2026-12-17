@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, and_, or_, select
+from sqlalchemy import ColumnElement, and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
@@ -49,6 +49,31 @@ def with_status(status: str, now: datetime) -> ColumnElement[bool]:
     if status == "expired":
         return or_(Approval.status == "expired", overdue)
     return Approval.status == status
+
+
+@dataclass(frozen=True)
+class Waiting:
+    """Approvals of a brand still open now: how many, and the first ``limit`` by expiry."""
+
+    total: int
+    first: list[tuple[Approval, ActionRequest]]
+
+
+async def waiting(
+    session: AsyncSession, brand_id: UUID, now: datetime, *, limit: int = 20
+) -> Waiting:
+    open_now = with_status("pending", now)
+    total = await session.scalar(
+        select(func.count()).select_from(Approval).where(Approval.brand_id == brand_id, open_now)
+    )
+    rows = await session.execute(
+        select(Approval, ActionRequest)
+        .join(ActionRequest, ActionRequest.id == Approval.action_request_id)
+        .where(Approval.brand_id == brand_id, open_now)
+        .order_by(Approval.expires_at, Approval.id)
+        .limit(limit)
+    )
+    return Waiting(total or 0, [(a, r) for a, r in rows.all()])
 
 
 async def open_for(

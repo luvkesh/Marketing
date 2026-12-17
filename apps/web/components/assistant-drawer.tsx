@@ -8,30 +8,30 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
 
 import { AssistantChat } from "@/components/assistant-chat";
 import { assistantShortcut, type ConversationDetail, pagePath } from "@/lib/assistant";
+import { cookieValue } from "@/lib/nav-state";
 
 const noSubscription = () => () => {};
 
+/**
+ * The open conversation's id, kept in a session cookie (gone when the browser closes; never
+ * localStorage or sessionStorage: tools/semgrep/mos.yaml mos-web-no-browser-storage). The id
+ * is not a secret: the API only shows a conversation to the person who owns it.
+ */
 function stored(key: string): string | null {
-  try {
-    return window.sessionStorage.getItem(key);
-  } catch {
-    return null;
-  }
+  return cookieValue(document.cookie, key) || null;
 }
 
 function store(key: string, id: string | null) {
-  try {
-    if (id) window.sessionStorage.setItem(key, id);
-    else window.sessionStorage.removeItem(key);
-  } catch {
-    // Private windows may refuse storage; the chat still works until the tab closes.
-  }
+  const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = id
+    ? `${key}=${encodeURIComponent(id)}; Path=/; SameSite=Lax${secure}`
+    : `${key}=; Path=/; Max-Age=0; SameSite=Lax${secure}`;
 }
 
 /**
  * The assistant on every brand page (docs/UI_UX_DESIGN_SYSTEM.md §3): "Ask" in the top bar,
  * or ⌘J / Ctrl J, opens a panel from the right with the chat. The conversation stays while
- * the person moves between pages and in this browser tab; "New conversation" starts afresh.
+ * the person moves between pages and until the browser closes; "New conversation" starts afresh.
  */
 export function AssistantDrawer({ base, demo }: { base: string; demo: boolean }) {
   const [, , org = "", , brand = ""] = base.split("/");

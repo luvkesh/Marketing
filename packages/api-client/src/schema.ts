@@ -1194,6 +1194,101 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/brand-mentions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Mentions
+         * @description Newest first (at most 200).
+         */
+        get: operations["list_mentions_api_v1_orgs__org_id__brands__brand_id__brand_mentions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/brand-mentions/find": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Find Mentions
+         * @description Read the found threads for the brand's name and sites' domains. A thread that names
+         *     the brand without a link to its sites becomes a mention with a draft, once.
+         */
+        post: operations["find_mentions_api_v1_orgs__org_id__brands__brand_id__brand_mentions_find_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/brand-mentions/{mention_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Mention */
+        get: operations["get_mention_api_v1_orgs__org_id__brands__brand_id__brand_mentions__mention_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/brand-mentions/{mention_id}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Edit Mention Draft */
+        put: operations["edit_mention_draft_api_v1_orgs__org_id__brands__brand_id__brand_mentions__mention_id__draft_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/brand-mentions/{mention_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Mention Status
+         * @description Say what became of it. "contacted" means a person sent the draft themselves.
+         */
+        post: operations["set_mention_status_api_v1_orgs__org_id__brands__brand_id__brand_mentions__mention_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/briefs": {
         parameters: {
             query?: never;
@@ -7972,6 +8067,61 @@ export interface components {
             /** Suggestion */
             suggestion: string;
         };
+        /** BrandMentionOut */
+        BrandMentionOut: {
+            /** Data Realm */
+            data_realm: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decided By */
+            decided_by: string | null;
+            /**
+             * Draft
+             * @description For a person to send themselves; never sent by us.
+             */
+            draft: string;
+            /** Edited By */
+            edited_by: string | null;
+            /**
+             * Excerpt
+             * @description The words around it.
+             */
+            excerpt: string;
+            /**
+             * Found At
+             * Format: date-time
+             */
+            found_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Link Url
+             * @description The page the draft asks for a link to.
+             */
+            link_url: string | null;
+            /**
+             * Matched
+             * @description What named the brand: name:… or domain:….
+             */
+            matched: string;
+            /** Note */
+            note: string | null;
+            /** Rule */
+            rule: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "contacted" | "linked" | "dismissed";
+            /**
+             * Thread Id
+             * Format: uuid
+             */
+            thread_id: string;
+        };
         /** BrandOut */
         BrandOut: {
             /** Default Language */
@@ -12523,6 +12673,42 @@ export interface components {
              * @enum {string}
              */
             role: "owner" | "admin" | "marketer" | "approver" | "analyst" | "viewer";
+        };
+        /** MentionDraftIn */
+        MentionDraftIn: {
+            /** Draft */
+            draft: string;
+        };
+        /** MentionStatusIn */
+        MentionStatusIn: {
+            /**
+             * Note
+             * @description Where it was sent, or why not.
+             */
+            note?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "contacted" | "linked" | "dismissed";
+        };
+        /** MentionsFoundOut */
+        MentionsFoundOut: {
+            /**
+             * Linked
+             * @description Threads that name the brand and already link to it.
+             */
+            linked: number;
+            /**
+             * New
+             * @description Mentions found now, each with a draft.
+             */
+            new: number;
+            /**
+             * Scanned
+             * @description Found threads read for the brand this time.
+             */
+            scanned: number;
         };
         /** MessageIn */
         MessageIn: {
@@ -22153,6 +22339,179 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_mentions_api_v1_orgs__org_id__brands__brand_id__brand_mentions_get: {
+        parameters: {
+            query?: {
+                status?: ("open" | "contacted" | "linked" | "dismissed") | null;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandMentionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    find_mentions_api_v1_orgs__org_id__brands__brand_id__brand_mentions_find_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MentionsFoundOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_mention_api_v1_orgs__org_id__brands__brand_id__brand_mentions__mention_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mention_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandMentionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_mention_draft_api_v1_orgs__org_id__brands__brand_id__brand_mentions__mention_id__draft_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mention_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MentionDraftIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandMentionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_mention_status_api_v1_orgs__org_id__brands__brand_id__brand_mentions__mention_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mention_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MentionStatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandMentionOut"];
+                };
             };
             /** @description Validation Error */
             422: {

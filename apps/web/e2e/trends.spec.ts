@@ -30,8 +30,8 @@ test("trends: a rising search becomes a live, verified page on the WordPress twi
   await openPage(owner, "Goals");
   await owner.waitForURL(/\/objectives$/);
   await owner.getByLabel("Name", { exact: true }).fill("More visitors");
-  await owner.getByRole("button", { name: "Create objective" }).click();
-  await expect(owner.getByText('Objective "More visitors" created.')).toBeVisible();
+  await owner.getByRole("button", { name: "Add goal" }).click();
+  await expect(owner.getByText('Goal "More visitors" added.')).toBeVisible();
   await openPage(owner, "Connected accounts");
   await owner.getByLabel("Platform").selectOption({ label: "Simulated WordPress" });
   await owner.getByLabel("Display name").fill("Main site");
@@ -77,7 +77,7 @@ test("trends: a rising search becomes a live, verified page on the WordPress twi
   await writer.waitForURL(/\/studio\/briefs\//);
   await owner.goto(writer.url());
   await owner.getByRole("button", { name: "Approve brief" }).click();
-  await expect(owner.getByText("Approved. Master content can be written for it.")).toBeVisible();
+  await expect(owner.getByText("Approved. The main version can be written now.")).toBeVisible();
   await writer.goto(trendsUrl);
   await expect(row.getByText("Content being written")).toBeVisible();
   expect(run(writer, "tests.e2e_trends", "stop-writers").stopped).toBe(1);

@@ -6,7 +6,7 @@ AUTONOMY_POLICY.md §5): one row per organization, each value within the platfor
 a row uses the platform minimums.
 
 Revision ID: 0101
-Revises: 0096
+Revises: 0097
 """
 
 import sqlalchemy as sa
@@ -15,7 +15,7 @@ from alembic import op
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0101"
-down_revision = "0096"
+down_revision = "0097"
 branch_labels = None
 depends_on = None
 

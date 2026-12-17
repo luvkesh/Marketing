@@ -425,6 +425,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/optimization-decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Evaluate Ad Campaign
+         * @description Evaluate the campaign now and store the decision. It only proposes (nothing is
+         *     asked of the gateway): ``insufficient_data`` when the gate fails, otherwise ``hold`` or
+         *     ``change`` with the candidates' scores. 409 ``campaign_not_running``.
+         */
+        post: operations["evaluate_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__optimization_decisions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/optimization-gate": {
         parameters: {
             query?: never;
@@ -3107,6 +3129,43 @@ export interface paths {
          * @description How the open opportunities would score and rank with these weights. Nothing is saved.
          */
         post: operations["preview_weights_api_v1_orgs__org_id__brands__brand_id__opportunity_weights_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/optimization-decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Optimization Decisions
+         * @description The brand's optimization decisions, newest first.
+         */
+        get: operations["list_optimization_decisions_api_v1_orgs__org_id__brands__brand_id__optimization_decisions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/optimization-decisions/{decision_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Optimization Decision */
+        get: operations["get_optimization_decision_api_v1_orgs__org_id__brands__brand_id__optimization_decisions__decision_id__get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6096,11 +6155,11 @@ export interface components {
              * Policy Dry Run
              * @description What dry-run policy rules would have done; never applied.
              */
-            policy_dry_run: components["schemas"]["ReasonOut"][];
+            policy_dry_run: components["schemas"]["mos__api__governance_routes__ReasonOut"][];
             /** Policy Version */
             policy_version: string;
             /** Reasons */
-            reasons: components["schemas"]["ReasonOut"][];
+            reasons: components["schemas"]["mos__api__governance_routes__ReasonOut"][];
             /** Requester Ref */
             requester_ref: string;
             /** Requester Type */
@@ -6728,7 +6787,7 @@ export interface components {
                 [key: string]: unknown;
             };
             /** Reasons */
-            reasons: components["schemas"]["ReasonOut"][];
+            reasons: components["schemas"]["mos__api__governance_routes__ReasonOut"][];
             /** Requester Ref */
             requester_ref: string;
             /** Requester Type */
@@ -8482,6 +8541,48 @@ export interface components {
              * @description What its reservations count in this window: held and committed, the earlier ones counted only before the day a budget change replaces them from.
              */
             reserved_minor: number;
+        };
+        /** CandidateOut */
+        CandidateOut: {
+            /** Currency */
+            currency?: string | null;
+            /**
+             * Floors
+             * @default []
+             */
+            floors: components["schemas"]["FloorOut"][];
+            /**
+             * Kpis
+             * @default []
+             */
+            kpis: components["schemas"]["KpiScoreOut"][];
+            /** Multiplier */
+            multiplier?: string | null;
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "keep" | "scale_down" | "scale_up" | "pause" | "swap";
+            /** Reason */
+            reason: string | null;
+            /**
+             * Score
+             * @description Weighted standard errors; keep is 0.
+             */
+            score: string | null;
+            /** Spend Per Day Minor */
+            spend_per_day_minor?: number | null;
+            /**
+             * Status
+             * @description excluded: past a floor; skipped: not possible (a swap without ad sets).
+             * @enum {string}
+             */
+            status: "scored" | "excluded" | "skipped";
+            /**
+             * Weight Covered
+             * @description The share of the objective weights it could be scored on.
+             */
+            weight_covered?: string | null;
         };
         /** ChainReportOut */
         ChainReportOut: {
@@ -10359,6 +10460,24 @@ export interface components {
             /** Rule */
             rule: string;
         };
+        /** FloorOut */
+        FloorOut: {
+            /** Expected */
+            expected: string | null;
+            /** Floor */
+            floor: string | null;
+            /** Kpi Key */
+            kpi_key: string;
+            /** Objective Id */
+            objective_id: string;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "kept" | "breached" | "not_applicable" | "not_checked";
+        };
         /** FollowUpOut */
         FollowUpOut: {
             /** Action Request Id */
@@ -10915,6 +11034,35 @@ export interface components {
             unit: string;
             /** Version */
             version: number;
+        };
+        /** KpiScoreOut */
+        KpiScoreOut: {
+            /**
+             * Change
+             * @description Expected change from keeping it as it is.
+             */
+            change: string | null;
+            /** @description Per day: calculated for keep (the campaign's own average), forecast for the others; money in minor units. */
+            expected: components["schemas"]["MetricValue"];
+            /** Kpi Key */
+            kpi_key: string;
+            /** Objective Id */
+            objective_id: string;
+            /** Reason */
+            reason: string | null;
+            /** Relative Error */
+            relative_error?: string | null;
+            /**
+             * Status
+             * @description not_applicable: a rate when nothing would be delivered (a pause).
+             * @enum {string}
+             */
+            status: "scored" | "unavailable" | "not_applicable";
+            /**
+             * Z
+             * @description The change in standard errors, better positive.
+             */
+            z: string | null;
         };
         /** LabRunIn */
         LabRunIn: {
@@ -12177,6 +12325,72 @@ export interface components {
              * @description 0: the methodology's defaults (the brand set none).
              */
             version: number;
+        };
+        /** OptimizationDecisionOut */
+        OptimizationDecisionOut: {
+            /** Action Request Id */
+            action_request_id: string | null;
+            /**
+             * Ad Campaign Id
+             * Format: uuid
+             */
+            ad_campaign_id: string;
+            /** Candidates */
+            candidates: components["schemas"]["CandidateOut"][];
+            /**
+             * Challenger
+             * @description The candidate that beat keep by the margin this time.
+             */
+            challenger: ("keep" | "scale_down" | "scale_up" | "pause" | "swap") | null;
+            /** Chosen */
+            chosen: ("keep" | "scale_down" | "scale_up" | "pause" | "swap") | null;
+            /** Data Realm */
+            data_realm: string;
+            /** Data Refs */
+            data_refs: string[];
+            /**
+             * Evaluated At
+             * Format: date-time
+             */
+            evaluated_at: string;
+            /** Evaluated By */
+            evaluated_by: string | null;
+            /** Expected Outcome */
+            expected_outcome: {
+                [key: string]: unknown;
+            } | null;
+            gate: components["schemas"]["GateOut"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "insufficient_data" | "hold" | "change";
+            /** Method Versions */
+            method_versions: {
+                [key: string]: unknown;
+            };
+            /** Observed Outcome */
+            observed_outcome: {
+                [key: string]: unknown;
+            } | null;
+            /** Rationale */
+            rationale: string;
+            /** Reasons */
+            reasons: components["schemas"]["mos__api__optimization_routes__ReasonOut"][];
+            /** Status */
+            status: string;
+            /**
+             * Streak
+             * @description Evaluations in a row the challenger has won.
+             */
+            streak: number;
+            /** Weights Version */
+            weights_version: number | null;
         };
         /** OrderBody */
         OrderBody: {
@@ -13520,15 +13734,6 @@ export interface components {
              * @enum {string}
              */
             status: "ready" | "not_ready";
-        };
-        /** ReasonOut */
-        ReasonOut: {
-            /** Code */
-            code: string;
-            /** Message */
-            message: string;
-            /** Step */
-            step: string;
         };
         /** ReceivedOut */
         ReceivedOut: {
@@ -18003,6 +18208,15 @@ export interface components {
              */
             decision: "approve" | "reject";
         };
+        /** ReasonOut */
+        mos__api__governance_routes__ReasonOut: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            /** Step */
+            step: string;
+        };
         /** DecisionIn */
         mos__api__knowledge_routes__DecisionIn: {
             /** Accept */
@@ -18073,6 +18287,13 @@ export interface components {
             kpi_version: number;
             /** Target Value */
             target_value: string;
+        };
+        /** ReasonOut */
+        mos__api__optimization_routes__ReasonOut: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
         };
         /** ThresholdsOut */
         mos__api__optimization_routes__ThresholdsOut: {
@@ -19005,6 +19226,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdCampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    evaluate_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__optimization_decisions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptimizationDecisionOut"];
                 };
             };
             /** @description Validation Error */
@@ -25272,6 +25526,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OpportunityPreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_optimization_decisions_api_v1_orgs__org_id__brands__brand_id__optimization_decisions_get: {
+        parameters: {
+            query?: {
+                ad_campaign_id?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptimizationDecisionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_optimization_decision_api_v1_orgs__org_id__brands__brand_id__optimization_decisions__decision_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                decision_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptimizationDecisionOut"];
                 };
             };
             /** @description Validation Error */

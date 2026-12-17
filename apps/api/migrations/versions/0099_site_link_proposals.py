@@ -5,8 +5,8 @@ and verified) proposed from another page of the same site, with the source page 
 returned it, the anchor text found verbatim in its text and the terms the pages share. A
 person makes one a site change draft or dismisses it; rows are never deleted.
 
-Revision ID: 0098
-Revises: 0097
+Revision ID: 0099
+Revises: 0098
 """
 
 import sqlalchemy as sa
@@ -15,8 +15,8 @@ from sqlalchemy.dialects import postgresql
 
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
-revision = "0098"
-down_revision = "0097"
+revision = "0099"
+down_revision = "0098"
 branch_labels = None
 depends_on = None
 

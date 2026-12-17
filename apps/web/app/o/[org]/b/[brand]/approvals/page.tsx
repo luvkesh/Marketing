@@ -1,10 +1,10 @@
-import { Badge, Card, cn, EmptyState, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
+import { Badge, Card, cn, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
+import { Inbox } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import {
-  actionLabel,
   APPROVAL_STATUSES,
   contentEntries,
   decidedMessage,
@@ -16,6 +16,7 @@ import {
   timeLeft,
 } from "@/lib/approvals";
 import { formatMinor } from "@/lib/money";
+import { actionName, departmentName } from "@/lib/names";
 
 import { decideApproval } from "./actions";
 
@@ -50,7 +51,7 @@ export default async function Approvals({
     <>
       <PageHeader
         title="Approvals"
-        description="Actions that need a person's approval before they run. You approve exactly the content shown: if it changes afterwards, the approval becomes void and the action needs a new request. Requests expire after 48 hours."
+        description="What the AI wants to do that needs your yes first. You approve exactly what is shown: if it changes afterwards, the approval no longer counts and the AI must ask again. Each request expires after 48 hours."
       />
       <nav aria-label="Approval status" className="mb-6 flex gap-1 border-b border-border">
         {APPROVAL_STATUSES.map((s) => (
@@ -72,15 +73,16 @@ export default async function Approvals({
         {approvals.length === 0 ? (
           <Card>
             <EmptyState
+              icon={Inbox}
               title={status === "pending" ? "Nothing is waiting for approval" : `No ${STATUS_LABEL[status].toLowerCase()} requests`}
             >
-              When an agent prepares an action that its autonomy level does not let it run alone, it waits here for a person.
+              When the AI prepares something its permissions do not let it do alone, it waits here for you.
             </EmptyState>
           </Card>
         ) : null}
         {approvals.map((a) => {
           const request = a.action_request;
-          const label = actionLabel(request.action_type);
+          const label = actionName(request.action_type);
           const content = [
             ...contentEntries(request.payload),
             ...contentEntries(request.target_ref).map(([k, v]): [string, string] => [`target ${k}`, v]),
@@ -95,16 +97,8 @@ export default async function Approvals({
                 ) : null}
               </div>
               <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[10rem_1fr]">
-                <dt className="text-fg-muted">Requested by</dt>
+                <dt className="text-fg-muted">Asked by</dt>
                 <dd>{requesterLabel(request.requester_type, request.requester_ref)}</dd>
-                <dt className="text-fg-muted">Department</dt>
-                <dd>{request.department.replaceAll("_", " ")}</dd>
-                {request.channel ? (
-                  <>
-                    <dt className="text-fg-muted">Channel</dt>
-                    <dd>{request.channel}</dd>
-                  </>
-                ) : null}
                 {request.estimated_cost_minor !== null && request.currency ? (
                   <>
                     <dt className="text-fg-muted">Estimated cost</dt>
@@ -119,16 +113,6 @@ export default async function Approvals({
                     ))}
                   </ul>
                 </dd>
-                <dt className="text-fg-muted">Requested</dt>
-                <dd>{when(a.created_at)}</dd>
-                {a.decided_at ? (
-                  <>
-                    <dt className="text-fg-muted">
-                      {a.status === "approved" || a.status === "rejected" ? "Decided" : "Closed"}
-                    </dt>
-                    <dd>{when(a.decided_at)}</dd>
-                  </>
-                ) : null}
                 {a.comment ? (
                   <>
                     <dt className="text-fg-muted">Comment</dt>
@@ -137,7 +121,7 @@ export default async function Approvals({
                 ) : null}
               </dl>
               <section aria-label="Content to approve" className="rounded-md border border-border p-3">
-                <h3 className="mb-2 text-[13px] font-medium text-fg-muted">Content</h3>
+                <h3 className="mb-2 text-[13px] font-medium text-fg-muted">What you are approving</h3>
                 <dl className="flex flex-col gap-2 text-sm">
                   {content.map(([k, v]) => (
                     <div key={k}>
@@ -147,6 +131,43 @@ export default async function Approvals({
                   ))}
                 </dl>
               </section>
+              <Disclosure>
+                <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[10rem_1fr]">
+                  <dt className="text-fg-muted">Action</dt>
+                  <dd className="font-mono text-[12px]">{request.action_type}</dd>
+                  <dt className="text-fg-muted">Department</dt>
+                  <dd>{departmentName(request.department)}</dd>
+                  {request.channel ? (
+                    <>
+                      <dt className="text-fg-muted">Channel</dt>
+                      <dd>{request.channel}</dd>
+                    </>
+                  ) : null}
+                  {request.requester_type === "agent" ? (
+                    <>
+                      <dt className="text-fg-muted">AI team member</dt>
+                      <dd className="font-mono text-[12px]">{request.requester_ref}</dd>
+                    </>
+                  ) : null}
+                  <dt className="text-fg-muted">Asked</dt>
+                  <dd>{when(a.created_at)}</dd>
+                  {a.decided_at ? (
+                    <>
+                      <dt className="text-fg-muted">
+                        {a.status === "approved" || a.status === "rejected" ? "Decided" : "Closed"}
+                      </dt>
+                      <dd>{when(a.decided_at)}</dd>
+                    </>
+                  ) : null}
+                  <dt className="text-fg-muted">Who may decide</dt>
+                  <dd className="font-mono text-[12px]">{a.required_permission}</dd>
+                  <dt className="text-fg-muted">Content fingerprint</dt>
+                  <dd className="font-mono text-[12px] break-all">{a.payload_hash}</dd>
+                </dl>
+              </Disclosure>
+              {a.status === "pending" && !canDecide ? (
+                <p className="text-[13px] text-fg-muted">Owners, admins and approvers decide these.</p>
+              ) : null}
               {a.status === "pending" && canDecide ? (
                 <div className="grid gap-3 sm:grid-cols-2">
                   <ActionForm
@@ -164,7 +185,7 @@ export default async function Approvals({
                     variant="secondary"
                     className="flex flex-col gap-2"
                   >
-                    <Field id={`reject-${a.id}`} label="Reason">
+                    <Field id={`reject-${a.id}`} label="Reason" hint="The AI and the team see why.">
                       <Input id={`reject-${a.id}`} name="comment" maxLength={1000} required />
                     </Field>
                   </ActionForm>

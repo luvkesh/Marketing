@@ -45,13 +45,13 @@ describe("SEO proposals", () => {
   it("says how many pages were looked at and how many proposals wait", () => {
     expect(proposalSummary(suggestion("analysing", []))).toBe("2 pages looked at.");
     expect(proposalSummary(suggestion("answered", [], 1))).toBe(
-      "1 page looked at; no proposals: nothing in the evidence called for a change.",
+      "1 page looked at; no suggestions: nothing in the evidence called for a change.",
     );
     expect(proposalSummary(suggestion("answered", [proposal("pending"), proposal("accepted")]))).toBe(
-      "2 pages looked at; 2 proposals, 1 waiting for a person.",
+      "2 pages looked at; 2 suggestions, 1 waiting for a person.",
     );
     expect(proposalSummary(suggestion("answered", [proposal("rejected")]))).toBe(
-      "2 pages looked at; 1 proposal, all decided.",
+      "2 pages looked at; 1 suggestion, all decided.",
     );
   });
 
@@ -62,7 +62,7 @@ describe("SEO proposals", () => {
   });
 
   it("names fields and empty values in words", () => {
-    expect(fieldLabel("meta_description")).toBe("Meta description");
+    expect(fieldLabel("meta_description")).toBe("Search result description");
     expect(fieldLabel("other")).toBe("other");
     expect(before("  ")).toBe("(empty)");
     expect(before("Home")).toBe("Home");

@@ -18,7 +18,7 @@ export async function askForSuggestions(org: string, brand: string, _prev: FormS
   });
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand), "layout");
-  return { ok: "Asked. The candidates appear below when the opportunity analyst has read the findings." };
+  return { ok: "Asked. The ideas appear below when the AI has read your findings." };
 }
 
 export async function decideCandidate(
@@ -43,5 +43,5 @@ export async function decideCandidate(
       );
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand), "layout");
-  return { ok: accept ? "Accepted: the opportunity is recorded in your name and scored." : "Rejected." };
+  return { ok: accept ? "Accepted: the idea is added in your name and scored." : "Rejected." };
 }

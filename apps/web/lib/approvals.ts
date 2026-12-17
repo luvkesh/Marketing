@@ -1,6 +1,8 @@
 import type { components } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 
+import { agentName } from "./workforce";
+
 export type Approval = components["schemas"]["ApprovalOut"];
 export type ApprovalStatus = Approval["status"];
 
@@ -11,7 +13,7 @@ export const STATUS_LABEL: Record<ApprovalStatus, string> = {
   approved: "Approved",
   rejected: "Rejected",
   expired: "Expired",
-  void: "Void",
+  void: "No longer valid",
 };
 
 export const STATUS_TONE: Record<ApprovalStatus, Tone> = {
@@ -37,11 +39,11 @@ export function actionLabel(actionType: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-/** Agents are named by definition and version ("d6.channel_specialist@1"). */
+/** Agents are named by definition and version ("d6.channel_specialist@1" → "Channel specialist (AI, version 1)"). */
 export function requesterLabel(type: string, ref: string): string {
   if (type !== "agent") return "A person";
   const [id, version] = ref.split("@");
-  return version ? `Agent ${id} (version ${version})` : `Agent ${ref}`;
+  return version ? `${agentName(id!)} (AI, version ${version})` : `${agentName(ref)} (AI)`;
 }
 
 /** Time left to decide, in the largest whole unit. */
@@ -68,7 +70,7 @@ export function contentEntries(payload: Record<string, unknown>): [string, strin
 /** The confirmation after a decision (the action redirects with ?decided=). */
 export function decidedMessage(value: string | string[] | undefined): string | null {
   const v = Array.isArray(value) ? value[0] : value;
-  if (v === "approved") return "Approved. The action may now run with this content.";
-  if (v === "rejected") return "Rejected. The action will not run.";
+  if (v === "approved") return "Approved. It can now go ahead exactly as shown.";
+  if (v === "rejected") return "Rejected. It will not go ahead.";
   return null;
 }

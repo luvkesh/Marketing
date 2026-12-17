@@ -1,11 +1,11 @@
 /**
- * Pause switches (SECURITY_AND_GOVERNANCE.md §2, backlog 2.4.2): what a pause covers, and the
- * status shown on every page.
+ * Pauses (SECURITY_AND_GOVERNANCE.md §2, backlog 2.4.2): what a pause covers, and the
+ * status shown on every page, in plain words.
  */
 import type { components } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 
-import { words } from "./autonomy";
+import { departmentName } from "./names";
 
 export type Pause = components["schemas"]["PauseOut"];
 export type Pauses = components["schemas"]["PausesOut"];
@@ -23,7 +23,7 @@ function where(brandId: string | null, brandName: Names): string {
   return brandId ? `in ${brandName(brandId) ?? "another brand"}` : "in every brand";
 }
 
-/** "Organic social department in every brand", "Brand Main", "Whole organization". */
+/** "Social posts department in every brand", "Brand Main", "Whole organization". */
 export function scopeLabel(pause: Pick<Pause, "scope_type" | "brand_id" | "scope_key">, brandName: Names): string {
   const key = pause.scope_key ?? "";
   switch (pause.scope_type) {
@@ -32,7 +32,7 @@ export function scopeLabel(pause: Pick<Pause, "scope_type" | "brand_id" | "scope
     case "brand":
       return `Brand ${pause.brand_id ? (brandName(pause.brand_id) ?? "another brand") : ""}`.trim();
     case "department":
-      return `${words(key)} department ${where(pause.brand_id, brandName)}`;
+      return `${departmentName(key)} department ${where(pause.brand_id, brandName)}`;
     case "channel":
       return `${key} channel ${where(pause.brand_id, brandName)}`;
     case "campaign":
@@ -47,7 +47,7 @@ export function forBrand(pauses: readonly Pause[], brandId: string): Pause[] {
   return pauses.filter((p) => p.brand_id === null || p.brand_id === brandId);
 }
 
-/** The status on every page: whether agents can act in this brand. */
+/** The status on every page: whether the AI can act in this brand. */
 export function pauseStatus(view: Pauses, brandId: string): { tone: Tone; label: string } {
   if (view.global_pause) return { tone: "danger", label: "Paused: whole platform" };
   const covering = forBrand(view.pauses, brandId);
@@ -55,16 +55,16 @@ export function pauseStatus(view: Pauses, brandId: string): { tone: Tone; label:
   if (covering.some((p) => p.scope_type === "brand")) return { tone: "danger", label: "Paused: this brand" };
   if (covering.length > 0) {
     const n = covering.length;
-    return { tone: "warning", label: `Partly paused: ${n} switch${n === 1 ? "" : "es"}` };
+    return { tone: "warning", label: `Partly paused: ${n} pause${n === 1 ? "" : "s"}` };
   }
-  return { tone: "neutral", label: "Agents can act" };
+  return { tone: "neutral", label: "AI is on" };
 }
 
 /** The confirmation after pausing or releasing; anything else shows nothing. */
 export function pauseMessage(value: string | string[] | undefined): string | null {
   const v = Array.isArray(value) ? value[0] : value;
-  if (v === "paused") return "Paused. New actions in that scope are refused from now on.";
+  if (v === "paused") return "Paused. Nothing new starts there from now on.";
   if (v === "already") return "That was already paused.";
-  if (v === "released") return "Released. Agents can act in that scope again, within their autonomy levels.";
+  if (v === "released") return "Pause lifted. The AI can act there again, within its permissions.";
   return null;
 }

@@ -102,7 +102,7 @@ export async function recordLicence(
   form: FormData,
 ): Promise<FormState> {
   const basis = text(form, "basis");
-  if (!(LICENCE_BASES as readonly string[]).includes(basis)) return { error: "Choose the licence's basis." };
+  if (!(LICENCE_BASES as readonly string[]).includes(basis)) return { error: "Choose how you have the right to use it." };
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/assets/{asset_id}/licences", {
     params: { path: { ...path(org, brand), asset_id: asset } },
@@ -119,7 +119,7 @@ export async function recordLicence(
   });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand), "layout");
-  return { ok: "Licence recorded." };
+  return { ok: "Right to use saved." };
 }
 
 export async function setAssetStatus(

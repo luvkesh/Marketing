@@ -1,7 +1,9 @@
-import { Badge, Card, Field, InlineAlert, Select, Textarea } from "@mos/ui";
+import { Badge, Card, Disclosure, Field, InlineAlert, Select, Term, Textarea } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { GlossaryTerm } from "@/components/glossary-term";
+import { GLOSSARY } from "@/lib/glossary";
 import { inZone } from "@/lib/publishing";
 import {
   CONNECT_ROLES,
@@ -9,7 +11,6 @@ import {
   FIELD_ORDER,
   FORM_FACTOR_LABEL,
   LAB_ORDER,
-  METRIC_LABEL,
   RATING,
   type Metric,
   type SiteVitals,
@@ -55,20 +56,29 @@ function Table({
   zone: string;
 }) {
   const order = kind === "field" ? FIELD_ORDER : LAB_ORDER;
-  const name = kind === "field" ? "Field numbers" : "Lab runs";
+  const name = kind === "field" ? "Real visitors" : "Test loads";
+  const about = GLOSSARY[kind === "field" ? "field_data" : "lab_data"];
   return (
+    <div className="flex flex-col gap-1">
+      <h3 className="text-[13px] font-medium">
+        <Term term={about.term} explanation={about.explanation}>
+          {kind === "field" ? "Real visitors" : "Test loads (lab)"}
+        </Term>
+      </h3>
     <div className="overflow-x-auto">
       <table className="w-full text-sm" aria-label={name}>
         <thead className="border-b border-border text-left text-[13px] text-fg-muted">
           <tr>
-            <th className="px-3 py-2 font-medium">Address</th>
+            <th className="px-3 py-2 font-medium">Page</th>
             <th className="px-3 py-2 font-medium">Device</th>
             {order.map((m) => (
-              <th key={m} className="px-3 py-2 text-right font-medium" title={METRIC_LABEL[m]}>
-                {m.toUpperCase()}
+              <th key={m} className="px-3 py-2 text-right font-medium">
+                <Term term={GLOSSARY[m].term} explanation={GLOSSARY[m].explanation}>
+                  {GLOSSARY[m].plain}
+                </Term>
               </th>
             ))}
-            <th className="px-3 py-2 font-medium">{kind === "field" ? "Days covered" : "Run"}</th>
+            <th className="px-3 py-2 font-medium">{kind === "field" ? "Days covered" : "Tested"}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
@@ -99,10 +109,14 @@ function Table({
         </tbody>
       </table>
     </div>
+    </div>
   );
 }
 
-/** A site's Core Web Vitals: field numbers and lab runs, in separate tables. */
+/**
+ * A site's page speed (Core Web Vitals): real visitors (field numbers) and test loads (lab
+ * runs), in separate tables, with how they are measured behind a disclosure.
+ */
 export function Vitals({
   org,
   brand,
@@ -131,23 +145,26 @@ export function Vitals({
     <Card role="region" aria-labelledby="site-vitals" className="mb-4 flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <h2 id="site-vitals" className="font-medium">
-          Core Web Vitals
+          <GlossaryTerm id="core_web_vitals">Page speed</GlossaryTerm>
         </h2>
         {account ? <span className="text-[13px] text-fg-muted">{account.name}</span> : null}
-        {account?.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+        {account?.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
       </div>
-      <p className="text-[13px] text-fg-muted">
-        Field numbers are what real Chrome users experienced: the 75th percentile over 28 days, read once a day. A lab run
-        is one test load of one page, when you ask for it. The two are never combined, and neither are phones and
-        desktops. Good, Needs improvement and Poor use Google&apos;s thresholds, for field numbers only.
-      </p>
+      <Disclosure label="How page speed is measured" openLabel="Hide how page speed is measured">
+        <p className="text-[13px] text-fg-muted">
+          Real visitors: what Chrome users experienced on your pages, for{" "}
+          <GlossaryTerm id="p75">3 in 4 visits</GlossaryTerm> over the last 28 days, read once a day. A test load (lab
+          run) is one load of one page by Google&apos;s tool, when you ask for it. The two are never combined, and neither
+          are phones and desktops. Good, Needs improvement and Poor follow Google&apos;s limits, for real visitors only.
+        </p>
+      </Disclosure>
       {!account ? (
         <>
           <p className="text-[13px]">{found.reason}</p>
           {canConnect && platforms.length > 0 ? (
             <ActionForm
               action={connectVitals.bind(null, org, brand, siteId)}
-              submitLabel="Read Core Web Vitals"
+              submitLabel="Start reading page speed"
               className="flex flex-wrap items-end gap-3"
             >
               <Field id="vitals-platform" label="Service">
@@ -175,12 +192,12 @@ export function Vitals({
           <p className="text-[13px] text-fg-muted">
             {account.last_synced_at
               ? `Last read ${inZone(account.last_synced_at, zone)}.`
-              : "Not read yet: field numbers are read once a day."}
+              : "Not read yet: real visitors' numbers are read once a day."}
             {canMeasure ? (
               <>
                 {" "}
                 <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/integrations`}>
-                  Read now from Integrations
+                  Read now from Connected accounts
                 </Link>
                 .
               </>
@@ -191,7 +208,7 @@ export function Vitals({
           {canMeasure && account.lab ? (
             <ActionForm
               action={runLab.bind(null, org, brand, siteId)}
-              submitLabel="Run the lab"
+              submitLabel="Run a test load"
               pendingLabel="Running…"
               className="flex flex-wrap items-end gap-3"
             >

@@ -69,7 +69,7 @@ test("deletion: an owner schedules it after a second factor, everyone is told, a
   await openPage(page, "Export & delete");
   const card = page.getByRole("region", { name: "Delete this organization" });
   const banner = page.getByRole("region", { name: "Scheduled deletion" });
-  await expect(page.getByLabel("Pause status: Agents can act")).toBeVisible();
+  await expect(page.getByLabel("Pause status: AI is on")).toBeVisible();
 
   // The name must match.
   await card.getByLabel(/Type the organization's name/).fill("Sunset Company");

@@ -5,18 +5,18 @@ import { brandedLabel, defaultPeriod, periodOf, sourceTitle, totalsLine } from "
 describe("search query reports", () => {
   it("writes totals with Indian digit grouping and leaves out rates without impressions", () => {
     expect(totalsLine({ queries: 5, clicks: 67, impressions: 120000, ctr: "0.06", position: "5.3" })).toBe(
-      "5 queries · 67 clicks · 1,20,000 impressions · CTR 0.06% · position 5.3",
+      "5 searches · 67 clicks · 1,20,000 times shown · 0.06% clicked · place 5.3 in results",
     );
     expect(totalsLine({ queries: 1, clicks: 0, impressions: 0, ctr: null, position: null })).toBe(
-      "1 query · 0 clicks · 0 impressions",
+      "1 search · 0 clicks · 0 times shown",
     );
   });
 
   it("says the branded split is unavailable without terms, never zero", () => {
-    expect(totalsLine(null)).toBe("Unavailable: the brand has no search terms.");
-    expect(brandedLabel(null)).toBe("Not classified");
-    expect(brandedLabel(true)).toBe("Branded");
-    expect(brandedLabel(false)).toBe("Non-branded");
+    expect(totalsLine(null)).toBe("Not available: add your name as people search it first.");
+    expect(brandedLabel(null)).toBe("Not sorted");
+    expect(brandedLabel(true)).toBe("Your name");
+    expect(brandedLabel(false)).toBe("Other");
   });
 
   it("titles a report as research does", () => {

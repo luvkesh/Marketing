@@ -91,12 +91,9 @@ RESOURCE_TABLES: dict[str, str] = {
     "comment-triages/": "community_triage",
     "comments/": "community_comment",
     "community-sources/": "community_source",
-<<<<<<< HEAD
     "reviews/": "review",
     "review-replies/": "review_reply",
-=======
     "community-threads/": "community_thread",
->>>>>>> origin/main
     "competitors/": "competitor",
     "contacts/": "contact",
     "content-productions/": "content_production",

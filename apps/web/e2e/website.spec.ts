@@ -6,7 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { onboard, openPage } from "./helpers";
 
 /**
- * The worker's read needs the network and the brand profiler a live model: the test helper
+ * The worker's read needs the network and the AI brand profiler a live model: the test helper
  * reads the waiting read from a stand-in brand.example, and asks
  * the profiler as the brand's owner, doing what the workflow does. Returns the helper's last
  * output line (the modules it borrows from may log first).

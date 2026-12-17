@@ -27,7 +27,7 @@ async function recordFinding(page: Page, topic: string, summary: string) {
   const record = page.getByRole("region", { name: "Record a finding" });
   await record.getByLabel("Topic").fill(topic);
   await record.getByLabel("Finding").fill(summary);
-  await record.getByLabel("Evidence grade").selectOption({ value: "C" });
+  await record.getByLabel("How strong the evidence is").selectOption({ value: "C" });
   await record.getByRole("checkbox", { name: /India travel outlook 2026/ }).check();
   await record.getByRole("button", { name: "Record finding" }).click();
   await expect(record.getByText(`Finding recorded under "${topic}".`)).toBeVisible();

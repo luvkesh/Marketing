@@ -99,7 +99,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
             {brief.notes ? <p className="whitespace-pre-line text-[13px]">{brief.notes}</p> : null}
             {brief.decision_note ? (
               <p className="text-[13px]">
-                <span className="font-medium">Reviewer's note:</span> {brief.decision_note}
+                <span className="font-medium">Reviewer&apos;s note:</span> {brief.decision_note}
               </p>
             ) : null}
           </Card>

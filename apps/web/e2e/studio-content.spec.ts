@@ -49,7 +49,7 @@ test("studio: master content fails QA, is revised and approved, then adapted for
   await writer.getByLabel("Text", { exact: true }).fill("Hill stations are a short flight away, and cool all monsoon.");
   await writer.getByRole("button", { name: "Save version" }).click();
   await writer.waitForURL(/\/studio\/content\//);
-  await expect(writer.getByText("Master content v2")).toBeVisible();
+  await expect(writer.getByText("Main version 2")).toBeVisible();
   await writer.getByRole("button", { name: "Send for checks" }).click();
   await expect(qa.getByTestId("qa-check").first()).toBeVisible();
   await expect(qa.getByText("failed")).toHaveCount(0);
@@ -75,7 +75,7 @@ test("studio: master content fails QA, is revised and approved, then adapted for
   await expect(writer.getByTestId("count-text")).toHaveText("90 / 3000 characters");
   await writer.getByRole("button", { name: "Save channel version" }).click();
   await writer.waitForURL(/\/studio\/adaptations\//);
-  await expect(writer.getByRole("heading", { name: "LinkedIn post v1" })).toBeVisible();
+  await expect(writer.getByRole("heading", { name: "LinkedIn post, version 1" })).toBeVisible();
   await writer.getByRole("button", { name: "Send for checks" }).click();
   await expect(writer.getByTestId("qa-panel").getByText("Within the format's limits")).toBeVisible();
 
@@ -83,6 +83,6 @@ test("studio: master content fails QA, is revised and approved, then adapted for
   await owner.getByRole("button", { name: "Approve channel version" }).click();
   await expect(owner.getByText("Approved for this channel.")).toBeVisible();
   await owner.getByRole("link", { name: "← Master content" }).click();
-  const row = owner.getByTestId("adaptation").filter({ hasText: "LinkedIn post v1" });
+  const row = owner.getByTestId("adaptation").filter({ hasText: "LinkedIn post, version 1" });
   await expect(row.getByText("approved")).toBeVisible();
 });

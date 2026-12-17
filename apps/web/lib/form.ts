@@ -70,7 +70,7 @@ const MESSAGES: Record<string, string> = {
   site_read_in_progress: "The website is already being read. Wait for that read to finish.",
   site_read_not_finished: "Wait until the website has been read.",
   no_pages: "No page of the website could be read, so there is nothing to propose from.",
-  profile_draft_in_progress: "The brand profiler is already drafting proposals for this brand.",
+  profile_draft_in_progress: "The AI brand profiler is already drafting proposals for this brand.",
   [STEP_UP_CODE]: "Confirm it's you with your second factor, then save again. Nothing was changed.",
   quota_change_refused: "This limit cannot be changed that way.",
   acknowledgement_required: "Preview the change and confirm what it unlocks first.",

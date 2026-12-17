@@ -97,7 +97,7 @@ export default async function MasterContentPage({
             </section>
             {master.decision_note ? (
               <p className="text-[13px]">
-                <span className="font-medium">Reviewer's note:</span> {master.decision_note}
+                <span className="font-medium">Reviewer&apos;s note:</span> {master.decision_note}
               </p>
             ) : null}
           </Card>

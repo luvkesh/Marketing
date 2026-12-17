@@ -26,7 +26,8 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import text
+from sqlalchemy import column, func, select, text
+from sqlalchemy import table as sql_table
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
@@ -139,10 +140,9 @@ async def _counts(owner: AsyncSession, org_ids: list[UUID]) -> dict[str, dict[st
         )
         per: dict[str, int] = {}
         for table in tables:
-            # Identifiers are checked against _IDENT above; DDL-free, read only.
+            rows = sql_table(table, column("organization_id"))
             n = await owner.scalar(
-                text(f"SELECT count(*) FROM {table} WHERE organization_id = :o"),  # noqa: S608
-                {"o": org_id},
+                select(func.count()).select_from(rows).where(rows.c.organization_id == org_id)
             )
             if n:
                 per[table] = int(n)

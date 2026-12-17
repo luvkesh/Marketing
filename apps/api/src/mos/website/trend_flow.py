@@ -1,0 +1,505 @@
+"""From trend to page (backlog 6.9.2): a trend opportunity becomes a brief, then master
+content, then a ``website/blog_post`` adaptation, then a new page of one of the brand's
+sites, using the steps that exist for any content.
+
+A person starts it (``start``) for an opportunity of kind ``trend`` that is new or accepted:
+code plans a calendar entry for a blog post on the site (the opportunity is then planned),
+and drafts its brief from the trend: the search as topic and key message, the trend's
+numbers in the notes with how the page is checked. ``trend_page`` keeps the entry, the site
+and who started it; nothing else about it is stored, so its stage (``progress``) is always
+read from the rows it leads to and cannot drift from them.
+
+``proceed`` does the next step that needs no decision, in the name of the person who asks
+and with their permissions as they are then:
+
+- a draft brief is sent for review;
+- an approved brief gets master content written (``mos.creative.production``: the
+  copywriter, given the search to answer in the brief, and the Brand Guardian);
+- approved master content gets its blog post written (``mos.creative.adaptation_production``);
+- an approved blog post whose newest QA passed is drafted as a new page of the site
+  (``mos.website.from_content``) and sent for review, so the change checks run;
+- an approved page is queued to publish (``actions.execute``), through the Action Gateway
+  like any change.
+
+Every decision stays a person's, as for any content: approving the brief, the master
+content, the blog post and the page, each by someone other than its writer. ``proceed``
+never approves anything and is refused (409 ``waiting``) while a person has to decide.
+"""
+
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from typing import Final
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from mos.audit import service as audit
+from mos.core.db import OrgContext
+from mos.core.errors import ProblemError, not_found
+from mos.creative import adaptation_production, briefs, production
+from mos.creative.models import (
+    OPEN_PRODUCTION,
+    AdaptationProduction,
+    ChannelAdaptation,
+    ContentBrief,
+    ContentProduction,
+    MasterContent,
+)
+from mos.opportunities import service as opportunities
+from mos.opportunities.models import ContentOpportunity
+from mos.planning import calendar
+from mos.planning.models import CalendarEntry
+from mos.research.models import TrendSignal
+from mos.research.trends import sentence
+from mos.tenancy.models import Brand
+from mos.website import changes, from_content, publishing, sites
+from mos.website.models import IN_FLIGHT, Site, SiteChange, TrendPage
+
+CHANNEL: Final = "website"
+FORMAT: Final = "blog_post"
+DEFAULT_KPI: Final = "page_clicks"
+MAX_LISTED: Final = 200
+# A stage and what it waits for. "next" stages are what ``proceed`` does; the others wait
+# for a person's decision or for a writer at work.
+STAGES: Final = (
+    "brief_draft",
+    "brief_review",
+    "brief_rejected",
+    "content_to_write",
+    "content_writing",
+    "content_review",
+    "post_to_write",
+    "post_writing",
+    "post_review",
+    "page_to_draft",
+    "page_draft",
+    "page_review",
+    "page_checks_failed",
+    "page_rejected",
+    "page_approved",
+    "going_live",
+    "live",
+    "page_failed",
+    "taken_down",
+    "cancelled",
+)
+# Stages ``proceed`` moves on, each with what it does.
+NEXT_STEPS: Final = {
+    "brief_draft": "send the brief for review",
+    "content_to_write": "have the content written",
+    "post_to_write": "have the blog post written",
+    "page_to_draft": "draft the page and send it for review",
+    "page_draft": "send the page for review",
+    "page_approved": "publish the page",
+    "page_failed": "draft the page again and send it for review",
+}
+_WAITING: Final = {
+    "brief_review": "A person other than its writer approves or rejects the brief.",
+    "brief_rejected": "The brief was rejected: write a new version of it.",
+    "content_writing": "The writer is at work on the content.",
+    "content_review": "A person other than its writer approves or rejects the content.",
+    "post_writing": "The writer is at work on the blog post.",
+    "post_review": "A person other than its writer approves or rejects the blog post.",
+    "page_review": "A person other than its writer approves or rejects the page.",
+    "page_checks_failed": "The page failed its checks: write a new version of the blog post.",
+    "page_rejected": "The page was rejected: write a new version of the blog post.",
+    "going_live": "The page is on its way to the site.",
+    "live": "The page is live.",
+    "taken_down": "The page was taken off the site.",
+    "cancelled": "The calendar entry was cancelled.",
+}
+
+
+@dataclass(frozen=True)
+class StartIn:
+    site_id: UUID
+    objective_id: UUID | None = None
+    kpi_key: str = DEFAULT_KPI
+    # Wall-clock time in the brand's time zone; None: the next full hour.
+    planned_local: datetime | None = None
+    audience_segment_id: UUID | None = None
+
+
+@dataclass(frozen=True)
+class Progress:
+    page: TrendPage
+    opportunity: ContentOpportunity
+    stage: str
+    # What ``proceed`` does now, or None while it waits (``waiting`` says on what).
+    next_step: str | None
+    waiting: str | None
+    brief: ContentBrief | None = None
+    production: ContentProduction | None = None
+    master: MasterContent | None = None
+    post_production: AdaptationProduction | None = None
+    post: ChannelAdaptation | None = None
+    change: SiteChange | None = None
+
+
+def _person(ctx: OrgContext) -> UUID:
+    if ctx.actor_type != "user" or ctx.user_id is None:
+        raise ProblemError(403, "person_required", "a person makes a page from a trend")
+    return ctx.user_id
+
+
+def _needs(ctx: OrgContext, permission: str) -> None:
+    if permission not in ctx.permissions:
+        raise ProblemError(403, "forbidden", f"this step needs '{permission}'")
+
+
+def brief_values(opportunity: ContentOpportunity, signal: TrendSignal | None) -> dict[str, object]:
+    """The first brief of a trend page, from the trend (see the module docstring)."""
+    term = signal.term if signal is not None else opportunity.topic
+    evidence = sentence(signal) if signal is not None else opportunity.description
+    notes = (
+        f"A page for a trend in the site's own search numbers. {evidence}\n\n"
+        f"Write it for people searching “{term}”: say what the page answers in the title and "
+        "the first paragraph, then answer it. Every figure, price or promise needs an "
+        "approved claim. Before it goes out, the page is checked against the site's own "
+        "pages for repeats."
+    )
+    return {
+        "topic": opportunity.topic,
+        "key_messages": [f"Answers what people search for: “{term}”"[:300]],
+        "notes": notes,
+    }
+
+
+async def _opportunity(
+    session: AsyncSession, brand_id: UUID, opportunity_id: UUID
+) -> ContentOpportunity:
+    row = await session.scalar(
+        select(ContentOpportunity)
+        .where(ContentOpportunity.id == opportunity_id, ContentOpportunity.brand_id == brand_id)
+        .with_for_update()
+    )
+    if row is None:
+        raise not_found("opportunity")
+    return row
+
+
+async def _objective(session: AsyncSession, opportunity: ContentOpportunity) -> UUID:
+    links = (await opportunities.links_of(session, [opportunity.id])).get(opportunity.id)
+    if links is None or not links.objective_ids:
+        raise ProblemError(
+            422, "objective_needed", "the opportunity names no objective; give one for the page"
+        )
+    return links.objective_ids[0]
+
+
+def _next_hour(brand: Brand) -> datetime:
+    now = datetime.now(calendar.zone(brand)).replace(tzinfo=None)
+    return now.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
+
+
+async def start(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, opportunity_id: UUID, body: StartIn
+) -> TrendPage:
+    """Plans the page and drafts its brief (see the module docstring). One per opportunity
+    (409 ``page_exists``)."""
+    who = _person(ctx)
+    _needs(ctx, "creative.write")
+    opportunity = await _opportunity(session, brand_id, opportunity_id)
+    if opportunity.kind != "trend" or opportunity.trend_signal_id is None:
+        raise ProblemError(422, "not_a_trend", "only a trend opportunity becomes a trend page")
+    existing = await session.scalar(
+        select(TrendPage.id).where(TrendPage.opportunity_id == opportunity.id)
+    )
+    if existing is not None:
+        raise ProblemError(
+            409, "page_exists", "this trend already has a page", {"trend_page_id": str(existing)}
+        )
+    if opportunity.status not in ("new", "accepted"):
+        raise ProblemError(
+            409, f"opportunity_{opportunity.status}", f"the opportunity is {opportunity.status}"
+        )
+    site = await sites.get(session, brand_id, body.site_id)
+    if site.status != "active":
+        raise ProblemError(409, "site_archived", "the site is archived")
+    _, website = await changes.cms(session, site)
+    if "post" not in website.kinds:
+        raise ProblemError(422, "no_blog", "the site's CMS takes no blog posts")
+    brand = await session.get(Brand, brand_id)
+    if brand is None:
+        raise not_found("brand")
+    signal = await session.get(TrendSignal, opportunity.trend_signal_id)
+    entry = await calendar.create(
+        session,
+        ctx,
+        brand_id,
+        calendar.Fields(
+            topic=opportunity.topic,
+            brief=None,
+            objective_id=body.objective_id or await _objective(session, opportunity),
+            kpi_key=body.kpi_key,
+            campaign_id=None,
+            pillar_key=None,
+            audience_segment_id=body.audience_segment_id,
+            opportunity_id=opportunity.id,
+            channel=CHANNEL,
+            format=FORMAT,
+            planned_local=body.planned_local or _next_hour(brand),
+        ),
+        reason="A page for a trend",
+    )
+    if entry.data_realm == "demo" and site.data_realm != "demo":
+        raise ProblemError(422, "realm_mismatch", "a page made on demo data goes to a demo site")
+    now = datetime.now(UTC)
+    if opportunity.status == "new":
+        await opportunities.set_status(
+            session, ctx, brand_id, opportunity.id, status="accepted", reason=None, now=now
+        )
+    await opportunities.set_status(
+        session, ctx, brand_id, opportunity.id, status="planned", reason=None, now=now
+    )
+    page = TrendPage(
+        organization_id=ctx.org_id,
+        brand_id=brand_id,
+        opportunity_id=opportunity.id,
+        site_id=site.id,
+        calendar_entry_id=entry.id,
+        started_by=who,
+        data_realm=entry.data_realm,
+    )
+    session.add(page)
+    await session.flush()
+    brief = await briefs.create(
+        session, ctx, brand_id, entry.id, values=brief_values(opportunity, signal)
+    )
+    await audit.record(
+        session,
+        ctx,
+        "website.trend_page_started",
+        "trend_page",
+        page.id,
+        {
+            "brand_id": str(brand_id),
+            "opportunity_id": str(opportunity.id),
+            "site_id": str(site.id),
+            "calendar_entry_id": str(entry.id),
+            "brief_id": str(brief.id),
+        },
+    )
+    return page
+
+
+async def get(session: AsyncSession, brand_id: UUID, opportunity_id: UUID) -> TrendPage:
+    row = await session.scalar(
+        select(TrendPage).where(
+            TrendPage.opportunity_id == opportunity_id, TrendPage.brand_id == brand_id
+        )
+    )
+    if row is None:
+        raise not_found("trend page")
+    return row
+
+
+async def listed(session: AsyncSession, brand_id: UUID) -> list[TrendPage]:
+    rows = await session.scalars(
+        select(TrendPage)
+        .where(TrendPage.brand_id == brand_id)
+        .order_by(TrendPage.created_at.desc(), TrendPage.id)
+        .limit(MAX_LISTED)
+    )
+    return list(rows)
+
+
+async def _newest_brief(session: AsyncSession, entry_id: UUID) -> ContentBrief | None:
+    found: ContentBrief | None = await session.scalar(
+        select(ContentBrief)
+        .where(ContentBrief.calendar_entry_id == entry_id)
+        .order_by(ContentBrief.version.desc())
+        .limit(1)
+    )
+    return found
+
+
+async def _newest_master(session: AsyncSession, brief_id: UUID) -> MasterContent | None:
+    found: MasterContent | None = await session.scalar(
+        select(MasterContent)
+        .where(MasterContent.brief_id == brief_id)
+        .order_by(MasterContent.version.desc())
+        .limit(1)
+    )
+    return found
+
+
+async def _newest_production(session: AsyncSession, brief_id: UUID) -> ContentProduction | None:
+    found: ContentProduction | None = await session.scalar(
+        select(ContentProduction)
+        .where(ContentProduction.brief_id == brief_id)
+        .order_by(ContentProduction.created_at.desc(), ContentProduction.id.desc())
+        .limit(1)
+    )
+    return found
+
+
+async def _newest_post(session: AsyncSession, master_id: UUID) -> ChannelAdaptation | None:
+    found: ChannelAdaptation | None = await session.scalar(
+        select(ChannelAdaptation)
+        .where(
+            ChannelAdaptation.master_content_id == master_id,
+            ChannelAdaptation.channel == CHANNEL,
+            ChannelAdaptation.format == FORMAT,
+        )
+        .order_by(ChannelAdaptation.version.desc())
+        .limit(1)
+    )
+    return found
+
+
+async def _newest_post_production(
+    session: AsyncSession, master_id: UUID
+) -> AdaptationProduction | None:
+    found: AdaptationProduction | None = await session.scalar(
+        select(AdaptationProduction)
+        .where(AdaptationProduction.master_content_id == master_id)
+        .order_by(AdaptationProduction.created_at.desc(), AdaptationProduction.id.desc())
+        .limit(1)
+    )
+    return found
+
+
+async def _newest_change(
+    session: AsyncSession, page: TrendPage, post_id: UUID
+) -> SiteChange | None:
+    found: SiteChange | None = await session.scalar(
+        select(SiteChange)
+        .where(
+            SiteChange.adaptation_id == post_id,
+            SiteChange.site_id == page.site_id,
+            SiteChange.status != "superseded",
+        )
+        .order_by(SiteChange.created_at.desc(), SiteChange.id.desc())
+        .limit(1)
+    )
+    return found
+
+
+def _change_stage(change: SiteChange | None) -> str:
+    if change is None:
+        return "page_to_draft"
+    if change.status == "in_review":
+        passed = change.qa is not None and change.qa.get("outcome") == "passed"
+        return "page_review" if passed else "page_checks_failed"
+    return {
+        "draft": "page_draft",
+        "approved": "page_approved",
+        "rejected": "page_rejected",
+        "published": "live",
+        "failed": "page_failed",
+        "rolled_back": "taken_down",
+    }.get(change.status, "going_live" if change.status in IN_FLIGHT else "page_to_draft")
+
+
+async def progress(session: AsyncSession, page: TrendPage) -> Progress:
+    """Where the page is, read from the rows it leads to (see the module docstring)."""
+    opportunity = await session.get(ContentOpportunity, page.opportunity_id)
+    assert opportunity is not None  # noqa: S101 (foreign key)
+    found: dict[str, object] = {}
+
+    def at(stage: str, waiting: str | None = None) -> Progress:
+        return Progress(
+            page,
+            opportunity,
+            stage,
+            NEXT_STEPS.get(stage),
+            None if stage in NEXT_STEPS else (waiting or _WAITING[stage]),
+            **found,  # type: ignore[arg-type]
+        )
+
+    entry = await session.get(CalendarEntry, page.calendar_entry_id)
+    if entry is None or entry.status == "cancelled":
+        return at("cancelled")
+    brief = await _newest_brief(session, page.calendar_entry_id)
+    found["brief"] = brief
+    if brief is None or brief.status == "rejected":
+        return at("brief_rejected")
+    if brief.status != "approved":
+        return at("brief_draft" if brief.status == "draft" else "brief_review")
+
+    master = await _newest_master(session, brief.id)
+    made = await _newest_production(session, brief.id)
+    found |= {"master": master, "production": made}
+    if made is not None and made.status in OPEN_PRODUCTION:
+        return at("content_writing")
+    if master is None or master.status in ("rejected", "superseded"):
+        if made is not None and made.status == "failed":
+            return at("content_to_write", made.reason)
+        return at("content_to_write")
+    if master.status == "draft":
+        return at("content_writing")
+    if master.status == "in_qa":
+        return at("content_review")
+
+    post = await _newest_post(session, master.id)
+    post_made = await _newest_post_production(session, master.id)
+    found |= {"post": post, "post_production": post_made}
+    if post_made is not None and post_made.status in OPEN_PRODUCTION:
+        return at("post_writing")
+    if post is None or post.status in ("rejected", "superseded"):
+        return at("post_to_write")
+    if post.status == "draft":
+        return at("post_writing")
+    if post.status == "in_qa":
+        return at("post_review")
+
+    change = await _newest_change(session, page, post.id)
+    found["change"] = change
+    stage = _change_stage(change)
+    return at(stage, change.reason if change is not None and stage == "going_live" else None)
+
+
+async def proceed(session: AsyncSession, ctx: OrgContext, page: TrendPage) -> Progress:
+    """Does the next step that needs no decision (see the module docstring), as ``ctx``."""
+    _person(ctx)
+    now = datetime.now(UTC)
+    current = await progress(session, page)
+    if current.next_step is None:
+        raise ProblemError(409, "waiting", current.waiting or "nothing to do now")
+    stage = current.stage
+    site: Site | None = None
+    if stage.startswith("page_"):
+        site = await sites.get(session, page.brand_id, page.site_id)
+    if stage == "brief_draft":
+        assert current.brief is not None  # noqa: S101 (its stage)
+        await briefs.move(
+            session, ctx, page.brand_id, current.brief.id, target="in_review", note=None, now=now
+        )
+    elif stage == "content_to_write":
+        assert current.brief is not None  # noqa: S101 (its stage)
+        await production.request(session, ctx, page.brand_id, current.brief.id)
+    elif stage == "post_to_write":
+        assert current.master is not None  # noqa: S101 (its stage)
+        await adaptation_production.request(
+            session,
+            ctx,
+            page.brand_id,
+            current.master.id,
+            [adaptation_production.TargetIn(CHANNEL, FORMAT)],
+        )
+    elif stage in ("page_to_draft", "page_failed", "page_draft"):
+        assert site is not None  # noqa: S101 (its stage)
+        assert current.post is not None  # noqa: S101 (its stage)
+        _needs(ctx, "creative.write")
+        change = current.change
+        if stage != "page_draft" or change is None:
+            change = await from_content.draft(session, ctx, site, current.post.id)
+        await changes.submit(session, ctx, site, change.id)
+    elif stage == "page_approved":
+        assert site is not None  # noqa: S101 (its stage)
+        assert current.change is not None  # noqa: S101 (its stage)
+        _needs(ctx, "actions.execute")
+        await publishing.request_publish(
+            session, ctx, site, current.change.id, f"trend-page:{page.id}:{current.change.id}"
+        )
+    await audit.record(
+        session,
+        ctx,
+        "website.trend_page_proceeded",
+        "trend_page",
+        page.id,
+        {"brand_id": str(page.brand_id), "stage": stage, "step": current.next_step},
+    )
+    return await progress(session, page)

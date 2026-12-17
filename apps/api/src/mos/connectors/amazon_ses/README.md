@@ -113,12 +113,22 @@ too: `botocore.stub.Stubber` refuses a parameter or an answer field the model do
   counts per campaign the twin reports have to come from the recorded events (follow-up).
   Opens and clicks: messages are plain text with no tracking, so SES reports none.
 
+## Connecting
+
+The profile sets `deployment_access`: the account connects without a sign-in (an
+`integration.connect` gateway decision as usual), checked by `verify_connection` (sending
+enabled, the identity and configuration set tagged for the organization, the queue found),
+in the live realm. Its source is a measurement source of kind `email_provider`
+(migration 0094). The account's sync (hourly, and on request) calls `acknowledge` once
+its session committed (`integrations.acknowledged`).
+
 ## What the owner sets up (nothing is sent before)
 
-1. AWS account and region `ap-south-1`. IAM for the API task (connect check):
-   `ses:GetAccount`, `ses:GetEmailIdentity`, `ses:GetConfigurationSet`,
-   `sqs:GetQueueUrl`. For the connectors worker, also `ses:SendEmail` (on the identity and
-   the configuration set), `sqs:ReceiveMessage`, `sqs:DeleteMessage` (batch).
+1. AWS account and region `ap-south-1`. IAM for the API task (the connect check and a
+   sync asked in Studio) and the connectors worker: `ses:GetAccount`,
+   `ses:GetEmailIdentity`, `ses:GetConfigurationSet`, `sqs:GetQueueUrl`,
+   `sqs:ReceiveMessage`, `sqs:DeleteMessage`; the connectors worker also `ses:SendEmail`
+   (on the identity and the configuration set).
 2. A domain identity for the sending domain (for example `mail.<brand domain>`), with the
    three Easy DKIM CNAME records, a custom MAIL FROM subdomain (its MX and SPF TXT), and a
    DMARC TXT at `_dmarc.<domain>` (or the parent domain). Tag it

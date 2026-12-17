@@ -6,6 +6,7 @@ with the decision. Nothing here can be reached by an agent.
 """
 
 import json
+import logging
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
@@ -57,6 +58,8 @@ from mos.measurement import service as measurement
 from mos.measurement.models import DataSource
 from mos.outbox import service as outbox
 from mos.vault import service as vault
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -200,8 +203,9 @@ async def connect(
     is reconnected with a new sign-in."""
     connector = connector_for(platform)
     profile = connector.profile
-    if not profile.simulated and sign_in is None:
-        # Real platforms connect from a completed sign-in (mos.integrations.sign_in).
+    if not profile.simulated and not profile.deployment_access and sign_in is None:
+        # Real platforms connect from a completed sign-in (mos.integrations.sign_in), but
+        # those reached with the deployment's own role (Amazon SES), checked below.
         raise ProblemError(
             422, "oauth_required", f"{platform} connects with a sign-in; start one first"
         )
@@ -528,6 +532,9 @@ class SyncOutcome:
     comments: tuple[CommentDraft, ...] = ()
     # An email provider's events (resource ``email_events``), for mos.email to record.
     email_events: tuple[EmailEvent, ...] = ()
+    # The connector's ``SyncResult.acknowledge``: the caller awaits ``acknowledged`` once
+    # its session committed what the sync returned.
+    acknowledge: Callable[[], Awaitable[None]] | None = None
     # Every message template of a WhatsApp account (resource ``message_templates``), for
     # mos.whatsapp to mirror; None when the sync read no templates.
     whatsapp_templates: tuple[TemplateRead, ...] | None = None
@@ -535,6 +542,18 @@ class SyncOutcome:
     whatsapp_messages: tuple[InboundMessage, ...] = ()
     # What became of the messages the number sent (resource ``messages``), for mos.whatsapp.
     whatsapp_statuses: tuple[MessageStatus, ...] = ()
+
+
+async def acknowledged(outcome: SyncOutcome) -> None:
+    """Called once the caller's session committed the sync: the platform may drop what it
+    handed over (Amazon SES events leave their queue). A failure is only logged: the
+    platform hands the items over again and their ids make the second time a no-op."""
+    if outcome.acknowledge is None or outcome.problem is not None or outcome.ingest is None:
+        return
+    try:
+        await outcome.acknowledge()
+    except Exception:
+        logger.warning("sync not acknowledged; the platform will hand it over again")
 
 
 async def sync(
@@ -625,6 +644,7 @@ async def sync(
         ingest,
         comments=result.comments,
         email_events=result.email_events,
+        acknowledge=result.acknowledge,
         whatsapp_templates=result.whatsapp_templates,
         whatsapp_messages=result.whatsapp_messages,
         whatsapp_statuses=result.whatsapp_statuses,

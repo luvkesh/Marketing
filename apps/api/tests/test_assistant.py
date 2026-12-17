@@ -160,8 +160,8 @@ def test_proposals_are_checked_against_the_catalogue() -> None:
     level = actions.check("autonomy.change", [("level", "5")], permissions_for("owner"))
     assert level.link == ("autonomy", None, {"action": "autonomy.change", "level": 5})
     # The chat offers only what the person may confirm, never a step-up setting: a viewer
-    # may read results, so may set up results reports and weekly reviews and manage those (their kind's
-    # permission, ``analytics.read``), and nothing else.
+    # may read results, so may set up results reports and weekly reviews and manage those
+    # (their kinds' permission, ``analytics.read``), and nothing else.
     assert [a.key for a in actions.offered(viewer)] == [
         "schedule.results_report",
         "schedule.weekly_review",

@@ -4,6 +4,11 @@ import { KnowledgeTabs } from "@/components/knowledge-tabs";
 import { api, data } from "@/lib/api";
 
 const MODES = ["hybrid", "keyword", "semantic"] as const;
+const MODE_LABEL: Record<(typeof MODES)[number], string> = {
+  hybrid: "Words and meaning",
+  keyword: "Exact words",
+  semantic: "Meaning only",
+};
 type Mode = (typeof MODES)[number];
 
 export default async function KnowledgeSearch({
@@ -33,10 +38,10 @@ export default async function KnowledgeSearch({
       <KnowledgeTabs base={base} active="/search" />
       <form className="mb-6 flex flex-wrap gap-2" role="search">
         <Input name="q" defaultValue={query} placeholder="e.g. cancellation policy" aria-label="Search" className="max-w-md" />
-        <Select name="mode" defaultValue={mode} aria-label="Search mode" className="w-36">
+        <Select name="mode" defaultValue={mode} aria-label="Search by" className="w-44">
           {MODES.map((m) => (
             <option key={m} value={m}>
-              {m}
+              {MODE_LABEL[m]}
             </option>
           ))}
         </Select>
@@ -45,8 +50,8 @@ export default async function KnowledgeSearch({
       {result ? (
         <>
           <p className="mb-3 text-[13px] text-fg-muted">
-            {result.results.length} results · embeddings: {result.embedding_model}
-            {result.embedding_model.startsWith("local:") ? " (lexical, local development only)" : ""}
+            {result.results.length} results
+            {result.embedding_model.startsWith("local:") ? " · searched by words only (local setup)" : ""}
           </p>
           {result.results.length === 0 ? (
             <EmptyState title="Nothing found">Try other words, or upload more documents.</EmptyState>
@@ -65,10 +70,10 @@ export default async function KnowledgeSearch({
                       ) : null}
                       {r.matched.map((m) => (
                         <Badge key={m} tone="info">
-                          {m}
+                          {m === "keyword" ? "Same words" : m === "semantic" ? "Same meaning" : m}
                         </Badge>
                       ))}
-                      {r.trust !== "internal" ? <Badge tone="warning">external, untrusted</Badge> : null}
+                      {r.trust !== "internal" ? <Badge tone="warning">From outside, not checked</Badge> : null}
                     </div>
                     <p className="line-clamp-4 text-sm text-fg-muted">{r.text}</p>
                   </Card>

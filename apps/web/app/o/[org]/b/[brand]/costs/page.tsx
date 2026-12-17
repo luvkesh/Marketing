@@ -2,6 +2,7 @@ import type { Schemas } from "@mos/api-client";
 import { Badge, Button, Card, EmptyState, Field, InlineAlert, Input, PageHeader, Select } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
+import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
 import { costQuery, formatNanos, GROUP_LABEL, GROUPS, keyLabel, share } from "@/lib/costs";
 import { formatMinor, minorToDecimal } from "@/lib/money";
@@ -54,20 +55,20 @@ export default async function Costs({
     <>
       <PageHeader
         title="Costs"
-        description="What AI model calls cost, attributed to the department, agent and workflow that made them. Amounts come from the model gateway's ledger, one row per provider attempt with retries included, so every grouping adds up to the same total."
+        description="What the AI cost, split by the team, AI team member and task that used it. Every try is counted, retries included, so each way of grouping adds up to the same total."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
         <div className="flex flex-col gap-4">
           {query.problem ? <InlineAlert tone="warning" title={query.problem} /> : null}
           {query.scope === "organization" && report.limited_to_brands ? (
             <InlineAlert tone="info" title="Only your brands">
-              You see the calls made for brands you can open. Organization-wide calls are not shown.
+              You see the AI use of brands you can open. Use for the whole organization is not shown.
             </InlineAlert>
           ) : null}
           {report.lines.length === 0 ? (
             <Card>
-              <EmptyState title="No model calls in this period">
-                Nothing was spent on models for {scopeName} from {query.start} to {query.end}.
+              <EmptyState title="No AI use in this period">
+                Nothing was spent on AI for {scopeName} from {query.start} to {query.end}.
               </EmptyState>
             </Card>
           ) : (
@@ -84,10 +85,14 @@ export default async function Costs({
                     <th className="px-4 py-2 font-medium">{GROUP_LABEL[query.groupBy]}</th>
                     <th className="px-4 py-2 text-right font-medium">Cost</th>
                     <th className="px-4 py-2 text-right font-medium">Share</th>
-                    <th className="px-4 py-2 text-right font-medium">Calls</th>
-                    <th className="px-4 py-2 text-right font-medium">Attempts</th>
-                    <th className="px-4 py-2 text-right font-medium">Input tokens</th>
-                    <th className="px-4 py-2 text-right font-medium">Output tokens</th>
+                    <th className="px-4 py-2 text-right font-medium">Requests</th>
+                    <th className="px-4 py-2 text-right font-medium">Tries</th>
+                    <th className="px-4 py-2 text-right font-medium">
+                      <GlossaryTerm id="tokens">AI text read</GlossaryTerm>
+                    </th>
+                    <th className="px-4 py-2 text-right font-medium">
+                      <GlossaryTerm id="tokens">AI text written</GlossaryTerm>
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -135,7 +140,7 @@ export default async function Costs({
                   ))}
                 </Select>
               </Field>
-              <Field id="scope" label="Calls for">
+              <Field id="scope" label="AI use for">
                 <Select id="scope" name="scope" defaultValue={query.scope}>
                   <option value="brand">This brand</option>
                   <option value="organization">The whole organization</option>
@@ -161,7 +166,7 @@ export default async function Costs({
               ))}
             </ul>
             <p className="mt-3 text-[13px] text-fg-muted">
-              The limits cover the whole organization. Model calls are refused once one is reached.
+              The limits cover the whole organization. The AI stops once one is reached.
             </p>
           </Card>
           {owner
@@ -172,7 +177,7 @@ export default async function Costs({
                     Lowering applies at once. Raising asks you to confirm it&apos;s you with your second factor.
                   </p>
                   <ActionForm action={setLimit.bind(null, org, brand, q.period)} submitLabel="Save limit">
-                    <Field id={`limit-${q.period}`} label="Limit (USD)" hint="0 turns model calls off.">
+                    <Field id={`limit-${q.period}`} label="Limit (USD)" hint="0 turns the AI off.">
                       <Input
                         id={`limit-${q.period}`}
                         name="limit"

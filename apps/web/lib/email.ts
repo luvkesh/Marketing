@@ -79,7 +79,7 @@ export function countsLine(counts: Counts | null | undefined): string {
 /** What the domain check says, for the sender list and the campaign page. */
 export function domainLine(domain: Schemas["SendingDomainOut"] | null | undefined): { label: string; tone: Tone } {
   if (!domain) return { label: "The sending domain could not be read", tone: "danger" };
-  if (domain.ready) return { label: `${domain.domain}: SPF, DKIM and DMARC in place`, tone: "success" };
+  if (domain.ready) return { label: `${domain.domain}: sender checks in place (SPF, DKIM and DMARC)`, tone: "success" };
   return { label: `${domain.domain}: ${domain.detail}`, tone: "danger" };
 }
 

@@ -1,34 +1,34 @@
 import { expect, test } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 test("website: Core Web Vitals show field numbers and lab runs apart, for the site and its pages", async ({
   browser,
 }) => {
   const stamp = Date.now();
   const owner = await onboard(browser, `vitals-${stamp}@example.test`, "Speed Co", "Main");
-  await owner.getByRole("link", { name: "Integrations" }).click();
+  await openPage(owner, "Connected accounts");
   await owner.getByLabel("Platform").selectOption({ label: "Simulated WordPress" });
   await owner.getByLabel("Display name").fill("Main site");
   await owner.getByLabel("Account ID").fill(`speed-${stamp}`);
   await owner.getByRole("button", { name: "Connect", exact: true }).click();
   await expect(owner.getByText('Simulated WordPress account "Main site" connected.')).toBeVisible();
-  await owner.getByRole("link", { name: "Website", exact: true }).click();
+  await openPage(owner, "Website");
   await owner.getByLabel("Name", { exact: true }).fill("Main site");
   await owner.getByRole("button", { name: "Add site" }).click();
   await owner.waitForURL(/\/website\/[0-9a-f-]+$/);
   const siteUrl = owner.url();
 
   // No account reads the site yet; the owner connects one from here.
-  const vitals = owner.getByRole("region", { name: "Core Web Vitals" });
+  const vitals = owner.getByRole("region", { name: "Page speed" });
   await expect(vitals).toContainText("No Core Web Vitals account reads this site.");
   await vitals.getByLabel("Service").selectOption({ label: "Simulated Core Web Vitals" });
-  await vitals.getByRole("button", { name: "Read Core Web Vitals" }).click();
+  await vitals.getByRole("button", { name: "Start reading page speed" }).click();
   // The connect form gives way to the account's numbers.
   await expect(vitals.getByText("Simulated Chrome UX Report and PageSpeed Insights")).toBeVisible();
-  await expect(vitals.getByText("demo", { exact: true })).toBeVisible();
-  const field = vitals.getByRole("table", { name: "Field numbers" });
-  const lab = vitals.getByRole("table", { name: "Lab runs" });
+  await expect(vitals.getByText("Demo data", { exact: true })).toBeVisible();
+  const field = vitals.getByRole("table", { name: "Real visitors" });
+  const lab = vitals.getByRole("table", { name: "Test loads" });
   await expect(field.getByRole("row", { name: /Whole site Phones/ })).toContainText("Not read yet");
 
   // Pages read each day beside the whole site.
@@ -38,7 +38,7 @@ test("website: Core Web Vitals show field numbers and lab runs apart, for the si
   await expect(field.getByRole("row", { name: /\/flights Desktops/ })).toBeVisible();
 
   // The daily read, asked for by hand from Integrations (browser tests run no scheduler).
-  await vitals.getByRole("link", { name: "Read now from Integrations" }).click();
+  await vitals.getByRole("link", { name: "Read now from Connected accounts" }).click();
   const account = owner.getByRole("region", { name: /Core Web Vitals for speed-.* account/ });
   await account.getByText("Sync numbers").click();
   await account.getByRole("button", { name: "Sync now" }).click();
@@ -57,8 +57,8 @@ test("website: Core Web Vitals show field numbers and lab runs apart, for the si
   const before = await field.getByRole("row", { name: /\/flights Phones/ }).innerText();
   await vitals.getByLabel("Page", { exact: true }).selectOption({ label: "/flights" });
   await vitals.getByLabel("Device").selectOption({ label: "Phone" });
-  await vitals.getByRole("button", { name: "Run the lab" }).click();
-  await expect(vitals.getByText("Lab run stored (phone).")).toBeVisible();
+  await vitals.getByRole("button", { name: "Run a test load" }).click();
+  await expect(vitals.getByText("Test load stored (phone).")).toBeVisible();
   const run = lab.getByRole("row", { name: /\/flights Phones/ });
   await expect(run.getByTestId("vitals-tbt")).toContainText(" ms");
   await expect(run).toContainText("Run ");

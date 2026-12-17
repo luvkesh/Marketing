@@ -17,7 +17,7 @@ const root = (org: string, brand: string) => `/o/${org}/b/${brand}/website`;
 export async function addSite(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
   const account = optional(form, "integration_account_id");
   const baseUrl = optional(form, "base_url");
-  if (!account && !baseUrl) return { error: "Choose the CMS account, or write the site's address." };
+  if (!account && !baseUrl) return { error: "Choose the website editor account, or write the site's address." };
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/sites", {
     params: { path: { org_id: org, brand_id: brand } },
@@ -87,8 +87,8 @@ type Step = "submit" | "publish" | "rollback";
 
 const DONE: Record<Step, string> = {
   submit: "Sent for review. Its checks ran; a person who did not write it decides.",
-  publish: "Queued: it goes out through the Action Gateway as you, and shows Published once the CMS and the public address show it.",
-  rollback: "Rollback queued: it writes back the page as it was, through the Action Gateway as you.",
+  publish: "Queued: it goes out as you once your rules allow it, and shows Published once your website editor and the live page both show it.",
+  rollback: "Rollback queued: the page is put back as it was, as you, once your rules allow it.",
 };
 
 /** Sends a draft for review, or asks to publish an approved change or roll back a published one. */
@@ -154,8 +154,8 @@ export async function decideChange(
 
 // Codes said here for a site's speed; other problems keep the API's own words.
 const VITALS_MESSAGES: Record<string, string> = {
-  not_web_vitals: "That service does not read Core Web Vitals.",
-  no_web_vitals_account: "Connect a Core Web Vitals account for this site first.",
+  not_web_vitals: "That service does not read page speed (Core Web Vitals).",
+  no_web_vitals_account: "Start reading this site's page speed first.",
 };
 
 function vitalsProblem(error: unknown): FormState {
@@ -213,7 +213,7 @@ export async function runLab(org: string, brand: string, site: string, _prev: Fo
   });
   if (result.error) return vitalsProblem(result.error);
   revalidatePath(`${root(org, brand)}/${site}`);
-  return { ok: `Lab run stored (${device}).` };
+  return { ok: `Test load stored (${device}).` };
 }
 
 // Codes said here for the accounts that read a site's pages; others keep the API's words.

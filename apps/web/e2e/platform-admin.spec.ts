@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 /** Allow-listed for the admin API in playwright.config.ts (MOS_PLATFORM_ADMIN_SUBJECTS). */
 const OPERATOR = "operator@platform.test";
@@ -59,7 +59,7 @@ test("platform admin: only operators get in, and a suspended organization is clo
   // Back in, and both changes are in the organization's own audit log, by the platform.
   await owner.goto(home);
   await expect(owner).toHaveURL(home);
-  await owner.getByRole("link", { name: "Audit log" }).click();
+  await openPage(owner, "Activity history");
   for (const action of ["org.suspended", "org.resumed"]) {
     await expect(owner.getByText(action, { exact: true })).toBeVisible();
   }

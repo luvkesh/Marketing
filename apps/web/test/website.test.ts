@@ -26,7 +26,7 @@ describe("the brand's website", () => {
   it("says why a read failed in the words used for captures", () => {
     expect(readReason({ reason: "unknown_host", detail: "nowhere.test" })).toBe("There is no site with that name.");
     expect(readReason({ reason: "robots_unreachable", detail: "503" })).toBe(
-      "The site's robots.txt could not be read, so the page was not fetched.",
+      "The site's reading rules (robots.txt) could not be read, so the page was not fetched.",
     );
     expect(readReason({ reason: "something_new", detail: null })).toBe("The site could not be read.");
     expect(readReason({ reason: null, detail: null })).toBe("The site could not be read.");

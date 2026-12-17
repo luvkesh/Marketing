@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 import { marketer } from "./studio-helpers";
 
 const META = "Meet the people who plan your trips, and how we help families travel across India.";
@@ -29,20 +29,20 @@ test("website: protected pages say why; a page change is drafted, checked, appro
 }) => {
   const stamp = Date.now();
   const owner = await onboard(browser, `site-${stamp}@example.test`, "Sites Co", "Main");
-  await owner.getByRole("link", { name: "Website", exact: true }).click();
+  await openPage(owner, "Website");
   await expect(owner.getByRole("heading", { name: "Website", exact: true })).toBeVisible();
   await expect(owner.getByText("No sites yet")).toBeVisible();
 
-  await owner.getByRole("link", { name: "Integrations" }).click();
+  await openPage(owner, "Connected accounts");
   await owner.getByLabel("Platform").selectOption({ label: "Simulated WordPress" });
   await owner.getByLabel("Display name").fill("Main site");
   await owner.getByLabel("Account ID").fill(`wp-${stamp}`);
   await owner.getByRole("button", { name: "Connect", exact: true }).click();
   await expect(owner.getByText('Simulated WordPress account "Main site" connected.')).toBeVisible();
 
-  await owner.getByRole("link", { name: "Website", exact: true }).click();
+  await openPage(owner, "Website");
   await owner.getByLabel("Name", { exact: true }).fill("Main site");
-  await expect(owner.getByLabel("CMS account", { exact: true })).toHaveValue(/.+/);
+  await expect(owner.getByLabel("Website editor account", { exact: true })).toHaveValue(/.+/);
   await owner.getByRole("button", { name: "Add site" }).click();
   await owner.waitForURL(/\/website\/[0-9a-f-]+$/);
   await expect(owner.getByRole("heading", { name: "Main site", exact: true })).toBeVisible();
@@ -59,7 +59,7 @@ test("website: protected pages say why; a page change is drafted, checked, appro
   const zones = owner.getByTestId("zones");
   await zones.getByLabel("Path").fill("/flights-*");
   await zones.getByLabel("Why").fill("Fares come from the booking engine.");
-  await zones.getByRole("button", { name: "Add zone" }).click();
+  await zones.getByRole("button", { name: "Add protected area" }).click();
   await expect(zones.getByText("Confirm it's you with your second factor, then save again. Nothing was changed.")).toBeVisible();
   await zones.getByRole("link", { name: "Confirm it's you" }).click();
   await owner.getByLabel("Authentication code").fill("123456");
@@ -67,7 +67,7 @@ test("website: protected pages say why; a page change is drafted, checked, appro
   await owner.waitForURL(siteUrl);
   await zones.getByLabel("Path").fill("/flights-*");
   await zones.getByLabel("Why").fill("Fares come from the booking engine.");
-  await zones.getByRole("button", { name: "Add zone" }).click();
+  await zones.getByRole("button", { name: "Add protected area" }).click();
   await expect(zones.getByText("Protected: /flights-*.")).toBeVisible();
   const goa = pages.filter({ has: owner.getByText("/flights-to-goa", { exact: true }) });
   await expect(goa.getByTestId("protected-why")).toContainText("Fares come from the booking engine.");
@@ -97,7 +97,7 @@ test("website: protected pages say why; a page change is drafted, checked, appro
 
   await writer.getByRole("button", { name: "Send for review" }).click();
   await expect(status.getByText("In review", { exact: true })).toBeVisible();
-  await expect(writer.getByTestId("checks").getByText("passed", { exact: true }).first()).toBeVisible();
+  await expect(writer.getByTestId("checks").getByText("Passed", { exact: true }).first()).toBeVisible();
   await expect(writer.getByText("You wrote it, so someone else approves or rejects it.")).toBeVisible();
   await expect(writer.getByRole("button", { name: "Approve" })).toHaveCount(0);
 

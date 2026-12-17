@@ -1,41 +1,58 @@
-import { Slot } from "@radix-ui/react-slot";
+import { cva, type VariantProps } from "class-variance-authority";
+import { Slot } from "radix-ui";
 import type { ButtonHTMLAttributes } from "react";
 
 import { cn } from "./cn";
 
-const variants = {
-  primary: "bg-accent text-accent-fg hover:bg-accent-strong",
-  secondary: "border border-border bg-surface text-fg hover:bg-surface-muted",
-  ghost: "text-fg hover:bg-surface-muted",
-  danger: "bg-danger text-danger-fg hover:opacity-90",
-} as const;
+/**
+ * Buttons after shadcn/ui's (MIT, see THIRD_PARTY_NOTICES.md), on our tokens. Colour
+ * and shadow ease in over 150 ms; a press nudges the button down a pixel.
+ */
+export const buttonVariants = cva(
+  [
+    "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium",
+    "transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-soft",
+    "active:translate-y-px disabled:pointer-events-none disabled:opacity-50",
+    "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus/40",
+    "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  ],
+  {
+    variants: {
+      variant: {
+        primary: "bg-accent text-accent-fg shadow-xs hover:bg-accent-strong",
+        secondary:
+          "border border-border bg-surface-raised text-fg shadow-xs hover:border-fg-muted/40 hover:bg-surface-muted",
+        ghost: "text-fg hover:bg-surface-muted",
+        danger: "bg-danger text-danger-fg shadow-xs hover:opacity-90",
+        link: "text-accent underline-offset-4 hover:underline",
+      },
+      size: {
+        sm: "h-8 px-3 text-[13px]",
+        md: "h-9 px-4 text-sm",
+        lg: "h-10 px-5 text-sm",
+        icon: "size-9",
+        "icon-sm": "size-8",
+      },
+    },
+    // A link-style button sits in running text: no box height or padding.
+    compoundVariants: [{ variant: "link", className: "h-auto px-0 shadow-none" }],
+    defaultVariants: { variant: "primary", size: "md" },
+  },
+);
 
-const sizes = { sm: "h-8 px-3 text-[13px]", md: "h-9 px-4 text-sm" } as const;
-
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: keyof typeof variants;
-  size?: keyof typeof sizes;
+export interface ButtonProps
+  extends ButtonHTMLAttributes<HTMLButtonElement>,
+    VariantProps<typeof buttonVariants> {
   /** Render the child element (e.g. a link) with button styling. */
   asChild?: boolean;
 }
 
-export function Button({
-  variant = "primary",
-  size = "md",
-  asChild = false,
-  className,
-  ...props
-}: ButtonProps) {
-  const Component = asChild ? Slot : "button";
+export function Button({ variant, size, asChild = false, className, ...props }: ButtonProps) {
+  const Component = asChild ? Slot.Root : "button";
   return (
     <Component
-      className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors",
-        "disabled:pointer-events-none disabled:opacity-50",
-        variants[variant],
-        sizes[size],
-        className,
-      )}
+      data-slot="button"
+      className={cn(buttonVariants({ variant, size }), className)}
       {...props}
     />
   );

@@ -1,4 +1,4 @@
-import { Field, Input, Select, Textarea } from "@mos/ui";
+import { Disclosure, Field, Input, Select, Textarea } from "@mos/ui";
 
 import { channelLabel, type Entry, formatLabel } from "@/lib/calendar";
 
@@ -43,9 +43,6 @@ export function EntryFields({ idPrefix, choices, e }: { idPrefix: string; choice
       <Field id={id("topic")} label="Topic">
         <Input id={id("topic")} name="topic" required maxLength={300} defaultValue={e?.topic} />
       </Field>
-      <Field id={id("brief")} label="Brief">
-        <Textarea id={id("brief")} name="brief" maxLength={10000} defaultValue={e?.brief ?? ""} />
-      </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field id={id("date")} label="Day">
           <Input id={id("date")} name="date" type="date" required defaultValue={e?.planned_local.slice(0, 10)} />
@@ -70,19 +67,19 @@ export function EntryFields({ idPrefix, choices, e }: { idPrefix: string; choice
           ))}
         </Select>
       </Field>
-      <Field id={id("objective")} label="Objective it serves">
+      <Field id={id("objective")} label="Goal it serves">
         <Select id={id("objective")} name="objective_id" required defaultValue={e?.objective_id ?? ""}>
           <option value="" disabled>
             Choose…
           </option>
-          {withCurrent(choices.objectives, e?.objective_id, "The linked objective").map((o) => (
+          {withCurrent(choices.objectives, e?.objective_id, "The linked goal").map((o) => (
             <option key={o.id} value={o.id}>
               {o.label}
             </option>
           ))}
         </Select>
       </Field>
-      <Field id={id("kpi")} label="KPI that judges it">
+      <Field id={id("kpi")} label="Number that shows if it worked">
         <Select id={id("kpi")} name="kpi_key" required defaultValue={e?.kpi_key ?? ""}>
           <option value="" disabled>
             Choose…
@@ -94,27 +91,39 @@ export function EntryFields({ idPrefix, choices, e }: { idPrefix: string; choice
           ))}
         </Select>
       </Field>
-      {optional(
-        "campaign_id",
-        "Campaign",
-        withCurrent(choices.campaigns, e?.campaign_id, "The linked campaign"),
-        e?.campaign_id,
-        "The day must be inside its dates.",
-      )}
-      {optional(
-        "pillar_key",
-        "Content pillar",
-        withCurrent(choices.pillars, e?.pillar_key, e?.pillar_key ?? ""),
-        e?.pillar_key,
-        "From the approved strategy covering the day.",
-      )}
-      {optional("audience_segment_id", "Audience", withCurrent(choices.audiences, e?.audience_segment_id, "The linked audience"), e?.audience_segment_id)}
-      {optional(
-        "opportunity_id",
-        "Opportunity",
-        withCurrent(choices.opportunities, e?.opportunity_id, "The linked opportunity"),
-        e?.opportunity_id,
-      )}
+      <Disclosure keepMounted label="Brief, campaign, theme, customer group and idea" openLabel="Hide the extra details">
+        <div className="flex flex-col gap-4">
+          <Field id={id("brief")} label="Brief" hint="What the post should say, in a few lines.">
+            <Textarea id={id("brief")} name="brief" maxLength={10000} defaultValue={e?.brief ?? ""} />
+          </Field>
+          {optional(
+            "campaign_id",
+            "Campaign",
+            withCurrent(choices.campaigns, e?.campaign_id, "The linked campaign"),
+            e?.campaign_id,
+            "The day must be inside its dates.",
+          )}
+          {optional(
+            "pillar_key",
+            "Main theme",
+            withCurrent(choices.pillars, e?.pillar_key, e?.pillar_key ?? ""),
+            e?.pillar_key,
+            "From the approved strategy covering the day.",
+          )}
+          {optional(
+            "audience_segment_id",
+            "Customer group",
+            withCurrent(choices.audiences, e?.audience_segment_id, "The linked customer group"),
+            e?.audience_segment_id,
+          )}
+          {optional(
+            "opportunity_id",
+            "Idea",
+            withCurrent(choices.opportunities, e?.opportunity_id, "The linked idea"),
+            e?.opportunity_id,
+          )}
+        </div>
+      </Disclosure>
     </>
   );
 }

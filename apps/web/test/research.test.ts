@@ -139,7 +139,7 @@ describe("research", () => {
   });
 
   it("explains why a page was not captured", () => {
-    expect(captureReason("robots_txt")).toBe("The site's robots.txt does not allow this page to be read.");
+    expect(captureReason("robots_txt")).toBe("The site's reading rules (robots.txt) do not allow this page to be read.");
     expect(captureReason("http_status", "404")).toBe("The site answered with an error (status 404).");
     expect(captureReason("http_status")).toBe("The site answered with an error.");
     expect(captureReason("something_new")).toBe("The page could not be captured.");

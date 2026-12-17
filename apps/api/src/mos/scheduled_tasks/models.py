@@ -1,4 +1,4 @@
-"""Scheduled tasks, their runs, and the results reports they save (migration 0099).
+"""Scheduled tasks, their runs, and the results reports they save (migration 0100).
 
 - ``scheduled_task``: what a person asked for (a kind from the code catalogue with its
   parameters), when (cadence, wall-clock time and time zone) and as whom (``created_by``:

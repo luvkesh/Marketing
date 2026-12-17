@@ -221,6 +221,12 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "Sales: orders and leads sent from your shop or a spreadsheet, revenue after "
             "refunds, and the keys your shop signs with.",
         ),
+        _d(
+            "money",
+            "Money: ad spend, sales after refunds, sales for every rupee spent on ads (ROAS) "
+            "and on all marketing (MER), the cost to win a new customer (CAC) and what is left "
+            "after costs.",
+        ),
         _d("costs", "Costs: what the AI's work cost, against the monthly limit."),
         _d(
             "integrations",

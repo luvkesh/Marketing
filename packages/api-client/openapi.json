@@ -7569,6 +7569,63 @@
         "title": "ChangeableOut",
         "type": "object"
       },
+      "ChannelRoasOut": {
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/components/schemas/MetricValue"
+          }
+        },
+        "required": [
+          "channel",
+          "value"
+        ],
+        "title": "ChannelRoasOut",
+        "type": "object"
+      },
+      "ChannelSpendOut": {
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "confirmed_minor": {
+            "title": "Confirmed Minor",
+            "type": "integer"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "days": {
+            "description": "Days with spend recorded.",
+            "title": "Days",
+            "type": "integer"
+          },
+          "estimated_days": {
+            "description": "Of them, days still the platform's estimate.",
+            "title": "Estimated Days",
+            "type": "integer"
+          },
+          "estimated_minor": {
+            "title": "Estimated Minor",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "channel",
+          "currency",
+          "confirmed_minor",
+          "estimated_minor",
+          "days",
+          "estimated_days"
+        ],
+        "title": "ChannelSpendOut",
+        "type": "object"
+      },
       "ChannelStateOut": {
         "properties": {
           "consent": {
@@ -8432,6 +8489,117 @@
           "escalated"
         ],
         "title": "CommentsWaitingOut",
+        "type": "object"
+      },
+      "CommercialOut": {
+        "properties": {
+          "cac": {
+            "$ref": "#/components/schemas/MetricValue"
+          },
+          "contribution": {
+            "$ref": "#/components/schemas/MetricValue"
+          },
+          "cost_scope": {
+            "const": "ad_spend",
+            "description": "What marketing cost counts for MER, CAC and contribution (OD-11 default).",
+            "title": "Cost Scope",
+            "type": "string"
+          },
+          "cost_scope_note": {
+            "title": "Cost Scope Note",
+            "type": "string"
+          },
+          "currencies": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Currencies",
+            "type": "array"
+          },
+          "customers": {
+            "$ref": "#/components/schemas/CustomersOut"
+          },
+          "data_realm": {
+            "enum": [
+              "live",
+              "demo"
+            ],
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "first_day": {
+            "format": "date",
+            "title": "First Day",
+            "type": "string"
+          },
+          "last_day": {
+            "description": "Included.",
+            "format": "date",
+            "title": "Last Day",
+            "type": "string"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Limitations",
+            "type": "array"
+          },
+          "mer": {
+            "$ref": "#/components/schemas/MetricValue"
+          },
+          "revenue": {
+            "description": "Per currency, net of refunds.",
+            "items": {
+              "$ref": "#/components/schemas/RevenueLineOut"
+            },
+            "title": "Revenue",
+            "type": "array"
+          },
+          "roas": {
+            "description": "One per attribution model.",
+            "items": {
+              "$ref": "#/components/schemas/RoasOut"
+            },
+            "title": "Roas",
+            "type": "array"
+          },
+          "spend": {
+            "description": "Per currency, never added across them.",
+            "items": {
+              "$ref": "#/components/schemas/SpendLineOut"
+            },
+            "title": "Spend",
+            "type": "array"
+          },
+          "time_zone": {
+            "title": "Time Zone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "days",
+          "first_day",
+          "last_day",
+          "time_zone",
+          "data_realm",
+          "cost_scope",
+          "cost_scope_note",
+          "currencies",
+          "spend",
+          "revenue",
+          "mer",
+          "cac",
+          "customers",
+          "contribution",
+          "roas",
+          "limitations"
+        ],
+        "title": "CommercialOut",
         "type": "object"
       },
       "CommunityDiscoverIn": {
@@ -10637,6 +10805,30 @@
           }
         },
         "title": "CustomerBody",
+        "type": "object"
+      },
+      "CustomersOut": {
+        "properties": {
+          "new": {
+            "description": "Customers whose first order we have is in the window.",
+            "title": "New",
+            "type": "integer"
+          },
+          "orders_without_customer": {
+            "title": "Orders Without Customer",
+            "type": "integer"
+          },
+          "returning": {
+            "title": "Returning",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "new",
+          "returning",
+          "orders_without_customer"
+        ],
+        "title": "CustomersOut",
         "type": "object"
       },
       "DataExportOut": {
@@ -24639,6 +24831,61 @@
         "title": "RetireIn",
         "type": "object"
       },
+      "RevenueLineOut": {
+        "properties": {
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "gross_minor": {
+            "title": "Gross Minor",
+            "type": "integer"
+          },
+          "margin_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null unless every order has a margin.",
+            "title": "Margin Minor"
+          },
+          "net_minor": {
+            "title": "Net Minor",
+            "type": "integer"
+          },
+          "orders": {
+            "title": "Orders",
+            "type": "integer"
+          },
+          "orders_with_margin": {
+            "title": "Orders With Margin",
+            "type": "integer"
+          },
+          "refunded_minor": {
+            "title": "Refunded Minor",
+            "type": "integer"
+          },
+          "value": {
+            "$ref": "#/components/schemas/MetricValue"
+          }
+        },
+        "required": [
+          "currency",
+          "value",
+          "orders",
+          "gross_minor",
+          "refunded_minor",
+          "net_minor",
+          "margin_minor",
+          "orders_with_margin"
+        ],
+        "title": "RevenueLineOut",
+        "type": "object"
+      },
       "RevenueOut": {
         "properties": {
           "currency": {
@@ -24845,6 +25092,60 @@
           }
         },
         "title": "RevokeIn",
+        "type": "object"
+      },
+      "RoasOut": {
+        "properties": {
+          "by_channel": {
+            "items": {
+              "$ref": "#/components/schemas/ChannelRoasOut"
+            },
+            "title": "By Channel",
+            "type": "array"
+          },
+          "coverage_percent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Share of orders with a touchpoint.",
+            "title": "Coverage Percent"
+          },
+          "lookback_days": {
+            "title": "Lookback Days",
+            "type": "integer"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "model": {
+            "enum": [
+              "first_touch",
+              "last_touch",
+              "linear"
+            ],
+            "title": "Model",
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Over every ad channel that spent."
+          }
+        },
+        "required": [
+          "model",
+          "method",
+          "lookback_days",
+          "value",
+          "by_channel",
+          "coverage_percent"
+        ],
+        "title": "RoasOut",
         "type": "object"
       },
       "RowProblemOut": {
@@ -29069,6 +29370,41 @@
           "read_at"
         ],
         "title": "SpendDayOut",
+        "type": "object"
+      },
+      "SpendLineOut": {
+        "properties": {
+          "by_channel": {
+            "items": {
+              "$ref": "#/components/schemas/ChannelSpendOut"
+            },
+            "title": "By Channel",
+            "type": "array"
+          },
+          "confirmed_minor": {
+            "title": "Confirmed Minor",
+            "type": "integer"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "estimated_minor": {
+            "title": "Estimated Minor",
+            "type": "integer"
+          },
+          "value": {
+            "$ref": "#/components/schemas/MetricValue"
+          }
+        },
+        "required": [
+          "currency",
+          "value",
+          "confirmed_minor",
+          "estimated_minor",
+          "by_channel"
+        ],
+        "title": "SpendLineOut",
         "type": "object"
       },
       "StartOut": {
@@ -42202,6 +42538,110 @@
         "summary": "Reply To Comment",
         "tags": [
           "community"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/commercial": {
+      "get": {
+        "description": "Ad spend, first-party sales, MER, ROAS per attribution model, CAC and what is left\nafter ad spend, each a MetricValue naming its model and window; unavailable with the\nreason when it cannot be said. Per currency, with no exchange rates.",
+        "operationId": "commercial_summary_api_v1_orgs__org_id__brands__brand_id__commercial_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Full days in the window: 7, 30 or 90.",
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "description": "Full days in the window: 7, 30 or 90.",
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Last day, included; yesterday in the brand's zone.",
+            "in": "query",
+            "name": "last_day",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last day, included; yesterday in the brand's zone.",
+              "title": "Last Day"
+            }
+          },
+          {
+            "in": "query",
+            "name": "data_realm",
+            "required": false,
+            "schema": {
+              "default": "live",
+              "enum": [
+                "live",
+                "demo"
+              ],
+              "title": "Data Realm",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommercialOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Commercial Summary",
+        "tags": [
+          "commerce"
         ]
       }
     },

@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 import { approvedAdaptation, dayFromNow, marketer, planEntry } from "./studio-helpers";
 
 /** Browser tests run no worker: publish the approved post on many simulated pages, read their numbers and score them. */
@@ -26,7 +26,7 @@ test("hero posts: posts doing better than usual, why in plain words, and an ad s
   const writer = await marketer(browser, owner, `hero-writer-${stamp}@example.test`);
   const adaptationUrl = await approvedAdaptation(owner, writer, "Escape to the hills this monsoon. #monsoon");
 
-  await owner.getByRole("link", { name: "Analytics", exact: true }).click();
+  await openPage(owner, "Results");
   await owner.getByRole("link", { name: "Posts doing better than usual" }).click();
   await expect(owner.getByRole("heading", { name: "Posts doing better than usual" })).toBeVisible();
   await expect(owner.getByText("No posts checked yet")).toBeVisible();

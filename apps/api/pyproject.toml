@@ -97,6 +97,7 @@ layers = [
   "mos.api | mos.orchestration",
   "mos.platform_admin",
   "mos.agent_context | mos.search",
+  "mos.assistant",
   "mos.community",
   "mos.optimization",
   "mos.publishing | mos.website | mos.email | mos.whatsapp | mos.ads",

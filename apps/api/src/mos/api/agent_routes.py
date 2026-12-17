@@ -7,6 +7,10 @@ brand's own executions. Read-only for members who can see the brand: agents are 
 reviewed definition files, never from the product. The model transcripts of an execution are
 redacted, but names and addresses are not detected yet (SECURITY_AND_GOVERNANCE.md), so only
 members who can read the audit log see them.
+
+The assistant's executions belong to one person's conversation: their output, the details of
+their checks and their transcripts are not shown here (the conversation shows the person
+what they may see); their status, steps, tools and cost are.
 """
 
 from datetime import UTC, date, datetime, timedelta
@@ -33,6 +37,8 @@ BrandRead = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
 Days = Annotated[int, Query(ge=1, le=90, description="Activity over the last this many days.")]
 CMO_PREFIX = "cmo."
 TRANSCRIPT_PERMISSION: Final = "audit.read"
+# Agents whose runs answer one person privately (mos.assistant).
+PRIVATE_AGENTS: Final = frozenset({"d0.assistant"})
 
 
 class ActivityOut(BaseModel):
@@ -212,6 +218,12 @@ class ExecutionDetailOut(ExecutionOut):
     transcripts_visible: bool = Field(
         description=f"Whether the caller may read transcripts ({TRANSCRIPT_PERMISSION})."
     )
+
+
+def _private_checks(validation: dict[str, Any]) -> dict[str, Any]:
+    """Issue codes without their details (they may quote the reply)."""
+    issues = [{k: v for k, v in i.items() if k != "detail"} for i in validation.get("issues", [])]
+    return {**validation, "issues": issues}
 
 
 def _code(department: str) -> str:
@@ -423,7 +435,8 @@ def _call(u: ModelUsage, t: ModelTranscript | None) -> ModelCallOut:
 async def execution(
     agent_id: str, execution_id: UUID, scope: BrandRead, maker: Maker
 ) -> ExecutionDetailOut:
-    visible = TRANSCRIPT_PERMISSION in scope.ctx.permissions
+    private = agent_id in PRIVATE_AGENTS
+    visible = TRANSCRIPT_PERMISSION in scope.ctx.permissions and not private
     async with tenant_session(scope.ctx, maker) as session:
         found = await reports.execution(session, scope.brand_id, execution_id)
         if found is None or found.agent_id != agent_id:
@@ -442,8 +455,8 @@ async def execution(
         input_contract=found.input_contract,
         output_contract=found.output_contract,
         input_hash=found.input_hash,
-        output=found.output,
-        validation=found.validation,
+        output=None if private else found.output,
+        validation=_private_checks(found.validation) if private else found.validation,
         checks=found.checks,
         tools=found.tool_calls,
         trace_id=found.trace_id,

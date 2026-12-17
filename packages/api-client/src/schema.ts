@@ -3374,6 +3374,103 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/query-pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Query Pages
+         * @description Newest window first, then the queries with most impressions.
+         */
+        get: operations["list_query_pages_api_v1_orgs__org_id__brands__brand_id__query_pages_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/query-pages/detect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Detect Query Pages
+         * @description Reads each Search Console account's newest 28 days of rows per query and page (409
+         *     ``no_query_page_data`` without any, ``not_enough_days`` without rows on each day). Kept
+         *     once per query and window.
+         */
+        post: operations["detect_query_pages_api_v1_orgs__org_id__brands__brand_id__query_pages_detect_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/query-pages/{query_page_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Query Page */
+        get: operations["get_query_page_api_v1_orgs__org_id__brands__brand_id__query_pages__query_page_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/query-pages/{query_page_id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dismiss Query Page */
+        post: operations["dismiss_query_page_api_v1_orgs__org_id__brands__brand_id__query_pages__query_page_id__dismiss_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/query-pages/{query_page_id}/opportunity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Opportunity From Query Page
+         * @description Cites the query and its pages as research (a source and a finding) and makes an
+         *     ``overlap`` or ``gap`` opportunity linked to that finding; the signal becomes ``used``.
+         */
+        post: operations["opportunity_from_query_page_api_v1_orgs__org_id__brands__brand_id__query_pages__query_page_id__opportunity_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/replies": {
         parameters: {
             query?: never;
@@ -11386,7 +11483,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "topic" | "trend" | "refresh";
+            kind: "topic" | "trend" | "refresh" | "overlap" | "gap";
             /** Objective Ids */
             objective_ids: string[];
             /**
@@ -11399,6 +11496,11 @@ export interface components {
              * @description The opportunity analyst's run, when a person accepted its candidate.
              */
             proposed_by_execution_id: string | null;
+            /**
+             * Query Page Signal Id
+             * @description The search query it was made from (kind overlap or gap).
+             */
+            query_page_signal_id: string | null;
             /** Risk Level */
             risk_level: number | null;
             /** Risks */
@@ -12875,6 +12977,117 @@ export interface components {
              * @enum {string}
              */
             subject_type: "content_brief" | "master_content" | "channel_adaptation";
+        };
+        /** QueryPageOpportunityIn */
+        QueryPageOpportunityIn: {
+            /** Audience Fit */
+            audience_fit?: number | null;
+            /** Audience Segment Ids */
+            audience_segment_ids?: string[];
+            /** Effort */
+            effort?: number | null;
+            /** Objective Ids */
+            objective_ids?: string[];
+            /**
+             * Relevance
+             * @description A person's judgment of how much the search matters to the brand, 0 to 1.
+             */
+            relevance: number | string;
+            /** Risk Level */
+            risk_level?: number | null;
+        };
+        /** QueryPageOut */
+        QueryPageOut: {
+            /**
+             * Competes
+             * @description Enough of the impressions, in the first 20 results.
+             */
+            competes: boolean;
+            /**
+             * Days
+             * @description Days of the window Search Console listed this page.
+             */
+            days: number;
+            share: components["schemas"]["ShareOut"];
+            /** Url */
+            url: string;
+            /**
+             * Values
+             * @description The page's clicks, impressions and average position for the query.
+             */
+            values: components["schemas"]["MetricValue"][];
+        };
+        /** QuerySignalOut */
+        QuerySignalOut: {
+            /**
+             * Computed At
+             * Format: date-time
+             */
+            computed_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Data Source Id
+             * Format: uuid
+             */
+            data_source_id: string;
+            /**
+             * Evidence
+             * @description The query and pages with their numbers, in words.
+             */
+            evidence: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @description overlap: two or more pages compete; gap: no page is in the first 20.
+             * @enum {string}
+             */
+            kind: "overlap" | "gap";
+            /** Methodology */
+            methodology: string;
+            /**
+             * Pages
+             * @description Most impressions first.
+             */
+            pages: components["schemas"]["QueryPageOut"][];
+            /**
+             * Provisional
+             * @description The source may still revise these numbers.
+             */
+            provisional: boolean;
+            /** Query */
+            query: string;
+            /**
+             * Source
+             * @constant
+             */
+            source: "search_console";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "dismissed" | "used";
+            /** Status Reason */
+            status_reason: string | null;
+            /**
+             * Totals
+             * @description The query's clicks, impressions and position over its listed pages.
+             */
+            totals: components["schemas"]["MetricValue"][];
+            /**
+             * Window End
+             * Format: date
+             */
+            window_end: string;
+            /**
+             * Window Start
+             * Format: date
+             */
+            window_start: string;
         };
         /** QuotaIn */
         QuotaIn: {
@@ -14608,6 +14821,25 @@ export interface components {
             period_start: string;
             value: components["schemas"]["MetricValue"];
         };
+        /**
+         * ShareOut
+         * @description The page's part of the query's listed impressions, computed in code.
+         */
+        ShareOut: {
+            /**
+             * Classification
+             * @default calculated
+             * @constant
+             */
+            classification: "calculated";
+            /** Methodology */
+            methodology: string;
+            /**
+             * Value
+             * @description 0 to 1; 0.25 is 25%.
+             */
+            value: string;
+        };
         /** SignInAccountOut */
         SignInAccountOut: {
             /** Account Ref */
@@ -15042,46 +15274,6 @@ export interface components {
         SnapshotOut: {
             /** Url */
             url: string;
-        };
-        /** SourceComparisonOut */
-        SourceComparisonOut: {
-            /**
-             * Considered
-             * @description Pages whose clicks are known for both windows.
-             */
-            considered: number;
-            /**
-             * Current End
-             * Format: date
-             */
-            current_end: string;
-            /**
-             * Current Start
-             * Format: date
-             */
-            current_start: string;
-            /**
-             * Data Source Id
-             * Format: uuid
-             */
-            data_source_id: string;
-            /**
-             * Incomplete
-             * @description Pages with a day of either window not read yet.
-             */
-            incomplete: number;
-            /**
-             * Previous End
-             * Format: date
-             */
-            previous_end: string;
-            /**
-             * Previous Start
-             * Format: date
-             */
-            previous_start: string;
-            /** Provisional */
-            provisional: boolean;
         };
         /** SourceIn */
         SourceIn: {
@@ -17020,7 +17212,7 @@ export interface components {
             /** Position Drop */
             position_drop: string;
             /** Sources */
-            sources: components["schemas"]["SourceComparisonOut"][];
+            sources: components["schemas"]["mos__api__page_refresh_routes__SourceComparisonOut"][];
             /**
              * Unchanged
              * @description Proposals of these windows already kept.
@@ -17028,6 +17220,113 @@ export interface components {
             unchanged: number;
             /** Window Days */
             window_days: number;
+        };
+        /** SourceComparisonOut */
+        mos__api__page_refresh_routes__SourceComparisonOut: {
+            /**
+             * Considered
+             * @description Pages whose clicks are known for both windows.
+             */
+            considered: number;
+            /**
+             * Current End
+             * Format: date
+             */
+            current_end: string;
+            /**
+             * Current Start
+             * Format: date
+             */
+            current_start: string;
+            /**
+             * Data Source Id
+             * Format: uuid
+             */
+            data_source_id: string;
+            /**
+             * Incomplete
+             * @description Pages with a day of either window not read yet.
+             */
+            incomplete: number;
+            /**
+             * Previous End
+             * Format: date
+             */
+            previous_end: string;
+            /**
+             * Previous Start
+             * Format: date
+             */
+            previous_start: string;
+            /** Provisional */
+            provisional: boolean;
+        };
+        /** DetectIn */
+        mos__api__query_page_routes__DetectIn: {
+            /**
+             * Data Source Id
+             * @description Only this source's rows.
+             */
+            data_source_id?: string | null;
+            /**
+             * Realm
+             * @default live
+             * @enum {string}
+             */
+            realm: "live" | "demo" | "test";
+        };
+        /** DetectOut */
+        mos__api__query_page_routes__DetectOut: {
+            /** Compete Position */
+            compete_position: string;
+            /** Created */
+            created: components["schemas"]["QuerySignalOut"][];
+            /** Gap Position */
+            gap_position: string;
+            /** Methodology */
+            methodology: string;
+            /** Min Impressions */
+            min_impressions: number;
+            /** Min Page Impressions */
+            min_page_impressions: number;
+            /** Min Share */
+            min_share: string;
+            /** Notes */
+            notes: string[];
+            /** Sources */
+            sources: components["schemas"]["mos__api__query_page_routes__SourceComparisonOut"][];
+            /**
+             * Unchanged
+             * @description Queries of these windows already kept.
+             */
+            unchanged: number;
+            /** Window Days */
+            window_days: number;
+        };
+        /** SourceComparisonOut */
+        mos__api__query_page_routes__SourceComparisonOut: {
+            /**
+             * Considered
+             * @description Queries with enough listed impressions, not branded.
+             */
+            considered: number;
+            /**
+             * Data Source Id
+             * Format: uuid
+             */
+            data_source_id: string;
+            /** Provisional */
+            provisional: boolean;
+            /**
+             * Window End
+             * Format: date
+             */
+            window_end: string;
+            /**
+             * Window Start
+             * Format: date
+             */
+            window_start: string;
         };
         /** SearchOut */
         mos__api__search_routes__SearchOut: {
@@ -24907,6 +25206,185 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QaReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_query_pages_api_v1_orgs__org_id__brands__brand_id__query_pages_get: {
+        parameters: {
+            query?: {
+                kind?: ("overlap" | "gap") | null;
+                status?: ("new" | "dismissed" | "used") | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuerySignalOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    detect_query_pages_api_v1_orgs__org_id__brands__brand_id__query_pages_detect_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["mos__api__query_page_routes__DetectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__query_page_routes__DetectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_query_page_api_v1_orgs__org_id__brands__brand_id__query_pages__query_page_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                query_page_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuerySignalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dismiss_query_page_api_v1_orgs__org_id__brands__brand_id__query_pages__query_page_id__dismiss_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                query_page_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DismissIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuerySignalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    opportunity_from_query_page_api_v1_orgs__org_id__brands__brand_id__query_pages__query_page_id__opportunity_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                query_page_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QueryPageOpportunityIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityOut"];
                 };
             };
             /** @description Validation Error */

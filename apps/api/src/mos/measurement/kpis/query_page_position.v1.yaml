@@ -1,0 +1,16 @@
+key: query_page_position
+version: 1
+name: Search query and page average position
+category: search
+unit: position
+direction: lower_is_better
+formula: query_page_position_impressions / query_page_impressions
+inputs:
+  query_page_position_impressions: position
+  query_page_impressions: count
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: true
+classification: calculated
+decimals: 1
+notes: >-
+  Impression-weighted over the query and page pairs Search Console lists, as search_query_position is over listed queries.

@@ -52,6 +52,7 @@ from tests.test_email_campaigns import campaign as email_campaign
 from tests.test_email_campaigns import email_adaptation
 from tests.test_page_refreshes import page_rows
 from tests.test_publications import approved_adaptation, connect, schedule
+from tests.test_query_pages import query_page_rows
 from tests.test_search_query_reports import synced as search_rows
 from tests.test_trends import weeks as trend_weeks
 from tests.test_whatsapp_templates import broadcast as wa_broadcast
@@ -110,6 +111,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "opportunities/": "content_opportunity",
     "opportunity-suggestions/": "opportunity_suggestion",
     "page-refreshes/": "page_refresh_signal",
+    "query-pages/": "query_page_signal",
     "pauses/": "pause_switch",
     "products/": "product",
     "publications/": "publication",
@@ -539,7 +541,8 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     publication, an email campaign, a submitted WhatsApp template, a paid campaign
     draft with its launch decision, two weeks of Search Console query rows with the trend
     signals found in them, two windows of page numbers with the page refresh proposals
-    found in them, and a manual sync run."""
+    found in them, rows per query and page with the competing pages and gaps found in
+    them, and a manual sync run."""
     t = await team(client, test_db)
     master = await approved_master(t)
     drafted = await adapt(t, master, channel="x", format="post", copy={"text": MARKER})
@@ -574,6 +577,13 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     )
     assert refreshes.status_code == 200, refreshes.text
     assert refreshes.json()["created"], refreshes.text
+    # 28 days of rows per query and page, so B has competing pages and gaps.
+    await query_page_rows(test_db, store, {"org": t.org, "brand": t.brand})
+    overlaps = await client.post(
+        f"{t.base}/query-pages/detect", json={}, headers=auth(t.subs["owner"])
+    )
+    assert overlaps.status_code == 200, overlaps.text
+    assert overlaps.json()["created"], overlaps.text
 
     manual = await data_source(client, t.base, t.subs["owner"])
     synced = await upload(client, t.base, t.subs["owner"], manual["id"], [obs("clicks", 10)])

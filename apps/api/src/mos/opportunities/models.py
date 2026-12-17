@@ -39,8 +39,9 @@ OPEN_STATUSES = ("new", "accepted")
 REALMS = ("live", "demo", "test")
 # topic: an idea a person or the analyst put forward. trend: made from a trend signal
 # (backlog 6.9.1), which it names. refresh: made from a page that lost search clicks or
-# position (backlog 6.10.2), which it names.
-KINDS = ("topic", "trend", "refresh")
+# position (backlog 6.10.2), which it names. overlap / gap: made from a query the site's
+# pages compete for, or that no page fits (backlog 6.10.3), which it names.
+KINDS = ("topic", "trend", "refresh", "overlap", "gap")
 CREATORS = ("user", "agent")
 SCORE_STATUSES = ("ok", "unavailable")
 # A person's request for the opportunity analyst (backlog 3.3.3).
@@ -93,6 +94,20 @@ class ContentOpportunity(IdMixin, TimestampMixin, Base):
                 "page_refresh_signal.id",
             ],
         ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "query_page_signal_id"],
+            [
+                "query_page_signal.organization_id",
+                "query_page_signal.brand_id",
+                "query_page_signal.id",
+            ],
+        ),
+        Index(
+            "uq_content_opportunity_query_page",
+            "query_page_signal_id",
+            unique=True,
+            postgresql_where="query_page_signal_id IS NOT NULL",
+        ),
         Index(
             "uq_content_opportunity_refresh",
             "page_refresh_signal_id",
@@ -112,6 +127,7 @@ class ContentOpportunity(IdMixin, TimestampMixin, Base):
     kind: Mapped[str] = mapped_column(String(10), default="topic", server_default="topic")
     trend_signal_id: Mapped[UUID | None]
     page_refresh_signal_id: Mapped[UUID | None]
+    query_page_signal_id: Mapped[UUID | None]
     topic: Mapped[str] = mapped_column(String(200))
     description: Mapped[str | None] = mapped_column(Text)
     risks: Mapped[list[str]] = mapped_column(JSONB, default=list)

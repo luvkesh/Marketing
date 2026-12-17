@@ -9221,6 +9221,48 @@
         "title": "CostReportOut",
         "type": "object"
       },
+      "CriterionOut": {
+        "properties": {
+          "key": {
+            "enum": [
+              "days_at_level",
+              "override_rate",
+              "qa_first_pass_rate",
+              "policy_incidents",
+              "publishing_success_rate"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "met": {
+            "title": "Met",
+            "type": "boolean"
+          },
+          "status": {
+            "description": "unavailable: its figure is missing, which is never a pass.",
+            "enum": [
+              "met",
+              "not_met",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "threshold": {
+            "description": "AUTONOMY_POLICY.md \u00a76, e.g. '< 5%'.",
+            "title": "Threshold",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "threshold",
+          "status",
+          "met"
+        ],
+        "title": "CriterionOut",
+        "type": "object"
+      },
       "CurrencyThresholdOut": {
         "properties": {
           "amount_minor": {
@@ -18160,6 +18202,92 @@
           "created_at"
         ],
         "title": "ProfileVersionOut",
+        "type": "object"
+      },
+      "PromotionSuggestionOut": {
+        "properties": {
+          "at_level_since": {
+            "format": "date-time",
+            "title": "At Level Since",
+            "type": "string"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "criteria": {
+            "items": {
+              "$ref": "#/components/schemas/CriterionOut"
+            },
+            "title": "Criteria",
+            "type": "array"
+          },
+          "days_at_level": {
+            "title": "Days At Level",
+            "type": "integer"
+          },
+          "department": {
+            "title": "Department",
+            "type": "string"
+          },
+          "eligible": {
+            "description": "A suggestion only: nothing is raised automatically.",
+            "title": "Eligible",
+            "type": "boolean"
+          },
+          "figures": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MetricValue"
+            },
+            "description": "override_rate, qa_first_pass_rate, policy_incidents and publishing_success_rate over the last 30 days, computed in code (method promotion@1; the two rates of the KPI registry by its formulas).",
+            "title": "Figures",
+            "type": "object"
+          },
+          "level": {
+            "description": "The lowest level over the department's action types here.",
+            "title": "Level",
+            "type": "integer"
+          },
+          "reasons": {
+            "description": "Why it is not eligible, in words.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "suggested_level": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Level"
+          }
+        },
+        "required": [
+          "department",
+          "channel",
+          "level",
+          "at_level_since",
+          "days_at_level",
+          "figures",
+          "criteria",
+          "eligible",
+          "suggested_level",
+          "reasons"
+        ],
+        "title": "PromotionSuggestionOut",
         "type": "object"
       },
       "ProposalDecision": {
@@ -56848,6 +56976,69 @@
           }
         ],
         "summary": "Preview Autonomy",
+        "tags": [
+          "governance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/governance/autonomy/promotion-suggestions": {
+      "get": {
+        "description": "For each department and channel where the brand's agents asked for something or\nwrote content in the last 30 days: the four \u00a76 figures, the criteria and whether a\nlevel higher is suggested (AUTONOMY_POLICY.md \u00a76). Readable by whoever can read the\nautonomy settings. Never applied and nothing is written: a person raises a level with\nthe preview.",
+        "operationId": "promotion_suggestions_api_v1_orgs__org_id__governance_autonomy_promotion_suggestions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PromotionSuggestionOut"
+                  },
+                  "title": "Response Promotion Suggestions Api V1 Orgs  Org Id  Governance Autonomy Promotion Suggestions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Promotion Suggestions",
         "tags": [
           "governance"
         ]

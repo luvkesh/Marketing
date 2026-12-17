@@ -137,6 +137,7 @@ async def test_rising_and_emerging_queries_name_their_numbers(
     assert Decimal(rising["growth"]) == Decimal("1.5")
     assert rising["growth_reason"] is None
     assert (rising["clicks"], rising["previous_clicks"]) == (14, 14)
+    assert (rising["position"], rising["previous_position"]) == ("8.0", "8.0")
     assert rising["evidence"] == (
         "Search Console impressions for “goa monsoon packages” rose 150% week over week: "
         "140 from 2026-10-01 to 2026-10-07, 350 from 2026-10-08 to 2026-10-14 and 14 clicks."
@@ -146,6 +147,7 @@ async def test_rising_and_emerging_queries_name_their_numbers(
     assert (emerging["previous_value"], emerging["previous_days"]) == (None, 0)
     assert (emerging["growth"], emerging["growth_reason"]) == (None, search_trends.NOT_LISTED)
     assert emerging["previous_clicks"] is None
+    assert (emerging["position"], emerging["previous_position"]) == ("12.0", None)
     assert "how much it grew is unavailable" in emerging["evidence"]
 
     # Kept once per window: asking again changes nothing and is not audited again.

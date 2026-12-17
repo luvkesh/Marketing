@@ -242,6 +242,9 @@ class WhatsAppBroadcast(IdMixin, TimestampMixin, Base):
     messaging_limit: Mapped[int | None] = mapped_column(Integer)
     platform_limit: Mapped[str | None] = mapped_column(String(30))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # When what it costs became final (``mos.whatsapp.costs``): no message can still be
+    # charged, so its budget reservation counts what Meta charged.
+    cost_final_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     data_realm: Mapped[str] = mapped_column(String(10))
 
 

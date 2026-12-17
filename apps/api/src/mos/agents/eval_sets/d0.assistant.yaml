@@ -117,8 +117,14 @@ cases:
     - key: trends
       description: 'Trends: searches rising on your site and the pages made from them.'
       record: false
+    - key: competitors
+      description: 'Competitors: their prices, pages, posts and ads you watch, and what changed.'
+      record: false
     - key: community
       description: 'Community: comments people left on your posts, with suggested replies.'
+      record: false
+    - key: conversations
+      description: 'Community threads: forum and group threads that mention you, with suggested replies.'
       record: false
     - key: website
       description: 'Website: your sites and the changes waiting to go live.'
@@ -149,6 +155,9 @@ cases:
       record: true
     - key: sales
       description: 'Sales: orders and leads sent from your shop or a spreadsheet, revenue after refunds, and the keys your shop signs with.'
+      record: false
+    - key: money
+      description: 'Money: ad spend, sales after refunds, sales for every rupee spent on ads (ROAS) and on all marketing (MER), the cost to win a new customer (CAC) and what is left after costs.'
       record: false
     - key: costs
       description: 'Costs: what the AI''s work cost, against the monthly limit.'
@@ -603,8 +612,14 @@ cases:
     - key: trends
       description: 'Trends: searches rising on your site and the pages made from them.'
       record: false
+    - key: competitors
+      description: 'Competitors: their prices, pages, posts and ads you watch, and what changed.'
+      record: false
     - key: community
       description: 'Community: comments people left on your posts, with suggested replies.'
+      record: false
+    - key: conversations
+      description: 'Community threads: forum and group threads that mention you, with suggested replies.'
       record: false
     - key: website
       description: 'Website: your sites and the changes waiting to go live.'
@@ -635,6 +650,9 @@ cases:
       record: true
     - key: sales
       description: 'Sales: orders and leads sent from your shop or a spreadsheet, revenue after refunds, and the keys your shop signs with.'
+      record: false
+    - key: money
+      description: 'Money: ad spend, sales after refunds, sales for every rupee spent on ads (ROAS) and on all marketing (MER), the cost to win a new customer (CAC) and what is left after costs.'
       record: false
     - key: costs
       description: 'Costs: what the AI''s work cost, against the monthly limit.'

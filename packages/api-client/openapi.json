@@ -7492,6 +7492,22 @@
         "title": "ClaimPatch",
         "type": "object"
       },
+      "CloseIn": {
+        "additionalProperties": false,
+        "properties": {
+          "month": {
+            "description": "YYYY-MM, a month that has ended.",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "title": "Month",
+            "type": "string"
+          }
+        },
+        "required": [
+          "month"
+        ],
+        "title": "CloseIn",
+        "type": "object"
+      },
       "CmsOut": {
         "description": "What the site's CMS lets the product change.",
         "properties": {
@@ -12152,6 +12168,26 @@
           "slots"
         ],
         "title": "Layout",
+        "type": "object"
+      },
+      "LedgerOut": {
+        "properties": {
+          "ids_sha256": {
+            "description": "sha256 of those rows' ids, in order.",
+            "title": "Ids Sha256",
+            "type": "string"
+          },
+          "rows": {
+            "description": "Ledger rows the month's figures were computed from.",
+            "title": "Rows",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows",
+          "ids_sha256"
+        ],
+        "title": "LedgerOut",
         "type": "object"
       },
       "LogoSlot": {
@@ -23772,6 +23808,64 @@
         "title": "SpendDayOut",
         "type": "object"
       },
+      "StatementOut": {
+        "properties": {
+          "closed_at": {
+            "format": "date-time",
+            "title": "Closed At",
+            "type": "string"
+          },
+          "closed_by": {
+            "format": "uuid",
+            "title": "Closed By",
+            "type": "string"
+          },
+          "figures": {
+            "items": {
+              "$ref": "#/components/schemas/MetricValue"
+            },
+            "title": "Figures",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "inputs_sha256": {
+            "title": "Inputs Sha256",
+            "type": "string"
+          },
+          "ledgers": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LedgerOut"
+            },
+            "title": "Ledgers",
+            "type": "object"
+          },
+          "meter": {
+            "title": "Meter",
+            "type": "string"
+          },
+          "month": {
+            "description": "YYYY-MM, UTC.",
+            "title": "Month",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "month",
+          "meter",
+          "figures",
+          "ledgers",
+          "inputs_sha256",
+          "closed_by",
+          "closed_at"
+        ],
+        "title": "StatementOut",
+        "type": "object"
+      },
       "StatusChange": {
         "properties": {
           "reason": {
@@ -25364,6 +25458,100 @@
           "expires_at"
         ],
         "title": "UploadTicket",
+        "type": "object"
+      },
+      "UsageOut": {
+        "properties": {
+          "billable_realm": {
+            "const": "live",
+            "default": "live",
+            "description": "Figures with a data realm are given per realm; only live is billable.",
+            "title": "Billable Realm",
+            "type": "string"
+          },
+          "figures": {
+            "items": {
+              "$ref": "#/components/schemas/MetricValue"
+            },
+            "title": "Figures",
+            "type": "array"
+          },
+          "inputs_sha256": {
+            "title": "Inputs Sha256",
+            "type": "string"
+          },
+          "ledgers": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LedgerOut"
+            },
+            "title": "Ledgers",
+            "type": "object"
+          },
+          "matches_statement": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ledgers still give the closed statement (None: not closed).",
+            "title": "Matches Statement"
+          },
+          "meter": {
+            "description": "The meter and its version, e.g. usage_meter@1.",
+            "title": "Meter",
+            "type": "string"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "open": {
+            "description": "True until the month has ended and settled; only then can it be closed.",
+            "enum": [
+              true,
+              false
+            ],
+            "title": "Open",
+            "type": "boolean"
+          },
+          "period_end": {
+            "description": "Excluded.",
+            "format": "date-time",
+            "title": "Period End",
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date-time",
+            "title": "Period Start",
+            "type": "string"
+          },
+          "statement": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StatementOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "month",
+          "meter",
+          "period_start",
+          "period_end",
+          "open",
+          "figures",
+          "ledgers",
+          "inputs_sha256",
+          "statement",
+          "matches_statement"
+        ],
+        "title": "UsageOut",
         "type": "object"
       },
       "ValidationError": {
@@ -52607,6 +52795,181 @@
         "summary": "Set Spend Alert Threshold",
         "tags": [
           "ads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/usage": {
+      "get": {
+        "operationId": "get_usage_api_v1_orgs__org_id__usage_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "YYYY-MM; this month.",
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "YYYY-MM; this month.",
+              "title": "Month"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Usage",
+        "tags": [
+          "usage"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/usage/statements": {
+      "get": {
+        "operationId": "list_statements_api_v1_orgs__org_id__usage_statements_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StatementOut"
+                  },
+                  "title": "Response List Statements Api V1 Orgs  Org Id  Usage Statements Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Statements",
+        "tags": [
+          "usage"
+        ]
+      },
+      "post": {
+        "operationId": "close_month_api_v1_orgs__org_id__usage_statements_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatementOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Close Month",
+        "tags": [
+          "usage"
         ]
       }
     },

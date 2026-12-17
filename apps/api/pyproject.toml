@@ -91,7 +91,7 @@ layers = [
   "mos.cli",
   "mos.main | mos.registry",
   "mos.api | mos.orchestration",
-  "mos.platform_admin",
+  "mos.platform_admin | mos.billing",
   "mos.agent_context | mos.search",
   "mos.community",
   "mos.publishing | mos.website | mos.email | mos.whatsapp | mos.ads",

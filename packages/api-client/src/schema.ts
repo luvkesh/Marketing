@@ -1358,6 +1358,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/budget-planner/curves": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Curves
+         * @description Each channel's curve from the days it spent in this currency.
+         */
+        get: operations["get_curves_api_v1_orgs__org_id__brands__brand_id__budget_planner_curves_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/budget-scenarios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Scenarios
+         * @description Newest first.
+         */
+        get: operations["list_scenarios_api_v1_orgs__org_id__brands__brand_id__budget_scenarios_get"];
+        put?: never;
+        /**
+         * Create Scenario
+         * @description Forecast a move or a new split and save it. 422 ``not_enough_spend``.
+         */
+        post: operations["create_scenario_api_v1_orgs__org_id__brands__brand_id__budget_scenarios_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/budget-scenarios/{scenario_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Scenario */
+        get: operations["get_scenario_api_v1_orgs__org_id__brands__brand_id__budget_scenarios__scenario_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/calendar-channels": {
         parameters: {
             query?: never;
@@ -7646,6 +7707,16 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** AllocationIn */
+        AllocationIn: {
+            /**
+             * Amount Minor
+             * @description Over the whole horizon.
+             */
+            amount_minor: number;
+            /** Channel */
+            channel: string;
+        };
         /** ApprovalOut */
         ApprovalOut: {
             action_request: components["schemas"]["ApprovedActionOut"];
@@ -9769,6 +9840,18 @@ export interface components {
             /** @description The newer approved version an edit would send. */
             edit_version: components["schemas"]["VersionRef"] | null;
         };
+        /** ChannelPlanOut */
+        ChannelPlanOut: {
+            baseline_forecast: components["schemas"]["MetricValue"];
+            /** Baseline Minor */
+            baseline_minor: number;
+            /** Channel */
+            channel: string;
+            curve: components["schemas"]["CurveOut"];
+            planned_forecast: components["schemas"]["MetricValue"];
+            /** Planned Minor */
+            planned_minor: number;
+        };
         /** ChannelStateOut */
         ChannelStateOut: {
             /** @description The newest consent event, which decides. */
@@ -11174,6 +11257,63 @@ export interface components {
              * Format: uuid
              */
             updated_by: string;
+        };
+        /** CurveOut */
+        CurveOut: {
+            /** Channel */
+            channel: string;
+            /**
+             * Days
+             * @description Days with both spend and a reported count.
+             */
+            days: number;
+            /** First Day */
+            first_day?: string | null;
+            /** Last Day */
+            last_day?: string | null;
+            /** Max Daily Minor */
+            max_daily_minor?: number | null;
+            /** Method */
+            method: string;
+            /** Min Daily Minor */
+            min_daily_minor?: number | null;
+            /** Notes */
+            notes?: string[];
+            /** Quality */
+            quality?: ("good" | "fair" | "poor") | null;
+            /** R2 */
+            r2?: string | null;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Returns
+             * @description How fast returns fall, 0 to 1: 1 means each extra rupee buys as much as the last, lower means less.
+             */
+            returns?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+        };
+        /** CurvesOut */
+        CurvesOut: {
+            /** Currency */
+            currency: string;
+            /** Curves */
+            curves: components["schemas"]["CurveOut"][];
+            /**
+             * History First
+             * Format: date
+             */
+            history_first: string;
+            /**
+             * History Last
+             * Format: date
+             */
+            history_last: string;
+            /** Metric */
+            metric: string;
         };
         /** CustomerGroupMemberOut */
         CustomerGroupMemberOut: {
@@ -13688,6 +13828,21 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /** MoveIn */
+        MoveIn: {
+            /**
+             * Amount Minor
+             * @description Over the whole horizon.
+             */
+            amount_minor: number;
+            /**
+             * From Channel
+             * @description Where the money comes from; empty: new money.
+             */
+            from_channel?: string | null;
+            /** To Channel */
+            to_channel: string;
         };
         /** MyMembership */
         MyMembership: {
@@ -17397,6 +17552,87 @@ export interface components {
              * @description One unit of sample: the KPI's trials input, or a post.
              */
             unit: string;
+        };
+        /** ScenarioIn */
+        ScenarioIn: {
+            /** Currency */
+            currency: string;
+            /**
+             * History Days
+             * @default 56
+             */
+            history_days: number;
+            /**
+             * Horizon Days
+             * @default 30
+             */
+            horizon_days: number;
+            /**
+             * Metric
+             * @default clicks
+             * @enum {string}
+             */
+            metric: "clicks" | "conversions" | "impressions";
+            move?: components["schemas"]["MoveIn"] | null;
+            /**
+             * Name
+             * @default Budget plan
+             */
+            name: string;
+            /** Plan */
+            plan?: components["schemas"]["AllocationIn"][] | null;
+            /**
+             * Realm
+             * @default live
+             * @enum {string}
+             */
+            realm: "live" | "demo";
+        };
+        /** ScenarioOut */
+        ScenarioOut: {
+            baseline_total: components["schemas"]["MetricValue"];
+            /** Baseline Total Minor */
+            baseline_total_minor: number;
+            /** Channels */
+            channels: components["schemas"]["ChannelPlanOut"][];
+            /** Created At */
+            created_at: unknown;
+            /** Created By */
+            created_by: string | null;
+            /** Currency */
+            currency: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * History First
+             * Format: date
+             */
+            history_first: string;
+            /**
+             * History Last
+             * Format: date
+             */
+            history_last: string;
+            /** Horizon Days */
+            horizon_days: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Inputs */
+            inputs: {
+                [key: string]: unknown;
+            };
+            /** Method */
+            method: string;
+            /** Metric */
+            metric: string;
+            /** Name */
+            name: string;
+            planned_total: components["schemas"]["MetricValue"];
+            /** Planned Total Minor */
+            planned_total_minor: number;
         };
         /** ScheduledTaskDetailOut */
         ScheduledTaskDetailOut: {
@@ -23826,6 +24062,147 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BriefOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_curves_api_v1_orgs__org_id__brands__brand_id__budget_planner_curves_get: {
+        parameters: {
+            query: {
+                currency: string;
+                metric?: "clicks" | "conversions" | "impressions";
+                history_days?: number;
+                realm?: "live" | "demo";
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurvesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_scenarios_api_v1_orgs__org_id__brands__brand_id__budget_scenarios_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_scenario_api_v1_orgs__org_id__brands__brand_id__budget_scenarios_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScenarioIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_scenario_api_v1_orgs__org_id__brands__brand_id__budget_scenarios__scenario_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scenario_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioOut"];
                 };
             };
             /** @description Validation Error */

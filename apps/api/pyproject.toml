@@ -100,7 +100,7 @@ layers = [
   "mos.assistant",
   "mos.scheduled_tasks",
   "mos.community",
-  "mos.optimization | mos.recovery",
+  "mos.optimization | mos.recovery | mos.budget_planner",
   "mos.publishing | mos.website | mos.email | mos.whatsapp | mos.ads | mos.experiments | mos.customers",
   "mos.creative",
   "mos.planning",

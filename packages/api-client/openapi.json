@@ -1762,6 +1762,31 @@
         "title": "AgentVersionOut",
         "type": "object"
       },
+      "AllocationIn": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_minor": {
+            "description": "Over the whole horizon.",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "channel": {
+            "maxLength": 40,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Channel",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel",
+          "amount_minor"
+        ],
+        "title": "AllocationIn",
+        "type": "object"
+      },
       "ApprovalOut": {
         "properties": {
           "action_request": {
@@ -7628,6 +7653,41 @@
         "title": "ChangeableOut",
         "type": "object"
       },
+      "ChannelPlanOut": {
+        "properties": {
+          "baseline_forecast": {
+            "$ref": "#/components/schemas/MetricValue"
+          },
+          "baseline_minor": {
+            "title": "Baseline Minor",
+            "type": "integer"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "curve": {
+            "$ref": "#/components/schemas/CurveOut"
+          },
+          "planned_forecast": {
+            "$ref": "#/components/schemas/MetricValue"
+          },
+          "planned_minor": {
+            "title": "Planned Minor",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "channel",
+          "baseline_minor",
+          "planned_minor",
+          "curve",
+          "baseline_forecast",
+          "planned_forecast"
+        ],
+        "title": "ChannelPlanOut",
+        "type": "object"
+      },
       "ChannelStateOut": {
         "properties": {
           "consent": {
@@ -11139,6 +11199,181 @@
           "updated_by"
         ],
         "title": "CurrencyThresholdOut",
+        "type": "object"
+      },
+      "CurveOut": {
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "days": {
+            "description": "Days with both spend and a reported count.",
+            "title": "Days",
+            "type": "integer"
+          },
+          "first_day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Day"
+          },
+          "last_day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Day"
+          },
+          "max_daily_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Daily Minor"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "min_daily_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Daily Minor"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "enum": [
+                  "good",
+                  "fair",
+                  "poor"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality"
+          },
+          "r2": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "R2"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "returns": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How fast returns fall, 0 to 1: 1 means each extra rupee buys as much as the last, lower means less.",
+            "title": "Returns"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel",
+          "status",
+          "reason",
+          "days",
+          "method"
+        ],
+        "title": "CurveOut",
+        "type": "object"
+      },
+      "CurvesOut": {
+        "properties": {
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "curves": {
+            "items": {
+              "$ref": "#/components/schemas/CurveOut"
+            },
+            "title": "Curves",
+            "type": "array"
+          },
+          "history_first": {
+            "format": "date",
+            "title": "History First",
+            "type": "string"
+          },
+          "history_last": {
+            "format": "date",
+            "title": "History Last",
+            "type": "string"
+          },
+          "metric": {
+            "title": "Metric",
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency",
+          "metric",
+          "history_first",
+          "history_last",
+          "curves"
+        ],
+        "title": "CurvesOut",
         "type": "object"
       },
       "CustomerGroupMemberOut": {
@@ -17636,6 +17871,46 @@
           "updated_at"
         ],
         "title": "MonthlyPlanOut",
+        "type": "object"
+      },
+      "MoveIn": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_minor": {
+            "description": "Over the whole horizon.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000000000000.0,
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "from_channel": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 1,
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the money comes from; empty: new money.",
+            "title": "From Channel"
+          },
+          "to_channel": {
+            "maxLength": 40,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "To Channel",
+            "type": "string"
+          }
+        },
+        "required": [
+          "to_channel",
+          "amount_minor"
+        ],
+        "title": "MoveIn",
         "type": "object"
       },
       "MyMembership": {
@@ -27084,6 +27359,192 @@
           "method"
         ],
         "title": "SampleSizeOut",
+        "type": "object"
+      },
+      "ScenarioIn": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "history_days": {
+            "default": 56,
+            "maximum": 180.0,
+            "minimum": 28.0,
+            "title": "History Days",
+            "type": "integer"
+          },
+          "horizon_days": {
+            "default": 30,
+            "maximum": 92.0,
+            "minimum": 7.0,
+            "title": "Horizon Days",
+            "type": "integer"
+          },
+          "metric": {
+            "default": "clicks",
+            "enum": [
+              "clicks",
+              "conversions",
+              "impressions"
+            ],
+            "title": "Metric",
+            "type": "string"
+          },
+          "move": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MoveIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "default": "Budget plan",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/AllocationIn"
+                },
+                "maxItems": 10,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan"
+          },
+          "realm": {
+            "default": "live",
+            "enum": [
+              "live",
+              "demo"
+            ],
+            "title": "Realm",
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency"
+        ],
+        "title": "ScenarioIn",
+        "type": "object"
+      },
+      "ScenarioOut": {
+        "properties": {
+          "baseline_total": {
+            "$ref": "#/components/schemas/MetricValue"
+          },
+          "baseline_total_minor": {
+            "title": "Baseline Total Minor",
+            "type": "integer"
+          },
+          "channels": {
+            "items": {
+              "$ref": "#/components/schemas/ChannelPlanOut"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "created_at": {
+            "title": "Created At"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "history_first": {
+            "format": "date",
+            "title": "History First",
+            "type": "string"
+          },
+          "history_last": {
+            "format": "date",
+            "title": "History Last",
+            "type": "string"
+          },
+          "horizon_days": {
+            "title": "Horizon Days",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "inputs": {
+            "additionalProperties": true,
+            "title": "Inputs",
+            "type": "object"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "metric": {
+            "title": "Metric",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "planned_total": {
+            "$ref": "#/components/schemas/MetricValue"
+          },
+          "planned_total_minor": {
+            "title": "Planned Total Minor",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "currency",
+          "metric",
+          "horizon_days",
+          "history_first",
+          "history_last",
+          "method",
+          "inputs",
+          "channels",
+          "baseline_total_minor",
+          "planned_total_minor",
+          "baseline_total",
+          "planned_total",
+          "data_realm",
+          "created_by",
+          "created_at"
+        ],
+        "title": "ScenarioOut",
         "type": "object"
       },
       "ScheduledTaskDetailOut": {
@@ -42214,6 +42675,337 @@
         "summary": "Move Brief",
         "tags": [
           "briefs"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/budget-planner/curves": {
+      "get": {
+        "description": "Each channel's curve from the days it spent in this currency.",
+        "operationId": "get_curves_api_v1_orgs__org_id__brands__brand_id__budget_planner_curves_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currency",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Z]{3}$",
+              "title": "Currency",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "metric",
+            "required": false,
+            "schema": {
+              "default": "clicks",
+              "enum": [
+                "clicks",
+                "conversions",
+                "impressions"
+              ],
+              "title": "Metric",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "history_days",
+            "required": false,
+            "schema": {
+              "default": 56,
+              "maximum": 180,
+              "minimum": 28,
+              "title": "History Days",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "realm",
+            "required": false,
+            "schema": {
+              "default": "live",
+              "enum": [
+                "live",
+                "demo"
+              ],
+              "title": "Realm",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurvesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Curves",
+        "tags": [
+          "budget planner"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/budget-scenarios": {
+      "get": {
+        "description": "Newest first.",
+        "operationId": "list_scenarios_api_v1_orgs__org_id__brands__brand_id__budget_scenarios_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ScenarioOut"
+                  },
+                  "title": "Response List Scenarios Api V1 Orgs  Org Id  Brands  Brand Id  Budget Scenarios Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Scenarios",
+        "tags": [
+          "budget planner"
+        ]
+      },
+      "post": {
+        "description": "Forecast a move or a new split and save it. 422 ``not_enough_spend``.",
+        "operationId": "create_scenario_api_v1_orgs__org_id__brands__brand_id__budget_scenarios_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScenarioIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Scenario",
+        "tags": [
+          "budget planner"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/budget-scenarios/{scenario_id}": {
+      "get": {
+        "operationId": "get_scenario_api_v1_orgs__org_id__brands__brand_id__budget_scenarios__scenario_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "scenario_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Scenario Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Scenario",
+        "tags": [
+          "budget planner"
         ]
       }
     },

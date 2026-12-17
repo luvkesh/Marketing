@@ -5,8 +5,8 @@ lapse days, status) and ``loyalty_entry`` (append-only points ledger: earn once 
 reverse after refunds, expire, adjust with a note). Expand only; the app role may only
 read and insert ledger entries.
 
-Revision ID: 0118
-Revises: 0117
+Revision ID: 0121
+Revises: 0120
 """
 
 import sqlalchemy as sa
@@ -15,8 +15,8 @@ from sqlalchemy.dialects import postgresql
 
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
-revision = "0118"
-down_revision = "0117"
+revision = "0121"
+down_revision = "0120"
 branch_labels = None
 depends_on = None
 

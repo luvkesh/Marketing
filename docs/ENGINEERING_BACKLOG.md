@@ -418,8 +418,8 @@ The P6 exit criteria already pass, so these are additions, built on twins first 
 |---|---|---|---|---|
 | 6.8.1 | **Built: `community_source` (migration 0108), `mos.community.sources`, routes `/community-platforms` and `/community-sources`; readers in `mos.connectors.discovery` (twins for all five platforms; no live reader yet, so a live source is refused with `no_read_connector` naming what the owner must supply). Stack Exchange never takes AI-written replies.** Communities the brand watches (`community_source` per brand): the platform (reddit, discord, stackexchange, hackernews, web), what to read (a subreddit, a server's channel where the brand's app is installed, a site's tag, search terms), and its rules as a person enters them: links allowed, brand replies welcome, AI-written replies allowed. Topics come from the brand profile, products and keywords | M | 5.6.x, 3.2.x | a source on a platform with no allowed read connector cannot be added |
 | 6.8.2 | **Built on twins: `community_thread` (migration 0115), `mos.community.discovery` (`POST /community-sources/{id}/discover`, `/community-threads`), relevance and intent in code (`mos.community.relevance`, rule `topics@1`, from the source's terms, the brand's products and its profile's industry); web pages read only through the research fetcher, which refuses what robots.txt disallows. No live reader yet: Hacker News's API documentation (hn.algolia.com/api) could not be read from here (the page needs JavaScript), so it stays a twin; Reddit, Discord and the web search provider wait on the owner. The agent classifier and scheduled reads are not built.** Discovery: one read connector per platform, twins first. Reddit search and listings (after Reddit approves the app); Discord messages in channels of servers that installed the brand's app (Message Content intent); Stack Exchange search (read only); Hacker News search; a web search API (OD-04) for Quora, blogs and forums, fetching only what robots.txt allows. Each thread is kept once (text, author handle, time, link, engagement) and scored for relevance and intent: in code from the brand's topics, then an agent classifier (draft, with evals) | L | 6.8.1, OD-04 | the same thread found twice is kept once; nothing is fetched that robots.txt disallows |
-| 6.8.3 | Reply drafting (`d5.community_writer`, draft with evals): a helpful answer that says it is the brand, follows the community's rules (no link where links are not allowed), uses only approved claims. QA checks: the disclosure is there, the text is not near-identical to another reply of the brand's, the claims, the tone | M | 6.8.2, 4.4.x | a draft without the disclosure fails QA |
-| 6.8.4 | Posting: a new action type `community.external_reply` (public-facing) goes through the gateway to platforms whose API allows it: Reddit once approved, and Discord in servers that installed the app. Quora, Stack Exchange and blogs are "post it yourself": a person copies the draft, posts it and pastes the link, which the product records. Below L4 every reply needs approval. At L4 a reply is routine only in a source a person marked "replies welcome", with QA passed, at most a set number per source per day and once per thread. It is never routine in a source whose rules forbid brand or AI-written replies | M | 6.8.3 | a reply to a source marked "no AI-written replies" is refused at every level |
+| 6.8.3 | **Built: `community_draft` (migration 0117), `mos.community.drafts` and the QA checks `mos.community.reply_qa` (disclosure, near-identical to another of the brand's replies, claims usable, figures from claims, no link where none allowed, platform limit, prohibited terms, no AI words where AI replies are not allowed); `d5.community_writer@1` defined as a draft with contracts, output validation and a 5-case eval set, not run until a live eval scores 80% or more, so people write the drafts meanwhile.** Reply drafting (`d5.community_writer`, draft with evals): a helpful answer that says it is the brand, follows the community's rules (no link where links are not allowed), uses only approved claims. QA checks: the disclosure is there, the text is not near-identical to another reply of the brand's, the claims, the tone | M | 6.8.2, 4.4.x | a draft without the disclosure fails QA |
+| 6.8.4 | **Built on the Reddit and Discord twins: `community.external_reply` (catalogue, `routine_only`; gateway `Facts.refusals` for the community's rules), `community_external_reply` (migration 0118), `mos.community.external` (approve by someone other than the writer, post through the gateway and read back, once per thread; agent requests by autonomy with the routine rule; "post it yourself" with the pasted link for Stack Exchange, Hacker News and the web). No posting through a real platform yet.** Posting: a new action type `community.external_reply` (public-facing) goes through the gateway to platforms whose API allows it: Reddit once approved, and Discord in servers that installed the app. Quora, Stack Exchange and blogs are "post it yourself": a person copies the draft, posts it and pastes the link, which the product records. Below L4 every reply needs approval. At L4 a reply is routine only in a source a person marked "replies welcome", with QA passed, at most a set number per source per day and once per thread. It is never routine in a source whose rules forbid brand or AI-written replies | M | 6.8.3 | a reply to a source marked "no AI-written replies" is refused at every level |
 | 6.8.5 | Outcomes: each posted reply's votes and answers (where the platform reports them), and referral visits from links tagged with UTM where links are allowed, into measurement | S | 6.8.4 | a reply's numbers name their source |
 | 6.8.6 | Studio "Conversations": found threads with their scores, drafts, approvals, posted replies and their numbers | M | 6.8.4 | browser test: draft, approve, post on a twin |
 
@@ -560,6 +560,102 @@ The ground rules stay the same:
 |---|---|---|---|---|
 | X.5.1 | **Built (2026-12-17, PR #254, migration 0102):** `mos.scheduled_tasks`: a results summary, a check for rising searches or a research question, daily, weekly or monthly at a time in a time zone, run as the person who set it up; saved results reports keep each KPI's `MetricValue` | L | — | a run happens once per due time; a person who lost access pauses the task |
 | X.5.2 | Scheduled tasks and Saved reports pages (PR #267) | M | X.5.1, X.2.1 | browser test: set up, run now, open the report, pause, resume, remove |
+
+## Growth additions, part 2 — eight more features (task level, 2026-12-17)
+
+Asked by the owner on 2026-12-17 ("add all 8"), from this list:
+1. **Referral and loyalty programmes**: invite codes and rewards, tracked to sales.
+2. **Abandoned booking recovery**: follow-up messages on WhatsApp and email when someone drops off.
+3. **AI video ads**: short reels made from the brand's best posts.
+4. **Customer groups**: customers sorted by how recently and how often they buy, with targeting to match.
+5. **Budget planner**: "what if I move ₹1 lakh to Google?" forecasts.
+6. **Brand safety monitor**: alerts when the brand appears next to bad content or on fake accounts.
+7. **Multi-language content**: Hindi and regional-language versions of posts and pages.
+8. **Weekly AI marketing review**: a plain-language summary with the top three actions to take.
+
+Kept apart from part 1 (competitor watch, reviews, page tests, creators, leads, festivals, mobile alerts, voice of customer; "Growth additions" above). Built in the order below: customer groups first, because referrals, recovery and the review use them. The ground rules stay the same:
+- every message, ad change, block list and publish is an `ActionRequest` through the Action Gateway (constraint 2); messages go only to contacts whose consent allows that channel and purpose (E6.5);
+- groups, scores, rewards, forecasts, safety matches and the review's numbers are computed in code; a model only writes words (translations, the review's plain summary, video scripts), and an agent is active only with an evaluation of at least 80%;
+- money is integer minor units with a currency (constraint 11); a forecast is labelled `forecast` and keeps its inputs (constraint 7); no data is `unavailable`, never zero (constraint 6);
+- simulated twins first (`data_realm='demo'`, badged) until the owner supplies the accounts listed at the end.
+
+Reuse, not rebuild: orders, customer references and the signed order API (E7.6) for groups, referrals and recovery; contacts, consent and suppressions (E6.5) for every message; WhatsApp templates and broadcasts (E6.6) and email campaigns (E6.5) for sending; the budget ledger and spend records (E7.1) for the planner; the `WeeklyReview` workflow and scheduled tasks (X.5.1) for the review; brand mentions (6.10.5) and the community inbox (E5.6) for fake accounts; channel adaptations, QA and the `MediaProvider` interface (E4) for translations and video. UI localization (9.4.1, Phase 9 thread) translates the app's own screens; EH.6 here translates the brand's content and they share only the list of language codes.
+
+**Read 2026-12-17 (official pages).**
+- **WhatsApp [template categories](https://developers.facebook.com/docs/whatsapp/updates-to-pricing/new-template-guidelines/)**: a cart or booking reminder is **marketing** (retargeting), even when the person asked for it; utility templates must follow a person's own transaction and may not promote or offer anything. So a recovery message is a marketing template and needs marketing consent on WhatsApp; a discount in it is fine only there.
+- **Meta [estimated daily results](https://developers.facebook.com/documentation/ads-commerce/marketing-api/audiences/reference/estimated-daily-results)** (`/{ad_account}/delivery_estimate`, `/{ad_set}/delivery_estimate`): an outcomes curve of estimated reach and results per spend; rolling out in phases; differs between accounts. **Google Ads [GenerateKeywordForecastMetrics](https://developers.google.com/google-ads/api/docs/keyword-planning/generate-forecast-metrics)**: campaign-level forecast of clicks, `cost_micros`, `average_cpc_micros` (Manual CPC or Maximize Clicks) and conversions (Maximize Conversions) for a future period of at most a year. Both are platform estimates, so the planner shows them as `forecast` with their source, next to its own curve from the brand's history.
+- **Meta brand safety**: [Publisher Delivery Reports](https://developers.facebook.com/documentation/ads-commerce/marketing-api/brand-safety-and-suitability/publisher-delivery-report) (`GET /{ad_set}/publisher_delivery_report`, approximate impressions per publisher on in-stream, Reels overlay, Instagram profile feed and Audience Network; last 29 days by default; `brand_safety_third_party_partners` grant and an admin token); [Publisher Block Lists](https://developers.facebook.com/documentation/ads-commerce/marketing-api/brand-safety-and-suitability/block-list) (draft upload then publish, up to 10,000 URLs a list, applied to ad accounts; `block_list_management_v2_api_access` grant, Full Access tier); [Content Block Lists](https://developers.facebook.com/documentation/ads-commerce/marketing-api/brand-safety-and-suitability/content-block-lists) (Facebook, Instagram and Threads post ids, 2M a list, 75 lists per ad account; `brand_safety_content_block_list` grant). Google Ads placement exclusions are negative placement criteria. There is no API to report an impersonating account: a person reports it on the platform, and the product links the form.
+- **Meta [Reels ads](https://developers.facebook.com/documentation/ads-commerce/marketing-api/creative/reels-ads)**: full-screen 9:16, under 90 seconds, keep the bottom 35% free of text and logos, no copyrighted music. The video provider is still OD-16 (recommended Luma Ray2 on Bedrock); EH.8 is built behind `MediaProvider` with the deterministic fake and adds the video side of that interface.
+
+### EH.1 Customer groups (recency, frequency, value)
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| H.1.1 | `mos.customer_groups`: recency, frequency and value scores (1–5, `rfm@1`) per customer reference from the brand's orders net of refunds over a window, in code; named groups (Champions, Loyal, New, At risk, Can't lose, Hibernating, Others) from score rules kept as versioned data; a brand with no orders has no groups (`unavailable`) | M | 7.6.1 | the same orders give the same groups; refunds lower value |
+| H.1.2 | Snapshots: `customer_group_snapshot` per brand, window and rule version with counts and value per group, and each customer's group; recomputed on request or by a scheduled task; contacts linked by the same customer reference | M | H.1.1 | a snapshot names its rule version and window |
+| H.1.3 | Targeting: a group becomes an audience segment (`audience_segment.definition` `{kind: customer_group}`) that email campaigns and WhatsApp broadcasts can pick; only contacts whose consent allows the channel are sent to | S | H.1.2, 6.5.x, 6.6.2 | a group member without consent is left out and counted |
+| H.1.4 | Page "Customer groups" (Results): groups, how many, value, and "use for a message" | M | H.1.2 | browser test |
+
+### EH.2 Referral and loyalty programmes
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| H.2.1 | `referral_programme` per brand: reward for the inviter and the friend (fixed amount in minor units or percent, a cap), the order rule (minimum value, first order only), dates, status; `referral_code` per customer reference, unique per brand, made in code | M | 7.6.1 | a code is unique and unguessable |
+| H.2.2 | Tracking: an order sent with a referral code (signed order API field) is matched to the code; a self-referral (same customer) or a second first order is refused with a reason; rewards earned are computed in code and kept; refunded orders reverse the reward | M | H.2.1 | a refund within the window cancels the reward |
+| H.2.3 | Loyalty points: earn rule (points per currency unit), tiers by points, expiry; `loyalty_ledger` append-only with balance per customer; rewards are recorded, never paid by software (the brand pays them in its own system) | M | H.2.1 | the balance is the sum of the ledger |
+| H.2.4 | Results into `measurement`: referred orders, revenue, reward cost, cost per referred order; page "Referrals and loyalty" (Results) | M | H.2.2 | browser test |
+
+### EH.3 Abandoned booking recovery
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| H.3.1 | Started checkouts in: `checkout_started` through the signed order API (dedup key, customer reference, value, items, a link back); an order from the same customer reference after it closes it as recovered | M | 7.6.1 | the same event twice is kept once |
+| H.3.2 | Recovery rule per brand: wait (e.g. 1 hour), up to three steps on WhatsApp (marketing template) or email, quiet hours in the brand's time zone, stop on order, opt-out or reply | M | H.3.1, 6.5.x, 6.6.x | no message in quiet hours |
+| H.3.3 | Sending: each step is an `ActionRequest` (`recovery.send`) with the idempotency key `recovery:<checkout>:<step>`; only contacts whose consent allows marketing on that channel; at L3 and up routine, below that a person approves the rule once | M | H.3.2 | a contact without consent is never messaged |
+| H.3.4 | Results: recovered bookings and value by step and channel into `measurement`; page "Booking recovery" (Reach customers) | M | H.3.3 | browser test |
+
+### EH.4 Budget planner
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| H.4.1 | Response curves in code from the brand's own spend records and outcomes per channel (diminishing returns fit, `curve@1`), with the days used and a fit quality; too little history is `unavailable` with the reason | M | 7.1.3, 7.6.x | fewer than 14 days with spend gives unavailable |
+| H.4.2 | Scenarios: "move X from A to B" or a new split of a total; forecast outcomes per channel with a low and high range, labelled `forecast`, kept with inputs; never changes a budget | M | H.4.1 | a scenario names the curves it used |
+| H.4.3 | Platform estimates next to ours (twins first): Meta delivery estimate curve, Google keyword forecast; shown with their source | S | H.4.2, 7.2.1 | a platform estimate is labelled with its source |
+| H.4.4 | "Apply this plan" makes budget change proposals through the existing budget routes (loosening needs the owner and step-up) | S | H.4.2, 7.1.1 | applying never skips step-up |
+| H.4.5 | Page "Budget planner" (Results) | M | H.4.2 | browser test |
+
+### EH.5 Weekly AI marketing review
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| H.5.1 | Review facts in code: last week against the week before for the objectives' KPIs, spend, orders, best and worst posts, open approvals; each fact a `MetricValue` | M | X.5.1 | a missing KPI is unavailable, not zero |
+| H.5.2 | Top three actions in code: candidates from existing proposals (budget, page refresh, opportunities, recovery, approvals waiting), ranked by expected value and urgency; each names its facts and links where to act | M | H.5.1 | an action without a linked fact is never listed |
+| H.5.3 | Plain summary: `d10.weekly_reviewer` writes the words from the facts only (a number no fact has is held, as in X.4.1); draft until evaluated, the facts and actions show without it | M | H.5.2 | a summary with an unknown number is held |
+| H.5.4 | Scheduled task kind `weekly_review` (Monday 9:00 in the brand's time zone by default), saved reports, and a notification | S | H.5.2, X.5.1 | one review per week per brand |
+| H.5.5 | Page "Weekly review" (Home) | M | H.5.4 | browser test |
+
+### EH.6 Multi-language content
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| H.6.1 | Brand languages: the languages a brand publishes in (BCP 47: `en-IN`, `hi-IN`, `ta-IN`, `te-IN`, `bn-IN`, `mr-IN`, `gu-IN`, `kn-IN`, `ml-IN`, `pa-IN`), with a glossary of terms kept as written (brand names, product names) | S | 1.4.x | a glossary term survives translation |
+| H.6.2 | Language versions: an approved channel adaptation gets a translated copy (`content_translation`) by `d4.translator` (draft until evaluated), checked by QA (format limits in that script, glossary, claims unchanged); a reviewer who did not create it approves | M | H.6.1, 4.2.2, 4.4.x | a version over the format limit fails QA |
+| H.6.3 | Publishing a language version through the existing publishing engine (its own idempotency key), and pages (site changes, E6.1) the same way | M | H.6.2, 5.3.x, 6.1.x | a version publishes only after approval |
+| H.6.4 | Language column on Studio content and a "Languages" panel | M | H.6.2 | browser test |
+
+### EH.7 Brand safety monitor
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| H.7.1 | Safety rules per brand: never-next-to topics (word lists kept as data), domains and apps to avoid, the brand's own handles and names | S | 1.4.x | rules are versioned |
+| H.7.2 | Placements: publisher delivery reports read per ad set (twin first); each publisher matched against the rules in code; a match is a `safety_alert` with the impressions | M | H.7.1, 7.2.1 | the same report read twice alerts once |
+| H.7.3 | Fake accounts: handles in brand mentions and community threads that look like the brand's (edit distance, swapped characters, extra words like "official" or "support") in code; an alert links the platform's report form for a person | M | H.7.1, 6.10.5 | the brand's own handle never alerts |
+| H.7.4 | Blocking: "block this" adds the publisher to the brand's block list through the gateway (`ads.block_publishers`); below L4 a person approves | M | H.7.2, 2.4.1 | a block is never sent without a request |
+| H.7.5 | Page "Brand safety" (AI controls) and alerts | M | H.7.2 | browser test |
+
+### EH.8 AI video ads
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| H.8.1 | Best posts in: candidates from the hero score (7.3.2) or the brand's top posts by engagement rate in `measurement` | S | 7.3.x | only the brand's own posts with licensed media are offered |
+| H.8.2 | Video plan in code from a post: 9:16, 6 to 30 seconds, scenes from its approved copy and assets, captions above the bottom 35%, the brand's logo, no music unless licensed; a script by `d4.video_writer` (draft until evaluated) | M | H.8.1 | a plan over 90 seconds is refused |
+| H.8.3 | Video generation on `MediaProvider` (asynchronous, fake first; OD-16 chooses the real one): scenes rendered, joined, stored as an asset version through the upload checks, with cost in the `model_usage` ledger | L | H.8.2, 4.2.4 | a provider failure fails the job with the reason |
+| H.8.4 | The video becomes a draft adaptation for Reels and Shorts formats (QA checks duration, ratio, safe zone), then an ad creative through the paid flow (7.4.2) | M | H.8.3, 7.4.2 | a video without QA passed cannot be launched |
+| H.8.5 | "Make a video ad" on a post and the video in Studio | M | H.8.3 | browser test |
+
+**Owner must supply for live use**: the brand's order system sending `checkout_started` and referral codes (signed API, E7.6); WhatsApp marketing templates approved by Meta; Meta app grants `brand_safety_third_party_partners` and `block_list_management_v2_api_access` with Full Access tier; Google Ads developer token (Basic or Standard) for forecasts; the video provider (OD-16).
 
 ## Phases 3–9 (epic level)
 | Epic | Features | Depends on |

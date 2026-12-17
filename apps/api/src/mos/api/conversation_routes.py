@@ -11,15 +11,21 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict, Field
 
-from mos.api.deps import BrandScope, Maker, brand_scope
-from mos.community import discovery, sources
+from mos.api.deps import BrandScope, Maker, Store, brand_scope
+from mos.api.integration_routes import Tokens
+from mos.community import discovery, drafts, external, sources
 from mos.community.models import (
+    DRAFT_STATUSES,
+    EXTERNAL_MODES,
+    EXTERNAL_STATUSES,
     INTENTS,
     MAX_DAILY_REPLIES,
+    MAX_DRAFT,
     MAX_SOURCE_TERMS,
     SOURCE_PLATFORMS,
     SOURCE_STATUSES,
     THREAD_STATUSES,
+    WRITERS,
 )
 from mos.core.config import get_settings
 from mos.core.db import tenant_session
@@ -33,6 +39,11 @@ SourceStatus = Literal[SOURCE_STATUSES]  # type: ignore[valid-type]
 SourceRealm = Literal["live", "demo"]
 Intent = Literal[INTENTS]  # type: ignore[valid-type]
 ThreadStatus = Literal[THREAD_STATUSES]  # type: ignore[valid-type]
+DraftStatus = Literal[DRAFT_STATUSES]  # type: ignore[valid-type]
+Writer = Literal[WRITERS]  # type: ignore[valid-type]
+ExternalMode = Literal[EXTERNAL_MODES]  # type: ignore[valid-type]
+ExternalStatus = Literal[EXTERNAL_STATUSES]  # type: ignore[valid-type]
+IdemKey = Annotated[str, Field(min_length=8, max_length=200, pattern=r"^[A-Za-z0-9._:-]+$")]
 Term = Annotated[str, Field(min_length=1, max_length=100)]
 
 
@@ -277,3 +288,178 @@ async def set_thread_status(
 ) -> Any:
     async with tenant_session(s.ctx, maker) as session:
         return await discovery.set_status(session, s.ctx, s.brand_id, thread_id, body.status)
+
+
+class CommunityDraftIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    text: str = Field(min_length=1, max_length=MAX_DRAFT)
+    claim_ids: list[UUID] = Field(default_factory=list, max_length=30)
+
+
+class CommunityDraftChangeIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    text: str | None = Field(None, min_length=1, max_length=MAX_DRAFT)
+    claim_ids: list[UUID] | None = Field(None, max_length=30)
+    status: Literal["draft", "discarded"] | None = None
+
+
+class CommunityQaFinding(BaseModel):
+    check: str
+    detail: str
+
+
+class CommunityQaOut(BaseModel):
+    passed: bool
+    checks: list[str]
+    findings: list[CommunityQaFinding]
+
+
+class CommunityDraftOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    thread_id: UUID
+    source_id: UUID
+    text: str
+    claim_ids: list[UUID]
+    written_by: Writer
+    agent_execution_id: UUID | None
+    created_by: UUID | None
+    edited_by: UUID | None
+    qa_passed: bool
+    qa: CommunityQaOut
+    qa_at: datetime
+    status: DraftStatus
+    data_realm: str
+    created_at: datetime
+
+
+@router.post(
+    "/brands/{brand_id}/community-threads/{thread_id}/drafts",
+    response_model=CommunityDraftOut,
+    status_code=201,
+)
+async def write_draft(thread_id: UUID, body: CommunityDraftIn, s: Manage, maker: Maker) -> Any:
+    """A person's draft reply; the QA checks run as it is saved."""
+    async with tenant_session(s.ctx, maker) as session:
+        return await drafts.write(
+            session, s.ctx, s.brand_id, thread_id, text=body.text, claim_ids=body.claim_ids
+        )
+
+
+@router.get("/brands/{brand_id}/community-drafts", response_model=list[CommunityDraftOut])
+async def list_drafts(s: Read, maker: Maker, thread_id: UUID | None = None) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await drafts.listed(session, s.brand_id, thread_id)
+
+
+@router.get("/brands/{brand_id}/community-drafts/{draft_id}", response_model=CommunityDraftOut)
+async def get_draft(draft_id: UUID, s: Read, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await drafts.get(session, s.brand_id, draft_id)
+
+
+@router.patch("/brands/{brand_id}/community-drafts/{draft_id}", response_model=CommunityDraftOut)
+async def change_draft(
+    draft_id: UUID, body: CommunityDraftChangeIn, s: Manage, maker: Maker
+) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await drafts.edit(
+            session,
+            s.ctx,
+            s.brand_id,
+            draft_id,
+            text=body.text,
+            claim_ids=body.claim_ids,
+            status=body.status,
+        )
+
+
+class CommunityApproveIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    idempotency_key: IdemKey
+
+
+class CommunityPostedIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    url: str = Field(min_length=12, max_length=1000, description="Where you posted it.")
+
+
+class CommunityExternalReplyOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    draft_id: UUID
+    thread_id: UUID
+    source_id: UUID
+    mode: ExternalMode = Field(
+        description="api: posted through the Action Gateway; person: a person posts it and "
+        "pastes the link."
+    )
+    text: str
+    written_by: Writer
+    requester_type: Literal["user", "agent"]
+    requested_by: UUID | None
+    approved_by: UUID | None
+    routine: bool
+    status: ExternalStatus
+    attempts: int
+    integration_account_id: UUID | None
+    action_request_id: UUID | None
+    external_id: str | None
+    url: str | None
+    verified_at: datetime | None
+    posted_by: UUID | None
+    posted_at: datetime | None
+    reason: str | None
+    data_realm: str
+    created_at: datetime
+
+
+@router.post(
+    "/brands/{brand_id}/community-drafts/{draft_id}/approve",
+    response_model=CommunityExternalReplyOut,
+    status_code=201,
+)
+async def approve_draft(draft_id: UUID, body: CommunityApproveIn, s: Manage, maker: Maker) -> Any:
+    """A person other than its writer approves a draft that passed QA, for posting. The same
+    key returns the same reply."""
+    async with tenant_session(s.ctx, maker) as session:
+        return await external.approve(session, s.ctx, s.brand_id, draft_id, body.idempotency_key)
+
+
+@router.get("/brands/{brand_id}/external-replies", response_model=list[CommunityExternalReplyOut])
+async def list_external_replies(s: Read, maker: Maker, thread_id: UUID | None = None) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await external.listed(session, s.brand_id, thread_id)
+
+
+@router.get(
+    "/brands/{brand_id}/external-replies/{reply_id}", response_model=CommunityExternalReplyOut
+)
+async def get_external_reply(reply_id: UUID, s: Read, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await external.get(session, s.brand_id, reply_id)
+
+
+@router.post(
+    "/brands/{brand_id}/external-replies/{reply_id}/post",
+    response_model=CommunityExternalReplyOut,
+)
+async def post_external_reply(
+    reply_id: UUID, s: Manage, maker: Maker, store: Store, tokens: Tokens
+) -> Any:
+    """Post an approved reply now through the Action Gateway (where the platform's API
+    allows it), or say why it waits."""
+    async with tenant_session(s.ctx, maker) as session:
+        row = await external.get(session, s.brand_id, reply_id)
+        await external.attempt(session, s.ctx, store, tokens, row.id)
+        return await external.get(session, s.brand_id, reply_id)
+
+
+@router.post(
+    "/brands/{brand_id}/external-replies/{reply_id}/posted",
+    response_model=CommunityExternalReplyOut,
+)
+async def record_posted(reply_id: UUID, body: CommunityPostedIn, s: Manage, maker: Maker) -> Any:
+    """A person posted it themselves: the link they paste is recorded."""
+    async with tenant_session(s.ctx, maker) as session:
+        return await external.record_posted(session, s.ctx, s.brand_id, reply_id, body.url)

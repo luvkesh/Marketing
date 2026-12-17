@@ -17,6 +17,7 @@ import os
 import subprocess
 import sys
 from datetime import UTC, datetime
+from pathlib import Path
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
@@ -254,6 +255,10 @@ def main() -> None:
     sub.add_parser("outbox-relay", help="deliver outbox events to streams and workflows")
     sub.add_parser("audit-verify", help="check every organization's audit chain (exit 1 if broken)")
     sub.add_parser("schedules-bootstrap", help="create or update the Temporal schedules")
+    new_connector = sub.add_parser(
+        "connector-new", help="copy the connector template for a new platform (dev only)"
+    )
+    new_connector.add_argument("platform", help="platform key, e.g. acme_ads")
     for name, help_text in (
         ("pause-global", "pause every organization's actions (operator emergency stop)"),
         ("resume-global", "release the global pause"),
@@ -310,6 +315,14 @@ def main() -> None:
         from mos.orchestration import worker  # imported here so other commands skip Temporal
 
         asyncio.run(worker.run(get_settings(), args.pool))
+    if args.command == "connector-new":
+        from mos.connectors.scaffold import scaffold
+
+        try:
+            made = scaffold(args.platform, Path.cwd())
+        except ValueError as exc:
+            raise SystemExit(str(exc)) from exc
+        sys.stdout.write(f"wrote {made.package} and {made.test}; see docs/CONNECTOR_SDK.md\n")
     if args.command == "storage-bootstrap":
         settings = get_settings()
         if settings.environment not in ("local", "ci"):

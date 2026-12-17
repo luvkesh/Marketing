@@ -8,8 +8,8 @@ interval, statistic, p-values and chance of beating the control, and the observa
 used). A stopped experiment may now be concluded: its check is widened (the old one is
 put back on downgrade, which needs no concluded stopped experiment). Expand only.
 
-Revision ID: 0124
-Revises: 0120
+Revision ID: 0128
+Revises: 0125
 """
 
 import sqlalchemy as sa
@@ -18,8 +18,8 @@ from sqlalchemy.dialects import postgresql
 
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
-revision = "0124"
-down_revision = "0120"
+revision = "0128"
+down_revision = "0125"
 branch_labels = None
 depends_on = None
 

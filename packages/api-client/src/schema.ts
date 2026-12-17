@@ -1837,6 +1837,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/commercial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Commercial Summary
+         * @description Ad spend, first-party sales, MER, ROAS per attribution model, CAC and what is left
+         *     after ad spend, each a MetricValue naming its model and window; unavailable with the
+         *     reason when it cannot be said. Per currency, with no exchange rates.
+         */
+        get: operations["commercial_summary_api_v1_orgs__org_id__brands__brand_id__commercial_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/community-drafts": {
         parameters: {
             query?: never;
@@ -6907,6 +6929,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Usage */
+        get: operations["get_usage_api_v1_orgs__org_id__usage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/usage/statements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Statements */
+        get: operations["list_statements_api_v1_orgs__org_id__usage_statements_get"];
+        put?: never;
+        /** Close Month */
+        post: operations["close_month_api_v1_orgs__org_id__usage_statements_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/unsubscribe/{token}": {
         parameters: {
             query?: never;
@@ -9884,6 +9941,33 @@ export interface components {
             /** @description The newer approved version an edit would send. */
             edit_version: components["schemas"]["VersionRef"] | null;
         };
+        /** ChannelRoasOut */
+        ChannelRoasOut: {
+            /** Channel */
+            channel: string;
+            value: components["schemas"]["MetricValue"];
+        };
+        /** ChannelSpendOut */
+        ChannelSpendOut: {
+            /** Channel */
+            channel: string;
+            /** Confirmed Minor */
+            confirmed_minor: number;
+            /** Currency */
+            currency: string;
+            /**
+             * Days
+             * @description Days with spend recorded.
+             */
+            days: number;
+            /**
+             * Estimated Days
+             * @description Of them, days still the platform's estimate.
+             */
+            estimated_days: number;
+            /** Estimated Minor */
+            estimated_minor: number;
+        };
         /** ChannelStateOut */
         ChannelStateOut: {
             /** @description The newest consent event, which decides. */
@@ -10016,6 +10100,14 @@ export interface components {
             valid_from?: string | null;
             /** Valid To */
             valid_to?: string | null;
+        };
+        /** CloseIn */
+        CloseIn: {
+            /**
+             * Month
+             * @description YYYY-MM, a month that has ended.
+             */
+            month: string;
         };
         /**
          * CmsOut
@@ -10180,6 +10272,60 @@ export interface components {
             escalated: number;
             /** New */
             new: number;
+        };
+        /** CommercialOut */
+        CommercialOut: {
+            cac: components["schemas"]["MetricValue"];
+            contribution: components["schemas"]["MetricValue"];
+            /**
+             * Cost Scope
+             * @description What marketing cost counts for MER, CAC and contribution (OD-11 default).
+             * @constant
+             */
+            cost_scope: "ad_spend";
+            /** Cost Scope Note */
+            cost_scope_note: string;
+            /** Currencies */
+            currencies: string[];
+            customers: components["schemas"]["CustomersOut"];
+            /**
+             * Data Realm
+             * @enum {string}
+             */
+            data_realm: "live" | "demo";
+            /** Days */
+            days: number;
+            /**
+             * First Day
+             * Format: date
+             */
+            first_day: string;
+            /**
+             * Last Day
+             * Format: date
+             * @description Included.
+             */
+            last_day: string;
+            /** Limitations */
+            limitations: string[];
+            mer: components["schemas"]["MetricValue"];
+            /**
+             * Revenue
+             * @description Per currency, net of refunds.
+             */
+            revenue: components["schemas"]["RevenueLineOut"][];
+            /**
+             * Roas
+             * @description One per attribution model.
+             */
+            roas: components["schemas"]["RoasOut"][];
+            /**
+             * Spend
+             * @description Per currency, never added across them.
+             */
+            spend: components["schemas"]["SpendLineOut"][];
+            /** Time Zone */
+            time_zone: string;
         };
         /** CommunityApproveIn */
         CommunityApproveIn: {
@@ -11331,6 +11477,18 @@ export interface components {
             id?: string | null;
             /** Phone */
             phone?: string | null;
+        };
+        /** CustomersOut */
+        CustomersOut: {
+            /**
+             * New
+             * @description Customers whose first order we have is in the window.
+             */
+            new: number;
+            /** Orders Without Customer */
+            orders_without_customer: number;
+            /** Returning */
+            returning: number;
         };
         /** DataExportOut */
         DataExportOut: {
@@ -13229,6 +13387,19 @@ export interface components {
             slots: (components["schemas"]["TextSlot"] | components["schemas"]["ImageSlot"] | components["schemas"]["LogoSlot"] | components["schemas"]["ColourSlot"])[];
             /** Width */
             width: number;
+        };
+        /** LedgerOut */
+        LedgerOut: {
+            /**
+             * Ids Sha256
+             * @description sha256 of those rows' ids, in order.
+             */
+            ids_sha256: string;
+            /**
+             * Rows
+             * @description Ledger rows the month's figures were computed from.
+             */
+            rows: number;
         };
         /** LinkDismissIn */
         LinkDismissIn: {
@@ -16975,6 +17146,27 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** RevenueLineOut */
+        RevenueLineOut: {
+            /** Currency */
+            currency: string;
+            /** Gross Minor */
+            gross_minor: number;
+            /**
+             * Margin Minor
+             * @description Null unless every order has a margin.
+             */
+            margin_minor: number | null;
+            /** Net Minor */
+            net_minor: number;
+            /** Orders */
+            orders: number;
+            /** Orders With Margin */
+            orders_with_margin: number;
+            /** Refunded Minor */
+            refunded_minor: number;
+            value: components["schemas"]["MetricValue"];
+        };
         /** RevenueOut */
         RevenueOut: {
             /** Currency */
@@ -17065,6 +17257,27 @@ export interface components {
         RevokeIn: {
             /** Idempotency Key */
             idempotency_key?: string | null;
+        };
+        /** RoasOut */
+        RoasOut: {
+            /** By Channel */
+            by_channel: components["schemas"]["ChannelRoasOut"][];
+            /**
+             * Coverage Percent
+             * @description Share of orders with a touchpoint.
+             */
+            coverage_percent: string | null;
+            /** Lookback Days */
+            lookback_days: number;
+            /** Method */
+            method: string;
+            /**
+             * Model
+             * @enum {string}
+             */
+            model: "first_touch" | "last_touch" | "linear";
+            /** @description Over every ad channel that spent. */
+            value: components["schemas"]["MetricValue"];
         };
         /** RowProblemOut */
         RowProblemOut: {
@@ -18799,6 +19012,18 @@ export interface components {
              */
             revisions: number;
         };
+        /** SpendLineOut */
+        SpendLineOut: {
+            /** By Channel */
+            by_channel: components["schemas"]["ChannelSpendOut"][];
+            /** Confirmed Minor */
+            confirmed_minor: number;
+            /** Currency */
+            currency: string;
+            /** Estimated Minor */
+            estimated_minor: number;
+            value: components["schemas"]["MetricValue"];
+        };
         /** StartOut */
         StartOut: {
             /** Action Request Id */
@@ -18812,6 +19037,39 @@ export interface components {
             experiment: components["schemas"]["ExperimentOut"];
             /** Reasons */
             reasons: components["schemas"]["mos__api__experiment_routes__ReasonOut"][];
+        };
+        /** StatementOut */
+        StatementOut: {
+            /**
+             * Closed At
+             * Format: date-time
+             */
+            closed_at: string;
+            /**
+             * Closed By
+             * Format: uuid
+             */
+            closed_by: string;
+            /** Figures */
+            figures: components["schemas"]["MetricValue"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Inputs Sha256 */
+            inputs_sha256: string;
+            /** Ledgers */
+            ledgers: {
+                [key: string]: components["schemas"]["LedgerOut"];
+            };
+            /** Meter */
+            meter: string;
+            /**
+             * Month
+             * @description YYYY-MM, UTC.
+             */
+            month: string;
         };
         /** StatusChange */
         StatusChange: {
@@ -19802,6 +20060,54 @@ export interface components {
             };
             /** Url */
             url: string;
+        };
+        /** UsageOut */
+        UsageOut: {
+            /**
+             * Billable Realm
+             * @description Figures with a data realm are given per realm; only live is billable.
+             * @default live
+             * @constant
+             */
+            billable_realm: "live";
+            /** Figures */
+            figures: components["schemas"]["MetricValue"][];
+            /** Inputs Sha256 */
+            inputs_sha256: string;
+            /** Ledgers */
+            ledgers: {
+                [key: string]: components["schemas"]["LedgerOut"];
+            };
+            /**
+             * Matches Statement
+             * @description The ledgers still give the closed statement (None: not closed).
+             */
+            matches_statement: boolean | null;
+            /**
+             * Meter
+             * @description The meter and its version, e.g. usage_meter@1.
+             */
+            meter: string;
+            /** Month */
+            month: string;
+            /**
+             * Open
+             * @description True until the month has ended and settled; only then can it be closed.
+             * @enum {boolean}
+             */
+            open: true | false;
+            /**
+             * Period End
+             * Format: date-time
+             * @description Excluded.
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date-time
+             */
+            period_start: string;
+            statement: components["schemas"]["StatementOut"] | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -24988,6 +25294,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReplyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    commercial_summary_api_v1_orgs__org_id__brands__brand_id__commercial_get: {
+        parameters: {
+            query?: {
+                /** @description Full days in the window: 7, 30 or 90. */
+                days?: number;
+                /** @description Last day, included; yesterday in the brand's zone. */
+                last_day?: string | null;
+                data_realm?: "live" | "demo";
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommercialOut"];
                 };
             };
             /** @description Validation Error */
@@ -36300,6 +36644,106 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CurrencyThresholdOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_usage_api_v1_orgs__org_id__usage_get: {
+        parameters: {
+            query?: {
+                /** @description YYYY-MM; this month. */
+                month?: string | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_statements_api_v1_orgs__org_id__usage_statements_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_month_api_v1_orgs__org_id__usage_statements_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementOut"];
                 };
             };
             /** @description Validation Error */

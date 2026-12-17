@@ -19,7 +19,7 @@ from uuid import UUID
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from mos.commerce import attribution
+from mos.commerce import attribution, commercial
 from mos.commerce.models import Conversion, CustomerOrder
 from mos.measurement import platform_reported
 
@@ -267,3 +267,20 @@ async def platform_reported_figures(
     """What each platform says it converted, per platform, labelled ``platform_reported``.
     Never add these up across platforms or to first-party numbers (P7 exit 4)."""
     return await platform_reported.by_platform(session, brand_id, start, end, realm=realm)
+
+
+CommercialSummary = commercial.Summary
+CommercialWindow = commercial.Window
+
+
+async def commercial_summary(
+    session: AsyncSession,
+    brand_id: UUID,
+    window: commercial.Window,
+    *,
+    realm: Realm = "live",
+) -> commercial.Summary:
+    """Ad spend, first-party sales, MER, ROAS per attribution model, CAC and what is left
+    after ad spend, for one brand, realm and window (backlog 7.7.1). Every number is a
+    ``MetricValue`` naming its model and window."""
+    return await commercial.summary(session, brand_id, window, realm=realm)

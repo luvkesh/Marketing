@@ -2,11 +2,24 @@ import { Badge, Card, EmptyState, Field, Input, PageHeader, Select } from "@mos/
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { MetricValue } from "@/components/metric-value";
 import { api, data } from "@/lib/api";
 import { formatMinor } from "@/lib/money";
-import { IMPORT_ROLES, KEY_ROLES, keyState, marginLine, realmOf, revenueLine } from "@/lib/sales";
+import {
+  IMPORT_ROLES,
+  KEY_ROLES,
+  MODELS,
+  coverageLine,
+  creditLine,
+  keyState,
+  marginLine,
+  modelOf,
+  realmOf,
+  revenueLine,
+  sourceLabel,
+} from "@/lib/sales";
 
-import { addSampleOrders, importSales, makeKey, stopKey } from "./actions";
+import { addSampleOrders, importSales, makeKey, setLinearCoverage, stopKey } from "./actions";
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
@@ -17,17 +30,20 @@ export default async function Sales({
   searchParams,
 }: {
   params: Promise<{ org: string; brand: string }>;
-  searchParams: Promise<{ data?: string | string[] }>;
+  searchParams: Promise<{ data?: string | string[]; model?: string | string[] }>;
 }) {
   const { org, brand } = await params;
-  const realm = realmOf((await searchParams).data);
+  const query = await searchParams;
+  const realm = realmOf(query.data);
+  const model = modelOf(query.model);
+  const demo = realm === "demo";
   const base = `/o/${org}/b/${brand}/sales`;
   const client = await api(base);
   const path = { org_id: org, brand_id: brand };
   const me = await client.GET("/api/v1/me").then((r) => data(r, base));
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   const canImport = IMPORT_ROLES.includes(role);
-  const [revenue, orders, keys] = await Promise.all([
+  const [revenue, orders, keys, credit, platforms] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/revenue", { params: { path, query: { data_realm: realm } } }).then((r) => data(r, base)),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/orders", { params: { path, query: { data_realm: realm, limit: 50 } } })
@@ -35,8 +51,16 @@ export default async function Sales({
     canImport
       ? client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ingestion-keys", { params: { path } }).then((r) => data(r, base))
       : Promise.resolve([]),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/attribution", { params: { path, query: { model, data_realm: realm } } })
+      .then((r) => data(r, base)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/attribution/platform-reported", {
+        params: { path, query: { data_realm: realm } },
+      })
+      .then((r) => data(r, base)),
   ]);
-  const demo = realm === "demo";
+  const here = (m: string) => `${base}?${new URLSearchParams({ ...(demo ? { data: "demo" } : {}), model: m }).toString()}`;
   return (
     <>
       <PageHeader
@@ -110,6 +134,106 @@ export default async function Sales({
               </tbody>
             </table>
           </div>
+        )}
+      </Card>
+
+
+      <Card role="region" aria-labelledby="sales-sources" className="mb-4 flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 id="sales-sources" className="font-medium">
+            Where sales came from
+          </h2>
+          {demo ? <Badge tone="warning">demo</Badge> : null}
+        </div>
+        <p className="text-[13px] text-fg-muted">
+          From the visits your shop sends with each order (links with our tags, or an ad click). Last 30 days, visits up to{" "}
+          {credit.lookback_days} days before the order.
+        </p>
+        <nav aria-label="How orders are credited" className="flex flex-wrap gap-3 text-sm">
+          {MODELS.map((m) =>
+            m.key === model ? (
+              <span key={m.key} className="font-medium" title={m.title} aria-current="page">
+                {m.label}
+              </span>
+            ) : (
+              <Link key={m.key} className="underline" href={here(m.key)} title={m.title}>
+                {m.label}
+              </Link>
+            ),
+          )}
+        </nav>
+        <p className="text-sm" data-testid="sales-coverage">
+          {coverageLine(credit)}
+        </p>
+        {credit.status !== "ok" ? (
+          <EmptyState title="Not shown">{credit.reason ?? "No reason was given."}</EmptyState>
+        ) : credit.by_channel.length === 0 && credit.unattributed.length === 0 ? null : (
+          <ul className="flex flex-col gap-1 text-sm" data-testid="sales-sources">
+            {[...credit.by_channel, ...credit.unattributed].map((c) => (
+              <li key={`${c.key ?? "none"}-${c.currency}`}>
+                <span className="font-medium">{sourceLabel(c.key)}</span>
+                <span className="text-fg-muted"> · {creditLine(c)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {canImport ? (
+          <ActionForm action={setLinearCoverage.bind(null, org, brand)} submitLabel="Save" variant="secondary">
+            <Field id="linear_min_coverage_percent" label="Share equally only when at least this % of orders have a visit">
+              <Input
+                id="linear_min_coverage_percent"
+                name="linear_min_coverage_percent"
+                type="number"
+                min={0}
+                max={100}
+                defaultValue={credit.linear_min_coverage_percent}
+              />
+            </Field>
+          </ActionForm>
+        ) : null}
+        <h3 className="mt-2 text-sm font-medium">
+          <abbr title="Platform-reported conversions: each ad platform's own count, by its own rules">
+            What each ad platform reports
+          </abbr>
+        </h3>
+        <p className="text-[13px] text-fg-muted">{platforms.note}</p>
+        {platforms.platforms.length === 0 ? (
+          <p className="text-sm">No platform has reported sales for this period.</p>
+        ) : (
+          <ul className="flex flex-col gap-2 text-sm" data-testid="platform-reported">
+            {platforms.platforms.map((p) => (
+              <li key={p.channel} className="flex flex-wrap items-baseline gap-3">
+                <span className="font-medium">{sourceLabel(p.channel)}</span>
+                <Badge tone="neutral">its own count</Badge>
+                <span>
+                  Sales:{" "}
+                  <MetricValue
+                    value={p.conversions.value}
+                    status={p.conversions.status}
+                    unit={p.conversions.unit}
+                    currency={p.conversions.currency ?? null}
+                    classification={p.conversions.classification}
+                    reason={p.conversions.reason}
+                    provisional={p.provisional}
+                    realm={p.conversions.data_realm}
+                  />
+                </span>
+                <span>
+                  Revenue:{" "}
+                  <MetricValue
+                    value={p.revenue.value}
+                    status={p.revenue.status}
+                    unit={p.revenue.unit}
+                    currency={p.revenue.currency ?? null}
+                    classification={p.revenue.classification}
+                    reason={p.revenue.reason}
+                    provisional={p.provisional}
+                    realm={p.revenue.data_realm}
+                  />
+                </span>
+              </li>
+            ))}
+          </ul>
         )}
       </Card>
 

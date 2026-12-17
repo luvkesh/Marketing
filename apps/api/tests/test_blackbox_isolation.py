@@ -184,6 +184,8 @@ UNSCOPED = {
     "GET /api/v1/unsubscribe/{token}",
     "POST /api/v1/unsubscribe/{token}",
     "GET /admin/v1/tenants",
+    "GET /admin/v1/plans",
+    "POST /admin/v1/plans",
 }
 
 OK_DENIALS = {403, 404, 422}

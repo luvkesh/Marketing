@@ -110,7 +110,7 @@ layers = [
   "mos.measurement | mos.governance",
   "mos.budget",
   "mos.connectors | mos.model_gateway",
-  "mos.iam | mos.vault",
+  "mos.iam | mos.vault | mos.plans",
   "mos.audit | mos.outbox",
   "mos.core",
 ]

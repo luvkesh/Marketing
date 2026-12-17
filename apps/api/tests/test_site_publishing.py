@@ -100,7 +100,8 @@ async def requests_for(t: Team, test_db: DbHandles, change_id: str) -> list[Acti
             .where(ActionRequest.idempotency_key.like(f"site-change:{change_id}:%"))
             .order_by(ActionRequest.created_at)
         )
-        return list(rows)
+        # Each attempt's request; notifications after a new page (6.9.4) have their own.
+        return [r for r in rows if r.idempotency_key.rpartition(":")[2].isdigit()]
 
 
 async def events(t: Team, test_db: DbHandles, entity: str) -> list[str]:

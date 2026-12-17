@@ -405,15 +405,19 @@ export interface paths {
         /**
          * Decide Ad Campaign
          * @description Decide to pause an active campaign, resume a paused one or change a running one's
-         *     budget (``budget_minor``, of the campaign's kind; not while the platform learns), with
+         *     budget (``budget_minor``, of the campaign's kind), its ad's creative (``adaptation_id``,
+         *     approved: a new ad replaces the old) or its ad group's audience (``audience``); none but
+         *     a pause or a resume while the platform learns. With
          *     why, what it rests on and what you expect of a KPI by when. The Action Gateway decides
          *     now, as you, and a budget change holds the most the new budget can spend in place of
          *     what the launch held for the days left; the platform's campaign is then changed and read
          *     back (``requested`` until then, or ``rejected`` with the gateway's reason). 403
          *     ``people_only``; 409 ``version_conflict``, ``not_active``, ``not_paused``,
          *     ``not_running``, ``campaign_ended``, ``learning_period``, ``decision_in_flight``,
-         *     ``integration_not_connected``; 422 ``unknown_kpi``, ``unknown_data_ref``,
-         *     ``budget_unchanged``.
+         *     ``integration_not_connected``, ``no_ad_group``, ``no_ad``, ``ads_not_built``,
+         *     ``creative_not_approved``, ``creative_not_usable``; 422 ``unknown_kpi``,
+         *     ``unknown_data_ref``, ``budget_unchanged``, ``creative_unchanged``,
+         *     ``audience_unchanged``, ``audience_not_offered``.
          */
         post: operations["decide_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__decisions_post"];
         delete?: never;
@@ -3183,6 +3187,46 @@ export interface paths {
         get: operations["guideline_history_api_v1_orgs__org_id__brands__brand_id__guidelines__section__history_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/hero-posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Hero Posts
+         * @description Each verified post's newest hero score: candidates first, then by score.
+         */
+        get: operations["list_hero_posts_api_v1_orgs__org_id__brands__brand_id__hero_posts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/hero-posts/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh Hero Posts
+         * @description Scores every verified post of the last 90 days again, as of today (UTC).
+         */
+        post: operations["refresh_hero_posts_api_v1_orgs__org_id__brands__brand_id__hero_posts_refresh_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11948,6 +11992,13 @@ export interface components {
         /** DecisionChangeIn */
         DecisionChangeIn: {
             /**
+             * Adaptation Id
+             * @description A creative swap: the approved creative its new ad shows.
+             */
+            adaptation_id?: string | null;
+            /** @description An audience change: the ad group's whole new audience. */
+            audience?: components["schemas"]["mos__ads__campaigns__AudienceIn"] | null;
+            /**
              * Budget Minor
              * @description A budget change: the new budget, of the campaign's kind (daily or total).
              */
@@ -11959,7 +12010,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "pause" | "resume" | "budget_change";
+            kind: "pause" | "resume" | "budget_change" | "creative_swap" | "audience_change";
             /** Rationale */
             rationale: string;
             /**
@@ -13426,6 +13477,99 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HeroComponentOut */
+        HeroComponentOut: {
+            /** Key */
+            key: string;
+            /**
+             * Label
+             * @description Plain words for the component.
+             */
+            label: string;
+            /**
+             * Reason
+             * @description Why it has no value (missing is never zero).
+             */
+            reason: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            /**
+             * Term
+             * @description The statistics or platform term behind it.
+             */
+            term: string;
+            /**
+             * Value
+             * @description 0 to 100, a decimal string.
+             */
+            value: string | null;
+            /**
+             * Weight
+             * @description Its weight in hero_score@1, of 100.
+             */
+            weight: number;
+        };
+        /** HeroPostOut */
+        HeroPostOut: {
+            /**
+             * Adaptation Id
+             * Format: uuid
+             */
+            adaptation_id: string;
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Candidate */
+            candidate: boolean;
+            /** Channel */
+            channel: string;
+            /** Components */
+            components: components["schemas"]["HeroComponentOut"][];
+            /**
+             * Computed At
+             * Format: date-time
+             */
+            computed_at: string;
+            /**
+             * Coverage
+             * @description Share of the weights whose component had a value.
+             */
+            coverage: number;
+            /** Data Realm */
+            data_realm: string;
+            /** Format */
+            format: string;
+            /** Numbers As Of */
+            numbers_as_of: string | null;
+            percentile: components["schemas"]["MetricValue"] | null;
+            /** @description Its engagement rate by impressions. */
+            performance: components["schemas"]["MetricValue"] | null;
+            /**
+             * Publication Id
+             * Format: uuid
+             */
+            publication_id: string;
+            /** Published At */
+            published_at: string | null;
+            robust_z: components["schemas"]["MetricValue"] | null;
+            score: components["schemas"]["MetricValue"];
+            /** Url */
+            url: string | null;
+            /** Why */
+            why: components["schemas"]["HeroReasonOut"][];
+        };
+        /** HeroReasonOut */
+        HeroReasonOut: {
+            /** Term */
+            term: string;
+            /** Text */
+            text: string;
         };
         /** HoldIn */
         HoldIn: {
@@ -28716,6 +28860,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GuidelineOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_hero_posts_api_v1_orgs__org_id__brands__brand_id__hero_posts_get: {
+        parameters: {
+            query?: {
+                candidates_only?: boolean;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HeroPostOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refresh_hero_posts_api_v1_orgs__org_id__brands__brand_id__hero_posts_refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HeroPostOut"][];
                 };
             };
             /** @description Validation Error */

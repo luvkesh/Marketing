@@ -6,7 +6,7 @@ each component's weight and value, so the score is computed again from the row a
 Expand only.
 
 Revision ID: 0098
-Revises: 0093
+Revises: 0095
 """
 
 import sqlalchemy as sa
@@ -16,7 +16,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0098"
-down_revision = "0093"
+down_revision = "0095"
 branch_labels = None
 depends_on = None
 

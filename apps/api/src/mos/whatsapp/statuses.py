@@ -37,6 +37,7 @@ from mos.contacts import service as contacts
 from mos.contacts.models import Contact
 from mos.core.db import OrgContext
 from mos.integrations.models import IntegrationAccount
+from mos.whatsapp import costs
 from mos.whatsapp.broadcasts import CHANNEL, digits
 from mos.whatsapp.models import BroadcastMessage, WhatsAppBroadcast, parse_key
 
@@ -198,6 +199,8 @@ async def ingest(
         else:
             out.unchanged += 1
     await session.flush()
+    # What Meta charged so far settles each broadcast's reservation (part 3b).
+    await costs.settle_many(session, ctx, [k for k, v in broadcasts.items() if v is not None])
     if statuses:
         await audit.record(
             session,

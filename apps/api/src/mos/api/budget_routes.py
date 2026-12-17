@@ -138,6 +138,12 @@ class ReservationOut(BaseModel):
         "stop counting."
     )
     applied_at: datetime | None = Field(description="When the platform said the action ran.")
+    settled_minor: int | None = Field(
+        default=None,
+        description="Settled: what the action is now known to cost at most in this window, "
+        "counted instead of amount_minor (a WhatsApp broadcast once Meta reported on it).",
+    )
+    settled_at: datetime | None = None
     created_at: datetime
 
 
@@ -287,6 +293,8 @@ async def list_reservations(
                     release_reason=r.row.release_reason,
                     replaces_from=r.row.replaces_from,
                     applied_at=r.row.applied_at,
+                    settled_minor=r.row.settled_minor,
+                    settled_at=r.row.settled_at,
                     created_at=r.row.created_at,
                 )
             )

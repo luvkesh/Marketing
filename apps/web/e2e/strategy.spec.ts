@@ -18,8 +18,8 @@ test("strategy: a draft is reviewed and approved by someone else, then revised w
   await openPage(page, "Goals");
   await page.waitForURL(/\/objectives$/);
   await page.getByLabel("Name", { exact: true }).fill("Revenue growth");
-  await page.getByRole("button", { name: "Create objective" }).click();
-  await expect(page.getByText('Objective "Revenue growth" created.')).toBeVisible();
+  await page.getByRole("button", { name: "Add goal" }).click();
+  await expect(page.getByText('Goal "Revenue growth" added.')).toBeVisible();
 
   await openPage(page, "Strategy");
   await page.waitForURL(/\/strategy$/);
@@ -32,11 +32,11 @@ test("strategy: a draft is reviewed and approved by someone else, then revised w
   await add.getByLabel("Title").fill("Q1 plan");
   await add.getByLabel("Summary").fill("Lead with monsoon planning.\nPublish twice a week.");
   // Shares must total 100.
-  await add.getByLabel("Content pillars").fill("Destinations | 60\nTravel tips | 30");
+  await add.getByLabel("Main themes").fill("Destinations | 60\nTravel tips | 30");
   await add.getByRole("checkbox", { name: "Revenue growth" }).check();
   await add.getByRole("button", { name: "Save draft" }).click();
-  await expect(add.getByText("The pillar shares must add up to 100%.")).toBeVisible();
-  await add.getByLabel("Content pillars").fill("Destinations | 60\nTravel tips | 40 | How to plan a trip");
+  await expect(add.getByText("The theme shares must add up to 100%.")).toBeVisible();
+  await add.getByLabel("Main themes").fill("Destinations | 60\nTravel tips | 40 | How to plan a trip");
   await add.getByRole("button", { name: "Save draft" }).click();
   await expect(add.getByText('Draft "Q1 plan" saved as version 1.')).toBeVisible();
 
@@ -45,7 +45,7 @@ test("strategy: a draft is reviewed and approved by someone else, then revised w
   await expect(v1.getByText("Draft", { exact: true })).toBeVisible();
   await expect(v1.getByRole("row", { name: "Destinations 60%" })).toBeVisible();
   await expect(v1.getByRole("row", { name: "Travel tips 40% How to plan a trip" })).toBeVisible();
-  await expect(v1.getByText("Objectives: Revenue growth")).toBeVisible();
+  await expect(v1.getByText("Goals: Revenue growth")).toBeVisible();
 
   await v1.getByRole("button", { name: "Send for review" }).click();
   await expect(v1.getByText("In review", { exact: true })).toBeVisible();
@@ -98,7 +98,7 @@ test("strategy: a draft is reviewed and approved by someone else, then revised w
   await expect(v2.getByText("started from version 1", { exact: false })).toBeVisible();
   await v2.getByText("Edit draft").click();
   await v2.getByLabel("Summary").fill("Lead with monsoon planning.\nPublish three times a week.");
-  await v2.getByLabel("Content pillars").fill("Destinations | 50\nDeals | 50");
+  await v2.getByLabel("Main themes").fill("Destinations | 50\nDeals | 50");
   await v2.getByRole("button", { name: "Save draft" }).click();
   await expect(v2.getByText("Draft saved.")).toBeVisible();
   await v2.getByText("Changes from version 1").click();
@@ -126,6 +126,7 @@ test("campaigns: a tree inside its parent's dates, started top-down and finished
     await add.getByLabel("Part of").selectOption(parent ? { label: parent } : { value: "" });
   }
   await addCampaign("Year of travel", "Always on", "2027-01-01", "2027-12-31");
+  await add.getByRole("button", { name: "Description, goals, numbers and strategy" }).click();
   await add.getByRole("checkbox", { name: "Return on ad spend (attributed)" }).check();
   await add.getByRole("button", { name: "Add campaign" }).click();
   await expect(add.getByText('Campaign "Year of travel" added.')).toBeVisible();
@@ -162,17 +163,17 @@ test("campaigns: a tree inside its parent's dates, started top-down and finished
   // On hold needs a reason; finished bottom-up.
   await monsoon.getByText("Put on hold…").click();
   await monsoon.getByLabel("Why it is on hold").fill("Waiting for the new fares");
-  await monsoon.getByRole("button", { name: "Put on hold" }).click();
+  await monsoon.getByRole("button", { name: "Put on hold", exact: true }).click();
   await expect(monsoon.getByText("On hold", { exact: true })).toBeVisible();
   await expect(monsoon.getByText("Why: Waiting for the new fares")).toBeVisible();
   await year.getByText("Cancel…").click();
   await year.getByLabel("Why it is cancelled").fill("Budget moved");
-  await year.getByRole("button", { name: "Cancel" }).click();
+  await year.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(year.getByText("Finish or cancel its sub-campaigns first.")).toBeVisible();
 
   await flight.getByText("Cancel…").click();
   await flight.getByLabel("Why it is cancelled").fill("Folded into the monsoon flight");
-  await flight.getByRole("button", { name: "Cancel" }).click();
+  await flight.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(page.getByRole("article")).toHaveCount(2);
 
   await monsoon.getByText("Edit").click();

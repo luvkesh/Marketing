@@ -192,8 +192,8 @@ export function ListView({
             <th className="py-1 pr-3 font-medium">Topic</th>
             <th className="py-1 pr-3 font-medium">Where</th>
             <th className="py-1 pr-3 font-medium">Status</th>
-            <th className="py-1 pr-3 font-medium">Objective</th>
-            <th className="py-1 pr-3 font-medium">KPI</th>
+            <th className="py-1 pr-3 font-medium">Goal</th>
+            <th className="py-1 pr-3 font-medium">Number to track</th>
             <th className="py-1 font-medium">Campaign</th>
           </tr>
         </thead>

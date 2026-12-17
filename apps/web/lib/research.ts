@@ -30,7 +30,7 @@ export const GRADE_TONE: Record<Grade, Tone> = { A: "success", B: "info", C: "ne
 export const KIND_LABEL: Record<string, string> = {
   reference: "Reference",
   knowledge_document: "Knowledge document",
-  metric_calculation: "KPI calculation",
+  metric_calculation: "Calculated result",
   web_page: "Web page",
   search_query_report: "Search queries",
 };
@@ -133,7 +133,7 @@ export function snapshotHref(source: Source, base: string): string | null {
 
 /** Why a capture was refused or failed, or why a URL was not taken (mos.research.fetch codes). */
 const CAPTURE_REASON: Record<string, string> = {
-  robots_txt: "The site's robots.txt does not allow this page to be read.",
+  robots_txt: "The site's reading rules (robots.txt) do not allow this page to be read.",
   private_address: "The address is not on the public internet.",
   too_large: "The page is larger than 2 MB.",
   unsupported_type: "Only HTML and plain-text pages can be captured.",
@@ -151,7 +151,7 @@ const CAPTURE_REASON: Record<string, string> = {
   unreachable: "The site could not be reached.",
   timeout: "The site took too long to answer.",
   dns: "The site's name could not be looked up.",
-  robots_unreachable: "The site's robots.txt could not be read, so the page was not fetched.",
+  robots_unreachable: "The site's reading rules (robots.txt) could not be read, so the page was not fetched.",
   capture_error: "Something went wrong reading the page.",
 };
 

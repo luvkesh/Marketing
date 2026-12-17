@@ -1,0 +1,65 @@
+/**
+ * Plain names for the keys the API uses for departments and actions (owner, 2026-12-17:
+ * "the app should not use too much jargon"). Pages show these; the API's own key stays
+ * one hover away where a marketer or an auditor may need it.
+ */
+
+/** organic_social → "Organic social"; ads.pause → "Ads · pause". */
+export function words(key: string): string {
+  const text = key.replaceAll("_", " ").replaceAll(".", " · ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** What each department of the AI team does, in everyday words, and its marketing name. */
+export const DEPARTMENTS: Record<string, { name: string; term: string }> = {
+  executive_strategy: { name: "Strategy", term: "Executive strategy" },
+  research: { name: "Research", term: "Research and intelligence" },
+  content_strategy: { name: "Content planning", term: "Content strategy" },
+  creative_production: { name: "Content creation", term: "Creative production" },
+  qa_governance: { name: "Quality checks", term: "QA and brand governance" },
+  organic_social: { name: "Social posts", term: "Organic social" },
+  website_seo: { name: "Website and search", term: "Website, SEO and owned media" },
+  paid_media: { name: "Paid ads", term: "Paid media" },
+  community: { name: "Comments and reviews", term: "Community and reputation" },
+  analytics: { name: "Reporting", term: "Analytics" },
+  experimentation: { name: "Tests", term: "Experimentation" },
+  governance: { name: "Controls", term: "Governance" },
+};
+
+export const departmentName = (key: string): string => DEPARTMENTS[key]?.name ?? words(key);
+
+/** The marketing name of a department, for a `Term`; undefined when the plain name is the same. */
+export function departmentTerm(key: string): string | undefined {
+  const d = DEPARTMENTS[key];
+  return d && d.term !== d.name ? d.term : undefined;
+}
+
+/** What each action the AI may ask for does (mos.governance.catalog), verb first. */
+export const ACTION_NAMES: Record<string, string> = {
+  "content.publish": "Publish content",
+  "content.edit_published": "Edit published content",
+  "content.delete": "Delete published content",
+  "community.reply": "Reply to a comment",
+  "community.hide_comment": "Hide a comment",
+  "email.send": "Send an email campaign",
+  "whatsapp.broadcast": "Send a WhatsApp broadcast",
+  "whatsapp.template_submit": "Send a WhatsApp message for Meta's review",
+  "whatsapp.reply": "Reply on WhatsApp",
+  "website.content_update": "Change a website page",
+  "website.publish_new_page": "Publish a new website page",
+  "ads.create_campaign": "Launch an ad campaign",
+  "ads.pause": "Pause ads",
+  "ads.resume": "Restart paused ads",
+  "ads.budget_change": "Change an ad budget",
+  "ads.creative_swap": "Change an ad's picture or words",
+  "ads.audience_change": "Change who an ad reaches",
+  "experiment.start": "Start a test",
+  "strategy.revise": "Revise the strategy",
+  "calendar.revise_future": "Change planned calendar entries",
+  "calendar.plan_month": "Plan a month of content",
+  "integration.connect": "Connect an account",
+  "integration.revoke": "Disconnect an account",
+};
+
+/** "content.publish" → "Publish content"; an action not listed reads "Content · publish". */
+export const actionName = (key: string): string => ACTION_NAMES[key] ?? words(key);

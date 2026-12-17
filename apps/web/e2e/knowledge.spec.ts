@@ -29,7 +29,7 @@ test("knowledge: upload, scan, search and download a document", async ({ browser
   const row = page.getByRole("row").filter({ hasText: "Refund policy" });
   await expect(row.getByText("ready", { exact: true })).toBeVisible();
   // Local runs have no malware scanner, and the list says so rather than implying "clean".
-  await expect(row.getByText("not scanned (local)")).toBeVisible();
+  await expect(row.getByText("Not checked (local setup)")).toBeVisible();
 
   // Downloads are short-lived signed links to the stored object.
   const href = await row.getByRole("link", { name: "Download" }).getAttribute("href");
@@ -41,7 +41,7 @@ test("knowledge: upload, scan, search and download a document", async ({ browser
   await page.getByLabel("Search", { exact: true }).fill("refund cancelled bookings");
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.getByRole("listitem").filter({ hasText: "Refund policy" }).first()).toBeVisible();
-  await expect(page.getByText("lexical, local development only")).toBeVisible();
+  await expect(page.getByText("searched by words only (local setup)")).toBeVisible();
 
   // A file whose bytes are not what its name claims is refused before anything reads it.
   await page.getByRole("link", { name: "Documents", exact: true }).click();
@@ -60,7 +60,7 @@ test("knowledge: confirm and retract a verified fact", async ({ browser }) => {
   await page.getByRole("link", { name: "Facts", exact: true }).click();
   await expect(page.getByText("No confirmed facts yet")).toBeVisible();
 
-  await page.getByLabel("Key").fill("founded_year");
+  await page.getByLabel("Short name").fill("founded_year");
   await page.getByLabel("Value").fill("2006");
   await page.getByLabel("Source (optional)").fill("Company registration certificate");
   await page.getByRole("button", { name: "Confirm fact" }).click();
@@ -68,7 +68,7 @@ test("knowledge: confirm and retract a verified fact", async ({ browser }) => {
   const row = page.getByRole("row").filter({ hasText: "founded_year" });
   await expect(row.getByText("2006")).toBeVisible();
 
-  await page.getByLabel("Key").fill("founded_year");
+  await page.getByLabel("Short name").fill("founded_year");
   await page.getByLabel("Value").fill("2007");
   await page.getByRole("button", { name: "Confirm fact" }).click();
   await expect(page.getByText("founded_year confirmed (version 2).")).toBeVisible();
@@ -76,6 +76,6 @@ test("knowledge: confirm and retract a verified fact", async ({ browser }) => {
   await expect(row.getByText("v2")).toBeVisible();
 
   // Retracting removes the fact from what agents may use; the row disappears.
-  await row.getByRole("button", { name: "Retract" }).click();
+  await row.getByRole("button", { name: "Remove" }).click();
   await expect(page.getByText("No confirmed facts yet")).toBeVisible();
 });

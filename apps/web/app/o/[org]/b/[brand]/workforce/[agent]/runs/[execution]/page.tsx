@@ -1,4 +1,4 @@
-import { Badge, Card, EmptyState, InlineAlert, PageHeader } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState, InlineAlert, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
 import { api, data } from "@/lib/api";
@@ -46,7 +46,7 @@ export default async function AgentRun({
     <>
       <p className="mb-2 text-sm">
         <Link className="underline" href={`${brandBase}/workforce`}>
-          AI workforce
+          AI team
         </Link>{" "}
         /{" "}
         <Link className="underline" href={agentBase}>
@@ -99,8 +99,8 @@ export default async function AgentRun({
               <EmptyState title="No output kept">Only a valid answer, or one its checks blocked, is kept.</EmptyState>
             )}
           </Card>
-          <Card role="region" aria-label="Model calls" className="flex flex-col gap-3">
-            <h2 className="font-medium">Model calls</h2>
+          <Card role="region" aria-label="AI model calls" className="flex flex-col gap-3">
+            <h2 className="font-medium">AI model calls</h2>
             {!run.transcripts_visible ? (
               <p className="text-[13px] text-fg-muted">
                 Transcripts are shown to owners, admins, approvers and analysts: personal details are removed, but names
@@ -108,7 +108,7 @@ export default async function AgentRun({
               </p>
             ) : null}
             {run.model_calls.length === 0 ? (
-              <EmptyState title="No model calls">The run ended before calling a model.</EmptyState>
+              <EmptyState title="No AI model calls">The run ended before it asked the AI model anything.</EmptyState>
             ) : (
               <ol className="flex flex-col gap-3">
                 {run.model_calls.map((call, i) => (
@@ -211,7 +211,7 @@ export default async function AgentRun({
             ) : null}
           </Card>
           <Card role="region" aria-label="Tools" className="flex flex-col gap-2 text-[13px]">
-            <h2 className="text-base font-medium">Tool calls</h2>
+            <h2 className="text-base font-medium">Look-ups (read-only tools)</h2>
             {run.tools.length === 0 ? (
               <p className="text-fg-muted">None.</p>
             ) : (
@@ -227,27 +227,30 @@ export default async function AgentRun({
             )}
           </Card>
           <Card role="region" aria-label="Provenance" className="flex flex-col gap-2 text-[13px]">
-            <h2 className="text-base font-medium">Provenance</h2>
-            <dl className="grid gap-x-3 gap-y-1 sm:grid-cols-[7rem_1fr]">
-              <dt className="text-fg-muted">Works as</dt>
-              <dd>
-                {RUNTIME_LABEL[run.runtime_template] ?? run.runtime_template} (runtime {run.runtime_version})
-              </dd>
-              <dt className="text-fg-muted">Contracts</dt>
-              <dd className="font-mono text-[12px] break-all">
-                {run.input_contract} → {run.output_contract}
-              </dd>
-              <dt className="text-fg-muted">Definition</dt>
-              <dd className="font-mono text-[12px] break-all">{run.definition_hash}</dd>
-              <dt className="text-fg-muted">Input</dt>
-              <dd className="font-mono text-[12px] break-all">{run.input_hash}</dd>
-              {run.trace_id ? (
-                <>
-                  <dt className="text-fg-muted">Trace</dt>
-                  <dd className="font-mono text-[12px] break-all">{run.trace_id}</dd>
-                </>
-              ) : null}
-            </dl>
+            <h2 className="text-base font-medium">Where it came from</h2>
+            <p className="text-fg-muted">The exact definition and input this run used, for audits.</p>
+            <Disclosure label="Show fingerprints" openLabel="Hide fingerprints">
+              <dl className="grid gap-x-3 gap-y-1 sm:grid-cols-[7rem_1fr]">
+                <dt className="text-fg-muted">Works as</dt>
+                <dd>
+                  {RUNTIME_LABEL[run.runtime_template] ?? run.runtime_template} (runtime {run.runtime_version})
+                </dd>
+                <dt className="text-fg-muted">Contracts</dt>
+                <dd className="font-mono text-[12px] break-all">
+                  {run.input_contract} → {run.output_contract}
+                </dd>
+                <dt className="text-fg-muted">Definition</dt>
+                <dd className="font-mono text-[12px] break-all">{run.definition_hash}</dd>
+                <dt className="text-fg-muted">Input</dt>
+                <dd className="font-mono text-[12px] break-all">{run.input_hash}</dd>
+                {run.trace_id ? (
+                  <>
+                    <dt className="text-fg-muted">Trace</dt>
+                    <dd className="font-mono text-[12px] break-all">{run.trace_id}</dd>
+                  </>
+                ) : null}
+              </dl>
+            </Disclosure>
           </Card>
         </div>
       </div>

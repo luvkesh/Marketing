@@ -144,6 +144,103 @@ export const GLOSSARY = {
     term: "Core Web Vitals",
     explanation: "Google's measures of how fast your pages load and how steady they are while loading.",
   },
+  // Planning and making content (Goals, Strategy, Ideas, Campaigns, Calendar, Studio,
+  // Media library, Research, Knowledge).
+  baseline: {
+    plain: "Starting point",
+    term: "Baseline",
+    explanation: "Where the number stands before you start, so progress can be measured against it.",
+  },
+  floor: {
+    plain: "Lowest acceptable",
+    term: "Floor",
+    explanation: "The value the number should never fall below while you chase the target.",
+  },
+  objective_weights: {
+    plain: "How much each goal matters",
+    term: "Objective weights",
+    explanation: "Your goals' shares of 100%; the AI favours work for the goals with the larger share.",
+  },
+  content_pillar: {
+    plain: "Main theme",
+    term: "Content pillar",
+    explanation: "One of a few big themes your posts keep coming back to, such as tips, offers or stories.",
+  },
+  content_mix: {
+    plain: "Share of posts",
+    term: "Content mix target",
+    explanation: "Roughly what part of all your posts each main theme should take up.",
+  },
+  opportunity_score: {
+    plain: "Ranking score",
+    term: "Opportunity score",
+    explanation: "Points from 0 to 100 worked out by fixed rules from your goals, research and ratings.",
+  },
+  coverage: {
+    plain: "How much is known",
+    term: "Score coverage",
+    explanation: "The share of the scoring that has information behind it; unknown parts are left out, not zero.",
+  },
+  flight: {
+    plain: "Short burst",
+    term: "Flight",
+    explanation: "A short run of a campaign with its own dates, such as a two-week sale inside a season.",
+  },
+  brief: {
+    plain: "Brief",
+    term: "Creative brief",
+    explanation: "Short instructions for a piece of content: the topic, the key messages and what readers should do.",
+  },
+  cta: {
+    plain: "What readers should do",
+    term: "CTA (call to action)",
+    explanation: "The one action you ask for, such as Book now or Call us.",
+  },
+  master_content: {
+    plain: "Main version",
+    term: "Master content",
+    explanation: "The core text written once, before it is tailored for each channel.",
+  },
+  adaptation: {
+    plain: "Channel version",
+    term: "Channel adaptation",
+    explanation: "The main version rewritten to fit one channel and format, such as an Instagram post.",
+  },
+  qa: {
+    plain: "Checks",
+    term: "QA (quality assurance)",
+    explanation: "Automatic checks for banned words, unsupported figures, format limits and media rights.",
+  },
+  claim: {
+    plain: "Approved statement",
+    term: "Claim",
+    explanation: "A fact or promise about the business, such as a price or a rating, that someone has checked.",
+  },
+  disclosure: {
+    plain: "Required small print",
+    term: "Disclosure",
+    explanation: "Words that must appear next to a statement, such as Terms apply or Prices from.",
+  },
+  licence: {
+    plain: "Right to use",
+    term: "Licence",
+    explanation: "Proof that you own a picture or are allowed to use it, and where and until when.",
+  },
+  evidence_grade: {
+    plain: "How strong the evidence is",
+    term: "Evidence grade",
+    explanation: "A for your own measured numbers down to D for an unchecked claim.",
+  },
+  robots_txt: {
+    plain: "Site's reading rules",
+    term: "robots.txt",
+    explanation: "A file on a website that says which pages automated readers may open.",
+  },
+  semantic_search: {
+    plain: "Search by meaning",
+    term: "Semantic search",
+    explanation: "Finds passages about the same idea even when they use different words.",
+  },
 } as const satisfies Record<string, GlossaryEntry>;
 
 export type GlossaryKey = keyof typeof GLOSSARY;

@@ -6,7 +6,7 @@ test("two organizations onboard through the UI and stay isolated", async ({ brow
   const run = Date.now();
   const a = await onboard(browser, `owner-a-${run}@example.test`, `Acme ${run}`, "Acme Flights");
   await expect(a.getByRole("heading", { name: "Home" })).toBeVisible();
-  await expect(a.getByText("5 setup steps remain")).toBeVisible();
+  await expect(a.getByText("5 setup steps left")).toBeVisible();
   await expect(a.getByText("Acme Flights")).toBeVisible();
 
   await openPage(a, "Team");
@@ -14,8 +14,8 @@ test("two organizations onboard through the UI and stay isolated", async ({ brow
 
   await openPage(a, "Activity history");
   await expect(a.getByText("organization.created")).toBeVisible();
-  await a.getByRole("link", { name: "Verify chain" }).click();
-  await expect(a.getByText(/Chain intact: \d+ events checked/)).toBeVisible();
+  await a.getByRole("link", { name: "Check nothing was altered" }).click();
+  await expect(a.getByText(/Nothing was altered: \d+ entries checked/)).toBeVisible();
 
   const b = await onboard(browser, `owner-b-${run}@example.test`, `Beta ${run}`, "Beta");
   const response = await b.goto(a.url());

@@ -12,7 +12,7 @@ from sqlalchemy import select
 
 from mos.api.deps import BrandScope, Maker, Store, brand_scope
 from mos.core.db import tenant_session
-from mos.measurement import service
+from mos.measurement import anomalies, fatigue, service
 from mos.measurement.freshness import Freshness, assess
 from mos.measurement.models import DataSource, MetricObservation, SyncRun
 from mos.measurement.series import Granularity
@@ -204,7 +204,12 @@ async def upload_metrics(
             observations=[o.model_dump() for o in body.observations],
             raw=raw,
         )
-        if not result.created:
+        if result.created:
+            # Unusual days in the upload (backlog 8.3.1); in a savepoint, so it stays.
+            await anomalies.after_sync(session, s.ctx, source.id, result.run.id)
+            # Posts people are tiring of (backlog 8.3.2), in a savepoint too.
+            await fatigue.after_sync(session, s.ctx, source.id, result.run.id)
+        else:
             response.status_code = 200
         return result.run
 

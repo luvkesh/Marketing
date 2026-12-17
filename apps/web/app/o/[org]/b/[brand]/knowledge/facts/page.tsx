@@ -20,7 +20,7 @@ export default async function Facts({ params }: { params: Promise<{ org: string;
     <>
       <PageHeader
         title="Knowledge"
-        description="Verified business facts. Only confirmed facts are used; proposals wait for someone allowed to confirm them."
+        description="Checked facts about the business, such as opening hours. The AI uses only confirmed facts; suggestions wait for someone allowed to confirm them."
       />
       <KnowledgeTabs base={base} active="/facts" />
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
@@ -46,7 +46,7 @@ export default async function Facts({ params }: { params: Promise<{ org: string;
           <Card className="overflow-x-auto p-0">
             {facts.confirmed.length === 0 ? (
               <div className="p-5">
-                <EmptyState title="No confirmed facts yet">Add facts such as founded_year or support_hours.</EmptyState>
+                <EmptyState title="No confirmed facts yet">Add facts such as the year you started or your support hours.</EmptyState>
               </div>
             ) : (
               <table className="w-full text-sm">
@@ -71,7 +71,7 @@ export default async function Facts({ params }: { params: Promise<{ org: string;
                         {f.confirmed_at ? new Date(f.confirmed_at).toLocaleDateString("en-IN") : ""}
                       </td>
                       <td className="px-4 py-2 text-right">
-                        <ActionForm action={retractFact.bind(null, org, brand, f.key)} submitLabel="Retract" variant="secondary" className="flex justify-end" />
+                        <ActionForm action={retractFact.bind(null, org, brand, f.key)} submitLabel="Remove" variant="secondary" className="flex justify-end" />
                       </td>
                     </tr>
                   ))}
@@ -83,10 +83,10 @@ export default async function Facts({ params }: { params: Promise<{ org: string;
         <Card>
           <h2 className="mb-4 font-medium">Confirm a fact</h2>
           <ActionForm action={confirmFact.bind(null, org, brand)} submitLabel="Confirm fact" resetOnSuccess>
-            <Field id="key" label="Key" hint="lower_snake_case, e.g. founded_year">
+            <Field id="key" label="Short name" hint="Lowercase words joined by _, e.g. founded_year or support_hours.">
               <Input id="key" name="key" required pattern="[a-z][a-z0-9_.]{1,99}" />
             </Field>
-            <Field id="value" label="Value" hint="Text, a number, true/false, or JSON">
+            <Field id="value" label="Value" hint="Text, a number, or true or false.">
               <Input id="value" name="value" required />
             </Field>
             <Field id="source_ref" label="Source (optional)" hint="Where this is documented">

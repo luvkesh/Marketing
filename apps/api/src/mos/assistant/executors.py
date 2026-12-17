@@ -1,0 +1,273 @@
+"""What a confirmed request runs (``mos.assistant.actions``).
+
+Each executor calls one public function of the module that owns the work, with the
+OrgContext of the person who confirmed it, as the app's own route for it does: the person is
+the one who asked (``requested_by``), and the module's own checks and audit events apply.
+None has an outside side effect: each records a request that a workflow answers later (an
+agent run whose result waits for people), or reads the brand's own stored numbers (looking
+for rising searches). A module's refusal (a ``ProblemError``) is the request's failure, in
+its words.
+
+Scheduled tasks are set up, paused, resumed and removed through ``mos.scheduled_tasks.api``
+as the person (each runs as the person who set it up, with their permissions at run time;
+a removed task is kept, never deleted). ``missing_permission`` is the check before any of it
+runs: the action's permission, or, for a scheduled task, its kind's (``can_manage``, which
+also needs the brand), read again from the task the action names.
+"""
+
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
+from datetime import date, datetime
+from typing import Any, Final
+from uuid import UUID
+from zoneinfo import ZoneInfo
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from mos.assistant.actions import (
+    Action,
+    KeywordQuestionArgs,
+    MonthlyPlanArgs,
+    PauseTaskArgs,
+    ResearchQuestionArgs,
+    ScheduleArgs,
+    SeoArgs,
+    SuggestionArgs,
+    TaskArgs,
+)
+from mos.core.db import OrgContext
+from mos.opportunities import suggestions
+from mos.planning import monthly
+from mos.research import questions, trends
+from mos.research import service as research
+from mos.scheduled_tasks import api as schedules
+from mos.website import seo, sites
+
+# The page that lists the brand's scheduled tasks (a destination of the assistant).
+SCHEDULES_PAGE: Final = "schedules"
+
+# The reason a task paused from the chat keeps when the person gave none.
+PAUSED_FROM_CHAT: Final = "Paused from the chat."
+
+
+@dataclass(frozen=True)
+class Done:
+    """What the request made, the page that shows it (None: no page of the app shows it yet;
+    the person asks the assistant), and a sentence for the person."""
+
+    kind: str
+    id: UUID | None
+    path: str | None
+    sentence: str
+
+
+Executor = Callable[[AsyncSession, OrgContext, UUID, Any, date], Awaitable[Done]]
+
+
+async def _research(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, args: ResearchQuestionArgs, today: date
+) -> Done:
+    row = await questions.ask(session, ctx, brand_id, question=args.question)
+    return Done(
+        "research_question",
+        row.id,
+        f"research/questions/{row.id}",
+        "The research agent has your question. Its answer will be on Research questions, "
+        "with findings for you to accept or reject.",
+    )
+
+
+async def _keywords(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, args: KeywordQuestionArgs, today: date
+) -> Done:
+    row = await questions.ask(
+        session,
+        ctx,
+        brand_id,
+        question=args.question,
+        source_ids=[args.source_id],
+        agent=questions.KEYWORDS,
+    )
+    return Done(
+        "research_question",
+        row.id,
+        f"research/questions/{row.id}",
+        "The keyword analyst has your question. Its topics will be on Research questions, "
+        "for you to accept or reject.",
+    )
+
+
+async def _trends(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, args: Any, today: date
+) -> Done:
+    found = await trends.detect(
+        session, ctx, brand_id, today=today, realm=await research.org_realm(session, ctx)
+    )
+    count = len(found.created)
+    words = (
+        "No new rising searches"
+        if count == 0
+        else f"{count} new rising search{'' if count == 1 else 'es'}"
+    )
+    return Done(
+        "trend_detection",
+        found.comparison.data_source_id,
+        "opportunities",
+        f"{words} in the last two weeks of your Search Console numbers.",
+    )
+
+
+async def _plan(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, args: MonthlyPlanArgs, today: date
+) -> Done:
+    row = await monthly.request_plan(
+        session, ctx, brand_id, month=args.month, entries_wanted=args.entries_wanted
+    )
+    return Done(
+        "monthly_plan",
+        row.id,
+        f"calendar/plans/{row.id}",
+        f"The planner is drafting {row.month:%B %Y}. The plan will wait for your approval on "
+        "Monthly plans.",
+    )
+
+
+async def _suggest(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, args: SuggestionArgs, today: date
+) -> Done:
+    row = await suggestions.ask(session, ctx, brand_id, focus=args.focus)
+    return Done(
+        "opportunity_suggestion",
+        row.id,
+        f"opportunities/suggestions/{row.id}",
+        "The opportunity analyst is looking at your research findings. Its ideas will wait "
+        "for you on Opportunity ideas.",
+    )
+
+
+async def _seo(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, args: SeoArgs, today: date
+) -> Done:
+    site = await sites.get(session, brand_id, args.site_id)
+    row = await seo.ask(session, ctx, site, page_refs=None, today=today)
+    return Done(
+        "seo_suggestion",
+        row.id,
+        f"website/{site.id}/seo/{row.id}",
+        "The SEO strategist is reading what we know about the site's pages. Its titles and "
+        "descriptions will wait for you on the site's search suggestions.",
+    )
+
+
+# --- scheduled tasks ------------------------------------------------------------------------
+
+
+def _local(at: datetime, timezone: str) -> str:
+    """ "Monday 21 December 2026 at 09:00", in the task's time zone."""
+    local = at.astimezone(ZoneInfo(timezone))
+    return f"{local:%A} {local.day} {local:%B %Y} at {local:%H:%M}"
+
+
+# Where what a run makes shows up, by kind.
+_AFTER: Final[dict[str, str]] = {
+    "results_report": "Each report is saved; ask me here what it says.",
+    "trend_check": "New rising searches will be on Opportunities.",
+    "research_question": "Each answer will wait on Research questions for you to accept.",
+}
+
+
+def _scheduler(kind: str) -> Executor:
+    async def run(
+        session: AsyncSession, ctx: OrgContext, brand_id: UUID, args: ScheduleArgs, today: date
+    ) -> Done:
+        task = await schedules.create(
+            session,
+            ctx,
+            brand_id,
+            kind=kind,
+            params=args.params(),
+            cadence_name=args.cadence,
+            time_of_day=args.time_of_day,
+            timezone=args.timezone,
+            weekday=args.weekday,
+            day_of_month=args.day_of_month,
+        )
+        return Done(
+            "scheduled_task",
+            task.id,
+            SCHEDULES_PAGE,
+            f"\u201c{task.title}\u201d is set up: it runs {schedules.schedule_text(task)}, first "
+            f"on {_local(task.next_run_at, task.timezone)}. {_AFTER[kind]}",
+        )
+
+    return run
+
+
+async def _pause(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, args: PauseTaskArgs, today: date
+) -> Done:
+    task = await schedules.pause(
+        session, ctx, brand_id, args.task_id, reason=args.reason or PAUSED_FROM_CHAT
+    )
+    return Done(
+        "scheduled_task",
+        task.id,
+        SCHEDULES_PAGE,
+        f"Paused \u201c{task.title}\u201d. It does not run until you resume it.",
+    )
+
+
+async def _resume(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, args: TaskArgs, today: date
+) -> Done:
+    task = await schedules.resume(session, ctx, brand_id, args.task_id)
+    return Done(
+        "scheduled_task",
+        task.id,
+        SCHEDULES_PAGE,
+        f"\u201c{task.title}\u201d runs again, next on {_local(task.next_run_at, task.timezone)}.",
+    )
+
+
+async def _remove(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, args: TaskArgs, today: date
+) -> Done:
+    task = await schedules.remove(session, ctx, brand_id, args.task_id)
+    return Done(
+        "scheduled_task",
+        task.id,
+        SCHEDULES_PAGE,
+        f"Removed \u201c{task.title}\u201d. It will not run again; its past runs and reports "
+        "are kept.",
+    )
+
+
+async def missing_permission(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, action: Action, args: Any
+) -> str | None:
+    """The permission the person lacks to run ``action`` now, or None."""
+    if action.on_task is not None:
+        assert isinstance(args, TaskArgs)  # noqa: S101 (an action on a task takes its id)
+        kind = schedules.kind_of((await schedules.get(session, brand_id, args.task_id)).kind)
+    elif action.schedules is not None:
+        kind = schedules.kind_of(action.schedules)
+    else:
+        assert action.permission is not None  # noqa: S101 (checked in Action)
+        return None if action.permission in ctx.permissions else action.permission
+    return None if schedules.can_manage(ctx, brand_id, kind) else kind.permission
+
+
+EXECUTORS: Final[dict[str, Executor]] = {
+    "research.ask": _research,
+    "research.keywords": _keywords,
+    "research.detect_trends": _trends,
+    "planning.monthly_plan": _plan,
+    "opportunities.suggest": _suggest,
+    "website.seo_suggest": _seo,
+    "schedule.results_report": _scheduler("results_report"),
+    "schedule.trend_check": _scheduler("trend_check"),
+    "schedule.research_question": _scheduler("research_question"),
+    "schedule.pause": _pause,
+    "schedule.resume": _resume,
+    "schedule.remove": _remove,
+}

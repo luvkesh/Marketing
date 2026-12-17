@@ -1,0 +1,286 @@
+"""What other modules read about a brand's first-party orders and conversions.
+
+Every read is for one brand, one realm and one window ``[start, end)`` of the order's (or
+conversion's) own time; the session is a tenant session, so row-level security scopes it to
+the organization. Demo and live never mix: the realm is always named.
+
+Money stays integer minor units per currency: totals in different currencies are separate
+rows, never added (OD-18). Refunds count against the order they refund, in the order's
+window, whenever they were made. A margin total is given only when every order in it has a
+margin; otherwise it is None with how many had one (missing is never zero).
+"""
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import date, datetime
+from typing import Literal
+from uuid import UUID
+
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from mos.commerce import attribution, commercial
+from mos.commerce.models import Conversion, CustomerOrder
+from mos.measurement import platform_reported
+
+Realm = Literal["live", "demo", "test"]
+AttributionReport = attribution.Report
+PlatformFigures = platform_reported.PlatformFigures
+MAX_ROWS = 5_000
+
+
+@dataclass(frozen=True)
+class OrderView:
+    id: UUID
+    brand_id: UUID
+    source: str
+    external_id: str
+    ordered_at: datetime
+    currency: str
+    value_minor: int
+    refunded_minor: int
+    margin_minor: int | None
+    customer_ref: str | None
+    data_realm: str
+
+    @property
+    def net_minor(self) -> int:
+        return self.value_minor - self.refunded_minor
+
+
+@dataclass(frozen=True)
+class Revenue:
+    """One currency's orders in a window."""
+
+    currency: str
+    orders: int
+    gross_minor: int
+    refunded_minor: int
+    net_minor: int
+    # Every order's margin added up, or None when some order has none.
+    margin_minor: int | None
+    orders_with_margin: int
+    customers: int
+
+
+@dataclass(frozen=True)
+class ConversionView:
+    id: UUID
+    brand_id: UUID
+    source: str
+    external_id: str
+    name: str
+    occurred_at: datetime
+    value_minor: int | None
+    currency: str | None
+    customer_ref: str | None
+    data_realm: str
+
+
+@dataclass(frozen=True)
+class ConversionCount:
+    name: str
+    conversions: int
+
+
+def _order(row: CustomerOrder) -> OrderView:
+    return OrderView(
+        row.id,
+        row.brand_id,
+        row.source,
+        row.external_id,
+        row.ordered_at,
+        row.currency,
+        row.value_minor,
+        row.refunded_minor,
+        row.margin_minor,
+        row.customer_ref,
+        row.data_realm,
+    )
+
+
+def _conversion(row: Conversion) -> ConversionView:
+    return ConversionView(
+        row.id,
+        row.brand_id,
+        row.source,
+        row.external_id,
+        row.name,
+        row.occurred_at,
+        row.value_minor,
+        row.currency,
+        row.customer_ref,
+        row.data_realm,
+    )
+
+
+async def orders(
+    session: AsyncSession,
+    brand_id: UUID,
+    start: datetime,
+    end: datetime,
+    *,
+    realm: Realm = "live",
+    limit: int = MAX_ROWS,
+) -> list[OrderView]:
+    """Orders in the window, newest first (at most ``limit``)."""
+    rows = await session.scalars(
+        select(CustomerOrder)
+        .where(
+            CustomerOrder.brand_id == brand_id,
+            CustomerOrder.data_realm == realm,
+            CustomerOrder.ordered_at >= start,
+            CustomerOrder.ordered_at < end,
+        )
+        .order_by(CustomerOrder.ordered_at.desc(), CustomerOrder.id.desc())
+        .limit(min(limit, MAX_ROWS))
+    )
+    return [_order(r) for r in rows]
+
+
+async def orders_by_id(session: AsyncSession, ids: Sequence[UUID]) -> list[OrderView]:
+    if not ids:
+        return []
+    rows = await session.scalars(select(CustomerOrder).where(CustomerOrder.id.in_(list(ids))))
+    return [_order(r) for r in rows]
+
+
+async def revenue(
+    session: AsyncSession,
+    brand_id: UUID,
+    start: datetime,
+    end: datetime,
+    *,
+    realm: Realm = "live",
+) -> list[Revenue]:
+    """First-party revenue per currency (none when the window has no orders: the caller
+    says unavailable, never zero)."""
+    o = CustomerOrder
+    rows = await session.execute(
+        select(
+            o.currency,
+            func.count(),
+            func.sum(o.value_minor),
+            func.sum(o.refunded_minor),
+            func.sum(o.margin_minor),
+            func.count(o.margin_minor),
+            func.count(func.distinct(o.customer_ref)),
+        )
+        .where(
+            o.brand_id == brand_id,
+            o.data_realm == realm,
+            o.ordered_at >= start,
+            o.ordered_at < end,
+        )
+        .group_by(o.currency)
+        .order_by(o.currency)
+    )
+    out = []
+    for currency, count, gross, refunded, margin, with_margin, people in rows:
+        out.append(
+            Revenue(
+                currency,
+                int(count),
+                int(gross),
+                int(refunded),
+                int(gross) - int(refunded),
+                int(margin) if with_margin == count and margin is not None else None,
+                int(with_margin),
+                int(people),
+            )
+        )
+    return out
+
+
+async def conversions(
+    session: AsyncSession,
+    brand_id: UUID,
+    start: datetime,
+    end: datetime,
+    *,
+    realm: Realm = "live",
+    name: str | None = None,
+    limit: int = MAX_ROWS,
+) -> list[ConversionView]:
+    stmt = select(Conversion).where(
+        Conversion.brand_id == brand_id,
+        Conversion.data_realm == realm,
+        Conversion.occurred_at >= start,
+        Conversion.occurred_at < end,
+    )
+    if name is not None:
+        stmt = stmt.where(Conversion.name == name)
+    rows = await session.scalars(
+        stmt.order_by(Conversion.occurred_at.desc(), Conversion.id.desc()).limit(
+            min(limit, MAX_ROWS)
+        )
+    )
+    return [_conversion(r) for r in rows]
+
+
+async def conversion_counts(
+    session: AsyncSession,
+    brand_id: UUID,
+    start: datetime,
+    end: datetime,
+    *,
+    realm: Realm = "live",
+) -> list[ConversionCount]:
+    """First-party conversions per name, each counted once (their dedup key)."""
+    rows = await session.execute(
+        select(Conversion.name, func.count())
+        .where(
+            Conversion.brand_id == brand_id,
+            Conversion.data_realm == realm,
+            Conversion.occurred_at >= start,
+            Conversion.occurred_at < end,
+        )
+        .group_by(Conversion.name)
+        .order_by(Conversion.name)
+    )
+    return [ConversionCount(n, int(c)) for n, c in rows]
+
+
+async def attribution_report(
+    session: AsyncSession,
+    brand_id: UUID,
+    start: datetime,
+    end: datetime,
+    model: attribution.Model,
+    *,
+    realm: Realm = "live",
+) -> attribution.Report:
+    """First-party revenue per channel and per our campaign under one attribution model
+    (first_touch, last_touch, linear), with its method, window, coverage and limitations;
+    ``unavailable`` with the reason when it cannot be said."""
+    return await attribution.report(session, brand_id, start, end, model, realm=realm)
+
+
+async def platform_reported_figures(
+    session: AsyncSession,
+    brand_id: UUID,
+    start: date,
+    end: date,
+    *,
+    realm: Realm = "live",
+) -> list[platform_reported.PlatformFigures]:
+    """What each platform says it converted, per platform, labelled ``platform_reported``.
+    Never add these up across platforms or to first-party numbers (P7 exit 4)."""
+    return await platform_reported.by_platform(session, brand_id, start, end, realm=realm)
+
+
+CommercialSummary = commercial.Summary
+CommercialWindow = commercial.Window
+
+
+async def commercial_summary(
+    session: AsyncSession,
+    brand_id: UUID,
+    window: commercial.Window,
+    *,
+    realm: Realm = "live",
+) -> commercial.Summary:
+    """Ad spend, first-party sales, MER, ROAS per attribution model, CAC and what is left
+    after ad spend, for one brand, realm and window (backlog 7.7.1). Every number is a
+    ``MetricValue`` naming its model and window."""
+    return await commercial.summary(session, brand_id, window, realm=realm)

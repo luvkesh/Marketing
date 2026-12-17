@@ -18,7 +18,8 @@ export interface AllocatorItem {
 
 /**
  * Sliders capture raw importance (0-100 each). The bar shows the normalized split live;
- * a raw total above or below 100% is informational, never an error (UI_UX §6). With
+ * a raw total above or below 100 is informational, never an error (UI_UX §6), said in
+ * plain words ("Your numbers add up to 280; they are scaled to make 100%"). With
  * ``previewRanking``, a second button asks the server how the weights would rank things, saving
  * nothing.
  */
@@ -66,7 +67,7 @@ export function WeightAllocator({
       <div
         className="flex h-3 w-full overflow-hidden rounded-sm bg-surface-muted"
         role="img"
-        aria-label="Normalized split"
+        aria-label="Share of 100%"
       >
         {objectives.map((o, i) => (
           <div
@@ -101,7 +102,7 @@ export function WeightAllocator({
               className="w-full accent-[var(--mos-accent)]"
             />
             <input
-              aria-label={`${o.name} raw importance`}
+              aria-label={`${o.name} importance`}
               name={`w:${o.id}`}
               type="number"
               min={0}
@@ -116,7 +117,7 @@ export function WeightAllocator({
       <p className={cn("text-[13px]", total === 0 ? "text-danger" : "text-fg-muted")}>
         {total === 0
           ? `Give at least one ${noun} some importance.`
-          : `Raw total ${total}% → normalized to 100%. Saved weights are always normalized.`}
+          : `Your numbers add up to ${total}; they are scaled to make 100%. What is saved is always the share of 100%.`}
       </p>
       {state.error ? <InlineAlert tone="danger" title={state.error} /> : null}
       {state.ok ? <InlineAlert tone="success" title={state.ok} /> : null}
@@ -146,7 +147,7 @@ export function WeightAllocator({
       {previewed.error ? <InlineAlert tone="danger" title={previewed.error} /> : null}
       {previewed.rows ? (
         <section aria-label="Preview" className="flex flex-col gap-2">
-          <h3 className="text-[13px] font-medium">With these weights (not saved)</h3>
+          <h3 className="text-[13px] font-medium">With these weights (nothing is saved)</h3>
           {previewed.rows.length === 0 ? (
             <p className="text-[13px] text-fg-muted">Nothing open to rank.</p>
           ) : (
@@ -154,7 +155,7 @@ export function WeightAllocator({
               <thead className="text-left text-fg-muted">
                 <tr>
                   <th className="py-1 pr-2 font-medium">#</th>
-                  <th className="py-1 pr-2 font-medium">Opportunity</th>
+                  <th className="py-1 pr-2 font-medium">Idea</th>
                   <th className="py-1 pr-2 text-right font-medium">Now</th>
                   <th className="py-1 text-right font-medium">Preview</th>
                 </tr>

@@ -48,8 +48,8 @@ export default async function ResearchQuestions({ params }: { params: Promise<{ 
         </Link>
       </p>
       <PageHeader
-        title="Questions for the research agent"
-        description="The research agent reads the brand's sources and answers with findings that cite what it read, graded no stronger than those sources allow. Nothing it proposes becomes a finding until a person accepts it."
+        title="Questions for the AI researcher"
+        description="The AI researcher reads the brand's sources and answers with findings that cite what it read, graded no stronger than those sources allow. Nothing it proposes becomes a finding until a person accepts it."
       />
       {working ? <PollRefresh seconds={5} /> : null}
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
@@ -69,11 +69,11 @@ export default async function ResearchQuestions({ params }: { params: Promise<{ 
             Ask a question
           </h2>
           {!ready ? (
-            <InlineAlert title="The research agent is not active yet">
+            <InlineAlert title="The AI researcher is not active yet">
               It needs a passing evaluation on a real model before it can research. Until then, record findings on the Research
               page by hand.{" "}
               <Link href={`${base}/workforce/${RESEARCHER}`} className="text-accent hover:underline">
-                See the research agent
+                See the AI researcher
               </Link>
             </InlineAlert>
           ) : sources.length === 0 ? (
@@ -84,7 +84,7 @@ export default async function ResearchQuestions({ params }: { params: Promise<{ 
               </Link>
             </InlineAlert>
           ) : (
-            <ActionForm action={askQuestion.bind(null, org, brand)} submitLabel="Ask the research agent" resetOnSuccess>
+            <ActionForm action={askQuestion.bind(null, org, brand)} submitLabel="Ask the AI researcher" resetOnSuccess>
               <Field id="question" label="Question" hint="About the market, competitors or customers.">
                 <Textarea id="question" name="question" rows={3} required minLength={3} maxLength={500} />
               </Field>

@@ -1,0 +1,17 @@
+key: contribution_after_ad_spend
+version: 1
+name: Contribution after ad spend
+category: revenue
+unit: currency
+direction: higher_is_better
+formula: order_margin - ad_spend
+inputs:
+  order_margin: currency
+  ad_spend: currency
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: true
+classification: calculated
+decimals: 2
+notes: >-
+  The margin the brand's systems sent with its orders, less what the ads cost. Only when
+  every order in the period has a margin; other marketing costs are not in it.

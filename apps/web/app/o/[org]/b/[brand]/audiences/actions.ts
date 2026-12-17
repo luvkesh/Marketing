@@ -27,7 +27,7 @@ export async function createAudience(org: string, brand: string, _prev: FormStat
   });
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand));
-  return { ok: `Audience "${result.data.name}" saved.` };
+  return { ok: `Customer group "${result.data.name}" saved.` };
 }
 
 export async function updateAudience(

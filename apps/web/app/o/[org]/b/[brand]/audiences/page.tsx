@@ -3,7 +3,7 @@ import { Badge, Card, EmptyState, PageHeader } from "@mos/ui";
 import { ActionForm } from "@/components/action-form";
 import { AudienceFields } from "@/components/audience-fields";
 import { api, data } from "@/lib/api";
-import { AUDIENCE_FIELDS, fieldValue } from "@/lib/audiences";
+import { AUDIENCE_FIELDS, JOURNEY_LABEL, fieldValue } from "@/lib/audiences";
 
 import { createAudience, deleteAudience, updateAudience } from "./actions";
 
@@ -18,21 +18,21 @@ export default async function Audiences({ params }: { params: Promise<{ org: str
   return (
     <>
       <PageHeader
-        title="Audiences"
-        description="Who the brand speaks to. Segments describe needs and context; sensitive personal attributes such as religion, caste, health or sexuality are refused."
+        title="Customer groups"
+        description="The groups of people the brand speaks to, described by their needs and situation. Sensitive details such as religion, caste, health or sexuality are refused."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
         <div className="flex flex-col gap-3">
           {audiences.length === 0 ? (
             <Card>
-              <EmptyState title="No audiences yet">Describe the people the brand serves.</EmptyState>
+              <EmptyState title="No customer groups yet">Describe the people the brand serves.</EmptyState>
             </Card>
           ) : null}
           {audiences.map((a) => (
             <Card key={a.id} className="flex flex-col gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="font-medium">{a.name}</h2>
-                {a.journey_stage ? <Badge tone="info">{a.journey_stage}</Badge> : null}
+                {a.journey_stage ? <Badge tone="info">{JOURNEY_LABEL[a.journey_stage as keyof typeof JOURNEY_LABEL] ?? a.journey_stage}</Badge> : null}
                 {a.source !== "manual" ? <Badge tone="warning">{a.source.replaceAll("_", " ")}</Badge> : null}
               </div>
               {a.description ? <p className="text-sm text-fg-muted">{a.description}</p> : null}
@@ -50,15 +50,15 @@ export default async function Audiences({ params }: { params: Promise<{ org: str
                   <ActionForm action={updateAudience.bind(null, org, brand, a.id)} submitLabel="Save changes" variant="secondary">
                     <AudienceFields id={`edit-${a.id}`} defaults={a} />
                   </ActionForm>
-                  <ActionForm action={deleteAudience.bind(null, org, brand, a.id)} submitLabel="Delete audience" variant="danger" className="flex" />
+                  <ActionForm action={deleteAudience.bind(null, org, brand, a.id)} submitLabel="Delete group" variant="danger" className="flex" />
                 </div>
               </details>
             </Card>
           ))}
         </div>
         <Card>
-          <h2 className="mb-4 font-medium">New audience</h2>
-          <ActionForm action={createAudience.bind(null, org, brand)} submitLabel="Save audience" resetOnSuccess>
+          <h2 className="mb-4 font-medium">New customer group</h2>
+          <ActionForm action={createAudience.bind(null, org, brand)} submitLabel="Save group" resetOnSuccess>
             <AudienceFields id="new" />
           </ActionForm>
         </Card>

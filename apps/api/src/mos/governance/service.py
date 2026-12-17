@@ -20,7 +20,7 @@ from mos.budget import exposure as spend
 from mos.budget import ledger
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
-from mos.governance import approvals, autonomy, policy, policy_store
+from mos.governance import approvals, autonomy, demotion, policy, policy_store
 from mos.governance.catalog import ACTION_TYPES, DEPARTMENTS
 from mos.governance.gateway import (
     Facts,
@@ -490,6 +490,7 @@ async def submit(
     integrations: Integrations | None = None,
     delegations: Delegations | None = None,
     routine: bool = False,
+    refusals: tuple[Reason, ...] = (),
     open_approval: bool = True,
 ) -> Submitted:
     """Decide on one action request and record the decision with an audit event.
@@ -501,7 +502,8 @@ async def submit(
     agent's calendar change waits on the entry, AUTONOMY_POLICY.md §8).
 
     ``routine`` is the action type's routine rule (AUTONOMY_POLICY.md §3) as the calling
-    module checked it in code; it only matters for agents at L4 and above.
+    module checked it in code; it only matters for agents at L4 and above. ``refusals`` are
+    the module's own refusals from the target's rules (``Facts.refusals``): they deny it.
     """
     if ctx.brand_ids is not None and req.brand_id not in ctx.brand_ids:
         raise not_found("brand")
@@ -576,6 +578,7 @@ async def submit(
             session, req.brand_id, req.department, req.channel, req.action_type
         ),
         routine=routine,
+        refusals=refusals,
         policy_version=rules.version,
         policy_denials=rules.denials,
         policy_approvals=rules.approvals,
@@ -651,6 +654,25 @@ async def submit(
             ),
         },
     )
+    if (
+        requester.type == "agent"
+        and verdict.decision == "deny"
+        and verdict.reasons[-1].step == "policy"
+    ):
+        # A policy incident (AUTONOMY_POLICY.md §7): the agent asked for what a deny rule
+        # forbids. Autonomy there drops one level, once for this request.
+        rules_hit = ", ".join(r.code for r in verdict.reasons if r.step == "policy")
+        await demotion.demote(
+            session,
+            ctx.org_id,
+            req.brand_id,
+            demotion.Trigger(
+                "policy_incident",
+                f"action_request:{row.id}",
+                f"{requester.ref} asked for {req.action_type}, which policy denies ({rules_hit})",
+            ),
+            [demotion.Place(req.department, req.channel, req.action_type)],
+        )
     return Submitted(row, replayed=False)
 
 

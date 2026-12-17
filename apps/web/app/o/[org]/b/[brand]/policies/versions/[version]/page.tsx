@@ -39,12 +39,12 @@ export default async function PolicyVersion({ params }: { params: Promise<{ org:
   return (
     <>
       <PageHeader
-        title={`Policy rules, version ${shown.version}`}
+        title={`Rules, version ${shown.version}`}
         description={`Saved ${when(shown.created_at)} by ${person(shown.created_by)}${shown.note ? `: ${shown.note}` : "."}`}
       />
       <p className="mb-4 text-sm">
         <Link className="font-medium underline" href={base}>
-          All policy rules
+          ← All rules
         </Link>
       </p>
       <div className="grid gap-6 xl:grid-cols-[1fr_26rem]">
@@ -67,7 +67,7 @@ export default async function PolicyVersion({ params }: { params: Promise<{ org:
                     <dd>{conditionLabel(r.when)}</dd>
                     <dt className="text-fg-muted">Applies to</dt>
                     <dd>{scopeLabel(r.scope, brandName)}</dd>
-                    <dt className="text-fg-muted">Decisions say</dt>
+                    <dt className="text-fg-muted">Named as</dt>
                     <dd className="font-mono text-[12px]">rule:{r.id}</dd>
                   </dl>
                 </li>

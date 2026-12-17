@@ -14,6 +14,7 @@ from mos.api.adaptation_routes import router as adaptation_router
 from mos.api.admin_routes import router as admin_router
 from mos.api.ads_routes import router as ads_router
 from mos.api.agent_routes import router as agent_router
+from mos.api.anomaly_routes import router as anomaly_router
 from mos.api.assistant_routes import router as assistant_router
 from mos.api.bi_routes import router as bi_router
 from mos.api.brief_routes import router as brief_router
@@ -22,14 +23,17 @@ from mos.api.calendar_routes import router as calendar_router
 from mos.api.campaign_routes import router as campaign_router
 from mos.api.commerce_routes import router as commerce_router
 from mos.api.community_routes import router as community_router
+from mos.api.competitor_routes import router as competitor_router
 from mos.api.contacts_routes import router as contacts_router
 from mos.api.conversation_routes import router as conversation_router
 from mos.api.creative_routes import router as creative_router
 from mos.api.data_rights_routes import router as data_rights_router
 from mos.api.email_routes import router as email_router
 from mos.api.experiment_routes import router as experiment_router
+from mos.api.fatigue_routes import router as fatigue_router
 from mos.api.format_routes import router as format_router
 from mos.api.governance_routes import router as governance_router
+from mos.api.http_security import SecurityHeadersMiddleware
 from mos.api.ingest_routes import router as ingest_router
 from mos.api.integration_routes import router as integration_router
 from mos.api.knowledge_routes import router as knowledge_router
@@ -161,6 +165,7 @@ def create_app(
     app.include_router(publishing_router)
     app.include_router(community_router)
     app.include_router(review_router)
+    app.include_router(competitor_router)
     app.include_router(conversation_router)
     app.include_router(mention_router)
     app.include_router(contacts_router)
@@ -174,6 +179,8 @@ def create_app(
     app.include_router(scheduled_task_router)
     app.include_router(assistant_router)
     app.include_router(spend_check_router)
+    app.include_router(anomaly_router)
+    app.include_router(fatigue_router)
     app.include_router(commerce_router)
     app.include_router(ingest_router)
     app.include_router(optimization_router)
@@ -198,6 +205,9 @@ def create_app(
     app.include_router(admin_router)
     app.include_router(search_router)
     app.include_router(agent_router)
+    app.add_middleware(
+        SecurityHeadersMiddleware, hosted=settings.environment in {"staging", "production"}
+    )
     app.add_middleware(RequestContextMiddleware, quiet_paths=QUIET_PATHS)
     FastAPIInstrumentor.instrument_app(
         app,

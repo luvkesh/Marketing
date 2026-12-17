@@ -63,11 +63,23 @@ export const NAV: readonly NavItem[] = [
   { segment: "strategy", label: "Strategy", group: "plan", aliases: ["positioning", "pillars"] },
   { segment: "campaigns", label: "Campaigns", group: "plan" },
   { segment: "calendar", label: "Calendar", group: "plan", aliases: ["schedule", "monthly plan"] },
+  {
+    segment: "competitors",
+    label: "Competitors",
+    group: "plan",
+    aliases: ["competitor watch", "rivals", "prices", "ad library"],
+  },
+  {
+    segment: "schedules",
+    label: "Scheduled tasks",
+    group: "plan",
+    aliases: ["automation", "recurring", "routine", "repeat", "cron", "every week"],
+  },
 
   { segment: "studio", label: "Studio", group: "create", aliases: ["content", "briefs", "posts", "write"] },
   { segment: "trends", label: "Trends", group: "create", aliases: ["trending searches", "rising searches"] },
   { segment: "assets", label: "Media library", group: "create", aliases: ["assets", "images", "videos", "files"] },
-  { segment: "research", label: "Research", group: "create", aliases: ["findings", "market", "competitors"] },
+  { segment: "research", label: "Research", group: "create", aliases: ["findings", "market", "competitor research"] },
   { segment: "knowledge", label: "Knowledge", group: "create", aliases: ["documents", "facts"] },
 
   { segment: "website", label: "Website", group: "reach", aliases: ["seo", "pages", "site"] },
@@ -77,6 +89,12 @@ export const NAV: readonly NavItem[] = [
     group: "reach",
     aliases: ["community", "replies", "inbox", "social"],
   },
+  {
+    segment: "conversations",
+    label: "Community threads",
+    group: "reach",
+    aliases: ["threads", "reddit", "discord", "forums"],
+  },
   { segment: "reviews", label: "Reviews", group: "reach", aliases: ["reputation", "ratings", "google reviews", "app reviews", "play store"] },
   { segment: "email", label: "Email", group: "reach", aliases: ["newsletter", "campaign email"] },
   { segment: "whatsapp", label: "WhatsApp", group: "reach", aliases: ["broadcast", "templates"] },
@@ -84,12 +102,18 @@ export const NAV: readonly NavItem[] = [
   { segment: "contacts", label: "Contacts", group: "reach", aliases: ["customers", "consent", "subscribers"], roles: ["owner", "admin", "marketer"] },
 
   { segment: "analytics", label: "Results", group: "results", aliases: ["analytics", "kpi", "reports", "numbers"] },
+  {
+    segment: "reports",
+    label: "Saved reports",
+    group: "results",
+    aliases: ["results summary", "weekly report", "monthly report", "summaries"],
+  },
   { segment: "sales", label: "Sales", group: "results", aliases: ["orders", "revenue", "leads", "attribution"] },
   { segment: "budgets", label: "Budgets", group: "results", aliases: ["spend limits", "money"] },
   { segment: "costs", label: "Costs", group: "results", aliases: ["ai costs", "spend"] },
 
   { segment: "company", label: "Company profile", group: "business", aliases: ["about", "brand profile"] },
-  { segment: "catalog", label: "Products", group: "business", aliases: ["catalog", "markets", "competitors"] },
+  { segment: "catalog", label: "Products", group: "business", aliases: ["catalog", "markets", "competitor list"] },
   { segment: "audiences", label: "Customer groups", group: "business", aliases: ["audiences", "segments", "personas"] },
   { segment: "guidelines", label: "Brand guidelines", group: "business", aliases: ["tone", "voice", "style"] },
   { segment: "claims", label: "Approved statements", group: "business", aliases: ["claims", "approved claims"] },

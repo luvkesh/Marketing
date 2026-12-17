@@ -246,6 +246,16 @@ const MESSAGES: Record<string, string> = {
   version_conflict: "Someone changed this budget since the page loaded. Refresh the page and try again.",
   budget_retired: "This budget is retired, so it can no longer change.",
   people_only: "Only a person can set budgets.",
+  too_many_tasks: "This brand already has 20 active scheduled tasks. Pause or remove one first.",
+  invalid_params: "Some of the task's choices are not valid.",
+  invalid_timezone: "That time zone is not known. Use a name such as Asia/Kolkata or Europe/London.",
+  invalid_schedule: "That schedule is not valid. Check the day and time.",
+  unknown_kind: "That kind of task is not available.",
+  task_paused: "This task is already paused.",
+  task_active: "This task is not paused.",
+  task_removed: "This task was removed. Refresh the page.",
+  run_exists: "This task is already running. Wait a moment and refresh the page.",
+  brand_archived: "This brand is archived, so nothing in it can change.",
 };
 
 /** Turns an API problem into a message a person can act on. */
@@ -280,7 +290,7 @@ function problemDetails(code: string, detail: unknown): string[] | undefined {
   }
   if (!Array.isArray(detail)) return undefined;
   const items = detail as Record<string, unknown>[];
-  if (code === "validation_failed") {
+  if (code === "validation_failed" || code === "invalid_params") {
     return items.map(
       (d) => `${((d.loc as unknown[] | undefined) ?? []).filter((p) => p !== "body").join(".")}: ${String(d.msg ?? "")}`,
     );

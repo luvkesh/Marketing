@@ -74,6 +74,16 @@ ACTION_TYPES: Final[dict[str, ActionType]] = {
         ActionType("content.edit_published", _OWNED, _PUBLISH, public_facing=True),
         ActionType("content.delete", _OWNED, _PUBLISH, public_facing=True),
         ActionType("community.reply", frozenset({"community"}), _PUBLISH, public_facing=True),
+        # A reply in a community beyond the brand's own accounts (backlog 6.8.4): an agent's
+        # runs alone only when routine (the community rule its module checks), at L5 too; the
+        # module refuses it where the community allows no AI-written replies.
+        ActionType(
+            "community.external_reply",
+            frozenset({"community"}),
+            _PUBLISH,
+            public_facing=True,
+            routine_only=True,
+        ),
         ActionType(
             "community.hide_comment", frozenset({"community"}), _PUBLISH, public_facing=True
         ),

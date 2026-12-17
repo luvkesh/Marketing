@@ -10,6 +10,7 @@ from mos.connectors.sdk import Connector, PermanentError
 from mos.connectors.search_console import SearchConsole
 from mos.connectors.simulated import SimulatedSocial
 from mos.connectors.simulated.ads import SimulatedGoogleAds, SimulatedMetaAds
+from mos.connectors.simulated.community_posting import SimulatedCommunityPoster
 from mos.connectors.simulated.email import SimulatedEmail
 from mos.connectors.simulated.pages import SimulatedAnalytics, SimulatedSearchConsole
 from mos.connectors.simulated.publishing import TWINS, SimulatedPublisher
@@ -38,6 +39,7 @@ def connectors() -> dict[str, Connector]:
         SimulatedMetaAds(),
         SimulatedGoogleAds(),
         *review_twins(),
+        *(SimulatedCommunityPoster(channel) for channel in ("reddit", "discord")),
     ]
     return {c.profile.platform: c for c in available}
 

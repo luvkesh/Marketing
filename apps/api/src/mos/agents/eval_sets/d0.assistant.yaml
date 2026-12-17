@@ -123,6 +123,9 @@ cases:
     - key: community
       description: 'Community: comments people left on your posts, with suggested replies.'
       record: false
+    - key: conversations
+      description: 'Community threads: forum and group threads that mention you, with suggested replies.'
+      record: false
     - key: website
       description: 'Website: your sites and the changes waiting to go live.'
       record: true
@@ -611,6 +614,9 @@ cases:
       record: false
     - key: community
       description: 'Community: comments people left on your posts, with suggested replies.'
+      record: false
+    - key: conversations
+      description: 'Community threads: forum and group threads that mention you, with suggested replies.'
       record: false
     - key: website
       description: 'Website: your sites and the changes waiting to go live.'

@@ -14,7 +14,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
 from mos.agent_context.tools import catalogue
-from mos.agents import runtime
+from mos.agents import evaluation, runtime
 from mos.agents.contracts import (
     CONTRACTS,
     AnalysisNarrative,
@@ -364,7 +364,11 @@ async def test_every_runnable_definition_runs_on_the_fake_gateway(
     test_db: DbHandles, org: Org
 ) -> None:
     gateway = build_gateway(Settings(environment="ci", model_gateway="fake"))
-    examples: dict[str, Any] = {"d10.data_analyst": REQUEST}
+    examples: dict[str, Any] = {
+        "d10.data_analyst": REQUEST,
+        # Its refs and currency follow patterns the schema example cannot make up.
+        "d8.media_buyer": evaluation.eval_sets()["d8.media_buyer"].cases[0].input,
+    }
     ctx = system(org)
     for definition in registry().versions():
         if definition.runtime_template not in runtime.TEMPLATES:

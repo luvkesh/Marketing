@@ -2954,6 +2954,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/opportunities/{opportunity_id}/trend-page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Trend Page */
+        get: operations["get_trend_page_api_v1_orgs__org_id__brands__brand_id__opportunities__opportunity_id__trend_page_get"];
+        put?: never;
+        /**
+         * Start Trend Page
+         * @description Plans a blog post on the site for a trend opportunity (new or accepted; it becomes
+         *     planned) and drafts its brief from the trend. One per opportunity (409
+         *     ``page_exists``).
+         */
+        post: operations["start_trend_page_api_v1_orgs__org_id__brands__brand_id__opportunities__opportunity_id__trend_page_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/opportunities/{opportunity_id}/trend-page/proceed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Proceed Trend Page
+         * @description Does the next step that needs no decision, as the person asking (409 ``waiting``
+         *     while a person has to decide or a writer is at work).
+         */
+        post: operations["proceed_trend_page_api_v1_orgs__org_id__brands__brand_id__opportunities__opportunity_id__trend_page_proceed_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/opportunity-suggestions": {
         parameters: {
             query?: never;
@@ -4730,6 +4774,26 @@ export interface paths {
          *     brands. 422 ``invalid_email`` or ``invalid_phone``.
          */
         post: operations["suppress_api_v1_orgs__org_id__brands__brand_id__suppressions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/trend-pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Trend Pages
+         * @description Newest first, each with its stage.
+         */
+        get: operations["list_trend_pages_api_v1_orgs__org_id__brands__brand_id__trend_pages_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -16721,6 +16785,117 @@ export interface components {
             /** Term */
             term: string;
         };
+        /** TrendPageIn */
+        TrendPageIn: {
+            /** Audience Segment Id */
+            audience_segment_id?: string | null;
+            /**
+             * Kpi Key
+             * @default page_clicks
+             */
+            kpi_key: string;
+            /**
+             * Objective Id
+             * @description Default: the first objective the opportunity names.
+             */
+            objective_id?: string | null;
+            /**
+             * Planned Local
+             * @description Wall-clock time in the brand's time zone. Default: the next full hour.
+             */
+            planned_local?: string | null;
+            /**
+             * Site Id
+             * Format: uuid
+             */
+            site_id: string;
+        };
+        /** TrendPageOut */
+        TrendPageOut: {
+            /** Adaptation Id */
+            adaptation_id: string | null;
+            /** Adaptation Status */
+            adaptation_status: string | null;
+            /** Brief Id */
+            brief_id: string | null;
+            /** Brief Status */
+            brief_status: string | null;
+            /**
+             * Calendar Entry Id
+             * Format: uuid
+             */
+            calendar_entry_id: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Evidence
+             * @description The trend's numbers in words.
+             */
+            evidence: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Master Content Id */
+            master_content_id: string | null;
+            /** Master Status */
+            master_status: string | null;
+            /**
+             * Next Step
+             * @description What going on does now; null while it waits.
+             */
+            next_step: string | null;
+            /**
+             * Opportunity Id
+             * Format: uuid
+             */
+            opportunity_id: string;
+            /** Path */
+            path: string | null;
+            /** Post Production Id */
+            post_production_id: string | null;
+            /** Production Id */
+            production_id: string | null;
+            /** Site Change Id */
+            site_change_id: string | null;
+            /** Site Change Status */
+            site_change_status: string | null;
+            /**
+             * Site Id
+             * Format: uuid
+             */
+            site_id: string;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "brief_draft" | "brief_review" | "brief_rejected" | "content_to_write" | "content_writing" | "content_review" | "post_to_write" | "post_writing" | "post_review" | "page_to_draft" | "page_draft" | "page_review" | "page_checks_failed" | "page_rejected" | "page_approved" | "going_live" | "live" | "page_failed" | "taken_down" | "cancelled";
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Started By
+             * Format: uuid
+             */
+            started_by: string;
+            /** Topic */
+            topic: string;
+            /**
+             * Url
+             * @description The page's public address once verified.
+             */
+            url: string | null;
+            /** Verified At */
+            verified_at: string | null;
+            /**
+             * Waiting
+             * @description What it waits for, in words.
+             */
+            waiting: string | null;
+        };
         /** TriageOut */
         TriageOut: {
             /** Agent Execution Id */
@@ -24612,6 +24787,109 @@ export interface operations {
             };
         };
     };
+    get_trend_page_api_v1_orgs__org_id__brands__brand_id__opportunities__opportunity_id__trend_page_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                opportunity_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrendPageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_trend_page_api_v1_orgs__org_id__brands__brand_id__opportunities__opportunity_id__trend_page_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                opportunity_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrendPageIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrendPageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    proceed_trend_page_api_v1_orgs__org_id__brands__brand_id__opportunities__opportunity_id__trend_page_proceed_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                opportunity_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrendPageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_suggestions_api_v1_orgs__org_id__brands__brand_id__opportunity_suggestions_get: {
         parameters: {
             query?: {
@@ -28562,6 +28840,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SuppressedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_trend_pages_api_v1_orgs__org_id__brands__brand_id__trend_pages_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrendPageOut"][];
                 };
             };
             /** @description Validation Error */

@@ -1432,6 +1432,62 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-platforms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Community Platforms
+         * @description Where a community can be watched, in each realm, or what is missing first.
+         */
+        get: operations["community_platforms_api_v1_orgs__org_id__brands__brand_id__community_platforms_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Sources */
+        get: operations["list_sources_api_v1_orgs__org_id__brands__brand_id__community_sources_get"];
+        put?: never;
+        /** Add Source */
+        post: operations["add_source_api_v1_orgs__org_id__brands__brand_id__community_sources_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-sources/{source_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Source */
+        get: operations["get_source_api_v1_orgs__org_id__brands__brand_id__community_sources__source_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change Source */
+        patch: operations["change_source_api_v1_orgs__org_id__brands__brand_id__community_sources__source_id__patch"];
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/competitors": {
         parameters: {
             query?: never;
@@ -8928,7 +8984,7 @@ export interface components {
              * @description The provider responses, stored unchanged.
              */
             runs: components["schemas"]["SyncRunOut"][];
-            source: components["schemas"]["SourceOut"] | null;
+            source: components["schemas"]["mos__api__measurement_routes__SourceOut"] | null;
             /** Values */
             values: components["schemas"]["MetricValue"][];
         };
@@ -9178,7 +9234,7 @@ export interface components {
             /** Runs */
             runs: components["schemas"]["SyncRunOut"][];
             /** Sources */
-            sources: components["schemas"]["SourceOut"][];
+            sources: components["schemas"]["mos__api__measurement_routes__SourceOut"][];
         };
         /** FactIn */
         FactIn: {
@@ -11175,6 +11231,17 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** PlaceOut */
+        PlaceOut: {
+            /** Example */
+            example: string;
+            /** Label */
+            label: string;
+            /** Pattern */
+            pattern: string;
+            /** Required */
+            required: boolean;
+        };
         /** PlacementOut */
         PlacementOut: {
             /** Channel */
@@ -11260,6 +11327,39 @@ export interface components {
             time: string;
             /** Topic */
             topic: string;
+        };
+        /** PlatformOut */
+        PlatformOut: {
+            /**
+             * Ai Replies
+             * @description False where AI-written answers are banned.
+             */
+            ai_replies: boolean | null;
+            /** Available */
+            available: boolean;
+            /**
+             * Missing
+             * @description What the owner must supply first, if anything.
+             */
+            missing: string | null;
+            /** Name */
+            name: string | null;
+            place: components["schemas"]["PlaceOut"] | null;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "reddit" | "discord" | "stackexchange" | "hackernews" | "web";
+            /**
+             * Posting
+             * @description api: replies go through the platform's API once approved; person: a person posts the draft and pastes the link.
+             */
+            posting: ("api" | "person") | null;
+            /**
+             * Realm
+             * @enum {string}
+             */
+            realm: "live" | "demo";
         };
         /** PlatformPublishingOut */
         PlatformPublishingOut: {
@@ -11366,7 +11466,7 @@ export interface components {
              * @description The platform responses, stored unchanged.
              */
             runs: components["schemas"]["SyncRunOut"][];
-            source: components["schemas"]["SourceOut"] | null;
+            source: components["schemas"]["mos__api__measurement_routes__SourceOut"] | null;
             /** Values */
             values: components["schemas"]["MetricValue"][];
         };
@@ -12961,6 +13061,34 @@ export interface components {
             /** When */
             when: components["schemas"]["CostAbove"] | components["schemas"]["OutsideHours"] | components["schemas"]["ContainsTerms"] | components["schemas"]["NumberAbove-Output"];
         };
+        /** RulesIn */
+        RulesIn: {
+            /**
+             * Ai Replies Allowed
+             * @description The community allows AI-written replies.
+             */
+            ai_replies_allowed: boolean;
+            /**
+             * Daily Reply Cap
+             * @default 3
+             */
+            daily_reply_cap: number;
+            /**
+             * Links Allowed
+             * @description The community allows links in replies.
+             */
+            links_allowed: boolean;
+            /**
+             * Note
+             * @description The rules as written there.
+             */
+            note?: string | null;
+            /**
+             * Replies Welcome
+             * @description The community welcomes replies from brands.
+             */
+            replies_welcome: boolean;
+        };
         /** RunDetailOut */
         RunDetailOut: {
             /** Can Pause */
@@ -14036,75 +14164,13 @@ export interface components {
             /** Url */
             url: string;
         };
-        /** SourceIn */
-        SourceIn: {
-            /** Account Ref */
-            account_ref?: string | null;
-            /** Channel */
-            channel?: string | null;
-            /**
-             * Data Realm
-             * @description Simulated sources are always demo; others default to live.
-             */
-            data_realm?: ("live" | "test") | null;
-            /** Freshness Sla Hours */
-            freshness_sla_hours?: number | null;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "manual" | "simulated";
-            /** Name */
-            name: string;
-            /**
-             * Settlement Days
-             * @default 0
-             */
-            settlement_days: number;
-        };
-        /** SourceOut */
-        SourceOut: {
-            /** Account Ref */
-            account_ref: string | null;
-            /** Channel */
-            channel: string | null;
-            /** Connector */
-            connector: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Data Realm */
-            data_realm: string;
-            /**
-             * Freshness
-             * @description fresh, stale (no sync within the SLA), never_synced, or no_sla.
-             * @enum {string}
-             */
-            freshness: "fresh" | "stale" | "never_synced" | "no_sla";
-            /** Freshness Sla Hours */
-            freshness_sla_hours: number | null;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Kind */
-            kind: string;
-            /** Last Synced At */
-            last_synced_at: string | null;
-            /** Name */
-            name: string;
-            /** Settlement Days */
-            settlement_days: number;
-            /**
-             * Stale Since
-             * @description The last sync plus the SLA, when stale.
-             */
-            stale_since: string | null;
+        /** SourceChangeIn */
+        SourceChangeIn: {
+            rules?: components["schemas"]["RulesIn"] | null;
             /** Status */
-            status: string;
+            status?: ("active" | "paused") | null;
+            /** Terms */
+            terms?: string[] | null;
         };
         /** SpendCheckOut */
         SpendCheckOut: {
@@ -15685,6 +15751,88 @@ export interface components {
              */
             without_evidence: number;
         };
+        /** SourceIn */
+        mos__api__conversation_routes__SourceIn: {
+            /** Name */
+            name: string;
+            /** Place */
+            place?: string | null;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "reddit" | "discord" | "stackexchange" | "hackernews" | "web";
+            /**
+             * Realm
+             * @default live
+             * @enum {string}
+             */
+            realm: "live" | "demo";
+            rules: components["schemas"]["RulesIn"];
+            /** Terms */
+            terms?: string[];
+        };
+        /** SourceOut */
+        mos__api__conversation_routes__SourceOut: {
+            /** Ai Replies Allowed */
+            ai_replies_allowed: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /** Daily Reply Cap */
+            daily_reply_cap: number;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Links Allowed */
+            links_allowed: boolean;
+            /** Name */
+            name: string;
+            /** Place */
+            place: string | null;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "reddit" | "discord" | "stackexchange" | "hackernews" | "web";
+            /**
+             * Reader
+             * @description The read connector it is read with.
+             */
+            reader: string;
+            /** Replies Welcome */
+            replies_welcome: boolean;
+            /** Rules Note */
+            rules_note: string | null;
+            /**
+             * Rules Set At
+             * Format: date-time
+             */
+            rules_set_at: string;
+            /**
+             * Rules Set By
+             * Format: uuid
+             */
+            rules_set_by: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused";
+            /** Terms */
+            terms: string[];
+        };
         /** DecisionIn */
         mos__api__governance_routes__DecisionIn: {
             /**
@@ -15713,6 +15861,76 @@ export interface components {
             query: string;
             /** Results */
             results: components["schemas"]["SearchHit"][];
+        };
+        /** SourceIn */
+        mos__api__measurement_routes__SourceIn: {
+            /** Account Ref */
+            account_ref?: string | null;
+            /** Channel */
+            channel?: string | null;
+            /**
+             * Data Realm
+             * @description Simulated sources are always demo; others default to live.
+             */
+            data_realm?: ("live" | "test") | null;
+            /** Freshness Sla Hours */
+            freshness_sla_hours?: number | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "manual" | "simulated";
+            /** Name */
+            name: string;
+            /**
+             * Settlement Days
+             * @default 0
+             */
+            settlement_days: number;
+        };
+        /** SourceOut */
+        mos__api__measurement_routes__SourceOut: {
+            /** Account Ref */
+            account_ref: string | null;
+            /** Channel */
+            channel: string | null;
+            /** Connector */
+            connector: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Freshness
+             * @description fresh, stale (no sync within the SLA), never_synced, or no_sla.
+             * @enum {string}
+             */
+            freshness: "fresh" | "stale" | "never_synced" | "no_sla";
+            /** Freshness Sla Hours */
+            freshness_sla_hours: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Last Synced At */
+            last_synced_at: string | null;
+            /** Name */
+            name: string;
+            /** Settlement Days */
+            settlement_days: number;
+            /**
+             * Stale Since
+             * @description The last sync plus the SLA, when stale.
+             */
+            stale_since: string | null;
+            /** Status */
+            status: string;
         };
         /** TargetIn */
         mos__api__objective_routes__TargetIn: {
@@ -18961,6 +19179,176 @@ export interface operations {
             };
         };
     };
+    community_platforms_api_v1_orgs__org_id__brands__brand_id__community_platforms_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_sources_api_v1_orgs__org_id__brands__brand_id__community_sources_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__conversation_routes__SourceOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_source_api_v1_orgs__org_id__brands__brand_id__community_sources_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["mos__api__conversation_routes__SourceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__conversation_routes__SourceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_source_api_v1_orgs__org_id__brands__brand_id__community_sources__source_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__conversation_routes__SourceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_source_api_v1_orgs__org_id__brands__brand_id__community_sources__source_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SourceChangeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__conversation_routes__SourceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_competitors_api_v1_orgs__org_id__brands__brand_id__competitors_get: {
         parameters: {
             query?: never;
@@ -21373,7 +21761,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SourceOut"][];
+                    "application/json": components["schemas"]["mos__api__measurement_routes__SourceOut"][];
                 };
             };
             /** @description Validation Error */
@@ -21399,7 +21787,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SourceIn"];
+                "application/json": components["schemas"]["mos__api__measurement_routes__SourceIn"];
             };
         };
         responses: {
@@ -21409,7 +21797,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SourceOut"];
+                    "application/json": components["schemas"]["mos__api__measurement_routes__SourceOut"];
                 };
             };
             /** @description Validation Error */

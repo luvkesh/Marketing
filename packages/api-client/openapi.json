@@ -9938,7 +9938,7 @@
           "source": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/SourceOut"
+                "$ref": "#/components/schemas/mos__api__measurement_routes__SourceOut"
               },
               {
                 "type": "null"
@@ -10668,7 +10668,7 @@
           },
           "sources": {
             "items": {
-              "$ref": "#/components/schemas/SourceOut"
+              "$ref": "#/components/schemas/mos__api__measurement_routes__SourceOut"
             },
             "title": "Sources",
             "type": "array"
@@ -16031,6 +16031,34 @@
         "title": "PillarOut",
         "type": "object"
       },
+      "PlaceOut": {
+        "properties": {
+          "example": {
+            "title": "Example",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "pattern": {
+            "title": "Pattern",
+            "type": "string"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "label",
+          "pattern",
+          "required",
+          "example"
+        ],
+        "title": "PlaceOut",
+        "type": "object"
+      },
       "PlacementOut": {
         "properties": {
           "channel": {
@@ -16241,6 +16269,106 @@
           "issues"
         ],
         "title": "PlannedItemOut",
+        "type": "object"
+      },
+      "PlatformOut": {
+        "properties": {
+          "ai_replies": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "False where AI-written answers are banned.",
+            "title": "Ai Replies"
+          },
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "missing": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the owner must supply first, if anything.",
+            "title": "Missing"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlaceOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "platform": {
+            "enum": [
+              "reddit",
+              "discord",
+              "stackexchange",
+              "hackernews",
+              "web"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "posting": {
+            "anyOf": [
+              {
+                "enum": [
+                  "api",
+                  "person"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "api: replies go through the platform's API once approved; person: a person posts the draft and pastes the link.",
+            "title": "Posting"
+          },
+          "realm": {
+            "enum": [
+              "live",
+              "demo"
+            ],
+            "title": "Realm",
+            "type": "string"
+          }
+        },
+        "required": [
+          "platform",
+          "realm",
+          "available",
+          "name",
+          "place",
+          "posting",
+          "ai_replies",
+          "missing"
+        ],
+        "title": "PlatformOut",
         "type": "object"
       },
       "PlatformPublishingOut": {
@@ -16540,7 +16668,7 @@
           "source": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/SourceOut"
+                "$ref": "#/components/schemas/mos__api__measurement_routes__SourceOut"
               },
               {
                 "type": "null"
@@ -20686,6 +20814,53 @@
         "title": "Rule",
         "type": "object"
       },
+      "RulesIn": {
+        "additionalProperties": false,
+        "properties": {
+          "ai_replies_allowed": {
+            "description": "The community allows AI-written replies.",
+            "title": "Ai Replies Allowed",
+            "type": "boolean"
+          },
+          "daily_reply_cap": {
+            "default": 3,
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Daily Reply Cap",
+            "type": "integer"
+          },
+          "links_allowed": {
+            "description": "The community allows links in replies.",
+            "title": "Links Allowed",
+            "type": "boolean"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The rules as written there.",
+            "title": "Note"
+          },
+          "replies_welcome": {
+            "description": "The community welcomes replies from brands.",
+            "title": "Replies Welcome",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "links_allowed",
+          "replies_welcome",
+          "ai_replies_allowed"
+        ],
+        "title": "RulesIn",
+        "type": "object"
+      },
       "RunDetailOut": {
         "properties": {
           "can_pause": {
@@ -23366,41 +23541,25 @@
         "title": "SnapshotOut",
         "type": "object"
       },
-      "SourceIn": {
+      "SourceChangeIn": {
         "additionalProperties": false,
         "properties": {
-          "account_ref": {
+          "rules": {
             "anyOf": [
               {
-                "maxLength": 200,
-                "type": "string"
+                "$ref": "#/components/schemas/RulesIn"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Account Ref"
+            ]
           },
-          "channel": {
-            "anyOf": [
-              {
-                "maxLength": 40,
-                "minLength": 1,
-                "pattern": "^[a-z0-9_.:-]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Channel"
-          },
-          "data_realm": {
+          "status": {
             "anyOf": [
               {
                 "enum": [
-                  "live",
-                  "test"
+                  "active",
+                  "paused"
                 ],
                 "type": "string"
               },
@@ -23408,181 +23567,27 @@
                 "type": "null"
               }
             ],
-            "description": "Simulated sources are always demo; others default to live.",
-            "title": "Data Realm"
+            "title": "Status"
           },
-          "freshness_sla_hours": {
+          "terms": {
             "anyOf": [
               {
-                "maximum": 744.0,
-                "minimum": 1.0,
-                "type": "integer"
+                "items": {
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 10,
+                "type": "array"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Freshness Sla Hours"
-          },
-          "kind": {
-            "enum": [
-              "manual",
-              "simulated"
-            ],
-            "title": "Kind",
-            "type": "string"
-          },
-          "name": {
-            "maxLength": 200,
-            "minLength": 1,
-            "title": "Name",
-            "type": "string"
-          },
-          "settlement_days": {
-            "default": 0,
-            "maximum": 90.0,
-            "minimum": 0.0,
-            "title": "Settlement Days",
-            "type": "integer"
+            "title": "Terms"
           }
         },
-        "required": [
-          "kind",
-          "name"
-        ],
-        "title": "SourceIn",
-        "type": "object"
-      },
-      "SourceOut": {
-        "properties": {
-          "account_ref": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Account Ref"
-          },
-          "channel": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Channel"
-          },
-          "connector": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Connector"
-          },
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "data_realm": {
-            "title": "Data Realm",
-            "type": "string"
-          },
-          "freshness": {
-            "description": "fresh, stale (no sync within the SLA), never_synced, or no_sla.",
-            "enum": [
-              "fresh",
-              "stale",
-              "never_synced",
-              "no_sla"
-            ],
-            "title": "Freshness",
-            "type": "string"
-          },
-          "freshness_sla_hours": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Freshness Sla Hours"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "kind": {
-            "title": "Kind",
-            "type": "string"
-          },
-          "last_synced_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Last Synced At"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          },
-          "settlement_days": {
-            "title": "Settlement Days",
-            "type": "integer"
-          },
-          "stale_since": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The last sync plus the SLA, when stale.",
-            "title": "Stale Since"
-          },
-          "status": {
-            "title": "Status",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "kind",
-          "name",
-          "channel",
-          "account_ref",
-          "connector",
-          "status",
-          "data_realm",
-          "settlement_days",
-          "freshness_sla_hours",
-          "created_at",
-          "last_synced_at",
-          "freshness",
-          "stale_since"
-        ],
-        "title": "SourceOut",
+        "title": "SourceChangeIn",
         "type": "object"
       },
       "SpendCheckOut": {
@@ -27280,6 +27285,196 @@
         "title": "ImportOut",
         "type": "object"
       },
+      "mos__api__conversation_routes__SourceIn": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place"
+          },
+          "platform": {
+            "enum": [
+              "reddit",
+              "discord",
+              "stackexchange",
+              "hackernews",
+              "web"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "realm": {
+            "default": "live",
+            "enum": [
+              "live",
+              "demo"
+            ],
+            "title": "Realm",
+            "type": "string"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/RulesIn"
+          },
+          "terms": {
+            "items": {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Terms",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "platform",
+          "rules"
+        ],
+        "title": "SourceIn",
+        "type": "object"
+      },
+      "mos__api__conversation_routes__SourceOut": {
+        "properties": {
+          "ai_replies_allowed": {
+            "title": "Ai Replies Allowed",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "format": "uuid",
+            "title": "Created By",
+            "type": "string"
+          },
+          "daily_reply_cap": {
+            "title": "Daily Reply Cap",
+            "type": "integer"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "links_allowed": {
+            "title": "Links Allowed",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place"
+          },
+          "platform": {
+            "enum": [
+              "reddit",
+              "discord",
+              "stackexchange",
+              "hackernews",
+              "web"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "reader": {
+            "description": "The read connector it is read with.",
+            "title": "Reader",
+            "type": "string"
+          },
+          "replies_welcome": {
+            "title": "Replies Welcome",
+            "type": "boolean"
+          },
+          "rules_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rules Note"
+          },
+          "rules_set_at": {
+            "format": "date-time",
+            "title": "Rules Set At",
+            "type": "string"
+          },
+          "rules_set_by": {
+            "format": "uuid",
+            "title": "Rules Set By",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "paused"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "terms": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Terms",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "platform",
+          "reader",
+          "place",
+          "terms",
+          "links_allowed",
+          "replies_welcome",
+          "ai_replies_allowed",
+          "rules_note",
+          "daily_reply_cap",
+          "rules_set_by",
+          "rules_set_at",
+          "status",
+          "data_realm",
+          "created_by",
+          "created_at"
+        ],
+        "title": "SourceOut",
+        "type": "object"
+      },
       "mos__api__governance_routes__DecisionIn": {
         "additionalProperties": false,
         "properties": {
@@ -27353,6 +27548,225 @@
           "results"
         ],
         "title": "SearchOut",
+        "type": "object"
+      },
+      "mos__api__measurement_routes__SourceIn": {
+        "additionalProperties": false,
+        "properties": {
+          "account_ref": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Ref"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 1,
+                "pattern": "^[a-z0-9_.:-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "data_realm": {
+            "anyOf": [
+              {
+                "enum": [
+                  "live",
+                  "test"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Simulated sources are always demo; others default to live.",
+            "title": "Data Realm"
+          },
+          "freshness_sla_hours": {
+            "anyOf": [
+              {
+                "maximum": 744.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Freshness Sla Hours"
+          },
+          "kind": {
+            "enum": [
+              "manual",
+              "simulated"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "settlement_days": {
+            "default": 0,
+            "maximum": 90.0,
+            "minimum": 0.0,
+            "title": "Settlement Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "name"
+        ],
+        "title": "SourceIn",
+        "type": "object"
+      },
+      "mos__api__measurement_routes__SourceOut": {
+        "properties": {
+          "account_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Ref"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "connector": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Connector"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "freshness": {
+            "description": "fresh, stale (no sync within the SLA), never_synced, or no_sla.",
+            "enum": [
+              "fresh",
+              "stale",
+              "never_synced",
+              "no_sla"
+            ],
+            "title": "Freshness",
+            "type": "string"
+          },
+          "freshness_sla_hours": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Freshness Sla Hours"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "last_synced_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Synced At"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "settlement_days": {
+            "title": "Settlement Days",
+            "type": "integer"
+          },
+          "stale_since": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The last sync plus the SLA, when stale.",
+            "title": "Stale Since"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "channel",
+          "account_ref",
+          "connector",
+          "status",
+          "data_realm",
+          "settlement_days",
+          "freshness_sla_hours",
+          "created_at",
+          "last_synced_at",
+          "freshness",
+          "stale_since"
+        ],
+        "title": "SourceOut",
         "type": "object"
       },
       "mos__api__objective_routes__TargetIn": {
@@ -34412,6 +34826,341 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-platforms": {
+      "get": {
+        "description": "Where a community can be watched, in each realm, or what is missing first.",
+        "operationId": "community_platforms_api_v1_orgs__org_id__brands__brand_id__community_platforms_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PlatformOut"
+                  },
+                  "title": "Response Community Platforms Api V1 Orgs  Org Id  Brands  Brand Id  Community Platforms Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Community Platforms",
+        "tags": [
+          "conversations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-sources": {
+      "get": {
+        "operationId": "list_sources_api_v1_orgs__org_id__brands__brand_id__community_sources_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/mos__api__conversation_routes__SourceOut"
+                  },
+                  "title": "Response List Sources Api V1 Orgs  Org Id  Brands  Brand Id  Community Sources Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Sources",
+        "tags": [
+          "conversations"
+        ]
+      },
+      "post": {
+        "operationId": "add_source_api_v1_orgs__org_id__brands__brand_id__community_sources_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mos__api__conversation_routes__SourceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mos__api__conversation_routes__SourceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Source",
+        "tags": [
+          "conversations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-sources/{source_id}": {
+      "get": {
+        "operationId": "get_source_api_v1_orgs__org_id__brands__brand_id__community_sources__source_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Source Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mos__api__conversation_routes__SourceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Source",
+        "tags": [
+          "conversations"
+        ]
+      },
+      "patch": {
+        "operationId": "change_source_api_v1_orgs__org_id__brands__brand_id__community_sources__source_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Source Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SourceChangeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mos__api__conversation_routes__SourceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Source",
+        "tags": [
+          "conversations"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/competitors": {
       "get": {
         "operationId": "list_competitors_api_v1_orgs__org_id__brands__brand_id__competitors_get",
@@ -39622,7 +40371,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/SourceOut"
+                    "$ref": "#/components/schemas/mos__api__measurement_routes__SourceOut"
                   },
                   "title": "Response List Sources Api V1 Orgs  Org Id  Brands  Brand Id  Measurement Sources Get",
                   "type": "array"
@@ -39680,7 +40429,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SourceIn"
+                "$ref": "#/components/schemas/mos__api__measurement_routes__SourceIn"
               }
             }
           },
@@ -39691,7 +40440,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SourceOut"
+                  "$ref": "#/components/schemas/mos__api__measurement_routes__SourceOut"
                 }
               }
             },

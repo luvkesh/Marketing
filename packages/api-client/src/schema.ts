@@ -1837,6 +1837,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Drafts */
+        get: operations["list_drafts_api_v1_orgs__org_id__brands__brand_id__community_drafts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-drafts/{draft_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Draft */
+        get: operations["get_draft_api_v1_orgs__org_id__brands__brand_id__community_drafts__draft_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change Draft */
+        patch: operations["change_draft_api_v1_orgs__org_id__brands__brand_id__community_drafts__draft_id__patch"];
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/community-platforms": {
         parameters: {
             query?: never;
@@ -1945,6 +1980,26 @@ export interface paths {
         get: operations["get_thread_api_v1_orgs__org_id__brands__brand_id__community_threads__thread_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-threads/{thread_id}/drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Write Draft
+         * @description A person's draft reply; the QA checks run as it is saved.
+         */
+        post: operations["write_draft_api_v1_orgs__org_id__brands__brand_id__community_threads__thread_id__drafts_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9707,6 +9762,75 @@ export interface components {
              */
             days: number;
         };
+        /** CommunityDraftChangeIn */
+        CommunityDraftChangeIn: {
+            /** Claim Ids */
+            claim_ids?: string[] | null;
+            /** Status */
+            status?: ("draft" | "discarded") | null;
+            /** Text */
+            text?: string | null;
+        };
+        /** CommunityDraftIn */
+        CommunityDraftIn: {
+            /** Claim Ids */
+            claim_ids?: string[];
+            /** Text */
+            text: string;
+        };
+        /** CommunityDraftOut */
+        CommunityDraftOut: {
+            /** Agent Execution Id */
+            agent_execution_id: string | null;
+            /** Claim Ids */
+            claim_ids: string[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /** Edited By */
+            edited_by: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            qa: components["schemas"]["CommunityQaOut"];
+            /**
+             * Qa At
+             * Format: date-time
+             */
+            qa_at: string;
+            /** Qa Passed */
+            qa_passed: boolean;
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "discarded" | "used";
+            /** Text */
+            text: string;
+            /**
+             * Thread Id
+             * Format: uuid
+             */
+            thread_id: string;
+            /**
+             * Written By
+             * @enum {string}
+             */
+            written_by: "person" | "agent";
+        };
         /** CommunityFoundOut */
         CommunityFoundOut: {
             /**
@@ -9767,6 +9891,22 @@ export interface components {
              * @enum {string}
              */
             realm: "live" | "demo";
+        };
+        /** CommunityQaFinding */
+        CommunityQaFinding: {
+            /** Check */
+            check: string;
+            /** Detail */
+            detail: string;
+        };
+        /** CommunityQaOut */
+        CommunityQaOut: {
+            /** Checks */
+            checks: string[];
+            /** Findings */
+            findings: components["schemas"]["CommunityQaFinding"][];
+            /** Passed */
+            passed: boolean;
         };
         /** CommunityRulesIn */
         CommunityRulesIn: {
@@ -23843,6 +23983,110 @@ export interface operations {
             };
         };
     };
+    list_drafts_api_v1_orgs__org_id__brands__brand_id__community_drafts_get: {
+        parameters: {
+            query?: {
+                thread_id?: string | null;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityDraftOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_draft_api_v1_orgs__org_id__brands__brand_id__community_drafts__draft_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityDraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_draft_api_v1_orgs__org_id__brands__brand_id__community_drafts__draft_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommunityDraftChangeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityDraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     community_platforms_api_v1_orgs__org_id__brands__brand_id__community_platforms_get: {
         parameters: {
             query?: never;
@@ -24107,6 +24351,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CommunityThreadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    write_draft_api_v1_orgs__org_id__brands__brand_id__community_threads__thread_id__drafts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                thread_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommunityDraftIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityDraftOut"];
                 };
             };
             /** @description Validation Error */

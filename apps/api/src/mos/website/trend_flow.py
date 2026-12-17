@@ -24,6 +24,20 @@ and with their permissions as they are then:
 Every decision stays a person's, as for any content: approving the brief, the master
 content, the blog post and the page, each by someone other than its writer. ``proceed``
 never approves anything and is refused (409 ``waiting``) while a person has to decide.
+
+Auto-live (backlog 6.9.3). Once a person approves the brief, the content or the blog post,
+``after_approval`` does the steps that follow in the name of the person who started the
+page (with their permissions as they are then), up to the page in review. When a page sent
+for review (by it or by ``proceed``) passed its checks, the brand's autonomy level for
+``website.publish_new_page`` (website_seo, website) is at least L2 and the SEO agent has an
+active version delegated that action, the page is
+asked to go live in the agent's name (``publishing.request_live``) without a person's
+approval of the change: the gateway decides, in code. At L4 a new blog post whose checks
+passed is routine and goes out; at L2 and L3 it waits for a person's approval in the
+approvals queue; at L1, or without the agent, it waits in review for a person as any page.
+The site's daily quota of trend pages is one of the page's checks (``trend_quota@1``): a
+page over it fails them, waits (stage ``over_quota``), and is drafted again by ``proceed``
+once the quota allows.
 """
 
 from dataclasses import dataclass
@@ -34,6 +48,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from mos.agents.registry import registry as agent_registry
 from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
@@ -47,6 +62,8 @@ from mos.creative.models import (
     ContentProduction,
     MasterContent,
 )
+from mos.governance import service as governance
+from mos.iam import service as iam
 from mos.opportunities import service as opportunities
 from mos.opportunities.models import ContentOpportunity
 from mos.planning import calendar
@@ -60,6 +77,13 @@ from mos.website.models import IN_FLIGHT, Site, SiteChange, TrendPage
 CHANNEL: Final = "website"
 FORMAT: Final = "blog_post"
 DEFAULT_KPI: Final = "page_clicks"
+# The agent a trend page goes live in the name of, under the brand's autonomy setting.
+AGENT: Final = "d7.seo_strategist"
+LIVE_ACTION: Final = "website.publish_new_page"
+# Lowest level at which a page is asked to go live without a person's approval of the
+# change (L2 and L3 then wait for an approval in the approvals queue; L1 is advisory).
+AUTO_FROM_LEVEL: Final = 2
+QUOTA_CHECK: Final = "trend_quota"
 MAX_LISTED: Final = 200
 # A stage and what it waits for. "next" stages are what ``proceed`` does; the others wait
 # for a person's decision or for a writer at work.
@@ -77,6 +101,7 @@ STAGES: Final = (
     "page_draft",
     "page_review",
     "page_checks_failed",
+    "over_quota",
     "page_rejected",
     "page_approved",
     "going_live",
@@ -94,7 +119,10 @@ NEXT_STEPS: Final = {
     "page_draft": "send the page for review",
     "page_approved": "publish the page",
     "page_failed": "draft the page again and send it for review",
+    "over_quota": "draft the page again and send it for review",
 }
+# What ``after_approval`` does by itself; publishing is asked separately (``_go_live``).
+AUTO_STEPS: Final = ("content_to_write", "post_to_write", "page_to_draft", "page_draft")
 _WAITING: Final = {
     "brief_review": "A person other than its writer approves or rejects the brief.",
     "brief_rejected": "The brief was rejected: write a new version of it.",
@@ -149,12 +177,24 @@ def _needs(ctx: OrgContext, permission: str) -> None:
         raise ProblemError(403, "forbidden", f"this step needs '{permission}'")
 
 
+def _evidence(signal: TrendSignal) -> str:
+    """The trend's numbers for the brief's notes, without its growth percentage: the brief's
+    figure check allows a percentage only from an approved claim (``figures_from_claims``)."""
+    if signal.kind == "rising":
+        return (
+            f"Search Console showed “{signal.term}” {signal.current_value} times from "
+            f"{signal.current_start} to {signal.current_end}, against "
+            f"{signal.previous_value} times the week before."
+        )
+    return sentence(signal)
+
+
 def brief_values(opportunity: ContentOpportunity, signal: TrendSignal | None) -> dict[str, object]:
     """The first brief of a trend page, from the trend (see the module docstring)."""
     term = signal.term if signal is not None else opportunity.topic
-    evidence = sentence(signal) if signal is not None else opportunity.description
+    evidence = _evidence(signal) if signal is not None else ""
     notes = (
-        f"A page for a trend in the site's own search numbers. {evidence}\n\n"
+        f"A page for a trend in the site's own search numbers. {evidence}".strip() + "\n\n"
         f"Write it for people searching “{term}”: say what the page answers in the title and "
         "the first paragraph, then answer it. Every figure, price or promise needs an "
         "approved claim. Before it goes out, the page is checked against the site's own "
@@ -382,8 +422,12 @@ def _change_stage(change: SiteChange | None) -> str:
     if change is None:
         return "page_to_draft"
     if change.status == "in_review":
-        passed = change.qa is not None and change.qa.get("outcome") == "passed"
-        return "page_review" if passed else "page_checks_failed"
+        if change.qa is not None and change.qa.get("outcome") == "passed":
+            return "page_review"
+        failed = {
+            c["check"] for c in (change.qa or {}).get("checks", []) if c["outcome"] == "failed"
+        }
+        return "over_quota" if failed == {QUOTA_CHECK} else "page_checks_failed"
     return {
         "draft": "page_draft",
         "approved": "page_approved",
@@ -463,7 +507,7 @@ async def proceed(
         raise ProblemError(409, "waiting", current.waiting or "nothing to do now")
     stage = current.stage
     site: Site | None = None
-    if stage.startswith("page_"):
+    if stage.startswith("page_") or stage == "over_quota":
         site = await sites.get(session, page.brand_id, page.site_id)
     if stage == "brief_draft":
         assert current.brief is not None  # noqa: S101 (its stage)
@@ -482,7 +526,7 @@ async def proceed(
             current.master.id,
             [adaptation_production.TargetIn(CHANNEL, FORMAT)],
         )
-    elif stage in ("page_to_draft", "page_failed", "page_draft"):
+    elif stage in ("page_to_draft", "page_failed", "page_draft", "over_quota"):
         assert site is not None  # noqa: S101 (its stage)
         assert current.post is not None  # noqa: S101 (its stage)
         _needs(ctx, "creative.write")
@@ -490,6 +534,16 @@ async def proceed(
         if stage != "page_draft" or change is None:
             change = await from_content.draft(session, ctx, site, current.post.id)
         await changes.submit(session, ctx, store, site, change.id)
+        checked = await progress(session, page)
+        if checked.stage == "page_review" and await _go_live(session, ctx, page, checked):
+            await audit.record(
+                session,
+                ctx,
+                "website.trend_page_sent_live",
+                "trend_page",
+                page.id,
+                {"brand_id": str(page.brand_id), "site_change_id": str(change.id)},
+            )
     elif stage == "page_approved":
         assert site is not None  # noqa: S101 (its stage)
         assert current.change is not None  # noqa: S101 (its stage)
@@ -505,4 +559,72 @@ async def proceed(
         page.id,
         {"brand_id": str(page.brand_id), "stage": stage, "step": current.next_step},
     )
+    return await progress(session, page)
+
+
+def live_agent() -> str | None:
+    """The SEO agent's active version, if it is delegated ``website.publish_new_page``."""
+    agents = agent_registry()
+    definition = agents.get(AGENT)
+    if definition is None or LIVE_ACTION not in agents.delegated(definition.ref):
+        return None
+    return definition.ref
+
+
+async def _go_live(
+    session: AsyncSession, ctx: OrgContext, page: TrendPage, current: Progress
+) -> bool:
+    """Asks for a page in review whose checks passed to go live in the agent's name, when
+    the brand's level allows it and the agent is there (see the module docstring)."""
+    agent = live_agent()
+    if agent is None or current.change is None:
+        return False
+    level = await governance.resolve_autonomy(
+        session, page.brand_id, publishing.DEPARTMENT, publishing.CHANNEL, LIVE_ACTION
+    )
+    if level < AUTO_FROM_LEVEL:
+        return False
+    site = await sites.get(session, page.brand_id, page.site_id)
+    await publishing.request_live(
+        session,
+        ctx,
+        site,
+        current.change.id,
+        agent_ref=agent,
+        starter=page.started_by,
+        idempotency_key=f"trend-page:{page.id}:{current.change.id}:live",
+    )
+    return True
+
+
+async def after_approval(
+    session: AsyncSession, store: ObjectStore, brand_id: UUID, calendar_entry_id: UUID
+) -> Progress | None:
+    """After a person approved a brief, content or blog post of this entry: when it plans a
+    trend page, the steps that follow, as its starter (see the module docstring). Done in a
+    savepoint, so the approval stands when a step is refused; the refusal is audited
+    (``website.trend_page_held``) and the page waits for ``proceed``."""
+    page = await session.scalar(
+        select(TrendPage).where(
+            TrendPage.calendar_entry_id == calendar_entry_id, TrendPage.brand_id == brand_id
+        )
+    )
+    if page is None:
+        return None
+    ctx = OrgContext(page.organization_id, "system", None)
+    try:
+        async with session.begin_nested():
+            starter = await iam.context_for(session, page.organization_id, page.started_by)
+            current = await progress(session, page)
+            while current.stage in AUTO_STEPS:
+                current = await proceed(session, starter, store, page)
+    except ProblemError as exc:
+        await audit.record(
+            session,
+            ctx,
+            "website.trend_page_held",
+            "trend_page",
+            page.id,
+            {"brand_id": str(brand_id), "code": exc.code, "reason": exc.title[:300]},
+        )
     return await progress(session, page)

@@ -1,9 +1,10 @@
-import { Badge, Card, EmptyState, Field, InlineAlert, Input, PageHeader, Select } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader, Select } from "@mos/ui";
+import { CirclePause } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
-import { words } from "@/lib/autonomy";
+import { departmentName } from "@/lib/names";
 import { CHANNEL_PATTERN, forBrand, pauseMessage, PAUSING_ROLES, scopeLabel } from "@/lib/pauses";
 
 import { activatePause, releasePause } from "./actions";
@@ -57,8 +58,8 @@ export default async function PauseSwitches({
       <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" name="pause_platform" className="mt-1" />
         <span>
-          Also pause the ad campaigns running under it on the ad platforms. Releasing the pause does not turn them
-          back on.
+          Also pause the ad campaigns running under it on the ad platforms. Lifting the pause later does not turn
+          them back on.
         </span>
       </label>
     </>
@@ -68,26 +69,28 @@ export default async function PauseSwitches({
     <>
       <PageHeader
         title="Pause"
-        description="A pause refuses every new external action in its scope at once: publishing, replies, messages, ads and budget changes, whether an agent or a person asks. Work in progress stops at its next step. Releasing a pause needs a recent sign-in with a second factor."
+        description="Stop anything new from reaching the outside world: posts, replies, messages, ads and budget changes, whether the AI or a person asks. Work already under way stops at its next step. Lifting a pause asks you to confirm it's you with your sign-in code."
       />
       <div className="flex max-w-4xl flex-col gap-4">
         {view.global_pause ? (
           <InlineAlert tone="danger" title="The platform operator has paused every organization.">
-            Nothing runs until they resume it. This is not a setting of your organization.
+            Nothing new starts until they resume it. This is not one of your settings.
           </InlineAlert>
         ) : null}
         {done ? <InlineAlert tone="success" title={done} /> : null}
         <p className="text-[13px] text-fg-muted">
-          In an emergency any member can pause the whole organization from the{" "}
+          In an emergency anyone in the team can stop everything from the{" "}
           <Link className="underline" href={`/o/${org}/stop`}>
             emergency stop
           </Link>{" "}
-          page, after confirming a second factor. Bookmark it.
+          page, after confirming it&apos;s them. Bookmark it.
         </p>
         <Card role="region" aria-label="Active pauses" className="flex flex-col gap-3">
           <h2 className="font-medium">Active pauses</h2>
           {view.pauses.length === 0 ? (
-            <EmptyState title="Nothing is paused">Agents act within their autonomy levels and your policy rules.</EmptyState>
+            <EmptyState icon={CirclePause} title="Nothing is paused">
+              The AI works within its permissions and your rules.
+            </EmptyState>
           ) : (
             <ul className="flex flex-col gap-3">
               {[...covering, ...elsewhere].map((p) => {
@@ -113,7 +116,7 @@ export default async function PauseSwitches({
                     {canPause ? (
                       <ActionForm
                         action={releasePause.bind(null, org, brand, p.id)}
-                        submitLabel="Release"
+                        submitLabel="Lift this pause"
                         variant="secondary"
                         className="flex max-w-md flex-col gap-2"
                       >
@@ -129,53 +132,61 @@ export default async function PauseSwitches({
           )}
         </Card>
         {canPause ? (
-          <div className="grid gap-4 md:grid-cols-2">
-            <Card role="region" aria-label="Pause the organization" className="flex flex-col gap-3">
-              <h2 className="font-medium">Pause the whole organization</h2>
-              <p className="text-[13px] text-fg-muted">Every brand, department and channel.</p>
-              <ActionForm action={activatePause.bind(null, org, brand, "org")} submitLabel="Pause organization" variant="danger">
-                {reasonField("org-reason")}
-              </ActionForm>
-            </Card>
-            <Card role="region" aria-label="Pause this brand" className="flex flex-col gap-3">
-              <h2 className="font-medium">Pause {here}</h2>
-              <p className="text-[13px] text-fg-muted">Every department and channel of this brand.</p>
-              <ActionForm action={activatePause.bind(null, org, brand, "brand")} submitLabel="Pause brand" variant="danger">
-                {reasonField("brand-reason")}
-              </ActionForm>
-            </Card>
-            <Card role="region" aria-label="Pause a department" className="flex flex-col gap-3">
-              <h2 className="font-medium">Pause a department</h2>
-              <ActionForm action={activatePause.bind(null, org, brand, "department")} submitLabel="Pause department">
-                <Field id="department" label="Department">
-                  <Select id="department" name="scope_key" required defaultValue="">
-                    <option value="" disabled>
-                      Choose…
-                    </option>
-                    {departments.map((d) => (
-                      <option key={d} value={d}>
-                        {words(d)}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-                {whereField("department-where")}
-                {reasonField("department-reason")}
-              </ActionForm>
-            </Card>
-            <Card role="region" aria-label="Pause a channel" className="flex flex-col gap-3">
-              <h2 className="font-medium">Pause a channel</h2>
-              <ActionForm action={activatePause.bind(null, org, brand, "channel")} submitLabel="Pause channel">
-                <Field id="channel" label="Channel" hint="As the platform is named in integrations, for example instagram.">
-                  <Input id="channel" name="scope_key" pattern={CHANNEL_PATTERN} maxLength={64} required />
-                </Field>
-                {whereField("channel-where")}
-                {reasonField("channel-reason")}
-              </ActionForm>
-            </Card>
-          </div>
+          <>
+            <div className="grid gap-4 md:grid-cols-2">
+              <Card role="region" aria-label="Pause this brand" className="flex flex-col gap-3">
+                <h2 className="font-medium">Pause {here}</h2>
+                <p className="text-[13px] text-fg-muted">Everything for this brand stops; other brands carry on.</p>
+                <ActionForm action={activatePause.bind(null, org, brand, "brand")} submitLabel="Pause brand" variant="danger">
+                  {reasonField("brand-reason")}
+                </ActionForm>
+              </Card>
+              <Card role="region" aria-label="Pause the organization" className="flex flex-col gap-3">
+                <h2 className="font-medium">Pause the whole organization</h2>
+                <p className="text-[13px] text-fg-muted">Every brand, department and channel stops at once.</p>
+                <ActionForm action={activatePause.bind(null, org, brand, "org")} submitLabel="Pause organization" variant="danger">
+                  {reasonField("org-reason")}
+                </ActionForm>
+              </Card>
+            </div>
+            <Disclosure label="Pause only part of the work" openLabel="Hide the finer pauses">
+              <div className="grid gap-4 md:grid-cols-2">
+                <Card role="region" aria-label="Pause a department" className="flex flex-col gap-3">
+                  <h2 className="font-medium">Pause a department</h2>
+                  <ActionForm action={activatePause.bind(null, org, brand, "department")} submitLabel="Pause department">
+                    <Field id="department" label="Department">
+                      <Select id="department" name="scope_key" required defaultValue="">
+                        <option value="" disabled>
+                          Choose…
+                        </option>
+                        {departments.map((d) => (
+                          <option key={d} value={d}>
+                            {departmentName(d)}
+                          </option>
+                        ))}
+                      </Select>
+                    </Field>
+                    {whereField("department-where")}
+                    {reasonField("department-reason")}
+                  </ActionForm>
+                </Card>
+                <Card role="region" aria-label="Pause a channel" className="flex flex-col gap-3">
+                  <h2 className="font-medium">Pause a channel</h2>
+                  <ActionForm action={activatePause.bind(null, org, brand, "channel")} submitLabel="Pause channel">
+                    <Field id="channel" label="Channel" hint="As named on Connected accounts, for example instagram.">
+                      <Input id="channel" name="scope_key" pattern={CHANNEL_PATTERN} maxLength={64} required />
+                    </Field>
+                    {whereField("channel-where")}
+                    {reasonField("channel-reason")}
+                  </ActionForm>
+                </Card>
+              </div>
+            </Disclosure>
+          </>
         ) : (
-          <p className="text-[13px] text-fg-muted">Only owners and admins can pause or release.</p>
+          <p className="text-[13px] text-fg-muted">
+            Only owners and admins can pause or lift a pause here. Anyone can use the emergency stop.
+          </p>
         )}
       </div>
     </>

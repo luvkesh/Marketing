@@ -8,7 +8,7 @@ import { onboard, openPage } from "./helpers";
 const QUESTION = "Which searches should we write for?";
 
 /**
- * Live Search Console needs the customer's Google OAuth client, and the keyword analyst needs
+ * Live Search Console needs the customer's Google OAuth client, and the AI keyword analyst needs
  * a live model: the test helper stores October query rows as a sync does,
  * and asks the analyst as the brand's owner, doing what the workflow does. Returns the
  * helper's last output line (the modules it borrows from may log first).
@@ -38,8 +38,8 @@ test("search queries: branded split by the brand's terms, cited in research, clu
 
   // Search terms are case folded and match whole words.
   const terms = page.getByRole("region", { name: "Search terms" });
-  await terms.getByLabel("Search term").fill("AerTrip");
-  await terms.getByRole("button", { name: "Add search term" }).click();
+  await terms.getByLabel("Your name as people search it").fill("AerTrip");
+  await terms.getByRole("button", { name: "Add name" }).click();
   await expect(terms.getByText('Search term "aertrip" added.')).toBeVisible();
   await expect(terms.getByRole("list", { name: "Search terms" })).toContainText("aertrip");
 
@@ -53,20 +53,20 @@ test("search queries: branded split by the brand's terms, cited in research, clu
   await expect(page.getByRole("heading", { name: "Search queries, 2026-10-01 to 2026-10-03", level: 1 })).toBeVisible();
   await expect(page.getByText("Final", { exact: true })).toBeVisible();
   const totals = page.getByRole("region", { name: "Totals" });
-  await expect(totals).toContainText("5 queries · 67 clicks · 1,200 impressions · CTR 5.58% · position 5.3");
-  await expect(totals).toContainText("2 queries · 25 clicks · 70 impressions · CTR 35.71% · position 1.1");
-  await expect(totals).toContainText("3 queries · 42 clicks · 1,130 impressions · CTR 3.72% · position 5.6");
-  const table = page.getByRole("table", { name: "Top 5 queries by clicks" });
+  await expect(totals).toContainText("5 searches · 67 clicks · 1,200 times shown · 5.58% clicked · place 5.3 in results");
+  await expect(totals).toContainText("2 searches · 25 clicks · 70 times shown · 35.71% clicked · place 1.1 in results");
+  await expect(totals).toContainText("3 searches · 42 clicks · 1,130 times shown · 3.72% clicked · place 5.6 in results");
+  const table = page.getByRole("table", { name: "Top 5 searches by clicks" });
   await expect(table.getByRole("row", { name: /cheap flights delhi to goa/ })).toContainText("4.00%");
-  await expect(table.getByRole("row", { name: /aertrip\.com login/ })).toContainText("Branded");
-  await expect(table.getByRole("row", { name: /aertrips deals/ })).toContainText("Non-branded");
+  await expect(table.getByRole("row", { name: /aertrip\.com login/ })).toContainText("Your name");
+  await expect(table.getByRole("row", { name: /aertrips deals/ })).toContainText("Other");
 
   // The analyst is active (live evaluation of 2026-12-14): the report can be cited and analysed.
-  const analyse = page.getByRole("region", { name: "Ask the keyword analyst" });
-  await analyse.getByRole("button", { name: "Cite in research" }).click();
-  await expect(analyse).not.toContainText("The keyword analyst is not active yet");
+  const analyse = page.getByRole("region", { name: "Ask the AI keyword analyst" });
+  await analyse.getByRole("button", { name: "Use in research" }).click();
+  await expect(analyse).not.toContainText("The AI keyword analyst is not active yet");
   await expect(page.getByText("Cited in research", { exact: true })).toBeVisible();
-  await expect(analyse.getByRole("button", { name: "Ask the keyword analyst" })).toBeVisible();
+  await expect(analyse.getByRole("button", { name: "Ask the AI keyword analyst" })).toBeVisible();
 
   const report = page.url().split("/").at(-1)!;
   expect(helper(page, "ask", report, QUESTION)).toMatch(/^answered /);

@@ -36,14 +36,15 @@ export default async function EmergencyStop({
         <p className="text-[13px] text-fg-muted">{organization.name}</p>
         <h1 className="text-2xl font-semibold">Emergency stop</h1>
         <p className="mt-2 text-sm text-fg-muted">
-          Pauses everything in {organization.name}: no agent or person can start a new external action (publishing,
-          replies, messages, ads, budget changes) until an owner or admin releases it. Any member can use this. You
-          confirm it&apos;s you with your second factor, and the stop is recorded in the audit log.
+          Stops everything in {organization.name}: neither the AI nor a person can start anything new that reaches the
+          outside world (posts, replies, messages, ads, budget changes) until an owner or admin lifts the pause. Anyone
+          in the team can use this. You confirm it&apos;s you with your sign-in code, and the stop is kept in the
+          activity history.
         </p>
       </div>
       {stopped ? (
         <InlineAlert tone="success" title={`Everything in ${organization.name} is paused.`}>
-          An owner or admin releases it on the Pause switches page once it is safe.
+          An owner or admin lifts it on the Pause page once it is safe.
         </InlineAlert>
       ) : null}
       {whole ? (
@@ -56,7 +57,7 @@ export default async function EmergencyStop({
       ) : (
         <Card role="region" aria-label="Stop everything" className="flex flex-col gap-3">
           <ActionForm action={stopEverything.bind(null, org)} submitLabel="Stop everything" variant="danger">
-            <Field id="stop-reason" label="What is going wrong?">
+            <Field id="stop-reason" label="What is going wrong?" hint="A few words, so the team knows why everything stopped.">
               <Input id="stop-reason" name="reason" minLength={3} maxLength={500} required />
             </Field>
             <label className="flex items-start gap-2 text-sm">

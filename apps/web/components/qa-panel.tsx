@@ -62,7 +62,7 @@ export function QaPanel({ reviews }: { reviews: Review[] }) {
     <Card className="flex flex-col gap-4" data-testid="qa-panel">
       <h2 className="font-medium">QA</h2>
       {!checks && !ai ? (
-        <p className="text-[13px] text-fg-muted">Not checked yet. Sending it to QA runs the checks.</p>
+        <p className="text-[13px] text-fg-muted">Not checked yet. Sending it for checks runs them.</p>
       ) : null}
       {checks ? <ReviewBlock review={checks} title="Checks" /> : null}
       {ai ? <ReviewBlock review={ai} title="AI review" /> : null}

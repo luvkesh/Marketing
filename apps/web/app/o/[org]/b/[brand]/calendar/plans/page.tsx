@@ -1,4 +1,5 @@
 import { Badge, Card, EmptyState, Field, InlineAlert, Input, PageHeader, Textarea } from "@mos/ui";
+import { CalendarRange } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
@@ -46,7 +47,7 @@ export default async function MonthlyPlans({ params }: { params: Promise<{ org: 
       </p>
       <PageHeader
         title="Monthly plans"
-        description="The CMO monthly planner drafts a month of calendar entries from the brand's objectives, strategy, campaigns, opportunities and research. Code checks every entry against the calendar's rules, the Brand Guardian reviews the plan, and a person approves it unless the brand lets the planner act alone (autonomy level 5)."
+        description="The AI planner drafts a month of calendar entries from your goals, strategy, campaigns, ideas and research. The app checks every entry against the calendar's rules, the AI brand checker reviews the plan, and you approve it, unless AI permissions let the planner act alone (level 5)."
       />
       {busy ? <PollRefresh seconds={5} /> : null}
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
@@ -55,7 +56,9 @@ export default async function MonthlyPlans({ params }: { params: Promise<{ org: 
             Plans
           </h2>
           {plans.length === 0 ? (
-            <EmptyState title="No monthly plans yet">Plans the planner drafts appear here, newest first.</EmptyState>
+            <EmptyState title="No monthly plans yet" icon={CalendarRange}>
+              Ask for a month with the form. The AI planner&apos;s drafts appear here, newest first.
+            </EmptyState>
           ) : (
             plans.map((p) => <PlanCard key={p.id} p={p} href={`${base}/calendar/plans/${p.id}`} />)
           )}
@@ -66,23 +69,22 @@ export default async function MonthlyPlans({ params }: { params: Promise<{ org: 
             Plan a month
           </h2>
           {ready ? (
-            <ActionForm action={askForPlan.bind(null, org, brand)} submitLabel="Ask the planner" resetOnSuccess>
+            <ActionForm action={askForPlan.bind(null, org, brand)} submitLabel="Ask the AI planner" resetOnSuccess>
               <Field id="plan-month" label="Month">
                 <Input id="plan-month" name="month" type="month" defaultValue={suggested} required />
               </Field>
-              <Field id="plan-wanted" label="Entries wanted" hint="1 to 60.">
+              <Field id="plan-wanted" label="How many entries" hint="1 to 60.">
                 <Input id="plan-wanted" name="entries_wanted" type="number" min={1} max={60} defaultValue={20} required />
               </Field>
-              <Field id="plan-constraints" label="Constraints (optional)" hint="One per line, for example: No posts on Sundays.">
+              <Field id="plan-constraints" label="Rules for this month (optional)" hint="One per line, for example: No posts on Sundays.">
                 <Textarea id="plan-constraints" name="constraints" rows={3} />
               </Field>
             </ActionForm>
           ) : (
-            <InlineAlert title="The planner is not active yet">
-              The CMO monthly planner needs a passing evaluation on a real model before it can plan. Until then, plan entries on
-              the calendar by hand.{" "}
+            <InlineAlert title="The AI planner is not active yet">
+              It has to pass its tests on a real model before it can plan. Until then, plan entries on the calendar yourself.{" "}
               <Link href={`${base}/workforce/${PLANNER}`} className="text-accent hover:underline">
-                See the planner
+                See it in the AI team
               </Link>
             </InlineAlert>
           )}

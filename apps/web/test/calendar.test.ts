@@ -141,7 +141,7 @@ describe("calendar", () => {
     );
     expect(revisionSummary(rev({ changed_fields: ["planned_at"] }))).toBe("Changed time");
     expect(revisionSummary(rev({ changed_fields: ["pillar_key", "planned_at", "strategy_id", "topic"] }))).toBe(
-      "Changed pillar, time and topic",
+      "Changed theme, time and topic",
     );
   });
 
@@ -160,19 +160,19 @@ describe("calendar", () => {
     expect(proposedFields(proposal({ kind: "status", changes: null, target_status: "ready" }))).toEqual([["status", "ready"]]);
     expect([fieldName("planned_local"), fieldName("kpi_key"), fieldName("audience_segment_id")]).toEqual([
       "Time",
-      "KPI",
-      "Audience",
+      "Number to track",
+      "Customer group",
     ]);
     const reason = (code: string) => [{ step: "autonomy", code, message: `raw ${code}` }];
     expect(gatewayNote(proposal({ reasons: reason("advisory_only") }))).toMatch(/only advise/);
     expect(gatewayNote(proposal({ decision: "needs_approval", reasons: reason("not_routine") }))).toMatch(/within 48 hours/);
     expect(gatewayNote(proposal({ reasons: reason("something_new") }))).toBe("raw something_new");
     expect(gatewayNote(proposal({ decision: "allow", autonomy_level: 5 }))).toBe(
-      "More than 48 hours ahead at autonomy level 5, so the agent could make it.",
+      "More than 48 hours ahead at AI permissions level 5, so the AI could make it.",
     );
     const rev = (over: Partial<Revision>): Revision => ({ actor_type: "user", proposal_id: null, ...over }) as Revision;
     expect(actorLabel(rev({}))).toBe("a person");
-    expect(actorLabel(rev({ proposal_id: "p" }))).toBe("a person, accepting an AI agent's proposal");
-    expect(actorLabel(rev({ actor_type: "agent", proposal_id: "p" }))).toBe("an AI agent run, on its own");
+    expect(actorLabel(rev({ proposal_id: "p" }))).toBe("a person, accepting the AI's suggestion");
+    expect(actorLabel(rev({ actor_type: "agent", proposal_id: "p" }))).toBe("the AI, on its own");
   });
 });

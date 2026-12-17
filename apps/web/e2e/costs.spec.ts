@@ -19,7 +19,7 @@ test("costs: an agent's model calls are attributed to its department, agent and 
   const page = await onboard(browser, `costs-${Date.now()}@example.test`, "Ledger Labs", "Main");
   await openPage(page, "Costs");
   await expect(page.getByRole("heading", { name: "Costs", exact: true })).toBeVisible();
-  await expect(page.getByText("No model calls in this period")).toBeVisible();
+  await expect(page.getByText("No AI use in this period")).toBeVisible();
   const limits = page.getByRole("region", { name: "Spend limits" });
   await expect(limits.getByText("$0.00 of $25.00 (platform default)")).toBeVisible();
 
@@ -39,7 +39,7 @@ test("costs: an agent's model calls are attributed to its department, agent and 
   await expect(page.getByRole("region", { name: "Costs by agent" }).getByRole("row", { name: /^d10\.data_analyst@1/ })).toBeVisible();
 
   await page.getByLabel("Group by").selectOption({ label: "Brand" });
-  await page.getByLabel("Calls for").selectOption({ label: "The whole organization" });
+  await page.getByLabel("AI use for").selectOption({ label: "The whole organization" });
   await page.getByRole("button", { name: "Show" }).click();
   const byBrand = page.getByRole("region", { name: "Costs by brand" });
   await expect(byBrand.getByText("Costs by brand, the organization")).toBeVisible();

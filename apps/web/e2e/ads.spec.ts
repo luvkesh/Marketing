@@ -71,7 +71,7 @@ test("ads: a campaign is drafted from approved creative, launched within a budge
   await expect(writer.getByText("No paid campaigns yet")).toBeVisible();
   const draft = writer.getByRole("region", { name: "Draft a campaign" });
   await draft.getByLabel("Name", { exact: true }).fill("Monsoon hill stations");
-  await draft.getByLabel("Hypothesis").fill("Saved hill-station posts bring cheap clicks from Mumbai and Pune.");
+  await draft.getByLabel("The idea behind it").fill("Saved hill-station posts bring cheap clicks from Mumbai and Pune.");
   await draft.getByLabel("Amount").fill("2000");
   const first = await draft.getByLabel("First day").inputValue();
   const last = new Date(`${first}T00:00:00Z`);
@@ -95,23 +95,25 @@ test("ads: a campaign is drafted from approved creative, launched within a budge
   expect(ads(writer, "launch", writer.url().split("/").at(-1)!)).toBe("active");
   await writer.reload();
   await expect(writer.getByTestId("ad-campaign-status")).toHaveText("Active");
-  await expect(writer.getByText(/The platform learns until/)).toBeVisible();
+  await expect(writer.getByText(/Settling in until/)).toBeVisible();
   const decisions = writer.getByRole("region", { name: "Decisions" }).getByTestId("ad-decision");
   await expect(decisions).toHaveCount(1);
   await expect(decisions.first()).toContainText("Launch");
   await expect(decisions.first()).toContainText("Done");
-  await expect(decisions.first()).toContainText("Expected: CPC is at most 12.50 within 7 days");
+  await expect(decisions.first()).toContainText("Expected: Cost per click is at most 12.50 within 7 days");
 
   // Five days read: the platform still revises the newest, so they are estimates. The
   // platform reports ₹3,000 more for the second day than the campaign could spend.
   expect(ads(writer, "spend", writer.url().split("/").at(-1)!, "5", "300000")).toBe(5);
   await writer.reload();
   const spend = writer.getByRole("region", { name: "Spend" });
-  await expect(spend.getByText("demo: simulated platform")).toBeVisible();
+  await expect(spend.getByText("Demo data: simulated ad platform")).toBeVisible();
+  // The day-by-day table waits behind one click.
+  await spend.getByRole("button", { name: "Show spend by day" }).click();
   const days = spend.getByTestId("ad-spend-days").locator("tbody tr");
   await expect(days).toHaveCount(5);
-  await expect(days.first()).toContainText("confirmed");
-  await expect(days.last()).toContainText("estimated");
+  await expect(days.first()).toContainText("Final");
+  await expect(days.last()).toContainText("Estimate");
   await expect(spend.getByTestId("ad-spend-total")).toContainText("of at most ₹12,500.00.");
   const campaignUrl = writer.url();
 
@@ -145,7 +147,7 @@ test("ads: a campaign is drafted from approved creative, launched within a budge
   await expect(decisions).toHaveCount(2);
   await expect(decisions.last()).toContainText("Pause");
   await expect(decisions.last()).toContainText("Done");
-  await expect(decisions.last()).toContainText("Expected: CPC goes down by 100% within 7 days");
+  await expect(decisions.last()).toContainText("Expected: Cost per click goes down by 100% within 7 days");
   await expect(decide.getByLabel("Decision").locator("option")).toHaveText(["Resume"]);
 
   // Resumed by a decision, read back active.

@@ -35,7 +35,7 @@ export default async function SignIn({
   const message = s.status === "signed_in" ? null : signInMessage(problem ?? s.error);
   const back = (
     <Link className="text-sm font-medium text-accent underline" href={integrations}>
-      Back to integrations
+      Back to connected accounts
     </Link>
   );
 

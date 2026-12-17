@@ -26,7 +26,7 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
   // No Meta app is configured in this environment, so Facebook says what is missing.
   const facebook = page.getByRole("listitem").filter({ hasText: "Facebook Pages" });
   await expect(facebook.getByText("Sign-in not set up")).toBeVisible();
-  await expect(facebook.getByText("Connecting it needs the Facebook OAuth client in the API settings.")).toBeVisible();
+  await expect(facebook.getByText("Whoever runs this app needs to set up Facebook sign-in first.")).toBeVisible();
   await expect(page.getByLabel("Platform").locator("option")).toHaveText([
     "Simulated social",
     "Amazon SES",
@@ -52,7 +52,7 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
   await expect(page.getByText('Simulated social account "Demo page" connected.')).toBeVisible();
 
   const demo = page.getByRole("region", { name: "Demo page account" });
-  await expect(demo.getByText("connected", { exact: true })).toBeVisible();
+  await expect(demo.getByText("Connected", { exact: true })).toBeVisible();
   await expect(demo.getByText("Demo data")).toBeVisible();
   await expect(demo.getByText("Never synced", { exact: true })).toBeVisible();
   await expect(demo.getByText("No successful sync yet.")).toBeVisible();
@@ -83,7 +83,7 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
   const expiring = page.getByRole("region", { name: "Expiring page account" });
   await expiring.getByText("Sync numbers").click();
   await expiring.getByRole("button", { name: "Sync now" }).click();
-  await expect(expiring.getByText("expired", { exact: true })).toBeVisible();
+  await expect(expiring.getByText("Sign-in expired", { exact: true })).toBeVisible();
   await expect(expiring.getByText("credential expired; reconnect the account")).toBeVisible();
   await expect(expiring.getByRole("button", { name: "Reconnect" })).toBeVisible();
 
@@ -97,7 +97,7 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
   await page.waitForURL(/\/integrations$/);
 
   await demo.getByRole("button", { name: "Disconnect" }).click();
-  await expect(demo.getByText("revoked", { exact: true })).toBeVisible();
+  await expect(demo.getByText("Disconnected", { exact: true })).toBeVisible();
   await demo.getByRole("button", { name: "Reconnect" }).click();
-  await expect(demo.getByText("connected", { exact: true })).toBeVisible();
+  await expect(demo.getByText("Connected", { exact: true })).toBeVisible();
 });

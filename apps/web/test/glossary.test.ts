@@ -17,6 +17,8 @@ describe("glossary", () => {
     expect(glossaryEntry("page_ctr")?.term).toBe("CTR (click-through rate)");
     expect(glossaryEntry("search_query_position")?.plain).toBe("Place in search results");
     expect(glossaryEntry("roas")?.plain).toBe("Sales for each unit spent on ads");
+    expect(glossaryEntry("er_impressions")?.term).toBe("Engagement rate");
+    expect(glossaryEntry("engaged_sessions")?.plain).toBe("Visits where people stayed");
     expect(glossaryEntry("no_such_term")).toBeUndefined();
   });
 });

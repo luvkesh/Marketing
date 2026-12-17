@@ -1,52 +1,123 @@
 /**
  * Brand-level navigation. A module appears here only once its page and backend both work
  * (CLAUDE.md constraint 13); later modules are added by the PR that ships them.
+ *
+ * Plain words for business owners as much as marketers (owner, 2026-12-17): labels use
+ * everyday words, and each page keeps the words people may know it by in `aliases`, so
+ * the search still finds "Integrations" or "Autonomy". Pages sit in a few groups that
+ * open as needed (progressive disclosure); Home and Approvals stay at the top.
  */
+
+/** Lucide icon names; the sidebar maps them to components (functions can't cross to the client). */
+export type NavIcon =
+  | "home"
+  | "approvals"
+  | "plan"
+  | "create"
+  | "reach"
+  | "results"
+  | "business"
+  | "controls"
+  | "settings";
+
+export type NavGroupId = "plan" | "create" | "reach" | "results" | "business" | "controls" | "settings";
+
+export interface NavGroup {
+  id: NavGroupId;
+  label: string;
+  icon: NavIcon;
+}
+
 export interface NavItem {
   segment: string;
   label: string;
+  /** The group it sits in; undefined for the pages always shown at the top. */
+  group?: NavGroupId;
+  /** Shown for top-level pages (groups carry the icon otherwise). */
+  icon?: NavIcon;
+  /** Other words for the page: its earlier name, the platforms' terms. Search matches them. */
+  aliases?: readonly string[];
   /** Roles that can open the page; undefined means every member. */
   roles?: readonly string[];
 }
 
+export const NAV_GROUPS: readonly NavGroup[] = [
+  { id: "plan", label: "Plan", icon: "plan" },
+  { id: "create", label: "Create", icon: "create" },
+  { id: "reach", label: "Reach customers", icon: "reach" },
+  { id: "results", label: "Results & money", icon: "results" },
+  { id: "business", label: "Your business", icon: "business" },
+  { id: "controls", label: "AI controls", icon: "controls" },
+  { id: "settings", label: "Settings", icon: "settings" },
+];
+
 export const NAV: readonly NavItem[] = [
-  { segment: "home", label: "Home" },
-  { segment: "approvals", label: "Approvals" },
-  { segment: "autonomy", label: "Autonomy" },
-  { segment: "pauses", label: "Pause switches" },
-  { segment: "policies", label: "Policy rules" },
-  { segment: "budgets", label: "Budgets" },
-  { segment: "workflows", label: "Workflows" },
-  { segment: "workforce", label: "AI workforce" },
-  { segment: "company", label: "Company profile" },
-  { segment: "guidelines", label: "Brand guidelines" },
-  { segment: "claims", label: "Approved claims" },
-  { segment: "assets", label: "Assets" },
-  { segment: "catalog", label: "Products" },
-  { segment: "audiences", label: "Audiences" },
-  { segment: "objectives", label: "Objectives" },
-  { segment: "knowledge", label: "Knowledge" },
-  { segment: "research", label: "Research" },
-  { segment: "opportunities", label: "Opportunities" },
-  { segment: "strategy", label: "Strategy" },
-  { segment: "campaigns", label: "Campaigns" },
-  { segment: "calendar", label: "Calendar" },
-  { segment: "studio", label: "Studio" },
-  { segment: "community", label: "Community" },
-  { segment: "website", label: "Website" },
-  { segment: "contacts", label: "Contacts", roles: ["owner", "admin", "marketer"] },
-  { segment: "email", label: "Email" },
-  { segment: "whatsapp", label: "WhatsApp" },
-  { segment: "ads", label: "Ads" },
-  { segment: "analytics", label: "Analytics" },
-  { segment: "sales", label: "Sales" },
-  { segment: "costs", label: "Costs" },
-  { segment: "integrations", label: "Integrations" },
-  { segment: "team", label: "Team" },
-  { segment: "export", label: "Export & delete", roles: ["owner"] },
-  { segment: "audit", label: "Audit log", roles: ["owner", "admin", "approver", "analyst"] },
+  { segment: "home", label: "Home", icon: "home", aliases: ["dashboard", "overview"] },
+  { segment: "approvals", label: "Approvals", icon: "approvals", aliases: ["waiting", "review", "decide"] },
+
+  { segment: "objectives", label: "Goals", group: "plan", aliases: ["objectives", "targets", "kpi weights"] },
+  { segment: "opportunities", label: "Ideas", group: "plan", aliases: ["opportunities", "topics"] },
+  { segment: "strategy", label: "Strategy", group: "plan", aliases: ["positioning", "pillars"] },
+  { segment: "campaigns", label: "Campaigns", group: "plan" },
+  { segment: "calendar", label: "Calendar", group: "plan", aliases: ["schedule", "monthly plan"] },
+
+  { segment: "studio", label: "Studio", group: "create", aliases: ["content", "briefs", "posts", "write"] },
+  { segment: "assets", label: "Media library", group: "create", aliases: ["assets", "images", "videos", "files"] },
+  { segment: "research", label: "Research", group: "create", aliases: ["findings", "market", "competitors"] },
+  { segment: "knowledge", label: "Knowledge", group: "create", aliases: ["documents", "facts"] },
+
+  { segment: "website", label: "Website", group: "reach", aliases: ["seo", "pages", "site"] },
+  {
+    segment: "community",
+    label: "Comments & messages",
+    group: "reach",
+    aliases: ["community", "replies", "inbox", "social"],
+  },
+  { segment: "email", label: "Email", group: "reach", aliases: ["newsletter", "campaign email"] },
+  { segment: "whatsapp", label: "WhatsApp", group: "reach", aliases: ["broadcast", "templates"] },
+  { segment: "ads", label: "Ads", group: "reach", aliases: ["google ads", "meta ads", "paid"] },
+  { segment: "contacts", label: "Contacts", group: "reach", aliases: ["customers", "consent", "subscribers"], roles: ["owner", "admin", "marketer"] },
+
+  { segment: "analytics", label: "Results", group: "results", aliases: ["analytics", "kpi", "reports", "numbers"] },
+  { segment: "sales", label: "Sales", group: "results", aliases: ["orders", "revenue", "leads", "attribution"] },
+  { segment: "budgets", label: "Budgets", group: "results", aliases: ["spend limits", "money"] },
+  { segment: "costs", label: "Costs", group: "results", aliases: ["ai costs", "spend"] },
+
+  { segment: "company", label: "Company profile", group: "business", aliases: ["about", "brand profile"] },
+  { segment: "catalog", label: "Products", group: "business", aliases: ["catalog", "markets", "competitors"] },
+  { segment: "audiences", label: "Customer groups", group: "business", aliases: ["audiences", "segments", "personas"] },
+  { segment: "guidelines", label: "Brand guidelines", group: "business", aliases: ["tone", "voice", "style"] },
+  { segment: "claims", label: "Approved statements", group: "business", aliases: ["claims", "approved claims"] },
+
+  { segment: "autonomy", label: "AI permissions", group: "controls", aliases: ["autonomy", "levels", "what ai can do"] },
+  { segment: "pauses", label: "Pause", group: "controls", aliases: ["pause switches", "stop", "emergency stop"] },
+  { segment: "policies", label: "Rules", group: "controls", aliases: ["policy rules", "policies", "limits"] },
+  { segment: "workflows", label: "Review steps", group: "controls", aliases: ["workflows", "approval steps", "runs"] },
+  { segment: "workforce", label: "AI team", group: "controls", aliases: ["ai workforce", "agents"] },
+
+  { segment: "integrations", label: "Connected accounts", group: "settings", aliases: ["integrations", "connect", "google", "meta"] },
+  { segment: "team", label: "Team", group: "settings", aliases: ["members", "invite", "people"] },
+  { segment: "export", label: "Export & delete", group: "settings", roles: ["owner"], aliases: ["download", "delete organization"] },
+  {
+    segment: "audit",
+    label: "Activity history",
+    group: "settings",
+    roles: ["owner", "admin", "approver", "analyst"],
+    aliases: ["audit log", "audit", "history"],
+  },
 ];
 
 export function visibleNav(role: string): NavItem[] {
   return NAV.filter((item) => !item.roles || item.roles.includes(role));
+}
+
+/** The group a page sits in, by its first path segment under the brand. */
+export function groupOf(segment: string | undefined): NavGroupId | undefined {
+  return NAV.find((item) => item.segment === segment)?.group;
+}
+
+/** The brand page segment of a path such as `/o/1/b/2/research/questions`. */
+export function segmentOf(pathname: string, base: string): string | undefined {
+  if (!pathname.startsWith(`${base}/`)) return undefined;
+  return pathname.slice(base.length + 1).split("/")[0] || undefined;
 }

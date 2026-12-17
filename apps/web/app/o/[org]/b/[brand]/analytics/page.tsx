@@ -3,6 +3,7 @@ import { Badge, Button, Card, EmptyState, Field, InlineAlert, Input, PageHeader,
 
 import { ActionForm } from "@/components/action-form";
 import { Drawer } from "@/components/drawer";
+import { GlossaryTerm } from "@/components/glossary-term";
 import { MetricValue } from "@/components/metric-value";
 import { TrendChart } from "@/components/trend-chart";
 import { api, data } from "@/lib/api";
@@ -84,7 +85,7 @@ export default async function Analytics({
   return (
     <>
       <PageHeader
-        title="Analytics"
+        title="Results"
         description="Calculate any KPI from the registry over measured data. Every value shows how it was classified and opens an inspector with its formula, inputs and the raw platform records behind it. Demo data is calculated separately and never mixed with live numbers."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
@@ -98,7 +99,8 @@ export default async function Analytics({
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="font-medium">
-                    {kpi?.name ?? calc.kpi_key} <span className="text-fg-muted">v{calc.kpi_version}</span>
+                    <GlossaryTerm id={calc.kpi_key}>{kpi?.name ?? calc.kpi_key}</GlossaryTerm>{" "}
+                    <span className="text-fg-muted">v{calc.kpi_version}</span>
                   </h2>
                   <p className="text-[13px] text-fg-muted">
                     {calc.period_start} to {calc.period_end} · {label(calc.classification)} ·{" "}

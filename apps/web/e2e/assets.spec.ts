@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 // A 1×1 PNG: the API reads the real bytes, so the file must be a genuine image.
 const PIXEL = Buffer.from(
@@ -10,7 +10,7 @@ const PIXEL = Buffer.from(
 
 test("assets: upload, license, filter and generate without paying twice", async ({ browser }) => {
   const page = await onboard(browser, `assets-${Date.now()}@example.test`, "Assets Co", "Main");
-  await page.getByRole("link", { name: "Assets", exact: true }).click();
+  await openPage(page, "Media library");
   await expect(page.getByText("No assets yet")).toBeVisible();
 
   // Upload: checked like every file, and unusable until it has a licence.

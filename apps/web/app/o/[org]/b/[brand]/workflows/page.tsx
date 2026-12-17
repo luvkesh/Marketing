@@ -36,7 +36,7 @@ export default async function Workflows({
   return (
     <>
       <PageHeader
-        title="Workflows"
+        title="Review steps"
         description="Runs of multi-step work, such as the weekly review: which tasks they hold, who works on each, and where each stands. Open a run to see its task graph or to pause it."
       />
       <LiveRefresh url={eventsUrl(org, brand)} />

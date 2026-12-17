@@ -4,12 +4,12 @@ import path from "node:path";
 
 import { expect, test } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 test("research: every finding cites dated sources, and its grade is capped by them", async ({ browser }) => {
   const stamp = Date.now();
   const page = await onboard(browser, `research-${stamp}@example.test`, "Research Works", "Main");
-  await page.getByRole("link", { name: "Research", exact: true }).click();
+  await openPage(page, "Research");
   await expect(page.getByText("No findings yet")).toBeVisible();
   const record = page.getByRole("region", { name: "Record a finding" });
   await expect(record.getByText("Add a source first")).toBeVisible();
@@ -68,7 +68,7 @@ test("research: every finding cites dated sources, and its grade is capped by th
 test("research: a demo KPI cited from Analytics supports grade A and stays badged as demo", async ({ browser }) => {
   const stamp = Date.now();
   const page = await onboard(browser, `research-kpi-${stamp}@example.test`, "Research Metrics", "Main");
-  await page.getByRole("link", { name: "Integrations", exact: true }).click();
+  await openPage(page, "Connected accounts");
   await page.getByLabel("Display name").fill("Demo page");
   await page.getByLabel("Account ID").fill(`research-${stamp}`);
   await page.getByRole("button", { name: "Connect", exact: true }).click();
@@ -79,7 +79,7 @@ test("research: a demo KPI cited from Analytics supports grade A and stays badge
   await account.getByRole("button", { name: "Sync now" }).click();
   await expect(account.getByText(/^Synced:/)).toBeVisible();
 
-  await page.getByRole("link", { name: "Analytics", exact: true }).click();
+  await openPage(page, "Results");
   const form = page.getByRole("region", { name: "Calculate a KPI" });
   await form.getByLabel("KPI", { exact: true }).selectOption({ value: "ctr" });
   await form.getByLabel("From").fill("2026-11-01");
@@ -111,7 +111,7 @@ test("research: a demo KPI cited from Analytics supports grade A and stays badge
 test("research: a captured web page is read once, refused where robots.txt says no, and cited", async ({ browser }) => {
   const stamp = Date.now();
   const page = await onboard(browser, `research-web-${stamp}@example.test`, "Research Pages", "Main");
-  await page.getByRole("link", { name: "Research", exact: true }).click();
+  await openPage(page, "Research");
   const capture = page.getByRole("region", { name: "Capture a web page" });
 
   // Only public http(s) pages on the standard ports are taken.

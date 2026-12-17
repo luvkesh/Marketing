@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 /** Browser tests run no worker, so nothing reaches a twin: read comments as a sync would. */
 function readComments(page: Page, accountRef: string): { new: number; escalated: number } {
@@ -19,11 +19,11 @@ function readComments(page: Page, accountRef: string): { new: number; escalated:
 test("community: comments come in, a rule sends some to a person, people decide and reply", async ({ browser }) => {
   const stamp = Date.now();
   const page = await onboard(browser, `community-${stamp}@example.test`, "Chatter Labs", "Main");
-  await page.getByRole("link", { name: "Community" }).click();
-  await expect(page.getByRole("heading", { name: "Community", exact: true })).toBeVisible();
+  await openPage(page, "Comments & messages");
+  await expect(page.getByRole("heading", { name: "Comments & messages", exact: true })).toBeVisible();
   await expect(page.getByText("No comments yet")).toBeVisible();
 
-  await page.getByRole("link", { name: "Integrations" }).click();
+  await openPage(page, "Connected accounts");
   await page.getByLabel("Platform").selectOption({ label: "Simulated Instagram" });
   await page.getByLabel("Display name").fill("Hills page");
   await page.getByLabel("Account ID").fill(`ig-${stamp}`);
@@ -34,7 +34,7 @@ test("community: comments come in, a rule sends some to a person, people decide 
   expect(counts.new).toBeGreaterThan(0);
 
   // Home leads to the comments a person must answer.
-  await page.getByRole("link", { name: "Home", exact: true }).click();
+  await openPage(page, "Home");
   const attention = page.getByRole("region", { name: "Needs attention" });
   const need = counts.escalated === 1 ? "1 comment needs a person" : `${counts.escalated} comments need a person`;
   await expect(attention.getByText(`${need}: a rule found a legal, press, safety or refund topic.`)).toBeVisible();

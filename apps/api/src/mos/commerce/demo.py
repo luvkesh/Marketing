@@ -7,7 +7,8 @@ read names its realm. The numbers are drawn from a stable hash of the brand, the
 the order's place in it, so seeding again makes the same orders and changes nothing
 (each counted once by its id). Amounts are paise: INR 3,500 to 8,500 a booking, about one
 in twenty refunded in part, a margin of 8 to 18 percent, and a returning customer about
-one order in four.
+one order in four. About seven orders in ten come with one to three touchpoints from the
+ten days before (a Google or Meta ad click, the newsletter, Instagram), the rest with none.
 """
 
 import hashlib
@@ -25,6 +26,13 @@ from mos.vault import secrets
 
 MAX_DAYS = 180
 CURRENCY = "INR"
+# Where sample customers came from: a Google or Meta ad click, the newsletter or Instagram.
+TOUCHES: tuple[dict[str, str | None], ...] = (
+    {"utm_source": "google", "utm_medium": "cpc", "gclid": "x"},
+    {"utm_source": "facebook", "utm_medium": "paid_social", "fbclid": "x"},
+    {"utm_source": "newsletter", "utm_medium": "email"},
+    {"utm_source": "instagram", "utm_medium": "social"},
+)
 
 
 def _unit(*parts: object) -> float:
@@ -67,6 +75,18 @@ def plan(
                         min(at + timedelta(days=2), now),
                     ),
                 )
+            touches: list[ingest.TouchpointRaw] = []
+            if u("tagged") < 0.7:
+                for t in range(1 + int(u("touches") * 3)):
+                    kind = TOUCHES[int(_unit(brand_id, day, n, t, "kind") * len(TOUCHES))]
+                    back_minutes = int(_unit(brand_id, day, n, t, "back") * 10 * 24 * 60)
+                    params = dict(kind)
+                    for click in ("gclid", "fbclid"):
+                        if params.get(click):
+                            params[click] = f"demo-{click}-{day}-{n}-{t}"
+                    touches.append(
+                        ingest.TouchpointRaw(at - timedelta(minutes=back_minutes), params)
+                    )
             orders.append(
                 ingest.OrderIn(
                     f"demo-{day}-{n}",
@@ -76,6 +96,7 @@ def plan(
                     int(value * (0.08 + 0.10 * u("margin"))),
                     CustomerIn(id=customer),
                     refunds,
+                    tuple(touches),
                 )
             )
         for n in range(int(_unit(brand_id, day, "leads") * 6)):

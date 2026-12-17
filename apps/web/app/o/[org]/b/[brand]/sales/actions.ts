@@ -69,3 +69,18 @@ export async function stopKey(org: string, brand: string, key: string, _prev: Fo
   revalidatePath(root(org, brand));
   return { ok: "Stopped. Requests signed with it are refused from now on." };
 }
+
+/** The share of orders with a visit below which "shared equally" is not shown. */
+export async function setLinearCoverage(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const raw = text(form, "linear_min_coverage_percent");
+  const value = raw === "" ? Number.NaN : Number(raw);
+  if (!Number.isInteger(value) || value < 0 || value > 100) return { error: "Give a whole number from 0 to 100." };
+  const client = await api(root(org, brand));
+  const result = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/attribution-settings", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body: { linear_min_coverage_percent: value },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(root(org, brand));
+  return { ok: `Saved: ${result.data.linear_min_coverage_percent}%.` };
+}

@@ -4,7 +4,10 @@ Orders (header row, any order, case ignored): ``order_id``, ``ordered_at``, ``cu
 ``value`` (what the customer paid, in the currency's units: ``1250.50``), and optionally
 ``margin``, ``customer_id``, ``email``, ``phone``, and ``refund_id`` with ``refund_amount``
 and ``refunded_at``. An order with several refunds takes one row per refund, its other
-columns repeated; rows of one order that disagree are refused.
+columns repeated; rows of one order that disagree are refused. Where the customer came
+from (backlog 7.6.2): ``landing_url`` (UTM values and click ids are read from it) or the
+``utm_*``, ``gclid`` and ``fbclid`` columns, with ``touched_at`` (the order's time when
+empty): one touchpoint per order from a file.
 
 Conversions: ``conversion_id``, ``name``, ``occurred_at``, and optionally ``value`` with
 ``currency``, ``customer_id``, ``email``, ``phone``.
@@ -37,6 +40,16 @@ MAX_BYTES = 2_000_000
 MAX_ROWS = 5_000
 MAX_PROBLEMS = 100
 CUSTOMER = ("customer_id", "email", "phone")
+TOUCH_PARAMS = (
+    "utm_source",
+    "utm_medium",
+    "utm_campaign",
+    "utm_content",
+    "utm_term",
+    "gclid",
+    "fbclid",
+)
+TOUCH = ("landing_url", *TOUCH_PARAMS, "touched_at")
 COLUMNS: dict[Kind, tuple[str, ...]] = {
     "orders": (
         "order_id",
@@ -48,6 +61,7 @@ COLUMNS: dict[Kind, tuple[str, ...]] = {
         "refund_id",
         "refund_amount",
         "refunded_at",
+        *TOUCH,
     ),
     "conversions": ("conversion_id", "name", "occurred_at", "value", "currency", *CUSTOMER),
 }
@@ -160,13 +174,25 @@ def _parse_orders(
                 raise RowError("order_id is empty")
             currency = _currency(cells)
             margin = cells.get("margin", "")
+            ordered_at = _when(cells.get("ordered_at", ""), zone, "ordered_at")
+            touch: tuple[ingest.TouchpointRaw, ...] = ()
+            if any(cells.get(c) for c in ("landing_url", *TOUCH_PARAMS)):
+                touched = cells.get("touched_at", "")
+                touch = (
+                    ingest.TouchpointRaw(
+                        _when(touched, zone, "touched_at") if touched else ordered_at,
+                        {c: cells.get(c) or None for c in TOUCH_PARAMS},
+                        cells.get("landing_url") or None,
+                    ),
+                )
             item = ingest.OrderIn(
                 external_id,
-                _when(cells.get("ordered_at", ""), zone, "ordered_at"),
+                ordered_at,
                 currency,
                 _money(cells.get("value", ""), currency, "value"),
                 _money(margin, currency, "margin") if margin else None,
                 _customer(cells, calling_code),
+                touchpoints=touch,
             )
             refund = None
             if cells.get("refund_id") or cells.get("refund_amount"):

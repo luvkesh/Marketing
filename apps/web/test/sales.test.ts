@@ -1,6 +1,19 @@
 import { describe, expect, it } from "vitest";
 
-import { importDetails, keyState, marginLine, realmOf, revenueLine, type IngestionKey, type Revenue } from "@/lib/sales";
+import {
+  coverageLine,
+  creditLine,
+  importDetails,
+  keyState,
+  marginLine,
+  modelOf,
+  realmOf,
+  revenueLine,
+  sourceLabel,
+  type Attribution,
+  type IngestionKey,
+  type Revenue,
+} from "@/lib/sales";
 
 const revenue = (over: Partial<Revenue> = {}): Revenue => ({
   currency: "INR",
@@ -68,5 +81,24 @@ describe("sales", () => {
       "Line 4 skipped: value is empty.",
       "And 1 more rows skipped.",
     ]);
+  });
+
+  it("names the attribution models and falls back to the last visit", () => {
+    expect(modelOf("linear")).toBe("linear");
+    expect(modelOf(["first_touch"])).toBe("first_touch");
+    expect(modelOf("platform")).toBe("last_touch");
+    expect(modelOf(undefined)).toBe("last_touch");
+  });
+
+  it("says where credit went and how many orders could be traced", () => {
+    expect(sourceLabel("google_ads")).toBe("Google Ads");
+    expect(sourceLabel("newsletter_weekly")).toBe("Newsletter weekly");
+    expect(sourceLabel(null)).toBe("No visit recorded");
+    expect(creditLine({ key: "meta_ads", currency: "INR", credited_minor: 120_000, orders: 3 })).toBe(
+      "₹1,200.00 credited, from 3 orders",
+    );
+    const a = { orders: 40, orders_with_touchpoints: 12, coverage_percent: "30.0" } as Attribution;
+    expect(coverageLine(a)).toBe("12 of 40 orders (30%) have a visit we can trace.");
+    expect(coverageLine({ ...a, orders: 0 })).toBe("No orders in this period.");
   });
 });

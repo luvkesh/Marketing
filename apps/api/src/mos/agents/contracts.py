@@ -698,6 +698,8 @@ class ExternalReplyDraft(_Contract):
     claim_refs: list[str] = Field(default_factory=list, max_length=30)
     confidence: Confidence
     rationale: str = Field(min_length=3, max_length=500)
+
+
 # --- d0.assistant (the in-app assistant) -----------------------------------------------------
 
 

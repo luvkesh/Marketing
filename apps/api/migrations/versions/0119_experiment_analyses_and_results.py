@@ -9,7 +9,7 @@ used). A stopped experiment may now be concluded: its check is widened (the old 
 put back on downgrade, which needs no concluded stopped experiment). Expand only.
 
 Revision ID: 0119
-Revises: 0117
+Revises: 0118
 """
 
 import sqlalchemy as sa
@@ -19,7 +19,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0119"
-down_revision = "0117"
+down_revision = "0118"
 branch_labels = None
 depends_on = None
 

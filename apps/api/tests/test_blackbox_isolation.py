@@ -48,6 +48,10 @@ from tests.test_api_measurement import obs, upload
 from tests.test_api_measurement import source as data_source
 from tests.test_calendar import team
 from tests.test_channel_adaptations import adapt, approved_master
+from tests.test_community_external import approve as approve_reply
+from tests.test_community_external import connect as connect_community
+from tests.test_community_external import drafted as community_draft
+from tests.test_community_external import found as found_threads
 from tests.test_email_campaigns import campaign as email_campaign
 from tests.test_email_campaigns import email_adaptation
 from tests.test_experiments import body as experiment_body
@@ -95,6 +99,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "community-sources/": "community_source",
     "community-drafts/": "community_draft",
     "community-threads/": "community_thread",
+    "external-replies/": "community_external_reply",
     "competitors/": "competitor",
     "contacts/": "contact",
     "content-productions/": "content_production",
@@ -564,9 +569,9 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     with the content chain the schema cannot walk alone, reusing the module tests' own
     helpers: approved briefs, master content and channel adaptations, a scheduled
     publication, an email campaign, a submitted WhatsApp template, a paid campaign
-    draft with its launch decision, two weeks of Search Console query rows with the trend
-    signals found in them, a manual sync run, a saved results report and a started,
-    analysed experiment."""
+    draft with its launch decision, a reply approved for a thread in a watched community,
+    two weeks of Search Console query rows with the trend signals found in them, a manual
+    sync run, a saved results report and a started, analysed experiment."""
     t = await team(client, test_db)
     owner_sub = t.subs["owner"]
     master = await approved_master(t)
@@ -589,6 +594,10 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     drafted_ad = await ad_draft(t, ad_body(account, adaptation))
     assert drafted_ad.status_code == 201, drafted_ad.text
 
+    await connect_community(t, "reddit")
+    threads = await found_threads(t)
+    approved_reply = await approve_reply(t, await community_draft(t, threads[0]))
+    assert approved_reply.status_code == 201, approved_reply.text
     # Search Console query rows exactly as a sync stores them, two weeks with rising and
     # new searches, so B has trend signals (and a source a query report can cite).
     await search_rows(test_db, store, {"org": t.org, "brand": t.brand}, trend_weeks())

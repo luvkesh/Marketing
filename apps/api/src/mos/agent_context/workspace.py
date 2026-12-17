@@ -1,6 +1,7 @@
 """Read-only tools about how the brand is doing and how the AI is set up, for the assistant
-(``mos.agents.catalog.TOOLS``): ``kpis.results``, ``trends.read``, ``settings.read`` and
-``approvals.read``.
+(``mos.agents.catalog.TOOLS``): ``kpis.results``, ``trends.read``, ``settings.read``,
+``approvals.read``, ``schedules.read`` (the brand's scheduled tasks) and ``reports.read``
+(the results reports they saved, each KPI as the envelope measurement returned).
 
 Each reads through the owning module's public functions under the run's tenant session, for
 the run's brand only, and answers JSON in labelled items. Numbers are as the modules state
@@ -11,7 +12,10 @@ may quote is written out here (for example a change between two periods, compute
 so the reply's numbers guard can find it in what the tools said.
 
 A ``Viewer`` is the person an assistant turn answers: ``approvals.read`` then says whether
-the approvals waiting are theirs to decide. Nothing here writes.
+the approvals waiting are theirs to decide, ``schedules.read`` which tasks they may manage,
+and ``reports.read`` answers only someone who may read results (``analytics.read``, as the
+reports' route). Reports are those of the organization's data realm only (demo never mixes
+with live). Nothing here writes.
 """
 
 import json
@@ -20,6 +24,7 @@ from datetime import UTC, date, datetime, timedelta
 from decimal import ROUND_HALF_EVEN, Decimal
 from typing import Any, Final, Literal
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -34,9 +39,13 @@ from mos.measurement import service as measurement
 from mos.measurement.registry import registry as kpi_registry
 from mos.research import service as research
 from mos.research import trends
+from mos.scheduled_tasks import api as schedules
 
 MAX_TRENDS: Final = 20
 MAX_APPROVALS: Final = 20
+MAX_TASKS: Final = 30
+MAX_REPORTS: Final = 10
+REPORTS_PERMISSION: Final = "analytics.read"
 NOTHING: Final = "Nothing found."
 # What each autonomy level lets the AI do, in plain words (AUTONOMY_POLICY.md §1).
 BEHAVIOUR_WORDS: Final[dict[str, str]] = {
@@ -74,6 +83,11 @@ class TrendArgs(_Args):
 
 class NoArgs(_Args):
     pass
+
+
+class ReportArgs(_Args):
+    report_id: UUID | None = None
+    limit: int = Field(default=3, ge=1, le=MAX_REPORTS)
 
 
 def _brand(tc: ToolContext) -> UUID:
@@ -307,10 +321,126 @@ def _approvals(viewer: Viewer | None) -> Handler:
     return run
 
 
+# --- schedules.read -------------------------------------------------------------------------
+
+
+def _at(instant: datetime | None, timezone: str) -> str | None:
+    return instant.astimezone(ZoneInfo(timezone)).isoformat() if instant else None
+
+
+def _task(task: schedules.ScheduledTask, last: schedules.ScheduledTaskRun | None) -> dict[str, Any]:
+    kind = schedules.kind_of(task.kind)
+    return {
+        "task_id": str(task.id),
+        "kind": task.kind,
+        "what": kind.name,
+        "title": task.title,
+        "when": schedules.schedule_text(task),
+        "status": task.status,
+        "paused_reason": task.paused_reason,
+        "next_run": _at(task.next_run_at, task.timezone) if task.status == "active" else None,
+        "details": task.params,
+        "data_realm": task.data_realm,
+        "last_run": None
+        if last is None
+        else {
+            "due": _at(last.scheduled_for, task.timezone),
+            "status": last.status,
+            "result": last.result,
+            "reason": last.reason,
+            "report_id": str(last.result_ref_id)
+            if last.result_ref_type == "results_report"
+            else None,
+        },
+    }
+
+
+def _schedules(viewer: Viewer | None) -> Handler:
+    async def run(tc: ToolContext, args: NoArgs) -> str | ToolAnswer:
+        brand = _brand(tc)
+        found = await schedules.list_tasks(tc.session, brand, limit=MAX_TASKS)
+        if not found:
+            return "This brand has no scheduled tasks."
+        items = []
+        for task in found:
+            runs = await schedules.runs_of(tc.session, task.id, limit=1)
+            body = _task(task, runs[0] if runs else None)
+            if viewer is not None:
+                permission = schedules.kind_of(task.kind).permission
+                body["this_person_can_manage"] = permission in viewer.permissions
+            items.append(_item("scheduled_tasks", task.title, body, f"scheduled_task:{task.id}"))
+        return ToolAnswer(render(items), tuple(i.ref for i in items if i.ref))
+
+    return run
+
+
+# --- reports.read ---------------------------------------------------------------------------
+
+
+def _report_kpi(value: dict[str, Any]) -> dict[str, Any]:
+    kpi = kpi_registry().get(str(value.get("kpi")))
+    raw = value.get("value")
+    return {
+        "kpi": value.get("kpi"),
+        "name": kpi.name if kpi else value.get("kpi"),
+        "status": value.get("status"),
+        "value": raw,
+        "shown": _shown(raw, kpi.decimals) if kpi and raw is not None else raw,
+        "unit": value.get("unit"),
+        "currency": value.get("currency"),
+        "classification": value.get("classification"),
+        "reason": value.get("reason"),
+        "provisional": value.get("provisional"),
+        "calculation_id": value.get("calculation_id"),
+    }
+
+
+def _report(report: schedules.ResultsReport) -> ContextItem:
+    body = {
+        "report_id": str(report.id),
+        "task_id": str(report.task_id),
+        "title": report.title,
+        "period": report.period,
+        "from": report.period_start.isoformat(),
+        "to": report.period_end.isoformat(),
+        "timezone": report.timezone,
+        "summary": report.summary,
+        "provisional": report.provisional,
+        "data_realm": report.data_realm,
+        "saved_at": report.created_at.isoformat(),
+        "kpis": [_report_kpi(v) for v in report.kpi_values],
+    }
+    return _item("performance_history", report.title, body, f"report:{report.id}")
+
+
+def _reports(viewer: Viewer | None) -> Handler:
+    async def run(tc: ToolContext, args: ReportArgs) -> str | ToolAnswer:
+        if viewer is not None and REPORTS_PERMISSION not in viewer.permissions:
+            return "Results reports need the analytics.read permission, which this person lacks."
+        brand = _brand(tc)
+        realm = await research.org_realm(tc.session, tc.ctx)
+        if args.report_id is not None:
+            try:
+                one = await schedules.get_report(tc.session, brand, args.report_id)
+            except ProblemError:
+                return "No results report with that id for this brand."
+            found = [one] if one.data_realm == realm else []
+        else:
+            found = await schedules.list_reports(tc.session, brand, realm=realm, limit=args.limit)
+        if not found:
+            return "No results reports have been saved for this brand yet."
+        items = [_report(r) for r in found]
+        return ToolAnswer(render(items), tuple(i.ref for i in items if i.ref))
+
+    return run
+
+
 def tools(viewer: Viewer | None = None) -> dict[str, AgentTool]:
     return {
         "kpis.results": AgentTool("kpis.results", ResultsArgs, _results),
         "trends.read": AgentTool("trends.read", TrendArgs, _trends),
         "settings.read": AgentTool("settings.read", NoArgs, _settings),
         "approvals.read": AgentTool("approvals.read", NoArgs, _approvals(viewer)),
+        "schedules.read": AgentTool("schedules.read", NoArgs, _schedules(viewer)),
+        "reports.read": AgentTool("reports.read", ReportArgs, _reports(viewer)),
     }

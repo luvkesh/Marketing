@@ -42,6 +42,7 @@ from mos.api.qa_routes import router as qa_router
 from mos.api.report_routes import router as report_router
 from mos.api.research_routes import router as research_router
 from mos.api.routes import router as api_router
+from mos.api.scheduled_task_routes import router as scheduled_task_router
 from mos.api.search_query_routes import router as search_query_router
 from mos.api.search_routes import router as search_router
 from mos.api.spend_check_routes import router as spend_check_router
@@ -158,6 +159,7 @@ def create_app(
     app.include_router(whatsapp_broadcast_router)
     app.include_router(ads_router)
     app.include_router(budget_router)
+    app.include_router(scheduled_task_router)
     app.include_router(assistant_router)
     app.include_router(spend_check_router)
     app.include_router(report_router)

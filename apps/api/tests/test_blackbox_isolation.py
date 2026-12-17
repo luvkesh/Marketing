@@ -51,6 +51,7 @@ from tests.test_channel_adaptations import adapt, approved_master
 from tests.test_email_campaigns import campaign as email_campaign
 from tests.test_email_campaigns import email_adaptation
 from tests.test_publications import approved_adaptation, connect, schedule
+from tests.test_scheduled_tasks import WEEKLY_REPORT
 from tests.test_search_query_reports import synced as search_rows
 from tests.test_trends import weeks as trend_weeks
 from tests.test_whatsapp_templates import broadcast as wa_broadcast
@@ -70,6 +71,8 @@ RESOURCE_TABLES: dict[str, str] = {
     "ad-campaigns/": "ad_campaign",
     "ad-decisions/": "ad_decision",
     "assistant/conversations/": "assistant_conversation",
+    "results-reports/": "results_report",
+    "scheduled-tasks/": "scheduled_task",
     "adaptation-productions/": "adaptation_production",
     "adaptations/": "channel_adaptation",
     "executions/": "agent_execution",
@@ -548,7 +551,7 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     helpers: approved briefs, master content and channel adaptations, a scheduled
     publication, an email campaign, a submitted WhatsApp template, a paid campaign
     draft with its launch decision, two weeks of Search Console query rows with the trend
-    signals found in them, and a manual sync run."""
+    signals found in them, a manual sync run and a saved results report."""
     t = await team(client, test_db)
     master = await approved_master(t)
     drafted = await adapt(t, master, channel="x", format="post", copy={"text": MARKER})
@@ -580,6 +583,14 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     manual = await data_source(client, t.base, t.subs["owner"])
     synced = await upload(client, t.base, t.subs["owner"], manual["id"], [obs("clicks", 10)])
     assert synced.status_code == 201, synced.text
+
+    # A results report, saved by running a scheduled report task once now.
+    owner = auth(t.subs["owner"])
+    task = await client.post(f"{t.base}/scheduled-tasks", json=WEEKLY_REPORT, headers=owner)
+    assert task.status_code == 201, task.text
+    ran = await client.post(f"{t.base}/scheduled-tasks/{task.json()['id']}/run", headers=owner)
+    assert ran.status_code == 201, ran.text
+    assert ran.json()["result_ref_type"] == "results_report", ran.text
     return Tenant(t.subs["owner"], t.org, t.brand)
 
 

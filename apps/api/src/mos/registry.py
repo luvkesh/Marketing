@@ -2,16 +2,19 @@
 
 from mos.ads import models as ads_models
 from mos.agents import models as agents_models
+from mos.assistant import models as assistant_models
 from mos.audience import models as audience_models
 from mos.audit import models as audit_models
 from mos.brand import models as brand_models
 from mos.budget import models as budget_models
 from mos.catalog import models as catalog_models
+from mos.commerce import models as commerce_models
 from mos.community import models as community_models
 from mos.contacts import models as contacts_models
 from mos.creative import models as creative_models
 from mos.data_rights import models as data_rights_models
 from mos.email import models as email_models
+from mos.experiments import models as experiments_models
 from mos.governance import models as governance_models
 from mos.iam import models as iam_models
 from mos.integrations import models as integrations_models
@@ -20,10 +23,12 @@ from mos.measurement import models as measurement_models
 from mos.model_gateway import models as model_gateway_models
 from mos.objectives import models as objectives_models
 from mos.opportunities import models as opportunities_models
+from mos.optimization import models as optimization_models
 from mos.outbox import models as outbox_models
 from mos.planning import models as planning_models
 from mos.publishing import models as publishing_models
 from mos.research import models as research_models
+from mos.scheduled_tasks import models as scheduled_tasks_models
 from mos.tenancy import models as tenancy_models
 from mos.vault import models as vault_models
 from mos.website import models as website_models
@@ -33,16 +38,19 @@ from mos.workflow import models as workflow_models
 __all__ = [
     "ads_models",
     "agents_models",
+    "assistant_models",
     "audience_models",
     "audit_models",
     "brand_models",
     "budget_models",
     "catalog_models",
+    "commerce_models",
     "community_models",
     "contacts_models",
     "creative_models",
     "data_rights_models",
     "email_models",
+    "experiments_models",
     "governance_models",
     "iam_models",
     "integrations_models",
@@ -51,10 +59,12 @@ __all__ = [
     "model_gateway_models",
     "objectives_models",
     "opportunities_models",
+    "optimization_models",
     "outbox_models",
     "planning_models",
     "publishing_models",
     "research_models",
+    "scheduled_tasks_models",
     "tenancy_models",
     "vault_models",
     "website_models",

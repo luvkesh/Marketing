@@ -2,6 +2,8 @@
 
 Status: Phase 0 draft v0.1. Diagram: `diagrams/07-navigation.md`. Phase column = first phase the page is functional (not a mock).
 
+Navigation as built (2026-12-17, `apps/web/lib/nav.ts`; the "navigation after X" notes below describe the earlier flat list): Home and Approvals, then Plan (Goals `/objectives`, Ideas `/opportunities`, Strategy, Campaigns, Calendar), Create (Studio, Media library `/assets`, Research, Knowledge), Reach customers (Website, Comments & messages `/community`, Email, WhatsApp, Ads, Contacts), Results & money (Results `/analytics`, Budgets, Costs), Your business (Company profile, Products `/catalog`, Customer groups `/audiences`, Brand guidelines, Approved statements `/claims`), AI controls (AI permissions `/autonomy`, Pause `/pauses`, Rules `/policies`, Review steps `/workflows`, AI team `/workforce`) and Settings (Connected accounts `/integrations`, Team, Export & delete, Activity history `/audit`). Routes are unchanged.
+
 | # | Module | Routes (`/o/:org/b/:brand/...`) | Phase |
 |---|---|---|---|
 | 1 | Executive Command Centre | `/home`. As built: the brand setup steps; from P5 (5.3.3) a "Needs attention" list first: held, failed and unknown publications and posts a person must make (each with the API's reason, linked to `/studio/publishing`), and accounts whose sign-in expired or failed (linked to Integrations), then (5.6.1) comments a rule sent to a person (linked to `/community`) | P1 shell, P2 KPIs, grows each phase |

@@ -52,13 +52,13 @@ export function nextMonth(day: string): string {
 }
 
 const GATEWAY_NOTE: Record<string, string> = {
-  advisory_only: "AI agents only advise here (autonomy level 1), so a person decides.",
-  prepare_only: "At this autonomy level a person approves a month's plan.",
-  approval_required: "At this autonomy level a person approves a month's plan.",
-  level_too_low: "At this autonomy level a person approves a month's plan.",
-  not_routine: "A month's plan is never routine, so a person decides below autonomy level 5.",
-  not_delegated: "This planner may not plan the calendar.",
-  department_not_allowed: "The planner's department may not plan the calendar.",
+  advisory_only: "The AI only advises here (AI permissions level 1), so a person decides.",
+  prepare_only: "At this AI permissions level a person approves a month's plan.",
+  approval_required: "At this AI permissions level a person approves a month's plan.",
+  level_too_low: "At this AI permissions level a person approves a month's plan.",
+  not_routine: "A month's plan is never routine, so a person decides below AI permissions level 5.",
+  not_delegated: "The AI planner may not plan the calendar.",
+  department_not_allowed: "This part of the AI team may not plan the calendar.",
   paused: "Actions are paused here.",
   organization_suspended: "The organization is suspended.",
 };
@@ -66,7 +66,7 @@ const GATEWAY_NOTE: Record<string, string> = {
 /** Why the Action Gateway decided as it did, in words; empty before it decided. */
 export function planGatewayNote(p: Pick<Plan, "decision" | "reasons" | "autonomy_level">): string {
   if (p.decision === "allow") {
-    return `Autonomy level ${p.autonomy_level ?? "?"} lets the planner put a reviewed plan on the calendar.`;
+    return `AI permissions level ${p.autonomy_level ?? "?"} lets the AI planner put a reviewed plan on the calendar.`;
   }
   const last = p.reasons.at(-1);
   if (!last) return "";

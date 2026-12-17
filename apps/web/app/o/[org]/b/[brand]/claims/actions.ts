@@ -28,7 +28,7 @@ export async function createClaim(org: string, brand: string, _prev: FormState, 
   });
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand));
-  return { ok: "Claim saved as a draft." };
+  return { ok: "Statement saved as a draft." };
 }
 
 export async function editClaim(
@@ -45,7 +45,7 @@ export async function editClaim(
   });
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand));
-  return { ok: "Claim updated." };
+  return { ok: "Statement updated." };
 }
 
 export async function submitClaim(org: string, brand: string, claim: string, _prev: FormState): Promise<FormState> {

@@ -1,7 +1,9 @@
-import { Badge, Card, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import { Megaphone } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
 import {
   type Campaign,
@@ -75,11 +77,11 @@ export default async function Campaigns({
     <>
       <PageHeader
         title="Campaigns"
-        description="The brand's campaigns as a tree: programmes, the campaigns in them and their flights, up to four levels. A sub-campaign runs inside its parent's dates, and each campaign names the objectives it serves and the KPIs that judge it."
+        description="Your campaigns, from a year-long programme down to a short burst inside it, up to four levels. A campaign inside another runs within its dates, and each names the goals it serves and the numbers that show if it works."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
         <div className="flex flex-col gap-4">
-          <nav aria-label="Campaign status" className="flex gap-4 text-sm">
+          <nav aria-label="Campaign status" className="flex flex-wrap gap-4 text-sm">
             {CAMPAIGN_VIEWS.map((v) => (
               <Link
                 key={v}
@@ -93,10 +95,18 @@ export default async function Campaigns({
           </nav>
           {shown.length === 0 ? (
             <Card>
-              <EmptyState title={current === "finished" ? "Nothing finished yet" : "No campaigns yet"}>
-                {current === "finished"
-                  ? "Completed and cancelled campaigns move here."
-                  : "Add a campaign, then the campaigns and flights under it."}
+              <EmptyState
+                title={current === "finished" ? "Nothing finished yet" : "No campaigns yet"}
+                icon={current === "finished" ? undefined : Megaphone}
+              >
+                {current === "finished" ? (
+                  "Completed and cancelled campaigns move here."
+                ) : (
+                  <>
+                    Add a campaign with the form, then the smaller campaigns and{" "}
+                    <GlossaryTerm id="flight">short bursts</GlossaryTerm> inside it.
+                  </>
+                )}
               </EmptyState>
             </Card>
           ) : null}
@@ -151,9 +161,6 @@ function CampaignFields({ idPrefix, choices, c }: { idPrefix: string; choices: C
           ))}
         </Select>
       </Field>
-      <Field id={id("description")} label="Description">
-        <Textarea id={id("description")} name="description" maxLength={5000} defaultValue={c?.description ?? ""} />
-      </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field id={id("start")} label="Starts">
           <Input id={id("start")} name="start_date" type="date" required defaultValue={c?.start_date} />
@@ -162,9 +169,9 @@ function CampaignFields({ idPrefix, choices, c }: { idPrefix: string; choices: C
           <Input id={id("end")} name="end_date" type="date" defaultValue={c?.end_date ?? ""} />
         </Field>
       </div>
-      <Field id={id("parent")} label="Part of" hint="It must run inside the parent's dates.">
+      <Field id={id("parent")} label="Part of" hint="It must run inside that campaign's dates.">
         <Select id={id("parent")} name="parent_id" defaultValue={c?.parent_id ?? ""}>
-          <option value="">Nothing (top level)</option>
+          <option value="">Nothing (a main campaign)</option>
           {parents.map((p) => (
             <option key={p.id} value={p.id}>
               {p.label}
@@ -172,32 +179,43 @@ function CampaignFields({ idPrefix, choices, c }: { idPrefix: string; choices: C
           ))}
         </Select>
       </Field>
-      <Checks
-        legend="Objectives it serves"
-        name="objective"
-        idPrefix={id("objective")}
-        options={c ? keep(choices.objectives, c.objective_ids, () => "An archived objective") : choices.objectives}
-        checked={c?.objective_ids}
-        empty="No active objectives yet."
-      />
-      <Checks
-        legend="KPIs that judge it"
-        name="kpi"
-        idPrefix={id("kpi")}
-        options={choices.kpis}
-        checked={c?.kpi_keys}
-        empty="No KPIs in the registry."
-      />
-      <Field id={id("strategy")} label="Strategy it carries out" hint="Approved versions only.">
-        <Select id={id("strategy")} name="strategy_id" defaultValue={c?.strategy_id ?? ""}>
-          <option value="">None</option>
-          {strategies.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.label}
-            </option>
-          ))}
-        </Select>
-      </Field>
+      <Disclosure
+        keepMounted
+        label="Description, goals, numbers and strategy"
+        openLabel="Hide description, goals, numbers and strategy"
+      >
+        <div className="flex flex-col gap-4">
+          <Field id={id("description")} label="Description">
+            <Textarea id={id("description")} name="description" maxLength={5000} defaultValue={c?.description ?? ""} />
+          </Field>
+          <Checks
+            legend="Goals it serves"
+            name="objective"
+            idPrefix={id("objective")}
+            options={c ? keep(choices.objectives, c.objective_ids, () => "An archived goal") : choices.objectives}
+            checked={c?.objective_ids}
+            empty="No active goals yet."
+          />
+          <Checks
+            legend="Numbers that show if it works"
+            name="kpi"
+            idPrefix={id("kpi")}
+            options={choices.kpis}
+            checked={c?.kpi_keys}
+            empty="No numbers to choose from yet."
+          />
+          <Field id={id("strategy")} label="Strategy it carries out" hint="Approved versions only.">
+            <Select id={id("strategy")} name="strategy_id" defaultValue={c?.strategy_id ?? ""}>
+              <option value="">None</option>
+              {strategies.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.label}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </div>
+      </Disclosure>
     </>
   );
 }
@@ -273,9 +291,11 @@ function CampaignCard({
       {c.description ? <p className="max-w-prose whitespace-pre-line text-sm">{c.description}</p> : null}
       {c.status_reason ? <p className="text-[13px] text-fg-muted">Why: {c.status_reason}</p> : null}
       <dl className="grid gap-x-3 gap-y-1 text-[13px] sm:grid-cols-[9rem_1fr]">
-        <dt className="text-fg-muted">Objectives</dt>
+        <dt className="text-fg-muted">Goals</dt>
         <dd>{c.objective_ids.map((id) => names.objective.get(id) ?? "Unknown").join(", ") || "None"}</dd>
-        <dt className="text-fg-muted">KPIs</dt>
+        <dt className="text-fg-muted">
+          <GlossaryTerm id="kpi">Numbers to track</GlossaryTerm>
+        </dt>
         <dd>{c.kpi_keys.map((k) => names.kpi.get(k) ?? k).join(", ") || "None"}</dd>
         <dt className="text-fg-muted">Strategy</dt>
         <dd>{c.strategy_id ? (names.strategy.get(c.strategy_id) ?? "A strategy version") : "None"}</dd>
@@ -283,16 +303,13 @@ function CampaignCard({
       <div className="flex flex-wrap items-start gap-3">
         {CAMPAIGN_MOVES[c.status].map((m) =>
           m.reason ? (
-            <details key={m.to} className="w-full">
-              <summary className="cursor-pointer text-[13px] text-accent">{m.label}…</summary>
-              <div className="mt-3">
-                <ActionForm action={moveCampaign.bind(null, org, brand, c.id, m.to)} submitLabel={m.label} variant="secondary">
-                  <Field id={`${m.to}-reason-${c.id}`} label={m.reason}>
-                    <Input id={`${m.to}-reason-${c.id}`} name="reason" required minLength={3} maxLength={500} />
-                  </Field>
-                </ActionForm>
-              </div>
-            </details>
+            <Disclosure key={m.to} label={`${m.label}…`} openLabel={`${m.label}…`} className="w-full">
+              <ActionForm action={moveCampaign.bind(null, org, brand, c.id, m.to)} submitLabel={m.label} variant="secondary">
+                <Field id={`${m.to}-reason-${c.id}`} label={m.reason}>
+                  <Input id={`${m.to}-reason-${c.id}`} name="reason" required minLength={3} maxLength={500} />
+                </Field>
+              </ActionForm>
+            </Disclosure>
           ) : (
             <ActionForm
               key={m.to}
@@ -305,14 +322,11 @@ function CampaignCard({
         )}
       </div>
       {isOpen(c) ? (
-        <details>
-          <summary className="cursor-pointer text-[13px] text-accent">Edit</summary>
-          <div className="mt-3">
-            <ActionForm action={editCampaign.bind(null, org, brand, c.id)} submitLabel="Save changes" variant="secondary">
-              <CampaignFields idPrefix={c.id} choices={choices} c={c} />
-            </ActionForm>
-          </div>
-        </details>
+        <Disclosure label="Edit" openLabel="Close the editor">
+          <ActionForm action={editCampaign.bind(null, org, brand, c.id)} submitLabel="Save changes" variant="secondary">
+            <CampaignFields idPrefix={c.id} choices={choices} c={c} />
+          </ActionForm>
+        </Disclosure>
       ) : null}
     </Card>
   );

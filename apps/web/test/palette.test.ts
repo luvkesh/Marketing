@@ -19,9 +19,23 @@ describe("command palette", () => {
 
   it("matches pages on every word typed", () => {
     expect(matchPages(NAV, "")).toHaveLength(NAV.length);
-    expect(matchPages(NAV, "pause").map((i) => i.label)).toEqual(["Pause switches"]);
+    expect(matchPages(NAV, "pause").map((i) => i.label)).toEqual(["Pause"]);
     expect(matchPages(NAV, "brand guide").map((i) => i.label)).toEqual(["Brand guidelines"]);
     expect(matchPages(NAV, "nothing like this")).toEqual([]);
+  });
+
+  it("finds a page by its earlier name or a platform's term, after pages named by their label", () => {
+    expect(matchPages(NAV, "integrations").map((i) => i.label)).toEqual(["Connected accounts"]);
+    expect(matchPages(NAV, "autonomy").map((i) => i.label)).toEqual(["AI permissions"]);
+    expect(matchPages(NAV, "audit log").map((i) => i.label)).toEqual(["Activity history"]);
+    expect(matchPages(NAV, "objectives").map((i) => i.label)).toEqual(["Goals"]);
+    expect(matchPages(NAV, "reports").map((i) => i.label)).toEqual(["Results"]);
+    // Found only by other names: both pages, in menu order.
+    expect(matchPages(NAV, "competitors").map((i) => i.label)).toEqual(["Research", "Products"]);
+    // A page named by its label comes before one that only has the word in another name,
+    // though Approvals is higher in the menu.
+    expect(matchPages(NAV, "review").map((i) => i.label)).toEqual(["Review steps", "Approvals"]);
+    expect(matchPages(NAV, "team").map((i) => i.label)).toEqual(["AI team", "Team"]);
   });
 
   it("says how many records match", () => {

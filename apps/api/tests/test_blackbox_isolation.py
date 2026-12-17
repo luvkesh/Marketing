@@ -106,6 +106,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "checkouts/": "checkout",
     "budget-scenarios/": "budget_scenario",
     "weekly-reviews/": "marketing_review",
+    "translations/": "content_translation",
     "content-productions/": "content_production",
     "email-campaigns/": "email_campaign",
     "exports/": "data_export",
@@ -586,6 +587,11 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     post = await approved_adaptation(t, test_db)
     scheduled = await schedule(t, post, social)
     assert scheduled.status_code == 201, scheduled.text
+    languages = {"languages": ["en-IN", "hi-IN"], "main_language": "en-IN"}
+    assert (await t.call("marketer", "PUT", "/languages", languages)).status_code == 201
+    hindi = {"language": "hi-IN", "copy": {"text": f"{MARKER} पहाड़"}}
+    translated = await t.call("marketer", "POST", f"/adaptations/{post['id']}/translations", hindi)
+    assert translated.status_code == 201, translated.text
 
     mail = await connect(t, "simulated_email", f"b-email-{uuid4().hex[:8]}")
     await email_campaign(t, await email_adaptation(t, test_db), mail)

@@ -632,8 +632,8 @@ Reuse, not rebuild: orders, customer references and the signed order API (E7.6) 
 ### EH.6 Multi-language content
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| H.6.1 | Brand languages: the languages a brand publishes in (BCP 47: `en-IN`, `hi-IN`, `ta-IN`, `te-IN`, `bn-IN`, `mr-IN`, `gu-IN`, `kn-IN`, `ml-IN`, `pa-IN`), with a glossary of terms kept as written (brand names, product names) | S | 1.4.x | a glossary term survives translation |
-| H.6.2 | Language versions: an approved channel adaptation gets a translated copy (`content_translation`) by `d4.translator` (draft until evaluated), checked by QA (format limits in that script, glossary, claims unchanged); a reviewer who did not create it approves | M | H.6.1, 4.2.2, 4.4.x | a version over the format limit fails QA |
+| H.6.1 | Brand languages: the languages a brand publishes in (BCP 47: `en-IN`, `hi-IN`, `ta-IN`, `te-IN`, `bn-IN`, `mr-IN`, `gu-IN`, `kn-IN`, `ml-IN`, `pa-IN`), with a glossary of terms kept as written (brand names, product names) | S | 1.4.x | a glossary term survives translation. **Built** (migration 0137, `mos.languages`, `PUT/GET /languages`) |
+| H.6.2 | Language versions: an approved channel adaptation gets a translated copy (`content_translation`) by `d4.translator` (draft until evaluated), checked by QA (format limits in that script, glossary, claims unchanged); a reviewer who did not create it approves | M | H.6.1, 4.2.2, 4.4.x | a version over the format limit fails QA. **Built** for versions people write (checks `fields_match@1`, `format_limits@1`, `glossary_kept@1`, `figures_kept@1`; approval by someone else with every check passed); `d4.translator` drafts not built (needs a live eval) |
 | H.6.3 | Publishing a language version through the existing publishing engine (its own idempotency key), and pages (site changes, E6.1) the same way | M | H.6.2, 5.3.x, 6.1.x | a version publishes only after approval |
 | H.6.4 | Language column on Studio content and a "Languages" panel | M | H.6.2 | browser test |
 

@@ -3918,6 +3918,49 @@
         "title": "BrandIssueOut",
         "type": "object"
       },
+      "BrandLanguagesOut": {
+        "properties": {
+          "glossary": {
+            "items": {
+              "$ref": "#/components/schemas/TermOut"
+            },
+            "title": "Glossary",
+            "type": "array"
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
+          "main_language": {
+            "title": "Main Language",
+            "type": "string"
+          },
+          "supported": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Supported",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "languages",
+          "main_language",
+          "glossary",
+          "supported",
+          "updated_at"
+        ],
+        "title": "BrandLanguagesOut",
+        "type": "object"
+      },
       "BrandMentionOut": {
         "properties": {
           "data_realm": {
@@ -16092,6 +16135,62 @@
           "form_factor"
         ],
         "title": "LabRunIn",
+        "type": "object"
+      },
+      "LanguagesIn": {
+        "additionalProperties": false,
+        "properties": {
+          "glossary": {
+            "items": {
+              "$ref": "#/components/schemas/TermIn"
+            },
+            "maxItems": 200,
+            "title": "Glossary",
+            "type": "array"
+          },
+          "languages": {
+            "items": {
+              "enum": [
+                "en-IN",
+                "hi-IN",
+                "ta-IN",
+                "te-IN",
+                "bn-IN",
+                "mr-IN",
+                "gu-IN",
+                "kn-IN",
+                "ml-IN",
+                "pa-IN"
+              ],
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Languages",
+            "type": "array"
+          },
+          "main_language": {
+            "enum": [
+              "en-IN",
+              "hi-IN",
+              "ta-IN",
+              "te-IN",
+              "bn-IN",
+              "mr-IN",
+              "gu-IN",
+              "kn-IN",
+              "ml-IN",
+              "pa-IN"
+            ],
+            "title": "Main Language",
+            "type": "string"
+          }
+        },
+        "required": [
+          "languages",
+          "main_language"
+        ],
+        "title": "LanguagesIn",
         "type": "object"
       },
       "LaunchIn": {
@@ -32766,6 +32865,59 @@
         "title": "TenantOut",
         "type": "object"
       },
+      "TermIn": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "term": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Term",
+            "type": "string"
+          }
+        },
+        "required": [
+          "term"
+        ],
+        "title": "TermIn",
+        "type": "object"
+      },
+      "TermOut": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "term": {
+            "title": "Term",
+            "type": "string"
+          }
+        },
+        "required": [
+          "term",
+          "note"
+        ],
+        "title": "TermOut",
+        "type": "object"
+      },
       "TermsIn": {
         "additionalProperties": false,
         "properties": {
@@ -33338,6 +33490,152 @@
           "truncated"
         ],
         "title": "TranscriptOut",
+        "type": "object"
+      },
+      "TranslationIn": {
+        "additionalProperties": false,
+        "properties": {
+          "copy": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              ]
+            },
+            "title": "Copy",
+            "type": "object"
+          },
+          "language": {
+            "enum": [
+              "en-IN",
+              "hi-IN",
+              "ta-IN",
+              "te-IN",
+              "bn-IN",
+              "mr-IN",
+              "gu-IN",
+              "kn-IN",
+              "ml-IN",
+              "pa-IN"
+            ],
+            "title": "Language",
+            "type": "string"
+          }
+        },
+        "required": [
+          "language",
+          "copy"
+        ],
+        "title": "TranslationIn",
+        "type": "object"
+      },
+      "TranslationOut": {
+        "properties": {
+          "adaptation_id": {
+            "format": "uuid",
+            "title": "Adaptation Id",
+            "type": "string"
+          },
+          "author_user_id": {
+            "format": "uuid",
+            "title": "Author User Id",
+            "type": "string"
+          },
+          "checks": {
+            "additionalProperties": true,
+            "title": "Checks",
+            "type": "object"
+          },
+          "copy": {
+            "additionalProperties": true,
+            "title": "Copy",
+            "type": "object"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "decision_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Note"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "adaptation_id",
+          "language",
+          "version",
+          "status",
+          "copy",
+          "checks",
+          "data_realm",
+          "author_user_id",
+          "decided_by",
+          "decided_at",
+          "decision_note",
+          "created_at"
+        ],
+        "title": "TranslationOut",
         "type": "object"
       },
       "TrendOpportunityIn": {
@@ -36885,6 +37183,37 @@
         },
         "title": "CustomerBody",
         "type": "object"
+      },
+      "mos__languages__service__DecisionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "enum": [
+              "approve",
+              "reject"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "title": "DecisionIn",
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -39693,6 +40022,155 @@
         "summary": "Move Adaptation",
         "tags": [
           "adaptations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/translations": {
+      "get": {
+        "operationId": "list_translations_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__translations_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "adaptation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Adaptation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TranslationOut"
+                  },
+                  "title": "Response List Translations Api V1 Orgs  Org Id  Brands  Brand Id  Adaptations  Adaptation Id  Translations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Translations",
+        "tags": [
+          "languages"
+        ]
+      },
+      "post": {
+        "description": "A new version in one language, checked as written. 409 ``adaptation_not_approved``;\n422 ``language_not_used``, ``main_language``.",
+        "operationId": "write_translation_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__translations_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "adaptation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Adaptation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranslationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Write Translation",
+        "tags": [
+          "languages"
         ]
       }
     },
@@ -52072,6 +52550,140 @@
         "summary": "List Kpis",
         "tags": [
           "objectives"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/languages": {
+      "get": {
+        "description": "``null`` until the brand sets its languages.",
+        "operationId": "get_languages_api_v1_orgs__org_id__brands__brand_id__languages_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/BrandLanguagesOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Get Languages Api V1 Orgs  Org Id  Brands  Brand Id  Languages Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Languages",
+        "tags": [
+          "languages"
+        ]
+      },
+      "put": {
+        "description": "The languages the brand publishes in, its main one and the glossary (201 the first\ntime).",
+        "operationId": "save_languages_api_v1_orgs__org_id__brands__brand_id__languages_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LanguagesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandLanguagesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Languages",
+        "tags": [
+          "languages"
         ]
       }
     },
@@ -65986,6 +66598,153 @@
         "summary": "Suppress",
         "tags": [
           "contacts"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/translations/{translation_id}": {
+      "get": {
+        "operationId": "get_translation_api_v1_orgs__org_id__brands__brand_id__translations__translation_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "translation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Translation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Translation",
+        "tags": [
+          "languages"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/translations/{translation_id}/decision": {
+      "post": {
+        "description": "Approve (needs every check passed) or reject (with why). 403\n``creator_cannot_review``; 409 ``already_decided``, ``checks_failed``.",
+        "operationId": "decide_translation_api_v1_orgs__org_id__brands__brand_id__translations__translation_id__decision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "translation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Translation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mos__languages__service__DecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decide Translation",
+        "tags": [
+          "languages"
         ]
       }
     },

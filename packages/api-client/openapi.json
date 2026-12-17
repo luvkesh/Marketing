@@ -2123,6 +2123,76 @@
         "title": "ApprovedActionOut",
         "type": "object"
       },
+      "ArmIn": {
+        "additionalProperties": false,
+        "properties": {
+          "adaptation_id": {
+            "description": "The channel adaptation whose posts are this arm.",
+            "format": "uuid",
+            "title": "Adaptation Id",
+            "type": "string"
+          },
+          "is_control": {
+            "default": false,
+            "title": "Is Control",
+            "type": "boolean"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "adaptation_id"
+        ],
+        "title": "ArmIn",
+        "type": "object"
+      },
+      "ArmOut": {
+        "properties": {
+          "adaptation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adaptation Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_control": {
+            "title": "Is Control",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "position",
+          "name",
+          "is_control",
+          "adaptation_id"
+        ],
+        "title": "ArmOut",
+        "type": "object"
+      },
       "AspectRatio": {
         "properties": {
           "height": {
@@ -12234,6 +12304,425 @@
         "title": "ExecutionOut",
         "type": "object"
       },
+      "ExperimentIn": {
+        "additionalProperties": false,
+        "properties": {
+          "alpha": {
+            "default": "0.05",
+            "pattern": "^\\d{1,12}(\\.\\d{1,6})?$",
+            "title": "Alpha",
+            "type": "string"
+          },
+          "arms": {
+            "items": {
+              "$ref": "#/components/schemas/ArmIn"
+            },
+            "maxItems": 5,
+            "title": "Arms",
+            "type": "array"
+          },
+          "baseline": {
+            "description": "The control's expected value in the KPI's unit (percent for a share).",
+            "pattern": "^\\d{1,12}(\\.\\d{1,6})?$",
+            "title": "Baseline",
+            "type": "string"
+          },
+          "baseline_sd": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{1,12}(\\.\\d{1,6})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Standard deviation per post; only for a KPI compared as a mean.",
+            "title": "Baseline Sd"
+          },
+          "evidence_refs": {
+            "description": "kpi:, calculation:, observation:, finding: or opportunity: and its key or id, or an https address.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Evidence Refs",
+            "type": "array"
+          },
+          "hypothesis": {
+            "maxLength": 2000,
+            "minLength": 10,
+            "title": "Hypothesis",
+            "type": "string"
+          },
+          "interim_looks": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 2.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interim Looks"
+          },
+          "kind": {
+            "default": "content",
+            "enum": [
+              "content",
+              "paid"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "kpi_key": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Kpi Key",
+            "type": "string"
+          },
+          "kpi_version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Default: the newest.",
+            "title": "Kpi Version"
+          },
+          "minimum_detectable_effect": {
+            "description": "The smallest absolute change worth detecting, in the KPI's unit (percentage points for a share), in the KPI's better direction.",
+            "pattern": "^\\d{1,12}(\\.\\d{1,6})?$",
+            "title": "Minimum Detectable Effect",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "planned_end": {
+            "format": "date",
+            "title": "Planned End",
+            "type": "string"
+          },
+          "planned_start": {
+            "format": "date",
+            "title": "Planned Start",
+            "type": "string"
+          },
+          "power": {
+            "default": "0.8",
+            "pattern": "^\\d{1,12}(\\.\\d{1,6})?$",
+            "title": "Power",
+            "type": "string"
+          },
+          "stopping_rule": {
+            "default": "fixed_horizon",
+            "enum": [
+              "fixed_horizon",
+              "obrien_fleming"
+            ],
+            "title": "Stopping Rule",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "hypothesis",
+          "evidence_refs",
+          "kpi_key",
+          "baseline",
+          "minimum_detectable_effect",
+          "planned_start",
+          "planned_end"
+        ],
+        "title": "ExperimentIn",
+        "type": "object"
+      },
+      "ExperimentOut": {
+        "properties": {
+          "alpha": {
+            "title": "Alpha",
+            "type": "string"
+          },
+          "arms": {
+            "items": {
+              "$ref": "#/components/schemas/ArmOut"
+            },
+            "title": "Arms",
+            "type": "array"
+          },
+          "baseline": {
+            "title": "Baseline",
+            "type": "string"
+          },
+          "baseline_sd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Sd"
+          },
+          "boundaries": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/LookOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "O'Brien-Fleming looks, if any.",
+            "title": "Boundaries"
+          },
+          "boundaries_method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boundaries Method"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "format": "uuid",
+            "title": "Created By",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "design_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set at start: the locked design's hash.",
+            "title": "Design Hash"
+          },
+          "evidence_refs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Refs",
+            "type": "array"
+          },
+          "hypothesis": {
+            "title": "Hypothesis",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "interim_looks": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interim Looks"
+          },
+          "kind": {
+            "enum": [
+              "content",
+              "paid"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "kpi_key": {
+            "title": "Kpi Key",
+            "type": "string"
+          },
+          "kpi_version": {
+            "title": "Kpi Version",
+            "type": "integer"
+          },
+          "minimum_detectable_effect": {
+            "title": "Minimum Detectable Effect",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "planned_end": {
+            "format": "date",
+            "title": "Planned End",
+            "type": "string"
+          },
+          "planned_start": {
+            "format": "date",
+            "title": "Planned Start",
+            "type": "string"
+          },
+          "power": {
+            "title": "Power",
+            "type": "string"
+          },
+          "sample_size": {
+            "$ref": "#/components/schemas/SampleSizeOut"
+          },
+          "start_request_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The newest experiment.start request.",
+            "title": "Start Request Id"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "started_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started By"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "running",
+              "stopped",
+              "concluded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "stop_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Reason"
+          },
+          "stopped_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stopped At"
+          },
+          "stopped_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stopped By"
+          },
+          "stopping_rule": {
+            "enum": [
+              "fixed_horizon",
+              "obrien_fleming"
+            ],
+            "title": "Stopping Rule",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "hypothesis",
+          "evidence_refs",
+          "kind",
+          "kpi_key",
+          "kpi_version",
+          "baseline",
+          "baseline_sd",
+          "minimum_detectable_effect",
+          "alpha",
+          "power",
+          "sample_size",
+          "stopping_rule",
+          "interim_looks",
+          "boundaries",
+          "boundaries_method",
+          "planned_start",
+          "planned_end",
+          "status",
+          "design_hash",
+          "start_request_id",
+          "started_at",
+          "started_by",
+          "stopped_at",
+          "stopped_by",
+          "stop_reason",
+          "created_by",
+          "created_at",
+          "data_realm",
+          "arms"
+        ],
+        "title": "ExperimentOut",
+        "type": "object"
+      },
       "ExplainOut": {
         "description": "Where a number came from: the formula version, every observation it used, the\nruns that delivered them (with the raw payload hash) and their sources.",
         "properties": {
@@ -14478,6 +14967,41 @@
           "h"
         ],
         "title": "LogoSlot",
+        "type": "object"
+      },
+      "LookOut": {
+        "properties": {
+          "alpha_spent": {
+            "title": "Alpha Spent",
+            "type": "number"
+          },
+          "cumulative_alpha": {
+            "title": "Cumulative Alpha",
+            "type": "number"
+          },
+          "information": {
+            "description": "Fraction of the planned sample at this look.",
+            "title": "Information",
+            "type": "number"
+          },
+          "nominal_p": {
+            "title": "Nominal P",
+            "type": "number"
+          },
+          "z_boundary": {
+            "description": "Stop at this look if |z| reaches this.",
+            "title": "Z Boundary",
+            "type": "number"
+          }
+        },
+        "required": [
+          "information",
+          "cumulative_alpha",
+          "alpha_spent",
+          "z_boundary",
+          "nominal_p"
+        ],
+        "title": "LookOut",
         "type": "object"
       },
       "MarginOut": {
@@ -24625,6 +25149,63 @@
         "title": "SampleOrdersOut",
         "type": "object"
       },
+      "SampleSizeOut": {
+        "properties": {
+          "alpha_per_comparison": {
+            "title": "Alpha Per Comparison",
+            "type": "string"
+          },
+          "classification": {
+            "const": "calculated",
+            "default": "calculated",
+            "title": "Classification",
+            "type": "string"
+          },
+          "comparisons": {
+            "description": "Arms compared with the control.",
+            "title": "Comparisons",
+            "type": "integer"
+          },
+          "exact_per_arm": {
+            "description": "Before rounding, as a decimal string.",
+            "title": "Exact Per Arm",
+            "type": "string"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "per_arm": {
+            "description": "Units of sample each arm needs, rounded up.",
+            "title": "Per Arm",
+            "type": "integer"
+          },
+          "test": {
+            "enum": [
+              "two_proportions",
+              "two_means"
+            ],
+            "title": "Test",
+            "type": "string"
+          },
+          "unit": {
+            "description": "One unit of sample: the KPI's trials input, or a post.",
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "per_arm",
+          "exact_per_arm",
+          "unit",
+          "test",
+          "comparisons",
+          "alpha_per_comparison",
+          "method"
+        ],
+        "title": "SampleSizeOut",
+        "type": "object"
+      },
       "ScheduledTaskDetailOut": {
         "properties": {
           "cadence": {
@@ -28226,6 +28807,50 @@
         "title": "SpendDayOut",
         "type": "object"
       },
+      "StartOut": {
+        "properties": {
+          "action_request_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action Request Id"
+          },
+          "decision": {
+            "description": "allow: running now; needs_approval: start again once approved; deny: refused, see reasons.",
+            "enum": [
+              "allow",
+              "needs_approval",
+              "deny"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "experiment": {
+            "$ref": "#/components/schemas/ExperimentOut"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/mos__api__experiment_routes__ReasonOut"
+            },
+            "title": "Reasons",
+            "type": "array"
+          }
+        },
+        "required": [
+          "decision",
+          "reasons",
+          "action_request_id",
+          "experiment"
+        ],
+        "title": "StartOut",
+        "type": "object"
+      },
       "StatusChange": {
         "properties": {
           "reason": {
@@ -28239,6 +28864,22 @@
           "reason"
         ],
         "title": "StatusChange",
+        "type": "object"
+      },
+      "StopIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "StopIn",
         "type": "object"
       },
       "StrategyCopyIn": {
@@ -32734,6 +33375,29 @@
           "ignored_columns"
         ],
         "title": "ImportOut",
+        "type": "object"
+      },
+      "mos__api__experiment_routes__ReasonOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step",
+          "code",
+          "message"
+        ],
+        "title": "ReasonOut",
         "type": "object"
       },
       "mos__api__governance_routes__DecisionIn": {
@@ -43930,6 +44594,453 @@
         "summary": "List Email Senders",
         "tags": [
           "email"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/experiments": {
+      "get": {
+        "description": "Newest first.",
+        "operationId": "list_experiments_api_v1_orgs__org_id__brands__brand_id__experiments_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only this status.",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "draft",
+                    "running",
+                    "stopped",
+                    "concluded"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only this status.",
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ExperimentOut"
+                  },
+                  "title": "Response List Experiments Api V1 Orgs  Org Id  Brands  Brand Id  Experiments Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Experiments",
+        "tags": [
+          "experiments"
+        ]
+      },
+      "post": {
+        "description": "Draft an experiment; the sample each arm needs is computed and stored with it.\n422 ``not_available_yet`` for a paid experiment, ``unknown_kpi``,\n``unknown_evidence_ref``, ``unknown_adaptation``, ``baseline_sd_required`` or\n``effect_out_of_range``.",
+        "operationId": "create_experiment_api_v1_orgs__org_id__brands__brand_id__experiments_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExperimentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Experiment",
+        "tags": [
+          "experiments"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/experiments/{experiment_id}": {
+      "get": {
+        "operationId": "get_experiment_api_v1_orgs__org_id__brands__brand_id__experiments__experiment_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "experiment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Experiment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Experiment",
+        "tags": [
+          "experiments"
+        ]
+      },
+      "put": {
+        "description": "Replace a draft's design and arms; the sample size is computed again. 409\n``design_locked`` once the experiment started.",
+        "operationId": "update_experiment_api_v1_orgs__org_id__brands__brand_id__experiments__experiment_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "experiment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Experiment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExperimentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Experiment",
+        "tags": [
+          "experiments"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/experiments/{experiment_id}/start": {
+      "post": {
+        "description": "Ask the Action Gateway for ``experiment.start``. Allowed: the design is locked and\nthe experiment runs. Needs approval: it stays a draft; start again once a person (not\nyou) approved. Refused: it stays a draft, with the gateway's reasons. 409\n``design_locked`` once started, ``not_ready`` without two arms of approved\nadaptations and one control.",
+        "operationId": "start_experiment_api_v1_orgs__org_id__brands__brand_id__experiments__experiment_id__start_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "experiment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Experiment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Experiment",
+        "tags": [
+          "experiments"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/experiments/{experiment_id}/stop": {
+      "post": {
+        "description": "Stop a running experiment, with a reason. 409 ``not_running`` otherwise.",
+        "operationId": "stop_experiment_api_v1_orgs__org_id__brands__brand_id__experiments__experiment_id__stop_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "experiment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Experiment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StopIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stop Experiment",
+        "tags": [
+          "experiments"
         ]
       }
     },

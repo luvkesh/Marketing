@@ -47,6 +47,10 @@ class TrendOut(BaseModel):
     growth_reason: str | None = Field(description="Why growth is unavailable.")
     clicks: int | None = Field(description="Clicks in the newer window.")
     previous_clicks: int | None
+    position: str | None = Field(
+        description="The site's average position in the newer window, impression-weighted."
+    )
+    previous_position: str | None
     provisional: bool = Field(description="The source may still revise these numbers.")
     methodology: str
     status: TrendStatus
@@ -96,6 +100,8 @@ def trend_out(signal: TrendSignal) -> TrendOut:
             **{k: getattr(signal, k) for k in TrendOut.model_fields if hasattr(signal, k)},
             "clicks": current.get("clicks"),
             "previous_clicks": previous.get("clicks"),
+            "position": current.get("position"),
+            "previous_position": previous.get("position"),
             "evidence": trends.sentence(signal),
         }
     )

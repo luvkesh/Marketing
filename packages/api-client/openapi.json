@@ -26535,6 +26535,18 @@
             "title": "Methodology",
             "type": "string"
           },
+          "position": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The site's average position in the newer window, impression-weighted.",
+            "title": "Position"
+          },
           "previous_clicks": {
             "anyOf": [
               {
@@ -26554,6 +26566,17 @@
             "format": "date",
             "title": "Previous End",
             "type": "string"
+          },
+          "previous_position": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Position"
           },
           "previous_start": {
             "format": "date",
@@ -26626,6 +26649,8 @@
           "growth_reason",
           "clicks",
           "previous_clicks",
+          "position",
+          "previous_position",
           "provisional",
           "methodology",
           "status",

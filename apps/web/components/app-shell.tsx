@@ -1,0 +1,239 @@
+"use client";
+
+import {
+  Badge,
+  Button,
+  cn,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  MotionProvider,
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+  type Tone,
+} from "@mos/ui";
+import { ChevronsUpDown, CircleUserRound, Inbox, LogOut, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
+
+import { AssistantDrawer } from "@/components/assistant-drawer";
+import { CommandPalette } from "@/components/command-palette";
+import { SidebarNav } from "@/components/sidebar-nav";
+import type { NavGroup, NavItem } from "@/lib/nav";
+import { compactSnapshot, serverSnapshot, setCompact, subscribe } from "@/lib/nav-state";
+
+export interface ShellBrand {
+  id: string;
+  name: string;
+}
+
+/** "Waiting: 3" for the approvals button; more than the page shows reads "99+". */
+export function waitingLabel(count: number | null): string | null {
+  if (count === null || count === 0) return null;
+  return count > 99 ? "99+" : String(count);
+}
+
+/**
+ * The app's frame (docs/UI_UX_DESIGN_SYSTEM.md §3): a sidebar with the brand and its
+ * pages, which narrows to icons on request and becomes a slide-in panel on small
+ * screens, and a top bar with search, the assistant ("Ask"), the pause status, what waits for
+ * approval and the person's account menu. Pause status and approvals stay visible on every page.
+ */
+export function AppShell({
+  base,
+  orgName,
+  demo,
+  brand,
+  brands,
+  items,
+  groups,
+  pause,
+  waiting,
+  email,
+  role,
+  children,
+}: {
+  base: string;
+  orgName: string;
+  demo: boolean;
+  brand: ShellBrand;
+  brands: readonly ShellBrand[];
+  items: readonly NavItem[];
+  groups: readonly NavGroup[];
+  pause: { tone: Tone; label: string };
+  /** Approvals waiting on this brand, or null when they could not be read. */
+  waiting: number | null;
+  email: string;
+  role: string;
+  children: ReactNode;
+}) {
+  const pathname = usePathname();
+  const compact = useSyncExternalStore(subscribe, compactSnapshot, serverSnapshot) === "1";
+  // The slide-in menu on small screens closes when one of its pages is chosen.
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const org = `/o/${base.split("/")[2] ?? ""}`;
+  const others = brands.filter((b) => b.id !== brand.id);
+  const waitingText = waitingLabel(waiting);
+
+  const brandBlock = (narrow: boolean) => (
+    <div className={cn("flex items-center gap-2.5", narrow && "justify-center")}>
+      <span
+        aria-hidden="true"
+        className="flex size-8 shrink-0 items-center justify-center rounded-md bg-accent text-sm font-semibold text-accent-fg shadow-xs"
+      >
+        {brand.name.slice(0, 1).toUpperCase()}
+      </span>
+      {narrow ? null : (
+        <div className="min-w-0 flex-1">
+          <Link href="/o" className="block truncate text-[12px] text-fg-muted hover:text-fg">
+            {orgName}
+          </Link>
+          {others.length ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger className="flex w-full items-center gap-1 rounded-sm text-left text-sm font-semibold hover:text-accent-strong">
+                <span className="truncate">{brand.name}</span>
+                <ChevronsUpDown aria-hidden="true" className="size-3.5 shrink-0 text-fg-muted" />
+                <span className="sr-only">: switch brand</span>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start">
+                <DropdownMenuLabel>Switch to another brand</DropdownMenuLabel>
+                {others.map((b) => (
+                  <DropdownMenuItem key={b.id} asChild>
+                    <Link href={`/o/${base.split("/")[2] ?? ""}/b/${b.id}/home`}>{b.name}</Link>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <p className="truncate text-sm font-semibold">{brand.name}</p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+
+  return (
+    <MotionProvider>
+      <div
+        className={cn(
+          "grid min-h-screen grid-cols-1 transition-[grid-template-columns] duration-250 ease-soft",
+          compact ? "lg:grid-cols-[4.25rem_1fr]" : "lg:grid-cols-[16rem_1fr]",
+        )}
+      >
+        <aside
+          aria-label="Menu"
+          className="sticky top-0 hidden h-screen flex-col gap-5 overflow-y-auto border-r border-border bg-surface px-3 py-4 lg:flex"
+        >
+          {brandBlock(compact)}
+          {demo ? (
+            <div className={cn(compact && "flex justify-center")}>
+              <Badge tone="warning">{compact ? "Demo" : "Demo data"}</Badge>
+            </div>
+          ) : null}
+          <SidebarNav base={base} items={items} groups={groups} compact={compact} onWiden={() => setCompact(false)} />
+          <div className="mt-auto pt-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className={cn("w-full text-fg-muted", compact ? "justify-center px-0" : "justify-start")}
+              aria-label={compact ? "Widen the menu" : undefined}
+              onClick={() => setCompact(!compact)}
+            >
+              {compact ? <PanelLeftOpen aria-hidden="true" /> : <PanelLeftClose aria-hidden="true" />}
+              {compact ? null : "Narrow the menu"}
+            </Button>
+          </div>
+        </aside>
+
+        <div className="flex min-w-0 flex-col">
+          <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-surface-muted px-4 sm:px-6 lg:px-8">
+            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                className="lg:hidden"
+                aria-label="Open the menu"
+                onClick={() => setMenuOpen(true)}
+              >
+                <Menu aria-hidden="true" />
+              </Button>
+              <SheetContent side="left" className="gap-5 px-3 py-4" closeLabel="Close the menu">
+                <SheetTitle className="sr-only">Menu</SheetTitle>
+                <SheetDescription className="sr-only">The pages of {brand.name}</SheetDescription>
+                {brandBlock(false)}
+                {demo ? <Badge tone="warning">Demo data</Badge> : null}
+                <SidebarNav base={base} items={items} groups={groups} onNavigate={() => setMenuOpen(false)} />
+              </SheetContent>
+            </Sheet>
+            <div className="w-full max-w-sm">
+              <CommandPalette base={base} items={items} />
+            </div>
+            <div className="ml-auto flex items-center gap-1.5">
+              <AssistantDrawer base={base} demo={demo} />
+              <Link
+                href={`${base}/pauses`}
+                aria-label={`Pause status: ${pause.label}`}
+                className="hidden rounded-full transition-opacity duration-150 hover:opacity-80 sm:block"
+              >
+                <Badge tone={pause.tone}>{pause.label}</Badge>
+              </Link>
+              <Button asChild variant="ghost" size="sm" className="gap-1.5">
+                <Link
+                  href={`${base}/approvals`}
+                  aria-label={waitingText ? `Approvals: ${waitingText} waiting` : "Approvals"}
+                >
+                  <Inbox aria-hidden="true" />
+                  {waitingText ? (
+                    <span className="rounded-full bg-accent px-1.5 text-[11px] font-semibold leading-5 text-accent-fg">
+                      {waitingText}
+                    </span>
+                  ) : null}
+                </Link>
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button type="button" variant="ghost" size="icon-sm" aria-label="Your account">
+                    <CircleUserRound aria-hidden="true" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuLabel>
+                    <span className="block truncate text-fg" title={email}>
+                      {email}
+                    </span>
+                    <span className="block">Role: {role}</span>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link href={org}>All brands and organizations</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <button type="submit" form="sign-out">
+                      <LogOut aria-hidden="true" />
+                      Sign out
+                    </button>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <form id="sign-out" action="/auth/logout" method="post" className="hidden" />
+            </div>
+          </header>
+          <main className="min-w-0 flex-1 px-4 py-8 sm:px-6 lg:px-8">
+            <div key={pathname} className="mx-auto w-full max-w-7xl animate-in fade-in-0 duration-200 ease-soft">
+              {children}
+            </div>
+          </main>
+        </div>
+      </div>
+    </MotionProvider>
+  );
+}

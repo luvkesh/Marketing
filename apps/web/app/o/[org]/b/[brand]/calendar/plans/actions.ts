@@ -21,7 +21,7 @@ export async function askForPlan(org: string, brand: string, _prev: FormState, f
   });
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand), "layout");
-  return { ok: `Asked the planner for ${monthLabel(result.data.month)}. The plan appears below when it is drafted.` };
+  return { ok: `Asked the AI planner for ${monthLabel(result.data.month)}. The plan appears below when it is drafted.` };
 }
 
 export async function decidePlan(

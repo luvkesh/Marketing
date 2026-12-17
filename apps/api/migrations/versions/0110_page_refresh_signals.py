@@ -9,7 +9,7 @@ A research source may cite a page refresh proposal (kind ``page_refresh_signal``
 opportunity may be of kind ``refresh``, made from one proposal (at most one per proposal).
 
 Revision ID: 0110
-Revises: 0106
+Revises: 0107
 """
 
 import sqlalchemy as sa
@@ -19,7 +19,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0110"
-down_revision = "0106"
+down_revision = "0107"
 branch_labels = None
 depends_on = None
 

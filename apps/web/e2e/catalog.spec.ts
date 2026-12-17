@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 test("claims: evidence is required before approval", async ({ browser }) => {
   const page = await onboard(browser, `claims-${Date.now()}@example.test`, "Claims Co", "Main");
-  await page.getByRole("link", { name: "Approved claims" }).click();
-  await page.getByLabel("Claim", { exact: true }).fill("India's most trusted travel app");
+  await openPage(page, "Approved statements");
+  await page.getByLabel("Statement", { exact: true }).fill("India's most trusted travel app");
   await page.getByRole("button", { name: "Save draft" }).click();
-  await expect(page.getByText("Claim saved as a draft.")).toBeVisible();
+  await expect(page.getByText("Statement saved as a draft.")).toBeVisible();
   const claim = page.getByTestId("claim").filter({ hasText: "most trusted travel app" });
   await expect(claim.getByText("evidence missing")).toBeVisible();
 
@@ -17,13 +17,14 @@ test("claims: evidence is required before approval", async ({ browser }) => {
   await expect(claim.getByText("Add evidence, or tick that there is none, before approving.")).toBeVisible();
   await claim.getByLabel("Why (optional)").fill("Needs a source");
   await claim.getByRole("button", { name: "Reject" }).click();
-  await expect(claim.getByText("Decision note: Needs a source")).toBeVisible();
+  await expect(claim.getByText("Reviewer's note: Needs a source")).toBeVisible();
 
   await claim.getByText("Edit").click();
   await claim.getByLabel("Evidence", { exact: true }).fill("https://example.test/survey-2026\nstudy: Traveller survey 2026 — 2,000 respondents");
-  await claim.getByLabel("Markets (optional)").fill("in");
+  await claim.getByRole("button", { name: "Where and when it applies" }).click();
+  await claim.getByLabel("Countries (optional)").fill("in");
   await claim.getByRole("button", { name: "Save changes" }).click();
-  await expect(claim.getByText("Markets: IN")).toBeVisible();
+  await expect(claim.getByText("Countries: IN")).toBeVisible();
   await claim.getByRole("button", { name: "Send for approval" }).click();
   await claim.getByRole("button", { name: "Approve" }).click();
   await expect(claim.getByText("approved", { exact: true })).toBeVisible();
@@ -32,11 +33,11 @@ test("claims: evidence is required before approval", async ({ browser }) => {
 
 test("products: exact money, margins and CSV import", async ({ browser }) => {
   const page = await onboard(browser, `catalog-${Date.now()}@example.test`, "Catalog Co", "Main");
-  await page.getByRole("link", { name: "Products" }).click();
+  await openPage(page, "Products");
   await page.getByLabel("SKU").fill("DEL-GOA");
   await page.getByLabel("Name", { exact: true }).fill("Delhi to Goa weekend");
   await page.getByLabel("Price").fill("12,999.50");
-  await page.getByLabel("Unit cost").fill("9999");
+  await page.getByLabel("Your cost").fill("9999");
   await page.getByRole("button", { name: "Add product" }).click();
   await expect(page.getByText("Delhi to Goa weekend added.")).toBeVisible();
   const row = page.getByRole("row").filter({ hasText: "DEL-GOA" });
@@ -61,7 +62,7 @@ test("products: exact money, margins and CSV import", async ({ browser }) => {
   await page.getByRole("button", { name: "Import" }).click();
   await expect(page.getByText("Imported: 1 new, 1 updated.")).toBeVisible();
   // Missing cost is unavailable, never a 100% margin.
-  await expect(page.getByRole("row").filter({ hasText: "BOM-DXB" }).getByText("unavailable: unit cost missing")).toBeVisible();
+  await expect(page.getByRole("row").filter({ hasText: "BOM-DXB" }).getByText("Not available: unit cost missing")).toBeVisible();
   await expect(row.getByText("₹13,499.00")).toBeVisible();
 
   await row.getByRole("button", { name: "Archive" }).click();
@@ -70,16 +71,16 @@ test("products: exact money, margins and CSV import", async ({ browser }) => {
 
 test("audiences: sensitive attributes are refused", async ({ browser }) => {
   const page = await onboard(browser, `aud-${Date.now()}@example.test`, "Audience Co", "Main");
-  await page.getByRole("link", { name: "Audiences" }).click();
+  await openPage(page, "Customer groups");
   await page.getByLabel("Name", { exact: true }).fill("Weekend explorers");
   await page.getByLabel("Places").fill("Mumbai, Pune");
   await page.getByLabel("Notes").fill("Mostly Hindu families");
-  await page.getByRole("button", { name: "Save audience" }).click();
+  await page.getByRole("button", { name: "Save group" }).click();
   await expect(page.getByText(/Audiences cannot use sensitive personal attributes/)).toBeVisible();
   await expect(page.getByText('definition.notes: "Hindu" (religion)')).toBeVisible();
 
   await page.getByLabel("Notes").fill("Young professionals who travel on long weekends");
-  await page.getByRole("button", { name: "Save audience" }).click();
-  await expect(page.getByText('Audience "Weekend explorers" saved.')).toBeVisible();
+  await page.getByRole("button", { name: "Save group" }).click();
+  await expect(page.getByText('Customer group "Weekend explorers" saved.')).toBeVisible();
   await expect(page.locator("dd", { hasText: "Mumbai, Pune" })).toBeVisible();
 });

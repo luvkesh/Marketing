@@ -71,28 +71,36 @@ export function formatInput(value: string | null, unit: string, currency: string
   return formatMetric(value, unit === "percent" || unit === "ratio" ? "count" : unit, null, locale);
 }
 
+/** Plain words for each classification; `lib/glossary.ts` keeps the platform's term. */
 export const CLASSIFICATION_LABELS: Record<Classification, string> = {
   measured: "Measured",
   calculated: "Calculated",
-  estimated: "Estimated",
+  estimated: "Estimate",
   forecast: "Forecast",
-  proxy: "Proxy",
+  proxy: "Stand-in",
   unavailable: "Unavailable",
 };
 
-/** UI_UX_DESIGN_SYSTEM.md §5: how each classification is drawn. */
-export function treatment(classification: string): { className: string; chip?: string; title: string } {
+/**
+ * UI_UX_DESIGN_SYSTEM.md §5: how each classification is drawn. `chip` is the classification
+ * whose plain-word chip (with the platform's term on hover) follows the value.
+ */
+export function treatment(classification: string): {
+  className: string;
+  chip?: "estimated" | "forecast" | "proxy";
+  title: string;
+} {
   switch (classification) {
     case "measured":
-      return { className: "", title: "Measured by the platform" };
+      return { className: "", title: "Measured: reported by the platform or your own records" };
     case "calculated":
-      return { className: "", title: "Calculated from measured inputs with a registry formula" };
+      return { className: "", title: "Calculated from measured numbers with a fixed formula" };
     case "estimated":
-      return { className: "underline decoration-dotted underline-offset-4", chip: "estimated", title: "Estimated, not measured" };
+      return { className: "underline decoration-dotted underline-offset-4", chip: "estimated", title: "An estimate, not measured" };
     case "forecast":
-      return { className: "italic", chip: "forecast", title: "Forecast, not yet observed" };
+      return { className: "italic", chip: "forecast", title: "A forecast: it has not happened yet" };
     case "proxy":
-      return { className: "", chip: "proxy", title: "A proxy for the KPI, not the KPI itself" };
+      return { className: "", chip: "proxy", title: "A stand-in for the number you asked for, not the number itself" };
     default:
       return { className: "text-fg-muted", title: "Unavailable" };
   }

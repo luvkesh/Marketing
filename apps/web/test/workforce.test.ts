@@ -6,6 +6,7 @@ import {
   type AgentVersion,
   agentName,
   departmentName,
+  departmentTerm,
   durationLabel,
   escalationLabel,
   findingText,
@@ -29,21 +30,26 @@ describe("workforce", () => {
     expect(agentName("d5.brand_guardian")).toBe("Brand guardian");
     expect(agentName("cmo.planner")).toBe("CMO planner");
     expect(agentName("odd")).toBe("odd");
-    expect(departmentName("qa_governance")).toBe("QA and brand governance");
+    expect(departmentName("qa_governance")).toBe("Quality checks");
+    expect(departmentTerm("qa_governance")).toBe("QA and brand governance");
+    expect(departmentTerm("research")).toBe("Research and intelligence");
     expect(departmentName("new_department")).toBe("New department");
     expect(escalationLabel("human.analyst")).toBe("A person (analyst)");
     expect(escalationLabel("d4.creative_director")).toBe("Creative director");
     expect(prohibitedLabel(["*"])).toBe("Every action");
-    expect(prohibitedLabel(["ads.*", "budget.*"])).toBe("ads.*, budget.*");
+    expect(prohibitedLabel(["ads.*", "budget.*"])).toBe("Every ads action, Every budget action");
+    expect(prohibitedLabel(["content.publish"])).toBe("Publish content");
     expect(requestedLabel([])).toBe("Nothing");
-    expect(requestedLabel(["calendar.revise_future"])).toBe("calendar.revise_future");
-    expect(requesterLabel("workflow", null)).toBe("Workflow");
-    expect(requesterLabel("user", "u-1")).toBe("User: u-1");
+    expect(requestedLabel(["calendar.revise_future"])).toBe("Change planned calendar entries");
+    expect(requesterLabel("workflow", null)).toBe("Review steps");
+    expect(requesterLabel("user", "u-1")).toBe("A person");
+    expect(requesterLabel("agent", "d5.brand_guardian@2")).toBe("Brand guardian");
+    expect(requesterLabel("schedule", "weekly")).toBe("Schedule: weekly");
     expect(
       handovers({ on_invalid_output: "human.analyst", on_low_confidence: null, on_policy_flag: "d5.brand_guardian" }),
     ).toEqual([
       ["Invalid answer", "A person (analyst)"],
-      ["Policy flag", "Brand guardian"],
+      ["A rule flags it", "Brand guardian"],
     ]);
     expect(paragraphs("You are\n  the analyst.\n\n\nCite every\nnumber.\n")).toEqual(["You are the analyst.", "Cite every number."]);
   });
@@ -64,7 +70,7 @@ describe("workforce", () => {
         cost_nanos: {},
         last_run_at: null,
       }),
-    ).toBe("4 runs: 2 succeeded, 1 escalated, 1 blocked");
+    ).toBe("4 runs: 2 succeeded, 1 handed over, 1 blocked");
     expect(
       activityLabel({
         executions: 1,
@@ -77,7 +83,7 @@ describe("workforce", () => {
       statusLabel("escalated"),
       statusTone("escalated"),
       statusTone("odd"),
-    ]).toEqual(["Escalated", "warning", "neutral"]);
+    ]).toEqual(["Handed over", "warning", "neutral"]);
     expect(statusFrom("blocked")).toBe("blocked");
     expect(statusFrom(["failed", "x"])).toBe("failed");
     expect(statusFrom("all")).toBeNull();

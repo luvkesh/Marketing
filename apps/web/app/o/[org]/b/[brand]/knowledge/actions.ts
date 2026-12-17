@@ -108,5 +108,5 @@ export async function retractFact(
   });
   if (result.error) return problemState(result.error);
   revalidatePath(`${root(org, brand)}/facts`);
-  return { ok: `${key} retracted.` };
+  return { ok: `${key} removed.` };
 }

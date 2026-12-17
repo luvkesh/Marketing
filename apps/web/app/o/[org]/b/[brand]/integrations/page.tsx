@@ -218,7 +218,11 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
                 <Field id="display_name" label="Display name" hint="What you call it here, for example Main Instagram.">
                   <Input id="display_name" name="display_name" required maxLength={200} />
                 </Field>
-                <Field id="account_ref" label="Account ID" hint="The platform's own ID for the page or account.">
+                <Field
+                  id="account_ref"
+                  label="Account ID"
+                  hint="The platform's own ID for the page or account. For Amazon SES: region:sending domain:configuration set, for example ap-south-1:mail.example.com:marketing."
+                >
                   <Input id="account_ref" name="account_ref" required maxLength={200} pattern="[A-Za-z0-9._:@\-]+" />
                 </Field>
               </ActionForm>

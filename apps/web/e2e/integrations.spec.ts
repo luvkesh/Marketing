@@ -29,6 +29,7 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
   await expect(facebook.getByText("Whoever runs this app needs to set up Facebook sign-in first.")).toBeVisible();
   await expect(page.getByLabel("Platform").locator("option")).toHaveText([
     "Simulated social",
+    "Amazon SES",
     "Simulated Instagram",
     "Simulated Facebook",
     "Simulated LinkedIn",

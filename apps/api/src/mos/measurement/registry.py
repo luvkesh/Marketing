@@ -19,6 +19,13 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from mos.measurement.formula import Dimension, Formula, parse
 
 KPI_DIR = Path(__file__).parent / "kpis"
+# Metric keys a platform reports about itself, by its own attribution rules (KPI_REGISTRY.md
+# §3.6): conversions and their value from ad and social platforms, and Google Analytics key
+# events. A KPI with one of them as an input is never computed over more than one channel,
+# whatever its file says (P7 exit 4: no cross-platform conversion sums; engine.py).
+PLATFORM_REPORTED: frozenset[str] = frozenset(
+    {"conversions", "attributed_revenue", "landing_key_events"}
+)
 LOCK_FILE = KPI_DIR / "registry.lock.json"
 
 Unit = Literal["percent", "count", "currency", "ratio", "score", "days", "position", "milliseconds"]

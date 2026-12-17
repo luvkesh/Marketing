@@ -27,6 +27,7 @@ from mos.api.conversation_routes import router as conversation_router
 from mos.api.creative_routes import router as creative_router
 from mos.api.data_rights_routes import router as data_rights_router
 from mos.api.email_routes import router as email_router
+from mos.api.experiment_routes import router as experiment_router
 from mos.api.format_routes import router as format_router
 from mos.api.governance_routes import router as governance_router
 from mos.api.ingest_routes import router as ingest_router
@@ -173,6 +174,7 @@ def create_app(
     app.include_router(commerce_router)
     app.include_router(ingest_router)
     app.include_router(optimization_router)
+    app.include_router(experiment_router)
     app.include_router(format_router)
     app.include_router(adaptation_router)
     app.include_router(research_router)

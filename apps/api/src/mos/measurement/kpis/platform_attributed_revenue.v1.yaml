@@ -1,0 +1,15 @@
+key: platform_attributed_revenue
+version: 1
+name: Revenue the platform reports
+category: revenue
+unit: currency
+direction: higher_is_better
+formula: attributed_revenue
+inputs:
+  attributed_revenue: currency
+aggregation: sum
+cross_channel_sum_allowed: false
+classification: measured
+decimals: 2
+notes: >-
+  Each ad or social platform's own value of the conversions it attributes to itself (platform-reported). Shown per platform only: never added across platforms, nor to first-party revenue (P7 exit 4).

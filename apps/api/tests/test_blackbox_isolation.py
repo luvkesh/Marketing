@@ -68,6 +68,7 @@ from tests.test_email_campaigns import email_adaptation
 from tests.test_experiments import body as experiment_body
 from tests.test_metric_anomalies import SPIKE as ANOMALY_DAY
 from tests.test_metric_anomalies import history as anomaly_history
+from tests.test_page_refreshes import page_rows
 from tests.test_publications import approved_adaptation, connect, schedule
 from tests.test_scheduled_tasks import WEEKLY_REPORT
 from tests.test_search_query_reports import synced as search_rows
@@ -141,6 +142,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "optimization-decisions/": "optimization_decision",
     "opportunities/": "content_opportunity",
     "opportunity-suggestions/": "opportunity_suggestion",
+    "page-refreshes/": "page_refresh_signal",
     "pauses/": "pause_switch",
     "products/": "product",
     "publications/": "publication",
@@ -593,8 +595,9 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     helpers: approved briefs, master content and channel adaptations, a scheduled
     publication, an email campaign, a submitted WhatsApp template, a paid campaign
     draft with its launch decision, a reply approved for a thread in a watched community,
-    two weeks of Search Console query rows with the trend signals found in them, a manual
-    sync run, a saved results report and a started, analysed experiment."""
+    two weeks of Search Console query rows with the trend signals found in them, two
+    windows of page numbers with the page refresh proposals found in them, a manual sync
+    run, a saved results report and a started, analysed experiment."""
     t = await team(client, test_db)
     owner_sub = t.subs["owner"]
     master = await approved_master(t)
@@ -645,6 +648,13 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     found = await client.post(f"{t.base}/trends/detect", json={}, headers=auth(t.subs["owner"]))
     assert found.status_code == 200, found.text
     assert found.json()["created"], found.text
+    # Two windows of Search Console page numbers, so B has page refresh proposals.
+    await page_rows(test_db, store, {"org": t.org, "brand": t.brand})
+    refreshes = await client.post(
+        f"{t.base}/page-refreshes/detect", json={}, headers=auth(t.subs["owner"])
+    )
+    assert refreshes.status_code == 200, refreshes.text
+    assert refreshes.json()["created"], refreshes.text
 
     # A community thread that names the brand, read on a twin, and its unlinked mention.
     brand = await client.get(f"/api/v1/orgs/{t.org}/brands/{t.brand}", headers=auth(owner_sub))

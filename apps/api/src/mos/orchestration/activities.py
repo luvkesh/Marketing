@@ -26,6 +26,7 @@ from mos.community import service as community
 from mos.community import whatsapp as whatsapp_inbox
 from mos.connectors.ratelimit import RateLimiter
 from mos.connectors.sdk import SyncWindow
+from mos.connectors.search_console import PAGES as SEARCH_PAGES
 from mos.connectors.search_console import QUERIES as SEARCH_QUERIES
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
@@ -122,8 +123,8 @@ from mos.outbox.stream import stream_key
 from mos.publishing import changes as post_changes
 from mos.publishing import engine as publishing
 from mos.research import capture as captures
+from mos.research import refreshes, trends
 from mos.research import site as sites
-from mos.research import trends
 from mos.research.fetch import FetchUnavailableError, PageFetcher
 from mos.scheduled_tasks import api as scheduled_tasks
 from mos.website import audit as site_audits
@@ -201,6 +202,10 @@ class SyncActivities:
                     )
                 if outcome.ingest is not None and outcome.whatsapp_statuses:
                     await whatsapp_statuses.ingest(session, ctx, row, outcome.whatsapp_statuses)
+                if outcome.ingest is not None and request.resource == SEARCH_PAGES:
+                    await refreshes.detect_after_sync(
+                        session, ctx, row.brand_id, outcome.ingest.run.data_source_id
+                    )
                 if outcome.ingest is not None and request.resource == whatsapp_costs.MESSAGES:
                     # Broadcasts whose last reserved day passed settle to what was charged.
                     await whatsapp_costs.sweep(session, ctx, row.id)

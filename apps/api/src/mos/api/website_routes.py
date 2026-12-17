@@ -53,6 +53,7 @@ from mos.website import audit as site_audits
 from mos.website import (
     changes,
     from_content,
+    indexing,
     page_numbers,
     publishing,
     seo,
@@ -608,6 +609,37 @@ async def get_site_change(site_id: UUID, change_id: UUID, s: Read, maker: Maker)
         if row.site_id != site.id:
             raise not_found("site change")
         return _change_out(row)
+
+
+class FollowUpOut(BaseModel):
+    id: UUID
+    step: Literal["sitemap", "llms_txt", "search_console", "indexnow"] = Field(
+        description="sitemap: the CMS's sitemap lists the page; llms_txt: its line in "
+        "llms.txt; search_console: the sitemap resubmitted; indexnow: IndexNow told."
+    )
+    outcome: Literal["done", "failed", "skipped", "held"] = Field(
+        description="held: the Action Gateway refused it or wanted an approval, so it was "
+        "not sent. A step that is not done never takes the page down."
+    )
+    detail: str
+    integration_account_id: UUID | None
+    action_request_id: UUID | None
+    created_at: datetime
+
+
+@router.get(
+    "/brands/{brand_id}/sites/{site_id}/changes/{change_id}/follow-ups",
+    response_model=list[FollowUpOut],
+)
+async def list_site_change_follow_ups(site_id: UUID, change_id: UUID, s: Read, maker: Maker) -> Any:
+    """What followed a new page's publishing (backlog 6.9.4), oldest first."""
+    async with tenant_session(s.ctx, maker) as session:
+        site = await sites.get(session, s.brand_id, site_id)
+        row = await changes.get(session, s.brand_id, change_id)
+        if row.site_id != site.id:
+            raise not_found("site change")
+        found = await indexing.follow_ups(session, [row.id])
+        return [FollowUpOut.model_validate(f, from_attributes=True) for f in found.get(row.id, [])]
 
 
 @router.post(

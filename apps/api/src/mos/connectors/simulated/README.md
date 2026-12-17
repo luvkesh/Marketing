@@ -63,6 +63,13 @@ the Phase 5 notes in docs/ENGINEERING_BACKLOG.md) and serves only `demo` account
   none. Sending either twice leaves the post the same. Sends are counted by `change_id`,
   so `lost_once` loses only a change's first send.
 
+## Search Console twin: sitemaps (backlog 6.9.4)
+
+`simulated_search_console` also takes `website.sitemap_submit`: it keeps each sitemap
+submitted for its property with the time and answers as `sitemaps.get` does, verified by
+the real connector's rule. `sitemap_refused` (the account reference's last `:` part) answers
+as Google does to a sign-in without the `webmasters` scope (403: signed in again).
+
 ## CMS twins (backlog 6.2.1)
 
 `SimulatedSite(cms)` in `website.py`, platform keys `simulated_wordpress`,
@@ -103,6 +110,14 @@ protected kinds and paths, staging, how a change is verified).
   verify. Real CMSs: WordPress serves no `llms.txt` without a plugin, and Shopify and
   Webflow serve no root files beyond their own `robots.txt` and sitemap, so a real
   connector sets `llms_txt` only once its CMS can serve the file (to be read in its docs).
+- `website.indexnow_notify` (payload `key`, `urls`; backlog 6.9.4): the twin keeps the
+  key file at `/<key>.txt` from then on and sends through the real `IndexNowClient` to a
+  twin endpoint (`indexnow.py`) that reads the key file back from the twin site, answering
+  400, 422, 403 or 200 as the IndexNow documentation says. `indexnow_rejected`: the CMS does
+  not keep the key file (403); `indexnow_down`: 503 (unknown).
+- A new page sent with `structured_data` (one JSON array, `<` escaped; backlog 6.10.4)
+  keeps it and serves it in a `<script type="application/ld+json">` element of its head;
+  verification compares the whole page as served.
 - `edit_on_site()` changes a page as a person in the CMS would; `made()` and `sent()` count
   pages and sends for tests.
 

@@ -44,6 +44,10 @@ key file at ``/<key>.txt`` (kept from then on) and sends the URLs through the re
 ``IndexNowClient`` to a twin endpoint (``simulated.indexnow``), which reads the key file
 back from this site. ``indexnow_rejected``: the CMS does not keep the key file, so the
 endpoint answers 403; ``indexnow_down``: the endpoint answers 503.
+
+A new page sent with ``structured_data`` (a JSON array, backlog 6.10.4) keeps it and serves
+it in a ``<script type="application/ld+json">`` element of its head, as a theme or an SEO
+plugin would; verification compares the whole page, so it is checked as served.
 """
 
 import hashlib
@@ -117,6 +121,7 @@ WEBSITES: Final[dict[str, Website]] = {
         fields=FIELDS,
         llms_txt=True,
         key_files=True,
+        structured_data=True,
     ),
     "shopify": Website(
         name="Shopify",
@@ -138,6 +143,7 @@ WEBSITES: Final[dict[str, Website]] = {
         fields=FIELDS,
         llms_txt=True,
         key_files=True,
+        structured_data=True,
     ),
     "webflow": Website(
         name="Webflow",
@@ -151,6 +157,7 @@ WEBSITES: Final[dict[str, Website]] = {
         fields=FIELDS,
         llms_txt=True,
         key_files=True,
+        structured_data=True,
     ),
 }
 CMS: Final[tuple[str, ...]] = tuple(WEBSITES)
@@ -220,6 +227,19 @@ def _fields(value: object, *, new: bool) -> dict[str, str]:
     return fields
 
 
+def _structured(value: object) -> str | None:
+    """A new page's JSON-LD: one JSON array, ``<`` escaped so it stays in its element."""
+    if value is None:
+        return None
+    try:
+        blocks = json.loads(value) if isinstance(value, str) and "<" not in value else None
+    except ValueError:
+        blocks = None
+    if not isinstance(blocks, list):
+        raise PermanentError("structured data is one JSON array with < escaped")
+    return str(value)
+
+
 @dataclass
 class _Page:
     ref: str
@@ -234,6 +254,8 @@ class _Page:
     updated_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     # What the public address serves, when it lags behind (``stale_public``).
     public_fields: dict[str, str] | None = None
+    # Its JSON-LD, served in its head (6.10.4).
+    structured_data: str | None = None
 
 
 @dataclass
@@ -404,13 +426,19 @@ class SimulatedSite:
         )
 
     @staticmethod
-    def render(fields: dict[str, str]) -> str:
-        """The public HTML of a page: its title and description in the head, its body."""
+    def render(fields: dict[str, str], structured_data: str | None = None) -> str:
+        """The public HTML of a page: its title, description and JSON-LD in the head, its
+        body."""
         title = html.escape(fields.get("meta_title") or fields.get("title", ""))
         description = html.escape(fields.get("meta_description", ""), quote=True)
+        script = (
+            f'<script type="application/ld+json">{structured_data}</script>'
+            if structured_data
+            else ""
+        )
         return (
             f"<!doctype html><html><head><title>{title}</title>"
-            f'<meta name="description" content="{description}"></head>'
+            f'<meta name="description" content="{description}">{script}</head>'
             f"<body>{fields.get('body', '')}</body></html>"
         )
 
@@ -466,7 +494,9 @@ class SimulatedSite:
         page = self._at(account.account_ref, normal)
         if page is None or page.status != "live":
             return PublicPage(url, 404, "<!doctype html><title>Not found</title>")
-        return PublicPage(url, 200, self.render(page.public_fields or page.fields))
+        return PublicPage(
+            url, 200, self.render(page.public_fields or page.fields, page.structured_data)
+        )
 
     async def read_sitemap(self, account: Account) -> SitemapRead:
         self._demo_only(account)
@@ -496,6 +526,7 @@ class SimulatedSite:
         if refused:
             raise PermanentError(refused)
         fields = _fields(payload.get("fields"), new=True)
+        structured = _structured(payload.get("structured_data"))
         # As WordPress and Shopify do, a taken address gets a number.
         taken, n = path, 2
         while self._at(account.account_ref, taken) is not None:
@@ -511,6 +542,7 @@ class SimulatedSite:
             path=taken,
             fields={k: v for k, v in fields.items() if v},
             made_by=_sent_as(action),
+            structured_data=structured,
         )
         self._cms.pages[page.ref] = page
         if payload.get("llms_txt") is True and self.website.llms_txt:
@@ -636,7 +668,7 @@ class SimulatedSite:
         public = await self.fetch_public(account, page.path)
         if public.status_code != 200:
             return Verification(False, f"the public address answered {public.status_code}")
-        if public.body != self.render(dict(page.fields)):
+        if public.body != self.render(dict(page.fields), self._cms.pages[page.ref].structured_data):
             return Verification(False, "the public address still serves the page as it was")
         return Verification(
             True,

@@ -115,6 +115,9 @@ protected kinds and paths, staging, how a change is verified).
   twin endpoint (`indexnow.py`) that reads the key file back from the twin site, answering
   400, 422, 403 or 200 as the IndexNow documentation says. `indexnow_rejected`: the CMS does
   not keep the key file (403); `indexnow_down`: 503 (unknown).
+- A new page sent with `structured_data` (one JSON array, `<` escaped; backlog 6.10.4)
+  keeps it and serves it in a `<script type="application/ld+json">` element of its head;
+  verification compares the whole page as served.
 - `edit_on_site()` changes a page as a person in the CMS would; `made()` and `sent()` count
   pages and sends for tests.
 

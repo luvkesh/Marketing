@@ -7,8 +7,8 @@ p-values and the series judged. One per post, rate KPI and method; a person ackn
 or dismisses it.
 Expand only.
 
-Revision ID: 0113
-Revises: 0112
+Revision ID: 0116
+Revises: 0115
 """
 
 import sqlalchemy as sa
@@ -17,8 +17,8 @@ from sqlalchemy.dialects import postgresql
 
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
-revision = "0113"
-down_revision = "0112"
+revision = "0116"
+down_revision = "0115"
 branch_labels = None
 depends_on = None
 

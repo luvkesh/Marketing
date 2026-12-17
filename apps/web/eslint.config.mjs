@@ -1,6 +1,11 @@
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
+import i18n from "./eslint-rules/no-literal-text.mjs";
+
+// Pages whose words all come from message catalogues (backlog 9.4.1); new pages join here.
+const LOCALIZED = ["app/unsubscribe/**/*.tsx"];
+
 const config = [
   ...nextVitals,
   ...nextTs,
@@ -10,6 +15,11 @@ const config = [
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
       "@typescript-eslint/no-explicit-any": "error",
     },
+  },
+  {
+    files: LOCALIZED,
+    plugins: { "mos-i18n": i18n },
+    rules: { "mos-i18n/no-literal-text": "error" },
   },
 ];
 

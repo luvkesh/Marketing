@@ -104,6 +104,10 @@ cases:
     - key: calendar/plans
       description: 'Monthly plans: calendar plans the AI drafted, waiting for a person to approve.'
       record: true
+    - key: schedules
+      description: 'Scheduled tasks: routine work that runs by itself, such as a weekly results summary, a
+        check for rising searches or a research question; run, pause or remove them.'
+      record: false
     - key: studio
       description: 'Studio: briefs, writing and checking content, and getting it ready.'
       record: false
@@ -113,8 +117,14 @@ cases:
     - key: trends
       description: 'Trends: searches rising on your site and the pages made from them.'
       record: false
+    - key: competitors
+      description: 'Competitors: their prices, pages, posts and ads you watch, and what changed.'
+      record: false
     - key: community
       description: 'Community: comments people left on your posts, with suggested replies.'
+      record: false
+    - key: conversations
+      description: 'Community threads: forum and group threads that mention you, with suggested replies.'
       record: false
     - key: website
       description: 'Website: your sites and the changes waiting to go live.'
@@ -139,6 +149,10 @@ cases:
     - key: analytics
       description: 'Analytics: your numbers over time (visits, clicks, sales), with where each came from.'
       record: false
+    - key: reports
+      description: 'Saved reports: results summaries that scheduled tasks saved, each with its numbers for
+        a week or month and where they came from.'
+      record: true
     - key: sales
       description: 'Sales: orders and leads sent from your shop or a spreadsheet, revenue after refunds, and the keys your shop signs with.'
       record: false
@@ -595,6 +609,10 @@ cases:
     - key: calendar/plans
       description: 'Monthly plans: calendar plans the AI drafted, waiting for a person to approve.'
       record: true
+    - key: schedules
+      description: 'Scheduled tasks: routine work that runs by itself, such as a weekly results summary, a
+        check for rising searches or a research question; run, pause or remove them.'
+      record: false
     - key: studio
       description: 'Studio: briefs, writing and checking content, and getting it ready.'
       record: false
@@ -604,8 +622,14 @@ cases:
     - key: trends
       description: 'Trends: searches rising on your site and the pages made from them.'
       record: false
+    - key: competitors
+      description: 'Competitors: their prices, pages, posts and ads you watch, and what changed.'
+      record: false
     - key: community
       description: 'Community: comments people left on your posts, with suggested replies.'
+      record: false
+    - key: conversations
+      description: 'Community threads: forum and group threads that mention you, with suggested replies.'
       record: false
     - key: website
       description: 'Website: your sites and the changes waiting to go live.'
@@ -630,6 +654,10 @@ cases:
     - key: analytics
       description: 'Analytics: your numbers over time (visits, clicks, sales), with where each came from.'
       record: false
+    - key: reports
+      description: 'Saved reports: results summaries that scheduled tasks saved, each with its numbers for
+        a week or month and where they came from.'
+      record: true
     - key: sales
       description: 'Sales: orders and leads sent from your shop or a spreadsheet, revenue after refunds, and the keys your shop signs with.'
       record: false

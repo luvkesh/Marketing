@@ -1,0 +1,164 @@
+/**
+ * The guided setup a new business walks through after creating its organization
+ * (backlog 1.4.6): a few short steps, each saved through the same APIs as the full pages,
+ * so nothing here is a second copy of the data. Whether a step is done is read from that
+ * data, never stored apart from it.
+ */
+import type { Schemas } from "@mos/api-client";
+
+import type { Category } from "./objectives";
+
+export type StepKey = "business" | "goals" | "competitors" | "accounts" | "done";
+
+export interface OnboardingStep {
+  key: Exclude<StepKey, "done">;
+  label: string;
+  /** One line under the step's title, in plain words. */
+  intro: string;
+}
+
+export const STEPS: readonly OnboardingStep[] = [
+  {
+    key: "business",
+    label: "Your business",
+    intro: "Tell the AI what you sell, who buys it and where. It reads this before it plans or writes anything.",
+  },
+  {
+    key: "goals",
+    label: "Your goals",
+    intro: "Pick what you want marketing to do for you this year. You can add exact targets later.",
+  },
+  {
+    key: "competitors",
+    label: "Your competitors",
+    intro: "Name the businesses you compete with, so the AI can compare you with them and find gaps.",
+  },
+  {
+    key: "accounts",
+    label: "Connect your accounts",
+    intro:
+      "Connect the accounts the AI reads numbers from and, only with your permission, posts to. You sign in on each platform's own page: this app never asks for your passwords.",
+  },
+];
+
+export function stepOf(value: string | undefined): StepKey {
+  if (value === "done") return "done";
+  return STEPS.find((s) => s.key === value)?.key ?? "business";
+}
+
+/** The step after `key`, or "done" after the last. */
+export function nextStep(key: StepKey): StepKey {
+  const at = STEPS.findIndex((s) => s.key === key);
+  return at === -1 || at === STEPS.length - 1 ? "done" : STEPS[at + 1]!.key;
+}
+
+export function previousStep(key: StepKey): StepKey | null {
+  if (key === "done") return STEPS[STEPS.length - 1]!.key;
+  const at = STEPS.findIndex((s) => s.key === key);
+  return at > 0 ? STEPS[at - 1]!.key : null;
+}
+
+export interface Progress {
+  business: boolean;
+  goals: boolean;
+  competitors: boolean;
+  accounts: boolean;
+}
+
+export function progressOf(input: {
+  profile: unknown;
+  objectives: readonly unknown[];
+  competitors: readonly unknown[];
+  accounts: readonly { status: string }[];
+}): Progress {
+  return {
+    business: input.profile !== null && input.profile !== undefined,
+    goals: input.objectives.length > 0,
+    competitors: input.competitors.length > 0,
+    accounts: input.accounts.some((a) => a.status === "connected"),
+  };
+}
+
+export const stepsLeft = (progress: Progress): number => STEPS.filter((s) => !progress[s.key]).length;
+
+// --- the business step --------------------------------------------------------------------------
+
+type BusinessModel = NonNullable<Schemas["CompanyProfileContent"]["business_models"]>[number];
+
+export const BUSINESS_MODELS: readonly BusinessModel[] = ["b2b", "b2c", "d2c", "saas", "marketplace", "services", "other"];
+
+export const BUSINESS_MODEL_LABEL: Record<BusinessModel, string> = {
+  b2b: "To businesses (B2B)",
+  b2c: "To consumers (B2C)",
+  d2c: "Own brand, direct to buyers (D2C)",
+  saas: "Software subscription (SaaS)",
+  marketplace: "Marketplace",
+  services: "Services",
+  other: "Other",
+};
+
+/** Countries offered as markets on the first step, with the currency each sells in. More
+ * can be added on the Products page. */
+export const COUNTRIES: readonly { code: string; name: string; currency: string }[] = [
+  { code: "IN", name: "India", currency: "INR" },
+  { code: "AE", name: "United Arab Emirates", currency: "AED" },
+  { code: "SA", name: "Saudi Arabia", currency: "SAR" },
+  { code: "QA", name: "Qatar", currency: "QAR" },
+  { code: "OM", name: "Oman", currency: "OMR" },
+  { code: "KW", name: "Kuwait", currency: "KWD" },
+  { code: "BH", name: "Bahrain", currency: "BHD" },
+  { code: "SG", name: "Singapore", currency: "SGD" },
+  { code: "GB", name: "United Kingdom", currency: "GBP" },
+  { code: "US", name: "United States", currency: "USD" },
+  { code: "CA", name: "Canada", currency: "CAD" },
+  { code: "AU", name: "Australia", currency: "AUD" },
+];
+
+// --- the goals step -----------------------------------------------------------------------------
+
+/** Common goals a business can tick; each becomes a goal with this year as its timeframe. */
+export const QUICK_GOALS: readonly { name: string; category: Category; hint: string }[] = [
+  { name: "More sales", category: "sales", hint: "More orders or bookings" },
+  { name: "More enquiries", category: "lead_generation", hint: "More people asking for a quote or a call" },
+  { name: "More website visitors", category: "website_traffic", hint: "More people finding your website" },
+  { name: "Get better known", category: "brand_awareness", hint: "More people who know your name" },
+  { name: "Show up in Google search", category: "search_visibility", hint: "Rank for what people search" },
+  { name: "Keep customers coming back", category: "retention", hint: "More repeat buyers" },
+  { name: "Launch something new", category: "product_launch", hint: "A new product or service" },
+];
+
+/** The calendar year holding `today`, in India time, as goal dates. */
+export function thisYear(today: Date): { start: string; end: string } {
+  const year = today.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }).slice(0, 4);
+  return { start: `${year}-01-01`, end: `${year}-12-31` };
+}
+
+// --- the competitors step -----------------------------------------------------------------------
+
+/**
+ * "https://www.Example.com/flights?x=1" → "example.com". Returns null for what is not a
+ * domain, so a typo is refused rather than stored.
+ */
+export function domainOf(value: string): string | null {
+  let host = value.trim().toLowerCase();
+  if (!host) return null;
+  host = host.replace(/^[a-z][a-z0-9+.-]*:\/\//, "");
+  host = host.split(/[/?#]/)[0] ?? "";
+  if (host.includes("@") || host.includes(":")) return null;
+  host = host.replace(/^www\./, "").replace(/\.$/, "");
+  if (host.length > 253) return null;
+  const label = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+  const parts = host.split(".");
+  if (parts.length < 2 || !parts.every((p) => label.test(p))) return null;
+  if (!/^[a-z]{2,}$/.test(parts[parts.length - 1]!)) return null;
+  return host;
+}
+
+/** "@acme.travel", "instagram.com/acme.travel/" → "acme.travel"; null if not a username. */
+export function instagramHandleOf(value: string): string | null {
+  let handle = value.trim();
+  if (!handle) return null;
+  handle = handle.replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/^instagram\.com\//i, "");
+  handle = handle.replace(/^@/, "").split(/[/?#]/)[0] ?? "";
+  return /^[A-Za-z0-9._]{1,30}$/.test(handle) ? handle.toLowerCase() : null;
+}

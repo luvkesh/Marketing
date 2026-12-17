@@ -23,5 +23,6 @@ export async function createOrganization(_prev: FormState, formData: FormData): 
   const brands = data(
     await client.GET("/api/v1/orgs/{org_id}/brands", { params: { path: { org_id: org.id } } }),
   );
-  redirect(`/o/${org.id}/b/${brands[0]?.id ?? ""}/home`);
+  // A new business goes through the guided setup first (backlog 1.4.6).
+  redirect(`/o/${org.id}/b/${brands[0]?.id ?? ""}/setup`);
 }

@@ -26,6 +26,10 @@ from mos.measurement.values import MetricValue
 POST_ENTITY = "post"
 # Reach and engagement for a post; each KPI says which inputs it needs.
 POST_KPIS = ("impressions", "er_impressions", "er_reach", "ctr")
+# The brand's reply in another community (backlog 6.8.5): its votes and the answers to it,
+# where the platform reports them.
+REPLY_ENTITY = "community_reply"
+REPLY_KPIS = ("reply_score", "reply_answers")
 
 
 @dataclass(frozen=True)
@@ -45,26 +49,28 @@ def _kpi(key: str) -> KpiDefinition:
     return kpi
 
 
-def none_read(reason: str) -> PostMetrics:
+def none_read(reason: str, kpis: tuple[str, ...] = POST_KPIS) -> PostMetrics:
     """Every number unavailable, for a post whose numbers cannot be read."""
-    return PostMetrics(
-        [unavailable(_kpi(k), reason, [], {}) for k in POST_KPIS], None, [], [], None
-    )
+    return PostMetrics([unavailable(_kpi(k), reason, [], {}) for k in kpis], None, [], [], None)
 
 
 def _values(
-    latest: list[MetricObservation], source: DataSource, today: date
+    latest: list[MetricObservation],
+    source: DataSource,
+    today: date,
+    kpis: tuple[str, ...] = POST_KPIS,
+    what: str = "post",
 ) -> tuple[list[MetricValue], set[UUID]]:
     """Each post KPI over one post's newest snapshot, and the observation ids used."""
     values: list[MetricValue] = []
     used_ids: set[UUID] = set()
-    for key in POST_KPIS:
+    for key in kpis:
         kpi = _kpi(key)
         found = [(o, source) for o in latest if o.metric_key in kpi.inputs]
         missing = sorted(set(kpi.inputs) - {o.metric_key for o, _ in found})
         if missing:
             value = unavailable(
-                kpi, f"The platform does not report {', '.join(missing)} for a post.", [], {}
+                kpi, f"The platform does not report {', '.join(missing)} for a {what}.", [], {}
             )
             provisional = False
         else:
@@ -149,10 +155,15 @@ async def post_metrics(
     data_source_id: UUID,
     post_ref: str,
     today: date,
+    entity: str = POST_ENTITY,
+    kpis: tuple[str, ...] = POST_KPIS,
 ) -> PostMetrics:
+    """A post's numbers; ``entity`` and ``kpis`` name another kind of entity read the same
+    way (a reply in another community)."""
+    what = "post" if entity == POST_ENTITY else "reply"
     source = await session.get(DataSource, data_source_id)
     if source is None or source.brand_id != brand_id:
-        return none_read("The account's numbers are not stored here.")
+        return none_read("The account's numbers are not stored here.", kpis)
     newer = aliased(MetricObservation)
     rows = list(
         await session.scalars(
@@ -160,7 +171,7 @@ async def post_metrics(
             .where(
                 MetricObservation.brand_id == brand_id,
                 MetricObservation.data_source_id == source.id,
-                MetricObservation.entity_type == POST_ENTITY,
+                MetricObservation.entity_type == entity,
                 MetricObservation.entity_id == post_ref,
                 ~exists().where(newer.supersedes_id == MetricObservation.id),
             )
@@ -168,11 +179,11 @@ async def post_metrics(
         )
     )
     if not rows:
-        reason = "No numbers have been read for this post yet."
-        return PostMetrics(none_read(reason).values, None, [], [], source)
+        reason = f"No numbers have been read for this {what} yet."
+        return PostMetrics(none_read(reason, kpis).values, None, [], [], source)
     as_of = rows[0].period_end
     latest = [o for o in rows if o.period_end == as_of]
-    values, used_ids = _values(latest, source, today)
+    values, used_ids = _values(latest, source, today, kpis, what)
     used_rows = [o for o in latest if o.id in used_ids]
     run_ids = sorted({o.sync_run_id for o in used_rows})
     runs = list(

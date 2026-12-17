@@ -366,6 +366,16 @@ export const GLOSSARY = {
     term: "Core Web Vitals",
     explanation: "Google's measures of how fast your pages load and how steady they are while loading.",
   },
+  engagement_rate: {
+    plain: "How much people interacted",
+    term: "Engagement rate",
+    explanation: "Likes, comments, shares and saves as a share of the times your posts were shown or the people reached.",
+  },
+  engaged_sessions: {
+    plain: "Visits where people stayed",
+    term: "Engaged sessions (GA4)",
+    explanation: "Visits that lasted over 10 seconds, viewed two pages or ended in a result, as Google Analytics counts them.",
+  },
   // Planning and making content (Goals, Strategy, Ideas, Campaigns, Calendar, Studio,
   // Media library, Research, Knowledge).
   baseline: {
@@ -458,6 +468,16 @@ export const GLOSSARY = {
     term: "robots.txt",
     explanation: "A file on a website that says which pages automated readers may open.",
   },
+  mer: {
+    plain: "Sales for each unit of all marketing",
+    term: "MER (marketing efficiency ratio)",
+    explanation: "All your sales divided by all marketing cost: 3 means 3 in sales for every 1 spent.",
+  },
+  contribution: {
+    plain: "Left after costs",
+    term: "Contribution (margin after marketing)",
+    explanation: "The margin your orders made, minus what the ads cost.",
+  },
   semantic_search: {
     plain: "Search by meaning",
     term: "Semantic search",
@@ -480,6 +500,10 @@ const KPI_TERMS: Record<string, GlossaryKey> = {
   page_clicks: "clicks",
   search_query_clicks: "clicks",
   landing_sessions: "sessions",
+  first_party_roas: "roas",
+  contribution_after_ad_spend: "contribution",
+  er_impressions: "engagement_rate",
+  er_reach: "engagement_rate",
 };
 
 /** The entry for a term or KPI registry key (such as `ctr` or `page_ctr`), when there is one. */

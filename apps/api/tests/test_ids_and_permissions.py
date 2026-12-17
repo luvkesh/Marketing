@@ -22,6 +22,8 @@ def test_role_matrix_only_uses_known_permissions() -> None:
 def test_role_matrix_key_properties() -> None:
     assert permissions_for("owner") == PERMISSIONS
     assert "budget.manage" not in permissions_for("admin")
+    # Only owners issue the keys a brand's systems sign orders with (backlog 7.6.1).
+    assert {r for r, p in ROLE_PERMISSIONS.items() if "ingestion_keys.manage" in p} == {"owner"}
     assert "org.delete" not in permissions_for("admin")
     for role in ("marketer", "analyst", "viewer"):
         assert "governance.manage" not in permissions_for(role)

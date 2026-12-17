@@ -38,10 +38,15 @@ describe("MetricValue renders every classification", () => {
     expect(calculated).toContain("ƒ");
   });
 
-  it("estimated, forecast and proxy carry a text chip, not colour alone", () => {
-    expect(render({ classification: "estimated" })).toMatch(/decoration-dotted.*estimated/s);
-    expect(render({ classification: "forecast" })).toMatch(/italic.*forecast/s);
-    expect(render({ classification: "proxy" })).toContain(">proxy<");
+  it("estimated, forecast and proxy carry a text chip in plain words, not colour alone", () => {
+    const estimated = render({ classification: "estimated" });
+    expect(estimated).toMatch(/class="[^"]*decoration-dotted[^"]*"[^>]*data-classification="estimated"/);
+    expect(estimated).toMatch(/data-slot="term"[^>]*>Estimate</);
+    const forecast = render({ classification: "forecast" });
+    expect(forecast).toMatch(/class="[^"]*italic[^"]*"[^>]*data-classification="forecast"/);
+    expect(forecast).toMatch(/data-slot="term"[^>]*>Forecast</);
+    expect(render({ classification: "proxy" })).toMatch(/data-slot="term"[^>]*>Stand-in</);
+    expect(render({})).not.toContain('data-slot="term"');
   });
 
   it("unavailable is a dash with its reason, never zero", () => {
@@ -54,8 +59,9 @@ describe("MetricValue renders every classification", () => {
   it("badges demo and provisional numbers", () => {
     const html = render({ realm: "demo", provisional: true });
     expect(html).toContain("Demo data");
-    expect(html).toContain("Provisional");
+    expect(html).toMatch(/data-slot="term"[^>]*>May still change</);
     expect(render({ realm: "live" })).not.toContain("Demo data");
+    expect(render({})).not.toContain("May still change");
   });
 });
 

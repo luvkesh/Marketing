@@ -43,6 +43,8 @@ notes: Impressions definition differs by platform; compare within channel+format
 | repeat_purchase_rate | customers_with_repeat / eligible_customers × 100 | |
 | net_sentiment | (positive − negative) / classified_mentions × 100 | classifier version recorded; classification is `estimated` |
 | publishing_success_rate | verified_publications / attempted_publications × 100 | |
+| reply_score | reply_score | P6 6.8.5: a brand reply's score in another community as its platform reports it (Reddit votes, Discord reactions), lifetime snapshot, measured; not summed across channels |
+| reply_answers | reply_answers | P6 6.8.5: answers to a brand reply where the platform reports them (Reddit; not Discord, so unavailable there) |
 | qa_first_pass_rate | first_review_approved / initially_reviewed × 100 | |
 | cost_per_approved_asset | production_costs / approved_assets | |
 | marketing_roi | (incremental_contribution_before_marketing − marketing_cost) / marketing_cost | only when incrementality measured; else not shown, or shown as `estimated` with method |

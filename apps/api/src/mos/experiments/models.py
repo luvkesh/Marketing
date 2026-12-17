@@ -14,6 +14,9 @@
 - ``experiment_arm``: one arm of an experiment, in order, one of them the control. A
   content arm is one of the brand's channel adaptations; its publications are the arm's
   posts. Arms are replaced while the experiment is a draft and part of the locked design.
+- ``experiment_analysis`` and ``experiment_result`` (8.1.3): an analysis of a started
+  experiment as of a day, with each arm's numbers from ``measurement`` and the conclusion
+  code proposes; a reviewer who is not the creator accepts or rejects it.
 """
 
 from datetime import date, datetime
@@ -92,8 +95,10 @@ class Experiment(IdMixin, TimestampMixin, Base):
             "(started_at IS NULL) AND (started_at IS NULL) = (started_by IS NULL)",
             name="started_is_locked",
         ),
+        # A stopped experiment may then be concluded (backlog 8.1.3): it keeps its stop.
         CheckConstraint(
-            "(status = 'stopped') = (stopped_at IS NOT NULL) AND (stopped_at IS NULL) = "
+            "(status <> 'stopped' OR stopped_at IS NOT NULL) AND (status IN ('stopped', "
+            "'concluded') OR stopped_at IS NULL) AND (stopped_at IS NULL) = "
             "(stopped_by IS NULL) AND (stopped_at IS NULL) = (stop_reason IS NULL)",
             name="stopped_says_why",
         ),
@@ -192,3 +197,121 @@ class ExperimentArm(IdMixin, TimestampMixin, Base):
     # A content arm's channel adaptation (its publications are the arm's posts); paid arms
     # will name campaigns instead.
     adaptation_id: Mapped[UUID | None]
+
+
+# The analysis (backlog 8.1.3).
+CONCLUSIONS: Final = ("winner", "no_difference", "inconclusive", "stopped_early")
+ANALYSIS_STATUSES: Final = ("proposed", "accepted", "rejected", "superseded")
+CLASSIFICATIONS: Final = ("experimental", "observational")
+
+
+class ExperimentAnalysis(IdMixin, TimestampMixin, Base):
+    """One analysis of a started experiment, as of a day: the conclusion code proposes
+    from its arms' results, and a reviewer's verdict. A reviewer is never the experiment's
+    creator. A newer analysis supersedes a proposed one; accepting a final conclusion
+    concludes the experiment."""
+
+    __tablename__ = "experiment_analysis"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "experiment_id"],
+            ["experiment.organization_id", "experiment.brand_id", "experiment.id"],
+            ondelete="CASCADE",
+        ),
+        CheckConstraint(_in("conclusion", CONCLUSIONS), name="conclusion_valid"),
+        CheckConstraint(_in("status", ANALYSIS_STATUSES), name="status_valid"),
+        CheckConstraint(_in("classification", CLASSIFICATIONS), name="classification_valid"),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        CheckConstraint("information >= 0 AND information <= 1", name="information_range"),
+        CheckConstraint("(conclusion = 'winner') = (winner_arm_id IS NOT NULL)", name="winner"),
+        CheckConstraint(
+            "(status IN ('accepted', 'rejected')) = (reviewed_by IS NOT NULL) AND "
+            "(reviewed_by IS NULL) = (reviewed_at IS NULL)",
+            name="reviewed_by_someone",
+        ),
+        CheckConstraint(
+            "status <> 'rejected' OR review_note IS NOT NULL", name="rejection_says_why"
+        ),
+        CheckConstraint(
+            "status <> 'accepted' OR conclusion <> 'inconclusive'", name="accepts_a_conclusion"
+        ),
+        Index("ix_experiment_analysis_experiment", "experiment_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    experiment_id: Mapped[UUID]
+    design_hash: Mapped[str] = mapped_column(String(64))
+    method: Mapped[str] = mapped_column(String(60))
+    as_of: Mapped[date] = mapped_column(Date)
+    information: Mapped[Decimal] = mapped_column(Numeric(8, 6))
+    look: Mapped[int | None] = mapped_column(SmallInteger)
+    sample_reached: Mapped[bool] = mapped_column(Boolean)
+    conclusion: Mapped[str] = mapped_column(String(20))
+    winner_arm_id: Mapped[UUID | None] = mapped_column(ForeignKey("experiment_arm.id"))
+    reason: Mapped[str] = mapped_column(Text)
+    # experimental: every post counted was published while the experiment ran, within its
+    # planned days, on the same channels in every arm; otherwise observational
+    # (correlation only).
+    classification: Mapped[str] = mapped_column(String(20))
+    classification_reason: Mapped[str | None] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(12), default="proposed")
+    requested_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    reviewed_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    review_note: Mapped[str | None] = mapped_column(Text)
+    data_realm: Mapped[str] = mapped_column(String(10))
+
+
+class ExperimentResult(IdMixin, Base):
+    """One arm's numbers in one analysis: its sample, its KPI, and against the control the
+    effect, its interval, the test statistic, the p-value (raw and Holm-adjusted) and, for
+    shares, the chance it beats the control. ``unavailable`` with the reason when the arm
+    has no usable numbers (never zero). ``observation_ids`` are the measurement rows used.
+    Rows never change."""
+
+    __tablename__ = "experiment_result"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "analysis_id"],
+            [
+                "experiment_analysis.organization_id",
+                "experiment_analysis.brand_id",
+                "experiment_analysis.id",
+            ],
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("analysis_id", "arm_id"),
+        CheckConstraint("status IN ('ok', 'unavailable')", name="status_valid"),
+        CheckConstraint(
+            "(status = 'unavailable') = (reason IS NOT NULL)", name="unavailable_says_why"
+        ),
+        CheckConstraint("jsonb_typeof(observation_ids) = 'array'", name="observations_listed"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    analysis_id: Mapped[UUID] = mapped_column(index=True)
+    arm_id: Mapped[UUID] = mapped_column(ForeignKey("experiment_arm.id"))
+    is_control: Mapped[bool] = mapped_column(Boolean)
+    posts: Mapped[int] = mapped_column(Integer)
+    sample: Mapped[int | None] = mapped_column(Integer)
+    successes: Mapped[int | None] = mapped_column(Integer)
+    value: Mapped[Decimal | None] = mapped_column(Numeric(20, 6))
+    sd: Mapped[Decimal | None] = mapped_column(Numeric(20, 6))
+    status: Mapped[str] = mapped_column(String(12))
+    reason: Mapped[str | None] = mapped_column(Text)
+    sample_reached: Mapped[bool] = mapped_column(Boolean)
+    effect: Mapped[Decimal | None] = mapped_column(Numeric(20, 6))
+    ci_low: Mapped[Decimal | None] = mapped_column(Numeric(20, 6))
+    ci_high: Mapped[Decimal | None] = mapped_column(Numeric(20, 6))
+    confidence: Mapped[Decimal | None] = mapped_column(Numeric(8, 6))
+    statistic: Mapped[Decimal | None] = mapped_column(Numeric(20, 6))
+    p_value: Mapped[Decimal | None] = mapped_column(Numeric(12, 10))
+    p_adjusted: Mapped[Decimal | None] = mapped_column(Numeric(12, 10))
+    probability_beats_control: Mapped[Decimal | None] = mapped_column(Numeric(12, 10))
+    method: Mapped[str | None] = mapped_column(String(80))
+    observation_ids: Mapped[list[str]] = mapped_column(JSONB, default=list)

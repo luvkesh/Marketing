@@ -2711,6 +2711,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/experiments/{experiment_id}/analyses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Experiment Analyses
+         * @description Newest first.
+         */
+        get: operations["list_experiment_analyses_api_v1_orgs__org_id__brands__brand_id__experiments__experiment_id__analyses_get"];
+        put?: never;
+        /**
+         * Analyse Experiment
+         * @description Analyse a started experiment from its arms' posts now and propose a conclusion (it
+         *     supersedes an earlier proposed one). 409 ``not_started`` or ``concluded``.
+         */
+        post: operations["analyse_experiment_api_v1_orgs__org_id__brands__brand_id__experiments__experiment_id__analyses_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/experiments/{experiment_id}/analyses/{analysis_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Experiment Analysis */
+        get: operations["get_experiment_analysis_api_v1_orgs__org_id__brands__brand_id__experiments__experiment_id__analyses__analysis_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/experiments/{experiment_id}/analyses/{analysis_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review Experiment Analysis
+         * @description Accept or reject a proposed conclusion; accepting concludes the experiment. 403
+         *     ``creator_cannot_review`` for the experiment's creator; 409 ``not_proposed`` or
+         *     ``nothing_to_accept`` (inconclusive); a rejection needs a note.
+         */
+        post: operations["review_experiment_analysis_api_v1_orgs__org_id__brands__brand_id__experiments__experiment_id__analyses__analysis_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/experiments/{experiment_id}/start": {
         parameters: {
             query?: never;
@@ -4099,6 +4163,30 @@ export interface paths {
         get: operations["get_optimization_decision_api_v1_orgs__org_id__brands__brand_id__optimization_decisions__decision_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/optimization-decisions/{decision_id}/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request Optimization Decision
+         * @description Ask the Action Gateway for the decision's pause or budget change as the optimization
+         *     engine (an agent of paid media): the brand's autonomy level decides, with the routine
+         *     rule computed in code (L4 runs only routine changes). 409 ``already_decided``,
+         *     ``nothing_to_do``, ``gate_not_passed``, ``decision_stale``, ``decision_superseded``,
+         *     ``not_reproducible``, ``no_expected_outcome`` and every refusal of an ad decision.
+         */
+        post: operations["request_optimization_decision_api_v1_orgs__org_id__brands__brand_id__optimization_decisions__decision_id__request_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11671,6 +11759,22 @@ export interface components {
              */
             version: number;
         };
+        /** DecisionRequestedOut */
+        DecisionRequestedOut: {
+            /**
+             * Ad Decision Id
+             * Format: uuid
+             */
+            ad_decision_id: string;
+            /**
+             * Ad Decision Status
+             * @description requested (allowed or waiting for an approval) or rejected by the gateway.
+             */
+            ad_decision_status: string;
+            decision: components["schemas"]["OptimizationDecisionOut"];
+            /** Gateway Decision */
+            gateway_decision: ("allow" | "needs_approval" | "deny") | null;
+        };
         /** DeletionIn */
         DeletionIn: {
             /** Confirm Name */
@@ -12317,6 +12421,81 @@ export interface components {
             /** Tool Calls */
             tool_calls: number;
         };
+        /** ExperimentAnalysisOut */
+        ExperimentAnalysisOut: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /**
+             * Classification
+             * @enum {string}
+             */
+            classification: "experimental" | "observational";
+            /** Classification Reason */
+            classification_reason: string | null;
+            /**
+             * Conclusion
+             * @enum {string}
+             */
+            conclusion: "winner" | "no_difference" | "inconclusive" | "stopped_early";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Design Hash */
+            design_hash: string;
+            /**
+             * Experiment Id
+             * Format: uuid
+             */
+            experiment_id: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Information
+             * @description The smallest arm's share of the planned sample.
+             */
+            information: string;
+            /**
+             * Look
+             * @description The O'Brien-Fleming look reached, if any.
+             */
+            look: number | null;
+            /** Method */
+            method: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /** Results */
+            results: components["schemas"]["ExperimentResultOut"][];
+            /** Review Note */
+            review_note: string | null;
+            /** Reviewed At */
+            reviewed_at: string | null;
+            /** Reviewed By */
+            reviewed_by: string | null;
+            /** Sample Reached */
+            sample_reached: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "proposed" | "accepted" | "rejected" | "superseded";
+            /** Winner Arm Id */
+            winner_arm_id: string | null;
+        };
         /** ExperimentIn */
         ExperimentIn: {
             /**
@@ -12483,6 +12662,97 @@ export interface components {
              * @enum {string}
              */
             stopping_rule: "fixed_horizon" | "obrien_fleming";
+        };
+        /** ExperimentResultOut */
+        ExperimentResultOut: {
+            /**
+             * Arm Id
+             * Format: uuid
+             */
+            arm_id: string;
+            /** Ci High */
+            ci_high: string | null;
+            /** Ci Low */
+            ci_low: string | null;
+            /**
+             * Classification
+             * @enum {string}
+             */
+            classification: "calculated" | "unavailable";
+            /** Confidence */
+            confidence: string | null;
+            /**
+             * Effect
+             * @description Arm minus control, in the KPI's unit.
+             */
+            effect: string | null;
+            /** Is Control */
+            is_control: boolean;
+            /** Method */
+            method: string | null;
+            /**
+             * Observation Ids
+             * @description The measurement rows used.
+             */
+            observation_ids: string[];
+            /**
+             * P Adjusted
+             * @description Holm-adjusted across the arms.
+             */
+            p_adjusted: string | null;
+            /** P Value */
+            p_value: string | null;
+            /**
+             * Posts
+             * @description Verified published posts of the arm counted.
+             */
+            posts: number;
+            /**
+             * Probability Beats Control
+             * @description Beta-binomial chance the arm is better than the control (shares).
+             */
+            probability_beats_control: string | null;
+            /**
+             * Reason
+             * @description Why the arm has no usable numbers.
+             */
+            reason: string | null;
+            /**
+             * Sample
+             * @description Units of sample: trials summed, or posts.
+             */
+            sample: number | null;
+            /** Sample Reached */
+            sample_reached: boolean;
+            /** Sd */
+            sd: string | null;
+            /**
+             * Statistic
+             * @description z for shares, Welch's t for means.
+             */
+            statistic: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            /** Successes */
+            successes: number | null;
+            /**
+             * Value
+             * @description The arm's KPI (percent for a share, else mean).
+             */
+            value: string | null;
+        };
+        /** ExperimentReviewIn */
+        ExperimentReviewIn: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "accept" | "reject";
+            /** Note */
+            note?: string | null;
         };
         /**
          * ExplainOut
@@ -16982,6 +17252,13 @@ export interface components {
              * @description A budget change: from this day the campaign's earlier reservations stop counting.
              */
             replaces_from: string | null;
+            /** Settled At */
+            settled_at?: string | null;
+            /**
+             * Settled Minor
+             * @description Settled: what the action is now known to cost at most in this window, counted instead of amount_minor (a WhatsApp broadcast once Meta reported on it).
+             */
+            settled_minor?: number | null;
             /**
              * Status
              * @enum {string}
@@ -27269,6 +27546,144 @@ export interface operations {
             };
         };
     };
+    list_experiment_analyses_api_v1_orgs__org_id__brands__brand_id__experiments__experiment_id__analyses_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                experiment_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperimentAnalysisOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    analyse_experiment_api_v1_orgs__org_id__brands__brand_id__experiments__experiment_id__analyses_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                experiment_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperimentAnalysisOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_experiment_analysis_api_v1_orgs__org_id__brands__brand_id__experiments__experiment_id__analyses__analysis_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                experiment_id: string;
+                analysis_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperimentAnalysisOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_experiment_analysis_api_v1_orgs__org_id__brands__brand_id__experiments__experiment_id__analyses__analysis_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                experiment_id: string;
+                analysis_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExperimentReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperimentAnalysisOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     start_experiment_api_v1_orgs__org_id__brands__brand_id__experiments__experiment_id__start_post: {
         parameters: {
             query?: never;
@@ -30530,6 +30945,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OptimizationDecisionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_optimization_decision_api_v1_orgs__org_id__brands__brand_id__optimization_decisions__decision_id__request_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                decision_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionRequestedOut"];
                 };
             };
             /** @description Validation Error */

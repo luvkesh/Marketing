@@ -101,7 +101,9 @@ layers = [
   "mos.scheduled_tasks",
   "mos.community",
   "mos.optimization",
-  "mos.publishing | mos.website | mos.email | mos.whatsapp | mos.ads | mos.experiments",
+  # Experiments read their arms' posts (publications) since 8.1.3, so they sit above them.
+  "mos.experiments",
+  "mos.publishing | mos.website | mos.email | mos.whatsapp | mos.ads",
   "mos.creative",
   "mos.planning",
   "mos.opportunities | mos.competitors",

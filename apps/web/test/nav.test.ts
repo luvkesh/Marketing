@@ -54,6 +54,8 @@ describe("navigation", () => {
     expect(segmentOf("/o/1/b/22/home", base)).toBeUndefined();
     expect(groupOf("research")).toBe("create");
     expect(groupOf("home")).toBeUndefined();
+    expect(groupOf("schedules")).toBe("plan");
+    expect(groupOf("reports")).toBe("results");
   });
 
   it("opens the current page's group unless the person closed it, and keeps their choices", () => {

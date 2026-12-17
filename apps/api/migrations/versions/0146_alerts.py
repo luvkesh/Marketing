@@ -4,7 +4,7 @@
 and unread, each linking to a page inside the app; the same source alerts a person once.
 
 Revision ID: 0146
-Revises: 0122
+Revises: 0125
 """
 
 import sqlalchemy as sa
@@ -13,7 +13,7 @@ from alembic import op
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0146"
-down_revision = "0122"
+down_revision = "0125"
 branch_labels = None
 depends_on = None
 

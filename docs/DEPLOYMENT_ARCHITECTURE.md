@@ -41,5 +41,15 @@ OTel collector → traces/metrics/logs backend (Grafana stack or vendor). SLOs: 
 ## 6. DR
 RPO 15 min (PITR), RTO 4 h. Cross-region snapshot copies daily. Runbooks in `/docs/runbooks`. Temporal history backup per provider guidance.
 
+### Restore drill (backlog 9.5.2; checks built 2026-12-17, the staging run waits on AWS access)
+The drill restores the database to a point in time into a scratch instance and proves nothing recorded before a snapshot was lost or changed. Commands from the AWS docs (read 2026-12-17): [restore-db-instance-to-point-in-time](https://docs.aws.amazon.com/cli/latest/reference/rds/restore-db-instance-to-point-in-time.html), [restoring to a specified time](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html).
+
+1. Snapshot the live database (read only), as the schema owner and the auditor role: `MOS_MIGRATION_DATABASE_URL=… MOS_AUDITOR_DATABASE_URL=… python -m mos.cli restore-snapshot --out snap.json`. It records the migration revision, each organization's audit chain head (seq, hash, time) and its row count per tenant table.
+2. Note the time and start the restore into a scratch instance in the staging account, for example `aws rds restore-db-instance-to-point-in-time --source-db-instance-identifier <staging db> --target-db-instance-identifier mos-drill-<date> --use-latest-restorable-time` (or `--restore-time <UTC time>` after the snapshot), with the staging subnet group and security group. Object storage: uploads are versioned (`aws_s3_bucket_versioning`), so objects are restored by version; the drill reads back a sample of stored keys from the restored rows.
+3. When the instance is available, verify it against the snapshot: `MOS_MIGRATION_DATABASE_URL=<scratch> MOS_AUDITOR_DATABASE_URL=<scratch> python -m mos.cli restore-verify --snapshot snap.json --restore-started-at <time of step 2>`. It exits 1 unless the revision matches, every audit chain in the snapshot is intact and holds the snapshot's head with the same hash, no table has fewer rows for an organization than at the snapshot, the data loss window (RPO) is within 15 minutes and the restore (RTO) within 4 hours; it prints both measured.
+4. Record the JSON result in PROJECT_STATUS.md (P9 exit 4) and delete the scratch instance.
+
+Locally the same checks run against a `pg_dump`/`pg_restore` copy (`tools/drill/README.md`); `tests/test_restore_drill.py` covers what each check catches. Row counts set the tenant per organization because row-level security is forced for the schema owner too, so a full drill reads each organization's tables in turn.
+
 ## 7. Data residency (later)
 Region-per-tenant via separate deployment cells (P9); cell router by org. Design now: no cross-org joins in code paths, org id in every key → cells become feasible.

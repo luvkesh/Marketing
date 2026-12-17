@@ -1798,6 +1798,81 @@ export interface paths {
         patch: operations["change_source_api_v1_orgs__org_id__brands__brand_id__community_sources__source_id__patch"];
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-sources/{source_id}/discover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Discover
+         * @description Read the source now. Threads are kept once; web pages are read only where their
+         *     robots.txt allows.
+         */
+        post: operations["discover_api_v1_orgs__org_id__brands__brand_id__community_sources__source_id__discover_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-threads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Threads
+         * @description Most relevant first, then newest (at most 200).
+         */
+        get: operations["list_threads_api_v1_orgs__org_id__brands__brand_id__community_threads_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-threads/{thread_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Thread */
+        get: operations["get_thread_api_v1_orgs__org_id__brands__brand_id__community_threads__thread_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-threads/{thread_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set Thread Status */
+        post: operations["set_thread_status_api_v1_orgs__org_id__brands__brand_id__community_threads__thread_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/competitors": {
         parameters: {
             query?: never;
@@ -9473,6 +9548,32 @@ export interface components {
             /** New */
             new: number;
         };
+        /** CommunityDiscoverIn */
+        CommunityDiscoverIn: {
+            /**
+             * Days
+             * @description How far back to read.
+             * @default 7
+             */
+            days: number;
+        };
+        /** CommunityFoundOut */
+        CommunityFoundOut: {
+            /**
+             * Known
+             * @description Threads read again: their engagement was updated.
+             */
+            known: number;
+            /** New */
+            new: number;
+            /** Pages Read */
+            pages_read: number;
+            /**
+             * Pages Refused
+             * @description Pages robots.txt does not allow us to read.
+             */
+            pages_refused: number;
+        };
         /** CommunityPlaceOut */
         CommunityPlaceOut: {
             /** Example */
@@ -9634,6 +9735,95 @@ export interface components {
             status: "active" | "paused";
             /** Terms */
             terms: string[];
+        };
+        /** CommunityThreadOut */
+        CommunityThreadOut: {
+            /** Author Handle */
+            author_handle: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Engagement
+             * @description What the platform reported at the last read; missing is left out.
+             */
+            engagement: {
+                [key: string]: number;
+            };
+            /**
+             * First Seen At
+             * Format: date-time
+             */
+            first_seen_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Intent
+             * @enum {string}
+             */
+            intent: "asking" | "discussing" | "unrelated";
+            /**
+             * Last Seen At
+             * Format: date-time
+             */
+            last_seen_at: string;
+            /**
+             * Matched
+             * @description The topics it names (term:, product:, category:).
+             */
+            matched: string[];
+            /** Page Note */
+            page_note: string | null;
+            /**
+             * Page Read
+             * @description The text is the page's own, read where allowed.
+             */
+            page_read: boolean;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "reddit" | "discord" | "stackexchange" | "hackernews" | "web";
+            /** Platform Ref */
+            platform_ref: string;
+            /**
+             * Posted At
+             * Format: date-time
+             */
+            posted_at: string;
+            /**
+             * Relevance
+             * @description 0 to 100, scored in code from the brand's topics.
+             */
+            relevance: number;
+            /** Score Rule */
+            score_rule: string;
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "dismissed";
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /** CommunityThreadStatusIn */
+        CommunityThreadStatusIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "dismissed";
         };
         /**
          * CompanyProfileContent
@@ -23451,6 +23641,150 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CommunitySourceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    discover_api_v1_orgs__org_id__brands__brand_id__community_sources__source_id__discover_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommunityDiscoverIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityFoundOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_threads_api_v1_orgs__org_id__brands__brand_id__community_threads_get: {
+        parameters: {
+            query?: {
+                source_id?: string | null;
+                intent?: ("asking" | "discussing" | "unrelated") | null;
+                status?: ("new" | "dismissed") | null;
+                min_relevance?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityThreadOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_thread_api_v1_orgs__org_id__brands__brand_id__community_threads__thread_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                thread_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityThreadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_thread_status_api_v1_orgs__org_id__brands__brand_id__community_threads__thread_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                thread_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommunityThreadStatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityThreadOut"];
                 };
             };
             /** @description Validation Error */

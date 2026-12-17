@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 const QUESTION = "How is domestic travel demand changing?";
 
@@ -31,19 +31,19 @@ async function addReference(page: Page, title: string) {
   await expect(reference.getByText(`Source "${title}" added.`)).toBeVisible();
 }
 
-test("research questions: a person accepts or rejects each finding the research agent proposes", async ({ browser }) => {
+test("research questions: a person accepts or rejects each finding the AI researcher proposes", async ({ browser }) => {
   const page = await onboard(browser, `questions-${Date.now()}@example.test`, "Question Works", "Main");
-  await page.getByRole("link", { name: "Research", exact: true }).click();
+  await openPage(page, "Research");
   await addReference(page, "India travel outlook 2026");
   await addReference(page, "Airline capacity report");
 
   // The agent is active (live evaluation of 2026-12-14), so a person may ask it.
-  await page.getByRole("link", { name: "Ask the research agent" }).click();
-  await expect(page.getByRole("heading", { name: "Questions for the research agent", level: 1 })).toBeVisible();
+  await page.getByRole("link", { name: "Ask the AI researcher" }).click();
+  await expect(page.getByRole("heading", { name: "Questions for the AI researcher", level: 1 })).toBeVisible();
   await expect(page.getByText("No questions yet")).toBeVisible();
   const ask = page.getByRole("region", { name: "Ask a question" });
-  await expect(ask).not.toContainText("The research agent is not active yet");
-  await expect(ask.getByRole("button", { name: "Ask the research agent" })).toBeVisible();
+  await expect(ask).not.toContainText("The AI researcher is not active yet");
+  await expect(ask.getByRole("button", { name: "Ask the AI researcher" })).toBeVisible();
 
   // It read both sources and proposed one finding from each; neither is a finding yet.
   expect(questionAnswered(page)).toBe("answered");
@@ -85,7 +85,7 @@ test("research questions: a person accepts or rejects each finding the research 
   const finding = page
     .getByRole("region", { name: "Topic: Finding 0" })
     .getByRole("article", { name: "Domestic air travel grew 11% year on year." });
-  await expect(finding).toContainText("by a person, proposed by the research agent");
+  await expect(finding).toContainText("by a person, proposed by the AI researcher");
   await expect(finding).toContainText("Grade C");
   await expect(page.getByRole("region", { name: "Topic: Finding 1" })).toHaveCount(0);
 });

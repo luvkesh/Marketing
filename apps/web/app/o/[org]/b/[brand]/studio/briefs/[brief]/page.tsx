@@ -1,10 +1,12 @@
-import { Badge, Button, Card, Field, Input, PageHeader, Textarea } from "@mos/ui";
+import { Badge, Button, Card, Disclosure, Field, Input, PageHeader, Textarea } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { GlossaryTerm } from "@/components/glossary-term";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
-import { BRIEF_TONE, CONTENT_TONE, PRODUCTION_TONE, STATUS_LABEL } from "@/lib/studio";
+import { placement } from "@/lib/calendar";
+import { BRIEF_TONE, CONTENT_TONE, PRODUCTION_LABEL, PRODUCTION_TONE, STATUS_LABEL } from "@/lib/studio";
 
 import { askCopywriter, editBrief, moveBrief, newBriefVersion } from "../../actions";
 
@@ -38,6 +40,8 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
       params: { path, query: { brief_id: brief.id, limit: 10 } },
     }),
   );
+  const kpis = data(await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/kpis", { params: { path } }));
+  const kpiName = kpis.find((k) => k.key === brief.kpi_key)?.name ?? brief.kpi_key;
   const open = masters.find((m) => m.status === "draft" || m.status === "in_qa");
   const working = productions.some((p) => WORKING.has(p.status));
   const move = (status: "draft" | "in_review" | "approved" | "rejected") =>
@@ -46,7 +50,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
     <>
       <PageHeader
         title={brief.topic}
-        description={`Brief v${brief.version} · ${brief.channel} ${brief.format} · KPI ${brief.kpi_key}${brief.due_on ? ` · due ${brief.due_on}` : ""}`}
+        description={`Brief, version ${brief.version} · ${placement(brief)} · tracks ${kpiName}${brief.due_on ? ` · due ${brief.due_on}` : ""}`}
         actions={<Badge tone={BRIEF_TONE[brief.status] ?? "neutral"}>{STATUS_LABEL[brief.status] ?? brief.status}</Badge>}
       />
       <p className="mb-4 text-[13px]">
@@ -57,7 +61,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
         <div className="flex flex-col gap-6">
           <Card className="flex flex-col gap-3" data-testid="brief-detail">
-            {brief.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+            {brief.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
             <section>
               <h2 className="text-[13px] font-medium text-fg-muted">Key messages</h2>
               {brief.key_messages.length ? (
@@ -71,7 +75,9 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
               )}
             </section>
             <section>
-              <h2 className="text-[13px] font-medium text-fg-muted">Claims it may use</h2>
+              <h2 className="text-[13px] font-medium text-fg-muted">
+                Approved statements it may use
+              </h2>
               {brief.claims.length ? (
                 <ul className="list-disc pl-5">
                   {brief.claims.map((c) => (
@@ -82,18 +88,18 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
                   ))}
                 </ul>
               ) : (
-                <p className="text-fg-muted">No claims: the content makes no factual claims.</p>
+                <p className="text-fg-muted">None: the content states no facts about the business.</p>
               )}
             </section>
             {brief.cta ? (
               <p>
-                <span className="text-[13px] font-medium text-fg-muted">Call to action:</span> {brief.cta}
+                <span className="text-[13px] font-medium text-fg-muted">What readers should do:</span> {brief.cta}
               </p>
             ) : null}
             {brief.notes ? <p className="whitespace-pre-line text-[13px]">{brief.notes}</p> : null}
             {brief.decision_note ? (
               <p className="text-[13px]">
-                <span className="font-medium">Decision note:</span> {brief.decision_note}
+                <span className="font-medium">Reviewer&apos;s note:</span> {brief.decision_note}
               </p>
             ) : null}
           </Card>
@@ -108,9 +114,9 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
                   <Textarea id="key-messages" name="key_messages" rows={4} defaultValue={brief.key_messages.join("\n")} />
                 </Field>
                 <fieldset className="flex flex-col gap-1.5">
-                  <legend className="mb-1 text-[13px] font-medium">Claims it may use</legend>
+                  <legend className="mb-1 text-[13px] font-medium">Approved statements it may use</legend>
                   {claims.length === 0 ? (
-                    <p className="text-[13px] text-fg-muted">The brand has no approved claims.</p>
+                    <p className="text-[13px] text-fg-muted">There are no approved statements yet.</p>
                   ) : (
                     claims.map((c) => (
                       <label key={c.id} className="flex items-start gap-2 text-[13px]">
@@ -120,31 +126,37 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
                     ))
                   )}
                 </fieldset>
-                <Field id="cta" label="Call to action">
+                <Field id="cta" label="What readers should do" hint="A call to action, such as Book now.">
                   <Input id="cta" name="cta" defaultValue={brief.cta ?? ""} maxLength={200} />
                 </Field>
-                <Field id="due-on" label="Due on" hint="On or before the planned day.">
-                  <Input id="due-on" name="due_on" type="date" defaultValue={brief.due_on ?? ""} />
-                </Field>
-                <Field id="notes" label="Notes">
-                  <Textarea id="notes" name="notes" rows={3} defaultValue={brief.notes ?? ""} maxLength={4000} />
-                </Field>
+                <Disclosure label="Due date and notes" openLabel="Hide due date and notes" keepMounted>
+                  <div className="mt-3 flex flex-col gap-4">
+                    <Field id="due-on" label="Due on" hint="On or before the planned day.">
+                      <Input id="due-on" name="due_on" type="date" defaultValue={brief.due_on ?? ""} />
+                    </Field>
+                    <Field id="notes" label="Notes">
+                      <Textarea id="notes" name="notes" rows={3} defaultValue={brief.notes ?? ""} maxLength={4000} />
+                    </Field>
+                  </div>
+                </Disclosure>
               </ActionForm>
             </Card>
           ) : null}
           {brief.status === "approved" || masters.length ? (
             <Card className="flex flex-col gap-3" data-testid="master-content">
               {working ? <PollRefresh seconds={5} /> : null}
-              <h2 className="font-medium">Master content</h2>
+              <h2 className="font-medium">
+                <GlossaryTerm id="master_content" />
+              </h2>
               {masters.length ? (
                 <ul className="flex flex-col gap-1 text-[13px]">
                   {masters.map((m) => (
                     <li key={m.id} className="flex items-center justify-between gap-2">
                       <Link className="text-accent hover:underline" href={`${base}/content/${m.id}`}>
-                        v{m.version}: {m.headline}
+                        Version {m.version}: {m.headline}
                       </Link>
                       <span className="flex items-center gap-2">
-                        <span className="text-fg-muted">{m.author_type === "agent" ? "copywriter" : "person"}</span>
+                        <span className="text-fg-muted">{m.author_type === "agent" ? "AI writer" : "A person"}</span>
                         <Badge tone={CONTENT_TONE[m.status] ?? "neutral"}>{STATUS_LABEL[m.status] ?? m.status}</Badge>
                       </span>
                     </li>
@@ -157,12 +169,12 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
                 <div className="flex flex-wrap items-start gap-3">
                   <Button asChild>
                     <Link href={`${base}/briefs/${brief.id}/write${masters[0] ? `?from=${masters[0].id}` : ""}`}>
-                      {masters.length ? "Write a new version" : "Write master content"}
+                      {masters.length ? "Write a new version" : "Write the main version"}
                     </Link>
                   </Button>
                   <ActionForm
                     action={askCopywriter.bind(null, org, brand, brief.id)}
-                    submitLabel="Ask the copywriter"
+                    submitLabel="Ask the AI writer"
                     pendingLabel="Asking…"
                     variant="secondary"
                   />
@@ -170,21 +182,21 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
               ) : null}
               {open ? (
                 <p className="text-[13px] text-fg-muted">
-                  Version {open.version} is {STATUS_LABEL[open.status]}. Work on it before starting another.
+                  Version {open.version} is {(STATUS_LABEL[open.status] ?? open.status).toLowerCase()}. Finish it before starting another.
                 </p>
               ) : null}
               {productions.length ? (
                 <section>
-                  <h3 className="mb-1 text-[13px] font-medium text-fg-muted">Copywriter requests</h3>
+                  <h3 className="mb-1 text-[13px] font-medium text-fg-muted">Requests to the AI writer</h3>
                   <ul className="flex flex-col gap-1 text-[13px]">
                     {productions.map((p) => (
                       <li key={p.id} className="flex items-center justify-between gap-2" data-testid="production">
                         <span>
                           {new Date(p.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}
-                          {p.cycles ? ` · ${p.cycles} cycle${p.cycles > 1 ? "s" : ""}` : ""}
+                          {p.cycles ? ` · ${p.cycles} round${p.cycles > 1 ? "s" : ""} of edits` : ""}
                           {p.reason ? <span className="block text-fg-muted">{p.reason}</span> : null}
                         </span>
-                        <Badge tone={PRODUCTION_TONE[p.status] ?? "neutral"}>{p.status}</Badge>
+                        <Badge tone={PRODUCTION_TONE[p.status] ?? "neutral"}>{PRODUCTION_LABEL[p.status] ?? p.status}</Badge>
                       </li>
                     ))}
                   </ul>
@@ -198,7 +210,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
             <h2 className="font-medium">Decision</h2>
             {brief.status === "draft" ? (
               <ActionForm action={move("in_review")} submitLabel="Send for review">
-                <p className="text-[13px] text-fg-muted">Someone with approval rights who did not write it decides.</p>
+                <p className="text-[13px] text-fg-muted">Someone who can approve, and who did not write it, decides.</p>
               </ActionForm>
             ) : null}
             {brief.status === "in_review" ? (
@@ -221,7 +233,7 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
               </>
             ) : null}
             {brief.status === "approved" ? (
-              <p className="text-[13px] text-fg-muted">Approved. Master content can be written for it.</p>
+              <p className="text-[13px] text-fg-muted">Approved. The main version can be written now.</p>
             ) : null}
             {brief.status === "rejected" || brief.status === "approved" ? (
               <ActionForm
@@ -246,10 +258,10 @@ export default async function BriefPage({ params }: { params: Promise<{ org: str
                 {history.map((b) => (
                   <li key={b.id} className="flex items-center justify-between gap-2">
                     {b.id === brief.id ? (
-                      <span className="font-medium">v{b.version}</span>
+                      <span className="font-medium">Version {b.version}</span>
                     ) : (
                       <Link className="text-accent hover:underline" href={`${base}/briefs/${b.id}`}>
-                        v{b.version}
+                        Version {b.version}
                       </Link>
                     )}
                     <Badge tone={BRIEF_TONE[b.status] ?? "neutral"}>{STATUS_LABEL[b.status] ?? b.status}</Badge>

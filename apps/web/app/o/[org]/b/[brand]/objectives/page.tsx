@@ -1,7 +1,9 @@
-import { Badge, Card, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import { Target } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { GlossaryTerm } from "@/components/glossary-term";
 import { WeightAllocator } from "@/components/weight-allocator";
 import { api, data } from "@/lib/api";
 import { CATEGORIES, CONSTRAINT_KINDS, human } from "@/lib/objectives";
@@ -9,10 +11,10 @@ import { CATEGORIES, CONSTRAINT_KINDS, human } from "@/lib/objectives";
 import { createObjective, saveWeights } from "./actions";
 
 const MISSING: Record<string, string> = {
-  kpi_target: "needs a KPI target",
-  primary_kpi: "needs a primary KPI",
-  baseline: "needs a baseline",
-  operating_constraints: "needs constraints",
+  kpi_target: "Needs a target",
+  primary_kpi: "Needs a main number",
+  baseline: "Needs a starting point",
+  operating_constraints: "Needs limits",
 };
 
 export default async function Objectives({
@@ -35,15 +37,17 @@ export default async function Objectives({
   return (
     <>
       <PageHeader
-        title="Objectives"
-        description="What the business wants, how success is measured, and how much each objective matters."
+        title="Goals"
+        description="What you want marketing to achieve, the number that shows it is working, and which goal matters most."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
         <div className="flex flex-col gap-6">
           <Card>
-            <h2 className="mb-4 font-medium">Objectives</h2>
+            <h2 className="mb-4 font-medium">Your goals</h2>
             {objectives.length === 0 ? (
-              <EmptyState title="No objectives yet">Create the first one on the right.</EmptyState>
+              <EmptyState title="No goals yet" icon={Target}>
+                Add your first goal with the form, for example more bookings this year.
+              </EmptyState>
             ) : (
               <ul className="flex flex-col divide-y divide-border">
                 {objectives.map((o) => (
@@ -57,13 +61,13 @@ export default async function Objectives({
                       </p>
                     </div>
                     <div className="flex flex-wrap gap-1">
-                      {o.status !== "active" ? <Badge>{o.status}</Badge> : null}
+                      {o.status !== "active" ? <Badge>{human(o.status)}</Badge> : null}
                       {o.missing.length === 0 ? (
-                        <Badge tone="success">Complete</Badge>
+                        <Badge tone="success">Ready</Badge>
                       ) : (
                         o.missing.map((m) => (
                           <Badge key={m} tone="warning">
-                            {MISSING[m] ?? m}
+                            {MISSING[m] ?? human(m)}
                           </Badge>
                         ))
                       )}
@@ -74,41 +78,36 @@ export default async function Objectives({
             )}
           </Card>
           <Card>
-            <h2 className="mb-1 font-medium">Objective weights</h2>
+            <h2 className="mb-1 font-medium">
+              <GlossaryTerm id="objective_weights" />
+            </h2>
             <p className="mb-4 text-[13px] text-fg-muted">
-              Set how much each active objective matters. Agents use the normalized split to trade
-              objectives off against each other.
+              Slide each goal to say how much it matters. The AI uses the split to choose what to work on first.
             </p>
             {active.length === 0 ? (
-              <p className="text-sm text-fg-muted">Weights appear once there is an active objective.</p>
+              <p className="text-sm text-fg-muted">Add a goal to set how much it matters.</p>
             ) : (
               <WeightAllocator
                 objectives={active.map((o) => ({ id: o.id, name: o.name, raw: savedRaw.get(o.id) ?? 50 }))}
                 savedVersion={weights.version ?? null}
                 action={saveWeights.bind(null, org, brand)}
+                noun="goal"
               />
             )}
           </Card>
         </div>
         <Card>
-          <h2 className="mb-4 font-medium">New objective</h2>
-          <ActionForm action={createObjective.bind(null, org, brand)} submitLabel="Create objective" resetOnSuccess>
+          <h2 className="mb-4 font-medium">Add a goal</h2>
+          <ActionForm action={createObjective.bind(null, org, brand)} submitLabel="Add goal" resetOnSuccess>
             <Field id="name" label="Name">
-              <Input id="name" name="name" required maxLength={200} />
+              <Input id="name" name="name" required maxLength={200} placeholder="e.g. More bookings" />
             </Field>
-            <Field id="category" label="Category">
+            <Field id="category" label="Kind of goal">
               <Select id="category" name="category" defaultValue="sales">
                 {CATEGORIES.map((c) => (
                   <option key={c} value={c}>
                     {human(c)}
                   </option>
-                ))}
-              </Select>
-            </Field>
-            <Field id="priority" label="Priority" hint="1 is highest.">
-              <Select id="priority" name="priority" defaultValue="3">
-                {[1, 2, 3, 4, 5].map((p) => (
-                  <option key={p}>{p}</option>
                 ))}
               </Select>
             </Field>
@@ -120,24 +119,35 @@ export default async function Objectives({
                 <Input id="timeframe_end" name="timeframe_end" type="date" required defaultValue={`${year}-12-31`} />
               </Field>
             </div>
-            <Field id="description" label="Description (optional)">
-              <Textarea id="description" name="description" maxLength={2000} />
-            </Field>
-            <Field id="constraint_kind" label="Operating constraint (optional)">
-              <Select id="constraint_kind" name="constraint_kind" defaultValue="budget">
-                {CONSTRAINT_KINDS.map((k) => (
-                  <option key={k} value={k}>
-                    {human(k)}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <Input
-              aria-label="Constraint description"
-              name="constraint"
-              placeholder="e.g. Spend at most INR 5 lakh per month"
-              maxLength={1000}
-            />
+            <Disclosure keepMounted label="More options" openLabel="Fewer options">
+              <div className="flex flex-col gap-4">
+                <Field id="priority" label="Priority" hint="1 is the most important.">
+                  <Select id="priority" name="priority" defaultValue="3">
+                    {[1, 2, 3, 4, 5].map((p) => (
+                      <option key={p}>{p}</option>
+                    ))}
+                  </Select>
+                </Field>
+                <Field id="description" label="Description (optional)">
+                  <Textarea id="description" name="description" maxLength={2000} />
+                </Field>
+                <Field id="constraint_kind" label="A limit to respect (optional)">
+                  <Select id="constraint_kind" name="constraint_kind" defaultValue="budget">
+                    {CONSTRAINT_KINDS.map((k) => (
+                      <option key={k} value={k}>
+                        {human(k)}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+                <Input
+                  aria-label="Describe the limit"
+                  name="constraint"
+                  placeholder="e.g. Spend at most INR 5 lakh per month"
+                  maxLength={1000}
+                />
+              </div>
+            </Disclosure>
           </ActionForm>
         </Card>
       </div>

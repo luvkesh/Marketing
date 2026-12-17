@@ -263,6 +263,11 @@ class SiteChange(IdMixin, TimestampMixin, Base):
         CheckConstraint(
             "decided_by IS NULL OR decided_by <> created_by", name="creator_not_reviewer"
         ),
+        # Only a new blog post goes live in an agent's name (6.9.3).
+        CheckConstraint(
+            "requested_by_agent IS NULL OR (kind = 'new' AND page_kind = 'post')",
+            name="agent_asks_for_posts",
+        ),
         CheckConstraint(
             "(status = 'superseded') = (superseded_by_id IS NOT NULL)",
             name="superseded_names_newer",
@@ -341,6 +346,10 @@ class SiteChange(IdMixin, TimestampMixin, Base):
     idempotency_key: Mapped[str | None] = mapped_column(String(200))
     requested_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
     requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Set when a trend page goes live under the brand's autonomy setting (backlog 6.9.3):
+    # the agent the gateway is asked as (``id@version``). ``requested_by`` is then the person
+    # who started the trend page, as whom a rollback is asked.
+    requested_by_agent: Mapped[str | None] = mapped_column(String(80))
     attempts: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     action_request_id: Mapped[UUID | None]
     published_ref: Mapped[str | None] = mapped_column(String(200))
@@ -396,6 +405,91 @@ class SiteChangeFollowUp(IdMixin, Base):
     detail: Mapped[str] = mapped_column(String(1000))
     action_request_id: Mapped[UUID | None] = mapped_column(Uuid)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+# A proposed internal link to a new page (backlog 6.10.1). proposed: waiting for a person.
+# drafted: a person made it a site change draft (change_id). dismissed: a person said no.
+# stale: a newer run of the proposals replaced it.
+LINK_STATUSES = ("proposed", "drafted", "dismissed", "stale")
+LINK_OPEN = ("proposed", "drafted")
+# Links proposed to one new page at most, open at once.
+MAX_LINKS_PER_PAGE = 5
+
+
+class SiteLinkProposal(IdMixin, TimestampMixin, Base):
+    """A link to a new page, published and verified, from another page of the same site
+    (backlog 6.10.1): the source page as the CMS returned it when proposed, the anchor text
+    found verbatim in its text and the terms the two pages share. Code finds it from the
+    pages' titles, headings and descriptions; a person makes it a site change draft (an
+    update of the source page), which is checked, reviewed and published like any other."""
+
+    __tablename__ = "site_link_proposal"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "site_id"],
+            ["site.organization_id", "site.brand_id", "site.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "site_change_id"],
+            ["site_change.organization_id", "site_change.brand_id", "site_change.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "change_id"],
+            ["site_change.organization_id", "site_change.brand_id", "site_change.id"],
+        ),
+        CheckConstraint(_in("status", LINK_STATUSES), name="status_valid"),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        CheckConstraint("number >= 0 AND score >= 0", name="counts_valid"),
+        CheckConstraint(
+            "(status = 'drafted') = (change_id IS NOT NULL)", name="drafted_has_change"
+        ),
+        CheckConstraint(
+            "status NOT IN ('drafted', 'dismissed')"
+            " OR (decided_by IS NOT NULL AND decided_at IS NOT NULL)",
+            name="decided_has_person",
+        ),
+        UniqueConstraint("site_change_id", "number"),
+        # One open proposal per new page and source page.
+        Index(
+            "uq_site_link_proposal_open",
+            "site_change_id",
+            "source_path",
+            unique=True,
+            postgresql_where=text(_in("status", LINK_OPEN)),
+        ),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    site_id: Mapped[UUID]
+    # The new page the link points to (a published change of kind new), and the proposal's
+    # number among that page's proposals (0, 1, ...; never reused).
+    site_change_id: Mapped[UUID]
+    number: Mapped[int] = mapped_column(Integer)
+    # The page that would carry the link, as the CMS returned it when proposed.
+    source_ref: Mapped[str] = mapped_column(String(200))
+    source_kind: Mapped[str] = mapped_column(String(40))
+    source_path: Mapped[str] = mapped_column(String(2000))
+    source_title: Mapped[str] = mapped_column(String(300))
+    source_version: Mapped[str] = mapped_column(String(200))
+    # The words of the source page's text that become the link, exactly as written there,
+    # and the text around them.
+    anchor_text: Mapped[str] = mapped_column(String(200))
+    context: Mapped[str] = mapped_column(String(400))
+    # The link's address: the new page's path on the site.
+    href: Mapped[str] = mapped_column(String(2000))
+    # Terms the two pages' titles, headings and descriptions share; the score counts them.
+    shared_terms: Mapped[list[str]] = mapped_column(ARRAY(String(60)), default=list)
+    score: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(10), default="proposed")
+    # Who asked for this run of proposals; none when they were made as the page went live.
+    asked_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+    change_id: Mapped[UUID | None]
+    decided_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    note: Mapped[str | None] = mapped_column(String(500))
+    data_realm: Mapped[str] = mapped_column(String(10))
 
 
 class SiteAudit(IdMixin, Base):
@@ -567,4 +661,44 @@ class SeoSuggestion(IdMixin, TimestampMixin, Base):
     proposals: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
     reason: Mapped[str | None] = mapped_column(String(1000))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    data_realm: Mapped[str] = mapped_column(String(10))
+
+
+class TrendPage(IdMixin, TimestampMixin, Base):
+    """A page made for a trend opportunity (backlog 6.9.2): the calendar entry that plans it
+    as a ``website/blog_post`` and the site it is for. Its stage is read from the rows it
+    leads to (brief, master content, adaptation, site change), never stored, so it cannot
+    drift from them (``mos.website.trend_flow``). One per opportunity."""
+
+    __tablename__ = "trend_page"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "opportunity_id"],
+            [
+                "content_opportunity.organization_id",
+                "content_opportunity.brand_id",
+                "content_opportunity.id",
+            ],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "site_id"],
+            ["site.organization_id", "site.brand_id", "site.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "calendar_entry_id"],
+            ["calendar_entry.organization_id", "calendar_entry.brand_id", "calendar_entry.id"],
+        ),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        UniqueConstraint("opportunity_id"),
+        UniqueConstraint("calendar_entry_id"),
+        Index("ix_trend_page_brand", "brand_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    opportunity_id: Mapped[UUID]
+    site_id: Mapped[UUID]
+    calendar_entry_id: Mapped[UUID]
+    started_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
     data_realm: Mapped[str] = mapped_column(String(10))

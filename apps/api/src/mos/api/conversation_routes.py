@@ -1,0 +1,279 @@
+"""Conversations beyond the brand's own accounts (backlog E6.8): the communities the brand
+watches and their rules (6.8.1), and the threads found there (6.8.2). Reading needs
+``brand.read``; adding a community, changing its rules, reading it now and dismissing a
+thread need ``actions.execute``, the permission the brand's replies there need. A person
+enters the rules; an agent never does."""
+
+from datetime import datetime
+from typing import Annotated, Any, Literal
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, Query
+from pydantic import BaseModel, ConfigDict, Field
+
+from mos.api.deps import BrandScope, Maker, brand_scope
+from mos.community import discovery, sources
+from mos.community.models import (
+    INTENTS,
+    MAX_DAILY_REPLIES,
+    MAX_SOURCE_TERMS,
+    SOURCE_PLATFORMS,
+    SOURCE_STATUSES,
+    THREAD_STATUSES,
+)
+from mos.core.config import get_settings
+from mos.core.db import tenant_session
+from mos.research.fetch import PageFetcher
+
+router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["conversations"])
+Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
+Manage = Annotated[BrandScope, Depends(brand_scope("actions.execute"))]
+SourcePlatform = Literal[SOURCE_PLATFORMS]  # type: ignore[valid-type]
+SourceStatus = Literal[SOURCE_STATUSES]  # type: ignore[valid-type]
+SourceRealm = Literal["live", "demo"]
+Intent = Literal[INTENTS]  # type: ignore[valid-type]
+ThreadStatus = Literal[THREAD_STATUSES]  # type: ignore[valid-type]
+Term = Annotated[str, Field(min_length=1, max_length=100)]
+
+
+class CommunityRulesIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    links_allowed: bool = Field(description="The community allows links in replies.")
+    replies_welcome: bool = Field(description="The community welcomes replies from brands.")
+    ai_replies_allowed: bool = Field(description="The community allows AI-written replies.")
+    note: str | None = Field(None, max_length=2000, description="The rules as written there.")
+    daily_reply_cap: int = Field(3, ge=1, le=MAX_DAILY_REPLIES)
+
+
+class CommunitySourceIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(min_length=1, max_length=120)
+    platform: SourcePlatform
+    realm: SourceRealm = "live"
+    place: str | None = Field(None, max_length=200)
+    terms: list[Term] = Field(default_factory=list, max_length=MAX_SOURCE_TERMS)
+    rules: CommunityRulesIn
+
+
+class CommunitySourceChangeIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    terms: list[Term] | None = Field(None, max_length=MAX_SOURCE_TERMS)
+    rules: CommunityRulesIn | None = None
+    status: SourceStatus | None = None
+
+
+class CommunitySourceOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    name: str
+    platform: SourcePlatform
+    reader: str = Field(description="The read connector it is read with.")
+    place: str | None
+    terms: list[str]
+    links_allowed: bool
+    replies_welcome: bool
+    ai_replies_allowed: bool
+    rules_note: str | None
+    daily_reply_cap: int
+    rules_set_by: UUID
+    rules_set_at: datetime
+    status: SourceStatus
+    data_realm: str
+    created_by: UUID
+    created_at: datetime
+
+
+class CommunityPlaceOut(BaseModel):
+    label: str
+    pattern: str
+    required: bool
+    example: str
+
+
+class CommunityPlatformOut(BaseModel):
+    platform: SourcePlatform
+    realm: SourceRealm
+    available: bool
+    name: str | None
+    place: CommunityPlaceOut | None
+    posting: Literal["api", "person"] | None = Field(
+        description="api: replies go through the platform's API once approved; person: a "
+        "person posts the draft and pastes the link."
+    )
+    ai_replies: bool | None = Field(description="False where AI-written answers are banned.")
+    missing: str | None = Field(description="What the owner must supply first, if anything.")
+
+
+def _rules(body: CommunityRulesIn) -> sources.Rules:
+    return sources.Rules(
+        links_allowed=body.links_allowed,
+        replies_welcome=body.replies_welcome,
+        ai_replies_allowed=body.ai_replies_allowed,
+        note=body.note,
+        daily_reply_cap=body.daily_reply_cap,
+    )
+
+
+@router.get("/brands/{brand_id}/community-platforms", response_model=list[CommunityPlatformOut])
+async def community_platforms(s: Read) -> Any:
+    """Where a community can be watched, in each realm, or what is missing first."""
+    out = []
+    for o in sources.offered():
+        p = o.profile
+        out.append(
+            CommunityPlatformOut(
+                platform=o.platform,
+                realm=o.realm,
+                available=p is not None,
+                name=p.name if p else None,
+                place=CommunityPlaceOut(**vars(p.place)) if p and p.place else None,
+                posting=p.posting if p else None,
+                ai_replies=p.ai_replies if p else None,
+                missing=o.missing,
+            )
+        )
+    return out
+
+
+@router.get("/brands/{brand_id}/community-sources", response_model=list[CommunitySourceOut])
+async def list_sources(s: Read, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await sources.listed(session, s.brand_id)
+
+
+@router.post(
+    "/brands/{brand_id}/community-sources", response_model=CommunitySourceOut, status_code=201
+)
+async def add_source(body: CommunitySourceIn, s: Manage, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await sources.add(
+            session,
+            s.ctx,
+            s.brand_id,
+            name=body.name,
+            platform=body.platform,
+            realm=body.realm,
+            place=body.place,
+            terms=list(body.terms),
+            rules=_rules(body.rules),
+        )
+
+
+@router.get("/brands/{brand_id}/community-sources/{source_id}", response_model=CommunitySourceOut)
+async def get_source(source_id: UUID, s: Read, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await sources.get(session, s.brand_id, source_id)
+
+
+@router.patch("/brands/{brand_id}/community-sources/{source_id}", response_model=CommunitySourceOut)
+async def change_source(
+    source_id: UUID, body: CommunitySourceChangeIn, s: Manage, maker: Maker
+) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await sources.change(
+            session,
+            s.ctx,
+            s.brand_id,
+            source_id,
+            terms=list(body.terms) if body.terms is not None else None,
+            rules=_rules(body.rules) if body.rules is not None else None,
+            status=body.status,
+        )
+
+
+class CommunityDiscoverIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    days: int = Field(7, ge=1, le=discovery.MAX_DAYS, description="How far back to read.")
+
+
+class CommunityFoundOut(BaseModel):
+    new: int
+    known: int = Field(description="Threads read again: their engagement was updated.")
+    pages_read: int
+    pages_refused: int = Field(description="Pages robots.txt does not allow us to read.")
+
+
+class CommunityThreadOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    source_id: UUID
+    platform: SourcePlatform
+    platform_ref: str
+    url: str
+    title: str
+    text: str
+    author_handle: str
+    posted_at: datetime
+    engagement: dict[str, int] = Field(
+        description="What the platform reported at the last read; missing is left out."
+    )
+    first_seen_at: datetime
+    last_seen_at: datetime
+    page_read: bool = Field(description="The text is the page's own, read where allowed.")
+    page_note: str | None
+    relevance: int = Field(description="0 to 100, scored in code from the brand's topics.")
+    intent: Intent
+    matched: list[str] = Field(description="The topics it names (term:, product:, category:).")
+    score_rule: str
+    status: ThreadStatus
+    data_realm: str
+
+
+class CommunityThreadStatusIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    status: ThreadStatus
+
+
+@router.post(
+    "/brands/{brand_id}/community-sources/{source_id}/discover", response_model=CommunityFoundOut
+)
+async def discover(source_id: UUID, body: CommunityDiscoverIn, s: Manage, maker: Maker) -> Any:
+    """Read the source now. Threads are kept once; web pages are read only where their
+    robots.txt allows."""
+    async with tenant_session(s.ctx, maker) as session:
+        source = await sources.get(session, s.brand_id, source_id)
+        # Twins return the whole text; a live web result's page is read for it.
+        pages = None
+        if source.platform == "web" and source.data_realm == "live":
+            pages = PageFetcher(allow_private=get_settings().research_fetch_allow_private)
+        found = await discovery.discover(
+            session, s.ctx, s.brand_id, source_id, days=body.days, pages=pages
+        )
+        return CommunityFoundOut(**vars(found))
+
+
+@router.get("/brands/{brand_id}/community-threads", response_model=list[CommunityThreadOut])
+async def list_threads(
+    s: Read,
+    maker: Maker,
+    source_id: UUID | None = None,
+    intent: Annotated[Intent | None, Query()] = None,
+    status: Annotated[ThreadStatus | None, Query()] = None,
+    min_relevance: Annotated[int, Query(ge=0, le=100)] = 0,
+) -> Any:
+    """Most relevant first, then newest (at most 200)."""
+    async with tenant_session(s.ctx, maker) as session:
+        return await discovery.listed(
+            session,
+            s.brand_id,
+            source_id=source_id,
+            intent=intent,
+            status=status,
+            min_relevance=min_relevance,
+        )
+
+
+@router.get("/brands/{brand_id}/community-threads/{thread_id}", response_model=CommunityThreadOut)
+async def get_thread(thread_id: UUID, s: Read, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await discovery.get(session, s.brand_id, thread_id)
+
+
+@router.post(
+    "/brands/{brand_id}/community-threads/{thread_id}/status", response_model=CommunityThreadOut
+)
+async def set_thread_status(
+    thread_id: UUID, body: CommunityThreadStatusIn, s: Manage, maker: Maker
+) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await discovery.set_status(session, s.ctx, s.brand_id, thread_id, body.status)

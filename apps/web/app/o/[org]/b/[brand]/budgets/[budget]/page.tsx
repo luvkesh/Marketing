@@ -1,4 +1,4 @@
-import { Badge, Card, EmptyState, Field, InlineAlert, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader, Select, Textarea } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
@@ -141,15 +141,15 @@ export default async function BudgetDetail({
               Reached by spend
             </h2>
             <p className="text-[13px] text-fg-muted">
-              When what the ad platforms report reaches this hard budget, its running campaigns are paused. While it stays
-              as it was, they cannot be resumed in that period: an owner raises it first.
+              When the spending the ad platforms report reaches this hard limit, its running campaigns are paused. They stay
+              paused for the rest of the period unless an owner raises the limit.
             </p>
             <ul className="flex flex-col gap-2" data-testid="budget-stops">
               {stops.map((s) => (
                 <li key={s.id} className="flex flex-col gap-1 rounded-md border border-border p-3 text-sm">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge tone={s.in_force ? "danger" : "neutral"}>{s.in_force ? "Campaigns held" : "Lifted"}</Badge>
-                    {s.data_realm === "demo" ? <Badge tone="info">Demo</Badge> : null}
+                    {s.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
                     <span className="text-[13px] text-fg-muted">
                       {windowLabel({ start: s.window_start, end: s.window_end })}, reached {when(s.reached_at)}
                     </span>
@@ -167,12 +167,14 @@ export default async function BudgetDetail({
 
         <Card role="region" aria-label="By period" className="overflow-x-auto p-0">
           <h2 className="px-4 pt-4 font-medium">By period</h2>
-          <p className="px-4 pb-2 text-[13px] text-fg-muted">
-            Held: reserved for requests that have not run yet. Committed: reserved by actions that ran. A hold the
-            request no longer needs is released, and an expired one counts nothing. Spent: what the ad platforms
-            report, estimated until they stop revising the day. Each campaign counts the larger of what is reserved
-            for it and what it spent.
-          </p>
+          <Disclosure className="px-4 pb-2" label="What these columns mean" openLabel="Hide what these columns mean">
+            <p className="mt-2 text-[13px] text-fg-muted">
+              Set aside: kept back for things that have not run yet. Used: set aside by things that ran. Money set aside
+              that is no longer needed goes back, and an old hold counts nothing. Spent: what the ad platforms report,
+              an estimate until they stop changing the day. Each campaign counts the larger of what was set aside for it
+              and what it spent.
+            </p>
+          </Disclosure>
           {windows.length === 0 ? (
             <div className="p-4">
               <EmptyState title="No periods to show" />
@@ -182,8 +184,8 @@ export default async function BudgetDetail({
               <thead className="border-y border-border text-left text-[13px] text-fg-muted">
                 <tr>
                   <th className="px-4 py-2 font-medium">Period</th>
-                  <th className="px-4 py-2 text-right font-medium">Committed</th>
-                  <th className="px-4 py-2 text-right font-medium">Held</th>
+                  <th className="px-4 py-2 text-right font-medium">Used</th>
+                  <th className="px-4 py-2 text-right font-medium">Set aside</th>
                   <th className="px-4 py-2 text-right font-medium">Spent</th>
                   <th className="px-4 py-2 text-right font-medium">Counted</th>
                   <th className="px-4 py-2 text-right font-medium">Left</th>
@@ -212,7 +214,7 @@ export default async function BudgetDetail({
           <Card role="region" aria-label="Ad campaigns" className="flex flex-col gap-3">
             <h2 className="font-medium">Ad campaigns, {windowLabel(b.current)}</h2>
             {spend.length === 0 ? (
-              <EmptyState title="No ad campaign has reserved or spent anything in this period" />
+              <EmptyState title="No ad campaign has set aside or spent anything in this period" />
             ) : (
               <ul className="flex flex-col gap-2 text-sm">
                 {spend.map((c, i) => (
@@ -230,7 +232,7 @@ export default async function BudgetDetail({
                       {accountName(c.integration_account_id) ? (
                         <span className="text-[13px] text-fg-muted">{accountName(c.integration_account_id)}</span>
                       ) : null}
-                      {c.reserved_minor === 0 ? <Badge tone="warning">Not reserved</Badge> : null}
+                      {c.reserved_minor === 0 ? <Badge tone="warning">Nothing set aside</Badge> : null}
                     </span>
                     <span className="text-[13px] text-fg-muted">
                       {countedLine(c, b.currency)}. {spentLine(c, b.currency)}
@@ -243,8 +245,8 @@ export default async function BudgetDetail({
           </Card>
         ) : null}
 
-        <Card role="region" aria-label="Reservations" className="flex flex-col gap-3">
-          <h2 className="font-medium">Reservations</h2>
+        <Card role="region" aria-label="Money set aside" className="flex flex-col gap-3">
+          <h2 className="font-medium">Money set aside</h2>
           {reservations.length === 0 ? (
             <EmptyState title="Nothing is held against this budget yet" />
           ) : (
@@ -266,7 +268,7 @@ export default async function BudgetDetail({
                       <Badge tone="info">Lowered to what can still be charged</Badge>
                     ) : null}
                     <span>{r.action_type ? actionLabel(r.action_type) : "A request in another brand"}</span>
-                    {r.over_soft ? <Badge tone="warning">Over a soft budget</Badge> : null}
+                    {r.over_soft ? <Badge tone="warning">Over a soft limit</Badge> : null}
                     <span className="text-[13px] text-fg-muted">
                       {windowLabel({ start: r.window_start, end: r.window_end })}
                       {r.status === "held" ? `, held until ${when(r.expires_at)}` : ""}
@@ -274,7 +276,7 @@ export default async function BudgetDetail({
                         ? `, released: ${RELEASE_REASON[r.release_reason] ?? r.release_reason}`
                         : ""}
                       {r.replaces_from
-                        ? `, a budget change: the campaign's earlier reservations count only before ${r.replaces_from}${r.applied_at ? "" : " once it runs"}`
+                        ? `, a budget change: what was set aside for the campaign earlier counts only before ${r.replaces_from}${r.applied_at ? "" : " once it runs"}`
                         : ""}
                     </span>
                   </li>
@@ -308,7 +310,7 @@ export default async function BudgetDetail({
               <Field id="hard" label="When it is reached">
                 <Select id="hard" name="hard" defaultValue={b.hard ? "hard" : "soft"}>
                   <option value="hard">Hard: nothing passes it</option>
-                  <option value="soft">Soft: passing it needs an approval</option>
+                  <option value="soft">Soft: going over needs someone to approve</option>
                 </Select>
               </Field>
               <label className="flex items-start gap-2 self-end text-sm">
@@ -328,8 +330,8 @@ export default async function BudgetDetail({
           <Card role="region" aria-label="Retire the budget" className="flex flex-col gap-3">
             <h2 className="font-medium">Retire the budget</h2>
             <p className="text-[13px] text-fg-muted">
-              A retired budget limits nothing. Spends it covered need another budget in {b.currency}, or they are refused.
-              You confirm a second factor first.
+              A retired budget limits nothing. Spending it covered needs another budget in {b.currency}, or it is stopped. You
+              confirm it&apos;s you first.
             </p>
             <ActionForm action={retireBudget.bind(null, org, brand, b.id)} submitLabel="Retire budget" variant="danger">
               <input type="hidden" name="version" value={b.version} />

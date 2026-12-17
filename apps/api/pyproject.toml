@@ -69,13 +69,16 @@ ignore = []
 strict = true
 python_version = "3.12"
 plugins = ["pydantic.mypy"]
-files = ["src", "tests"]
+files = ["src", "tests", "../../tools/load"]
+mypy_path = "../../tools/load"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
 testpaths = ["tests"]
+# The load test harness (tools/load) is imported by its CI profile test.
+pythonpath = ["../../tools/load"]
 markers = [
   "integration: needs running Postgres and Redis (docker compose or CI services)",
   "clamd: needs a real clamd (MOS_TEST_CLAMD_HOST); runs in the CI malware-scan job",
@@ -93,13 +96,16 @@ layers = [
   "mos.main | mos.registry",
   "mos.api | mos.orchestration",
   "mos.platform_admin",
-  "mos.agent_context | mos.search",
+  "mos.agent_context | mos.search | mos.promotion",
+  "mos.assistant",
+  "mos.scheduled_tasks",
   "mos.community",
-  "mos.publishing | mos.website | mos.email | mos.whatsapp | mos.ads",
+  "mos.optimization",
+  "mos.publishing | mos.website | mos.email | mos.whatsapp | mos.ads | mos.experiments",
   "mos.creative",
   "mos.planning",
   "mos.opportunities",
-  "mos.research",
+  "mos.research | mos.commerce",
   "mos.tenancy | mos.brand | mos.catalog | mos.audience | mos.contacts | mos.objectives | mos.knowledge | mos.integrations | mos.workflow | mos.agents | mos.data_rights",
   "mos.measurement | mos.governance",
   "mos.budget",

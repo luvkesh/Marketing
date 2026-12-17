@@ -1,0 +1,536 @@
+"""A brand's ingestion keys and its first-party orders and conversions (backlog 7.6.1).
+
+Issuing (or rotating) and revoking a key is for owners (``ingestion_keys.manage``) with a
+recent second factor; the secret is in the answer once and never again. Seeing which keys
+exist needs ``data.manage``. Orders and conversions are read with ``analytics.read``: they
+carry no one's address, only a keyed hash.
+"""
+
+from datetime import UTC, date, datetime, timedelta
+from typing import Annotated, Any, Literal
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, Query, Request
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from mos.api.deps import BrandScope, Maker, RecentSignIn, brand_scope
+from mos.audit import service as audit
+from mos.commerce import api as commerce
+from mos.commerce import attribution, demo, imports, keys
+from mos.core.db import tenant_session
+from mos.core.errors import ProblemError, not_found
+from mos.measurement.values import MetricValue
+from mos.tenancy.models import Brand
+from mos.vault.secrets import Keyring, SecretStatus
+
+router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["commerce"])
+ManageKeys = Annotated[BrandScope, Depends(brand_scope("ingestion_keys.manage"))]
+SeeKeys = Annotated[BrandScope, Depends(brand_scope("data.manage"))]
+Manage = Annotated[BrandScope, Depends(brand_scope("data.manage"))]
+Read = Annotated[BrandScope, Depends(brand_scope("analytics.read"))]
+Realm = Literal["live", "demo"]
+MAX_WINDOW = timedelta(days=400)
+
+
+class IngestionKeyOut(BaseModel):
+    id: UUID = Field(description="Sent as X-MOS-Key-Id.")
+    version: int
+    status: Literal["active", "retired"]
+    usable: bool = Field(description="Whether a request signed with it is accepted now.")
+    usable_until: datetime | None = Field(
+        description="A rotated key keeps working until then; null for an active key, or a "
+        "retired one that no longer works."
+    )
+    created_at: datetime
+    created_by: UUID | None
+
+
+class IssuedKeyOut(BaseModel):
+    key: IngestionKeyOut
+    secret: str = Field(description="Shown once. Key the HMAC-SHA256 signature with it.")
+    replaced: IngestionKeyOut | None
+    signing: str = Field(description="How to sign a request.")
+
+
+class OrderOut(BaseModel):
+    id: UUID
+    source: str
+    external_id: str
+    ordered_at: datetime
+    currency: str
+    value_minor: int
+    refunded_minor: int
+    net_minor: int
+    margin_minor: int | None
+    has_customer: bool
+    data_realm: str
+
+
+class ConversionOut(BaseModel):
+    id: UUID
+    source: str
+    external_id: str
+    name: str
+    occurred_at: datetime
+    value_minor: int | None
+    currency: str | None
+    has_customer: bool
+    data_realm: str
+
+
+class RevenueOut(BaseModel):
+    currency: str
+    orders: int
+    gross_minor: int
+    refunded_minor: int
+    net_minor: int
+    margin_minor: int | None = Field(description="Null unless every order has a margin.")
+    orders_with_margin: int
+    customers: int = Field(
+        description="Distinct customer references (orders without one not counted)."
+    )
+
+
+class RevenueReport(BaseModel):
+    start: datetime
+    end: datetime
+    data_realm: Realm
+    classification: Literal["measured", "unavailable"]
+    reason: str | None
+    source: str = "first_party_orders"
+    by_currency: list[RevenueOut]
+
+
+SIGNING = (
+    "Send X-MOS-Key-Id (this key's id), X-MOS-Timestamp (seconds since 1970, UTC) and "
+    "X-MOS-Signature: v1=<hex HMAC-SHA256 keyed with the secret of "
+    "'<timestamp>.<METHOD>.<path>.' followed by the raw body>. Requests more than five "
+    "minutes old are refused."
+)
+
+
+def _key(found: SecretStatus, now: datetime) -> dict[str, Any]:
+    return {
+        "id": found.id,
+        "version": found.version,
+        "status": found.status,
+        "usable": found.usable(now),
+        "usable_until": found.usable_until,
+        "created_at": found.created_at,
+        "created_by": found.created_by,
+    }
+
+
+def _window(start: datetime | None, end: datetime | None) -> tuple[datetime, datetime]:
+    end = end or datetime.now(UTC)
+    start = start or end - timedelta(days=30)
+    if start.tzinfo is None or end.tzinfo is None:
+        raise ProblemError(422, "invalid_period", "give times with their time zone")
+    if start >= end:
+        raise ProblemError(422, "invalid_period", "start is before end")
+    if end - start > MAX_WINDOW:
+        raise ProblemError(422, "range_too_long", "at most 400 days at a time")
+    return start, end
+
+
+Start = Annotated[datetime | None, Query(description="Inclusive; 30 days before end by default.")]
+End = Annotated[datetime | None, Query(description="Exclusive; now by default.")]
+
+
+@router.post("/ingestion-keys", response_model=IssuedKeyOut, status_code=201)
+async def issue_ingestion_key(
+    scope: ManageKeys, recent: RecentSignIn, request: Request, maker: Maker
+) -> Any:
+    """A new key for the brand's systems to sign orders and conversions with. When the brand
+    has one, it is rotated: the old key keeps working for a day."""
+    recent.require("ingestion_keys.manage")
+    keyring: Keyring = request.app.state.secret_keyring
+    now = datetime.now(UTC)
+    async with tenant_session(scope.ctx, maker) as session:
+        issued = await keys.issue(session, scope.ctx, keyring, scope.brand_id, now=now)
+    return {
+        "key": _key(issued.key, now),
+        "secret": issued.secret,
+        "replaced": _key(issued.replaced, now) if issued.replaced else None,
+        "signing": SIGNING,
+    }
+
+
+@router.get("/ingestion-keys", response_model=list[IngestionKeyOut])
+async def list_ingestion_keys(scope: SeeKeys, maker: Maker) -> Any:
+    """The brand's keys, newest first, without their secrets."""
+    now = datetime.now(UTC)
+    async with tenant_session(scope.ctx, maker) as session:
+        return [_key(k, now) for k in await keys.listed(session, scope.brand_id)]
+
+
+@router.post("/ingestion-keys/{key_id}/revoke", response_model=IngestionKeyOut)
+async def revoke_ingestion_key(
+    key_id: UUID, scope: ManageKeys, recent: RecentSignIn, maker: Maker
+) -> Any:
+    """Stops a key at once, also one still in its rotation's grace period."""
+    recent.require("ingestion_keys.manage")
+    now = datetime.now(UTC)
+    async with tenant_session(scope.ctx, maker) as session:
+        found = await keys.revoke(session, scope.ctx, scope.brand_id, key_id, now=now)
+    if found is None:
+        raise not_found("ingestion key")
+    return _key(found, now)
+
+
+@router.get("/orders", response_model=list[OrderOut])
+async def list_orders(
+    scope: Read,
+    maker: Maker,
+    start: Start = None,
+    end: End = None,
+    data_realm: Realm = "live",
+    limit: Annotated[int, Query(ge=1, le=500)] = 100,
+) -> Any:
+    """Orders in the window, newest first."""
+    window = _window(start, end)
+    async with tenant_session(scope.ctx, maker) as session:
+        rows = await commerce.orders(
+            session, scope.brand_id, *window, realm=data_realm, limit=limit
+        )
+    return [
+        {
+            "id": r.id,
+            "source": r.source,
+            "external_id": r.external_id,
+            "ordered_at": r.ordered_at,
+            "currency": r.currency,
+            "value_minor": r.value_minor,
+            "refunded_minor": r.refunded_minor,
+            "net_minor": r.net_minor,
+            "margin_minor": r.margin_minor,
+            "has_customer": r.customer_ref is not None,
+            "data_realm": r.data_realm,
+        }
+        for r in rows
+    ]
+
+
+@router.get("/conversions", response_model=list[ConversionOut])
+async def list_conversions(
+    scope: Read,
+    maker: Maker,
+    start: Start = None,
+    end: End = None,
+    data_realm: Realm = "live",
+    name: Annotated[str | None, Query(max_length=60)] = None,
+    limit: Annotated[int, Query(ge=1, le=500)] = 100,
+) -> Any:
+    """First-party conversions in the window, newest first."""
+    window = _window(start, end)
+    async with tenant_session(scope.ctx, maker) as session:
+        rows = await commerce.conversions(
+            session, scope.brand_id, *window, realm=data_realm, name=name, limit=limit
+        )
+    return [
+        {
+            "id": r.id,
+            "source": r.source,
+            "external_id": r.external_id,
+            "name": r.name,
+            "occurred_at": r.occurred_at,
+            "value_minor": r.value_minor,
+            "currency": r.currency,
+            "has_customer": r.customer_ref is not None,
+            "data_realm": r.data_realm,
+        }
+        for r in rows
+    ]
+
+
+@router.get("/revenue", response_model=RevenueReport)
+async def first_party_revenue(
+    scope: Read,
+    maker: Maker,
+    start: Start = None,
+    end: End = None,
+    data_realm: Realm = "live",
+) -> Any:
+    """First-party revenue in the window per currency, net of the refunds received (never
+    added across currencies). No orders: unavailable, not zero."""
+    window = _window(start, end)
+    async with tenant_session(scope.ctx, maker) as session:
+        rows = await commerce.revenue(session, scope.brand_id, *window, realm=data_realm)
+    return {
+        "start": window[0],
+        "end": window[1],
+        "data_realm": data_realm,
+        "classification": "measured" if rows else "unavailable",
+        "reason": None if rows else "no first-party orders in this window",
+        "by_currency": [r.__dict__ for r in rows],
+    }
+
+
+class SalesImportIn(BaseModel):
+    kind: Literal["orders", "conversions"]
+    csv: str = Field(min_length=1, max_length=imports.MAX_BYTES)
+    time_zone: str | None = Field(
+        default=None,
+        max_length=64,
+        description="For times without a zone; the brand's time zone when not given.",
+    )
+    default_calling_code: str = Field(default="91", pattern=r"^[1-9][0-9]{0,2}$")
+
+
+class SalesRowProblemOut(BaseModel):
+    line: int
+    reason: str
+
+
+class SalesImportOut(BaseModel):
+    kind: Literal["orders", "conversions"]
+    rows: int
+    created: int
+    duplicate: int = Field(description="Already received: nothing changed.")
+    updated: int = Field(description="Orders that gained refunds.")
+    refunds_added: int
+    invalid: list[SalesRowProblemOut] = Field(description="The first 100 rows refused, by line.")
+    invalid_count: int
+    ignored_columns: list[str]
+
+
+class SampleOrdersIn(BaseModel):
+    days: int = Field(default=90, ge=1, le=demo.MAX_DAYS)
+
+
+class SampleOrdersOut(BaseModel):
+    data_realm: Literal["demo"] = "demo"
+    orders_created: int
+    conversions_created: int
+    already_there: int
+
+
+async def _time_zone(session: AsyncSession, brand_id: UUID) -> str:
+    zone = await session.scalar(select(Brand.timezone).where(Brand.id == brand_id))
+    return zone or "UTC"
+
+
+@router.post("/orders/import", response_model=SalesImportOut)
+async def import_orders(body: SalesImportIn, scope: Manage, request: Request, maker: Maker) -> Any:
+    """Orders or conversions from a CSV file, each once by its id: the same file twice
+    changes nothing. Rows that cannot be read are listed by line."""
+    keyring: Keyring = request.app.state.secret_keyring
+    async with tenant_session(scope.ctx, maker) as session:
+        zone = body.time_zone or await _time_zone(session, scope.brand_id)
+        result = await imports.run(
+            session,
+            scope.ctx,
+            keyring,
+            scope.brand_id,
+            body.kind,
+            body.csv,
+            time_zone=zone,
+            default_calling_code=body.default_calling_code,
+            now=datetime.now(UTC),
+        )
+        await audit.record(
+            session,
+            scope.ctx,
+            "commerce.imported",
+            "brand",
+            scope.brand_id,
+            {
+                "kind": body.kind,
+                "rows": result.rows,
+                "created": result.created,
+                "duplicate": result.duplicate,
+                "updated": result.updated,
+                "refunds_added": result.refunds_added,
+                "invalid": result.invalid_count,
+                "ids": [str(i) for i in result.ids[:200]],
+            },
+        )
+    return {
+        **{k: v for k, v in result.__dict__.items() if k not in ("ids", "invalid")},
+        "invalid": [{"line": p.line, "reason": p.reason} for p in result.invalid],
+    }
+
+
+@router.post("/orders/demo", response_model=SampleOrdersOut)
+async def seed_demo_orders(
+    body: SampleOrdersIn, scope: Manage, request: Request, maker: Maker
+) -> Any:
+    """Sample orders and leads for the days before today, in the demo realm only (badged,
+    never added to live numbers). Seeding again makes the same ones and changes nothing."""
+    keyring: Keyring = request.app.state.secret_keyring
+    async with tenant_session(scope.ctx, maker) as session:
+        zone = await _time_zone(session, scope.brand_id)
+        seeded = await demo.seed(
+            session,
+            scope.ctx,
+            keyring,
+            scope.brand_id,
+            days=body.days,
+            time_zone=zone,
+            now=datetime.now(UTC),
+        )
+        orders, leads = seeded.orders.summary(), seeded.conversions.summary()
+        await audit.record(
+            session,
+            scope.ctx,
+            "commerce.demo_seeded",
+            "brand",
+            scope.brand_id,
+            {"days": body.days, "orders": orders, "conversions": leads},
+        )
+    return {
+        "orders_created": orders["created"],
+        "conversions_created": leads["created"],
+        "already_there": orders["duplicate"] + leads["duplicate"],
+    }
+
+
+class CreditOut(BaseModel):
+    key: str | None = Field(description="The channel, or our campaign's id.")
+    currency: str
+    credited_minor: int
+    orders: int = Field(description="Orders this channel or campaign had a share of.")
+
+
+class AttributionOut(BaseModel):
+    model: Literal["first_touch", "last_touch", "linear"]
+    method: str
+    lookback_days: int
+    start: datetime
+    end: datetime
+    data_realm: str
+    status: Literal["ok", "unavailable"]
+    reason: str | None
+    classification: Literal["calculated", "unavailable"]
+    orders: int
+    orders_with_touchpoints: int
+    coverage_percent: str | None = Field(description="Share of orders with a touchpoint.")
+    linear_min_coverage_percent: int
+    by_channel: list[CreditOut]
+    by_campaign: list[CreditOut]
+    unattributed: list[CreditOut]
+    limitations: list[str]
+
+
+class PlatformFiguresOut(BaseModel):
+    channel: str
+    label: Literal["platform_reported"]
+    conversions: MetricValue
+    revenue: MetricValue
+    provisional: bool
+
+
+class PlatformReportedOut(BaseModel):
+    start: date
+    end: date
+    data_realm: str
+    note: str
+    platforms: list[PlatformFiguresOut]
+
+
+class AttributionSettingIn(BaseModel):
+    linear_min_coverage_percent: int = Field(ge=0, le=100)
+
+
+class AttributionSettingOut(BaseModel):
+    linear_min_coverage_percent: int
+
+
+def _credits(rows: list[attribution.Credit]) -> list[dict[str, Any]]:
+    return [r.__dict__ for r in rows]
+
+
+@router.get("/attribution", response_model=AttributionOut)
+async def attribution_report(
+    scope: Read,
+    maker: Maker,
+    model: Literal["first_touch", "last_touch", "linear"] = "last_touch",
+    start: Start = None,
+    end: End = None,
+    data_realm: Realm = "live",
+) -> Any:
+    """First-party revenue in the window per channel and per our campaign under one model,
+    with its window, coverage and limitations. Never adds platform-reported conversions."""
+    window = _window(start, end)
+    async with tenant_session(scope.ctx, maker) as session:
+        found = await commerce.attribution_report(
+            session, scope.brand_id, *window, model, realm=data_realm
+        )
+    return {
+        **{
+            k: v
+            for k, v in found.__dict__.items()
+            if k
+            not in (
+                "by_channel",
+                "by_campaign",
+                "unattributed",
+                "realm",
+                "coverage_percent",
+                "limitations",
+            )
+        },
+        "data_realm": found.realm,
+        "coverage_percent": None if found.coverage_percent is None else str(found.coverage_percent),
+        "by_channel": _credits(found.by_channel),
+        "by_campaign": _credits(found.by_campaign),
+        "unattributed": _credits(found.unattributed),
+        "limitations": list(found.limitations),
+    }
+
+
+@router.get("/attribution/platform-reported", response_model=PlatformReportedOut)
+async def platform_reported(
+    scope: Read,
+    maker: Maker,
+    start: Annotated[
+        date | None, Query(description="First day; 30 days before end by default.")
+    ] = None,
+    end: Annotated[date | None, Query(description="Last day, included; today by default.")] = None,
+    data_realm: Realm = "live",
+) -> Any:
+    """Each platform's own count of the conversions it claims, per platform. There is no
+    total: platforms count the same order by their own rules, so they are never added up."""
+    last = end or datetime.now(UTC).date()
+    first = start or last - timedelta(days=29)
+    if first > last or (last - first).days > 400:
+        raise ProblemError(
+            422, "invalid_period", "the first day is before the last, at most 400 days"
+        )
+    async with tenant_session(scope.ctx, maker) as session:
+        figures = await commerce.platform_reported_figures(
+            session, scope.brand_id, first, last, realm=data_realm
+        )
+    return {
+        "start": first,
+        "end": last,
+        "data_realm": data_realm,
+        "note": (
+            "Each platform's own count by its own rules; never added together or to your own sales."
+        ),
+        "platforms": [f.__dict__ for f in figures],
+    }
+
+
+@router.get("/attribution-settings", response_model=AttributionSettingOut)
+async def read_attribution_settings(scope: Read, maker: Maker) -> Any:
+    async with tenant_session(scope.ctx, maker) as session:
+        return {
+            "linear_min_coverage_percent": await attribution.linear_min_coverage(
+                session, scope.brand_id
+            )
+        }
+
+
+@router.put("/attribution-settings", response_model=AttributionSettingOut)
+async def change_attribution_settings(
+    body: AttributionSettingIn, scope: Manage, maker: Maker
+) -> Any:
+    """The share of orders that must come with a touchpoint before an even split is shown."""
+    async with tenant_session(scope.ctx, maker) as session:
+        value = await attribution.set_linear_min_coverage(
+            session, scope.ctx, scope.brand_id, body.linear_min_coverage_percent
+        )
+    return {"linear_min_coverage_percent": value}

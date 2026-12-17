@@ -5,8 +5,8 @@
 with the approved creative they show and the platform's ids of its uploaded images.
 ``ad_campaign.destination_url``: where its ads link to. Expand only.
 
-Revision ID: 0127
-Revises: 0126
+Revision ID: 0180
+Revises: 0128
 """
 
 import sqlalchemy as sa
@@ -15,8 +15,8 @@ from sqlalchemy.dialects import postgresql
 
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
-revision = "0127"
-down_revision = "0126"
+revision = "0180"
+down_revision = "0128"
 branch_labels = None
 depends_on = None
 

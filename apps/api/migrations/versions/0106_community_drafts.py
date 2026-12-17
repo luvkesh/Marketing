@@ -3,8 +3,8 @@
 ``community_draft`` (backlog 6.8.3): a reply drafted for a found thread by a person or the
 community writer agent, with the QA checks it last ran.
 
-Revision ID: 0105
-Revises: 0104
+Revision ID: 0106
+Revises: 0105
 """
 
 import sqlalchemy as sa
@@ -13,8 +13,8 @@ from sqlalchemy.dialects import postgresql
 
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
-revision = "0105"
-down_revision = "0104"
+revision = "0106"
+down_revision = "0105"
 branch_labels = None
 depends_on = None
 

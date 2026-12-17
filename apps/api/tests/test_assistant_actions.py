@@ -89,7 +89,9 @@ async def proposed(
         )
     assert step.status == "answered"
     shown = await t.made(who, "GET", f"/assistant/conversations/{made['id']}", None)
-    (proposal,) = shown["messages"][-1]["proposals"]
+    reply = shown["messages"][-1]
+    assert len(reply["proposals"]) == 1, reply
+    (proposal,) = reply["proposals"]
     assert (proposal["action"], proposal["status"]) == (action, "proposed")
     assert proposal["expires_at"] is not None
     return reply_id

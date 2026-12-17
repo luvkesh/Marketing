@@ -3771,6 +3771,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/follow-ups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Site Change Follow Ups
+         * @description What followed a new page's publishing (backlog 6.9.4), oldest first.
+         */
+        get: operations["list_site_change_follow_ups_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__follow_ups_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/numbers": {
         parameters: {
             query?: never;
@@ -9331,6 +9351,37 @@ export interface components {
             field: string;
             /** Rule */
             rule: string;
+        };
+        /** FollowUpOut */
+        FollowUpOut: {
+            /** Action Request Id */
+            action_request_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Detail */
+            detail: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Integration Account Id */
+            integration_account_id: string | null;
+            /**
+             * Outcome
+             * @description held: the Action Gateway refused it or wanted an approval, so it was not sent. A step that is not done never takes the page down.
+             * @enum {string}
+             */
+            outcome: "done" | "failed" | "skipped" | "held";
+            /**
+             * Step
+             * @description sitemap: the CMS's sitemap lists the page; llms_txt: its line in llms.txt; search_console: the sitemap resubmitted; indexnow: IndexNow told.
+             * @enum {string}
+             */
+            step: "sitemap" | "llms_txt" | "search_console" | "indexnow";
         };
         /**
          * FormatLimits
@@ -24631,6 +24682,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SiteChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_site_change_follow_ups_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__follow_ups_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                change_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowUpOut"][];
                 };
             };
             /** @description Validation Error */

@@ -51,7 +51,7 @@ from mos.integrations.credentials import CredentialAccess
 from mos.integrations.models import IntegrationAccount
 from mos.integrations.service import TokenConfig
 from mos.outbox import service as outbox
-from mos.website import changes, checks, page_numbers, sites, zones
+from mos.website import changes, checks, indexing, page_numbers, sites, zones
 from mos.website.models import IN_FLIGHT, MAX_PUBLISH_ATTEMPTS, Site, SiteChange
 
 DEPARTMENT: Final = "website_seo"
@@ -292,12 +292,17 @@ def _final(row: SiteChange) -> SiteAttempt:
 
 
 async def _set(
-    session: AsyncSession, ctx: OrgContext, row: SiteChange, status: str, reason: str | None
+    session: AsyncSession,
+    ctx: OrgContext,
+    row: SiteChange,
+    status: str,
+    reason: str | None,
+    **data: object,
 ) -> None:
     row.status = status
     row.reason = reason[:1000] if reason else None
     await session.flush()
-    await _event(session, ctx, row, f"website.change.{status}")
+    await _event(session, ctx, row, f"website.change.{status}", **data)
 
 
 async def _approval(session: AsyncSession, asked: ActionRequest) -> tuple[str, Approval | None]:
@@ -313,15 +318,19 @@ async def _approval(session: AsyncSession, asked: ActionRequest) -> tuple[str, A
     return status, None
 
 
-def _payload(row: SiteChange, original: SiteChange | None) -> dict[str, Any]:
+def _payload(row: SiteChange, original: SiteChange | None, llms_txt: bool) -> dict[str, Any]:
     if row.kind == "new":
-        return {
+        payload: dict[str, Any] = {
             "change_id": str(row.id),
             "kind": row.page_kind,
             "slug": row.slug,
             "fields": dict(row.fields),
         }
-    payload: dict[str, Any] = {
+        if llms_txt:
+            # The CMS adds the page to its llms.txt in the same execution.
+            payload["llms_txt"] = True
+        return payload
+    payload = {
         "change_id": str(row.id),
         "ref": row.page_ref,
         "base_version": row.before_version,
@@ -335,6 +344,7 @@ def _payload(row: SiteChange, original: SiteChange | None) -> dict[str, Any]:
 
 async def _gateway_request(
     session: AsyncSession,
+    site: Site,
     row: SiteChange,
     original: SiteChange | None,
     account: IntegrationAccount,
@@ -365,7 +375,11 @@ async def _gateway_request(
             action_type=ACTIONS[row.kind],
             department=DEPARTMENT,
             idempotency_key=attempt_key(row, row.attempts + 1),
-            payload=_payload(row, original),
+            payload=_payload(
+                row,
+                original,
+                row.kind == "new" and await indexing.llms_txt_writable(session, site, account),
+            ),
             channel=CHANNEL,
             target_ref={
                 "site_id": str(row.site_id),
@@ -414,11 +428,14 @@ async def _before_first_send(
 async def _published(
     session: AsyncSession,
     ctx: OrgContext,
+    store: ObjectStore,
+    tokens: TokenConfig,
     row: SiteChange,
     original: SiteChange | None,
     account: IntegrationAccount,
     executed: ActionExecution,
     url: str | None,
+    limiter: RateLimiter | None,
     credentials: CredentialAccess | None,
 ) -> None:
     row.published_ref = executed.platform_ref
@@ -433,6 +450,20 @@ async def _published(
     row.url = url or (page.url if page is not None and page.status == "live" else None)
     await _set(session, ctx, row, "published", None)
     site = await session.get(Site, row.site_id)
+    if site is not None and row.kind == "new":
+        # Found at once (6.9.4): its sitemap listing, llms.txt, Search Console, IndexNow.
+        await indexing.after_publish(
+            session,
+            ctx,
+            store,
+            tokens,
+            site,
+            row,
+            account,
+            executed.verification_detail,
+            limiter,
+            credentials,
+        )
     if site is not None:
         # Its page is read from now on, and the days before it are asked for (6.3.2).
         await page_numbers.track_change(session, ctx, site, row)
@@ -556,7 +587,7 @@ async def attempt(
         await _set(session, ctx, row, "failed", f"Reading the site failed: {problem.title}.")
         return _final(row)
 
-    asked_now = await _gateway_request(session, row, original, account)
+    asked_now = await _gateway_request(session, site, row, original, account)
     if isinstance(asked_now, ProblemError):
         await _set(session, ctx, row, "failed", asked_now.title)
         return _final(row)
@@ -596,7 +627,19 @@ async def attempt(
     executed = done.execution
     row.attempts += 1
     if executed.status == "succeeded" and executed.verified:
-        await _published(session, ctx, row, original, account, executed, done.url, credentials)
+        await _published(
+            session,
+            ctx,
+            store,
+            tokens,
+            row,
+            original,
+            account,
+            executed,
+            done.url,
+            limiter,
+            credentials,
+        )
         return _final(row)
     if executed.status == "succeeded":
         await _not_verified(session, ctx, site, row, executed, credentials)

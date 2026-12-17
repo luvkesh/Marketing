@@ -1,8 +1,8 @@
 # Google Search Console connector (`search_console`)
 
 Backlogs 2.6.5 and 3.1.6. Reads a brand's organic search results from a Search Console property, with
-a Google sign-in (scope `webmasters.readonly`). Read-only: it has no actions, and `execute`
-always refuses.
+a Google sign-in (scope `webmasters`). One action (backlog 6.9.4): `website.sitemap_submit`
+resubmits the site's sitemap after a new page went live.
 
 ## Official documentation (read 2026-12-13)
 
@@ -15,6 +15,12 @@ always refuses.
   https://developers.google.com/webmaster-tools/v1/how-tos/search_analytics
 - Getting all your data (read 2026-12-14; anonymized queries, daily row cap, one day at a
   time): https://developers.google.com/webmaster-tools/v1/how-tos/all-your-data
+- Sitemaps resource (read 2026-12-17; `path`, `lastSubmitted`, `isPending`):
+  https://developers.google.com/webmaster-tools/v1/sitemaps
+- `sitemaps.submit` (read 2026-12-17; PUT, no body, empty answer, scope `webmasters`):
+  https://developers.google.com/webmaster-tools/v1/sitemaps/submit
+- `sitemaps.get` (read 2026-12-17; `webmasters.readonly` or `webmasters`):
+  https://developers.google.com/webmaster-tools/v1/sitemaps/get
 - Google sign-in for web server apps (used by `mos.connectors.oauth`):
   https://developers.google.com/identity/protocols/oauth2/web-server
 
@@ -57,6 +63,15 @@ always refuses.
   `position_impressions`, the day's average position times its impressions, so positions
   combine across days and properties weighted by impressions (KPI `avg_search_position`);
   `ctr` is computed by the KPI registry from clicks and impressions.
+
+- **Action** `website.sitemap_submit` (backlog 6.9.4; payload `sitemap_url`, a page of the
+  property, and `submitted_after`): `PUT https://www.googleapis.com/webmasters/v3/sites/
+  <site>/sitemaps/<feedpath>`, both URL-encoded, with no body; then
+  `GET .../sitemaps/<feedpath>`. Verified when the answer's `path` is the sitemap and its
+  `lastSubmitted` is no more than a day before `submitted_after`. Sending it twice is
+  harmless. It is sent by the connector worker, which opens the sign-in for the one call.
+  The sign-in asks for `webmasters`, because `webmasters.readonly` cannot submit; an
+  account signed in before 6.9.4 is refused (403), marked expired and signed in again.
 
 ## Missing is not zero
 

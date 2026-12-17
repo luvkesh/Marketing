@@ -8,10 +8,15 @@ position are parsed from it. ``daily_search`` reads the window grouped by date (
 (backlog 3.1.6); ``page_search`` reads each of the account's tracked pages grouped by date
 (backlog 6.3.2). Official documentation and the date it was read are on the profile and in
 README.md.
+
+One action (backlog 6.9.4): ``website.sitemap_submit`` resubmits the site's sitemap after a
+new page went live (``sitemaps.submit``, a PUT with no body), verified by ``sitemaps.get``
+showing it submitted since the send. It needs the ``webmasters`` scope; a sign-in that
+granted only ``webmasters.readonly`` is refused by Google (403) and is signed in again.
 """
 
 import json
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 from urllib.parse import quote
@@ -41,9 +46,12 @@ from mos.connectors.sdk import (
     Verification,
 )
 
-SCOPE = "https://www.googleapis.com/auth/webmasters.readonly"
+# Reading needs webmasters.readonly; resubmitting a sitemap needs webmasters (6.9.4).
+SCOPE = "https://www.googleapis.com/auth/webmasters"
 SITES = "https://www.googleapis.com/webmasters/v3/sites"
 QUERY = "https://www.googleapis.com/webmasters/v3/sites/{site}/searchAnalytics/query"
+SITEMAP = "https://www.googleapis.com/webmasters/v3/sites/{site}/sitemaps/{feedpath}"
+SUBMIT = "website.sitemap_submit"
 DOCS = (
     "https://developers.google.com/webmaster-tools/v1/sites/list",
     "https://developers.google.com/webmaster-tools/v1/sites",
@@ -51,6 +59,9 @@ DOCS = (
     "https://developers.google.com/webmaster-tools/limits",
     "https://developers.google.com/webmaster-tools/v1/how-tos/search_analytics",
     "https://developers.google.com/webmaster-tools/v1/how-tos/all-your-data",
+    "https://developers.google.com/webmaster-tools/v1/sitemaps",
+    "https://developers.google.com/webmaster-tools/v1/sitemaps/submit",
+    "https://developers.google.com/webmaster-tools/v1/sitemaps/get",
 )
 DAILY = "daily_search"
 QUERIES = "search_queries"
@@ -120,9 +131,9 @@ class SearchConsole:
             "page_impressions",
             "page_position_impressions",
         ),
-        actions=(),
+        actions=(SUBMIT,),
         docs=DOCS,
-        docs_reviewed_on=date(2026, 12, 14),
+        docs_reviewed_on=date(2026, 12, 17),
         # Per-site limit is 1,200 queries a minute; a daily_search sync makes one query and a
         # search_queries sync one a day (five on a scheduled sync, at most 92 on a backfill).
         rate_limit=BucketSpec(capacity=10, refill_per_second=1.0),
@@ -257,13 +268,64 @@ class SearchConsole:
             pages.append({"url": page, "request": request, "response": answer})
         return {"days": {"request": days_request, "response": days}, "pages": pages}
 
+    def _sitemap_url(self, account: Account, action: ApprovedAction) -> tuple[str, str]:
+        feedpath = sitemap_of(account.account_ref, action)
+        site = quote(account.account_ref, safe="")
+        return feedpath, SITEMAP.format(site=site, feedpath=quote(feedpath, safe=""))
+
     async def execute(self, account: Account, action: ApprovedAction) -> ExecutionResult:
-        raise PermanentError("Search Console is read-only here")
+        if action.action_type != SUBMIT:
+            raise PermanentError(f"Search Console does not do {action.action_type}")
+        feedpath, url = self._sitemap_url(account, action)
+        await self._api.put(url, self._token(account), "submit sitemap")
+        raw = json.dumps({"submitted": feedpath, "site": account.account_ref}).encode()
+        return ExecutionResult("succeeded", feedpath, raw)
 
     async def verify_execution(
         self, account: Account, action: ApprovedAction, result: ExecutionResult
     ) -> Verification:
-        return Verification(False, "Search Console is read-only here")
+        if result.status != "succeeded":
+            return Verification(False, f"execution {result.status}")
+        feedpath, url = self._sitemap_url(account, action)
+        try:
+            answer = await self._api.get(url, self._token(account), None, "read sitemap")
+        except (AuthExpiredError, PermanentError, TransientError, RateLimitedError) as exc:
+            return Verification(False, f"the sitemap could not be read back ({str(exc)[:200]})")
+        return submitted_since(answer, feedpath, action)
+
+
+def sitemap_of(site: str, action: ApprovedAction) -> str:
+    """The sitemap a ``website.sitemap_submit`` names: an HTTPS address that is a page of
+    the property ``site``."""
+    value = action.payload.get("sitemap_url")
+    if not isinstance(value, str):
+        raise PermanentError("name the sitemap to submit")
+    try:
+        return property_page(site, value)
+    except AddressError as exc:
+        raise PermanentError(f"that sitemap is not on this property: {exc}") from None
+
+
+def submitted_since(answer: Any, feedpath: str, action: ApprovedAction) -> Verification:
+    """Verified when Google's Sitemaps resource names the sitemap and was submitted no
+    earlier than a day before the send's ``submitted_after`` (RFC 3339)."""
+    if not isinstance(answer, dict) or str(answer.get("path", "")) != feedpath:
+        return Verification(False, "Search Console does not list this sitemap")
+    try:
+        when = datetime.fromisoformat(str(answer.get("lastSubmitted", "")).replace("Z", "+00:00"))
+        after = datetime.fromisoformat(str(action.payload.get("submitted_after", "")))
+    except ValueError:
+        return Verification(False, "Search Console gave no time the sitemap was submitted")
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=UTC)
+    if after.tzinfo is None:
+        after = after.replace(tzinfo=UTC)
+    if when < after - timedelta(days=1):
+        return Verification(False, f"Search Console last had it submitted {when.isoformat()}")
+    pending = " (not processed yet)" if answer.get("isPending") else ""
+    return Verification(
+        True, f"Search Console has the sitemap submitted at {when.isoformat()}{pending}"
+    )
 
 
 def _count(value: Any) -> int:

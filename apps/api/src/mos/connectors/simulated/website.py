@@ -27,7 +27,23 @@ Failure injection, by payload ``"simulate"`` or by the account reference's last 
 as for the publishing twins: ``auth_expired``, ``rate_limited``, ``fail``, ``unknown``,
 ``lost_once``, ``transient_once``; and ``stale_public``: the change is made but the public
 address keeps serving the page as it was before (a cache), so verification fails, until the
-page reads as that again (a rollback).
+page reads as that again (a rollback); ``sitemap_stale``: the sitemap keeps listing the
+site as it was before the product's first new page (a cached sitemap), so a new page is
+not found in it and does not verify.
+
+Found at once (backlog 6.9.4): every twin keeps its own sitemap at ``/sitemap.xml``, a
+``<urlset>`` of its live pages with each one's ``lastmod`` (as WordPress core, Shopify and
+Webflow list new pages themselves; the product never writes a sitemap), read back with
+``read_sitemap``. Each twin also serves ``/llms.txt`` (llmstxt.org: an H1 with the site's
+name, a summary, and a ``## Pages`` list of ``- [title](url): summary``); a new page sent
+with ``llms_txt`` true is added to it in the same execution, and taken out again when it is
+unpublished.
+
+``website.indexnow_notify`` (payload ``key``, ``urls``): the twin puts the site's IndexNow
+key file at ``/<key>.txt`` (kept from then on) and sends the URLs through the real
+``IndexNowClient`` to a twin endpoint (``simulated.indexnow``), which reads the key file
+back from this site. ``indexnow_rejected``: the CMS does not keep the key file, so the
+endpoint answers 403; ``indexnow_down``: the endpoint answers 503.
 """
 
 import hashlib
@@ -38,6 +54,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Final
 
+from mos.connectors import indexnow, sitemaps
 from mos.connectors.sdk import (
     Account,
     ApprovedAction,
@@ -50,19 +67,22 @@ from mos.connectors.sdk import (
     PublicPage,
     RateLimitedError,
     SiteInfo,
+    SitemapRead,
     SyncResult,
     SyncWindow,
     TransientError,
     Verification,
     Website,
 )
+from mos.connectors.simulated.indexnow import SimulatedIndexNow
 from mos.core import site_paths
 
-ACTIONS: Final = ("website.content_update", "website.publish_new_page")
+ACTIONS: Final = ("website.content_update", "website.publish_new_page", "website.indexnow_notify")
+INDEXNOW: Final = "website.indexnow_notify"
 FIELDS: Final = ("title", "body", "excerpt", "meta_title", "meta_description")
 FAILURES: Final = frozenset(
     {"auth_expired", "rate_limited", "fail", "unknown", "lost_once", "transient_once"}
-    | {"stale_public"}
+    | {"stale_public", "sitemap_stale", "indexnow_rejected", "indexnow_down"}
 )
 MAX_SLUG: Final = 100
 DOMAIN: Final = "simulated.invalid"
@@ -95,6 +115,8 @@ WEBSITES: Final[dict[str, Website]] = {
         revisions=True,
         verified_by="reads the page back from wp/v2 and fetches its link",
         fields=FIELDS,
+        llms_txt=True,
+        key_files=True,
     ),
     "shopify": Website(
         name="Shopify",
@@ -114,6 +136,8 @@ WEBSITES: Final[dict[str, Website]] = {
         staging="unpublished page (isPublished false, then true)",
         verified_by="reads the page back with the Admin GraphQL page query and fetches its URL",
         fields=FIELDS,
+        llms_txt=True,
+        key_files=True,
     ),
     "webflow": Website(
         name="Webflow",
@@ -125,6 +149,8 @@ WEBSITES: Final[dict[str, Website]] = {
         staging="staged CMS item, then items/publish",
         verified_by="reads the live CMS item and fetches its URL",
         fields=FIELDS,
+        llms_txt=True,
+        key_files=True,
     ),
 }
 CMS: Final[tuple[str, ...]] = tuple(WEBSITES)
@@ -213,6 +239,10 @@ class _Page:
 @dataclass
 class _Cms:
     pages: dict[str, _Page] = field(default_factory=dict)
+    # Each account's llms.txt entries: page ref to its line.
+    llms: dict[str, dict[str, str]] = field(default_factory=dict)
+    # Each account's IndexNow key files (the keys it serves at /<key>.txt).
+    key_files: dict[str, set[str]] = field(default_factory=dict)
     seeded: set[str] = field(default_factory=set)
     sends: Counter[tuple[str, str]] = field(default_factory=Counter)
 
@@ -224,6 +254,7 @@ class SimulatedSite:
         self.cms = cms
         self.website = WEBSITES[cms]
         self._cms = _Cms()
+        self.indexnow = SimulatedIndexNow(self._key_file)
         self.profile = CapabilityProfile(
             platform=f"simulated_{cms}",
             version="1",
@@ -233,6 +264,7 @@ class SimulatedSite:
             metrics=(),
             actions=ACTIONS,
             website=self.website,
+            docs=indexnow.DOCS,
         )
 
     # What the simulated CMS holds, for tests.
@@ -256,8 +288,62 @@ class SimulatedSite:
         page.fields.update(fields)
         page.version += 1
 
+    def sitemap_xml(self, account_ref: str) -> bytes:
+        """The account's sitemap as the CMS serves it: its live pages with their lastmod."""
+        base = self.base_url(account_ref)
+        stale = account_ref.endswith(":sitemap_stale")
+        rows = []
+        for page in sorted(self._account_pages(account_ref), key=lambda p: p.path):
+            if page.status != "live" or (stale and page.made_by is not None):
+                continue
+            loc = html.escape(base + page.path, quote=False)
+            lastmod = page.updated_at.astimezone(UTC).isoformat(timespec="seconds")
+            rows.append(f"<url><loc>{loc}</loc><lastmod>{lastmod}</lastmod></url>")
+        return (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+            + "".join(rows)
+            + "</urlset>"
+        ).encode()
+
+    def llms_txt(self, account_ref: str) -> str:
+        """The account's llms.txt (llmstxt.org)."""
+        lines = [
+            f"# {NAMES[self.cms]} demo site",
+            "",
+            "> Pages of this site that people may want to read.",
+            "",
+            "## Pages",
+            "",
+            *self._cms.llms.get(account_ref, {}).values(),
+        ]
+        return "\n".join(lines) + "\n"
+
+    def _list_in_llms(self, page: _Page) -> None:
+        def plain(value: str, limit: int) -> str:
+            text = " ".join(html.unescape(value).split())
+            return "".join(c for c in text if c not in "[]()")[:limit].strip()
+
+        title = plain(page.fields.get("title", ""), 120) or page.path
+        summary = plain(page.fields.get("excerpt") or page.fields.get("meta_description", ""), 200)
+        line = f"- [{title}]({self.base_url(page.account_ref)}{page.path})"
+        self._cms.llms.setdefault(page.account_ref, {})[page.ref] = (
+            f"{line}: {summary}" if summary else line
+        )
+
     def reset(self) -> None:
         self._cms = _Cms()
+        self.indexnow.received.clear()
+
+    async def _key_file(self, host: str, path: str) -> str | None:
+        """What the twin site on ``host`` serves at ``path``, as a search engine reads it."""
+        account_ref = next(
+            (a for a in self._cms.key_files if self.base_url(a) == f"https://{host}"), None
+        )
+        if account_ref is None:
+            return None
+        key = path.removeprefix("/").removesuffix(".txt")
+        return key if key in self._cms.key_files[account_ref] else None
 
     # Helpers.
 
@@ -369,10 +455,27 @@ class SimulatedSite:
         self._demo_only(account)
         normal = site_paths.normalize(path)
         url = self.base_url(account.account_ref) + normal
+        self._seed(account.account_ref)
+        if normal == self.website.sitemap_path:
+            return PublicPage(url, 200, self.sitemap_xml(account.account_ref).decode())
+        if normal == "/llms.txt" and self.website.llms_txt:
+            return PublicPage(url, 200, self.llms_txt(account.account_ref))
+        key = normal.removeprefix("/").removesuffix(".txt")
+        if normal.endswith(".txt") and key in self._cms.key_files.get(account.account_ref, ()):
+            return PublicPage(url, 200, key)
         page = self._at(account.account_ref, normal)
         if page is None or page.status != "live":
             return PublicPage(url, 404, "<!doctype html><title>Not found</title>")
         return PublicPage(url, 200, self.render(page.public_fields or page.fields))
+
+    async def read_sitemap(self, account: Account) -> SitemapRead:
+        self._demo_only(account)
+        if account.account_ref.endswith(":auth_expired"):
+            raise AuthExpiredError("simulated sign-in expired")
+        self._seed(account.account_ref)
+        raw = self.sitemap_xml(account.account_ref)
+        url = self.base_url(account.account_ref) + self.website.sitemap_path
+        return SitemapRead(url, sitemaps.entries_of(raw), raw)
 
     def _new(self, account: Account, action: ApprovedAction) -> _Page:
         payload = action.payload
@@ -410,6 +513,8 @@ class SimulatedSite:
             made_by=_sent_as(action),
         )
         self._cms.pages[page.ref] = page
+        if payload.get("llms_txt") is True and self.website.llms_txt:
+            self._list_in_llms(page)
         return page
 
     def _update(self, account: Account, action: ApprovedAction, stale_public: bool) -> _Page:
@@ -433,6 +538,7 @@ class SimulatedSite:
                     f"not {payload.get('base_version')})"
                 )
             page.status = "draft"
+            self._cms.llms.get(page.account_ref, {}).pop(page.ref, None)
             page.version += 1
             page.changed_by.append(_sent_as(action))
             page.updated_at = datetime.now(UTC)
@@ -468,6 +574,8 @@ class SimulatedSite:
             raise AuthExpiredError("simulated sign-in expired")
         if simulate == "rate_limited":
             raise RateLimitedError(60)
+        if action.action_type == INDEXNOW:
+            return await self._notify(account, action, simulate)
         key = (account.account_ref, _sent_as(action))
         self._cms.sends[key] += 1
         n = self._cms.sends[key]
@@ -486,9 +594,28 @@ class SimulatedSite:
             return ExecutionResult("unknown", None, b"", "simulated timeout after send")
         return ExecutionResult("succeeded", page.ref, self._read(page).raw)
 
+    async def _notify(
+        self, account: Account, action: ApprovedAction, simulate: str | None
+    ) -> ExecutionResult:
+        key = indexnow.check_key(str(action.payload.get("key", "")))
+        urls = action.payload.get("urls")
+        if not isinstance(urls, list) or not all(isinstance(u, str) for u in urls):
+            raise PermanentError("name the addresses to tell IndexNow about")
+        if simulate != "indexnow_rejected":
+            # The key file is a site file the CMS serves from now on.
+            self._seed(account.account_ref)
+            self._cms.key_files.setdefault(account.account_ref, set()).add(key)
+        if simulate == "indexnow_down":
+            raise TransientError("simulated IndexNow 503")
+        host = self.base_url(account.account_ref).removeprefix("https://")
+        answer = await self.indexnow.client().submit(host, key, urls)
+        return indexnow.outcome(answer)
+
     async def verify_execution(
         self, account: Account, action: ApprovedAction, result: ExecutionResult
     ) -> Verification:
+        if action.action_type == INDEXNOW:
+            return indexnow.verification(result)
         if result.status != "succeeded" or result.platform_ref is None:
             return Verification(False, f"execution {result.status}")
         page = await self.read_page(account, result.platform_ref)

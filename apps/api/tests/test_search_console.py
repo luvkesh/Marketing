@@ -39,12 +39,12 @@ from mos.orchestration.activities import SyncActivities
 from mos.orchestration.types import SyncRequest
 from mos.vault.keys import build_opener, build_sealer
 from tests.conftest import DbHandles
-from tests.connector_conformance import check_profile, check_sync
+from tests.connector_conformance import approved, check_profile, check_sync
 from tests.helpers import auth, make_client
 from tests.test_api_integrations import make_org
 from tests.test_sign_in import ACCESS, REFRESH, SETTINGS
 
-SCOPE = "https://www.googleapis.com/auth/webmasters.readonly"
+SCOPE = "https://www.googleapis.com/auth/webmasters"
 SITE = "https://www.example.com/"
 DOMAIN = "sc-domain:example.com"
 WINDOW = SyncWindow(date(2026, 11, 1), date(2026, 11, 3))
@@ -154,7 +154,7 @@ def test_profile_conforms() -> None:
     assert isinstance(gsc, SearchConsole)
     check_profile(gsc)
     assert (gsc.profile.oauth_provider, gsc.profile.oauth_scopes) == ("google", (SCOPE,))
-    assert gsc.profile.actions == ()
+    assert gsc.profile.actions == ("website.sitemap_submit",)
     assert gsc.profile.settlement_days == 4
 
 
@@ -505,3 +505,73 @@ async def test_a_site_is_connected_from_a_sign_in_and_synced_by_the_worker(
         ("search_query", date(2026, 11, 1), Decimal(120)),
         ("search_query", date(2026, 11, 3), Decimal(15)),
     ]
+
+
+# --- sitemap resubmission (backlog 6.9.4; sitemaps.submit and sitemaps.get read 2026-12-17) --
+
+
+async def test_a_sitemap_is_resubmitted_and_read_back() -> None:
+    sent: list[httpx.Request] = []
+    submitted_at = "2026-12-17T09:30:00.123Z"
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        sent.append(request)
+        if request.method == "PUT":
+            return httpx.Response(204)
+        return httpx.Response(
+            200,
+            json={
+                "path": "https://shop.example.com/sitemap.xml",
+                "lastSubmitted": submitted_at,
+                "isPending": True,
+                "isSitemapsIndex": False,
+                "warnings": "0",
+                "errors": "0",
+            },
+        )
+
+    connector = SearchConsole(httpx.AsyncClient(transport=httpx.MockTransport(handler)))
+    account = Account(
+        uuid4(), uuid4(), "sc-domain:example.com", "live", access_token=SecretStr("t-1")
+    )
+    action = approved(
+        "website.sitemap_submit",
+        key="sitemap-1",
+        sitemap_url="https://shop.example.com/sitemap.xml",
+        submitted_after="2026-12-17T09:29:00+00:00",
+    )
+    done = await connector.execute(account, action)
+    assert (done.status, done.platform_ref) == ("succeeded", "https://shop.example.com/sitemap.xml")
+    put = sent[0]
+    assert put.method == "PUT"
+    assert put.content == b""
+    assert put.url.raw_path == (
+        b"/webmasters/v3/sites/sc-domain%3Aexample.com/sitemaps/"
+        b"https%3A%2F%2Fshop.example.com%2Fsitemap.xml"
+    )
+    assert put.headers["Authorization"] == "Bearer t-1"
+    verified = await connector.verify_execution(account, action, done)
+    assert verified.verified, verified.detail
+    assert sent[1].method == "GET"
+    assert sent[1].url.raw_path == put.url.raw_path
+    # Submitted long before the send: not this submission.
+    submitted_at = "2026-11-01T00:00:00Z"
+    assert not (await connector.verify_execution(account, action, done)).verified
+    # A sitemap off the property is refused before anything is sent.
+    off = approved(
+        "website.sitemap_submit", key="sitemap-2", sitemap_url="https://other.example/s.xml"
+    )
+    with pytest.raises(PermanentError, match="not on this property"):
+        await connector.execute(account, off)
+    assert len(sent) == 3
+
+
+async def test_a_sign_in_without_write_access_is_signed_in_again() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(403, json={"error": {"status": "PERMISSION_DENIED"}})
+
+    connector = SearchConsole(httpx.AsyncClient(transport=httpx.MockTransport(handler)))
+    account = Account(uuid4(), uuid4(), SITE, "live", access_token=SecretStr("t-1"))
+    action = approved("website.sitemap_submit", key="sitemap-3", sitemap_url=f"{SITE}sitemap.xml")
+    with pytest.raises(AuthExpiredError, match="PERMISSION_DENIED"):
+        await connector.execute(account, action)

@@ -26,6 +26,7 @@ from mos.community import service as community
 from mos.community import whatsapp as whatsapp_inbox
 from mos.connectors.ratelimit import RateLimiter
 from mos.connectors.sdk import SyncWindow
+from mos.connectors.search_console import PAGES as SEARCH_PAGES
 from mos.connectors.search_console import QUERIES as SEARCH_QUERIES
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
@@ -42,6 +43,7 @@ from mos.integrations import service as integrations
 from mos.integrations.credentials import CredentialAccess
 from mos.integrations.service import TokenConfig
 from mos.measurement import service as measurement
+from mos.optimization import outcomes as optimization_outcomes
 from mos.orchestration import (
     ad_review,
     adaptation_production,
@@ -122,8 +124,8 @@ from mos.outbox.stream import stream_key
 from mos.publishing import changes as post_changes
 from mos.publishing import engine as publishing
 from mos.research import capture as captures
+from mos.research import refreshes, trends
 from mos.research import site as sites
-from mos.research import trends
 from mos.research.fetch import FetchUnavailableError, PageFetcher
 from mos.scheduled_tasks import api as scheduled_tasks
 from mos.website import audit as site_audits
@@ -201,6 +203,10 @@ class SyncActivities:
                     )
                 if outcome.ingest is not None and outcome.whatsapp_statuses:
                     await whatsapp_statuses.ingest(session, ctx, row, outcome.whatsapp_statuses)
+                if outcome.ingest is not None and request.resource == SEARCH_PAGES:
+                    await refreshes.detect_after_sync(
+                        session, ctx, row.brand_id, outcome.ingest.run.data_source_id
+                    )
                 if outcome.ingest is not None and request.resource == whatsapp_costs.MESSAGES:
                     # Broadcasts whose last reserved day passed settle to what was charged.
                     await whatsapp_costs.sweep(session, ctx, row.id)
@@ -1485,7 +1491,12 @@ class AdOutcomesActivities:
         ctx = _system(org_id)
         async with tenant_session(ctx, self.maker) as session:
             done = await ad_outcomes.evaluate_due(session, ctx, integration_account_id)
-        return AdOutcomesReport(evaluated=done.evaluated, waiting=done.waiting)
+            # In the same transaction: an optimization decision is evaluated exactly when
+            # the ad decision that carried it out is (8.2.3).
+            followed = await optimization_outcomes.follow(session, ctx)
+        return AdOutcomesReport(
+            evaluated=done.evaluated, waiting=done.waiting, optimization_evaluated=followed
+        )
 
 
 @dataclass

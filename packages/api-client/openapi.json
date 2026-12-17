@@ -8240,123 +8240,6 @@
         "title": "ChangeNumbersOut",
         "type": "object"
       },
-      "ChangeOut": {
-        "properties": {
-          "after_snapshot_id": {
-            "format": "uuid",
-            "title": "After Snapshot Id",
-            "type": "string"
-          },
-          "before_snapshot_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Before Snapshot Id"
-          },
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "data_realm": {
-            "title": "Data Realm",
-            "type": "string"
-          },
-          "decided_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Decided At"
-          },
-          "decided_by": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Decided By"
-          },
-          "detail": {
-            "additionalProperties": true,
-            "title": "Detail",
-            "type": "object"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "key": {
-            "title": "Key",
-            "type": "string"
-          },
-          "kind": {
-            "enum": [
-              "price_up",
-              "price_down",
-              "price_new",
-              "price_gone",
-              "text_changed",
-              "new_ad",
-              "followers_moved",
-              "new_posts"
-            ],
-            "title": "Kind",
-            "type": "string"
-          },
-          "status": {
-            "enum": [
-              "new",
-              "kept",
-              "dismissed"
-            ],
-            "title": "Status",
-            "type": "string"
-          },
-          "summary": {
-            "title": "Summary",
-            "type": "string"
-          },
-          "watch_id": {
-            "format": "uuid",
-            "title": "Watch Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "watch_id",
-          "kind",
-          "key",
-          "before_snapshot_id",
-          "after_snapshot_id",
-          "detail",
-          "summary",
-          "status",
-          "decided_by",
-          "decided_at",
-          "data_realm",
-          "created_at"
-        ],
-        "title": "ChangeOut",
-        "type": "object"
-      },
       "ChangeableOut": {
         "description": "What can be done to a published post now; each ``*_reason`` says why not.",
         "properties": {
@@ -12793,128 +12676,6 @@
           "path"
         ],
         "title": "DestinationOut",
-        "type": "object"
-      },
-      "DetectIn": {
-        "additionalProperties": false,
-        "properties": {
-          "data_source_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Use one source when several report the brand's queries.",
-            "title": "Data Source Id"
-          },
-          "realm": {
-            "default": "live",
-            "enum": [
-              "live",
-              "demo",
-              "test"
-            ],
-            "title": "Realm",
-            "type": "string"
-          }
-        },
-        "title": "DetectIn",
-        "type": "object"
-      },
-      "DetectOut": {
-        "properties": {
-          "considered": {
-            "description": "Queries listed every day of the newer window with enough impressions.",
-            "title": "Considered",
-            "type": "integer"
-          },
-          "created": {
-            "items": {
-              "$ref": "#/components/schemas/TrendOut"
-            },
-            "title": "Created",
-            "type": "array"
-          },
-          "current_end": {
-            "format": "date",
-            "title": "Current End",
-            "type": "string"
-          },
-          "current_start": {
-            "format": "date",
-            "title": "Current Start",
-            "type": "string"
-          },
-          "data_source_id": {
-            "format": "uuid",
-            "title": "Data Source Id",
-            "type": "string"
-          },
-          "methodology": {
-            "title": "Methodology",
-            "type": "string"
-          },
-          "min_growth": {
-            "title": "Min Growth",
-            "type": "string"
-          },
-          "min_impressions": {
-            "title": "Min Impressions",
-            "type": "integer"
-          },
-          "notes": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Notes",
-            "type": "array"
-          },
-          "partial": {
-            "description": "Of those, listed on only some days of the week before.",
-            "title": "Partial",
-            "type": "integer"
-          },
-          "previous_end": {
-            "format": "date",
-            "title": "Previous End",
-            "type": "string"
-          },
-          "previous_start": {
-            "format": "date",
-            "title": "Previous Start",
-            "type": "string"
-          },
-          "provisional": {
-            "title": "Provisional",
-            "type": "boolean"
-          },
-          "unchanged": {
-            "description": "Trends of this window already kept.",
-            "title": "Unchanged",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "data_source_id",
-          "current_start",
-          "current_end",
-          "previous_start",
-          "previous_end",
-          "provisional",
-          "considered",
-          "partial",
-          "created",
-          "unchanged",
-          "min_impressions",
-          "min_growth",
-          "methodology",
-          "notes"
-        ],
-        "title": "DetectOut",
         "type": "object"
       },
       "DocumentLimits": {
@@ -20264,7 +20025,8 @@
           "kind": {
             "enum": [
               "topic",
-              "trend"
+              "trend",
+              "refresh"
             ],
             "title": "Kind",
             "type": "string"
@@ -20276,6 +20038,19 @@
             },
             "title": "Objective Ids",
             "type": "array"
+          },
+          "page_refresh_signal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The page refresh proposal it was made from (kind refresh).",
+            "title": "Page Refresh Signal Id"
           },
           "proposed_by_execution_id": {
             "anyOf": [
@@ -20359,6 +20134,7 @@
           "id",
           "kind",
           "trend_signal_id",
+          "page_refresh_signal_id",
           "topic",
           "description",
           "risks",
@@ -21989,6 +21765,149 @@
           "zone"
         ],
         "title": "PageOut",
+        "type": "object"
+      },
+      "PageRefreshOut": {
+        "properties": {
+          "after": {
+            "description": "The same over the newer window.",
+            "items": {
+              "$ref": "#/components/schemas/MetricValue"
+            },
+            "title": "After",
+            "type": "array"
+          },
+          "before": {
+            "description": "The page's clicks, impressions, click-through rate and average position over the previous window, as measurement gave them.",
+            "items": {
+              "$ref": "#/components/schemas/MetricValue"
+            },
+            "title": "Before",
+            "type": "array"
+          },
+          "click_change": {
+            "$ref": "#/components/schemas/mos__api__page_refresh_routes__ChangeOut",
+            "description": "(after - before) / before; -0.5 is -50%."
+          },
+          "clicks_lost": {
+            "title": "Clicks Lost",
+            "type": "boolean"
+          },
+          "computed_at": {
+            "format": "date-time",
+            "title": "Computed At",
+            "type": "string"
+          },
+          "current_end": {
+            "format": "date",
+            "title": "Current End",
+            "type": "string"
+          },
+          "current_start": {
+            "format": "date",
+            "title": "Current Start",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "data_source_id": {
+            "format": "uuid",
+            "title": "Data Source Id",
+            "type": "string"
+          },
+          "evidence": {
+            "description": "The before and after numbers, in words.",
+            "title": "Evidence",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "methodology": {
+            "title": "Methodology",
+            "type": "string"
+          },
+          "position_change": {
+            "$ref": "#/components/schemas/mos__api__page_refresh_routes__ChangeOut",
+            "description": "After minus before, in places; positive is lower on the page."
+          },
+          "position_lost": {
+            "title": "Position Lost",
+            "type": "boolean"
+          },
+          "previous_end": {
+            "format": "date",
+            "title": "Previous End",
+            "type": "string"
+          },
+          "previous_start": {
+            "format": "date",
+            "title": "Previous Start",
+            "type": "string"
+          },
+          "provisional": {
+            "description": "The source may still revise these numbers.",
+            "title": "Provisional",
+            "type": "boolean"
+          },
+          "source": {
+            "const": "search_console",
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "new",
+              "dismissed",
+              "used"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "status_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status Reason"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "data_source_id",
+          "url",
+          "clicks_lost",
+          "position_lost",
+          "previous_start",
+          "previous_end",
+          "current_start",
+          "current_end",
+          "before",
+          "after",
+          "click_change",
+          "position_change",
+          "provisional",
+          "methodology",
+          "status",
+          "status_reason",
+          "data_realm",
+          "computed_at",
+          "evidence"
+        ],
+        "title": "PageRefreshOut",
         "type": "object"
       },
       "PageWindowOut": {
@@ -24883,6 +24802,87 @@
           "items"
         ],
         "title": "ReceivedOut",
+        "type": "object"
+      },
+      "RefreshOpportunityIn": {
+        "additionalProperties": false,
+        "properties": {
+          "audience_fit": {
+            "anyOf": [
+              {
+                "maximum": 5.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audience Fit"
+          },
+          "audience_segment_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Audience Segment Ids",
+            "type": "array"
+          },
+          "effort": {
+            "anyOf": [
+              {
+                "maximum": 5.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effort"
+          },
+          "objective_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Objective Ids",
+            "type": "array"
+          },
+          "relevance": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "A person's judgment of how much the page matters to the brand, 0 to 1.",
+            "title": "Relevance"
+          },
+          "risk_level": {
+            "anyOf": [
+              {
+                "maximum": 5.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Level"
+          }
+        },
+        "required": [
+          "relevance"
+        ],
+        "title": "RefreshOpportunityIn",
         "type": "object"
       },
       "RefundBody": {
@@ -31472,6 +31472,61 @@
         "title": "SiteVitalsOut",
         "type": "object"
       },
+      "SourceComparisonOut": {
+        "properties": {
+          "considered": {
+            "description": "Pages whose clicks are known for both windows.",
+            "title": "Considered",
+            "type": "integer"
+          },
+          "current_end": {
+            "format": "date",
+            "title": "Current End",
+            "type": "string"
+          },
+          "current_start": {
+            "format": "date",
+            "title": "Current Start",
+            "type": "string"
+          },
+          "data_source_id": {
+            "format": "uuid",
+            "title": "Data Source Id",
+            "type": "string"
+          },
+          "incomplete": {
+            "description": "Pages with a day of either window not read yet.",
+            "title": "Incomplete",
+            "type": "integer"
+          },
+          "previous_end": {
+            "format": "date",
+            "title": "Previous End",
+            "type": "string"
+          },
+          "previous_start": {
+            "format": "date",
+            "title": "Previous Start",
+            "type": "string"
+          },
+          "provisional": {
+            "title": "Provisional",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data_source_id",
+          "previous_start",
+          "previous_end",
+          "current_start",
+          "current_end",
+          "provisional",
+          "considered",
+          "incomplete"
+        ],
+        "title": "SourceComparisonOut",
+        "type": "object"
+      },
       "SourceIn": {
         "additionalProperties": false,
         "properties": {
@@ -36765,11 +36820,128 @@
         "title": "CampaignIn",
         "type": "object"
       },
+      "mos__api__competitor_routes__ChangeOut": {
+        "properties": {
+          "after_snapshot_id": {
+            "format": "uuid",
+            "title": "After Snapshot Id",
+            "type": "string"
+          },
+          "before_snapshot_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before Snapshot Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "detail": {
+            "additionalProperties": true,
+            "title": "Detail",
+            "type": "object"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "price_up",
+              "price_down",
+              "price_new",
+              "price_gone",
+              "text_changed",
+              "new_ad",
+              "followers_moved",
+              "new_posts"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "new",
+              "kept",
+              "dismissed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "watch_id": {
+            "format": "uuid",
+            "title": "Watch Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "watch_id",
+          "kind",
+          "key",
+          "before_snapshot_id",
+          "after_snapshot_id",
+          "detail",
+          "summary",
+          "status",
+          "decided_by",
+          "decided_at",
+          "data_realm",
+          "created_at"
+        ],
+        "title": "ChangeOut",
+        "type": "object"
+      },
       "mos__api__competitor_routes__CheckOut": {
         "properties": {
           "changes": {
             "items": {
-              "$ref": "#/components/schemas/ChangeOut"
+              "$ref": "#/components/schemas/mos__api__competitor_routes__ChangeOut"
             },
             "title": "Changes",
             "type": "array"
@@ -37597,6 +37769,186 @@
         "title": "ThresholdsOut",
         "type": "object"
       },
+      "mos__api__page_refresh_routes__ChangeOut": {
+        "description": "A change computed in code from the two windows' values.",
+        "properties": {
+          "classification": {
+            "enum": [
+              "calculated",
+              "unavailable"
+            ],
+            "title": "Classification",
+            "type": "string"
+          },
+          "methodology": {
+            "title": "Methodology",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the change is unavailable.",
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "unit": {
+            "enum": [
+              "ratio",
+              "places"
+            ],
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "status",
+          "value",
+          "unit",
+          "classification",
+          "reason",
+          "methodology"
+        ],
+        "title": "ChangeOut",
+        "type": "object"
+      },
+      "mos__api__page_refresh_routes__DetectIn": {
+        "additionalProperties": false,
+        "properties": {
+          "data_source_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only this source's pages.",
+            "title": "Data Source Id"
+          },
+          "realm": {
+            "default": "live",
+            "enum": [
+              "live",
+              "demo",
+              "test"
+            ],
+            "title": "Realm",
+            "type": "string"
+          }
+        },
+        "title": "DetectIn",
+        "type": "object"
+      },
+      "mos__api__page_refresh_routes__DetectOut": {
+        "properties": {
+          "created": {
+            "items": {
+              "$ref": "#/components/schemas/PageRefreshOut"
+            },
+            "title": "Created",
+            "type": "array"
+          },
+          "max_click_change": {
+            "title": "Max Click Change",
+            "type": "string"
+          },
+          "methodology": {
+            "title": "Methodology",
+            "type": "string"
+          },
+          "min_clicks": {
+            "title": "Min Clicks",
+            "type": "integer"
+          },
+          "min_impressions": {
+            "title": "Min Impressions",
+            "type": "integer"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "position_drop": {
+            "title": "Position Drop",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceComparisonOut"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "unchanged": {
+            "description": "Proposals of these windows already kept.",
+            "title": "Unchanged",
+            "type": "integer"
+          },
+          "window_days": {
+            "title": "Window Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sources",
+          "created",
+          "unchanged",
+          "window_days",
+          "min_clicks",
+          "max_click_change",
+          "min_impressions",
+          "position_drop",
+          "methodology",
+          "notes"
+        ],
+        "title": "DetectOut",
+        "type": "object"
+      },
+      "mos__api__page_refresh_routes__DismissIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "DismissIn",
+        "type": "object"
+      },
       "mos__api__research_routes__SnapshotOut": {
         "properties": {
           "url": {
@@ -37651,6 +38003,128 @@
           "default"
         ],
         "title": "ThresholdsOut",
+        "type": "object"
+      },
+      "mos__api__trend_routes__DetectIn": {
+        "additionalProperties": false,
+        "properties": {
+          "data_source_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Use one source when several report the brand's queries.",
+            "title": "Data Source Id"
+          },
+          "realm": {
+            "default": "live",
+            "enum": [
+              "live",
+              "demo",
+              "test"
+            ],
+            "title": "Realm",
+            "type": "string"
+          }
+        },
+        "title": "DetectIn",
+        "type": "object"
+      },
+      "mos__api__trend_routes__DetectOut": {
+        "properties": {
+          "considered": {
+            "description": "Queries listed every day of the newer window with enough impressions.",
+            "title": "Considered",
+            "type": "integer"
+          },
+          "created": {
+            "items": {
+              "$ref": "#/components/schemas/TrendOut"
+            },
+            "title": "Created",
+            "type": "array"
+          },
+          "current_end": {
+            "format": "date",
+            "title": "Current End",
+            "type": "string"
+          },
+          "current_start": {
+            "format": "date",
+            "title": "Current Start",
+            "type": "string"
+          },
+          "data_source_id": {
+            "format": "uuid",
+            "title": "Data Source Id",
+            "type": "string"
+          },
+          "methodology": {
+            "title": "Methodology",
+            "type": "string"
+          },
+          "min_growth": {
+            "title": "Min Growth",
+            "type": "string"
+          },
+          "min_impressions": {
+            "title": "Min Impressions",
+            "type": "integer"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "partial": {
+            "description": "Of those, listed on only some days of the week before.",
+            "title": "Partial",
+            "type": "integer"
+          },
+          "previous_end": {
+            "format": "date",
+            "title": "Previous End",
+            "type": "string"
+          },
+          "previous_start": {
+            "format": "date",
+            "title": "Previous Start",
+            "type": "string"
+          },
+          "provisional": {
+            "title": "Provisional",
+            "type": "boolean"
+          },
+          "unchanged": {
+            "description": "Trends of this window already kept.",
+            "title": "Unchanged",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "data_source_id",
+          "current_start",
+          "current_end",
+          "previous_start",
+          "previous_end",
+          "provisional",
+          "considered",
+          "partial",
+          "created",
+          "unchanged",
+          "min_impressions",
+          "min_growth",
+          "methodology",
+          "notes"
+        ],
+        "title": "DetectOut",
         "type": "object"
       },
       "mos__api__trend_routes__DismissIn": {
@@ -48098,7 +48572,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/ChangeOut"
+                    "$ref": "#/components/schemas/mos__api__competitor_routes__ChangeOut"
                   },
                   "title": "Response List Changes Api V1 Orgs  Org Id  Brands  Brand Id  Competitor Changes Get",
                   "type": "array"
@@ -48179,7 +48653,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ChangeOut"
+                  "$ref": "#/components/schemas/mos__api__competitor_routes__ChangeOut"
                 }
               }
             },
@@ -58746,6 +59220,396 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/page-refreshes": {
+      "get": {
+        "description": "Newest window first, then the pages that lost most clicks.",
+        "operationId": "list_page_refreshes_api_v1_orgs__org_id__brands__brand_id__page_refreshes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "new",
+                    "dismissed",
+                    "used"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PageRefreshOut"
+                  },
+                  "title": "Response List Page Refreshes Api V1 Orgs  Org Id  Brands  Brand Id  Page Refreshes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Page Refreshes",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/page-refreshes/detect": {
+      "post": {
+        "description": "Compares each Search Console account's newest 28 days of page numbers with the 28\nbefore (409 ``no_page_data`` without any). Kept once per page and window.",
+        "operationId": "detect_page_refreshes_api_v1_orgs__org_id__brands__brand_id__page_refreshes_detect_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mos__api__page_refresh_routes__DetectIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mos__api__page_refresh_routes__DetectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Detect Page Refreshes",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/page-refreshes/{refresh_id}": {
+      "get": {
+        "operationId": "get_page_refresh_api_v1_orgs__org_id__brands__brand_id__page_refreshes__refresh_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "refresh_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Refresh Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageRefreshOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Page Refresh",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/page-refreshes/{refresh_id}/dismiss": {
+      "post": {
+        "operationId": "dismiss_page_refresh_api_v1_orgs__org_id__brands__brand_id__page_refreshes__refresh_id__dismiss_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "refresh_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Refresh Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mos__api__page_refresh_routes__DismissIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageRefreshOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dismiss Page Refresh",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/page-refreshes/{refresh_id}/opportunity": {
+      "post": {
+        "description": "Cites the page's before and after numbers as research (a source and a finding) and\nmakes a ``refresh`` opportunity linked to that finding; the proposal becomes ``used``.",
+        "operationId": "opportunity_from_page_refresh_api_v1_orgs__org_id__brands__brand_id__page_refreshes__refresh_id__opportunity_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "refresh_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Refresh Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshOpportunityIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpportunityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Opportunity From Page Refresh",
+        "tags": [
+          "opportunities"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/products": {
       "get": {
         "operationId": "list_products_api_v1_orgs__org_id__brands__brand_id__products_get",
@@ -67216,7 +68080,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/DetectIn"
+                "$ref": "#/components/schemas/mos__api__trend_routes__DetectIn"
               }
             }
           },
@@ -67227,7 +68091,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DetectOut"
+                  "$ref": "#/components/schemas/mos__api__trend_routes__DetectOut"
                 }
               }
             },

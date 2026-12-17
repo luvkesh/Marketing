@@ -3751,6 +3751,72 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/link-proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Link Proposals
+         * @description Links proposed to a new page from other pages of its site (backlog 6.10.1), by
+         *     number. They are made when the page is published and verified, and when asked.
+         */
+        get: operations["list_link_proposals_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__link_proposals_get"];
+        put?: never;
+        /**
+         * Propose Links
+         * @description Reads the site's pages from its CMS and proposes links to the new page again: waiting
+         *     proposals are replaced, drafted and dismissed ones stay. Changes nothing on the site.
+         */
+        post: operations["propose_links_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__link_proposals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/link-proposals/{index}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dismiss Link Proposal */
+        post: operations["dismiss_link_proposal_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__link_proposals__index__dismiss_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/link-proposals/{index}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft Link Proposal
+         * @description Makes a proposal a site change draft of its source page in this person's name, with
+         *     the anchor text made a link to the new page; it is then checked, reviewed and published
+         *     like any other change. 409 ``anchor_missing``, ``already_linked``, ``change_open``,
+         *     ``page_changed``, ``already_decided``.
+         */
+        post: operations["draft_link_proposal_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__link_proposals__index__draft_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/numbers": {
         parameters: {
             query?: never;
@@ -10047,6 +10113,90 @@ export interface components {
             slots: (components["schemas"]["TextSlot"] | components["schemas"]["ImageSlot"] | components["schemas"]["LogoSlot"] | components["schemas"]["ColourSlot"])[];
             /** Width */
             width: number;
+        };
+        /** LinkDismissIn */
+        LinkDismissIn: {
+            /** Note */
+            note?: string | null;
+        };
+        /** LinkDraftOut */
+        LinkDraftOut: {
+            change: components["schemas"]["SiteChangeOut"];
+            proposal: components["schemas"]["LinkProposalOut"];
+        };
+        /** LinkProposalOut */
+        LinkProposalOut: {
+            /**
+             * Anchor Text
+             * @description The words of the source page that become the link.
+             */
+            anchor_text: string;
+            /**
+             * Asked By
+             * @description None when made as the page went live.
+             */
+            asked_by: string | null;
+            /** Change Id */
+            change_id: string | null;
+            /**
+             * Context
+             * @description The source page's text around the anchor text.
+             */
+            context: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decided By */
+            decided_by: string | null;
+            /**
+             * Href
+             * @description The new page's path on the site.
+             */
+            href: string;
+            /** Note */
+            note: string | null;
+            /**
+             * Number
+             * @description The proposal's number among the new page's proposals.
+             */
+            number: number;
+            /** Score */
+            score: number;
+            /**
+             * Shared Terms
+             * @description Terms both pages' titles, headings and descriptions use.
+             */
+            shared_terms: string[];
+            /** @description The page that would carry the link. */
+            source: components["schemas"]["LinkSourceOut"];
+            /**
+             * Status
+             * @description drafted: a person made it a site change draft (change_id). stale: a newer run of the proposals replaced it.
+             * @enum {string}
+             */
+            status: "proposed" | "drafted" | "dismissed" | "stale";
+        };
+        /** LinkSourceOut */
+        LinkSourceOut: {
+            /** Kind */
+            kind: string;
+            /** Path */
+            path: string;
+            /** Ref */
+            ref: string;
+            /** Title */
+            title: string;
+            /**
+             * Version
+             * @description The CMS's version of the page when it was proposed.
+             */
+            version: string;
         };
         /** LogoSlot */
         LogoSlot: {
@@ -24905,6 +25055,148 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FollowUpOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_link_proposals_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__link_proposals_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                change_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkProposalOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    propose_links_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__link_proposals_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                change_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkProposalOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dismiss_link_proposal_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__link_proposals__index__dismiss_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                change_id: string;
+                index: number;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkDismissIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkProposalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_link_proposal_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__link_proposals__index__draft_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                change_id: string;
+                index: number;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkDraftOut"];
                 };
             };
             /** @description Validation Error */

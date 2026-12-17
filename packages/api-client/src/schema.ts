@@ -1009,6 +1009,69 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/attribution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Attribution Report
+         * @description First-party revenue in the window per channel and per our campaign under one model,
+         *     with its window, coverage and limitations. Never adds platform-reported conversions.
+         */
+        get: operations["attribution_report_api_v1_orgs__org_id__brands__brand_id__attribution_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/attribution-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Attribution Settings */
+        get: operations["read_attribution_settings_api_v1_orgs__org_id__brands__brand_id__attribution_settings_get"];
+        /**
+         * Change Attribution Settings
+         * @description The share of orders that must come with a touchpoint before an even split is shown.
+         */
+        put: operations["change_attribution_settings_api_v1_orgs__org_id__brands__brand_id__attribution_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/attribution/platform-reported": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Platform Reported
+         * @description Each platform's own count of the conversions it claims, per platform. There is no
+         *     total: platforms count the same order by their own rules, so they are never added up.
+         */
+        get: operations["platform_reported_api_v1_orgs__org_id__brands__brand_id__attribution_platform_reported_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/audiences": {
         parameters: {
             query?: never;
@@ -6787,6 +6850,71 @@ export interface components {
             upload: components["schemas"]["UploadTicket"];
             version: components["schemas"]["AssetVersionOut"];
         };
+        /** AttributionOut */
+        AttributionOut: {
+            /** By Campaign */
+            by_campaign: components["schemas"]["CreditOut"][];
+            /** By Channel */
+            by_channel: components["schemas"]["CreditOut"][];
+            /**
+             * Classification
+             * @enum {string}
+             */
+            classification: "calculated" | "unavailable";
+            /**
+             * Coverage Percent
+             * @description Share of orders with a touchpoint.
+             */
+            coverage_percent: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Limitations */
+            limitations: string[];
+            /** Linear Min Coverage Percent */
+            linear_min_coverage_percent: number;
+            /** Lookback Days */
+            lookback_days: number;
+            /** Method */
+            method: string;
+            /**
+             * Model
+             * @enum {string}
+             */
+            model: "first_touch" | "last_touch" | "linear";
+            /** Orders */
+            orders: number;
+            /** Orders With Touchpoints */
+            orders_with_touchpoints: number;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            /** Unattributed */
+            unattributed: components["schemas"]["CreditOut"][];
+        };
+        /** AttributionSettingIn */
+        AttributionSettingIn: {
+            /** Linear Min Coverage Percent */
+            linear_min_coverage_percent: number;
+        };
+        /** AttributionSettingOut */
+        AttributionSettingOut: {
+            /** Linear Min Coverage Percent */
+            linear_min_coverage_percent: number;
+        };
         /** AudienceOut */
         AudienceOut: {
             /** Definition */
@@ -9173,6 +9301,23 @@ export interface components {
              * @description One per currency; every grouping adds up.
              */
             totals: components["schemas"]["CostLineOut"][];
+        };
+        /** CreditOut */
+        CreditOut: {
+            /** Credited Minor */
+            credited_minor: number;
+            /** Currency */
+            currency: string;
+            /**
+             * Key
+             * @description The channel, or our campaign's id.
+             */
+            key: string | null;
+            /**
+             * Orders
+             * @description Orders this channel or campaign had a share of.
+             */
+            orders: number;
         };
         /** CurrencyThresholdOut */
         CurrencyThresholdOut: {
@@ -11855,6 +12000,11 @@ export interface components {
             /** Refunds */
             refunds?: components["schemas"]["RefundBody"][];
             /**
+             * Touchpoints
+             * @description Kept with the order the first time it is received.
+             */
+            touchpoints?: components["schemas"]["TouchpointBody"][];
+            /**
              * Value Minor
              * @description What the customer paid, in minor units (paise).
              */
@@ -12339,6 +12489,20 @@ export interface components {
             /** Topic */
             topic: string;
         };
+        /** PlatformFiguresOut */
+        PlatformFiguresOut: {
+            /** Channel */
+            channel: string;
+            conversions: components["schemas"]["MetricValue"];
+            /**
+             * Label
+             * @constant
+             */
+            label: "platform_reported";
+            /** Provisional */
+            provisional: boolean;
+            revenue: components["schemas"]["MetricValue"];
+        };
         /** PlatformPublishingOut */
         PlatformPublishingOut: {
             /** Actions */
@@ -12356,6 +12520,25 @@ export interface components {
             simulated: boolean;
             /** Version */
             version: string;
+        };
+        /** PlatformReportedOut */
+        PlatformReportedOut: {
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /** Note */
+            note: string;
+            /** Platforms */
+            platforms: components["schemas"]["PlatformFiguresOut"][];
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
         };
         /** PoliciesOut */
         PoliciesOut: {
@@ -15991,6 +16174,40 @@ export interface components {
             /** Thresholds */
             thresholds: components["schemas"]["CurrencyThresholdOut"][];
         };
+        /**
+         * TouchpointBody
+         * @description Where the customer came from before the order: the landing page's address (its UTM
+         *     values and click ids are read from it) or the values themselves.
+         */
+        TouchpointBody: {
+            /**
+             * Fbclid
+             * @description Meta click id.
+             */
+            fbclid?: string | null;
+            /**
+             * Gclid
+             * @description Google Ads click id.
+             */
+            gclid?: string | null;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /** Url */
+            url?: string | null;
+            /** Utm Campaign */
+            utm_campaign?: string | null;
+            /** Utm Content */
+            utm_content?: string | null;
+            /** Utm Medium */
+            utm_medium?: string | null;
+            /** Utm Source */
+            utm_source?: string | null;
+            /** Utm Term */
+            utm_term?: string | null;
+        };
         /** TrackIn */
         TrackIn: {
             /**
@@ -19266,6 +19483,151 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PostedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    attribution_report_api_v1_orgs__org_id__brands__brand_id__attribution_get: {
+        parameters: {
+            query?: {
+                model?: "first_touch" | "last_touch" | "linear";
+                /** @description Inclusive; 30 days before end by default. */
+                start?: string | null;
+                /** @description Exclusive; now by default. */
+                end?: string | null;
+                data_realm?: "live" | "demo";
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttributionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_attribution_settings_api_v1_orgs__org_id__brands__brand_id__attribution_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttributionSettingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_attribution_settings_api_v1_orgs__org_id__brands__brand_id__attribution_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttributionSettingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttributionSettingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    platform_reported_api_v1_orgs__org_id__brands__brand_id__attribution_platform_reported_get: {
+        parameters: {
+            query?: {
+                /** @description First day; 30 days before end by default. */
+                start?: string | null;
+                /** @description Last day, included; today by default. */
+                end?: string | null;
+                data_realm?: "live" | "demo";
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformReportedOut"];
                 };
             };
             /** @description Validation Error */

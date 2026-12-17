@@ -2901,6 +2901,169 @@
         "title": "AssetVersionUploadStarted",
         "type": "object"
       },
+      "AttributionOut": {
+        "properties": {
+          "by_campaign": {
+            "items": {
+              "$ref": "#/components/schemas/CreditOut"
+            },
+            "title": "By Campaign",
+            "type": "array"
+          },
+          "by_channel": {
+            "items": {
+              "$ref": "#/components/schemas/CreditOut"
+            },
+            "title": "By Channel",
+            "type": "array"
+          },
+          "classification": {
+            "enum": [
+              "calculated",
+              "unavailable"
+            ],
+            "title": "Classification",
+            "type": "string"
+          },
+          "coverage_percent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Share of orders with a touchpoint.",
+            "title": "Coverage Percent"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Limitations",
+            "type": "array"
+          },
+          "linear_min_coverage_percent": {
+            "title": "Linear Min Coverage Percent",
+            "type": "integer"
+          },
+          "lookback_days": {
+            "title": "Lookback Days",
+            "type": "integer"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "model": {
+            "enum": [
+              "first_touch",
+              "last_touch",
+              "linear"
+            ],
+            "title": "Model",
+            "type": "string"
+          },
+          "orders": {
+            "title": "Orders",
+            "type": "integer"
+          },
+          "orders_with_touchpoints": {
+            "title": "Orders With Touchpoints",
+            "type": "integer"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "unattributed": {
+            "items": {
+              "$ref": "#/components/schemas/CreditOut"
+            },
+            "title": "Unattributed",
+            "type": "array"
+          }
+        },
+        "required": [
+          "model",
+          "method",
+          "lookback_days",
+          "start",
+          "end",
+          "data_realm",
+          "status",
+          "reason",
+          "classification",
+          "orders",
+          "orders_with_touchpoints",
+          "coverage_percent",
+          "linear_min_coverage_percent",
+          "by_channel",
+          "by_campaign",
+          "unattributed",
+          "limitations"
+        ],
+        "title": "AttributionOut",
+        "type": "object"
+      },
+      "AttributionSettingIn": {
+        "properties": {
+          "linear_min_coverage_percent": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Linear Min Coverage Percent",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "linear_min_coverage_percent"
+        ],
+        "title": "AttributionSettingIn",
+        "type": "object"
+      },
+      "AttributionSettingOut": {
+        "properties": {
+          "linear_min_coverage_percent": {
+            "title": "Linear Min Coverage Percent",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "linear_min_coverage_percent"
+        ],
+        "title": "AttributionSettingOut",
+        "type": "object"
+      },
       "AudienceOut": {
         "properties": {
           "definition": {
@@ -9371,6 +9534,43 @@
           "lines"
         ],
         "title": "CostReportOut",
+        "type": "object"
+      },
+      "CreditOut": {
+        "properties": {
+          "credited_minor": {
+            "title": "Credited Minor",
+            "type": "integer"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The channel, or our campaign's id.",
+            "title": "Key"
+          },
+          "orders": {
+            "description": "Orders this channel or campaign had a share of.",
+            "title": "Orders",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "currency",
+          "credited_minor",
+          "orders"
+        ],
+        "title": "CreditOut",
         "type": "object"
       },
       "CurrencyThresholdOut": {
@@ -16476,6 +16676,15 @@
             "title": "Refunds",
             "type": "array"
           },
+          "touchpoints": {
+            "description": "Kept with the order the first time it is received.",
+            "items": {
+              "$ref": "#/components/schemas/TouchpointBody"
+            },
+            "maxItems": 20,
+            "title": "Touchpoints",
+            "type": "array"
+          },
           "value_minor": {
             "description": "What the customer paid, in minor units (paise).",
             "maximum": 1000000000000000.0,
@@ -17715,6 +17924,38 @@
         "title": "PlannedItemOut",
         "type": "object"
       },
+      "PlatformFiguresOut": {
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "conversions": {
+            "$ref": "#/components/schemas/MetricValue"
+          },
+          "label": {
+            "const": "platform_reported",
+            "title": "Label",
+            "type": "string"
+          },
+          "provisional": {
+            "title": "Provisional",
+            "type": "boolean"
+          },
+          "revenue": {
+            "$ref": "#/components/schemas/MetricValue"
+          }
+        },
+        "required": [
+          "channel",
+          "label",
+          "conversions",
+          "revenue",
+          "provisional"
+        ],
+        "title": "PlatformFiguresOut",
+        "type": "object"
+      },
       "PlatformPublishingOut": {
         "properties": {
           "actions": {
@@ -17781,6 +18022,44 @@
           "docs_reviewed_on"
         ],
         "title": "PlatformPublishingOut",
+        "type": "object"
+      },
+      "PlatformReportedOut": {
+        "properties": {
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "platforms": {
+            "items": {
+              "$ref": "#/components/schemas/PlatformFiguresOut"
+            },
+            "title": "Platforms",
+            "type": "array"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "data_realm",
+          "note",
+          "platforms"
+        ],
+        "title": "PlatformReportedOut",
         "type": "object"
       },
       "PoliciesOut": {
@@ -26867,6 +27146,119 @@
         "title": "ThresholdsOut",
         "type": "object"
       },
+      "TouchpointBody": {
+        "description": "Where the customer came from before the order: the landing page's address (its UTM\nvalues and click ids are read from it) or the values themselves.",
+        "properties": {
+          "fbclid": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Meta click id.",
+            "title": "Fbclid"
+          },
+          "gclid": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Google Ads click id.",
+            "title": "Gclid"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "utm_campaign": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utm Campaign"
+          },
+          "utm_content": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utm Content"
+          },
+          "utm_medium": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utm Medium"
+          },
+          "utm_source": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utm Source"
+          },
+          "utm_term": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utm Term"
+          }
+        },
+        "required": [
+          "occurred_at"
+        ],
+        "title": "TouchpointBody",
+        "type": "object"
+      },
       "TrackIn": {
         "properties": {
           "urls": {
@@ -34261,6 +34653,368 @@
         "summary": "Post Message",
         "tags": [
           "assistant"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/attribution": {
+      "get": {
+        "description": "First-party revenue in the window per channel and per our campaign under one model,\nwith its window, coverage and limitations. Never adds platform-reported conversions.",
+        "operationId": "attribution_report_api_v1_orgs__org_id__brands__brand_id__attribution_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "model",
+            "required": false,
+            "schema": {
+              "default": "last_touch",
+              "enum": [
+                "first_touch",
+                "last_touch",
+                "linear"
+              ],
+              "title": "Model",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Inclusive; 30 days before end by default.",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive; 30 days before end by default.",
+              "title": "Start"
+            }
+          },
+          {
+            "description": "Exclusive; now by default.",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exclusive; now by default.",
+              "title": "End"
+            }
+          },
+          {
+            "in": "query",
+            "name": "data_realm",
+            "required": false,
+            "schema": {
+              "default": "live",
+              "enum": [
+                "live",
+                "demo"
+              ],
+              "title": "Data Realm",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttributionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Attribution Report",
+        "tags": [
+          "commerce"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/attribution-settings": {
+      "get": {
+        "operationId": "read_attribution_settings_api_v1_orgs__org_id__brands__brand_id__attribution_settings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttributionSettingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Attribution Settings",
+        "tags": [
+          "commerce"
+        ]
+      },
+      "put": {
+        "description": "The share of orders that must come with a touchpoint before an even split is shown.",
+        "operationId": "change_attribution_settings_api_v1_orgs__org_id__brands__brand_id__attribution_settings_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttributionSettingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttributionSettingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Attribution Settings",
+        "tags": [
+          "commerce"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/attribution/platform-reported": {
+      "get": {
+        "description": "Each platform's own count of the conversions it claims, per platform. There is no\ntotal: platforms count the same order by their own rules, so they are never added up.",
+        "operationId": "platform_reported_api_v1_orgs__org_id__brands__brand_id__attribution_platform_reported_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "First day; 30 days before end by default.",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "First day; 30 days before end by default.",
+              "title": "Start"
+            }
+          },
+          {
+            "description": "Last day, included; today by default.",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last day, included; today by default.",
+              "title": "End"
+            }
+          },
+          {
+            "in": "query",
+            "name": "data_realm",
+            "required": false,
+            "schema": {
+              "default": "live",
+              "enum": [
+                "live",
+                "demo"
+              ],
+              "title": "Data Realm",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformReportedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Platform Reported",
+        "tags": [
+          "commerce"
         ]
       }
     },

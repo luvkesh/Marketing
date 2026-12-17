@@ -17,6 +17,12 @@ test("sales: sample orders stay apart from real sales, and a key is shown once",
   const totals = page.getByRole("region", { name: "Last 30 days" });
   await expect(totals.getByText("demo")).toBeVisible();
   await expect(totals.getByTestId("sales-totals")).toContainText(/₹[\d,]+\.\d\d from \d+ orders/);
+  // Sample orders carry visits, so the last visit gets the credit; ads' own counts are listed apart.
+  const sources = page.getByRole("region", { name: "Where sales came from" });
+  await expect(sources.getByTestId("sales-coverage")).toContainText(/\d+ of \d+ orders .* have a visit we can trace/);
+  await expect(sources.getByTestId("sales-sources")).toContainText("credited, from");
+  await sources.getByRole("link", { name: "Shared equally" }).click();
+  await expect(page.getByRole("region", { name: "Where sales came from" }).getByText("Shared equally")).toBeVisible();
 
   const keys = page.getByRole("region", { name: "Send orders from your systems" });
   await keys.getByRole("button", { name: "Make a key" }).click();

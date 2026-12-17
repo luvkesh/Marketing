@@ -178,6 +178,7 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "community",
             "Community: comments people left on your posts, with suggested replies.",
         ),
+        _d("creators", "Creators: influencers who fit your brand, and messages for you to send."),
         _d(
             "website",
             "Website: your sites and the changes waiting to go live.",

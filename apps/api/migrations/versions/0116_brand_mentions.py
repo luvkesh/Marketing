@@ -4,8 +4,8 @@
 linking to its sites, kept once per thread, with an outreach draft a person sends
 themselves.
 
-Revision ID: 0115
-Revises: 0114
+Revision ID: 0116
+Revises: 0115
 """
 
 import sqlalchemy as sa
@@ -13,8 +13,8 @@ from alembic import op
 
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
-revision = "0115"
-down_revision = "0114"
+revision = "0116"
+down_revision = "0115"
 branch_labels = None
 depends_on = None
 

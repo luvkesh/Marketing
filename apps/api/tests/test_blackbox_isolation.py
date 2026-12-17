@@ -97,6 +97,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "content-productions/": "content_production",
     "email-campaigns/": "email_campaign",
     "exports/": "data_export",
+    "experiments/": "experiment",
     "facts/proposals/": "verified_business_fact",
     "guidelines/proposals/": "guideline_section_version",
     "sign-ins/": "integration_sign_in",
@@ -458,6 +459,18 @@ SEED: dict[str, dict[str, Any]] = {
         "planned_local": "2027-01-05T10:00:00",
     },
     "POST /community-sources": {"platform": "reddit", "realm": "demo", "place": "travel"},
+    "POST /experiments": {
+        "kpi_key": "ctr",
+        "baseline": "5",
+        "minimum_detectable_effect": "1",
+        "evidence_refs": ["kpi:ctr"],
+    },
+    "PUT /experiments/{experiment_id}": {
+        "kpi_key": "ctr",
+        "baseline": "5",
+        "minimum_detectable_effect": "1",
+        "evidence_refs": ["kpi:ctr"],
+    },
     "POST /contacts": {"email": "b-contact@example.test"},
     "PUT /facts/{key}": {"value": 2006, "source_ref": "example.test"},
     "POST /facts/{key}/proposals": {"value": 2007, "source_ref": "example.test"},
@@ -756,7 +769,8 @@ _NOT_CREATES = {
     "accept", "acknowledge", "approve", "archive", "break-glass", "cancel", "complete",
     "connect", "consent", "decision", "deletion", "download", "launch", "pause", "posted",
     "preview", "publish", "reject", "release", "rescore", "reschedule", "restore", "resume",
-    "retire", "revoke", "rollback", "send", "status", "submit", "suspend", "sync",
+    "retire", "revoke", "rollback", "send", "start", "status", "stop", "submit", "suspend",
+    "sync",
 }  # fmt: skip
 
 

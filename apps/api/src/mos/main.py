@@ -27,13 +27,16 @@ from mos.api.conversation_routes import router as conversation_router
 from mos.api.creative_routes import router as creative_router
 from mos.api.data_rights_routes import router as data_rights_router
 from mos.api.email_routes import router as email_router
+from mos.api.experiment_routes import router as experiment_router
 from mos.api.format_routes import router as format_router
 from mos.api.governance_routes import router as governance_router
+from mos.api.http_security import SecurityHeadersMiddleware
 from mos.api.ingest_routes import router as ingest_router
 from mos.api.integration_routes import router as integration_router
 from mos.api.knowledge_routes import router as knowledge_router
 from mos.api.master_content_routes import router as master_content_router
 from mos.api.measurement_routes import router as measurement_router
+from mos.api.mention_routes import router as mention_router
 from mos.api.model_routes import router as model_router
 from mos.api.monthly_plan_routes import router as monthly_plan_router
 from mos.api.objective_routes import router as objective_router
@@ -158,6 +161,7 @@ def create_app(
     app.include_router(publishing_router)
     app.include_router(community_router)
     app.include_router(conversation_router)
+    app.include_router(mention_router)
     app.include_router(contacts_router)
     app.include_router(email_router)
     app.include_router(unsubscribe_router)
@@ -172,6 +176,7 @@ def create_app(
     app.include_router(commerce_router)
     app.include_router(ingest_router)
     app.include_router(optimization_router)
+    app.include_router(experiment_router)
     app.include_router(format_router)
     app.include_router(adaptation_router)
     app.include_router(research_router)
@@ -192,6 +197,9 @@ def create_app(
     app.include_router(admin_router)
     app.include_router(search_router)
     app.include_router(agent_router)
+    app.add_middleware(
+        SecurityHeadersMiddleware, hosted=settings.environment in {"staging", "production"}
+    )
     app.add_middleware(RequestContextMiddleware, quiet_paths=QUIET_PATHS)
     FastAPIInstrumentor.instrument_app(
         app,

@@ -20,7 +20,7 @@ import hashlib
 import json
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Literal
 from uuid import UUID
 
@@ -28,8 +28,14 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from mos.commerce import customers
-from mos.commerce.models import MAX_MINOR, Conversion, CustomerOrder, OrderRefund
+from mos.commerce import attribution, customers, utm
+from mos.commerce.models import (
+    MAX_MINOR,
+    MAX_TOUCHPOINTS,
+    Conversion,
+    CustomerOrder,
+    OrderRefund,
+)
 from mos.core.db import OrgContext
 from mos.core.ids import uuid7
 from mos.core.money import exponent
@@ -48,6 +54,16 @@ class RefundIn:
 
 
 @dataclass(frozen=True)
+class TouchpointRaw:
+    """A touchpoint as sent: when, and its UTM values and click ids, given one by one or in
+    the landing page's address (``url``); values given one by one win."""
+
+    occurred_at: datetime
+    params: dict[str, str | None] = field(default_factory=dict)
+    url: str | None = None
+
+
+@dataclass(frozen=True)
 class OrderIn:
     external_id: str
     ordered_at: datetime
@@ -56,6 +72,8 @@ class OrderIn:
     margin_minor: int | None = None
     customer: customers.CustomerIn | None = None
     refunds: Sequence[RefundIn] = ()
+    # Kept with a new order only; an order sent again keeps the touchpoints it came with.
+    touchpoints: Sequence[TouchpointRaw] = ()
 
 
 @dataclass(frozen=True)
@@ -210,10 +228,21 @@ async def _order(
         )
         if refunds[refund_id].amount_minor == 0:
             raise ItemError("invalid_amount", "a refund is more than zero")
+    if len(item.touchpoints) > MAX_TOUCHPOINTS:
+        raise ItemError("too_many_touchpoints", f"at most {MAX_TOUCHPOINTS} touchpoints per order")
+    touchpoints = []
+    for t in item.touchpoints:
+        if t.url is not None and len(t.url) > 2000:
+            raise ItemError("invalid_touchpoint", "a touchpoint's url has at most 2,000 characters")
+        touchpoints.append(
+            attribution.TouchpointIn(
+                _when(t.occurred_at, now, "a touchpoint's occurred_at"), utm.read(t.params, t.url)
+            )
+        )
     customer_ref = await refs.ref(item.customer)
     content = _hash(
         {
-            "ordered_at": ordered_at.isoformat(),
+            "ordered_at": ordered_at.astimezone(UTC).isoformat(),
             "currency": currency,
             "value": value,
             "margin": margin,
@@ -251,6 +280,8 @@ async def _order(
         .with_for_update()
     )
     assert row is not None  # noqa: S101 - just inserted or found by the unique key
+    if created and touchpoints:
+        await attribution.record(session, ctx, row, touchpoints)
     if not created and row.content_hash != content:
         raise ItemError(
             "external_id_conflict",
@@ -323,7 +354,7 @@ async def _conversion(
     content = _hash(
         {
             "name": name,
-            "occurred_at": occurred_at.isoformat(),
+            "occurred_at": occurred_at.astimezone(UTC).isoformat(),
             "value": value,
             "currency": currency,
             "customer": customer_ref,

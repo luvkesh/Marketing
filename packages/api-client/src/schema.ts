@@ -989,6 +989,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/assistant/messages/{message_id}/proposals/{index}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm Proposal
+         * @description Runs one proposed request of the caller's reply as the caller, once. The reply comes
+         *     back with the result on the proposal (``confirmed`` with where to see it, or ``failed``
+         *     saying why). 409 ``proposal_used``, 409 ``proposal_expired`` (ask again).
+         */
+        post: operations["confirm_proposal_api_v1_orgs__org_id__brands__brand_id__assistant_messages__message_id__proposals__index__confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/audiences": {
         parameters: {
             query?: never;
@@ -13353,6 +13375,18 @@ export interface components {
             args: {
                 [key: string]: unknown;
             };
+            /** Decided At */
+            decided_at?: string | null;
+            /**
+             * Expires At
+             * @description While proposed: confirm it before this time.
+             */
+            expires_at?: string | null;
+            /**
+             * Failure
+             * @description Why it failed, as a code.
+             */
+            failure?: string | null;
             /** Index */
             index: number;
             /**
@@ -13360,11 +13394,18 @@ export interface components {
              * @description What the person needs to confirm it.
              */
             permission: string;
+            result?: components["schemas"]["ResultOut"] | null;
+            /**
+             * Result Text
+             * @description What happened, in a sentence.
+             */
+            result_text?: string | null;
             /**
              * Status
-             * @constant
+             * @description proposed: waits for the person; confirmed: it ran; failed: it was refused.
+             * @enum {string}
              */
-            status: "proposed";
+            status: "proposed" | "confirmed" | "failed";
             /**
              * Summary
              * @description What will happen, written in code from the args.
@@ -14701,6 +14742,21 @@ export interface components {
              * @description Defaults to "Restored version N".
              */
             note?: string | null;
+        };
+        /** ResultOut */
+        ResultOut: {
+            /** Id */
+            id: string | null;
+            /**
+             * Kind
+             * @description What the request made, such as research_question.
+             */
+            kind: string;
+            /**
+             * Path
+             * @description The page that shows it, under /o/{org}/b/{brand}/; None when no page shows it yet (a scheduled task: ask the assistant about it).
+             */
+            path: string | null;
         };
         /** ResultsReportOut */
         ResultsReportOut: {
@@ -17235,7 +17291,7 @@ export interface components {
              * Stage
              * @enum {string}
              */
-            stage: "brief_draft" | "brief_review" | "brief_rejected" | "content_to_write" | "content_writing" | "content_review" | "post_to_write" | "post_writing" | "post_review" | "page_to_draft" | "page_draft" | "page_review" | "page_checks_failed" | "page_rejected" | "page_approved" | "going_live" | "live" | "page_failed" | "taken_down" | "cancelled";
+            stage: "brief_draft" | "brief_review" | "brief_rejected" | "content_to_write" | "content_writing" | "content_review" | "post_to_write" | "post_writing" | "post_review" | "page_to_draft" | "page_draft" | "page_review" | "page_checks_failed" | "over_quota" | "page_rejected" | "page_approved" | "going_live" | "live" | "page_failed" | "taken_down" | "cancelled";
             /**
              * Started At
              * Format: date-time
@@ -20348,6 +20404,47 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PostedOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_proposal_api_v1_orgs__org_id__brands__brand_id__assistant_messages__message_id__proposals__index__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: string;
+                index: number;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageOut"];
+                };
+            };
+            /** @description The person lacks the request's permission now. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

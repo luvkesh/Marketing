@@ -24,8 +24,8 @@ describe("navigation", () => {
     }
   });
 
-  it("keeps Home and Approvals at the top and everything else in a group", () => {
-    expect(NAV.filter((i) => !i.group).map((i) => i.segment)).toEqual(["home", "approvals"]);
+  it("keeps Home, Approvals and Ask at the top and everything else in a group", () => {
+    expect(NAV.filter((i) => !i.group).map((i) => i.segment)).toEqual(["home", "approvals", "ask"]);
   });
 
   it("uses plain words, keeping the earlier names for search", () => {

@@ -1,7 +1,8 @@
-import { Badge, Card, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
+import { Badge, Card, Disclosure, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
 import {
   actorLabel,
@@ -76,32 +77,33 @@ export default async function CalendarEntryPage({
             </div>
             {e.brief ? <p className="max-w-prose whitespace-pre-line text-sm">{e.brief}</p> : null}
             <dl className="grid gap-x-3 gap-y-1 text-[13px] sm:grid-cols-[9rem_1fr]">
-              <dt className="text-fg-muted">Objective</dt>
+              <dt className="text-fg-muted">Goal</dt>
               <dd>{names.objective.get(e.objective_id) ?? "Unknown"}</dd>
-              <dt className="text-fg-muted">KPI</dt>
+              <dt className="text-fg-muted">
+                <GlossaryTerm id="kpi">Number to track</GlossaryTerm>
+              </dt>
               <dd>{names.kpi.get(e.kpi_key) ?? e.kpi_key}</dd>
               <dt className="text-fg-muted">Campaign</dt>
               <dd>{e.campaign_id ? (names.campaign.get(e.campaign_id) ?? "Unknown") : "None"}</dd>
-              <dt className="text-fg-muted">Pillar</dt>
+              <dt className="text-fg-muted">
+                <GlossaryTerm id="content_pillar">Main theme</GlossaryTerm>
+              </dt>
               <dd>{e.pillar_key ? (names.pillar.get(e.pillar_key) ?? e.pillar_key) : "None"}</dd>
-              <dt className="text-fg-muted">Audience</dt>
+              <dt className="text-fg-muted">Customer group</dt>
               <dd>{e.audience_segment_id ? (names.audience.get(e.audience_segment_id) ?? "Unknown") : "None"}</dd>
-              <dt className="text-fg-muted">Opportunity</dt>
+              <dt className="text-fg-muted">Idea</dt>
               <dd>{e.opportunity_id ? (names.opportunity.get(e.opportunity_id) ?? "Unknown") : "None"}</dd>
             </dl>
             <div className="flex flex-wrap items-start gap-3">
               {ENTRY_MOVES[e.status].map((m) =>
                 m.to === "cancelled" ? (
-                  <details key={m.to} className="w-full">
-                    <summary className="cursor-pointer text-[13px] text-accent">Cancel…</summary>
-                    <div className="mt-3">
-                      <ActionForm action={moveEntry.bind(null, org, brand, e.id, e.version, "cancelled")} submitLabel="Cancel entry" variant="secondary">
-                        <Field id="cancel-reason" label="Why it is cancelled">
-                          <Input id="cancel-reason" name="reason" required minLength={3} maxLength={1000} />
-                        </Field>
-                      </ActionForm>
-                    </div>
-                  </details>
+                  <Disclosure key={m.to} label="Cancel…" openLabel="Cancel…" className="w-full">
+                    <ActionForm action={moveEntry.bind(null, org, brand, e.id, e.version, "cancelled")} submitLabel="Cancel entry" variant="secondary">
+                      <Field id="cancel-reason" label="Why it is cancelled">
+                        <Input id="cancel-reason" name="reason" required minLength={3} maxLength={1000} />
+                      </Field>
+                    </ActionForm>
+                  </Disclosure>
                 ) : (
                   <ActionForm
                     key={m.to}
@@ -144,11 +146,11 @@ export default async function CalendarEntryPage({
           {proposals.length > 0 ? (
             <section aria-labelledby="proposals" className="flex flex-col gap-3">
               <h2 id="proposals" className="font-medium">
-                Changes proposed by AI agents
+                Changes the AI suggests
               </h2>
               <p className="max-w-prose text-[13px] text-fg-muted">
-                Agents never change the calendar themselves. The Action Gateway lets an agent make a change only more than
-                48 hours ahead and at an autonomy level that allows it; otherwise a person accepts or rejects it here.
+                The AI never changes the calendar without the app&apos;s safety checks. It may make a change itself only more
+                than 48 hours ahead and when AI permissions allow it; otherwise you accept or reject it here.
               </p>
               <ol className="flex flex-col gap-2">
                 {[...proposals]
@@ -164,11 +166,16 @@ export default async function CalendarEntryPage({
             <h2 id="history" className="font-medium">
               History
             </h2>
-            <ol className="flex flex-col gap-2">
-              {[...revisions].reverse().map((r) => (
-                <RevisionItem key={r.id} r={r} names={names} />
-              ))}
-            </ol>
+            <Disclosure
+              label={`Show every change (${revisions.length === 1 ? "1 version" : `${revisions.length} versions`})`}
+              openLabel="Hide the history"
+            >
+              <ol className="flex flex-col gap-2">
+                {[...revisions].reverse().map((r) => (
+                  <RevisionItem key={r.id} r={r} names={names} />
+                ))}
+              </ol>
+            </Disclosure>
           </section>
         </div>
 
@@ -202,7 +209,7 @@ function shown(field: string, value: unknown, names: Names, timezone: string): s
   const v = String(value);
   switch (field) {
     case "objective_id":
-      return names.objective.get(v) ?? "an objective";
+      return names.objective.get(v) ?? "a goal";
     case "kpi_key":
       return names.kpi.get(v) ?? v;
     case "campaign_id":
@@ -210,9 +217,9 @@ function shown(field: string, value: unknown, names: Names, timezone: string): s
     case "pillar_key":
       return names.pillar.get(v) ?? v;
     case "audience_segment_id":
-      return names.audience.get(v) ?? "an audience";
+      return names.audience.get(v) ?? "a customer group";
     case "opportunity_id":
-      return names.opportunity.get(v) ?? "an opportunity";
+      return names.opportunity.get(v) ?? "an idea";
     case "planned_at": {
       const local = new Intl.DateTimeFormat("en-IN", {
         timeZone: timezone,
@@ -241,12 +248,12 @@ function shown(field: string, value: unknown, names: Names, timezone: string): s
 const LABEL: Record<string, string> = {
   topic: "Topic",
   brief: "Brief",
-  objective_id: "Objective",
-  kpi_key: "KPI",
+  objective_id: "Goal",
+  kpi_key: "Number to track",
   campaign_id: "Campaign",
-  pillar_key: "Pillar",
-  audience_segment_id: "Audience",
-  opportunity_id: "Opportunity",
+  pillar_key: "Theme",
+  audience_segment_id: "Customer group",
+  opportunity_id: "Idea",
   channel: "Channel",
   format: "Format",
   planned_at: "Time",
@@ -283,7 +290,7 @@ function ProposalItem({ p, e, names, org, brand }: { p: Proposal; e: Entry; name
   const current: Record<string, unknown> = { ...e };
   return (
     <li>
-      <article aria-label={`Proposal: ${p.reason}`} className="rounded-md border border-border p-3 text-[13px]">
+      <article aria-label={`Suggestion: ${p.reason}`} className="rounded-md border border-border p-3 text-[13px]">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="font-medium">{proposalAgent(p.agent_ref)}</span>
           <Badge tone={status.tone}>{status.label}</Badge>
@@ -309,7 +316,7 @@ function ProposalItem({ p, e, names, org, brand }: { p: Proposal; e: Entry; name
         {pending && p.outdated ? (
           <div className="mt-2">
             <InlineAlert tone="warning" title="The entry changed after this was proposed">
-              It can only be rejected now. The agent can propose again on the current version.
+              It can only be rejected now. The AI can suggest it again on the current version.
             </InlineAlert>
           </div>
         ) : null}
@@ -322,20 +329,17 @@ function ProposalItem({ p, e, names, org, brand }: { p: Proposal; e: Entry; name
                 className="flex flex-col gap-2"
               />
             )}
-            <details className="w-full">
-              <summary className="cursor-pointer text-accent">Reject…</summary>
-              <div className="mt-3">
-                <ActionForm
-                  action={decideProposal.bind(null, org, brand, e.id, p.id, false)}
-                  submitLabel="Reject proposal"
-                  variant="secondary"
-                >
-                  <Field id={`reject-note-${p.id}`} label="Why (optional)" hint="The agent's workflow sees it.">
-                    <Input id={`reject-note-${p.id}`} name="note" maxLength={1000} />
-                  </Field>
-                </ActionForm>
-              </div>
-            </details>
+            <Disclosure label="Reject…" openLabel="Reject…" className="w-full">
+              <ActionForm
+                action={decideProposal.bind(null, org, brand, e.id, p.id, false)}
+                submitLabel="Reject suggestion"
+                variant="secondary"
+              >
+                <Field id={`reject-note-${p.id}`} label="Why (optional)" hint="The AI sees your reason.">
+                  <Input id={`reject-note-${p.id}`} name="note" maxLength={1000} />
+                </Field>
+              </ActionForm>
+            </Disclosure>
           </div>
         ) : null}
       </article>

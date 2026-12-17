@@ -17,12 +17,12 @@ export const CONTENT_TONE: Record<string, Tone> = {
 };
 
 export const STATUS_LABEL: Record<string, string> = {
-  draft: "draft",
-  in_review: "in review",
-  in_qa: "in QA",
-  approved: "approved",
-  rejected: "rejected",
-  superseded: "superseded",
+  draft: "Draft",
+  in_review: "In review",
+  in_qa: "Being checked",
+  approved: "Approved",
+  rejected: "Rejected",
+  superseded: "Replaced",
 };
 
 /** Briefs first by what needs a person: in review, drafts, then the rest, newest first. */
@@ -49,6 +49,16 @@ const isoDay = (date: Date): string => date.toISOString().slice(0, 10);
 export function entryWindow(now: Date): { from: string; to: string } {
   return { from: isoDay(new Date(now.getTime() - 7 * DAY)), to: isoDay(new Date(now.getTime() + 180 * DAY)) };
 }
+
+/** What the AI copywriter is doing with a request, in words. */
+export const PRODUCTION_LABEL: Record<string, string> = {
+  requested: "Asked",
+  writing: "Writing",
+  reviewing: "Checking",
+  ready: "Ready",
+  escalated: "Needs a person",
+  failed: "Failed",
+};
 
 export const PRODUCTION_TONE: Record<string, Tone> = {
   requested: "info",

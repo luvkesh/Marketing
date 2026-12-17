@@ -2,6 +2,7 @@ import { Badge, Card, EmptyState, Field, Input, PageHeader, Select, Textarea } f
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { GlossaryTerm } from "@/components/glossary-term";
 import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
 import {
@@ -76,7 +77,7 @@ export default async function Research({
       {reading ? <PollRefresh seconds={3} /> : null}
       <PageHeader
         title="Research"
-        description="Findings about the market, competitors and customers, each citing the sources it rests on and when they were read. A finding's grade can be no stronger than its best source allows. Demo data is badged and never counts as live evidence."
+        description="What you have learned about the market, competitors and customers, each with the sources behind it and when they were read. Demo data is badged and never counts as real evidence."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
         <div className="flex flex-col gap-6">
@@ -98,7 +99,7 @@ export default async function Research({
               Search queries
             </Link>
             <Link href={`${base}/research/questions`} className="text-accent hover:underline">
-              Ask the research agent
+              Ask the AI researcher
             </Link>
           </nav>
           {findings.length === 0 ? (
@@ -128,7 +129,7 @@ export default async function Research({
                   </div>
                   <p className="text-[12px] text-fg-muted">
                     Recorded {day(f.created_at)} by {f.created_by_type === "agent" ? "an agent" : "a person"}
-                    {f.proposed_by_execution_id ? ", proposed by the research agent" : ""}
+                    {f.proposed_by_execution_id ? ", proposed by the AI researcher" : ""}
                   </p>
                   <div>
                     <h3 className="text-[13px] font-medium">Sources</h3>
@@ -236,7 +237,7 @@ export default async function Research({
                 <Field id="summary" label="Finding">
                   <Textarea id="summary" name="summary" required maxLength={5000} />
                 </Field>
-                <Field id="evidence_grade" label="Evidence grade" hint="No stronger than the best source you cite.">
+                <Field id="evidence_grade" label="How strong the evidence is" hint="No stronger than the best source you pick.">
                   <Select id="evidence_grade" name="evidence_grade" defaultValue={cited ? (bestAllowed([cited]) ?? "C") : "C"}>
                     {GRADES.map((g) => (
                       <option key={g} value={g}>
@@ -256,7 +257,7 @@ export default async function Research({
                     ))}
                   </dl>
                 </details>
-                <Field id="relevance" label="Relevance (%)" hint="How much this matters to the brand's objectives, 0 to 100.">
+                <Field id="relevance" label="How much it matters (%)" hint="How much this matters to your goals, 0 to 100.">
                   <Input id="relevance" name="relevance" type="number" min={0} max={100} step={1} required defaultValue={50} />
                 </Field>
                 <fieldset className="flex flex-col gap-2">
@@ -277,8 +278,8 @@ export default async function Research({
               Capture a web page
             </h2>
             <p className="mb-4 text-[13px] text-fg-muted">
-              A public page is read once, if the site&apos;s robots.txt allows it, and kept as it was read: HTML or text,
-              up to 2 MB. Supports grade C at best.
+              A public page is read once, if the site&apos;s <GlossaryTerm id="robots_txt">reading rules</GlossaryTerm> allow it, and
+              kept as it was read, up to 2 MB. Evidence from it is grade C at best.
             </p>
             <ActionForm action={capturePage.bind(null, org, brand)} submitLabel="Capture page" resetOnSuccess>
               <Field id="capture-url" label="Page address">
@@ -317,7 +318,7 @@ export default async function Research({
               Add a reference
             </h2>
             <p className="mb-4 text-[13px] text-fg-muted">
-              A report, article or published statistic you read. Supports grade C at best.
+              A report, article or published figure you read. Evidence from it is grade C at best.
             </p>
             <ActionForm action={addReference.bind(null, org, brand)} submitLabel="Add reference" resetOnSuccess>
               <Field id="ref-title" label="Title">
@@ -332,7 +333,7 @@ export default async function Research({
               <Field id="ref-date" label="Date you read it">
                 <Input id="ref-date" name="retrieved_on" type="date" required defaultValue={today} />
               </Field>
-              <Field id="ref-excerpt" label="Excerpt (optional)">
+              <Field id="ref-excerpt" label="Quote (optional)">
                 <Textarea id="ref-excerpt" name="excerpt" maxLength={4000} />
               </Field>
             </ActionForm>
@@ -343,7 +344,7 @@ export default async function Research({
               Cite a knowledge document
             </h2>
             <p className="mb-4 text-[13px] text-fg-muted">
-              One of the brand&apos;s own documents that passed its checks. Supports grade B at best.
+              One of the brand&apos;s own documents that passed its checks. Evidence from it is grade B at best.
             </p>
             {verified.length === 0 ? (
               <p className="text-[13px] text-fg-muted">
@@ -354,7 +355,7 @@ export default async function Research({
                 .
               </p>
             ) : (
-              <ActionForm action={addDocument.bind(null, org, brand)} submitLabel="Cite document" resetOnSuccess>
+              <ActionForm action={addDocument.bind(null, org, brand)} submitLabel="Add document" resetOnSuccess>
                 <Field id="doc-id" label="Document">
                   <Select id="doc-id" name="document_id" required defaultValue="">
                     <option value="" disabled>
@@ -367,7 +368,7 @@ export default async function Research({
                     ))}
                   </Select>
                 </Field>
-                <Field id="doc-excerpt" label="Excerpt (optional)">
+                <Field id="doc-excerpt" label="Quote (optional)">
                   <Textarea id="doc-excerpt" name="excerpt" maxLength={4000} />
                 </Field>
               </ActionForm>

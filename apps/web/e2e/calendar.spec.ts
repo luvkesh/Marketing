@@ -11,8 +11,8 @@ test("calendar: plan entries linked to an objective and a KPI, see them in every
   await openPage(page, "Goals");
   await page.waitForURL(/\/objectives$/);
   await page.getByLabel("Name", { exact: true }).fill("Revenue growth");
-  await page.getByRole("button", { name: "Create objective" }).click();
-  await expect(page.getByText('Objective "Revenue growth" created.')).toBeVisible();
+  await page.getByRole("button", { name: "Add goal" }).click();
+  await expect(page.getByText('Goal "Revenue growth" added.')).toBeVisible();
 
   await openPage(page, "Campaigns");
   await page.waitForURL(/\/campaigns$/);
@@ -33,8 +33,9 @@ test("calendar: plan entries linked to an objective and a KPI, see them in every
   await plan.getByLabel("Day").fill("2027-01-05");
   await plan.getByLabel("Time").fill("10:00");
   await plan.getByLabel("Channel and format").selectOption({ label: "Instagram carousel" });
-  await plan.getByLabel("Objective it serves").selectOption({ label: "Revenue growth" });
-  await plan.getByLabel("KPI that judges it").selectOption({ label: "Return on ad spend (attributed)" });
+  await plan.getByLabel("Goal it serves").selectOption({ label: "Revenue growth" });
+  await plan.getByLabel("Number that shows if it worked").selectOption({ label: "Return on ad spend (attributed)" });
+  await plan.getByRole("button", { name: "Brief, campaign, theme, customer group and idea" }).click();
   await plan.getByLabel("Campaign").selectOption({ label: "Monsoon (1 Jan 2027 to 31 Jan 2027)" });
   await plan.getByRole("button", { name: "Add to calendar" }).click();
   await expect(plan.getByText('"Hill-station guide" planned.')).toBeVisible();
@@ -44,8 +45,8 @@ test("calendar: plan entries linked to an objective and a KPI, see them in every
   await plan.getByLabel("Day").fill("2027-02-10");
   await plan.getByLabel("Time").fill("18:30");
   await plan.getByLabel("Channel and format").selectOption({ label: "YouTube short" });
-  await plan.getByLabel("Objective it serves").selectOption({ label: "Revenue growth" });
-  await plan.getByLabel("KPI that judges it").selectOption({ label: "Return on ad spend (attributed)" });
+  await plan.getByLabel("Goal it serves").selectOption({ label: "Revenue growth" });
+  await plan.getByLabel("Number that shows if it worked").selectOption({ label: "Return on ad spend (attributed)" });
   await plan.getByLabel("Campaign").selectOption({ label: "Monsoon (1 Jan 2027 to 31 Jan 2027)" });
   await plan.getByRole("button", { name: "Add to calendar" }).click();
   await expect(plan.getByText("The day is outside the campaign's dates.")).toBeVisible();
@@ -93,6 +94,7 @@ test("calendar: plan entries linked to an objective and a KPI, see them in every
   await change.getByLabel("Why it changes").fill("Evening reach is higher");
   await change.getByRole("button", { name: "Save changes" }).click();
   await expect(change.getByText("Saved as version 3.")).toBeVisible();
+  await page.getByRole("button", { name: /^Show every change/ }).click();
   const v3 = page.getByRole("listitem", { name: "Version 3" });
   await expect(v3).toContainText("Changed time · by a person");
   await expect(v3).toContainText("Why: Evening reach is higher");

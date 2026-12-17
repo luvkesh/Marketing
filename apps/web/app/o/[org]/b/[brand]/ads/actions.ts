@@ -16,17 +16,17 @@ const ADS_MESSAGES: Record<string, string> = {
   people_only: "Only a person launches or changes a paid campaign here.",
   not_an_ad_account: "That account does not run paid campaigns.",
   currency_mismatch: "Use the ad account's own currency.",
-  unknown_objective: "The platform has no such objective. Leave it empty for the platform's first.",
+  unknown_objective: "The platform has no such aim (campaign objective). Leave it empty for the platform's first.",
   budget_kind_not_offered: "The platform does not offer that kind of budget.",
   invalid_schedule: "The days do not work: the first day comes before the last, and a campaign runs at most a year.",
-  unknown_data_ref: "A data reference names nothing the organization has.",
+  unknown_data_ref: "One of the numbers under Based on does not exist in your organization.",
   not_a_draft: "Only a draft can be changed, launched or cancelled.",
   checks_failed: "Not every check passes yet. Fix what fails and run the checks again.",
   not_active: "Only an active campaign can be paused.",
   not_paused: "Only a paused campaign can be resumed.",
   not_running: "Only an active or paused campaign's budget changes.",
   campaign_ended: "The campaign's last day has passed.",
-  learning_period: "The platform is still learning: only a pause or a resume changes the campaign until then.",
+  learning_period: "The campaign is still settling in on the platform: only a pause or a resume changes it until then.",
   decision_in_flight: "Another decision on this campaign is still running. Wait for it to finish.",
   budget_unchanged: "That is the budget it has now.",
   not_alerted: "This day raised no alert.",
@@ -83,9 +83,9 @@ export async function launchCampaign(org: string, brand: string, campaign: strin
   if (result.error) return problem(result.error);
   revalidatePath(here);
   const c = result.data;
-  if (c.status === "draft") return { error: c.reason ?? "The Action Gateway did not allow this launch." };
+  if (c.status === "draft") return { error: c.reason ?? "Your rules, AI permissions or budgets did not allow this launch." };
   if (c.launch_state === "awaiting_approval") return { ok: "Waiting for an approval: it launches once someone approves it." };
-  return { ok: "Launching: it is made paused on the platform, read back and then turned on." };
+  return { ok: "Launching: the platform makes it paused, and it is switched on once that is confirmed." };
 }
 
 export async function cancelCampaign(org: string, brand: string, campaign: string, _prev: FormState, form: FormData): Promise<FormState> {
@@ -120,7 +120,7 @@ export async function decideCampaign(
   if (result.error) return problem(result.error);
   revalidatePath(here);
   const d = result.data;
-  if (d.status === "rejected") return { error: d.reason ?? "The Action Gateway did not allow this decision." };
+  if (d.status === "rejected") return { error: d.reason ?? "Your rules, AI permissions or budgets did not allow this decision." };
   if (d.reason) return { ok: `Asked. ${d.reason}` };
   return { ok: "Asked: the platform's campaign is changed and read back next." };
 }

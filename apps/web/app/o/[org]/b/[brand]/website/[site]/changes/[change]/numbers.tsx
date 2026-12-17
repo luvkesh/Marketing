@@ -1,6 +1,7 @@
 import { Badge, Card } from "@mos/ui";
 
 import { platformLabel } from "@/lib/integrations";
+import { kpiName } from "@/lib/kpi-names";
 import { type ChangeNumbers, dayLabel, windowLabel, windowValue } from "@/lib/page-numbers";
 
 /**
@@ -25,7 +26,7 @@ export function BeforeAfter({ found }: { found: ChangeNumbers }) {
           <div className="flex flex-wrap items-center gap-2 text-[13px]">
             <span className="font-medium">{a.display_name}</span>
             <span className="text-fg-muted">{platformLabel(a.platform)}</span>
-            {a.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+            {a.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
           </div>
           {a.reason ? (
             <p className="text-[13px] text-fg-muted">{a.reason}</p>
@@ -45,7 +46,7 @@ export function BeforeAfter({ found }: { found: ChangeNumbers }) {
                     const after = windowValue(v.after);
                     return (
                       <tr key={v.kpi} data-testid={`before-after-${v.kpi}`}>
-                        <td className="px-3 py-2">{v.name}</td>
+                        <td className="px-3 py-2">{kpiName(v.kpi, v.name)}</td>
                         <td
                           className={`px-3 py-2 text-right ${before.available ? "tabular-nums" : "text-[13px] text-fg-muted"}`}
                           data-testid="before"

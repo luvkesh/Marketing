@@ -1,4 +1,4 @@
-import { Badge, Card, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
+import { Badge, Card, Disclosure, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
@@ -65,7 +65,7 @@ export default async function MonthlyPlanPage({ params }: { params: Promise<{ or
             {gateway ? <p className="text-fg-muted">{gateway}</p> : null}
             {p.constraints.length > 0 ? (
               <div>
-                <p className="text-fg-muted">Constraints given to the planner:</p>
+                <p className="text-fg-muted">Rules given to the AI planner:</p>
                 <ul className="list-disc pl-5">
                   {p.constraints.map((c) => (
                     <li key={c}>{c}</li>
@@ -75,7 +75,7 @@ export default async function MonthlyPlanPage({ params }: { params: Promise<{ or
             ) : null}
             {p.review && p.review.issues.length > 0 ? (
               <div>
-                <p className="text-fg-muted">The Brand Guardian found:</p>
+                <p className="text-fg-muted">The AI brand checker found:</p>
                 <ul className="list-disc pl-5">
                   {p.review.issues.map((i) => (
                     <li key={`${i.rule}-${i.excerpt}`}>
@@ -99,7 +99,7 @@ export default async function MonthlyPlanPage({ params }: { params: Promise<{ or
               Items
             </h2>
             {p.items.length === 0 ? (
-              <p className="text-[13px] text-fg-muted">The planner has not drafted any items yet.</p>
+              <p className="text-[13px] text-fg-muted">The AI planner has not drafted any items yet.</p>
             ) : (
               <ol className="flex flex-col gap-2">
                 {[...p.items]
@@ -129,16 +129,13 @@ export default async function MonthlyPlanPage({ params }: { params: Promise<{ or
                 </Field>
               </ActionForm>
             ) : null}
-            <details>
-              <summary className="cursor-pointer text-[13px] text-accent">Reject…</summary>
-              <div className="mt-3">
-                <ActionForm action={decidePlan.bind(null, org, brand, p.id, false)} submitLabel="Reject plan" variant="secondary">
-                  <Field id="reject-note" label="Why (optional)">
-                    <Input id="reject-note" name="note" maxLength={1000} />
-                  </Field>
-                </ActionForm>
-              </div>
-            </details>
+            <Disclosure label="Reject…" openLabel="Reject…">
+              <ActionForm action={decidePlan.bind(null, org, brand, p.id, false)} submitLabel="Reject plan" variant="secondary">
+                <Field id="reject-note" label="Why (optional)">
+                  <Input id="reject-note" name="note" maxLength={1000} />
+                </Field>
+              </ActionForm>
+            </Disclosure>
           </Card>
         ) : null}
       </div>
@@ -149,8 +146,8 @@ export default async function MonthlyPlanPage({ params }: { params: Promise<{ or
 function ItemCard({ i, names, entryHref }: { i: PlanItem; names: Names; entryHref: string | null }) {
   const links = [
     i.campaign_id ? `Campaign: ${names.campaign.get(i.campaign_id) ?? "Unknown"}` : null,
-    i.pillar_key ? `Pillar: ${names.pillar.get(i.pillar_key) ?? i.pillar_key}` : null,
-    i.opportunity_id ? `Opportunity: ${names.opportunity.get(i.opportunity_id) ?? "Unknown"}` : null,
+    i.pillar_key ? `Theme: ${names.pillar.get(i.pillar_key) ?? i.pillar_key}` : null,
+    i.opportunity_id ? `Idea: ${names.opportunity.get(i.opportunity_id) ?? "Unknown"}` : null,
   ].filter(Boolean);
   return (
     <li>
@@ -168,7 +165,7 @@ function ItemCard({ i, names, entryHref }: { i: PlanItem; names: Names; entryHre
           {dayLabel(i.day)} at {i.time} · {placement(i)}
         </p>
         <p className="mt-1">
-          Serves {names.objective.get(i.objective_id) ?? "an unknown objective"}, judged by {names.kpi.get(i.kpi_key) ?? i.kpi_key}
+          Serves {names.objective.get(i.objective_id) ?? "an unknown goal"}, measured by {names.kpi.get(i.kpi_key) ?? i.kpi_key}
           {links.length > 0 ? ` · ${links.join(" · ")}` : ""}
         </p>
         {i.brief ? <p className="mt-1 max-w-prose whitespace-pre-line">{i.brief}</p> : null}

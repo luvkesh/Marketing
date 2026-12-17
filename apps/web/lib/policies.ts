@@ -5,7 +5,7 @@
  */
 import type { components } from "@mos/api-client";
 
-import { words } from "./autonomy";
+import { actionName, departmentName, words } from "./names";
 import { formatMinor, minorToDecimal, toMinor } from "./money";
 
 export type Rule = components["schemas"]["Rule-Output"];
@@ -101,8 +101,8 @@ export function conditionLabel(when: Condition | RuleIn["when"]): string {
 /** Which actions a rule looks at: "every action · every department · every channel · every brand". */
 export function scopeLabel(s: Rule["scope"], brandName: Names): string {
   return [
-    s.action_types.length ? listed(s.action_types) : "every action",
-    s.departments.length ? listed(s.departments.map(words)) : "every department",
+    s.action_types.length ? listed(s.action_types.map(actionName)) : "every action",
+    s.departments.length ? listed(s.departments.map(departmentName)) : "every department",
     s.channels.length ? listed(s.channels) : "every channel",
     s.brand_ids.length ? listed(s.brand_ids.map((id) => brandName(id) ?? "another brand")) : "every brand",
   ].join(" · ");

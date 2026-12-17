@@ -28,26 +28,26 @@ describe("candidateSummary", () => {
 
   it("explains an answer without candidates", () => {
     expect(candidateSummary({ status: "answered", candidates: [] })).toBe(
-      "No candidates: the findings did not support any.",
+      "No ideas: the findings did not support any.",
     );
   });
 
   it("counts the candidates still waiting for a person", () => {
     expect(candidateSummary({ status: "answered", candidates: [candidate(0, "pending")] })).toBe(
-      "1 candidate, 1 waiting for a person",
+      "1 suggested idea, 1 waiting for a person",
     );
     expect(
       candidateSummary({ status: "answered", candidates: [candidate(0, "accepted"), candidate(1, "pending")] }),
-    ).toBe("2 candidates, 1 waiting for a person");
+    ).toBe("2 suggested ideas, 1 waiting for a person");
     expect(
       candidateSummary({ status: "answered", candidates: [candidate(0, "accepted"), candidate(1, "rejected")] }),
-    ).toBe("2 candidates, all decided");
+    ).toBe("2 suggested ideas, all decided");
   });
 });
 
 describe("suggestionTitle", () => {
   it("names the focus, or says all findings were used", () => {
-    expect(suggestionTitle({ focus: "the monsoon" })).toBe("Opportunities about the monsoon");
-    expect(suggestionTitle({ focus: null })).toBe("Opportunities from all findings");
+    expect(suggestionTitle({ focus: "the monsoon" })).toBe("Ideas about the monsoon");
+    expect(suggestionTitle({ focus: null })).toBe("Ideas from all findings");
   });
 });

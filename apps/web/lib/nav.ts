@@ -5,13 +5,15 @@
  * Plain words for business owners as much as marketers (owner, 2026-12-17): labels use
  * everyday words, and each page keeps the words people may know it by in `aliases`, so
  * the search still finds "Integrations" or "Autonomy". Pages sit in a few groups that
- * open as needed (progressive disclosure); Home and Approvals stay at the top.
+ * open as needed (progressive disclosure); Home, Approvals and Ask (the chat assistant) stay
+ * at the top.
  */
 
 /** Lucide icon names; the sidebar maps them to components (functions can't cross to the client). */
 export type NavIcon =
   | "home"
   | "approvals"
+  | "ask"
   | "plan"
   | "create"
   | "reach"
@@ -54,6 +56,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
 export const NAV: readonly NavItem[] = [
   { segment: "home", label: "Home", icon: "home", aliases: ["dashboard", "overview"] },
   { segment: "approvals", label: "Approvals", icon: "approvals", aliases: ["waiting", "review", "decide"] },
+  { segment: "ask", label: "Ask", icon: "ask", aliases: ["assistant", "chat", "help", "conversations"] },
 
   { segment: "objectives", label: "Goals", group: "plan", aliases: ["objectives", "targets", "kpi weights"] },
   { segment: "opportunities", label: "Ideas", group: "plan", aliases: ["opportunities", "topics"] },

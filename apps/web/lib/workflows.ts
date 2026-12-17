@@ -6,6 +6,7 @@ import type { components } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 
 import { formatNanos } from "./costs";
+import { agentName } from "./workforce";
 
 export type RunSummary = components["schemas"]["RunSummaryOut"];
 export type RunDetail = components["schemas"]["RunDetailOut"];
@@ -18,7 +19,7 @@ export const RUN_STATUS_LABEL: Record<RunStatus, string> = {
   all: "All",
   active: "Running",
   held: "Paused or blocked",
-  ended: "Ended",
+  ended: "Finished",
 };
 
 /** Roles with `governance.manage` (mos.iam.permissions); the API checks it again. */
@@ -68,8 +69,27 @@ const TONE: Record<string, Tone> = {
 
 export const stateTone = (state: string): Tone => TONE[state] ?? "neutral";
 
-/** "in_progress" → "In progress", "qa_review" → "QA review". */
+/** Task and run states in everyday words (the state machine's names stay in the API). */
+const STATE_LABEL: Record<string, string> = {
+  qa_review: "Being checked",
+  revision_required: "Needs changes",
+  awaiting_approval: "Waiting for approval",
+  executing: "Running",
+  completed: "Done",
+  measuring: "Measuring results",
+  optimizing: "Being improved",
+  escalated: "Handed over",
+  // Who or what started a run.
+  schedule: "A schedule",
+  event: "Something that happened",
+  manual: "A person",
+  user: "A person",
+};
+
+/** "in_progress" → "In progress", "qa_review" → "Being checked". */
 export function stateLabel(state: string): string {
+  const known = STATE_LABEL[state];
+  if (known) return known;
   const words = state.replaceAll("_", " ").replace(/^qa\b/, "QA");
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
@@ -94,18 +114,18 @@ export function taskCounts(tasks: Record<string, number>): string {
   return `${total} task${total === 1 ? "" : "s"}: ${parts.join(", ")}`;
 }
 
-/** Agent spend in each currency, exact; "No agent spend" when nothing was recorded. */
+/** AI model cost in each currency, exact; "No AI cost" when nothing was recorded. */
 export function spendLabel(costNanos: Record<string, number>): string {
   const entries = Object.entries(costNanos).sort(([a], [b]) => a.localeCompare(b));
-  if (entries.length === 0) return "No agent spend";
+  if (entries.length === 0) return "No AI cost";
   return entries.map(([currency, nanos]) => formatNanos(nanos, currency)).join(" + ");
 }
 
-/** Tasks pin their agent's version ("d10.data_analyst@1"); no agent means a person's task. */
+/** Tasks pin their agent's version ("d10.data_analyst@1" → "Data analyst (AI, version 1)"); none means a person. */
 export function assigneeLabel(agentKey: string | null): string {
   if (!agentKey) return "A person";
   const [id, version] = agentKey.split("@");
-  return version ? `Agent ${id} (version ${version})` : `Agent ${agentKey}`;
+  return version ? `${agentName(id!)} (AI, version ${version})` : `${agentName(agentKey)} (AI)`;
 }
 
 /** Tasks in columns by depth: the first column needs nothing, each later one waits for earlier ones. */
@@ -135,7 +155,7 @@ export function executionLabel(task: RunTask): string | null {
 /** The confirmation shown after pausing or resuming; anything else shows nothing. */
 export function heldMessage(value: string | string[] | undefined): string | null {
   const v = Array.isArray(value) ? value[0] : value;
-  if (v === "paused") return "The run is paused. Its tasks start nothing new until it is resumed.";
-  if (v === "resumed") return "The run is resumed.";
+  if (v === "paused") return "Paused. Its tasks start nothing new until you resume it.";
+  if (v === "resumed") return "Resumed. Its tasks carry on from where they were.";
   return null;
 }

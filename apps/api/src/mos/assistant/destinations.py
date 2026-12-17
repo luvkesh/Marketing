@@ -1,7 +1,8 @@
 """Pages the assistant may send a person to, in plain words (the destination catalogue).
 
 Keys are the web app's brand page segments (``apps/web/lib/nav.ts``) and a few of their
-sub-pages (``apps/web/app/o/[org]/b/[brand]/...``). Roles mirror the navigation: a page
+sub-pages (``apps/web/app/o/[org]/b/[brand]/...``), except Ask: the chat itself, which the
+person is already in. Roles mirror the navigation: a page
 without roles opens for every member. Some pages show one record (a budget, a campaign); a
 record id must have that page's shape, and the reply check also wants the tools to have
 shown it (a model never makes up an id).

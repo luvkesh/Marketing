@@ -1,4 +1,4 @@
-import { Badge, Card, PageHeader } from "@mos/ui";
+import { Badge, Card, PageHeader, Term } from "@mos/ui";
 import Link from "next/link";
 
 import { api, data } from "@/lib/api";
@@ -8,7 +8,7 @@ import {
   type AgentSummary,
   agentName,
   departmentName,
-  RUNTIME_LABEL,
+  departmentTerm,
   VERSION_STATUS,
 } from "@/lib/workforce";
 
@@ -29,9 +29,6 @@ function AgentRow({ agent, href }: { agent: AgentSummary; href: string }) {
         >
           {name}
         </Link>
-        <span className="font-mono text-[12px] text-fg-muted">
-          {agent.id}@{agent.current_version ?? agent.latest_version}
-        </span>
         <Badge tone={VERSION_STATUS[agent.status].tone}>
           {VERSION_STATUS[agent.status].label}
         </Badge>
@@ -45,9 +42,6 @@ function AgentRow({ agent, href }: { agent: AgentSummary; href: string }) {
         {agent.activity.last_run_at
           ? ` · last ${when(agent.activity.last_run_at)}`
           : ""}
-      </p>
-      <p className="text-[12px] text-fg-muted">
-        {RUNTIME_LABEL[agent.runtime_template] ?? agent.runtime_template}
       </p>
     </li>
   );
@@ -81,7 +75,7 @@ export default async function Workforce({
     <>
       <PageHeader
         title="AI team"
-        description="The agents that work for this brand, by department, under the AI CMO. Agents only read and recommend: every external action goes through the Action Gateway, within your autonomy levels and policy rules. Activity covers this brand over the last 30 days."
+        description="The AI helpers that work for this brand, by department, led by the AI CMO. They only read and suggest: anything that reaches the outside world first passes your pauses, AI permissions and rules. Numbers cover this brand over the last 30 days."
       />
       <div className="flex flex-col gap-6">
         <Card
@@ -90,7 +84,7 @@ export default async function Workforce({
           className="flex flex-wrap gap-x-10 gap-y-3 text-sm"
         >
           <div>
-            <p className="text-[13px] text-fg-muted">Active agents</p>
+            <p className="text-[13px] text-fg-muted">AI helpers in use</p>
             <p className="text-lg font-medium">{active}</p>
           </div>
           <div>
@@ -101,18 +95,25 @@ export default async function Workforce({
           </div>
           <div>
             <p className="text-[13px] text-fg-muted">
-              Model spend, last {view.days} days
+              AI cost, last {view.days} days
             </p>
             <p className="text-lg font-medium">{spendLabel(spend)}</p>
           </div>
         </Card>
         <Card role="region" aria-label="AI CMO" className="flex flex-col gap-3">
-          <h2 className="font-medium">AI CMO</h2>
+          <h2 className="font-medium">
+            <Term
+              term="CMO (chief marketing officer)"
+              explanation="The head of marketing: here, the AI that plans the work and hands it out."
+            >
+              AI CMO
+            </Term>
+          </h2>
           <p className="text-[13px] text-fg-muted">
-            Plans the work and hands it to the departments as task graphs.
+            Plans the work and hands it to the departments, step by step.
           </p>
           {view.cmo.length === 0 ? (
-            <p className="text-sm text-fg-muted">No agents yet.</p>
+            <p className="text-sm text-fg-muted">No AI helpers here yet.</p>
           ) : (
             <ul className="grid gap-3 md:grid-cols-2">
               {view.cmo.map((a) => (
@@ -132,14 +133,17 @@ export default async function Workforce({
                 className="flex flex-col gap-3"
               >
                 <h2 className="font-medium">
-                  <span className="mr-2 font-mono text-[12px] text-fg-muted">
-                    {d.code}
-                  </span>
-                  {name}
+                  {departmentTerm(d.key) ? (
+                    <Term term={departmentTerm(d.key)!} explanation={`What marketers call this department (${d.code}).`}>
+                      {name}
+                    </Term>
+                  ) : (
+                    name
+                  )}
                 </h2>
                 {d.agents.length === 0 ? (
                   <p className="text-[13px] text-fg-muted">
-                    No agents yet. They arrive with the phase that needs them.
+                    No AI helpers here yet. They are added as the product grows.
                   </p>
                 ) : (
                   <ul className="flex flex-col gap-3">

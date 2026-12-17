@@ -3,6 +3,7 @@ import { Badge, Card, EmptyState, Field, Input, PageHeader, Select, Textarea } f
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { formatMinor } from "@/lib/money";
+import { human } from "@/lib/objectives";
 
 import { createProduct, importProducts, setProductStatus } from "./actions";
 
@@ -29,14 +30,14 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
     <>
       <PageHeader
         title="Products and services"
-        description="What the business sells, with prices and costs. Margins are calculated here, never estimated; a missing cost shows as unavailable, not zero."
+        description="What the business sells, with prices and costs. The profit on each sale is worked out from them, never guessed: when a cost is missing it shows as not available, not zero."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
         <div className="flex flex-col gap-6">
           <Card className="overflow-x-auto p-0">
             {active.length === 0 ? (
               <div className="p-5">
-                <EmptyState title="No products yet">Add them one by one or import a CSV.</EmptyState>
+                <EmptyState title="No products yet">Add them one by one or import a spreadsheet (CSV).</EmptyState>
               </div>
             ) : (
               <table className="w-full text-sm">
@@ -44,8 +45,10 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
                   <tr>
                     <th className="px-4 py-2 font-medium">Product</th>
                     <th className="px-4 py-2 text-right font-medium">Price</th>
-                    <th className="px-4 py-2 text-right font-medium">Unit cost</th>
-                    <th className="px-4 py-2 text-right font-medium">Gross margin</th>
+                    <th className="px-4 py-2 text-right font-medium">Your cost</th>
+                    <th className="px-4 py-2 text-right font-medium" title="Gross margin: price minus your cost, as a share of the price">
+                      Profit on each sale
+                    </th>
                     <th className="px-4 py-2 font-medium">Availability</th>
                     <th className="px-4 py-2 font-medium" />
                   </tr>
@@ -61,23 +64,23 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
                         </p>
                       </td>
                       <td className="px-4 py-2 text-right tabular-nums">
-                        {p.price_minor === null ? <span className="text-fg-muted">not set</span> : formatMinor(p.price_minor, p.currency)}
+                        {p.price_minor === null ? <span className="text-fg-muted">Not set</span> : formatMinor(p.price_minor, p.currency)}
                       </td>
                       <td className="px-4 py-2 text-right tabular-nums">
-                        {p.unit_cost_minor === null ? <span className="text-fg-muted">not set</span> : formatMinor(p.unit_cost_minor, p.currency)}
+                        {p.unit_cost_minor === null ? <span className="text-fg-muted">Not set</span> : formatMinor(p.unit_cost_minor, p.currency)}
                       </td>
                       <td className="px-4 py-2 text-right tabular-nums">
                         {p.gross_margin?.status === "ok" ? (
                           `${p.gross_margin.value_pct}%`
                         ) : (
-                          <span className="text-[12px] text-fg-muted" title="Calculated only when price and unit cost are known">
-                            unavailable{p.gross_margin?.reason ? `: ${p.gross_margin.reason}` : ""}
+                          <span className="text-[12px] text-fg-muted" title="Worked out only when the price and your cost are known">
+                            Not available{p.gross_margin?.reason ? `: ${p.gross_margin.reason}` : ""}
                           </span>
                         )}
                       </td>
                       <td className="px-4 py-2">
                         <Badge tone={AVAILABILITY_TONE[p.availability as keyof typeof AVAILABILITY_TONE] ?? "neutral"}>
-                          {p.availability.replaceAll("_", " ")}
+                          {human(p.availability)}
                         </Badge>
                       </td>
                       <td className="px-4 py-2 text-right">
@@ -114,7 +117,7 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
           <Card>
             <h2 className="mb-4 font-medium">Add a product</h2>
             <ActionForm action={createProduct.bind(null, org, brand)} submitLabel="Add product" resetOnSuccess>
-              <Field id="sku" label="SKU">
+              <Field id="sku" label="Product code (SKU)" hint="Your own short code for it, e.g. DEL-GOA.">
                 <Input id="sku" name="sku" required maxLength={100} />
               </Field>
               <Field id="name" label="Name">
@@ -130,7 +133,7 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
                 <Field id="price" label="Price">
                   <Input id="price" name="price" inputMode="decimal" placeholder="1299.00" />
                 </Field>
-                <Field id="unit_cost" label="Unit cost">
+                <Field id="unit_cost" label="Your cost">
                   <Input id="unit_cost" name="unit_cost" inputMode="decimal" />
                 </Field>
               </div>
@@ -138,7 +141,7 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
                 <Select id="availability" name="availability" defaultValue="not_applicable">
                   {Object.keys(AVAILABILITY_TONE).map((a) => (
                     <option key={a} value={a}>
-                      {a.replaceAll("_", " ")}
+                      {human(a)}
                     </option>
                   ))}
                 </Select>
@@ -149,10 +152,10 @@ export default async function Catalog({ params }: { params: Promise<{ org: strin
             </ActionForm>
           </Card>
           <Card>
-            <h2 className="mb-1 font-medium">Import a CSV</h2>
+            <h2 className="mb-1 font-medium">Import a spreadsheet</h2>
             <p className="mb-4 text-[13px] text-fg-muted">
-              Columns: sku, name, currency, and optionally category, description, price, unit_cost, availability. Rows with an
-              existing SKU are updated. Any error rejects the whole file.
+              Save the sheet as CSV with these column names: sku, name, currency, and if you have them category, description,
+              price, unit_cost, availability. Rows with a product code already here are updated. Any error rejects the whole file.
             </p>
             <ActionForm action={importProducts.bind(null, org, brand)} submitLabel="Import" variant="secondary" resetOnSuccess>
               <Field id="csv" label="CSV file">

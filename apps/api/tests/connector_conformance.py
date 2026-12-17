@@ -543,6 +543,31 @@ async def check_ads(connector: AdsConnector, account: Account) -> None:
     assert {o.entity_type for o in synced.observations} <= {"ad_campaign"}
 
 
+async def check_external_reply(connector: Connector, account: Account) -> None:
+    """A reply in someone else's community (backlog 6.8.4): found again by its reply id, so
+    an attempt after a lost answer never posts twice; read back with its address."""
+    reply_id = str(uuid4())
+    payload = {"reply_id": reply_id, "thread_ref": "t1", "place": "travel", "text": "Hi."}
+    first = await connector.execute(
+        account, approved("community.external_reply", f"external-reply:{reply_id}:1", **payload)
+    )
+    assert first.status == "succeeded", first
+    again = await connector.execute(
+        account, approved("community.external_reply", f"external-reply:{reply_id}:2", **payload)
+    )
+    assert again.platform_ref == first.platform_ref
+    verified = await connector.verify_execution(
+        account, approved("community.external_reply", **payload), first
+    )
+    assert verified.verified, verified.detail
+    assert verified.url is not None
+    assert verified.url.startswith("https://")
+    with pytest.raises(PermanentError):
+        await connector.execute(
+            account, approved("community.external_reply", **{**payload, "text": " "})
+        )
+
+
 async def check_execute(connector: Connector, account: Account) -> None:
     if connector.profile.ads is not None:
         await check_ads(cast("AdsConnector", connector), account)
@@ -558,6 +583,9 @@ async def check_execute(connector: Connector, account: Account) -> None:
         return
     if connector.profile.whatsapp is not None:
         await check_whatsapp(cast("WhatsAppConnector", connector), account)
+        return
+    if "community.external_reply" in connector.profile.actions:
+        await check_external_reply(connector, account)
         return
     for action_type in connector.profile.actions:
         action = approved(action_type, key=f"conformance-{action_type}")

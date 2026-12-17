@@ -1467,6 +1467,27 @@ export interface paths {
         patch: operations["change_draft_api_v1_orgs__org_id__brands__brand_id__community_drafts__draft_id__patch"];
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-drafts/{draft_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Draft
+         * @description A person other than its writer approves a draft that passed QA, for posting. The same
+         *     key returns the same reply.
+         */
+        post: operations["approve_draft_api_v1_orgs__org_id__brands__brand_id__community_drafts__draft_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/community-platforms": {
         parameters: {
             query?: never;
@@ -1991,6 +2012,81 @@ export interface paths {
         get: operations["list_email_senders_api_v1_orgs__org_id__brands__brand_id__email_senders_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/external-replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List External Replies */
+        get: operations["list_external_replies_api_v1_orgs__org_id__brands__brand_id__external_replies_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/external-replies/{reply_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get External Reply */
+        get: operations["get_external_reply_api_v1_orgs__org_id__brands__brand_id__external_replies__reply_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/external-replies/{reply_id}/post": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post External Reply
+         * @description Post an approved reply now through the Action Gateway (where the platform's API
+         *     allows it), or say why it waits.
+         */
+        post: operations["post_external_reply_api_v1_orgs__org_id__brands__brand_id__external_replies__reply_id__post_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/external-replies/{reply_id}/posted": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Posted
+         * @description A person posted it themselves: the link they paste is recorded.
+         */
+        post: operations["record_posted_api_v1_orgs__org_id__brands__brand_id__external_replies__reply_id__posted_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8303,6 +8399,11 @@ export interface components {
             /** New */
             new: number;
         };
+        /** CommunityApproveIn */
+        CommunityApproveIn: {
+            /** Idempotency Key */
+            idempotency_key: string;
+        };
         /** CommunityDiscoverIn */
         CommunityDiscoverIn: {
             /**
@@ -8381,6 +8482,83 @@ export interface components {
              */
             written_by: "person" | "agent";
         };
+        /** CommunityExternalReplyOut */
+        CommunityExternalReplyOut: {
+            /** Action Request Id */
+            action_request_id: string | null;
+            /** Approved By */
+            approved_by: string | null;
+            /** Attempts */
+            attempts: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Draft Id
+             * Format: uuid
+             */
+            draft_id: string;
+            /** External Id */
+            external_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Integration Account Id */
+            integration_account_id: string | null;
+            /**
+             * Mode
+             * @description api: posted through the Action Gateway; person: a person posts it and pastes the link.
+             * @enum {string}
+             */
+            mode: "api" | "person";
+            /** Posted At */
+            posted_at: string | null;
+            /** Posted By */
+            posted_by: string | null;
+            /** Reason */
+            reason: string | null;
+            /** Requested By */
+            requested_by: string | null;
+            /**
+             * Requester Type
+             * @enum {string}
+             */
+            requester_type: "user" | "agent";
+            /** Routine */
+            routine: boolean;
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "awaiting_approval" | "awaiting_person" | "posted" | "unknown" | "failed";
+            /** Text */
+            text: string;
+            /**
+             * Thread Id
+             * Format: uuid
+             */
+            thread_id: string;
+            /** Url */
+            url: string | null;
+            /** Verified At */
+            verified_at: string | null;
+            /**
+             * Written By
+             * @enum {string}
+             */
+            written_by: "person" | "agent";
+        };
         /** CommunityFoundOut */
         CommunityFoundOut: {
             /**
@@ -8441,6 +8619,14 @@ export interface components {
              * @enum {string}
              */
             realm: "live" | "demo";
+        };
+        /** CommunityPostedIn */
+        CommunityPostedIn: {
+            /**
+             * Url
+             * @description Where you posted it.
+             */
+            url: string;
         };
         /** CommunityQaFinding */
         CommunityQaFinding: {
@@ -19613,6 +19799,43 @@ export interface operations {
             };
         };
     };
+    approve_draft_api_v1_orgs__org_id__brands__brand_id__community_drafts__draft_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommunityApproveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityExternalReplyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     community_platforms_api_v1_orgs__org_id__brands__brand_id__community_platforms_get: {
         parameters: {
             query?: never;
@@ -20788,6 +21011,143 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EmailSenderOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_external_replies_api_v1_orgs__org_id__brands__brand_id__external_replies_get: {
+        parameters: {
+            query?: {
+                thread_id?: string | null;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityExternalReplyOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_external_reply_api_v1_orgs__org_id__brands__brand_id__external_replies__reply_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reply_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityExternalReplyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_external_reply_api_v1_orgs__org_id__brands__brand_id__external_replies__reply_id__post_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reply_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityExternalReplyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_posted_api_v1_orgs__org_id__brands__brand_id__external_replies__reply_id__posted_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reply_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommunityPostedIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityExternalReplyOut"];
                 };
             };
             /** @description Validation Error */

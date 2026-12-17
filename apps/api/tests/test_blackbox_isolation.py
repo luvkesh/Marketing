@@ -87,6 +87,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "calendar-proposals/": "calendar_change_proposal",
     "campaigns/": "campaign",
     "claims/": "approved_claim",
+    "brand-mentions/": "brand_mention",
     "comment-triages/": "community_triage",
     "comments/": "community_comment",
     "community-sources/": "community_source",
@@ -565,6 +566,7 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     draft with its launch decision, two weeks of Search Console query rows with the trend
     signals found in them, a manual sync run and a saved results report."""
     t = await team(client, test_db)
+    owner_sub = t.subs["owner"]
     master = await approved_master(t)
     drafted = await adapt(t, master, channel="x", format="post", copy={"text": MARKER})
     assert drafted.status_code == 201, drafted.text
@@ -591,6 +593,26 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     found = await client.post(f"{t.base}/trends/detect", json={}, headers=auth(t.subs["owner"]))
     assert found.status_code == 200, found.text
     assert found.json()["created"], found.text
+
+    # A community thread that names the brand, read on a twin, and its unlinked mention.
+    brand = await client.get(f"/api/v1/orgs/{t.org}/brands/{t.brand}", headers=auth(owner_sub))
+    assert brand.status_code == 200, brand.text
+    watched = await t.made(
+        "owner",
+        "POST",
+        "/community-sources",
+        {
+            "name": "b-mentions",
+            "platform": "reddit",
+            "realm": "demo",
+            "place": "travel",
+            "terms": [brand.json()["name"]],
+            "rules": {"links_allowed": False, "replies_welcome": True, "ai_replies_allowed": True},
+        },
+    )
+    await t.made("owner", "POST", f"/community-sources/{watched['id']}/discover", {"days": 10})
+    mentioned = await t.made("owner", "POST", "/brand-mentions/find", {})
+    assert mentioned["new"], mentioned
 
     manual = await data_source(client, t.base, t.subs["owner"])
     synced = await upload(client, t.base, t.subs["owner"], manual["id"], [obs("clicks", 10)])

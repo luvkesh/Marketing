@@ -37,6 +37,7 @@ from mos.api.knowledge_routes import router as knowledge_router
 from mos.api.loyalty_routes import router as loyalty_router
 from mos.api.master_content_routes import router as master_content_router
 from mos.api.measurement_routes import router as measurement_router
+from mos.api.mention_routes import router as mention_router
 from mos.api.model_routes import router as model_router
 from mos.api.monthly_plan_routes import router as monthly_plan_router
 from mos.api.objective_routes import router as objective_router
@@ -162,6 +163,7 @@ def create_app(
     app.include_router(publishing_router)
     app.include_router(community_router)
     app.include_router(conversation_router)
+    app.include_router(mention_router)
     app.include_router(contacts_router)
     app.include_router(email_router)
     app.include_router(unsubscribe_router)

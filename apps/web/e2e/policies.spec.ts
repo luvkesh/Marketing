@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 /** An agent asks to publish through the real Action Gateway (apps/api/tests/e2e_seed_approval.py). */
 function agentPublishes(page: Page, text: string): string {
@@ -17,9 +17,9 @@ function agentPublishes(page: Page, text: string): string {
 
 test("policy rules: a rule on trial run only records, enforced it blocks, and each change is a version", async ({ browser }) => {
   const page = await onboard(browser, `policies-${Date.now()}@example.test`, "Rules Co", "Main");
-  await page.getByRole("link", { name: "Policy rules" }).click();
+  await openPage(page, "Rules");
   const current = page.getByRole("region", { name: "Current rules" });
-  await expect(current.getByText("No policy rules yet")).toBeVisible();
+  await expect(current.getByText("No rules yet")).toBeVisible();
 
   // Add a rule: choose the check, fill it in, read it back in words, then save.
   await page.getByRole("link", { name: "Add a rule" }).click();
@@ -69,11 +69,15 @@ test("policy rules: a rule on trial run only records, enforced it blocks, and ea
   await page.getByRole("region", { name: "Review" }).getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Saved as version 3.")).toBeVisible();
   const renamed = current.getByRole("listitem", { name: "No guaranteed returns, ever" });
+  // The id that decisions name is a detail, one click away.
+  await renamed.getByRole("button", { name: "Show details" }).click();
   await expect(renamed).toContainText("rule:never-promise-guaranteed-returns");
 
   await renamed.getByRole("button", { name: "Remove" }).click();
   await expect(page.getByText("Saved as version 4.")).toBeVisible();
-  await expect(current.getByText("No policy rules yet")).toBeVisible();
+  await expect(current.getByText("No rules yet")).toBeVisible();
+  // Earlier versions are folded away until asked for.
+  await page.getByRole("button", { name: "Show version history" }).click();
   const versions = page.getByRole("region", { name: "Versions" });
   await expect(versions.getByRole("row")).toHaveCount(5);
   await expect(versions).toContainText("Added “Never promise guaranteed returns”");
@@ -83,7 +87,7 @@ test("policy rules: a rule on trial run only records, enforced it blocks, and ea
 
   // An earlier version, compared with now, and restored as a new version.
   await versions.getByRole("link", { name: "v2", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Policy rules, version 2" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Rules, version 2" })).toBeVisible();
   const old = page.getByRole("region", { name: "Rules in version 2" }).getByRole("listitem", {
     name: "Never promise guaranteed returns",
   });
@@ -94,6 +98,7 @@ test("policy rules: a rule on trial run only records, enforced it blocks, and ea
   await compared.getByRole("button", { name: "Restore version 2" }).click();
   await expect(page.getByText("Saved as version 5.")).toBeVisible();
   await expect(current.getByRole("listitem", { name: "Never promise guaranteed returns" })).toContainText("Enforced");
+  await page.getByRole("button", { name: "Show version history" }).click();
   await expect(versions).toContainText("Restored version 2");
   expect(agentPublishes(page, "Guaranteed returns on every trip")).toBe("deny");
   await versions.getByRole("link", { name: "v5", exact: true }).click();

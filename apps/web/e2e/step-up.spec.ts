@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 test("spend limits: raising one needs a second factor, lowering does not", async ({ browser }) => {
   const email = `stepup-${Date.now()}@example.test`;
   const page = await onboard(browser, email, "Careful Co", "Main");
-  await page.getByRole("link", { name: "Costs" }).click();
+  await openPage(page, "Costs");
   const limits = page.getByRole("region", { name: "Spend limits" });
   const daily = page.getByRole("region", { name: "Change the daily limit" });
   await expect(daily.getByLabel("Limit (USD)")).toHaveValue("25.00");

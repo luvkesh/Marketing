@@ -22,14 +22,14 @@ export default async function Claims({ params }: { params: Promise<{ org: string
   return (
     <>
       <PageHeader
-        title="Approved claims"
-        description="The only factual claims content may make. A claim needs evidence, or an explicit note that there is none, before a person approves it."
+        title="Approved statements"
+        description="The only facts and promises your content may state about the business. Each needs evidence, or a note that there is none, before a person approves it."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
         <div className="flex flex-col gap-3">
           {claims.length === 0 ? (
             <Card>
-              <EmptyState title="No claims yet">Add claims such as awards, guarantees or price promises.</EmptyState>
+              <EmptyState title="No approved statements yet">Add statements such as awards, guarantees or price promises.</EmptyState>
             </Card>
           ) : null}
           {claims.map((c) => (
@@ -49,18 +49,18 @@ export default async function Claims({ params }: { params: Promise<{ org: string
                     ))}
                   </ul>
                 ) : c.no_evidence_acknowledged ? (
-                  <Badge tone="warning">no evidence (acknowledged)</Badge>
+                  <Badge tone="warning">No evidence (noted)</Badge>
                 ) : (
-                  <Badge tone="warning">evidence missing</Badge>
+                  <Badge tone="warning">Evidence missing</Badge>
                 )}
-                {c.disclosure ? <p className="mt-1">Required disclosure: {c.disclosure}</p> : null}
-                {c.markets.length ? <p className="mt-1">Markets: {c.markets.join(", ")}</p> : null}
+                {c.disclosure ? <p className="mt-1">Small print: {c.disclosure}</p> : null}
+                {c.markets.length ? <p className="mt-1">Countries: {c.markets.join(", ")}</p> : null}
                 {c.valid_from || c.valid_to ? (
                   <p className="mt-1">
                     Valid {c.valid_from ?? "…"} to {c.valid_to ?? "…"}
                   </p>
                 ) : null}
-                {c.decision_note ? <p className="mt-1">Decision note: {c.decision_note}</p> : null}
+                {c.decision_note ? <p className="mt-1">Reviewer&apos;s note: {c.decision_note}</p> : null}
               </div>
               {c.status === "draft" || c.status === "rejected" ? (
                 <div className="flex flex-col gap-3">
@@ -107,7 +107,7 @@ export default async function Claims({ params }: { params: Promise<{ org: string
           ))}
         </div>
         <Card>
-          <h2 className="mb-4 font-medium">New claim</h2>
+          <h2 className="mb-4 font-medium">New statement</h2>
           <ActionForm action={createClaim.bind(null, org, brand)} submitLabel="Save draft" resetOnSuccess>
             <ClaimFields id="new" />
           </ActionForm>

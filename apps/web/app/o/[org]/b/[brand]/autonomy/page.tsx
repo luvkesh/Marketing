@@ -1,14 +1,27 @@
-import { Badge, Button, Card, EmptyState, Field, InlineAlert, Input, PageHeader, Select } from "@mos/ui";
+import { Badge, Button, Card, EmptyState, Field, InlineAlert, Input, PageHeader, Select, Term } from "@mos/ui";
+import { ShieldCheck } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
-import { BEHAVIOUR_LABEL, LEVELS, levelLabel, readProposal, scopeLabel, whereLabel, words } from "@/lib/autonomy";
+import { BEHAVIOUR_LABEL, LEVELS, levelLabel, readProposal, scopeLabel, whereLabel } from "@/lib/autonomy";
+import { actionName, departmentName } from "@/lib/names";
 import { problemState } from "@/lib/form";
 
 import { saveLevel } from "./actions";
 
 const MANAGERS = ["owner", "admin"];
 const when = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" });
+
+/** A level in plain words, with its number and policy name one hover away. */
+function Level({ level }: { level: number }) {
+  const l = LEVELS[level];
+  if (!l) return <>Level {level}</>;
+  return (
+    <Term term={l.term} explanation={l.description}>
+      {l.name}
+    </Term>
+  );
+}
 
 type Search = {
   preview?: string;
@@ -64,14 +77,18 @@ export default async function Autonomy({
   return (
     <>
       <PageHeader
-        title="Autonomy"
-        description={`How much agents may do on their own, by brand, department, channel and action. Wherever nothing is set, agents are at ${levelLabel(overview.default_level)}. For public-facing and financial actions the lowest level that applies wins.`}
+        title="AI permissions"
+        description={`How much the AI may do on its own: for a brand, a department, a channel or one kind of action. Where you set nothing, it is at ${levelLabel(overview.default_level)}. For anything public or to do with money, the most careful setting that applies wins.`}
       />
       {search.saved ? (
         <div className="mb-4">
           <InlineAlert
             tone="success"
-            title={search.changed === "0" ? `Already at L${search.saved}: nothing changed.` : `Level saved: L${search.saved}.`}
+            title={
+              search.changed === "0"
+                ? `Already at ${levelLabel(Number(search.saved))}: nothing changed.`
+                : `Saved: ${levelLabel(Number(search.saved))}.`
+            }
           />
         </div>
       ) : null}
@@ -80,17 +97,18 @@ export default async function Autonomy({
           {preview ? (
             <Card role="region" aria-label="Preview" className="flex flex-col gap-4">
               <h2 className="font-medium">Preview: {scope ? levelLabel(scope.level) : ""}</h2>
+              <p className="text-[13px] text-fg-muted">Nothing is saved until you confirm below.</p>
               {"problem" in preview ? (
                 <InlineAlert tone="danger" title={problemState(preview.problem).error ?? "This change cannot be previewed."} />
               ) : (
                 <>
                   <p className="text-sm text-fg-muted">
                     {scope ? scopeLabel(scope, brandName) : ""}
-                    {preview.found.current_level !== null ? ` · set to L${preview.found.current_level} today` : ""}
+                    {preview.found.current_level !== null ? ` · ${levelLabel(preview.found.current_level)} today` : ""}
                   </p>
                   {preview.found.changes.length === 0 ? (
-                    <InlineAlert tone="info" title="No effective level changes.">
-                      Other settings already decide these actions, so agents would behave exactly as they do now.
+                    <InlineAlert tone="info" title="Nothing would change.">
+                      Other settings already decide these actions, so the AI would work exactly as it does now.
                     </InlineAlert>
                   ) : (
                     <div className="overflow-x-auto">
@@ -109,13 +127,16 @@ export default async function Autonomy({
                               <td className="py-2 pr-3">
                                 {whereLabel(c, brandName, overview.settings)}
                               </td>
-                              <td className="py-2 pr-3 font-mono text-[12px]">{c.action_type}</td>
                               <td className="py-2 pr-3">
-                                L{c.before} · {BEHAVIOUR_LABEL[c.before_behaviour]}
+                                {actionName(c.action_type)}
+                                <span className="block font-mono text-[11px] text-fg-muted">{c.action_type}</span>
+                              </td>
+                              <td className="py-2 pr-3">
+                                {BEHAVIOUR_LABEL[c.before_behaviour]} (L{c.before})
                               </td>
                               <td className="py-2 pr-3">
                                 <span className="flex flex-wrap items-center gap-2">
-                                  L{c.after} · {BEHAVIOUR_LABEL[c.after_behaviour]}
+                                  {BEHAVIOUR_LABEL[c.after_behaviour]} (L{c.after})
                                   {c.unlocks ? <Badge tone="warning">Unlocks</Badge> : null}
                                 </span>
                               </td>
@@ -128,7 +149,9 @@ export default async function Autonomy({
                   {scope ? (
                     <ActionForm
                       action={saveLevel.bind(null, org, brand)}
-                      submitLabel={preview.found.raises ? `Raise to L${scope.level}` : `Save L${scope.level}`}
+                      submitLabel={
+                        preview.found.raises ? `Raise to ${levelLabel(scope.level)}` : `Change to ${levelLabel(scope.level)}`
+                      }
                     >
                       <input type="hidden" name="level" value={scope.level} />
                       <input type="hidden" name="brand_id" value={scope.brand_id ?? ""} />
@@ -137,15 +160,15 @@ export default async function Autonomy({
                       <input type="hidden" name="action_type" value={scope.action_type ?? ""} />
                       <input type="hidden" name="preview_hash" value={preview.found.preview_hash} />
                       <input type="hidden" name="raises" value={preview.found.raises ? "1" : "0"} />
-                      <Field id="reason" label="Reason">
+                      <Field id="reason" label="Reason" hint="Kept with the change, so the team knows why.">
                         <Input id="reason" name="reason" required minLength={3} maxLength={500} />
                       </Field>
                       {preview.found.raises ? (
                         <label className="flex items-start gap-2 text-sm">
                           <input type="checkbox" name="acknowledge" className="mt-1" required />
                           <span>
-                            I have read what this unlocks. Agents will do these actions with less human involvement.
-                            Raising also asks me to confirm it&apos;s me with my second factor.
+                            I have read what this unlocks: the AI will do these actions with less checking by a person.
+                            Raising also asks me to confirm it&apos;s me with my sign-in code.
                           </span>
                         </label>
                       ) : null}
@@ -159,7 +182,12 @@ export default async function Autonomy({
           <Card role="region" aria-label="Current levels" className="overflow-x-auto p-0">
             <h2 className="px-4 pt-4 font-medium">Current levels</h2>
             {overview.settings.length === 0 ? (
-              <EmptyState title={`No levels set: every agent action is ${levelLabel(overview.default_level)}`} />
+              <EmptyState
+                icon={ShieldCheck}
+                title={`Nothing set yet: the AI is at ${levelLabel(overview.default_level)} everywhere`}
+              >
+                Change a level when you are ready to let it do more.
+              </EmptyState>
             ) : (
               <table className="mt-3 w-full text-sm">
                 <thead className="border-y border-border text-left text-[13px] text-fg-muted">
@@ -167,14 +195,16 @@ export default async function Autonomy({
                     <th className="px-4 py-2 font-medium">Applies to</th>
                     <th className="px-4 py-2 font-medium">Level</th>
                     <th className="px-4 py-2 font-medium">Reason</th>
-                    <th className="px-4 py-2 font-medium">Set</th>
+                    <th className="px-4 py-2 font-medium">Since</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
                   {overview.settings.map((s) => (
                     <tr key={s.id}>
                       <td className="px-4 py-2">{scopeLabel(s, brandName)}</td>
-                      <td className="px-4 py-2 whitespace-nowrap">{levelLabel(s.level)}</td>
+                      <td className="px-4 py-2 whitespace-nowrap">
+                        <Level level={s.level} /> (L{s.level})
+                      </td>
                       <td className="px-4 py-2 text-fg-muted">{s.reason ?? ""}</td>
                       <td className="px-4 py-2 whitespace-nowrap">{when(s.created_at)}</td>
                     </tr>
@@ -204,24 +234,34 @@ export default async function Autonomy({
                     <option value="">Every department</option>
                     {departments.map((d) => (
                       <option key={d} value={d}>
-                        {words(d)}
+                        {departmentName(d)}
                       </option>
                     ))}
                   </Select>
                 </Field>
-                <Field id="channel" label="Channel" hint="Optional, for example instagram. Empty means every channel.">
-                  <Input id="channel" name="channel" defaultValue={scope?.channel ?? ""} />
-                </Field>
-                <Field id="action_type" label="Action">
-                  <Select id="action_type" name="action_type" defaultValue={scope?.action_type ?? ""}>
-                    <option value="">Every action</option>
-                    {delegable.map((a) => (
-                      <option key={a.key} value={a.key}>
-                        {a.key}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
+                <details
+                  open={Boolean(scope?.channel || scope?.action_type)}
+                  className="group rounded-md border border-border p-3"
+                >
+                  <summary className="cursor-pointer text-sm font-medium text-accent">
+                    Only one channel or kind of action (optional)
+                  </summary>
+                  <div className="mt-3 flex flex-col gap-3">
+                    <Field id="channel" label="Channel" hint="For example instagram. Empty means every channel.">
+                      <Input id="channel" name="channel" defaultValue={scope?.channel ?? ""} />
+                    </Field>
+                    <Field id="action_type" label="Action">
+                      <Select id="action_type" name="action_type" defaultValue={scope?.action_type ?? ""}>
+                        <option value="">Every action</option>
+                        {delegable.map((a) => (
+                          <option key={a.key} value={a.key}>
+                            {actionName(a.key)}
+                          </option>
+                        ))}
+                      </Select>
+                    </Field>
+                  </div>
+                </details>
                 <Field id="level" label="Level">
                   <Select id="level" name="level" defaultValue={String(scope?.level ?? 2)}>
                     {[1, 2, 3, 4, 5].map((n) => (
@@ -234,21 +274,26 @@ export default async function Autonomy({
                 <Button type="submit" variant="secondary">
                   Preview
                 </Button>
+                <p className="text-[12px] text-fg-muted">Preview shows what changes. Nothing is saved yet.</p>
               </form>
             </Card>
           ) : null}
           <Card role="region" aria-label="Levels">
-            <h2 className="mb-3 font-medium">Levels</h2>
+            <h2 className="mb-3 font-medium">What each level means</h2>
             <dl className="flex flex-col gap-2 text-sm">
               {[1, 2, 3, 4, 5].map((n) => (
-                <div key={n}>
-                  <dt className="font-medium">{levelLabel(n)}</dt>
-                  <dd className="text-fg-muted">{LEVELS[n]!.description}</dd>
+                <div key={n} className="flex gap-3">
+                  <dt className="w-8 shrink-0 font-mono text-[12px] leading-5 text-fg-muted">L{n}</dt>
+                  <dd>
+                    <span className="font-medium">{LEVELS[n]!.name}</span>
+                    <span className="block text-[13px] text-fg-muted">{LEVELS[n]!.description}</span>
+                  </dd>
                 </div>
               ))}
             </dl>
             <p className="mt-3 text-[13px] text-fg-muted">
-              Connecting or disconnecting integrations and changing governance always need a person, at every level.
+              Always a person, at every level: {actionTypes.filter((a) => a.always_human).map((a) => actionName(a.key)).join(", ") || "none"},
+              and changing these controls.
             </p>
           </Card>
         </div>

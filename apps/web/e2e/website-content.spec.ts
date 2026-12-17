@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 import { approvedAdaptation, dayFromNow, marketer, planEntry } from "./studio-helpers";
 
 /** Sends the brand's queued site changes as the SiteChange workflow would (no worker here). */
@@ -22,13 +22,13 @@ test("website content: an approved blog post is drafted as a new page, goes live
 }) => {
   const stamp = Date.now();
   const owner = await onboard(browser, `pages-${stamp}@example.test`, "Pages Co", "Main");
-  await owner.getByRole("link", { name: "Integrations" }).click();
+  await openPage(owner, "Connected accounts");
   await owner.getByLabel("Platform").selectOption({ label: "Simulated WordPress" });
   await owner.getByLabel("Display name").fill("Main site");
   await owner.getByLabel("Account ID").fill(`wp-${stamp}`);
   await owner.getByRole("button", { name: "Connect", exact: true }).click();
   await expect(owner.getByText('Simulated WordPress account "Main site" connected.')).toBeVisible();
-  await owner.getByRole("link", { name: "Website", exact: true }).click();
+  await openPage(owner, "Website");
   await owner.getByLabel("Name", { exact: true }).fill("Main site");
   await owner.getByRole("button", { name: "Add site" }).click();
   await owner.waitForURL(/\/website\/[0-9a-f-]+$/);

@@ -17,7 +17,7 @@ export const LIST_FIELDS = new Set(["tags", "buttons", "posts"]);
 
 export const MODES = [
   { value: "reuse", label: "Reuse as is" },
-  { value: "minor", label: "Minor edits" },
+  { value: "minor", label: "Small edits" },
   { value: "convert", label: "Convert to another form" },
   { value: "redevelop", label: "Rewritten for the channel" },
   { value: "original", label: "Made for the channel" },
@@ -157,7 +157,7 @@ export function mediaRule(limits: Limits): string {
     limits.videos && (one ? "video" : "videos"),
     limits.documents && (one ? "document" : "documents"),
   ].filter(Boolean);
-  if (!kinds.length) return "No media.";
+  if (!kinds.length) return "No pictures.";
   const count = max == null ? (min ? `At least ${min}` : "Any number of") : min === max ? `${max}` : `${min} to ${max}`;
   const names = (limits.images?.types ?? []).map((t) => t.replace("image/", "").toUpperCase());
   const types = names.length

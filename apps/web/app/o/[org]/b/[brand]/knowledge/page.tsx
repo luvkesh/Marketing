@@ -26,7 +26,7 @@ export default async function KnowledgeDocuments({
     <>
       <PageHeader
         title="Knowledge"
-        description="Source documents agents may cite. Every file is type-checked and malware-scanned before it is read."
+        description="Your own documents the AI may quote, such as brochures and FAQs. Every file is checked for its type and for viruses before it is read."
       />
       <KnowledgeTabs base={base} active="" />
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
@@ -42,7 +42,7 @@ export default async function KnowledgeDocuments({
                   <th className="px-4 py-2 font-medium">Document</th>
                   <th className="px-4 py-2 font-medium">Size</th>
                   <th className="px-4 py-2 font-medium">Status</th>
-                  <th className="px-4 py-2 font-medium">Scan</th>
+                  <th className="px-4 py-2 font-medium">Virus check</th>
                   <th className="px-4 py-2 font-medium" />
                 </tr>
               </thead>
@@ -66,7 +66,7 @@ export default async function KnowledgeDocuments({
                     </td>
                     <td className="px-4 py-2">
                       {d.scan_status === "not_scanned" ? (
-                        <Badge tone="warning">not scanned (local)</Badge>
+                        <Badge tone="warning">Not checked (local setup)</Badge>
                       ) : (
                         <Badge tone={d.scan_status === "clean" ? "success" : d.scan_status === "infected" ? "danger" : "neutral"}>
                           {d.scan_status}

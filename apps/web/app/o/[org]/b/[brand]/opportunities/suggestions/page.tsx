@@ -1,4 +1,5 @@
 import { Badge, Card, EmptyState, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
+import { Sparkles } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
@@ -41,12 +42,12 @@ export default async function OpportunitySuggestions({ params }: { params: Promi
     <>
       <p className="mb-2 text-sm">
         <Link href={`${base}/opportunities`} className="text-accent hover:underline">
-          Back to opportunities
+          Back to Ideas
         </Link>
       </p>
       <PageHeader
-        title="Suggestions from the opportunity analyst"
-        description="The opportunity analyst reads the brand's active research findings and proposes content opportunities, each resting on the findings behind it. It never scores them: an opportunity a person accepts is scored in code like any other."
+        title="Ideas from the AI"
+        description="The AI ideas analyst reads your active research findings and suggests ideas, each resting on the findings behind it. You decide which to keep; it never scores them. An idea you accept is scored by the same fixed rules as any other."
       />
       {working ? <PollRefresh seconds={5} /> : null}
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
@@ -55,7 +56,9 @@ export default async function OpportunitySuggestions({ params }: { params: Promi
             Requests
           </h2>
           {asked.length === 0 ? (
-            <EmptyState title="No suggestions yet">Requests and the analyst&rsquo;s candidates appear here, newest first.</EmptyState>
+            <EmptyState title="No suggestions yet" icon={Sparkles}>
+              Ask with the form. Each request and the ideas it brings appear here, newest first.
+            </EmptyState>
           ) : (
             asked.map((s) => <SuggestionCard key={s.id} s={s} href={`${returnTo}/${s.id}`} />)
           )}
@@ -66,26 +69,26 @@ export default async function OpportunitySuggestions({ params }: { params: Promi
             Ask for suggestions
           </h2>
           {!ready ? (
-            <InlineAlert title="The opportunity analyst is not active yet">
-              It needs a passing evaluation on a real model before it can suggest opportunities. Until then, add them on the
-              Opportunities page by hand.{" "}
+            <InlineAlert title="The AI ideas analyst is not active yet">
+              It has to pass its tests on a real model before it can suggest ideas. Until then, add ideas on the Ideas page
+              yourself.{" "}
               <Link href={`${base}/workforce/${ANALYST}`} className="text-accent hover:underline">
-                See the opportunity analyst
+                See it in the AI team
               </Link>
             </InlineAlert>
           ) : findings.length === 0 ? (
             <InlineAlert title="No findings yet">
-              The analyst works from the brand&rsquo;s research findings.{" "}
+              The AI works from your research findings.{" "}
               <Link href={`${base}/research`} className="text-accent hover:underline">
                 Record one first
               </Link>
             </InlineAlert>
           ) : (
-            <ActionForm action={askForSuggestions.bind(null, org, brand)} submitLabel="Ask the opportunity analyst" resetOnSuccess>
+            <ActionForm action={askForSuggestions.bind(null, org, brand)} submitLabel="Ask for ideas" resetOnSuccess>
               <Field
                 id="focus"
                 label="Focus (optional)"
-                hint="A season, product or audience. It reads the 50 most relevant active findings either way."
+                hint="A season, product or customer group. It reads your 50 most relevant active findings either way."
               >
                 <Input id="focus" name="focus" maxLength={500} />
               </Field>

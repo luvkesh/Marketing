@@ -1,7 +1,8 @@
-import { Badge, Card, EmptyState, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
 import { problemState } from "@/lib/form";
 import { platformLabel } from "@/lib/integrations";
@@ -23,8 +24,10 @@ import { PageAccounts } from "./page-accounts";
 import { Vitals } from "./vitals";
 
 /**
- * One site: its pages (protected ones say why), its technical audit, its SEO proposals, Core
- * Web Vitals and page numbers, the changes to its pages and its protected zones.
+ * One site: its pages (protected ones say why), its health check (technical audit), its
+ * search suggestions (SEO proposals), page speed (Core Web Vitals) and page numbers, the
+ * changes to its pages and its protected areas (zones). Each section leads with its state;
+ * how it works waits behind a "How … works" disclosure.
  */
 export default async function SitePage({ params }: { params: Promise<{ org: string; brand: string; site: string }> }) {
   const { org, brand, site: siteId } = await params;
@@ -77,8 +80,8 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
         title={site.name}
         description={
           site.mode === "cms"
-            ? `${site.base_url}, changed through ${site.cms?.name ?? "its CMS"}. ${site.cms?.verified_by ? `A change is verified when the product ${site.cms.verified_by}.` : ""}`
-            : `${site.base_url}. This site has no CMS account: a person changes its pages.`
+            ? `${site.base_url}, changed through ${site.cms?.name ?? "its website editor"}. ${site.cms?.verified_by ? `A change counts as done once the app ${site.cms.verified_by}.` : ""}`
+            : `${site.base_url}. This site has no website editor account connected: a person changes its pages.`
         }
       />
       <p className="mb-4 text-[13px]">
@@ -88,7 +91,7 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
         {site.data_realm === "demo" ? (
           <>
             {" "}
-            · <Badge tone="warning">demo</Badge> Simulated CMS: nothing reaches a real website.
+            · <Badge tone="warning">Demo data</Badge> Simulated website editor: nothing reaches a real website.
           </>
         ) : null}
       </p>
@@ -104,7 +107,7 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
             ) : null}
           </div>
           {pages.error ? (
-            <InlineAlert tone="danger" title={problemState(pages.error).error ?? "The CMS could not be read."} />
+            <InlineAlert tone="danger" title={problemState(pages.error).error ?? "The website editor could not be read."} />
           ) : (
             <ul className="flex flex-col divide-y divide-border" data-testid="pages">
               {pages.data.map((p) => {
@@ -115,7 +118,7 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
                       <span className="font-medium">{p.path}</span>
                       <span>{p.title}</span>
                       <span className="text-fg-muted">{p.kind}</span>
-                      {p.status === "draft" ? <Badge tone="neutral">Draft in the CMS</Badge> : null}
+                      {p.status === "draft" ? <Badge tone="neutral">Draft in your website editor</Badge> : null}
                       {change ? (
                         <Link href={`${base}/${siteId}/changes/${change.id}`}>
                           <Badge tone={CHANGE_STATUS[change.status].tone}>
@@ -126,7 +129,8 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
                     </div>
                     {p.protected && p.zone ? (
                       <span className="text-fg-muted" data-testid="protected-why">
-                        Protected, never changed here: {p.zone.reason} ({zoneText(p.zone)}). Change it in the CMS itself.
+                        Protected, never changed here: {p.zone.reason} ({zoneText(p.zone)}). Change it in your website
+                        editor itself.
                       </span>
                     ) : canWrite && writable.has(p.kind) ? (
                       <Link
@@ -136,7 +140,7 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
                         Change this page
                       </Link>
                     ) : !writable.has(p.kind) ? (
-                      <span className="text-fg-muted">The product does not write {p.kind} pages on this CMS.</span>
+                      <span className="text-fg-muted">This app does not edit {p.kind} pages in this website editor.</span>
                     ) : null}
                   </li>
                 );
@@ -163,16 +167,16 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
         <Card role="region" aria-labelledby="seo" className="mb-4 flex flex-col gap-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="seo" className="font-medium">
-              SEO proposals
+              <GlossaryTerm id="seo">Search suggestions</GlossaryTerm>
             </h2>
             <Link className="text-[13px] text-accent hover:underline" href={`${base}/${siteId}/seo`}>
-              See SEO proposals
+              See search suggestions
             </Link>
           </div>
           <p className="text-[13px] text-fg-muted" data-testid="seo-latest">
             {seo[0]
               ? `Latest: asked ${day(seo[0].created_at)}, ${SEO_STATUS[seo[0].status].label.toLowerCase()}. ${proposalSummary(seo[0])}`
-              : "The SEO strategist proposes titles and descriptions from the audit, Search Console and Core Web Vitals; a person accepts each into a change."}
+              : "The SEO strategist suggests page titles and descriptions for Google from the health check, Google search data and page speed; a person accepts each one into a change."}
           </p>
         </Card>
       ) : null}
@@ -217,11 +221,17 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
       </Card>
 
       <Card className="flex flex-col gap-3" data-testid="zones">
-        <h2 className="font-medium">Protected zones</h2>
+        <h2 className="font-medium">Protected areas</h2>
         <p className="text-[13px] text-fg-muted">
-          The product never changes a page in a zone, for an agent or a person. The defaults and the CMS&apos;s own cannot
-          be removed; you can add zones, and remove the ones you added, after confirming it&apos;s you.
+          Pages here are never changed by this app, for the AI or for a person.
         </p>
+        <Disclosure label="How protected areas work" openLabel="Hide how protected areas work">
+          <p className="text-[13px] text-fg-muted">
+            Checkout, cart, account and legal pages are always protected, and so are the areas your website editor marks.
+            Those cannot be removed. You can add areas by path, and remove the ones you added, after confirming it&apos;s
+            you.
+          </p>
+        </Disclosure>
         <ul className="flex flex-col gap-1 text-[13px]">
           {site.zones.map((z) => (
             <li key={`${z.source}-${z.kind}-${z.pattern}`} className="flex flex-wrap items-center gap-2" data-testid="zone">
@@ -241,11 +251,11 @@ export default async function SitePage({ params }: { params: Promise<{ org: stri
         {canGovern ? (
           <ActionForm
             action={addZone.bind(null, org, brand, siteId)}
-            submitLabel="Add zone"
+            submitLabel="Add protected area"
             resetOnSuccess
             className="flex flex-wrap items-end gap-3"
           >
-            <Field id="pattern" label="Path" hint="For example /offers/** or **/careers.">
+            <Field id="pattern" label="Path" hint="For example /offers/** (everything under /offers) or **/careers.">
               <Input id="pattern" name="pattern" required maxLength={200} />
             </Field>
             <Field id="reason" label="Why">

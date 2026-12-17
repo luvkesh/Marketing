@@ -1,0 +1,86 @@
+"""The public interface of scheduled tasks, for the HTTP routes, the runner and the chat
+assistant. Every function takes a session in a tenant transaction (``tenant_session``) and,
+where something changes, the ``OrgContext`` of the person acting; permissions are checked
+here in code, not by the caller:
+
+- ``create(session, ctx, brand_id, kind=..., params=..., cadence_name=..., time_of_day=...,
+  timezone=None, weekday=None, day_of_month=None, title=None, realm=None)``: needs the kind's
+  permission and the brand; at most ``MAX_ACTIVE`` active tasks per brand.
+- ``pause``, ``resume``, ``remove``, ``run_now``: the kind's permission.
+- ``list_tasks``, ``get``, ``runs_of``, ``list_reports``, ``get_report``: reads; the caller
+  checks read permission (``brand.read`` for tasks, ``analytics.read`` for reports).
+- ``catalogue()``: the kinds with their parameters' JSON schema and the permission each needs;
+  ``can_manage(ctx, brand_id, kind)`` says whether this person may set one up.
+"""
+
+from typing import Any
+
+from mos.scheduled_tasks.cadence import CADENCES, Schedule, describe, next_run
+from mos.scheduled_tasks.kinds import CATALOGUE, Kind, kind_of
+from mos.scheduled_tasks.models import ResultsReport, ScheduledTask, ScheduledTaskRun
+from mos.scheduled_tasks.service import (
+    MAX_ACTIVE,
+    MAX_LIST,
+    can_manage,
+    claim,
+    create,
+    due_orgs,
+    execute,
+    fail,
+    get,
+    get_report,
+    list_reports,
+    list_tasks,
+    pause,
+    remove,
+    resume,
+    run_now,
+    runs_of,
+    schedule_of,
+)
+
+
+def catalogue() -> list[Kind]:
+    return [CATALOGUE[k] for k in sorted(CATALOGUE)]
+
+
+def params_schema(kind: Kind) -> dict[str, Any]:
+    return kind.params.model_json_schema()
+
+
+def schedule_text(task: ScheduledTask) -> str:
+    """When it runs, in words: "every Monday at 09:00 (Asia/Kolkata)"."""
+    return describe(schedule_of(task))
+
+
+__all__ = [
+    "CADENCES",
+    "MAX_ACTIVE",
+    "MAX_LIST",
+    "Kind",
+    "ResultsReport",
+    "Schedule",
+    "ScheduledTask",
+    "ScheduledTaskRun",
+    "can_manage",
+    "catalogue",
+    "claim",
+    "create",
+    "describe",
+    "due_orgs",
+    "execute",
+    "fail",
+    "get",
+    "get_report",
+    "kind_of",
+    "list_reports",
+    "list_tasks",
+    "next_run",
+    "params_schema",
+    "pause",
+    "remove",
+    "resume",
+    "run_now",
+    "runs_of",
+    "schedule_text",
+]

@@ -105,6 +105,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "referral-programmes/": "referral_programme",
     "checkouts/": "checkout",
     "budget-scenarios/": "budget_scenario",
+    "weekly-reviews/": "marketing_review",
     "content-productions/": "content_production",
     "email-campaigns/": "email_campaign",
     "exports/": "data_export",
@@ -666,6 +667,9 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
         {"name": MARKER, "currency": "INR", "plan": [{"channel": "meta_ads", "amount_minor": 1}]},
     )
     assert planned.status_code == 201, planned.text
+    # Last week's marketing review.
+    reviewed = await t.call("viewer", "POST", "/weekly-reviews", {})
+    assert reviewed.status_code == 201, reviewed.text
     return Tenant(t.subs["owner"], t.org, t.brand)
 
 

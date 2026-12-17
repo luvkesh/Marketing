@@ -6065,6 +6065,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/weekly-reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Reviews
+         * @description Newest week first.
+         */
+        get: operations["list_reviews_api_v1_orgs__org_id__brands__brand_id__weekly_reviews_get"];
+        put?: never;
+        /**
+         * Make Review
+         * @description Last whole week's review: 201 when made now, 200 when it was already there.
+         */
+        post: operations["make_review_api_v1_orgs__org_id__brands__brand_id__weekly_reviews_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/weekly-reviews/{review_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Review */
+        get: operations["get_review_api_v1_orgs__org_id__brands__brand_id__weekly_reviews__review_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-broadcasts": {
         parameters: {
             query?: never;
@@ -13452,6 +13493,15 @@ export interface components {
             members: components["schemas"]["MetricValue"];
             points_outstanding: components["schemas"]["MetricValue"];
         };
+        /** MakeIn */
+        MakeIn: {
+            /**
+             * Realm
+             * @default live
+             * @enum {string}
+             */
+            realm: "live" | "demo";
+        };
         /** MarginOut */
         MarginOut: {
             /** Reason */
@@ -17358,6 +17408,25 @@ export interface components {
              */
             start: string;
         };
+        /** ReviewActionOut */
+        ReviewActionOut: {
+            /**
+             * Facts
+             * @description The keys of the facts it rests on.
+             */
+            facts: string[];
+            /** Key */
+            key: string;
+            /**
+             * Page
+             * @description Where to act: a page of the brand, such as approvals.
+             */
+            page: string;
+            /** Title */
+            title: string;
+            /** Why */
+            why: string;
+        };
         /** RevisionOut */
         RevisionOut: {
             /**
@@ -17853,7 +17922,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "results_report" | "trend_check" | "research_question";
+            kind: "results_report" | "trend_check" | "research_question" | "weekly_review";
             /** Kind Name */
             kind_name: string;
             /** Last Run At */
@@ -17924,7 +17993,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "results_report" | "trend_check" | "research_question";
+            kind: "results_report" | "trend_check" | "research_question" | "weekly_review";
             /**
              * Params
              * @description As the kind's params_schema describes.
@@ -17974,7 +18043,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "results_report" | "trend_check" | "research_question";
+            key: "results_report" | "trend_check" | "research_question" | "weekly_review";
             /** Name */
             name: string;
             /** Params Schema */
@@ -18020,7 +18089,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "results_report" | "trend_check" | "research_question";
+            kind: "results_report" | "trend_check" | "research_question" | "weekly_review";
             /** Kind Name */
             kind_name: string;
             /** Last Run At */
@@ -20552,6 +20621,46 @@ export interface components {
             sync_run_id: string | null;
             /** Values */
             values: components["schemas"]["MetricValue"][];
+        };
+        /** WeeklyReviewOut */
+        WeeklyReviewOut: {
+            /** Actions */
+            actions: components["schemas"]["ReviewActionOut"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Facts
+             * @description Each with key, kind, label and its numbers as MetricValue envelopes.
+             */
+            facts: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Method */
+            method: string;
+            /** Timezone */
+            timezone: string;
+            /**
+             * Week End
+             * Format: date
+             */
+            week_end: string;
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
         };
         /** WeightItem */
         WeightItem: {
@@ -34925,6 +35034,110 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OpportunityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_reviews_api_v1_orgs__org_id__brands__brand_id__weekly_reviews_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyReviewOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    make_review_api_v1_orgs__org_id__brands__brand_id__weekly_reviews_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MakeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_review_api_v1_orgs__org_id__brands__brand_id__weekly_reviews__review_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                review_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyReviewOut"];
                 };
             };
             /** @description Validation Error */

@@ -16597,6 +16597,22 @@
         "title": "LoyaltySummaryOut",
         "type": "object"
       },
+      "MakeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "realm": {
+            "default": "live",
+            "enum": [
+              "live",
+              "demo"
+            ],
+            "title": "Realm",
+            "type": "string"
+          }
+        },
+        "title": "MakeIn",
+        "type": "object"
+      },
       "MarginOut": {
         "properties": {
           "reason": {
@@ -26780,6 +26796,44 @@
         "title": "RevenueReport",
         "type": "object"
       },
+      "ReviewActionOut": {
+        "properties": {
+          "facts": {
+            "description": "The keys of the facts it rests on.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Facts",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "page": {
+            "description": "Where to act: a page of the brand, such as approvals.",
+            "title": "Page",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "why",
+          "page",
+          "facts"
+        ],
+        "title": "ReviewActionOut",
+        "type": "object"
+      },
       "RevisionOut": {
         "properties": {
           "changed_by": {
@@ -27857,7 +27911,8 @@
             "enum": [
               "results_report",
               "trend_check",
-              "research_question"
+              "research_question",
+              "weekly_review"
             ],
             "title": "Kind",
             "type": "string"
@@ -28046,7 +28101,8 @@
             "enum": [
               "results_report",
               "trend_check",
-              "research_question"
+              "research_question",
+              "weekly_review"
             ],
             "title": "Kind",
             "type": "string"
@@ -28149,7 +28205,8 @@
             "enum": [
               "results_report",
               "trend_check",
-              "research_question"
+              "research_question",
+              "weekly_review"
             ],
             "title": "Key",
             "type": "string"
@@ -28231,7 +28288,8 @@
             "enum": [
               "results_report",
               "trend_check",
-              "research_question"
+              "research_question",
+              "weekly_review"
             ],
             "title": "Kind",
             "type": "string"
@@ -34669,6 +34727,84 @@
           "sync_run_id"
         ],
         "title": "VitalsReadingOut",
+        "type": "object"
+      },
+      "WeeklyReviewOut": {
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewActionOut"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "facts": {
+            "description": "Each with key, kind, label and its numbers as MetricValue envelopes.",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Facts",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "week_end": {
+            "format": "date",
+            "title": "Week End",
+            "type": "string"
+          },
+          "week_start": {
+            "format": "date",
+            "title": "Week Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "week_start",
+          "week_end",
+          "timezone",
+          "method",
+          "facts",
+          "actions",
+          "data_realm",
+          "created_by",
+          "created_at"
+        ],
+        "title": "WeeklyReviewOut",
         "type": "object"
       },
       "WeightItem": {
@@ -66303,6 +66439,227 @@
         "summary": "Opportunity From Trend",
         "tags": [
           "opportunities"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/weekly-reviews": {
+      "get": {
+        "description": "Newest week first.",
+        "operationId": "list_reviews_api_v1_orgs__org_id__brands__brand_id__weekly_reviews_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 12,
+              "maximum": 52,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WeeklyReviewOut"
+                  },
+                  "title": "Response List Reviews Api V1 Orgs  Org Id  Brands  Brand Id  Weekly Reviews Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Reviews",
+        "tags": [
+          "weekly review"
+        ]
+      },
+      "post": {
+        "description": "Last whole week's review: 201 when made now, 200 when it was already there.",
+        "operationId": "make_review_api_v1_orgs__org_id__brands__brand_id__weekly_reviews_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MakeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Make Review",
+        "tags": [
+          "weekly review"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/weekly-reviews/{review_id}": {
+      "get": {
+        "operationId": "get_review_api_v1_orgs__org_id__brands__brand_id__weekly_reviews__review_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "review_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Review Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Review",
+        "tags": [
+          "weekly review"
         ]
       }
     },

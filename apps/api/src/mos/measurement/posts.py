@@ -148,6 +148,29 @@ async def latest_numbers(
     return out
 
 
+async def newest_snapshot(
+    session: AsyncSession, brand_id: UUID, source: DataSource, post_ref: str
+) -> list[MetricObservation]:
+    """The post's newest lifetime snapshot from the source (every metric read as of its
+    newest day, none superseded), ordered by id; empty when none was read (experiment
+    analysis, backlog 8.1.3)."""
+    newer = aliased(MetricObservation)
+    rows = list(
+        await session.scalars(
+            select(MetricObservation)
+            .where(
+                MetricObservation.brand_id == brand_id,
+                MetricObservation.data_source_id == source.id,
+                MetricObservation.entity_type == POST_ENTITY,
+                MetricObservation.entity_id == post_ref,
+                ~exists().where(newer.supersedes_id == MetricObservation.id),
+            )
+            .order_by(MetricObservation.period_end.desc(), MetricObservation.id)
+        )
+    )
+    return [o for o in rows if o.period_end == rows[0].period_end] if rows else []
+
+
 async def post_metrics(
     session: AsyncSession,
     brand_id: UUID,

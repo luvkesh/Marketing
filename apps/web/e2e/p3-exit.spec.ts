@@ -43,8 +43,8 @@ test("phase 3 exit: research, an opportunity and an approved strategy feed a mon
   await openPage(page, "Goals");
   await page.waitForURL(/\/objectives$/);
   await page.getByLabel("Name", { exact: true }).fill("Bookings");
-  await page.getByRole("button", { name: "Create objective" }).click();
-  await expect(page.getByText('Objective "Bookings" created.')).toBeVisible();
+  await page.getByRole("button", { name: "Add goal" }).click();
+  await expect(page.getByText('Goal "Bookings" added.')).toBeVisible();
   await openPage(page, "Customer groups");
   await page.waitForURL(/\/audiences$/);
   await page.getByLabel("Name", { exact: true }).fill("Weekend explorers");
@@ -72,19 +72,22 @@ test("phase 3 exit: research, an opportunity and an approved strategy feed a mon
 
   // 2. Opportunity: scored in code with a breakdown and the methodology's version; accepted.
   await openPage(page, "Ideas");
-  const add = page.getByRole("region", { name: "New opportunity" });
+  const add = page.getByRole("region", { name: "Add an idea" });
   await add.getByLabel("Topic").fill("Monsoon getaway guides");
   await add.getByRole("checkbox", { name: "Bookings" }).check();
+  await add.getByRole("button", { name: "Add research, risks and ratings" }).click();
   await add.getByRole("checkbox", { name: "Weekend explorers" }).check();
   await add.getByRole("checkbox", { name: "Short trips rise in the rains. (grade C)" }).check();
   await add.getByLabel("Audience fit").selectOption("4");
   await add.getByLabel("Effort").selectOption("2");
   await add.getByLabel("Risk", { exact: true }).selectOption("1");
-  await add.getByRole("button", { name: "Add opportunity" }).click();
+  await add.getByRole("button", { name: "Add idea" }).click();
   await expect(add.getByText(/Added with a score of [\d.]+\./)).toBeVisible();
   const guides = page.getByRole("article", { name: "Monsoon getaway guides" });
+  await guides.getByRole("button", { name: "Show details" }).click();
   await expect(guides.getByRole("row", { name: /^Evidence strength/ })).toBeVisible();
   await expect(guides.getByRole("row", { name: "Demand signal Unavailable: Search demand is not measured yet." })).toBeVisible();
+  await page.getByRole("button", { name: "How the score works" }).click();
   await expect(page.getByText("Scored with opportunity-score@1", { exact: false })).toBeVisible();
   await guides.getByRole("button", { name: "Accept" }).click();
   await expect(guides.getByText("Accepted", { exact: true })).toBeVisible();
@@ -100,7 +103,7 @@ test("phase 3 exit: research, an opportunity and an approved strategy feed a mon
   await draft.getByLabel("To (included)").fill(to);
   await draft.getByLabel("Title").fill("Monsoon half-year");
   await draft.getByLabel("Summary").fill("Lead with monsoon getaways.");
-  await draft.getByLabel("Content pillars").fill("Destinations | 60\nTravel tips | 40");
+  await draft.getByLabel("Main themes").fill("Destinations | 60\nTravel tips | 40");
   await draft.getByRole("checkbox", { name: "Bookings" }).check();
   await draft.getByRole("button", { name: "Save draft" }).click();
   await expect(draft.getByText('Draft "Monsoon half-year" saved as version 1.')).toBeVisible();
@@ -143,8 +146,8 @@ test("phase 3 exit: research, an opportunity and an approved strategy feed a mon
   await page.getByRole("region", { name: "Monthly plans" }).getByRole("link", { name: `Plan for ${plan.month}` }).click();
   const item = page.getByRole("article", { name: "Item: Monsoon guide" });
   await expect(item).toContainText("Serves Bookings");
-  await expect(item).toContainText("Pillar: Destinations");
-  await expect(item).toContainText("Opportunity: Monsoon getaway guides");
+  await expect(item).toContainText("Theme: Destinations");
+  await expect(item).toContainText("Idea: Monsoon getaway guides");
   await page.getByRole("region", { name: "Decide" }).getByRole("button", { name: "Approve and add 2 entries" }).click();
   await expect(page.getByText("On the calendar", { exact: true })).toBeVisible();
 
@@ -156,6 +159,7 @@ test("phase 3 exit: research, an opportunity and an approved strategy feed a mon
   await change.getByLabel("Why it changes").fill("Name the weekend");
   await change.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByRole("heading", { name: "Monsoon weekend guide" })).toBeVisible();
+  await page.getByRole("button", { name: /^Show every change/ }).click();
   await expect(page.getByRole("listitem", { name: "Version 1" })).toContainText(`Why: From the monthly plan for ${plan.month}`);
   const v2 = page.getByRole("listitem", { name: "Version 2" });
   await expect(v2).toContainText("Changed topic · by a person");

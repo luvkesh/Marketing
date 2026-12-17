@@ -30,31 +30,31 @@ test("monthly plans: a person approves the planner's month or rejects an escalat
   await openPage(page, "Goals");
   await page.waitForURL(/\/objectives$/);
   await page.getByLabel("Name", { exact: true }).fill("Bookings");
-  await page.getByRole("button", { name: "Create objective" }).click();
-  await expect(page.getByText('Objective "Bookings" created.')).toBeVisible();
+  await page.getByRole("button", { name: "Add goal" }).click();
+  await expect(page.getByText('Goal "Bookings" added.')).toBeVisible();
 
   // The planner is active (live evaluation of 2026-12-14), so a person may ask it for a month.
   await openPage(page, "Calendar");
   await page.waitForURL(/\/calendar$/);
   const plans = page.getByRole("region", { name: "Monthly plans" });
-  await expect(plans).toContainText("The AI planner drafts a month of entries for a person to approve.");
+  await expect(plans).toContainText("The AI planner drafts a month of entries for you to approve.");
   await plans.getByRole("link", { name: "All monthly plans" }).click();
   await expect(page.getByRole("heading", { name: "Monthly plans", level: 1 })).toBeVisible();
   await expect(page.getByText("No monthly plans yet")).toBeVisible();
   const ask = page.getByRole("region", { name: "Plan a month" });
-  await expect(ask).not.toContainText("The planner is not active yet");
-  await expect(ask.getByRole("button", { name: "Ask the planner" })).toBeVisible();
+  await expect(ask).not.toContainText("The AI planner is not active yet");
+  await expect(ask.getByRole("button", { name: "Ask the AI planner" })).toBeVisible();
 
   // A drafted plan waits for a person at the default autonomy (L1).
   const proposed = planDrafted(page, "proposed");
   expect(proposed.status).toBe("proposed");
   await page.getByRole("link", { name: "Back to the calendar" }).click();
-  await expect(plans).toContainText("One plan waits for a person to approve or reject.");
+  await expect(plans).toContainText("One plan waits for you to approve or reject.");
   await plans.getByRole("link", { name: `Plan for ${proposed.month}` }).click();
   await expect(page.getByRole("heading", { name: `Plan for ${proposed.month}` })).toBeVisible();
   await expect(page.getByText("Waiting for a person", { exact: true })).toBeVisible();
   await expect(page.getByText("Passed the brand review")).toBeVisible();
-  await expect(page.getByText("AI agents only advise here (autonomy level 1), so a person decides.")).toBeVisible();
+  await expect(page.getByText("The AI only advises here (AI permissions level 1), so a person decides.")).toBeVisible();
   const guide = page.getByRole("article", { name: "Item: Monsoon guide" });
   await expect(guide).toContainText("Instagram carousel");
   await expect(guide).toContainText("Serves Bookings");
@@ -69,6 +69,7 @@ test("monthly plans: a person approves the planner's month or rejects an escalat
   await expect(page.getByRole("region", { name: "Decide" })).toHaveCount(0);
   await guide.getByRole("link", { name: "Open entry" }).click();
   await expect(page.getByRole("heading", { name: "Monsoon guide" })).toBeVisible();
+  await page.getByRole("button", { name: /^Show every change/ }).click();
   await expect(page.getByRole("listitem", { name: "Version 1" })).toContainText(
     `Why: From the monthly plan for ${proposed.month}`,
   );

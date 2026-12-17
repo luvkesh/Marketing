@@ -35,6 +35,24 @@ export const Open: Story = {
   ),
 };
 
+/** Optional form fields: a closed panel stays in the page, hidden, so its fields still submit. */
+export const KeepsFormFields: Story = {
+  render: () => (
+    <form className="flex max-w-sm flex-col gap-3">
+      <label className="flex flex-col gap-1 text-sm">
+        Name
+        <input name="name" className="rounded-md border border-border px-2 py-1" />
+      </label>
+      <Disclosure keepMounted label="More options" openLabel="Fewer options">
+        <label className="flex flex-col gap-1 text-sm">
+          Priority
+          <input name="priority" defaultValue="3" className="rounded-md border border-border px-2 py-1" />
+        </label>
+      </Disclosure>
+    </form>
+  ),
+};
+
 /** A plain word with the platform's own term in its tooltip. */
 export const PlainWord: Story = {
   render: () => (

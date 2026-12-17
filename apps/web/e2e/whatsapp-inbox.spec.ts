@@ -49,7 +49,7 @@ test("whatsapp inbox: messages come in, STOP opts out, a reply goes inside the 2
   await question.getByLabel("Reply").fill("Yes: from 2,499 rupees on Saturday.");
   await expect(question.getByLabel("Reply")).toHaveAttribute("maxlength", "4096");
   await question.getByRole("button", { name: "Send reply" }).click();
-  await expect(question.getByText(/^Queued: it goes out through the Action Gateway as you/)).toBeVisible();
+  await expect(question.getByText(/^Queued: it goes out as you once your rules allow it/)).toBeVisible();
   await expect(question.getByTestId("reply").getByText("Sending", { exact: true })).toBeVisible();
   expect(whatsapp(page, "send")).toEqual({ "Yes: from 2,499 rupees on Saturday.": "sent" });
   await page.reload();

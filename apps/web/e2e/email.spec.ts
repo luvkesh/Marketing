@@ -77,7 +77,7 @@ test("email: consented contacts get a campaign in batches, and an unsubscribe li
   await approvedAdaptation(owner, writer, "Five hill stations within two hours of the city, from 2,499 rupees.");
 
   await openPage(writer, "Email");
-  await expect(writer.getByTestId("email-senders")).toContainText("SPF, DKIM and DMARC in place");
+  await expect(writer.getByTestId("email-senders")).toContainText("sender checks in place (SPF, DKIM and DMARC)");
   const form = writer.getByRole("region", { name: "Write a campaign" });
   await form.getByLabel("Name", { exact: true }).fill("Monsoon newsletter");
   await form.getByRole("button", { name: "Write campaign" }).click();
@@ -94,6 +94,7 @@ test("email: consented contacts get a campaign in batches, and an unsubscribe li
   await writer.reload();
   await expect(writer.getByTestId("campaign-status")).toHaveText("Sent");
   await expect(writer.getByTestId("campaign-counts")).toHaveText("3: 3 sent");
+  await writer.getByRole("button", { name: "Show each recipient" }).click();
   await expect(writer.getByTestId("recipients").getByRole("row")).toHaveCount(4);
   // The provider's events, read with the account's sync: every message delivered.
   await expect(writer.getByTestId("campaign-email_delivery_rate")).toContainText("100.00");

@@ -17,30 +17,30 @@ test("analytics: a demo KPI traces to its raw records and never reaches live num
   await expect(account.getByText(/^Synced:/)).toBeVisible();
 
   await openPage(page, "Results");
-  await expect(page.getByText("No KPI selected")).toBeVisible();
-  const form = page.getByRole("region", { name: "Calculate a KPI" });
-  await form.getByLabel("KPI", { exact: true }).selectOption({ value: "ctr" });
+  await expect(page.getByText("No number chosen yet")).toBeVisible();
+  const form = page.getByRole("region", { name: "Check a number" });
+  await form.getByLabel("Number", { exact: true }).selectOption({ value: "ctr" });
   await form.getByLabel("From").fill("2026-11-01");
   await form.getByLabel("To").fill("2026-11-30");
   await form.getByLabel("Data", { exact: true }).selectOption({ value: "demo" });
   await form.getByRole("button", { name: "Calculate" }).click();
   await page.waitForURL(/calculation=/);
 
-  const result = page.getByRole("region", { name: "KPI result" });
+  const result = page.getByRole("region", { name: "Your result" });
   await expect(result.getByText(/^\d+(\.\d+)?%$/)).toBeVisible();
   await expect(result.getByText("Demo data").filter({ visible: true })).toBeVisible();
-  await expect(result.getByText(/Calculated · demo realm/)).toBeVisible();
+  await expect(result.getByText(/Calculated · demo numbers/)).toBeVisible();
 
-  await result.getByRole("button", { name: "Inspect" }).click();
-  const inspector = page.getByRole("dialog", { name: "How Click-through rate was calculated" });
+  await result.getByRole("button", { name: "How it was worked out" }).click();
+  const inspector = page.getByRole("dialog", { name: "Click rate: how it was worked out" });
   await expect(inspector.getByText("clicks / impressions * 100")).toBeVisible();
   await expect(inspector.getByRole("row", { name: /^clicks [\d,]+$/ })).toBeVisible();
   await expect(inspector.getByRole("row", { name: /^impressions [\d,]+$/ })).toBeVisible();
-  await expect(inspector.getByText("Observations (60)")).toBeVisible();
+  await expect(inspector.getByText("Readings from your accounts (60)")).toBeVisible();
   await expect(inspector.getByText(/^SHA-256 [0-9a-f]{64}$/)).toBeVisible();
   await expect(inspector.getByText("Fresh", { exact: true })).toBeVisible();
   await expect(inspector.getByText(/should sync at least every 36 hours\.$/)).toBeVisible();
-  await expect(result.getByText("Stale data")).toHaveCount(0);
+  await expect(result.getByText("Data may be out of date")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(inspector).toBeHidden();
 
@@ -68,10 +68,10 @@ test("analytics: a KPI trend shows each week and opens any point's records", asy
   await expect(account.getByText(/^Synced:/)).toBeVisible();
 
   await openPage(page, "Results");
-  const trend = page.getByRole("region", { name: "KPI trend" });
+  const trend = page.getByRole("region", { name: "Number over time" });
   await expect(trend.getByText("No trend shown")).toBeVisible();
   const filters = page.getByRole("search", { name: "Trend filters" });
-  await filters.getByLabel("Trend KPI").selectOption({ value: "ctr" });
+  await filters.getByLabel("Number to follow").selectOption({ value: "ctr" });
   await filters.getByLabel("Each point is a").selectOption({ value: "week" });
   await filters.getByLabel("Trend from").fill("2026-11-01");
   await filters.getByLabel("Trend to").fill("2026-11-30");
@@ -82,7 +82,7 @@ test("analytics: a KPI trend shows each week and opens any point's records", asy
   // Whole weeks, Monday to Sunday: 1 November is a Sunday, 30 November a Monday.
   await expect(trend.getByText(/By week, Week of 26 Oct 2026 to Week of 30 Nov 2026 · 6 of 6 points available/)).toBeVisible();
   await expect(trend.getByText("Demo data").first()).toBeVisible();
-  const chart = trend.getByRole("img", { name: /^Click-through rate by week, .*: 6 of 6 points available\.$/ });
+  const chart = trend.getByRole("img", { name: /^Click rate by week, .*: 6 of 6 points available\.$/ });
   await expect(chart).toBeVisible();
   await chart.focus();
   await page.keyboard.press("Home");
@@ -91,22 +91,22 @@ test("analytics: a KPI trend shows each week and opens any point's records", asy
   // Only 1 November falls in that week's synced data: it is shown as partial, not as a drop.
   await expect(readout.getByText("Partial: data for 1 of 7 days", { exact: true })).toBeVisible();
 
-  await trend.getByText("Table view").click();
+  await trend.getByRole("button", { name: "Show as a table" }).click();
   await expect(trend.getByRole("row")).toHaveCount(7);
   await expect(trend.getByRole("row", { name: /^Week of 30 Nov 2026/ })).toContainText("Partial: data for 1 of 7 days");
   const week = trend.getByRole("row", { name: /^Week of 2 Nov 2026/ });
   await expect(week.getByText(/^\d+(\.\d+)?%$/)).toBeVisible();
   const shown = await week.getByText(/^\d+(\.\d+)?%$/).innerText();
-  await week.getByRole("button", { name: "Inspect" }).click();
+  await week.getByRole("button", { name: "See details" }).click();
   await page.waitForURL(/trend=ctr.*calculation=|calculation=.*trend=ctr/);
 
   // The stored point is the same number, with its records one click away.
-  const result = page.getByRole("region", { name: "KPI result" });
+  const result = page.getByRole("region", { name: "Your result" });
   await expect(result.getByText(shown, { exact: true })).toBeVisible();
-  await expect(result.getByText(/^2026-11-02 to 2026-11-08 · Calculated · demo realm$/)).toBeVisible();
-  await result.getByRole("button", { name: "Inspect" }).click();
-  const inspector = page.getByRole("dialog", { name: "How Click-through rate was calculated" });
-  await expect(inspector.getByText("Observations (14)")).toBeVisible();
+  await expect(result.getByText(/^2026-11-02 to 2026-11-08 · Calculated · demo numbers$/)).toBeVisible();
+  await result.getByRole("button", { name: "How it was worked out" }).click();
+  const inspector = page.getByRole("dialog", { name: "Click rate: how it was worked out" });
+  await expect(inspector.getByText("Readings from your accounts (14)")).toBeVisible();
   await page.keyboard.press("Escape");
 
   // Live data has nothing for this trend: every point is unavailable, never zero.

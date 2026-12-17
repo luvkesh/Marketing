@@ -3309,8 +3309,25 @@
             "title": "Reason"
           },
           "set_by": {
-            "format": "uuid",
-            "title": "Set By",
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The person who set it; null when set by the system.",
+            "title": "Set By"
+          },
+          "set_by_type": {
+            "description": "system: lowered automatically after an incident (AUTONOMY_POLICY.md \u00a77).",
+            "enum": [
+              "user",
+              "system"
+            ],
+            "title": "Set By Type",
             "type": "string"
           }
         },
@@ -3323,6 +3340,7 @@
           "level",
           "reason",
           "set_by",
+          "set_by_type",
           "created_at"
         ],
         "title": "AutonomyOut",
@@ -9302,6 +9320,117 @@
           "confirm_name"
         ],
         "title": "DeletionIn",
+        "type": "object"
+      },
+      "DemotionChangeOut": {
+        "properties": {
+          "action_type": {
+            "title": "Action Type",
+            "type": "string"
+          },
+          "after": {
+            "title": "After",
+            "type": "integer"
+          },
+          "before": {
+            "title": "Before",
+            "type": "integer"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "department": {
+            "title": "Department",
+            "type": "string"
+          },
+          "setting_id": {
+            "format": "uuid",
+            "title": "Setting Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "department",
+          "channel",
+          "action_type",
+          "before",
+          "after",
+          "setting_id"
+        ],
+        "title": "DemotionChangeOut",
+        "type": "object"
+      },
+      "DemotionOut": {
+        "properties": {
+          "brand_id": {
+            "format": "uuid",
+            "title": "Brand Id",
+            "type": "string"
+          },
+          "changes": {
+            "description": "One per place lowered; empty when every place was already at L1.",
+            "items": {
+              "$ref": "#/components/schemas/DemotionChangeOut"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "trigger_kind": {
+            "enum": [
+              "policy_incident",
+              "spend_discrepancy",
+              "negative_outcomes",
+              "integration_anomaly"
+            ],
+            "title": "Trigger Kind",
+            "type": "string"
+          },
+          "trigger_ref": {
+            "description": "The incident, as <entity>:<id>.",
+            "title": "Trigger Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "brand_id",
+          "trigger_kind",
+          "trigger_ref",
+          "evidence",
+          "reason",
+          "changes",
+          "created_at"
+        ],
+        "title": "DemotionOut",
         "type": "object"
       },
       "DepartmentOut": {
@@ -51566,6 +51695,59 @@
           }
         ],
         "summary": "Set Autonomy",
+        "tags": [
+          "governance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/governance/autonomy/demotions": {
+      "get": {
+        "description": "Automatic one-level demotions, newest first (at most 100): each incident, what it\nrests on and what it lowered (AUTONOMY_POLICY.md \u00a77). Members limited to some brands\nsee those brands' only.",
+        "operationId": "list_demotions_api_v1_orgs__org_id__governance_autonomy_demotions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DemotionOut"
+                  },
+                  "title": "Response List Demotions Api V1 Orgs  Org Id  Governance Autonomy Demotions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Demotions",
         "tags": [
           "governance"
         ]

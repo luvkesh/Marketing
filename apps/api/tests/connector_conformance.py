@@ -277,6 +277,19 @@ async def check_site(connector: SiteConnector, account: Account) -> None:
     listed = [e for e in sitemap.entries if e.loc == page.url]
     assert len(listed) == 1, "the sitemap lists a new page once"
     assert listed[0].lastmod is not None
+    if "website.indexnow_notify" in connector.profile.actions:
+        # IndexNow (6.9.4): the key file is served at the root, then the endpoint is told.
+        assert website.key_files
+        key = "conformance-key-0001"
+        notify = replace(
+            approved("website.indexnow_notify", key="conformance-indexnow"),
+            payload={"urls": [page.url], "key": key},
+        )
+        told = await connector.execute(account, notify)
+        assert told.status == "succeeded", told
+        assert (await connector.verify_execution(account, notify, told)).verified
+        served = await connector.fetch_public(account, f"/{key}.txt")
+        assert (served.status_code, served.body.strip()) == (200, key)
 
     def update(key: str, base: str, changed: Mapping[str, str]) -> ApprovedAction:
         return approved(
@@ -550,6 +563,31 @@ async def check_ads(connector: AdsConnector, account: Account) -> None:
     assert {o.entity_type for o in synced.observations} <= {"ad_campaign"}
 
 
+async def check_sitemap_submit(connector: Connector, account: Account) -> None:
+    """Search Console (6.9.4): resubmitting the property's sitemap is verified by Search
+    Console listing it as submitted since the send; sending it again is harmless; a sitemap
+    off the property is refused."""
+    assert connector.profile.channel == "organic_search"
+    sitemap = f"https://{account.account_ref}/sitemap.xml"
+    since = datetime.now(UTC).isoformat()
+    action = approved(
+        "website.sitemap_submit", key="conformance-sitemap", sitemap_url=sitemap,
+        submitted_after=since,
+    )  # fmt: skip
+    first = await connector.execute(account, action)
+    assert first.status == "succeeded", first
+    assert first.platform_ref == sitemap
+    again = await connector.execute(account, action)
+    assert again.platform_ref == first.platform_ref
+    verified = await connector.verify_execution(account, action, first)
+    assert verified.verified, verified.detail
+    elsewhere = approved(
+        "website.sitemap_submit", key="conformance-elsewhere",
+        sitemap_url="https://elsewhere.example/sitemap.xml", submitted_after=since,
+    )  # fmt: skip
+    await _refused(cast("SiteConnector", connector), account, elsewhere)
+
+
 async def check_execute(connector: Connector, account: Account) -> None:
     if connector.profile.ads is not None:
         await check_ads(cast("AdsConnector", connector), account)
@@ -565,6 +603,9 @@ async def check_execute(connector: Connector, account: Account) -> None:
         return
     if connector.profile.whatsapp is not None:
         await check_whatsapp(cast("WhatsAppConnector", connector), account)
+        return
+    if "website.sitemap_submit" in connector.profile.actions:
+        await check_sitemap_submit(connector, replace(account, account_ref="conformance.example"))
         return
     for action_type in connector.profile.actions:
         action = approved(action_type, key=f"conformance-{action_type}")

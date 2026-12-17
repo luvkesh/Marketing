@@ -177,6 +177,15 @@ async def get(
     return row
 
 
+# A message and the reply waiting for it are written at the same moment, and two UUIDv7 ids
+# made in the same millisecond are in no particular order: a reply comes after its message.
+_IN_ORDER: Final = (
+    AssistantMessage.created_at,
+    AssistantMessage.reply_to_id.is_not(None),
+    AssistantMessage.id,
+)
+
+
 async def messages(
     session: AsyncSession, ctx: OrgContext, conversation: AssistantConversation
 ) -> list[AssistantMessage]:
@@ -186,7 +195,7 @@ async def messages(
     rows = await session.scalars(
         select(AssistantMessage)
         .where(AssistantMessage.conversation_id == conversation.id)
-        .order_by(AssistantMessage.created_at, AssistantMessage.id)
+        .order_by(*_IN_ORDER)
     )
     return list(rows)
 
@@ -322,7 +331,7 @@ async def pending_turn(session: AsyncSession, reply_id: UUID) -> Turn | None:
             AssistantMessage.created_at < asked.created_at,
             AssistantMessage.text.is_not(None),
         )
-        .order_by(AssistantMessage.created_at.desc(), AssistantMessage.id.desc())
+        .order_by(*(column.desc() for column in _IN_ORDER))
         .limit(HISTORY)
     )
     return Turn(conversation, asked, reply, list(reversed(list(earlier))))

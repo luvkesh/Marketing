@@ -8,8 +8,8 @@ failed, with the page to open, the proposals waiting for the person and what the
 dropped. At most one pending reply per conversation (partial unique index). Rows are not
 deleted by the app; the organization purge removes them.
 
-Revision ID: 0095
-Revises: 0094
+Revision ID: 0098
+Revises: 0097
 """
 
 import sqlalchemy as sa
@@ -18,8 +18,8 @@ from sqlalchemy.dialects import postgresql
 
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
-revision = "0095"
-down_revision = "0094"
+revision = "0098"
+down_revision = "0097"
 branch_labels = None
 depends_on = None
 

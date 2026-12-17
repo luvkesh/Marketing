@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
+from mos.api.ad_review_routes import router as ad_review_router
 from mos.api.adaptation_production_routes import router as adaptation_production_router
 from mos.api.adaptation_routes import router as adaptation_router
 from mos.api.admin_routes import router as admin_router
@@ -153,6 +154,7 @@ def create_app(
     app.include_router(whatsapp_router)
     app.include_router(whatsapp_broadcast_router)
     app.include_router(ads_router)
+    app.include_router(ad_review_router)
     app.include_router(budget_router)
     app.include_router(spend_check_router)
     app.include_router(format_router)

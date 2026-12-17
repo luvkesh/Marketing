@@ -100,3 +100,15 @@ async def campaign_kpi(
         # Settled only once every day of the run is past the source's settlement window.
         value.provisional = last + timedelta(days=source.settlement_days) >= today
     return CampaignValue(value, reported, days, sorted(used))
+
+
+# What an ad account's sync stores per campaign and day (the twins and connectors).
+CAMPAIGN_METRICS = frozenset({"spend", "impressions", "clicks"})
+
+
+def campaign_kpis() -> list[str]:
+    """Registry KPIs that a campaign's own numbers give, so a decision about it can be
+    judged on them (``campaign_kpi``)."""
+    return sorted(
+        k.key for k in registry().latest() if k.inputs and set(k.inputs) <= CAMPAIGN_METRICS
+    )

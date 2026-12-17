@@ -2,10 +2,10 @@
 agent version uses it; a new shape is a new contract version."""
 
 from datetime import date, datetime
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Confidence = Literal["low", "medium", "high"]
 
@@ -665,6 +665,80 @@ class SeoProposals(_Contract):
     confidence: Confidence
 
 
+# --- d8.media_buyer (backlog 7.4.4) ---------------------------------------------------------
+
+MediaKind = Literal["pause", "resume", "budget_change"]
+
+
+class MediaCampaign(_Contract):
+    """A running campaign as it was when a person asked; spend, KPIs, earlier decisions and
+    budgets are read with the agent's tools."""
+
+    ref: str = Field(pattern=r"^ad_campaign:[0-9a-f-]{36}$")
+    name: str = Field(min_length=1, max_length=200)
+    channel: str = Field(max_length=40)
+    objective: str = Field(max_length=60)
+    hypothesis: str = Field(max_length=2_000)
+    status: Literal["active", "paused"]
+    # While the platform learns, only a pause or a resume is allowed.
+    learning: bool
+    budget_kind: Literal["daily", "lifetime"]
+    budget_minor: int = Field(gt=0)
+    currency: str = Field(pattern=r"^[A-Z]{3}$")
+    first_day: date
+    last_day: date
+    # The ad account's today, in its time zone.
+    today: date
+    kpi_key: str = Field(max_length=80)
+    # KPIs the product can judge an outcome on from the platform's numbers.
+    kpis: list[str] = Field(min_length=1, max_length=20)
+
+
+class MediaReviewRequest(_Contract):
+    brand_name: str = Field(min_length=1, max_length=200)
+    campaigns: list[MediaCampaign] = Field(min_length=1, max_length=10)
+    # The routine limit on a budget change, in percent of the current budget; a larger
+    # proposal is flagged for the person who decides.
+    max_change_percent: int = Field(ge=1, le=100)
+
+
+class ProposedOutcome(_Contract):
+    kpi_key: str = Field(min_length=1, max_length=80)
+    direction: Literal["increase", "decrease", "at_most", "at_least"]
+    change_percent: int | None = Field(default=None, ge=1, le=1000)
+    target: str | None = Field(default=None, pattern=r"^-?[0-9]{1,15}(\.[0-9]{1,6})?$")
+    within_days: int = Field(ge=1, le=90)
+
+    @model_validator(mode="after")
+    def _measure(self) -> Self:
+        relative = self.direction in ("increase", "decrease")
+        if relative and (self.change_percent is None or self.target is not None):
+            raise ValueError("an increase or decrease gives change_percent, not a target")
+        if not relative and (self.target is None or self.change_percent is not None):
+            raise ValueError("at_most and at_least give a target, not change_percent")
+        return self
+
+
+class ProposedDecision(_Contract):
+    """A decision for a person to approve or reject; the agent never asks for it itself."""
+
+    campaign_ref: str = Field(min_length=1, max_length=60)
+    kind: MediaKind
+    # A budget change only: the new budget, of the campaign's kind, in minor units.
+    budget_minor: int | None = Field(default=None, gt=0, le=10**15)
+    rationale: str = Field(min_length=10, max_length=600)
+    # What it rests on, as the tools showed it (spend:, observation:, ad_campaign:, kpi:).
+    data_refs: list[str] = Field(min_length=1, max_length=10)
+    expected_outcome: ProposedOutcome
+    confidence: Confidence
+
+
+class MediaDecisionProposals(_Contract):
+    proposals: list[ProposedDecision] = Field(default_factory=list, max_length=10)
+    gaps: list[str] = Field(default_factory=list, max_length=5)
+    confidence: Confidence
+
+
 CONTRACTS: dict[str, type[BaseModel]] = {
     "data_analyst.request@1": AnalysisRequest,
     "data_analyst.narrative@1": AnalysisNarrative,
@@ -690,4 +764,6 @@ CONTRACTS: dict[str, type[BaseModel]] = {
     "community.triage@1": CommunityTriage,
     "website.seo_request@1": SeoRequest,
     "website.seo_proposals@1": SeoProposals,
+    "paid_media.review_request@1": MediaReviewRequest,
+    "paid_media.decision_proposals@1": MediaDecisionProposals,
 }

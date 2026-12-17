@@ -614,6 +614,33 @@ class SeoSuggestionReport(BaseModel):
     reason: str | None = None
 
 
+class AdReviewRequest(BaseModel):
+    """Propose decisions about a brand's running campaigns (``AdReview``, 7.4.4)."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    review_id: UUID
+
+    @property
+    def workflow_id(self) -> str:
+        return f"ad-review:{self.review_id}"
+
+
+class AdReviewStep(BaseModel):
+    """What runs next: the paid media agent's task, or nothing."""
+
+    next: Literal["propose", "done"]
+    task_id: UUID | None = None
+    status: str
+    reason: str | None = None
+
+
+class AdReviewReport(BaseModel):
+    review_id: UUID
+    status: str
+    reason: str | None = None
+
+
 PUBLICATION_CHANGED = "publication_changed"
 
 

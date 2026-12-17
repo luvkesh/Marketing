@@ -20,6 +20,7 @@ with workflow.unsafe.imports_passed_through():
         AdDecisionActivities,
         AdDecisionCheckActivities,
         AdOutcomesActivities,
+        AdReviewActivities,
         AgentActivities,
         ApprovalActivities,
         AuditActivities,
@@ -80,6 +81,9 @@ with workflow.unsafe.imports_passed_through():
         AdDecisionRequest,
         AdOutcomesReport,
         AdOutcomesRequest,
+        AdReviewReport,
+        AdReviewRequest,
+        AdReviewStep,
         AgentTaskReport,
         AgentTaskRequest,
         ApprovalOutcome,
@@ -1015,6 +1019,44 @@ class SeoSuggestionWorkflow:
         return SeoSuggestionReport(
             suggestion_id=request.suggestion_id, status=step.status, reason=step.reason
         )
+
+
+AD_REVIEW_FAILED = "The paid media review workflow failed. Ask the agent again."
+
+
+@workflow.defn(name="AdReview")
+class AdReviewWorkflow:
+    """Proposes decisions about a brand's running campaigns (ad_review.py, backlog 7.4.4),
+    started by the outbox relay under ``request.workflow_id``: the paid media agent reads
+    their spend, KPIs, decisions and budgets with its tools, and each proposal waits for a
+    person to approve or reject it. A step that fails fails the review, so a person can ask
+    again."""
+
+    @workflow.run
+    async def run(self, request: AdReviewRequest) -> AdReviewReport:
+        try:
+            step: AdReviewStep = await workflow.execute_activity_method(
+                AdReviewActivities.prepare,
+                request,
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            if step.next == "propose" and step.task_id is not None:
+                await _agent_task(request.org_id, step.task_id)
+                step = await workflow.execute_activity_method(
+                    AdReviewActivities.record,
+                    args=[request, step.task_id],
+                    start_to_close_timeout=DB_TIMEOUT,
+                    retry_policy=DB_RETRY,
+                )
+        except (ActivityError, ChildWorkflowError):
+            step = await workflow.execute_activity_method(
+                AdReviewActivities.fail,
+                args=[request, AD_REVIEW_FAILED],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+        return AdReviewReport(review_id=request.review_id, status=step.status, reason=step.reason)
 
 
 PROFILE_DRAFT_FAILED = "The guideline drafting workflow failed. Ask again."

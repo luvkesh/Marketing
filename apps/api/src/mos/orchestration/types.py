@@ -912,6 +912,8 @@ class AdOutcomesRequest(BaseModel):
 class AdOutcomesReport(BaseModel):
     evaluated: int
     waiting: int
+    # Optimization decisions whose ad decision's outcome was copied onto them (8.2.3).
+    optimization_evaluated: int = 0
 
 
 class SpendCheckRequest(BaseModel):

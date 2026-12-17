@@ -213,9 +213,9 @@ test("ads: a traffic campaign shows its ad group, whom it reaches and its ad wit
   await owner.getByRole("button", { name: "Upload", exact: true }).click();
   await expect(owner.getByText("Uploaded and checked.")).toBeVisible({ timeout: 30_000 });
   await owner.getByTestId("asset").filter({ hasText: "Hill station" }).getByRole("link", { name: "Hill station" }).click();
-  await owner.getByText("Record a licence").click();
-  await owner.getByRole("button", { name: "Record licence" }).click();
-  await expect(owner.getByText("Licence recorded.")).toBeVisible();
+  await owner.getByText("Record the right to use").click();
+  await owner.getByRole("button", { name: "Save right to use" }).click();
+  await expect(owner.getByText("Right to use saved.")).toBeVisible();
 
   await planEntry(owner, "Monsoon getaways", "LinkedIn post", dayFromNow(30));
   const writer = await marketer(browser, owner, `adsets-writer-${stamp}@example.test`);
@@ -226,8 +226,8 @@ test("ads: a traffic campaign shows its ad group, whom it reaches and its ad wit
   await plan.getByLabel("Day").fill(dayFromNow(31));
   await plan.getByLabel("Time").fill("10:00");
   await plan.getByLabel("Channel and format").selectOption({ label: "LinkedIn post" });
-  await plan.getByLabel("Objective it serves").selectOption({ label: "Revenue growth" });
-  await plan.getByLabel("KPI that judges it").selectOption({ label: "Return on ad spend (attributed)" });
+  await plan.getByLabel("Goal it serves").selectOption({ label: "Revenue growth" });
+  await plan.getByLabel("Number that shows if it worked").selectOption({ label: "Return on ad spend (attributed)" });
   await plan.getByRole("button", { name: "Add to calendar" }).click();
   await expect(plan.getByText('"Misty mornings" planned.')).toBeVisible();
   await approvedAdaptation(owner, writer, "Misty mornings two hours away, from 2,999 rupees.", ["Hill station"]);
@@ -236,8 +236,9 @@ test("ads: a traffic campaign shows its ad group, whom it reaches and its ad wit
   await openPage(writer, "Ads");
   const draft = writer.getByRole("region", { name: "Draft a campaign" });
   await draftCampaign(writer, "Toy trains", 10);
-  await draft.getByLabel("Creative").selectOption({ label: "linkedin post: Toy trains to the hills, from 2,499 rupees." });
-  await draft.getByLabel("Objective (optional)").fill("OUTCOME_TRAFFIC");
+  await draft.getByLabel("Ad content").selectOption({ label: "linkedin post: Toy trains to the hills, from 2,499 rupees." });
+  await draft.getByText("Who sees the ads and what they aim for").click();
+  await draft.getByLabel("What the ads should achieve (optional)").fill("OUTCOME_TRAFFIC");
   await draft.getByLabel("Where the ad links to").fill("https://example.com/hills");
   await draft.getByLabel("Languages (optional)").fill("en");
   await fillDecision(draft, "Toy-train posts drew the most saves this month; test them as ads.", "Is at most", "12.50");
@@ -296,7 +297,7 @@ test("ads: a traffic campaign shows its ad group, whom it reaches and its ad wit
   await expect(decisions.last().getByTestId("ad-decision-change")).toHaveText(
     "A new ad shows linkedin post: Misty mornings two hours away, from 2,999 rupees. (was linkedin post: Toy trains to the hills, from 2,499 rupees.)",
   );
-  await expect(decisions.last()).toContainText("Expected: CPC is at most 10 within 7 days");
+  await expect(decisions.last()).toContainText("Expected: Cost per click is at most 10 within 7 days");
 
   // Who sees it: women 25 to 44 in India and the UAE.
   await decide.getByLabel("Decision").selectOption({ label: "Change who sees it" });

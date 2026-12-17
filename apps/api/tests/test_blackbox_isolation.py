@@ -50,6 +50,8 @@ from tests.test_calendar import team
 from tests.test_channel_adaptations import adapt, approved_master
 from tests.test_email_campaigns import campaign as email_campaign
 from tests.test_email_campaigns import email_adaptation
+from tests.test_metric_anomalies import SPIKE as ANOMALY_DAY
+from tests.test_metric_anomalies import history as anomaly_history
 from tests.test_publications import approved_adaptation, connect, schedule
 from tests.test_whatsapp_templates import broadcast as wa_broadcast
 from tests.test_whatsapp_templates import submit as submit_template
@@ -120,6 +122,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "seo-suggestions/": "seo_suggestion",
     "zones/": "site_zone",
     "spend-checks/": "spend_check",
+    "anomalies/": "metric_anomaly",
     "strategies/": "marketing_strategy",
     "whatsapp-broadcasts/": "whatsapp_broadcast",
     "whatsapp-templates/": "whatsapp_template",
@@ -556,6 +559,10 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles) -> Tenant:
     manual = await data_source(client, t.base, t.subs["owner"])
     synced = await upload(client, t.base, t.subs["owner"], manual["id"], [obs("clicks", 10)])
     assert synced.status_code == 201, synced.text
+    # Six weeks of steady sessions, then a spike: one metric_anomaly (backlog 8.3.1).
+    spike = [*anomaly_history(), obs("sessions", 400, ANOMALY_DAY)]
+    unusual = await upload(client, t.base, t.subs["owner"], manual["id"], spike)
+    assert unusual.status_code == 201, unusual.text
     return Tenant(t.subs["owner"], t.org, t.brand)
 
 

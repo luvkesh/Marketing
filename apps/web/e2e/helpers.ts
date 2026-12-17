@@ -12,7 +12,9 @@ export async function onboard(browser: Browser, email: string, org: string, bran
   await page.getByLabel("Company name").fill(org);
   await page.getByLabel("First brand").fill(brand);
   await page.getByRole("button", { name: "Create organization" }).click();
-  await page.waitForURL("**/home");
+  // A new organization opens the guided setup; these tests go straight on to Home.
+  await page.waitForURL("**/setup");
+  await page.goto(page.url().replace(/\/setup$/, "/home"));
   return page;
 }
 

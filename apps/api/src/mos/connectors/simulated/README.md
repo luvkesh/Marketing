@@ -261,3 +261,9 @@ platform takes (Reddit 10,000, Discord 2,000 characters), `"simulate": "fail"`;
 `"simulate": "unknown"` posts and loses the answer. `verify_execution` reads the reply back
 and gives its address (`https://simulated.invalid/reddit/r/<sub>/comments/<thread>/_/<id>`).
 `replies()` and `reply_text()` let tests count and read them.
+
+Reply numbers (backlog 6.8.5): resource `reply_metrics` on the posting twins reports each
+reply the account made up to the window's end with its lifetime numbers as of that day
+(grain `lifetime`, entity `community_reply`, the twin's reply id): Reddit `reply_score` and
+`reply_answers`, Discord `reply_score` (reactions) only. Numbers grow with the reply's age
+for a week and come from its id, so a window reads the same numbers again.

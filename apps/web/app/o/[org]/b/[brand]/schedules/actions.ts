@@ -1,0 +1,77 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+
+import { api } from "@/lib/api";
+import { type FormState, problemState, text } from "@/lib/form";
+import { DEFAULT_PAUSE_REASON, runSentence, taskPayload } from "@/lib/scheduled-tasks";
+
+const brandBase = (org: string, brand: string) => `/o/${org}/b/${brand}`;
+const page = (org: string, brand: string) => `${brandBase(org, brand)}/schedules`;
+const path = (org: string, brand: string) => ({ org_id: org, brand_id: brand });
+const taskPath = (org: string, brand: string, task: string) => ({ ...path(org, brand), task_id: task });
+
+/** Tasks and the reports they save show on two pages (and the top bar's pause state on all). */
+const refresh = (org: string, brand: string) => revalidatePath(brandBase(org, brand), "layout");
+
+export async function createTask(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const parsed = taskPayload(form);
+  if ("error" in parsed) return { error: parsed.error };
+  const client = await api(page(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-tasks", {
+    params: { path: path(org, brand) },
+    body: parsed.body,
+  });
+  if (result.error) return problemState(result.error);
+  refresh(org, brand);
+  return { ok: `Scheduled: “${result.data.title}” runs ${result.data.schedule}.` };
+}
+
+export async function pauseTask(
+  org: string,
+  brand: string,
+  task: string,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const client = await api(page(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-tasks/{task_id}/pause", {
+    params: { path: taskPath(org, brand, task) },
+    body: { reason: text(form, "reason").slice(0, 300) || DEFAULT_PAUSE_REASON },
+  });
+  if (result.error) return problemState(result.error);
+  refresh(org, brand);
+  return { ok: "Paused. It will not run until someone resumes it." };
+}
+
+export async function resumeTask(org: string, brand: string, task: string): Promise<FormState> {
+  const client = await api(page(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-tasks/{task_id}/resume", {
+    params: { path: taskPath(org, brand, task) },
+  });
+  if (result.error) return problemState(result.error);
+  refresh(org, brand);
+  return { ok: `Resumed. It runs ${result.data.schedule}.` };
+}
+
+export async function runTask(org: string, brand: string, task: string): Promise<FormState> {
+  const client = await api(page(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-tasks/{task_id}/run", {
+    params: { path: taskPath(org, brand, task) },
+  });
+  if (result.error) return problemState(result.error);
+  refresh(org, brand);
+  // A run that was skipped or failed is still recorded; say so plainly rather than as success.
+  const said = runSentence(result.data);
+  return result.data.status === "succeeded" || result.data.status === "pending" ? { ok: said } : { error: said };
+}
+
+export async function removeTask(org: string, brand: string, task: string): Promise<FormState> {
+  const client = await api(page(org, brand));
+  const result = await client.DELETE("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-tasks/{task_id}", {
+    params: { path: taskPath(org, brand, task) },
+  });
+  if (result.error) return problemState(result.error);
+  refresh(org, brand);
+  return { ok: "Removed. It will not run again; its past runs and reports stay." };
+}

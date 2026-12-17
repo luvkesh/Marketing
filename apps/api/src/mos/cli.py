@@ -232,6 +232,30 @@ async def _schedules_bootstrap(settings: Settings) -> str:
     return "schedules up to date: " + ", ".join(ids)
 
 
+async def _observation_partitions(months_back: int, months_ahead: int) -> str:
+    from mos.measurement.partitions import ensure
+
+    engine = create_async_engine(str(get_settings().migration_database_url))
+    try:
+        async with engine.begin() as conn:
+            report = await ensure(
+                conn,
+                datetime.now(UTC).date(),
+                months_back=months_back,
+                months_ahead=months_ahead,
+            )
+    finally:
+        await engine.dispose()
+    return json.dumps(
+        {
+            "made": report.made,
+            "first": report.first.isoformat(),
+            "last": report.last.isoformat(),
+            "rows_in_default": report.in_default,
+        }
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="mos")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -255,6 +279,11 @@ def main() -> None:
     sub.add_parser("outbox-relay", help="deliver outbox events to streams and workflows")
     sub.add_parser("audit-verify", help="check every organization's audit chain (exit 1 if broken)")
     sub.add_parser("schedules-bootstrap", help="create or update the Temporal schedules")
+    parts = sub.add_parser(
+        "observation-partitions", help="make the monthly metric_observation partitions"
+    )
+    parts.add_argument("--months-back", type=int, default=36)
+    parts.add_argument("--months-ahead", type=int, default=12)
     new_connector = sub.add_parser(
         "connector-new", help="copy the connector template for a new platform (dev only)"
     )
@@ -305,6 +334,10 @@ def main() -> None:
         sys.stdout.write(report + "\n")
         if not intact:
             sys.exit(1)
+    if args.command == "observation-partitions":
+        sys.stdout.write(
+            asyncio.run(_observation_partitions(args.months_back, args.months_ahead)) + "\n"
+        )
     if args.command == "schedules-bootstrap":
         sys.stdout.write(asyncio.run(_schedules_bootstrap(get_settings())) + "\n")
     if args.command == "outbox-relay":

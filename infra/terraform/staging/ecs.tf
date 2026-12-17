@@ -204,7 +204,7 @@ resource "aws_ecs_task_definition" "migrate" {
     name      = "migrate"
     image     = local.api_image
     essential = true
-    command   = ["sh", "-c", "alembic upgrade head && python -m mos.cli db-bootstrap"]
+    command   = ["sh", "-c", "alembic upgrade head && python -m mos.cli observation-partitions && python -m mos.cli db-bootstrap"]
     # Same settings as the API: hosted settings validation runs in every process.
     environment = local.api_environment
     secrets = [

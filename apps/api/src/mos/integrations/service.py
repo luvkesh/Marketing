@@ -54,6 +54,7 @@ from mos.governance.gateway import IntegrationState
 from mos.governance.models import ActionRequest
 from mos.integrations.credentials import CredentialAccess, access_token, call_prover
 from mos.integrations.models import IntegrationAccount, IntegrationSignIn
+from mos.measurement import anomalies
 from mos.measurement import service as measurement
 from mos.measurement.models import DataSource
 from mos.outbox import service as outbox
@@ -655,6 +656,9 @@ async def sync(
             settlement_days=connector.profile.settlement_days,
             read=result.ad_spend,
         )
+    if ingest.created and ingest.written:
+        # Unusual days in what it wrote (backlog 8.3.1); in a savepoint, so the sync stays.
+        await anomalies.after_sync(session, ctx, source.id, ingest.run.id)
     return SyncOutcome(
         ingest,
         comments=result.comments,

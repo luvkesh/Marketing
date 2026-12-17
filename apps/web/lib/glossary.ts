@@ -144,6 +144,16 @@ export const GLOSSARY = {
     term: "Core Web Vitals",
     explanation: "Google's measures of how fast your pages load and how steady they are while loading.",
   },
+  engagement_rate: {
+    plain: "How much people interacted",
+    term: "Engagement rate",
+    explanation: "Likes, comments, shares and saves as a share of the times your posts were shown or the people reached.",
+  },
+  engaged_sessions: {
+    plain: "Visits where people stayed",
+    term: "Engaged sessions (GA4)",
+    explanation: "Visits that lasted over 10 seconds, viewed two pages or ended in a result, as Google Analytics counts them.",
+  },
 } as const satisfies Record<string, GlossaryEntry>;
 
 export type GlossaryKey = keyof typeof GLOSSARY;
@@ -161,6 +171,8 @@ const KPI_TERMS: Record<string, GlossaryKey> = {
   page_clicks: "clicks",
   search_query_clicks: "clicks",
   landing_sessions: "sessions",
+  er_impressions: "engagement_rate",
+  er_reach: "engagement_rate",
 };
 
 /** The entry for a term or KPI registry key (such as `ctr` or `page_ctr`), when there is one. */

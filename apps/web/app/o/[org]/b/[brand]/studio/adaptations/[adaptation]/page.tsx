@@ -145,7 +145,7 @@ export default async function AdaptationPage({
       />
       <p className="mb-4 text-[13px]">
         <Link className="text-accent hover:underline" href={`${base}/content/${adaptation.master_content_id}`}>
-          ← Master content
+          ← Main version
         </Link>
       </p>
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">

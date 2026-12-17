@@ -15,6 +15,7 @@ from sqlalchemy import (
     UniqueConstraint,
     Uuid,
 )
+from sqlalchemy import text as sql_text
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -250,3 +251,121 @@ class CommunityReply(IdMixin, TimestampMixin, Base):
     reason: Mapped[str | None] = mapped_column(String(1000))
     data_realm: Mapped[str] = mapped_column(String(10))
     requested_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+
+
+SOURCE_PLATFORMS = ("reddit", "discord", "stackexchange", "hackernews", "web")
+SOURCE_STATUSES = ("active", "paused")
+MAX_SOURCE_TERMS = 10
+MAX_DAILY_REPLIES = 20
+
+
+class CommunitySource(IdMixin, TimestampMixin, Base):
+    """A community the brand watches beyond its own accounts (backlog 6.8.1): where to read
+    (a subreddit, a server's channel, a site's tag, search terms) and the community's rules
+    as a person entered them. The rules decide what may be posted there (6.8.4): no link
+    where links are not allowed, never an AI-written reply where those are not allowed, and
+    a routine reply at L4 only where brand replies are welcome, at most ``daily_reply_cap``
+    a day. Its realm is its reader's: a twin reads only demo sources."""
+
+    __tablename__ = "community_source"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        UniqueConstraint("brand_id", "name"),
+        CheckConstraint(_in("platform", SOURCE_PLATFORMS), name="platform_valid"),
+        CheckConstraint(_in("status", SOURCE_STATUSES), name="status_valid"),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        CheckConstraint(f"cardinality(terms) <= {MAX_SOURCE_TERMS}", name="terms_limited"),
+        CheckConstraint(f"daily_reply_cap BETWEEN 1 AND {MAX_DAILY_REPLIES}", name="cap_range"),
+        # Stack Exchange bans AI-written answers.
+        CheckConstraint(
+            "platform <> 'stackexchange' OR NOT ai_replies_allowed", name="no_ai_on_stackexchange"
+        ),
+        Index("ix_community_source_brand", "brand_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    name: Mapped[str] = mapped_column(String(120))
+    platform: Mapped[str] = mapped_column(String(20))
+    # The discovery reader it is read with (``mos.connectors.discovery``).
+    reader: Mapped[str] = mapped_column(String(60))
+    # What to read there: a subreddit, ``<server id>/<channel id>``, ``<site>/<tag>``, a
+    # website to search; none where the platform has one place (Hacker News).
+    place: Mapped[str | None] = mapped_column(String(200))
+    terms: Mapped[list[str]] = mapped_column(
+        ARRAY(String(100)), default=list, server_default=sql_text("'{}'")
+    )
+    # The community's rules, as a person entered them, and who entered them last.
+    links_allowed: Mapped[bool]
+    replies_welcome: Mapped[bool]
+    ai_replies_allowed: Mapped[bool]
+    rules_note: Mapped[str | None] = mapped_column(String(2000))
+    daily_reply_cap: Mapped[int] = mapped_column(Integer)
+    rules_set_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    rules_set_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    status: Mapped[str] = mapped_column(String(10))
+    data_realm: Mapped[str] = mapped_column(String(10))
+    created_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+
+
+THREAD_STATUSES = ("new", "dismissed")
+# asking: someone asks a question or for a recommendation about the brand's topics.
+# discussing: it names them but asks nothing. unrelated: it names none of them.
+INTENTS = ("asking", "discussing", "unrelated")
+MAX_THREAD_TEXT = 20_000
+
+
+class CommunityThread(IdMixin, TimestampMixin, Base):
+    """A public thread found in a community the brand watches (backlog 6.8.2), kept once per
+    source and platform id. Its relevance and intent are scored in code from the brand's
+    topics (``score_rule``); reading it again updates its engagement and when it was seen,
+    never what a person decided."""
+
+    __tablename__ = "community_thread"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("source_id", "platform_ref"),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "source_id"],
+            [
+                "community_source.organization_id",
+                "community_source.brand_id",
+                "community_source.id",
+            ],
+        ),
+        CheckConstraint(_in("status", THREAD_STATUSES), name="status_valid"),
+        CheckConstraint(_in("intent", INTENTS), name="intent_valid"),
+        CheckConstraint("relevance BETWEEN 0 AND 100", name="relevance_range"),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        Index("ix_community_thread_source_rank", "source_id", "relevance", "posted_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    source_id: Mapped[UUID]
+    platform: Mapped[str] = mapped_column(String(20))
+    platform_ref: Mapped[str] = mapped_column(String(200))
+    url: Mapped[str] = mapped_column(String(1000))
+    title: Mapped[str] = mapped_column(String(500))
+    text: Mapped[str] = mapped_column(String(MAX_THREAD_TEXT))
+    author_handle: Mapped[str] = mapped_column(String(200))
+    posted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # What the platform reported (``score``, ``comments``) at the last read; missing is
+    # left out, never 0.
+    engagement: Mapped[dict[str, int]] = mapped_column(JSONB, default=dict)
+    first_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # Where the text came from: the reader, or the page itself when robots.txt allowed
+    # reading it; why not otherwise.
+    page_read: Mapped[bool]
+    page_note: Mapped[str | None] = mapped_column(String(300))
+    relevance: Mapped[int] = mapped_column(Integer)
+    intent: Mapped[str] = mapped_column(String(10))
+    matched: Mapped[list[str]] = mapped_column(
+        ARRAY(String(200)), default=list, server_default=sql_text("'{}'")
+    )
+    score_rule: Mapped[str] = mapped_column(String(40))
+    status: Mapped[str] = mapped_column(String(10))
+    data_realm: Mapped[str] = mapped_column(String(10))

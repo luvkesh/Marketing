@@ -1,0 +1,13 @@
+key: reply_answers
+version: 1
+name: Answers to a reply
+category: engagement
+unit: count
+direction: higher_is_better
+formula: reply_answers
+inputs:
+  reply_answers: count
+aggregation: sum
+cross_channel_sum_allowed: false
+classification: measured
+decimals: 0

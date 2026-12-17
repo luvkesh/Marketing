@@ -69,6 +69,12 @@ export const NAV: readonly NavItem[] = [
     group: "plan",
     aliases: ["competitor watch", "rivals", "prices", "ad library"],
   },
+  {
+    segment: "schedules",
+    label: "Scheduled tasks",
+    group: "plan",
+    aliases: ["automation", "recurring", "routine", "repeat", "cron", "every week"],
+  },
 
   { segment: "studio", label: "Studio", group: "create", aliases: ["content", "briefs", "posts", "write"] },
   { segment: "trends", label: "Trends", group: "create", aliases: ["trending searches", "rising searches"] },
@@ -89,6 +95,12 @@ export const NAV: readonly NavItem[] = [
   { segment: "contacts", label: "Contacts", group: "reach", aliases: ["customers", "consent", "subscribers"], roles: ["owner", "admin", "marketer"] },
 
   { segment: "analytics", label: "Results", group: "results", aliases: ["analytics", "kpi", "reports", "numbers"] },
+  {
+    segment: "reports",
+    label: "Saved reports",
+    group: "results",
+    aliases: ["results summary", "weekly report", "monthly report", "summaries"],
+  },
   { segment: "sales", label: "Sales", group: "results", aliases: ["orders", "revenue", "leads", "attribution"] },
   { segment: "budgets", label: "Budgets", group: "results", aliases: ["spend limits", "money"] },
   { segment: "costs", label: "Costs", group: "results", aliases: ["ai costs", "spend"] },

@@ -79,9 +79,9 @@ export const NAV: readonly NavItem[] = [
   },
   {
     segment: "conversations",
-    label: "Conversations",
+    label: "Community threads",
     group: "reach",
-    aliases: ["community threads", "reddit", "discord", "forums"],
+    aliases: ["threads", "reddit", "discord", "forums"],
   },
   { segment: "email", label: "Email", group: "reach", aliases: ["newsletter", "campaign email"] },
   { segment: "whatsapp", label: "WhatsApp", group: "reach", aliases: ["broadcast", "templates"] },

@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 /** A teammate writes the draft: the person who approves a reply may not be its writer. */
 function teammateDrafts(page: Page): { thread: string; draft: string; qa_passed: boolean } {
@@ -22,14 +22,14 @@ test("conversations: watch a community, find threads, a draft is checked, approv
   const stamp = Date.now();
   const page = await onboard(browser, `conversations-${stamp}@example.test`, "Thread Works", "Main");
 
-  await page.getByRole("link", { name: "Integrations" }).click();
+  await openPage(page, "Connected accounts");
   await page.getByLabel("Platform").selectOption({ label: "Simulated Reddit" });
   await page.getByLabel("Display name").fill("Brand account");
   await page.getByLabel("Account ID").fill(`rd-${stamp}`);
   await page.getByRole("button", { name: "Connect", exact: true }).click();
   await expect(page.getByText('Simulated Reddit account "Brand account" connected.')).toBeVisible();
 
-  await page.getByRole("link", { name: "Conversations" }).click();
+  await openPage(page, "Community threads");
   await expect(page.getByRole("heading", { name: "Conversations", exact: true })).toBeVisible();
   await expect(page.getByText("No communities yet")).toBeVisible();
 

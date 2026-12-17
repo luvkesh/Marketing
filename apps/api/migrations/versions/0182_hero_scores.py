@@ -5,8 +5,8 @@ inputs it was computed from (its standings against its baseline and its QA resul
 each component's weight and value, so the score is computed again from the row alone.
 Expand only.
 
-Revision ID: 0129
-Revises: 0128
+Revision ID: 0182
+Revises: 0181
 """
 
 import sqlalchemy as sa
@@ -15,8 +15,8 @@ from sqlalchemy.dialects import postgresql
 
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
-revision = "0129"
-down_revision = "0128"
+revision = "0182"
+down_revision = "0181"
 branch_labels = None
 depends_on = None
 

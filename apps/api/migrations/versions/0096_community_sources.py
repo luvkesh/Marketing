@@ -4,8 +4,8 @@
 (a subreddit, a Discord server's channel, a Stack Exchange site's tag, Hacker News, the web),
 the reader it is read with, and its rules as a person entered them.
 
-Revision ID: 0095
-Revises: 0093
+Revision ID: 0096
+Revises: 0095
 """
 
 import sqlalchemy as sa
@@ -14,8 +14,8 @@ from sqlalchemy.dialects import postgresql
 
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
-revision = "0095"
-down_revision = "0093"
+revision = "0096"
+down_revision = "0095"
 branch_labels = None
 depends_on = None
 

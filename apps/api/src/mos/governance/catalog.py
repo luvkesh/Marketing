@@ -114,6 +114,11 @@ ACTION_TYPES: Final[dict[str, ActionType]] = {
         ActionType(
             "website.publish_new_page", frozenset({"website_seo"}), _PUBLISH, public_facing=True
         ),
+        # Telling search engines about a page that just went live (backlog 6.9.4): Search
+        # Console resubmits the site's sitemap; IndexNow is told the page's address (with
+        # the site's key file put on the site first). Nothing new is shown to anyone.
+        ActionType("website.sitemap_submit", frozenset({"website_seo"}), _PUBLISH),
+        ActionType("website.indexnow_notify", frozenset({"website_seo"}), _PUBLISH),
         ActionType(
             "ads.create_campaign",
             frozenset({"paid_media"}),

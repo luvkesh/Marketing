@@ -28,6 +28,7 @@ dependencies = [
   "cryptography>=51.0.1",
   "protego>=0.7",
   "pillow>=13.0.0",
+  "dnspython>=2.7",
 ]
 
 [dependency-groups]
@@ -40,7 +41,7 @@ dev = [
   "import-linter>=2.0",
   "hypothesis>=6.173.2",
   "moto[s3,server]>=5.2.7",
-  "boto3-stubs[bedrock-runtime,kms,s3]>=1.44.23",
+  "boto3-stubs[bedrock-runtime,kms,s3,sesv2,sqs]>=1.44.23",
   "types-defusedxml>=0.7.0.20260504",
   "types-pyyaml>=6.0.12.20261206",
 ]
@@ -68,13 +69,16 @@ ignore = []
 strict = true
 python_version = "3.12"
 plugins = ["pydantic.mypy"]
-files = ["src", "tests"]
+files = ["src", "tests", "../../tools/load"]
+mypy_path = "../../tools/load"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
 testpaths = ["tests"]
+# The load test harness (tools/load) is imported by its CI profile test.
+pythonpath = ["../../tools/load"]
 markers = [
   "integration: needs running Postgres and Redis (docker compose or CI services)",
   "clamd: needs a real clamd (MOS_TEST_CLAMD_HOST); runs in the CI malware-scan job",
@@ -93,7 +97,9 @@ layers = [
   "mos.api | mos.orchestration",
   "mos.platform_admin",
   "mos.agent_context | mos.search",
+  "mos.assistant",
   "mos.community",
+  "mos.optimization",
   "mos.publishing | mos.website | mos.email | mos.whatsapp | mos.ads",
   "mos.creative",
   "mos.planning",

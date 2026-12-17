@@ -14,6 +14,7 @@ from mos.api.adaptation_routes import router as adaptation_router
 from mos.api.admin_routes import router as admin_router
 from mos.api.ads_routes import router as ads_router
 from mos.api.agent_routes import router as agent_router
+from mos.api.assistant_routes import router as assistant_router
 from mos.api.bi_routes import router as bi_router
 from mos.api.brief_routes import router as brief_router
 from mos.api.budget_routes import router as budget_router
@@ -34,6 +35,7 @@ from mos.api.model_routes import router as model_router
 from mos.api.monthly_plan_routes import router as monthly_plan_router
 from mos.api.objective_routes import router as objective_router
 from mos.api.opportunity_routes import router as opportunity_router
+from mos.api.optimization_routes import router as optimization_router
 from mos.api.production_routes import router as production_router
 from mos.api.publishing_routes import router as publishing_router
 from mos.api.qa_routes import router as qa_router
@@ -43,6 +45,7 @@ from mos.api.search_query_routes import router as search_query_router
 from mos.api.search_routes import router as search_router
 from mos.api.spend_check_routes import router as spend_check_router
 from mos.api.strategy_routes import router as strategy_router
+from mos.api.trend_routes import router as trend_router
 from mos.api.unsubscribe_routes import router as unsubscribe_router
 from mos.api.website_routes import router as website_router
 from mos.api.whatsapp_broadcast_routes import router as whatsapp_broadcast_router
@@ -154,7 +157,9 @@ def create_app(
     app.include_router(whatsapp_broadcast_router)
     app.include_router(ads_router)
     app.include_router(budget_router)
+    app.include_router(assistant_router)
     app.include_router(spend_check_router)
+    app.include_router(optimization_router)
     app.include_router(format_router)
     app.include_router(adaptation_router)
     app.include_router(research_router)
@@ -165,6 +170,7 @@ def create_app(
     app.include_router(monthly_plan_router)
     app.include_router(measurement_router)
     app.include_router(search_query_router)
+    app.include_router(trend_router)
     app.include_router(governance_router)
     app.include_router(integration_router)
     app.include_router(model_router)

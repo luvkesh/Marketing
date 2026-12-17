@@ -91,6 +91,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "comment-triages/": "community_triage",
     "comments/": "community_comment",
     "community-sources/": "community_source",
+    "community-drafts/": "community_draft",
     "community-threads/": "community_thread",
     "competitors/": "competitor",
     "contacts/": "contact",

@@ -217,6 +217,8 @@ class SyncActivities:
                     await whatsapp_templates.mirror(session, ctx, row, outcome.whatsapp_templates)
         except ProblemError as problem:
             raise as_application_error(problem) from None
+        # Committed: the platform may drop what it handed over.
+        await integrations.acknowledged(outcome)
         # The session committed first, so an expired sign-in is recorded before we fail.
         if outcome.problem is not None:
             raise as_application_error(outcome.problem)

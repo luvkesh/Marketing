@@ -72,3 +72,9 @@ Based on the reference mock: sliders capture **raw importance**; a stacked bar s
 
 ## 8. Accessibility & i18n
 WCAG 2.2 AA, focus visible, ARIA on charts (table fallback), min contrast 4.5:1, no color-only status. i18n via ICU messages; RTL-ready layout; locale-aware number/currency/date formatting.
+
+## Localization (backlog 9.4.1, part 1 built 2026-12-17)
+- Words come from message catalogues in `apps/web/lib/i18n`: `en.ts` (English, India) is the source; `hi.ts` (Hindi) must have every key with the same `{placeholders}` (type checker and `test/i18n.test.ts`). Pages take text through `translator(locale)` and format with `formatNumber`, `formatMoney` (minor units, never floats) and `formatDay` (a time zone always given): counts and INR use Indian grouping (12,34,567; ₹1,23,456.78) in both languages, with Latin digits.
+- The lint rule `mos-i18n/no-literal-text` (`apps/web/eslint-rules`) refuses words written in a localized page: JSX text and text props (`title`, `label`, `description`, `hint`, `placeholder`, `alt`, `submitLabel`, `pendingLabel`, `aria-label`). Localized pages are listed in `LOCALIZED` in `apps/web/eslint.config.mjs`; a page joins when it is converted, and new pages should be written that way.
+- Localized so far: the public unsubscribe page, whose visitors have no account, in the language their browser asks for (`Accept-Language`, English by default).
+- Hindi text is drafted by the AI and needs a native speaker's review before Hindi is offered in the signed-in app. Brand and product names are never translated. Not built yet: the signed-in pages, a per-person language setting, and the organization's locale for formatting.

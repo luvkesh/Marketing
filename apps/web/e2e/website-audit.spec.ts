@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 /**
  * Browser tests run no worker and reach no website: the helper reads the site from a
@@ -25,21 +25,21 @@ test("website: a read of the site is audited, its issues say how much they matte
   test.setTimeout(120_000);
   const stamp = Date.now();
   const owner = await onboard(browser, `audit-${stamp}@example.test`, "Audit Co", "Main");
-  await owner.getByRole("link", { name: "Integrations" }).click();
+  await openPage(owner, "Connected accounts");
   await owner.getByLabel("Platform").selectOption({ label: "Simulated WordPress" });
   await owner.getByLabel("Display name").fill("Main site");
   await owner.getByLabel("Account ID").fill(`wp-${stamp}`);
   await owner.getByRole("button", { name: "Connect", exact: true }).click();
   await expect(owner.getByText('Simulated WordPress account "Main site" connected.')).toBeVisible();
-  await owner.getByRole("link", { name: "Website", exact: true }).click();
+  await openPage(owner, "Website");
   await owner.getByLabel("Name", { exact: true }).fill("Main site");
-  await expect(owner.getByLabel("CMS account", { exact: true })).toHaveValue(/.+/);
+  await expect(owner.getByLabel("Website editor account", { exact: true })).toHaveValue(/.+/);
   await owner.getByRole("button", { name: "Add site" }).click();
   await owner.waitForURL(/\/website\/[0-9a-f-]+$/);
   const siteUrl = owner.url();
 
-  const audit = owner.getByRole("region", { name: "Technical audit" });
-  await expect(audit.getByText("No audit yet")).toBeVisible();
+  const audit = owner.getByRole("region", { name: "Health check" });
+  await expect(audit.getByText("No health check yet")).toBeVisible();
   await expect(audit.getByRole("link", { name: "Research" })).toHaveAttribute("href", /\/research\/website$/);
 
   // The site is read: two pages checked, one answers 404, the about page has no description.
@@ -57,7 +57,7 @@ test("website: a read of the site is audited, its issues say how much they matte
   await expect(rows.nth(0)).toContainText("/gone");
   await expect(rows.nth(0)).toContainText("The page answered 404.");
   await expect(rows.nth(1)).toContainText("Broken link");
-  const about = rows.filter({ hasText: "No meta description" });
+  const about = rows.filter({ hasText: "No search result description (meta description)" });
   await expect(about).toContainText("Medium");
   await expect(about).toContainText("/about");
   // A page issue is fixed as a site change of that page; a missing page is not.
@@ -73,5 +73,5 @@ test("website: a read of the site is audited, its issues say how much they matte
   await expect(audit.getByText("No open issues.")).toBeVisible();
   const fixed = audit.getByTestId("audit-fixed");
   await expect(fixed.getByRole("listitem")).toHaveCount(3);
-  await expect(fixed).toContainText("No meta description on /about");
+  await expect(fixed).toContainText("No search result description (meta description) on /about");
 });

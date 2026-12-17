@@ -31,7 +31,7 @@ class AdReviewIn(BaseModel):
     )
 
 
-class DroppedOut(BaseModel):
+class AdReviewDroppedOut(BaseModel):
     campaign_ref: str
     kind: str
     budget_minor: int | None
@@ -54,14 +54,14 @@ class AdReviewOut(BaseModel):
     proposals: list[AdDecisionOut] = Field(
         description="The decisions it proposed, each waiting for a person (or decided)."
     )
-    dropped: list[DroppedOut]
+    dropped: list[AdReviewDroppedOut]
 
 
-class ApproveIn(BaseModel):
+class AdProposalApproveIn(BaseModel):
     version: int = Field(ge=1, description="The campaign's version read.")
 
 
-class RejectIn(BaseModel):
+class AdProposalRejectIn(BaseModel):
     note: str | None = Field(default=None, max_length=500)
 
 
@@ -79,7 +79,7 @@ def _review(row: AdReview, made: list[Any]) -> AdReviewOut:
         created_at=row.created_at,
         finished_at=row.finished_at,
         proposals=[decision_out(d) for d in made],
-        dropped=[DroppedOut(**x) for x in row.dropped],
+        dropped=[AdReviewDroppedOut(**x) for x in row.dropped],
     )
 
 
@@ -110,7 +110,7 @@ async def get_ad_review(review_id: UUID, s: Read, maker: Maker) -> AdReviewOut:
 
 @router.post("/brands/{brand_id}/ad-decisions/{decision_id}/approve", response_model=AdDecisionOut)
 async def approve_ad_decision(
-    decision_id: UUID, body: ApproveIn, s: Manage, maker: Maker
+    decision_id: UUID, body: AdProposalApproveIn, s: Manage, maker: Maker
 ) -> AdDecisionOut:
     """Approve a decision the paid media agent proposed: it is asked of the Action Gateway
     at once as you, like your own decision (``requested``, or ``rejected`` with the
@@ -125,7 +125,7 @@ async def approve_ad_decision(
 
 @router.post("/brands/{brand_id}/ad-decisions/{decision_id}/reject", response_model=AdDecisionOut)
 async def reject_ad_decision(
-    decision_id: UUID, body: RejectIn, s: Manage, maker: Maker
+    decision_id: UUID, body: AdProposalRejectIn, s: Manage, maker: Maker
 ) -> AdDecisionOut:
     """Reject a decision the paid media agent proposed: nothing is asked. 403
     ``people_only``; 409 ``not_a_proposal``, ``already_decided``."""

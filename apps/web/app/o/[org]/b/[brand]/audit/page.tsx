@@ -3,6 +3,8 @@ import Link from "next/link";
 
 import { api, data } from "@/lib/api";
 
+const ACTOR_LABEL: Record<string, string> = { user: "Person", agent: "AI", system: "The app", platform: "Platform team" };
+
 export default async function AuditLog({
   params,
   searchParams,
@@ -26,27 +28,27 @@ export default async function AuditLog({
   return (
     <>
       <PageHeader
-        title="Audit log"
-        description="Every change, append-only and hash-chained."
+        title="Activity history"
+        description="Every change made by people and by the AI. Entries cannot be edited or removed, and each is linked to the one before it, so any tampering shows."
         actions={
           <Button asChild variant="secondary" size="sm">
-            <Link href={`${base}?verify=1`}>Verify chain</Link>
+            <Link href={`${base}?verify=1`}>Check nothing was altered</Link>
           </Button>
         }
       />
       {report ? (
         <div className="mb-4">
           {report.ok ? (
-            <InlineAlert tone="success" title={`Chain intact: ${report.events_checked} events checked`} />
+            <InlineAlert tone="success" title={`Nothing was altered: ${report.events_checked} entries checked`} />
           ) : (
-            <InlineAlert tone="danger" title="Chain broken">
-              First broken event: #{report.first_broken_seq}
+            <InlineAlert tone="danger" title="Something was altered">
+              The first altered entry is #{report.first_broken_seq}
             </InlineAlert>
           )}
         </div>
       ) : null}
       {page.items.length === 0 ? (
-        <EmptyState title="No events yet" />
+        <EmptyState title="Nothing recorded yet" />
       ) : (
         <Card className="overflow-x-auto p-0">
           <table className="w-full text-sm">
@@ -55,8 +57,8 @@ export default async function AuditLog({
                 <th className="px-4 py-2 font-medium">#</th>
                 <th className="px-4 py-2 font-medium">When</th>
                 <th className="px-4 py-2 font-medium">Action</th>
-                <th className="px-4 py-2 font-medium">Actor</th>
-                <th className="px-4 py-2 font-medium">Entity</th>
+                <th className="px-4 py-2 font-medium">Who</th>
+                <th className="px-4 py-2 font-medium">What it changed</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -68,9 +70,9 @@ export default async function AuditLog({
                   </td>
                   <td className="px-4 py-2 font-mono text-[12px]">{e.action}</td>
                   <td className="px-4 py-2">
-                    <Badge tone={e.actor_type === "user" ? "neutral" : "info"}>{e.actor_type}</Badge>
+                    <Badge tone={e.actor_type === "user" ? "neutral" : "info"}>{ACTOR_LABEL[e.actor_type] ?? e.actor_type}</Badge>
                   </td>
-                  <td className="px-4 py-2 text-fg-muted">{e.entity_type}</td>
+                  <td className="px-4 py-2 text-fg-muted">{e.entity_type.replaceAll("_", " ")}</td>
                 </tr>
               ))}
             </tbody>
@@ -79,7 +81,7 @@ export default async function AuditLog({
       )}
       {page.next_after_seq ? (
         <Button asChild variant="secondary" size="sm" className="mt-4">
-          <Link href={`${base}?after=${page.next_after_seq}`}>Older events</Link>
+          <Link href={`${base}?after=${page.next_after_seq}`}>Older entries</Link>
         </Button>
       ) : null}
     </>

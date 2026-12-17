@@ -1,6 +1,6 @@
 import { expect, type Browser, type Page, test } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 /** Opens an invitation link in a fresh browser, signing in with `email` on the way. */
 async function openAs(browser: Browser, link: string, email: string): Promise<Page> {
@@ -26,7 +26,7 @@ test("team: invite someone, they accept with the link, then change their role an
   const stamp = Date.now();
   const invitee = `teammate-${stamp}@example.test`;
   const owner = await onboard(browser, `team-owner-${stamp}@example.test`, `Crew ${stamp}`, "Main");
-  await owner.getByRole("link", { name: "Team", exact: true }).click();
+  await openPage(owner, "Team");
   await expect(owner.getByText("No open invitations")).toBeVisible();
 
   const link = await createInvitation(owner, invitee);
@@ -71,7 +71,7 @@ test("team: a withdrawn invitation link no longer works", async ({ browser }) =>
   const stamp = Date.now();
   const invitee = `withdrawn-${stamp}@example.test`;
   const owner = await onboard(browser, `team-owner2-${stamp}@example.test`, `Crew2 ${stamp}`, "Main");
-  await owner.getByRole("link", { name: "Team", exact: true }).click();
+  await openPage(owner, "Team");
   const link = await createInvitation(owner, invitee);
   await owner.reload();
   await owner.getByRole("listitem", { name: `Invitation for ${invitee}` }).getByRole("button", { name: "Withdraw" }).click();

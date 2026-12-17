@@ -60,6 +60,7 @@ from tests.test_channel_adaptations import adapt, approved_master
 from tests.test_email_campaigns import campaign as email_campaign
 from tests.test_email_campaigns import email_adaptation
 from tests.test_publications import approved_adaptation, connect, schedule
+from tests.test_scheduled_tasks import WEEKLY_REPORT
 from tests.test_search_query_reports import synced as search_rows
 from tests.test_trends import weeks as trend_weeks
 from tests.test_whatsapp_templates import broadcast as wa_broadcast
@@ -79,6 +80,9 @@ RESOURCE_TABLES: dict[str, str] = {
     "ad-campaigns/": "ad_campaign",
     "ad-decisions/": "ad_decision",
     "assistant/conversations/": "assistant_conversation",
+    "results-reports/": "results_report",
+    "scheduled-tasks/": "scheduled_task",
+    "assistant/messages/": "assistant_message",
     "adaptation-productions/": "adaptation_production",
     "adaptations/": "channel_adaptation",
     "executions/": "agent_execution",
@@ -103,6 +107,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "guidelines/proposals/": "guideline_section_version",
     "sign-ins/": "integration_sign_in",
     "integrations/": "integration_account",
+    "ingestion-keys/": "vault_secret",
     "invitations/": "invitation",
     "documents/": "knowledge_document",
     "markets/": "market",
@@ -190,6 +195,9 @@ UNSCOPED = {
 }
 
 OK_DENIALS = {403, 404, 422}
+# The signed orders API (backlog 7.6.1) takes no sign-in token, only a brand's signature:
+# any token alone, A's included, is a 401.
+SIGNED_ONLY = "/api/v1/ingest/"
 
 # GETs whose id is a filter over A's own rows rather than a resource: an id A does not
 # have gives 200 and an empty list, never B's rows.
@@ -546,7 +554,7 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     helpers: approved briefs, master content and channel adaptations, a scheduled
     publication, an email campaign, a submitted WhatsApp template, a paid campaign
     draft with its launch decision, two weeks of Search Console query rows with the trend
-    signals found in them, and a manual sync run."""
+    signals found in them, a manual sync run and a saved results report."""
     t = await team(client, test_db)
     master = await approved_master(t)
     drafted = await adapt(t, master, channel="x", format="post", copy={"text": MARKER})
@@ -569,7 +577,7 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     assert drafted_ad.status_code == 201, drafted_ad.text
     # A paid media review needs a running campaign and the agent's workflow: its row, as
     # the review would keep it, for the routes that read it.
-    owner = await user_id_of(client, t.subs["owner"])
+    reviewer = await user_id_of(client, t.subs["owner"])
     ctx = OrgContext(UUID(t.org), "system", None)
     async with tenant_session(ctx, test_db.app_maker) as session:
         session.add(
@@ -577,7 +585,7 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
                 organization_id=UUID(t.org),
                 brand_id=UUID(t.brand),
                 status="requested",
-                requested_by=owner,
+                requested_by=reviewer,
                 request={},
                 campaigns=1,
                 gaps=[],
@@ -596,6 +604,14 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     manual = await data_source(client, t.base, t.subs["owner"])
     synced = await upload(client, t.base, t.subs["owner"], manual["id"], [obs("clicks", 10)])
     assert synced.status_code == 201, synced.text
+
+    # A results report, saved by running a scheduled report task once now.
+    owner = auth(t.subs["owner"])
+    task = await client.post(f"{t.base}/scheduled-tasks", json=WEEKLY_REPORT, headers=owner)
+    assert task.status_code == 201, task.text
+    ran = await client.post(f"{t.base}/scheduled-tasks/{task.json()['id']}/run", headers=owner)
+    assert ran.status_code == 201, ran.text
+    assert ran.json()["result_ref_type"] == "results_report", ran.text
     return Tenant(t.subs["owner"], t.org, t.brand)
 
 
@@ -687,7 +703,8 @@ async def test_no_route_reads_or_writes_another_tenant(
     failures: list[str] = []
 
     def check(variant: str, r: Route, path: str, resp: Response, sent: str) -> None:
-        allowed = {401, *OK_DENIALS} if r.path.startswith("/admin/") else OK_DENIALS
+        signed_only = r.path.startswith(("/admin/", SIGNED_ONLY))
+        allowed = {401, *OK_DENIALS} if signed_only else OK_DENIALS
         empty_filter = r.key in FILTERS and variant == "foreign_resource" and resp.text == "[]"
         if resp.status_code not in allowed and not (resp.status_code == 200 and empty_filter):
             failures.append(f"{variant} {r.method} {path}: {resp.status_code} {resp.text[:200]}")

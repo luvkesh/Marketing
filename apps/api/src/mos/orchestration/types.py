@@ -980,3 +980,30 @@ class CampaignPauseReport(BaseModel):
     paused: int
     failed: int
     rounds: int
+
+
+# --- scheduled tasks (mos.scheduled_tasks) ----------------------------------------------------
+
+SCHEDULED_TASKS_SCHEDULE_ID = "scheduled-tasks"
+
+
+class DueOrganizations(BaseModel):
+    org_ids: list[UUID] = []
+
+
+class ClaimedRuns(BaseModel):
+    run_ids: list[UUID] = []
+
+
+class ScheduledRunReport(BaseModel):
+    run_id: UUID
+    status: str
+    reason_code: str | None = None
+
+
+class ScheduledTasksReport(BaseModel):
+    organizations: int = 0
+    runs: int = 0
+    succeeded: int = 0
+    failed: int = 0
+    skipped: int = 0

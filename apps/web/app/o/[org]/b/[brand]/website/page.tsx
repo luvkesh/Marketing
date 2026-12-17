@@ -26,13 +26,13 @@ export default async function Website({ params }: { params: Promise<{ org: strin
     <>
       <PageHeader
         title="Website"
-        description="The brand's websites. A change to a page is drafted against the page as its CMS returns it, checked, approved by someone who did not write it, and published through the Action Gateway. Checkout, cart, account and legal pages, theme code and the zones you add are never changed here."
+        description="Your websites. A change to a page is drafted from the page as it is now, checked, approved by someone who did not write it, and only then published. Checkout, cart, account and legal pages, theme code and the areas you protect are never changed here."
       />
       {sites.length === 0 ? (
         <Card className="mb-4">
           <EmptyState title="No sites yet">
-            Connect the site&apos;s CMS under Integrations, then add the site here. A site without a CMS account is
-            changed by a person.
+            Connect the tool your website is edited in (such as WordPress) under Connected accounts, then add the site
+            here. A site without one is changed by a person.
           </EmptyState>
         </Card>
       ) : (
@@ -48,7 +48,7 @@ export default async function Website({ params }: { params: Promise<{ org: strin
                   {s.mode === "cms" ? `Through ${s.cms?.name ?? platformLabel(s.platform ?? "")}` : "Changed by a person"}
                 </Badge>
                 {s.status === "archived" ? <Badge tone="neutral">Archived</Badge> : null}
-                {s.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+                {s.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
               </Card>
             </li>
           ))}
@@ -63,8 +63,8 @@ export default async function Website({ params }: { params: Promise<{ org: strin
             </Field>
             <Field
               id="integration_account_id"
-              label="CMS account"
-              hint="Its site's address is the one the CMS reports, so it is verified."
+              label="Website editor account"
+              hint="The account in the tool your site is edited in (its CMS, such as WordPress). The site's address is the one it reports."
             >
               <Select id="integration_account_id" name="integration_account_id" defaultValue={cms[0]?.id ?? ""}>
                 {cms.map((a) => (
@@ -72,10 +72,10 @@ export default async function Website({ params }: { params: Promise<{ org: strin
                     {platformLabel(a.platform)}: {a.display_name}
                   </option>
                 ))}
-                <option value="">No CMS account: a person changes it</option>
+                <option value="">None: a person changes it</option>
               </Select>
             </Field>
-            <Field id="base_url" label="Address (without a CMS account)" hint="HTTPS only, for example https://www.example.com.">
+            <Field id="base_url" label="Address (only without an editor account)" hint="HTTPS only, for example https://www.example.com.">
               <Input id="base_url" name="base_url" maxLength={300} />
             </Field>
           </ActionForm>

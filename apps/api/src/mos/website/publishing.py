@@ -34,6 +34,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from mos.agents.registry import registry as agent_registry
 from mos.audit import service as audit
 from mos.connectors.ratelimit import RateLimiter
 from mos.connectors.sdk import Account, Connector, PageRead, PublicPage, SiteConnector
@@ -43,6 +44,7 @@ from mos.core.ids import uuid7
 from mos.core.storage import ObjectStore
 from mos.governance import approvals, execution
 from mos.governance import service as gateway
+from mos.governance.gateway import Requester
 from mos.governance.models import ActionExecution, ActionRequest, Approval
 from mos.iam import service as iam
 from mos.integrations import service as integrations
@@ -162,6 +164,60 @@ async def request_publish(
     row.requested_at = datetime.now(UTC)
     await _queue(session, row)
     await _event(session, ctx, row, "website.change.queued")
+    return Requested(row, created=True)
+
+
+def routine(row: SiteChange) -> bool:
+    """``website.publish_new_page``'s routine rule (AUTONOMY_POLICY.md §3, backlog 6.9.3): a
+    new blog post whose newest checks passed. The checks of a trend page include the site's
+    daily quota of trend pages (``trend_quota@1``), so a page over the quota is not
+    routine; they run again before the first send."""
+    return (
+        row.kind == "new"
+        and row.page_kind == "post"
+        and row.qa is not None
+        and row.qa.get("outcome") == "passed"
+    )
+
+
+async def request_live(
+    session: AsyncSession,
+    ctx: OrgContext,
+    site: Site,
+    change_id: UUID,
+    *,
+    agent_ref: str,
+    starter: UUID,
+    idempotency_key: str,
+) -> Requested:
+    """Queues a trend page in review whose checks passed to go live under the brand's
+    autonomy setting (backlog 6.9.3), without a person's approval of the change: the gateway
+    is asked as ``agent_ref``, so at L4 a routine page goes out, at L2 and L3 it waits for a
+    person's approval in the approvals queue, and a pause or a policy rule stops it.
+    ``starter`` (the person who started the trend page) is kept as ``requested_by``: a
+    rollback and the follow-ups after publishing are asked as that person."""
+    existing = await _replayed(session, idempotency_key, change_id, rollback=False)
+    if existing is not None:
+        return Requested(existing, created=False)
+    row = await changes.locked(session, site.brand_id, change_id)
+    if row.site_id != site.id:
+        raise not_found("site change")
+    if row.status != "in_review":
+        raise ProblemError(409, "not_in_review", f"the change is {row.status}")
+    if not routine(row):
+        raise ProblemError(409, "not_routine", "only a new blog post whose checks passed")
+    await changes.cms(session, site)
+    zones.refuse_if_protected(await sites.zones_of(session, site), row.page_kind, row.path)
+    now = datetime.now(UTC)
+    row.status = "queued"
+    row.decided_at = now
+    row.decision_note = "Sent under the brand's autonomy setting; the gateway decides."
+    row.idempotency_key = idempotency_key
+    row.requested_by = starter
+    row.requested_by_agent = agent_ref
+    row.requested_at = now
+    await _queue(session, row)
+    await _event(session, ctx, row, "website.change.queued", agent=agent_ref)
     return Requested(row, created=True)
 
 
@@ -391,7 +447,9 @@ async def _gateway_request(
     account: IntegrationAccount,
 ) -> ActionRequest | ProblemError:
     """The newest request while it has not been executed, otherwise a new one asked as the
-    person who asked to publish, with their permissions as they are now."""
+    person who asked to publish, with their permissions as they are now; a trend page sent
+    under the brand's autonomy setting is asked as its agent (``requested_by_agent``), with
+    the routine rule checked here in code (``routine``)."""
     if row.action_request_id is not None:
         current = await session.get(ActionRequest, row.action_request_id)
         used = await session.scalar(
@@ -414,9 +472,10 @@ async def _gateway_request(
         return ProblemError(
             422, "invalid_structured_data", f"Its structured data is not valid: {exc}."
         )
+    agent = row.requested_by_agent
     submitted = await gateway.submit(
         session,
-        person,
+        OrgContext(row.organization_id, "system", None) if agent else person,
         gateway.ActionRequestIn(
             brand_id=row.brand_id,
             action_type=ACTIONS[row.kind],
@@ -437,8 +496,10 @@ async def _gateway_request(
                 "platform": account.platform,
             },
         ),
-        gateway.user_requester(person),
+        Requester("agent", agent) if agent else gateway.user_requester(person),
         integrations=integrations.AccountIntegrations(),
+        delegations=agent_registry() if agent else None,
+        routine=agent is not None and routine(row),
     )
     row.action_request_id = submitted.request.id
     return submitted.request
@@ -447,13 +508,14 @@ async def _gateway_request(
 async def _before_first_send(
     session: AsyncSession,
     ctx: OrgContext,
+    store: ObjectStore,
     site: Site,
     row: SiteChange,
     account: IntegrationAccount,
     credentials: CredentialAccess | None,
 ) -> str | None:
     """Why it may not go out now, if so: its checks, its links, a new page's address."""
-    result = await changes.check(session, ctx, site, row, stage="pre_publish")
+    result = await changes.check(session, ctx, store, site, row, stage="pre_publish")
     if result["outcome"] == "failed":
         failed = ", ".join(c["check"] for c in result["checks"] if c["outcome"] == "failed")
         return f"Its checks failed before publishing ({failed}): draft it again."
@@ -630,7 +692,7 @@ async def attempt(
     reconcile = row.attempts > 0
     try:
         if row.kind != "rollback" and row.status == "queued" and not reconcile:
-            why = await _before_first_send(session, ctx, site, row, account, credentials)
+            why = await _before_first_send(session, ctx, store, site, row, account, credentials)
             if why is not None:
                 await _set(session, ctx, row, "failed", why)
                 return _final(row)

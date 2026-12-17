@@ -44,7 +44,7 @@ export default async function TemplatePage({
           <span data-testid="template-status">
             <Badge tone={s.tone}>{s.label}</Badge>
           </span>
-          {t.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+          {t.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
           <span className="text-[13px] text-fg-muted" data-testid="template-sendable">
             {t.sendable ? "Can be sent in broadcasts." : "Cannot be sent: only a template Meta approved is sent."}
           </span>
@@ -77,12 +77,12 @@ export default async function TemplatePage({
           <dd>{t.platform_status ?? "Not with Meta yet"}</dd>
           {t.platform_ref ? (
             <>
-              <dt className="text-fg-muted">Meta&apos;s id</dt>
+              <dt className="text-fg-muted">Meta&apos;s reference</dt>
               <dd className="font-mono text-[13px]">{t.platform_ref}</dd>
             </>
           ) : null}
-          <dt className="text-fg-muted">Last read</dt>
-          <dd>{t.read_at ? when(t.read_at) : "Not read from WhatsApp yet"}</dd>
+          <dt className="text-fg-muted">Last checked</dt>
+          <dd>{t.read_at ? when(t.read_at) : "Not checked with WhatsApp yet"}</dd>
         </dl>
       </Card>
       <Card role="region" aria-labelledby="template-preview" className="flex max-w-md flex-col gap-2">

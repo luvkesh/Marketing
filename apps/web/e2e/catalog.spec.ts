@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 test("claims: evidence is required before approval", async ({ browser }) => {
   const page = await onboard(browser, `claims-${Date.now()}@example.test`, "Claims Co", "Main");
-  await page.getByRole("link", { name: "Approved claims" }).click();
+  await openPage(page, "Approved statements");
   await page.getByLabel("Claim", { exact: true }).fill("India's most trusted travel app");
   await page.getByRole("button", { name: "Save draft" }).click();
   await expect(page.getByText("Claim saved as a draft.")).toBeVisible();
@@ -32,7 +32,7 @@ test("claims: evidence is required before approval", async ({ browser }) => {
 
 test("products: exact money, margins and CSV import", async ({ browser }) => {
   const page = await onboard(browser, `catalog-${Date.now()}@example.test`, "Catalog Co", "Main");
-  await page.getByRole("link", { name: "Products" }).click();
+  await openPage(page, "Products");
   await page.getByLabel("SKU").fill("DEL-GOA");
   await page.getByLabel("Name", { exact: true }).fill("Delhi to Goa weekend");
   await page.getByLabel("Price").fill("12,999.50");
@@ -70,7 +70,7 @@ test("products: exact money, margins and CSV import", async ({ browser }) => {
 
 test("audiences: sensitive attributes are refused", async ({ browser }) => {
   const page = await onboard(browser, `aud-${Date.now()}@example.test`, "Audience Co", "Main");
-  await page.getByRole("link", { name: "Audiences" }).click();
+  await openPage(page, "Customer groups");
   await page.getByLabel("Name", { exact: true }).fill("Weekend explorers");
   await page.getByLabel("Places").fill("Mumbai, Pune");
   await page.getByLabel("Notes").fill("Mostly Hindu families");

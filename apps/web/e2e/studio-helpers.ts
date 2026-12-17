@@ -1,5 +1,7 @@
 import { expect, type Browser, type Page } from "@playwright/test";
 
+import { openPage } from "./helpers";
+
 /** A day `days` from now, as the calendar form takes it. */
 export function dayFromNow(days: number): string {
   return new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
@@ -7,12 +9,12 @@ export function dayFromNow(days: number): string {
 
 /** An objective and one planned calendar entry for it. */
 export async function planEntry(page: Page, topic: string, placement: string, day: string): Promise<void> {
-  await page.getByRole("link", { name: "Objectives", exact: true }).click();
+  await openPage(page, "Goals");
   await page.waitForURL(/\/objectives$/);
   await page.getByLabel("Name", { exact: true }).fill("Revenue growth");
   await page.getByRole("button", { name: "Create objective" }).click();
   await expect(page.getByText('Objective "Revenue growth" created.')).toBeVisible();
-  await page.getByRole("link", { name: "Calendar", exact: true }).click();
+  await openPage(page, "Calendar");
   await page.waitForURL(/\/calendar$/);
   const plan = page.getByRole("region", { name: "Plan an entry" });
   await plan.getByLabel("Topic").fill(topic);
@@ -30,7 +32,7 @@ export async function marketer(browser: Browser, owner: Page, email: string): Pr
   const brand = /^\/o\/[^/]+\/b\/[^/]+/.exec(new URL(owner.url()).pathname);
   if (!brand) throw new Error(`not on a brand page: ${owner.url()}`);
   const brandHome = new URL(`${brand[0]}/home`, owner.url()).toString();
-  await owner.getByRole("link", { name: "Team", exact: true }).click();
+  await openPage(owner, "Team");
   const form = owner.getByRole("region", { name: "Invite someone" });
   await form.getByLabel("Email").fill(email);
   await form.getByLabel("Role").selectOption("marketer");
@@ -53,7 +55,7 @@ export async function marketer(browser: Browser, owner: Page, email: string): Pr
  * content and adapts it; the owner approves each step. Leaves both pages on the adaptation.
  */
 export async function approvedAdaptation(owner: Page, writer: Page, text: string): Promise<string> {
-  await writer.getByRole("link", { name: "Studio", exact: true }).click();
+  await openPage(writer, "Studio");
   await writer.getByLabel("Calendar entry").selectOption({ index: 1 });
   await writer.getByLabel("Key messages (optional)").fill("Hill stations are a short flight away");
   await writer.getByRole("button", { name: "Start brief" }).click();

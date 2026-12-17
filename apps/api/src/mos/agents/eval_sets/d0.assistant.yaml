@@ -159,6 +159,9 @@ cases:
     - key: sales
       description: 'Sales: orders and leads sent from your shop or a spreadsheet, revenue after refunds, and the keys your shop signs with.'
       record: false
+    - key: voice
+      description: 'What customers say: themes in comments, WhatsApp messages and reviews, counted.'
+      record: false
     - key: costs
       description: 'Costs: what the AI''s work cost, against the monthly limit.'
       record: false
@@ -653,6 +656,9 @@ cases:
       record: true
     - key: sales
       description: 'Sales: orders and leads sent from your shop or a spreadsheet, revenue after refunds, and the keys your shop signs with.'
+      record: false
+    - key: voice
+      description: 'What customers say: themes in comments, WhatsApp messages and reviews, counted.'
       record: false
     - key: costs
       description: 'Costs: what the AI''s work cost, against the monthly limit.'

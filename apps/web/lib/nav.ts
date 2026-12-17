@@ -109,6 +109,12 @@ export const NAV: readonly NavItem[] = [
     aliases: ["results summary", "weekly report", "monthly report", "summaries"],
   },
   { segment: "sales", label: "Sales", group: "results", aliases: ["orders", "revenue", "leads", "attribution"] },
+  {
+    segment: "voice",
+    label: "What customers say",
+    group: "results",
+    aliases: ["voice of customer", "feedback", "customer themes", "what people say"],
+  },
   { segment: "budgets", label: "Budgets", group: "results", aliases: ["spend limits", "money"] },
   { segment: "costs", label: "Costs", group: "results", aliases: ["ai costs", "spend"] },
 

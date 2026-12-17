@@ -102,6 +102,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "reviews/": "review",
     "review-replies/": "review_reply",
     "competitor-watches/": "competitor_watch",
+    "voc-themes/": "voc_theme",
     "competitor-changes/": "competitor_change",
     "community-drafts/": "community_draft",
     "community-threads/": "community_thread",
@@ -480,6 +481,7 @@ SEED: dict[str, dict[str, Any]] = {
         "target": "https://www.facebook.com/ads/library/?id=1",
         "realm": "demo",
     },
+    "POST /voc-themes": {"name": "Price", "terms": ["price"]},
     "POST /experiments": {
         "kpi_key": "ctr",
         "baseline": "5",

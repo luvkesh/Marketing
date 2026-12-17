@@ -366,6 +366,16 @@ export const GLOSSARY = {
     term: "Core Web Vitals",
     explanation: "Google's measures of how fast your pages load and how steady they are while loading.",
   },
+  engagement_rate: {
+    plain: "How much people interacted",
+    term: "Engagement rate",
+    explanation: "Likes, comments, shares and saves as a share of the times your posts were shown or the people reached.",
+  },
+  engaged_sessions: {
+    plain: "Visits where people stayed",
+    term: "Engaged sessions (GA4)",
+    explanation: "Visits that lasted over 10 seconds, viewed two pages or ended in a result, as Google Analytics counts them.",
+  },
   // Planning and making content (Goals, Strategy, Ideas, Campaigns, Calendar, Studio,
   // Media library, Research, Knowledge).
   baseline: {
@@ -492,6 +502,8 @@ const KPI_TERMS: Record<string, GlossaryKey> = {
   landing_sessions: "sessions",
   first_party_roas: "roas",
   contribution_after_ad_spend: "contribution",
+  er_impressions: "engagement_rate",
+  er_reach: "engagement_rate",
 };
 
 /** The entry for a term or KPI registry key (such as `ctr` or `page_ctr`), when there is one. */

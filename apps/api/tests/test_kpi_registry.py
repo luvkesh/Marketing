@@ -32,9 +32,11 @@ def row(channel: str | None = None, currency: str | None = None, **values: int |
 
 def test_registry_loads_every_v1_kpi() -> None:
     keys = {d.key for d in REG.latest()}
-    assert len(keys) == 67
+    assert len(keys) == 69
     # P7 7.7.1: the commercial page.
     assert {"ad_spend", "first_party_roas", "contribution_after_ad_spend"} <= keys
+    # P6 6.8.5: a reply in another community.
+    assert {"reply_score", "reply_answers"} <= keys
     for expected in ("ctr", "cpc", "cpm", "roas", "mer", "cac", "net_sentiment", "unique_reach"):
         assert expected in keys
     # P6 6.5.6: email campaigns.

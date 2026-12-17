@@ -171,6 +171,12 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "Monthly plans: calendar plans the AI drafted, waiting for a person to approve.",
             record_path="calendar/plans/{id}",
         ),
+        _d(
+            "schedules",
+            "Scheduled tasks: routine work that runs by itself, such as a weekly results "
+            "summary, a check for rising searches or a research question; run, pause or "
+            "remove them.",
+        ),
         _d("studio", "Studio: briefs, writing and checking content, and getting it ready."),
         _d("studio/publishing", "Publishing: posts scheduled or published, and their status."),
         _d("trends", "Trends: searches rising on your site and the pages made from them."),
@@ -215,6 +221,12 @@ DESTINATIONS: Final[dict[str, Destination]] = {
         _d(
             "analytics",
             "Analytics: your numbers over time (visits, clicks, sales), with where each came from.",
+        ),
+        _d(
+            "reports",
+            "Saved reports: results summaries that scheduled tasks saved, each with its "
+            "numbers for a week or month and where they came from.",
+            record_path="reports/{id}",
         ),
         _d(
             "sales",

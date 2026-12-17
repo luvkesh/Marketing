@@ -63,6 +63,12 @@ export const NAV: readonly NavItem[] = [
   { segment: "strategy", label: "Strategy", group: "plan", aliases: ["positioning", "pillars"] },
   { segment: "campaigns", label: "Campaigns", group: "plan" },
   { segment: "calendar", label: "Calendar", group: "plan", aliases: ["schedule", "monthly plan"] },
+  {
+    segment: "schedules",
+    label: "Scheduled tasks",
+    group: "plan",
+    aliases: ["automation", "recurring", "routine", "repeat", "cron", "every week"],
+  },
 
   { segment: "studio", label: "Studio", group: "create", aliases: ["content", "briefs", "posts", "write"] },
   { segment: "trends", label: "Trends", group: "create", aliases: ["trending searches", "rising searches"] },
@@ -77,12 +83,24 @@ export const NAV: readonly NavItem[] = [
     group: "reach",
     aliases: ["community", "replies", "inbox", "social"],
   },
+  {
+    segment: "conversations",
+    label: "Community threads",
+    group: "reach",
+    aliases: ["threads", "reddit", "discord", "forums"],
+  },
   { segment: "email", label: "Email", group: "reach", aliases: ["newsletter", "campaign email"] },
   { segment: "whatsapp", label: "WhatsApp", group: "reach", aliases: ["broadcast", "templates"] },
   { segment: "ads", label: "Ads", group: "reach", aliases: ["google ads", "meta ads", "paid"] },
   { segment: "contacts", label: "Contacts", group: "reach", aliases: ["customers", "consent", "subscribers"], roles: ["owner", "admin", "marketer"] },
 
   { segment: "analytics", label: "Results", group: "results", aliases: ["analytics", "kpi", "reports", "numbers"] },
+  {
+    segment: "reports",
+    label: "Saved reports",
+    group: "results",
+    aliases: ["results summary", "weekly report", "monthly report", "summaries"],
+  },
   { segment: "sales", label: "Sales", group: "results", aliases: ["orders", "revenue", "leads", "attribution"] },
   {
     segment: "money",

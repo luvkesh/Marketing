@@ -8949,7 +8949,7 @@ export interface components {
             channel: string;
             /**
              * Connectable
-             * @description True when it can be connected here: simulated, or its sign-in is set up.
+             * @description True when it can be connected here: simulated, reached with the deployment's own cloud role, or its sign-in is set up.
              */
             connectable: boolean;
             /** Metrics */
@@ -8964,7 +8964,7 @@ export interface components {
             platform: string;
             /**
              * Sign In
-             * @description The provider a person signs in with to connect it (None: simulated).
+             * @description The provider a person signs in with to connect it (None: simulated, or reached with the deployment's own cloud role).
              */
             sign_in: string | null;
             /** Simulated */

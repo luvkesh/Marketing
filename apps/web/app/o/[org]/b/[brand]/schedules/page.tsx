@@ -8,6 +8,7 @@ import { PollRefresh } from "@/components/poll-refresh";
 import { api, data } from "@/lib/api";
 import {
   KIND_LABEL,
+  KIND_KEYS,
   kpiLabel,
   MAX_ACTIVE,
   PERMISSION_LABEL,
@@ -58,8 +59,9 @@ export default async function ScheduledTasks({ params }: { params: Promise<{ org
         .then((r) => data(r, returnTo)),
     ),
   );
-  const allowed = kinds.filter((k) => k.can_manage).map((k) => k.key);
   const kindByKey = new Map(kinds.map((k) => [k.key, k]));
+  // The most asked-for first (the API lists kinds by key).
+  const allowed = KIND_KEYS.filter((k) => kindByKey.get(k)?.can_manage);
   const kpiName = new Map(kpis.map((k) => [k.key, kpiLabel(k.key, k.name)]));
   const consoles = sources.filter((s) => s.connector === "search_console").map((s) => ({ id: s.id, name: s.name }));
   const sourceName = new Map(sources.map((s) => [s.id, s.name]));

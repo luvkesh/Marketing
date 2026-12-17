@@ -8893,7 +8893,7 @@
             "type": "string"
           },
           "connectable": {
-            "description": "True when it can be connected here: simulated, or its sign-in is set up.",
+            "description": "True when it can be connected here: simulated, reached with the deployment's own cloud role, or its sign-in is set up.",
             "title": "Connectable",
             "type": "boolean"
           },
@@ -8923,7 +8923,7 @@
                 "type": "null"
               }
             ],
-            "description": "The provider a person signs in with to connect it (None: simulated).",
+            "description": "The provider a person signs in with to connect it (None: simulated, or reached with the deployment's own cloud role).",
             "title": "Sign In"
           },
           "simulated": {

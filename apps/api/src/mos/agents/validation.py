@@ -781,6 +781,9 @@ def _media(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Is
         if kpi not in c.kpis:
             where = f"{at}.expected_outcome.kpi_key"
             issues.append(Issue("kpi_not_measurable", "block", where, kpi))
+    return issues
+
+
 def _external_reply(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
     """A reply says it is the brand, fits the platform, has no link where the community
     allows none, cites only the claims given, and has a figure only from a claim it cites.

@@ -737,6 +737,8 @@ class MediaDecisionProposals(_Contract):
     proposals: list[ProposedDecision] = Field(default_factory=list, max_length=10)
     gaps: list[str] = Field(default_factory=list, max_length=5)
     confidence: Confidence
+
+
 # --- d5.community_writer (backlog 6.8.3) -------------------------------------------------------
 
 

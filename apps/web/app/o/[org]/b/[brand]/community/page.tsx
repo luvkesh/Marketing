@@ -67,7 +67,7 @@ export default async function Community({
   return (
     <>
       <PageHeader
-        title="Community"
+        title="Comments & messages"
         description={`Comments people left on the brand's posts and messages customers sent its WhatsApp number, read with each sync of the connected accounts. A comment that names a legal, press, safety or refund topic goes to a person as it arrives; a WhatsApp STOP opts the number out of marketing by itself. Replies are written by people and go out through the Action Gateway as the person who wrote them. Times are in ${zone}.`}
       />
       <nav aria-label="Filter comments" className="mb-4 flex flex-wrap gap-2 text-[13px]">

@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 /** Asks the real Action Gateway for an ads spend (apps/api/tests/e2e_budget_spend.py). */
 function spend(page: Page, day: string, totalMinor: number): string {
@@ -20,7 +20,7 @@ test("budgets: an owner makes one with a second factor, spends are held against 
 }) => {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
   const page = await onboard(browser, `budgets-${Date.now()}@example.test`, "Thrift Co", "Main");
-  await page.getByRole("link", { name: "Budgets" }).click();
+  await openPage(page, "Budgets");
   await expect(page.getByText("No budgets yet")).toBeVisible();
   // Without a budget, the gateway refuses every spend.
   expect(spend(page, today, 100)).toBe("deny");
@@ -86,7 +86,7 @@ test("budgets: what an ad account reports it spent counts, even with nothing res
 
   // The simulated Meta Ads account comes with a campaign the brand ran before connecting it
   // (30 days, ending yesterday), which the product never reserved for.
-  await page.getByRole("link", { name: "Integrations" }).click();
+  await openPage(page, "Connected accounts");
   await page.getByLabel("Platform").selectOption({ label: "Simulated Meta Ads" });
   await page.getByLabel("Display name").fill("Meta account");
   await page.getByLabel("Account ID").fill(`ads-${Date.now()}`);
@@ -100,7 +100,7 @@ test("budgets: what an ad account reports it spent counts, even with nothing res
   await expect(account.getByText(/^Synced: stored \d+ new or changed numbers/)).toBeVisible();
 
   // A ₹1,000 budget over those days: the campaign already spent past it.
-  await page.getByRole("link", { name: "Budgets" }).click();
+  await openPage(page, "Budgets");
   const make = page.getByRole("region", { name: "Make a budget" });
   const fill = async () => {
     await make.getByLabel("Name").fill("Meta spend");

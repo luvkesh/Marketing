@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 test("objectives: weights from the reference mock save as 1.8/1.8/35.7/35.7/25.0", async ({ browser }) => {
   const page = await onboard(browser, `obj-${Date.now()}@example.test`, "Weights Co", "Main");
-  await page.getByRole("link", { name: "Objectives" }).click();
+  await openPage(page, "Goals");
   const names = ["Brand awareness", "Engagement", "Revenue growth", "Profitability", "Retention"];
   for (const name of names) {
     await page.getByLabel("Name", { exact: true }).fill(name);
@@ -41,7 +41,7 @@ test("objectives: weights from the reference mock save as 1.8/1.8/35.7/35.7/25.0
 
 test("company profile versions and guideline confirmation", async ({ browser }) => {
   const page = await onboard(browser, `prof-${Date.now()}@example.test`, "Profile Co", "Main");
-  await page.getByRole("link", { name: "Company profile" }).click();
+  await openPage(page, "Company profile");
   await page.getByLabel("Industry").fill("Travel");
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(page.getByText("Saved as version 1.")).toBeVisible();
@@ -55,7 +55,7 @@ test("company profile versions and guideline confirmation", async ({ browser }) 
   await page.getByRole("button", { name: "Restore" }).click();
   await expect(page.getByText("Version 1 restored as version 3.")).toBeVisible();
 
-  await page.getByRole("link", { name: "Brand guidelines" }).click();
+  await openPage(page, "Brand guidelines");
   await page.getByText("Tone of voice").click();
   await page.getByLabel("Tone of voice guideline").fill("Warm, clear, never pushy.");
   await page.getByRole("button", { name: "Confirm section" }).first().click();

@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 /**
  * Browser tests run no worker and reach no website: the helper reads the site from a
@@ -25,13 +25,13 @@ test("website: a read of the site is audited, its issues say how much they matte
   test.setTimeout(120_000);
   const stamp = Date.now();
   const owner = await onboard(browser, `audit-${stamp}@example.test`, "Audit Co", "Main");
-  await owner.getByRole("link", { name: "Integrations" }).click();
+  await openPage(owner, "Connected accounts");
   await owner.getByLabel("Platform").selectOption({ label: "Simulated WordPress" });
   await owner.getByLabel("Display name").fill("Main site");
   await owner.getByLabel("Account ID").fill(`wp-${stamp}`);
   await owner.getByRole("button", { name: "Connect", exact: true }).click();
   await expect(owner.getByText('Simulated WordPress account "Main site" connected.')).toBeVisible();
-  await owner.getByRole("link", { name: "Website", exact: true }).click();
+  await openPage(owner, "Website");
   await owner.getByLabel("Name", { exact: true }).fill("Main site");
   await expect(owner.getByLabel("CMS account", { exact: true })).toHaveValue(/.+/);
   await owner.getByRole("button", { name: "Add site" }).click();

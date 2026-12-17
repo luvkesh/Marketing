@@ -22,6 +22,7 @@ import json
 import logging
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, replace
+from datetime import UTC, datetime
 from typing import cast
 from uuid import UUID
 
@@ -29,6 +30,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
+from mos.connectors import sitemaps
 from mos.connectors.ratelimit import RateLimiter
 from mos.connectors.sdk import (
     Account,
@@ -159,6 +161,7 @@ async def execute(
         # A one-to-one message's address, from the brand's contacts for this call only.
         redeemed = replace(redeemed, action=replace(redeemed.action, recipient=recipient))
     account = account_for(row)
+    started = datetime.now(UTC)
     try:
         found = None
         if reconcile and connector.profile.publishing is not None:
@@ -195,6 +198,17 @@ async def execute(
         if result.status == "succeeded"
         else None
     )
+    if (
+        verification is not None
+        and verification.verified
+        and connector.profile.website is not None
+        and redeemed.action.action_type == "website.publish_new_page"
+        and not redeemed.action.payload.get("unpublish")
+    ):
+        # A new page is published only once the CMS's own sitemap lists it (6.9.4).
+        verification = await sitemaps.confirm_listed(
+            cast("SiteConnector", connector), account, verification, started
+        )
     recorded = await execution.record(session, ctx, store, redeemed, result, verification)
     return Executed(recorded, verification.url if verification is not None else None)
 

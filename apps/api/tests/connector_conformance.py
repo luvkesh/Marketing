@@ -270,6 +270,13 @@ async def check_site(connector: SiteConnector, account: Account) -> None:
     assert page.status == "live"
     assert page.path == site_paths.normalize(website.paths[kind].format(slug="conformance"))
     assert (await connector.fetch_public(account, page.path)).status_code == 200
+    # Found at once (6.9.4): the CMS's own sitemap lists the new page with its lastmod.
+    assert site_paths.normalize(website.sitemap_path) == website.sitemap_path
+    sitemap = await connector.read_sitemap(account)
+    assert sitemap.url == info.base_url + website.sitemap_path
+    listed = [e for e in sitemap.entries if e.loc == page.url]
+    assert len(listed) == 1, "the sitemap lists a new page once"
+    assert listed[0].lastmod is not None
 
     def update(key: str, base: str, changed: Mapping[str, str]) -> ApprovedAction:
         return approved(

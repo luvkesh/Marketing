@@ -36,9 +36,14 @@ export default async function Studio({ params }: { params: Promise<{ org: string
         title="Studio"
         description="Briefs, master content and channel adaptations. Everything passes the QA checks, and the person who wrote a version never approves it."
         actions={
-          <Button asChild variant="secondary">
-            <Link href={`${base}/publishing`}>Publishing</Link>
-          </Button>
+          <div className="flex gap-2">
+            <Button asChild variant="secondary">
+              <Link href={`/o/${org}/b/${brand}/trends`}>Trends</Link>
+            </Button>
+            <Button asChild variant="secondary">
+              <Link href={`${base}/publishing`}>Publishing</Link>
+            </Button>
+          </div>
         }
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">

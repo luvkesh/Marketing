@@ -7,7 +7,7 @@ rests on, the weight set's version, the method versions and the inputs it was sc
 outcome come later. Expand only; never deleted (no DELETE grant).
 
 Revision ID: 0113
-Revises: 0107
+Revises: 0108
 """
 
 import sqlalchemy as sa
@@ -17,7 +17,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0113"
-down_revision = "0107"
+down_revision = "0108"
 branch_labels = None
 depends_on = None
 

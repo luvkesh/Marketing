@@ -544,10 +544,9 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     with the content chain the schema cannot walk alone, reusing the module tests' own
     helpers: approved briefs, master content and channel adaptations, a scheduled
     publication, an email campaign, a submitted WhatsApp template, a paid campaign
-    draft with its launch decision, a reply approved for a thread in a watched community
-    and a manual sync run."""
-    draft with its launch decision, two weeks of Search Console query rows with the trend
-    signals found in them, and a manual sync run."""
+    draft with its launch decision, a reply approved for a thread in a watched community,
+    two weeks of Search Console query rows with the trend signals found in them, and a
+    manual sync run."""
     t = await team(client, test_db)
     master = await approved_master(t)
     drafted = await adapt(t, master, channel="x", format="post", copy={"text": MARKER})

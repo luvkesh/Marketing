@@ -243,3 +243,21 @@ Engagement is a score and a comment count. What a live reader needs from the own
 each twin's `needs`: Reddit's approval of the brand's app; the brand's Discord app with the
 Message Content intent, installed by each server; an optional Stack Exchange key; a web
 search API (OD-04).
+
+Hacker News stays a twin for now: its search API's documentation page
+(https://hn.algolia.com/api, tried 2026-12-17) renders only with JavaScript and the host is
+not reachable from the build environment, so no live reader was written from second-hand
+summaries. To build it, read that page and record the endpoints and fields here.
+
+## Community posting twins (`simulated_reddit`, `simulated_discord`; backlog 6.8.4)
+
+`community_posting.py`: the brand's Reddit account (of an approved app) and its Discord app
+in a server that installed it, under the channel keys `reddit` and `discord`. Demo accounts
+only, no network. Action `community.external_reply` with payload `{reply_id, thread_ref,
+place, text}` posts one reply; a second send with the same `reply_id` returns the same
+reply (the twin finds it by id, as the real connectors will have to by reading the thread),
+so an attempt after a lost answer posts nothing new. Refused: empty text, longer than the
+platform takes (Reddit 10,000, Discord 2,000 characters), `"simulate": "fail"`;
+`"simulate": "unknown"` posts and loses the answer. `verify_execution` reads the reply back
+and gives its address (`https://simulated.invalid/reddit/r/<sub>/comments/<thread>/_/<id>`).
+`replies()` and `reply_text()` let tests count and read them.

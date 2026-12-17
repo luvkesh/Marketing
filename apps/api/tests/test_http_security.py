@@ -1,0 +1,137 @@
+"""API hardening (backlog 9.6.2): security headers and request limits per signed-in subject."""
+
+from collections.abc import AsyncIterator
+
+import pytest
+from httpx import AsyncClient
+from redis.exceptions import ConnectionError as RedisConnectionError
+
+from mos.api.http_security import (
+    API_CSP,
+    HSTS,
+    enforce_request_limit,
+    security_headers,
+    subject_key,
+)
+from mos.connectors.ratelimit import BucketSpec, RateLimiter
+from mos.core.config import Settings
+from mos.core.errors import ProblemError
+from tests.conftest import DbHandles
+from tests.helpers import auth, make_client, new_sub
+
+
+@pytest.fixture
+async def limited(test_db: DbHandles) -> AsyncIterator[AsyncClient]:
+    settings = Settings(environment="ci", api_rate_limit_per_minute=1, api_rate_limit_burst=2)
+    async for c in make_client(test_db, settings=settings):
+        yield c
+
+
+@pytest.fixture
+async def client(test_db: DbHandles) -> AsyncIterator[AsyncClient]:
+    async for c in make_client(test_db):
+        yield c
+
+
+async def test_every_response_carries_the_security_headers(client: AsyncClient) -> None:
+    resp = await client.get("/healthz")
+    assert resp.headers["x-content-type-options"] == "nosniff"
+    assert resp.headers["x-frame-options"] == "DENY"
+    assert resp.headers["referrer-policy"] == "no-referrer"
+    assert resp.headers["content-security-policy"] == API_CSP
+    # Not signed in: nothing says the answer may not be cached, and CI is not hosted.
+    assert "cache-control" not in resp.headers
+    assert "strict-transport-security" not in resp.headers
+
+
+async def test_signed_in_answers_are_never_cached(client: AsyncClient) -> None:
+    resp = await client.get("/api/v1/me", headers=auth(new_sub()))
+    assert resp.status_code == 200
+    assert resp.headers["cache-control"] == "no-store"
+    # Refusals carry them too.
+    refused = await client.get("/api/v1/me", headers={"Authorization": "Bearer nope"})
+    assert refused.status_code == 401
+    assert refused.headers["cache-control"] == "no-store"
+    assert refused.headers["content-security-policy"] == API_CSP
+
+
+def test_hosted_environments_add_hsts_and_docs_keep_no_policy() -> None:
+    hosted = dict(security_headers("/api/v1/me", hosted=True, authorized=False))
+    assert hosted[b"strict-transport-security"] == HSTS.encode()
+    docs = dict(security_headers("/docs", hosted=True, authorized=False))
+    assert b"content-security-policy" not in docs
+    assert docs[b"x-content-type-options"] == b"nosniff"
+
+
+async def test_a_subject_over_its_limit_is_refused_with_retry_after(
+    limited: AsyncClient,
+) -> None:
+    sub, other = new_sub(), new_sub()
+    for _ in range(2):
+        assert (await limited.get("/api/v1/me", headers=auth(sub))).status_code == 200
+    refused = await limited.get("/api/v1/me", headers=auth(sub))
+    assert refused.status_code == 429
+    assert refused.json()["code"] == "rate_limited"
+    assert int(refused.headers["retry-after"]) >= 1
+    assert refused.json()["detail"]["limit_per_minute"] == 1
+    # Another subject has a bucket of its own.
+    assert (await limited.get("/api/v1/me", headers=auth(other))).status_code == 200
+
+
+async def test_an_unsigned_request_takes_nothing_from_the_bucket(limited: AsyncClient) -> None:
+    sub = new_sub()
+    for _ in range(3):
+        assert (await limited.get("/api/v1/me")).status_code == 401
+    assert (await limited.get("/api/v1/me", headers=auth(sub))).status_code == 200
+
+
+class _Down(RateLimiter):
+    def __init__(self) -> None:
+        pass
+
+    async def try_acquire(
+        self, platform: str, account_ref: str, spec: BucketSpec, cost: int = 1
+    ) -> float:
+        raise RedisConnectionError("unreachable")
+
+
+class _Never(RateLimiter):
+    def __init__(self) -> None:
+        pass
+
+    async def try_acquire(
+        self, platform: str, account_ref: str, spec: BucketSpec, cost: int = 1
+    ) -> float:
+        raise AssertionError("the limit is off")
+
+
+async def test_redis_down_lets_requests_through() -> None:
+    await enforce_request_limit(_Down(), "k", per_minute=10, burst=10)
+
+
+async def test_zero_per_minute_turns_the_limit_off() -> None:
+    await enforce_request_limit(_Never(), "k", per_minute=0, burst=10)
+
+
+async def test_a_full_bucket_names_the_wait() -> None:
+    class _Full(RateLimiter):
+        def __init__(self) -> None:
+            pass
+
+        async def try_acquire(
+            self, platform: str, account_ref: str, spec: BucketSpec, cost: int = 1
+        ) -> float:
+            assert platform == "api"
+            assert spec.capacity == 5
+            return 2.2
+
+    with pytest.raises(ProblemError) as err:
+        await enforce_request_limit(_Full(), "k", per_minute=60, burst=5)
+    assert err.value.status == 429
+    assert err.value.headers == {"Retry-After": "3"}
+
+
+def test_subject_keys_hide_the_subject_and_separate_issuers() -> None:
+    key = subject_key("https://issuer.example", "user-1")
+    assert "user-1" not in key
+    assert key != subject_key("https://other.example", "user-1")

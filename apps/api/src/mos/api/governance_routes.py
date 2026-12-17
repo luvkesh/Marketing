@@ -19,7 +19,7 @@ from mos.api.deps import (
 )
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import not_found
-from mos.governance import approvals, autonomy, policy, policy_store, service
+from mos.governance import approvals, autonomy, demotion, policy, policy_store, service
 from mos.governance.catalog import ACTION_TYPES, DEPARTMENTS
 from mos.governance.models import ActionRequest, Approval, PolicySet
 from mos.tenancy.models import Brand
@@ -221,7 +221,10 @@ class AutonomyOut(BaseModel):
     action_type: str | None
     level: int
     reason: str | None
-    set_by: UUID
+    set_by: UUID | None = Field(description="The person who set it; null when set by the system.")
+    set_by_type: Literal["user", "system"] = Field(
+        description="system: lowered automatically after an incident (AUTONOMY_POLICY.md §7)."
+    )
     created_at: datetime
 
 
@@ -241,6 +244,41 @@ async def list_autonomy(ctx: OrgRead, maker: Maker) -> AutonomyOverview:
             default_level=service.DEFAULT_LEVEL,
             settings=[AutonomyOut.model_validate(s) for s in visible],
         )
+
+
+class DemotionChangeOut(BaseModel):
+    department: str
+    channel: str | None
+    action_type: str
+    before: int
+    after: int
+    setting_id: UUID
+
+
+class DemotionOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    brand_id: UUID
+    trigger_kind: Literal[
+        "policy_incident", "spend_discrepancy", "negative_outcomes", "integration_anomaly"
+    ]
+    trigger_ref: str = Field(description="The incident, as <entity>:<id>.")
+    evidence: list[str]
+    reason: str
+    changes: list[DemotionChangeOut] = Field(
+        description="One per place lowered; empty when every place was already at L1."
+    )
+    created_at: datetime
+
+
+@router.get("/governance/autonomy/demotions", response_model=list[DemotionOut])
+async def list_demotions(ctx: OrgRead, maker: Maker) -> list[DemotionOut]:
+    """Automatic one-level demotions, newest first (at most 100): each incident, what it
+    rests on and what it lowered (AUTONOMY_POLICY.md §7). Members limited to some brands
+    see those brands' only."""
+    async with tenant_session(ctx, maker) as session:
+        rows = await demotion.recent(session, ctx.brand_ids)
+        return [DemotionOut.model_validate(r) for r in rows]
 
 
 class AutonomyScopeIn(BaseModel):

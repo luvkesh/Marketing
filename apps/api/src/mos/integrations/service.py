@@ -48,7 +48,7 @@ from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
 from mos.core.storage import ObjectStore
-from mos.governance import execution
+from mos.governance import demotion, execution
 from mos.governance import service as gateway
 from mos.governance.gateway import IntegrationState
 from mos.governance.models import ActionRequest
@@ -472,7 +472,7 @@ async def _drop_if_unused(
 async def _changed(
     session: AsyncSession, ctx: OrgContext, row: IntegrationAccount, event_type: str
 ) -> None:
-    await outbox.emit(
+    event = await outbox.emit(
         session,
         ctx,
         event_type,
@@ -481,6 +481,21 @@ async def _changed(
         {"platform": row.platform, "status": row.status, "realm": row.data_realm},
         brand_id=row.brand_id,
     )
+    if event_type == "integration.expired":
+        # An integration anomaly (AUTONOMY_POLICY.md §7): what agents do through this
+        # account's channel drops one level, once per expiry (backlog 8.4.2).
+        await demotion.demote(
+            session,
+            ctx.org_id,
+            row.brand_id,
+            demotion.Trigger(
+                "integration_anomaly",
+                f"outbox_event:{event.id}",
+                f"the {row.platform} sign-in for {row.channel} expired",
+                (f"integration_account:{row.id}",),
+            ),
+            demotion.places(connector_for(row.platform).profile.actions, row.channel),
+        )
 
 
 @dataclass(frozen=True)

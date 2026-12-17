@@ -8,15 +8,15 @@ it gave back may already be held by another request. ``amount_minor`` keeps what
 A WhatsApp broadcast records when its cost became final (``cost_final_at``): no message of
 it can still be charged.
 
-Revision ID: 0117
-Revises: 0116
+Revision ID: 0126
+Revises: 0125
 """
 
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0117"
-down_revision = "0116"
+revision = "0126"
+down_revision = "0125"
 branch_labels = None
 depends_on = None
 

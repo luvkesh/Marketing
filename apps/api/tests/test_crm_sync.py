@@ -144,7 +144,11 @@ async def test_consenting_leads_go_to_the_crm_once_each_verified_by_its_id(
     assert len(asked) == 1
     assert sorted(asked[0].payload["contact_ids"]) == sorted([meera, refused])
     assert "example.com" not in str(asked[0].payload)
-    assert [e.action for e in events] == ["leads.crm_sync.requested", "leads.crm_sync.partial"]
+    # One transaction can stamp both events with the same time, so the order is not compared.
+    assert sorted(e.action for e in events) == [
+        "leads.crm_sync.partial",
+        "leads.crm_sync.requested",
+    ]
     assert all("example.com" not in str(e.data) for e in events)
 
     # Everyone who scores goes with a lower bar; nobody left means nothing to send.

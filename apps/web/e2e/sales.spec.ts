@@ -10,7 +10,8 @@ test("sales: sample orders stay apart from real sales, and a key is shown once",
 
   const sample = page.getByRole("region", { name: "Sample orders" });
   await sample.getByRole("button", { name: "Add sample orders" }).click();
-  await expect(sample.getByText(/^Added \d+ sample orders and \d+ sample leads\.$/)).toBeVisible();
+  // 90 days of orders, each written once by its id: this takes some seconds.
+  await expect(sample.getByText(/^Added \d+ sample orders and \d+ sample leads\.$/)).toBeVisible({ timeout: 30_000 });
   // Real sales are still empty: sample orders are never added to them.
   await expect(page.getByText("No orders yet")).toBeVisible();
   await page.getByRole("link", { name: "Show sample sales" }).click();

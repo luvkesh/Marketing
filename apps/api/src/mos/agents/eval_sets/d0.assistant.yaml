@@ -136,6 +136,9 @@ cases:
     - key: analytics
       description: 'Analytics: your numbers over time (visits, clicks, sales), with where each came from.'
       record: false
+    - key: sales
+      description: 'Sales: orders and leads sent from your shop or a spreadsheet, revenue after refunds, and the keys your shop signs with.'
+      record: false
     - key: costs
       description: 'Costs: what the AI''s work cost, against the monthly limit.'
       record: false
@@ -545,6 +548,9 @@ cases:
       record: true
     - key: analytics
       description: 'Analytics: your numbers over time (visits, clicks, sales), with where each came from.'
+      record: false
+    - key: sales
+      description: 'Sales: orders and leads sent from your shop or a spreadsheet, revenue after refunds, and the keys your shop signs with.'
       record: false
     - key: costs
       description: 'Costs: what the AI''s work cost, against the monthly limit.'

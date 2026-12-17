@@ -11736,6 +11736,90 @@
         "title": "FromContentIn",
         "type": "object"
       },
+      "GateOut": {
+        "properties": {
+          "change": {
+            "enum": [
+              "budget_change",
+              "pause",
+              "resume",
+              "creative_swap",
+              "audience_change"
+            ],
+            "title": "Change",
+            "type": "string"
+          },
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "data_realm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Realm"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "missing": {
+            "description": "The requirements not met.",
+            "items": {
+              "$ref": "#/components/schemas/RequirementOut"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "requirements": {
+            "items": {
+              "$ref": "#/components/schemas/RequirementOut"
+            },
+            "title": "Requirements",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "passed",
+              "insufficient_data"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "thresholds": {
+            "$ref": "#/components/schemas/ThresholdValues"
+          },
+          "traffic": {
+            "description": "True: judged by clicks rather than conversions.",
+            "title": "Traffic",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "status",
+          "passed",
+          "change",
+          "traffic",
+          "requirements",
+          "missing",
+          "thresholds",
+          "method",
+          "data_realm",
+          "checked_at"
+        ],
+        "title": "GateOut",
+        "type": "object"
+      },
       "GatewayReasonOut": {
         "properties": {
           "code": {
@@ -19581,6 +19665,145 @@
         "title": "ReplyOut",
         "type": "object"
       },
+      "RequirementOut": {
+        "properties": {
+          "arm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The arm a count is for (a campaign's platform id).",
+            "title": "Arm"
+          },
+          "code": {
+            "enum": [
+              "impressions",
+              "conversions",
+              "clicks",
+              "learning_period",
+              "cooling_off"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "have": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What there is; None when it is not known.",
+            "title": "Have"
+          },
+          "more_needed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How much more is needed, when short.",
+            "title": "More Needed"
+          },
+          "need": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Need"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The earlier decision that started a cooling-off.",
+            "title": "Ref"
+          },
+          "status": {
+            "description": "Unavailable: an input is missing (never counted as zero).",
+            "enum": [
+              "met",
+              "short",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "impressions",
+                  "conversions",
+                  "clicks",
+                  "hours"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When a learning period or cooling-off ends.",
+            "title": "Until"
+          }
+        },
+        "required": [
+          "code",
+          "status",
+          "have",
+          "need",
+          "unit",
+          "more_needed",
+          "arm",
+          "until",
+          "ref",
+          "reason"
+        ],
+        "title": "RequirementOut",
+        "type": "object"
+      },
       "RescheduleIn": {
         "additionalProperties": false,
         "properties": {
@@ -25960,26 +26183,73 @@
         "title": "ThresholdOut",
         "type": "object"
       },
-      "ThresholdsOut": {
+      "ThresholdValues": {
         "properties": {
-          "default": {
-            "description": "What a currency without one uses: one unit of it and 1 percent.",
-            "title": "Default",
-            "type": "string"
+          "cooling_off_hours": {
+            "description": "No change to the same thing within this many hours, unless a pause.",
+            "title": "Cooling Off Hours",
+            "type": "integer"
           },
-          "thresholds": {
-            "items": {
-              "$ref": "#/components/schemas/CurrencyThresholdOut"
-            },
-            "title": "Thresholds",
-            "type": "array"
+          "min_clicks": {
+            "description": "Clicks each arm needs, for a traffic objective.",
+            "title": "Min Clicks",
+            "type": "integer"
+          },
+          "min_conversions": {
+            "description": "Conversions each arm needs.",
+            "title": "Min Conversions",
+            "type": "integer"
+          },
+          "min_impressions": {
+            "description": "Impressions each arm needs.",
+            "title": "Min Impressions",
+            "type": "integer"
           }
         },
         "required": [
-          "thresholds",
-          "default"
+          "min_impressions",
+          "min_conversions",
+          "min_clicks",
+          "cooling_off_hours"
         ],
-        "title": "ThresholdsOut",
+        "title": "ThresholdValues",
+        "type": "object"
+      },
+      "ThresholdsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "cooling_off_hours": {
+            "maximum": 720.0,
+            "minimum": 0.0,
+            "title": "Cooling Off Hours",
+            "type": "integer"
+          },
+          "min_clicks": {
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Min Clicks",
+            "type": "integer"
+          },
+          "min_conversions": {
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Min Conversions",
+            "type": "integer"
+          },
+          "min_impressions": {
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Min Impressions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "min_impressions",
+          "min_conversions",
+          "min_clicks",
+          "cooling_off_hours"
+        ],
+        "title": "ThresholdsIn",
         "type": "object"
       },
       "TrackIn": {
@@ -29193,6 +29463,60 @@
         "title": "TargetOut",
         "type": "object"
       },
+      "mos__api__optimization_routes__ThresholdsOut": {
+        "properties": {
+          "default": {
+            "description": "True: the organization uses the platform minimums.",
+            "title": "Default",
+            "type": "boolean"
+          },
+          "platform_maximums": {
+            "$ref": "#/components/schemas/ThresholdValues"
+          },
+          "platform_minimums": {
+            "$ref": "#/components/schemas/ThresholdValues",
+            "description": "Nothing may be set below these."
+          },
+          "thresholds": {
+            "$ref": "#/components/schemas/ThresholdValues",
+            "description": "What the gate uses for the organization."
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "updated_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By"
+          }
+        },
+        "required": [
+          "thresholds",
+          "platform_minimums",
+          "platform_maximums",
+          "default",
+          "updated_at",
+          "updated_by"
+        ],
+        "title": "ThresholdsOut",
+        "type": "object"
+      },
       "mos__api__search_routes__SearchOut": {
         "properties": {
           "query": {
@@ -29212,6 +29536,28 @@
           "results"
         ],
         "title": "SearchOut",
+        "type": "object"
+      },
+      "mos__api__spend_check_routes__ThresholdsOut": {
+        "properties": {
+          "default": {
+            "description": "What a currency without one uses: one unit of it and 1 percent.",
+            "title": "Default",
+            "type": "string"
+          },
+          "thresholds": {
+            "items": {
+              "$ref": "#/components/schemas/CurrencyThresholdOut"
+            },
+            "title": "Thresholds",
+            "type": "array"
+          }
+        },
+        "required": [
+          "thresholds",
+          "default"
+        ],
+        "title": "ThresholdsOut",
         "type": "object"
       },
       "mos__api__website_routes__CheckOut": {
@@ -30795,6 +31141,94 @@
         "summary": "Launch Ad Campaign",
         "tags": [
           "ads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/optimization-gate": {
+      "get": {
+        "description": "Whether there is enough data for the change: passed, or ``insufficient_data`` with\neach requirement not met, what it has and what it needs.",
+        "operationId": "check_ad_campaign_gate_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__optimization_gate_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The change being considered.",
+            "in": "query",
+            "name": "change",
+            "required": false,
+            "schema": {
+              "default": "budget_change",
+              "description": "The change being considered.",
+              "enum": [
+                "budget_change",
+                "pause",
+                "resume",
+                "creative_swap",
+                "audience_change"
+              ],
+              "title": "Change",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Check Ad Campaign Gate",
+        "tags": [
+          "optimization"
         ]
       }
     },
@@ -55457,6 +55891,112 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/optimization/thresholds": {
+      "get": {
+        "description": "The sufficiency thresholds every optimization step's gate uses.",
+        "operationId": "get_optimization_thresholds_api_v1_orgs__org_id__optimization_thresholds_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mos__api__optimization_routes__ThresholdsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Optimization Thresholds",
+        "tags": [
+          "optimization"
+        ]
+      },
+      "put": {
+        "description": "Set the organization's thresholds. 422 ``below_platform_minimum`` or\n``above_platform_maximum`` names the field and its bound; 403 ``people_only``.",
+        "operationId": "set_optimization_thresholds_api_v1_orgs__org_id__optimization_thresholds_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThresholdsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mos__api__optimization_routes__ThresholdsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Optimization Thresholds",
+        "tags": [
+          "optimization"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/publishing/placements": {
       "get": {
         "operationId": "list_placements_api_v1_orgs__org_id__publishing_placements_get",
@@ -55581,7 +56121,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ThresholdsOut"
+                  "$ref": "#/components/schemas/mos__api__spend_check_routes__ThresholdsOut"
                 }
               }
             },

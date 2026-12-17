@@ -9,8 +9,8 @@ chosen (``member_read``, like ``organization``), so their permissions resolve at
 Expand only: existing memberships keep their built-in roles. The downgrade moves members
 with a custom role to ``viewer`` (lower, never higher) before the column goes.
 
-Revision ID: 0101
-Revises: 0099
+Revision ID: 0103
+Revises: 0101
 """
 
 import sqlalchemy as sa
@@ -19,8 +19,8 @@ from sqlalchemy.dialects import postgresql
 
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge, ident
 
-revision = "0101"
-down_revision = "0099"
+revision = "0103"
+down_revision = "0101"
 branch_labels = None
 depends_on = None
 

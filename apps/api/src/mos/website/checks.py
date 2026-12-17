@@ -21,11 +21,25 @@ and the rule, in the shape of the creative checks (``mos.creative.checks``). A c
   approved and valid today; every percentage, multiplier and price appears in one of them.
 - ``meta_lengths@1`` (warning): meta title at most 60 characters, meta description 50 to
   160, as search engines show them.
+
+A new page made for a trend opportunity (backlog 6.9.2, :class:`TrendFacts`) is checked
+further, against scaled content abuse:
+
+- ``not_near_duplicate@1``: at most half of the page's 5-word phrases are on any one page
+  of the site (its newest site read) or in another page the product made for it; the page
+  it repeats is named. The site must have been read.
+- ``not_cannibalizing@1``: the site's average position for the trend's search over the
+  newer week is worse than 10: a page that already shows on the first page of results for
+  it should be updated instead. An unknown position fails.
+- ``trend_quota@1``: fewer than 3 trend pages of the site asked to publish in the last 24
+  hours.
 """
 
+import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from decimal import ROUND_HALF_UP, Decimal
 from html.parser import HTMLParser
 from typing import Any, Final, Literal
 from urllib.parse import urlsplit
@@ -52,6 +66,27 @@ GLOBAL_ATTRIBUTES: Final = frozenset({"class", "id", "lang", "dir"})
 URL_ATTRIBUTES: Final = frozenset({"href", "src"})
 META_TITLE_MAX: Final = 60
 META_DESCRIPTION_RANGE: Final = (50, 160)
+# Trend pages (6.9.2).
+SHINGLE: Final = 5
+NEAR_DUPLICATE: Final = Decimal("0.5")
+PAGE_ONE: Final = Decimal(10)
+TREND_QUOTA: Final = 3
+_WORDS: Final = re.compile(r"\w+")
+
+
+@dataclass(frozen=True)
+class TrendFacts:
+    """What a trend page is checked against (``mos.website.trend_pages``)."""
+
+    term: str
+    # The site's average position for the term over the trend's newer week; None unknown.
+    position: Decimal | None
+    window: str
+    # (address, text) of the site's pages as last read and of other pages made for it;
+    # None: the site has not been read.
+    pages: Sequence[tuple[str, str]] | None
+    # Trend pages of the site asked to publish in the last 24 hours, this one left out.
+    recent: int
 
 
 @dataclass(frozen=True)
@@ -111,6 +146,8 @@ class Material:
     claim_texts: Mapping[UUID, str] = field(default_factory=dict)
     # Claims that may not be used, with the reason (mos.creative.claims.unusable).
     unusable: Mapping[UUID, str] = field(default_factory=dict)
+    # Set for a new page made for a trend opportunity.
+    trend: TrendFacts | None = None
 
     @property
     def body(self) -> Parsed:
@@ -277,6 +314,73 @@ def _meta_lengths(m: Material) -> list[Finding]:
     return found
 
 
+def shingles(text: str) -> set[tuple[str, ...]]:
+    words = _WORDS.findall(text.casefold())
+    return {tuple(words[i : i + SHINGLE]) for i in range(len(words) - SHINGLE + 1)}
+
+
+def containment(page: set[tuple[str, ...]], other: set[tuple[str, ...]]) -> Decimal:
+    """The share of ``page``'s phrases that are in ``other``, 2 places (0 for an empty page)."""
+    if not page:
+        return Decimal(0)
+    share = Decimal(len(page & other)) / Decimal(len(page))
+    return share.quantize(Decimal("0.01"), ROUND_HALF_UP)
+
+
+def _near_duplicate(m: Material) -> list[Finding]:
+    assert m.trend is not None  # noqa: S101 (trend checks run only with trend facts)
+    if m.trend.pages is None:
+        return [Finding("body", "The site has not been read, so repeats cannot be checked")]
+    own = shingles(" ".join(text for _, text in m.texts()))
+    worst: tuple[Decimal, str] | None = None
+    for address, text in m.trend.pages:
+        share = containment(own, shingles(text))
+        if share >= NEAR_DUPLICATE and (worst is None or share > worst[0]):
+            worst = (share, address)
+    if worst is None:
+        return []
+    share, address = worst
+    return [
+        Finding(
+            "body",
+            f"{int(share * 100)}% of its 5-word phrases are on {address[:300]}: update that "
+            "page instead",
+            address[:300],
+        )
+    ]
+
+
+def _cannibalizing(m: Material) -> list[Finding]:
+    assert m.trend is not None  # noqa: S101 (trend checks run only with trend facts)
+    if m.trend.position is None:
+        return [
+            Finding("body", f"The site's position for “{m.trend.term}” is unknown", m.trend.term)
+        ]
+    if m.trend.position <= PAGE_ONE:
+        return [
+            Finding(
+                "body",
+                f"The site already shows at average position {m.trend.position} for "
+                f"“{m.trend.term}” ({m.trend.window}): update the page that ranks instead",
+                m.trend.term,
+            )
+        ]
+    return []
+
+
+def _quota(m: Material) -> list[Finding]:
+    assert m.trend is not None  # noqa: S101 (trend checks run only with trend facts)
+    if m.trend.recent >= TREND_QUOTA:
+        return [
+            Finding(
+                "body",
+                f"The site had {m.trend.recent} trend pages asked to publish in the last 24 "
+                f"hours; at most {TREND_QUOTA}",
+            )
+        ]
+    return []
+
+
 @dataclass(frozen=True)
 class Check:
     key: str
@@ -300,12 +404,19 @@ REGISTRY: Final[tuple[Check, ...]] = (
     Check("figures_from_claims", 1, "error", _figures),
     Check("meta_lengths", 1, "warning", _meta_lengths),
 )
+TREND_REGISTRY: Final[tuple[Check, ...]] = (
+    Check("not_near_duplicate", 1, "error", _near_duplicate),
+    Check("not_cannibalizing", 1, "error", _cannibalizing),
+    Check("trend_quota", 1, "error", _quota),
+)
 
 
 def run(material: Material, stage: str = "draft") -> dict[str, Any]:
-    """Every check, in registry order, as stored on the change (``site_change.qa``)."""
+    """Every check, in registry order, as stored on the change (``site_change.qa``); a trend
+    page's checks after the others."""
+    registry = REGISTRY + (TREND_REGISTRY if material.trend is not None else ())
     out: list[dict[str, Any]] = []
-    for check in REGISTRY:
+    for check in registry:
         findings = check.run(material)
         outcome = (
             "passed" if not findings else ("failed" if check.severity == "error" else "warned")
@@ -323,6 +434,6 @@ def run(material: Material, stage: str = "draft") -> dict[str, Any]:
         "stage": stage,
         "outcome": "failed" if any(c["outcome"] == "failed" for c in out) else "passed",
         "checks": out,
-        "registry": sorted(c.ref for c in REGISTRY),
+        "registry": sorted(c.ref for c in registry),
         "at": datetime.now(UTC).isoformat(),
     }

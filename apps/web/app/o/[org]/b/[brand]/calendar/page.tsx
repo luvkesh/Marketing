@@ -90,12 +90,12 @@ export default async function Calendar({
     <>
       <PageHeader
         title="Calendar"
-        description="What the brand will publish, where and when, in the brand's time zone. Every entry serves an objective and is judged by a KPI; every change is kept with who made it and why."
+        description="What you will post, where and when, in your brand's time zone. Each entry serves a goal and names the number that shows if it worked; every change is kept with who made it and why."
       />
       <div className="grid gap-6 2xl:grid-cols-[1fr_22rem]">
         <div className="flex min-w-0 flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <nav aria-label="Calendar view" className="flex gap-4 text-sm">
+            <nav aria-label="Calendar view" className="flex flex-wrap gap-4 text-sm">
               {CALENDAR_VIEWS.map((v) => (
                 <Link
                   key={v}
@@ -135,11 +135,10 @@ export default async function Calendar({
           {waiting.length > 0 ? (
             <Card role="region" aria-labelledby="waiting-proposals">
               <h2 id="waiting-proposals" className="mb-2 font-medium">
-                Changes proposed by AI agents
+                Changes the AI suggests
               </h2>
               <p className="mb-3 text-[13px] text-fg-muted">
-                {waiting.length === 1 ? "One change waits" : `${waiting.length} changes wait`} for a person to accept or
-                reject.
+                {waiting.length === 1 ? "One change waits" : `${waiting.length} changes wait`} for you to accept or reject.
               </p>
               <ul className="flex flex-col gap-1.5 text-sm">
                 {waiting.map((w) => (
@@ -159,8 +158,8 @@ export default async function Calendar({
             </h2>
             <p className="mb-2 text-[13px] text-fg-muted">
               {plans.length === 0
-                ? "The AI planner drafts a month of entries for a person to approve."
-                : `${plans.length === 1 ? "One plan waits" : `${plans.length} plans wait`} for a person to approve or reject.`}
+                ? "The AI planner drafts a month of entries for you to approve."
+                : `${plans.length === 1 ? "One plan waits" : `${plans.length} plans wait`} for you to approve or reject.`}
             </p>
             <ul className="mb-2 flex flex-col gap-1.5 text-sm">
               {plans.map((pl) => (
@@ -187,7 +186,7 @@ export default async function Calendar({
                   <option value="idea">Idea</option>
                 </Select>
               </Field>
-              <Field id="new-note" label="Note (optional)" hint="Kept with the first revision.">
+              <Field id="new-note" label="Note (optional)" hint="Kept in the entry's history.">
                 <Input id="new-note" name="note" maxLength={1000} />
               </Field>
             </ActionForm>

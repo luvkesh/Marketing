@@ -55,8 +55,8 @@ describe("strategy", () => {
     if ("pillars" in parsed) expect(pillarsText(parsed.pillars)).toBe("Destinations | 60\nTravel tips | 40 | How to plan | and pack");
     expect(pillarsFrom("Deals")).toEqual({ pillars: [{ key: "deals", name: "Deals", mix_target_pct: null, description: null }] });
     expect(pillarsFrom("Deals | lots")).toEqual({ error: "Line 1: the share is a whole percent, for example 40." });
-    expect(pillarsFrom(" | 40")).toEqual({ error: "Line 1: give the pillar a name." });
-    expect(pillarsFrom(Array.from({ length: 9 }, (_, i) => `P${i}`).join("\n"))).toEqual({ error: "At most 8 pillars." });
+    expect(pillarsFrom(" | 40")).toEqual({ error: "Line 1: give the theme a name." });
+    expect(pillarsFrom(Array.from({ length: 9 }, (_, i) => `P${i}`).join("\n"))).toEqual({ error: "At most 8 main themes." });
   });
 
   it("makes pillar keys the API accepts", () => {

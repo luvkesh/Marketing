@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 /**
  * Agents do not submit actions through the product until publishing (P4/P5), so an agent's
@@ -22,26 +22,26 @@ function seedApproval(page: Page, text: string): void {
 test("approvals: a person rejects with a reason and approves the exact content", async ({ browser }) => {
   const page = await onboard(browser, `appr-${Date.now()}@example.test`, "Queue Co", "Main");
   seedApproval(page, "Monsoon fares to Goa from ₹3,999");
-  await page.getByRole("link", { name: "Approvals", exact: true }).click();
-  const request = page.getByRole("region", { name: "Content publish request" });
+  await openPage(page, "Approvals");
+  const request = page.getByRole("region", { name: "Publish content request" });
   await expect(request.getByText("Monsoon fares to Goa from ₹3,999")).toBeVisible();
-  await expect(request.getByText("Agent d6.channel_specialist (version 1)")).toBeVisible();
+  await expect(request.getByText("Channel specialist (AI, version 1)")).toBeVisible();
   await expect(request.getByText("L3: needs a named-role approval")).toBeVisible();
   await expect(request.getByText(/Expires in (2 days|47 hours)/)).toBeVisible();
 
   await request.getByLabel("Reason").fill("The fare is not confirmed yet.");
   await request.getByRole("button", { name: "Reject" }).click();
-  await expect(page.getByText("Rejected. The action will not run.")).toBeVisible();
+  await expect(page.getByText("Rejected. It will not go ahead.")).toBeVisible();
   await expect(page.getByText("Nothing is waiting for approval")).toBeVisible();
   await page.getByRole("link", { name: "Rejected", exact: true }).click();
   await expect(page.getByText("The fare is not confirmed yet.")).toBeVisible();
 
   seedApproval(page, "Weekend getaways to Jaipur");
   await page.getByRole("link", { name: "Waiting", exact: true }).click();
-  const second = page.getByRole("region", { name: "Content publish request" });
+  const second = page.getByRole("region", { name: "Publish content request" });
   await expect(second.getByText("Weekend getaways to Jaipur")).toBeVisible();
   await second.getByRole("button", { name: "Approve" }).click();
-  await expect(page.getByText("Approved. The action may now run with this content.")).toBeVisible();
+  await expect(page.getByText("Approved. It can now go ahead exactly as shown.")).toBeVisible();
   await page.getByRole("link", { name: "Approved", exact: true }).click();
   await expect(page.getByText("Weekend getaways to Jaipur")).toBeVisible();
 });

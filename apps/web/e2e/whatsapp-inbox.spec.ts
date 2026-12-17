@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 /**
  * Browser tests run no worker, so nothing is read from or sent to WhatsApp here: the helper
@@ -23,7 +23,7 @@ function whatsapp(page: Page, mode: "read" | "send"): Record<string, number | st
 test("whatsapp inbox: messages come in, STOP opts out, a reply goes inside the 24-hour window", async ({ browser }) => {
   const stamp = Date.now();
   const page = await onboard(browser, `wa-inbox-${stamp}@example.test`, "Chat Co", "Main");
-  await page.getByRole("link", { name: "Integrations" }).click();
+  await openPage(page, "Connected accounts");
   await page.getByLabel("Platform").selectOption({ label: "Simulated WhatsApp" });
   await page.getByLabel("Display name").fill("Fares line");
   await page.getByLabel("Account ID").fill(`waba-${stamp}`);
@@ -32,7 +32,7 @@ test("whatsapp inbox: messages come in, STOP opts out, a reply goes inside the 2
   // Asha asks about fares; Ravi sends STOP, which needs nobody.
   expect(whatsapp(page, "read")).toEqual({ new: 1, escalated: 0 });
 
-  await page.getByRole("link", { name: "Community" }).click();
+  await openPage(page, "Comments & messages");
   const items = page.getByTestId("comment");
   await expect(items).toHaveCount(2);
   const question = items.filter({ hasText: "Do you have fares to Shimla this weekend?" });
@@ -49,7 +49,7 @@ test("whatsapp inbox: messages come in, STOP opts out, a reply goes inside the 2
   await question.getByLabel("Reply").fill("Yes: from 2,499 rupees on Saturday.");
   await expect(question.getByLabel("Reply")).toHaveAttribute("maxlength", "4096");
   await question.getByRole("button", { name: "Send reply" }).click();
-  await expect(question.getByText(/^Queued: it goes out through the Action Gateway as you/)).toBeVisible();
+  await expect(question.getByText(/^Queued: it goes out as you once your rules allow it/)).toBeVisible();
   await expect(question.getByTestId("reply").getByText("Sending", { exact: true })).toBeVisible();
   expect(whatsapp(page, "send")).toEqual({ "Yes: from 2,499 rupees on Saturday.": "sent" });
   await page.reload();
@@ -61,5 +61,5 @@ test("whatsapp inbox: messages come in, STOP opts out, a reply goes inside the 2
   await page.getByTestId("comment").filter({ hasText: "STOP" }).getByRole("link", { name: "WhatsApp message: the contact" }).click();
   await expect(page.getByText("wrote to the brand on WhatsApp")).toBeVisible();
   await expect(page.getByText("WhatsApp STOP").first()).toBeVisible();
-  await expect(page.getByText(/^Opted out/).first()).toBeVisible();
+  await expect(page.getByText(/^Asked to stop/).first()).toBeVisible();
 });

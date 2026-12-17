@@ -1,4 +1,4 @@
-import { Badge, Card, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
+import { Badge, Card, Disclosure, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
@@ -72,7 +72,7 @@ export default async function OpportunitySuggestion({
           {s.summary ? (
             <Card role="region" aria-labelledby="answer">
               <h2 id="answer" className="mb-2 font-medium">
-                The analyst&rsquo;s answer
+                What the AI found
               </h2>
               <p className="max-w-prose whitespace-pre-line">{s.summary}</p>
               {s.gaps.length > 0 ? (
@@ -90,7 +90,7 @@ export default async function OpportunitySuggestion({
           {s.candidates.length > 0 ? (
             <section aria-labelledby="candidates" className="flex flex-col gap-3">
               <h2 id="candidates" className="font-medium">
-                Candidate opportunities
+                Suggested ideas
               </h2>
               {s.candidates.map((c) => (
                 <CandidateCard key={c.index} c={c} names={names} base={base} org={org} brand={brand} suggestion={s.id} />
@@ -138,7 +138,7 @@ function CandidateCard({
   const status = CANDIDATE_STATUS[c.status];
   const listed = (ids: string[], map: Map<string, string>) => ids.map((id) => map.get(id) ?? "Unknown").join(", ") || "None";
   return (
-    <Card role="article" aria-label={`Candidate: ${c.topic}`} className="flex flex-col gap-3">
+    <Card role="article" aria-label={`Suggested idea: ${c.topic}`} className="flex flex-col gap-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 className="font-medium">{c.topic}</h3>
@@ -161,9 +161,9 @@ function CandidateCard({
             })}
           </ul>
         </dd>
-        <dt className="text-fg-muted">Objectives</dt>
+        <dt className="text-fg-muted">Goals</dt>
         <dd>{listed(c.objective_ids, names.objective)}</dd>
-        <dt className="text-fg-muted">Audiences</dt>
+        <dt className="text-fg-muted">Customer groups</dt>
         <dd>{listed(c.audience_segment_ids, names.audience)}</dd>
         <dt className="text-fg-muted">Risks</dt>
         <dd>
@@ -193,23 +193,20 @@ function CandidateCard({
           {c.issues.length === 0 ? (
             <ActionForm
               action={decideCandidate.bind(null, org, brand, suggestion, c.index, true)}
-              submitLabel="Accept as an opportunity"
+              submitLabel="Accept as an idea"
             />
           ) : null}
-          <details>
-            <summary className="cursor-pointer text-[13px] text-accent">Reject…</summary>
-            <div className="mt-2">
-              <ActionForm
-                action={decideCandidate.bind(null, org, brand, suggestion, c.index, false)}
-                submitLabel="Reject"
-                variant="secondary"
-              >
-                <Field id={`note-${c.index}`} label="Why (optional)">
-                  <Input id={`note-${c.index}`} name="note" maxLength={500} />
-                </Field>
-              </ActionForm>
-            </div>
-          </details>
+          <Disclosure label="Reject…" openLabel="Reject…">
+            <ActionForm
+              action={decideCandidate.bind(null, org, brand, suggestion, c.index, false)}
+              submitLabel="Reject"
+              variant="secondary"
+            >
+              <Field id={`note-${c.index}`} label="Why (optional)">
+                <Input id={`note-${c.index}`} name="note" maxLength={500} />
+              </Field>
+            </ActionForm>
+          </Disclosure>
         </div>
       ) : (
         <p className="text-[13px] text-fg-muted">
@@ -219,7 +216,7 @@ function CandidateCard({
             <>
               {" "}
               <Link href={`${base}/opportunities`} className="text-accent hover:underline">
-                See it in opportunities
+                See it in Ideas
               </Link>
             </>
           ) : null}

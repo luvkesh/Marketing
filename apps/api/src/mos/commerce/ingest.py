@@ -1,0 +1,413 @@
+"""Receiving orders and conversions, once each (backlog 7.6.1).
+
+Both the signed API and file imports come here. Each item is keyed by the brand and its
+external id (``dedup_key``):
+
+- new: stored (``created``);
+- the same again: nothing changes (``duplicate``), however often it is sent;
+- an order sent again with refunds we did not have: the refunds are added and the order's
+  refunded total goes up (``updated``); a refund id we have is never counted twice;
+- the same id with a different time, currency, value, margin or customer: refused
+  (``external_id_conflict``), since counting it would double it and replacing it would
+  rewrite what was reported;
+- refunds past the order's value: refused (``refund_exceeds_value``).
+
+One item's refusal never affects another's. Inbound data, not a side effect: no Action
+Gateway; the caller audits each batch.
+"""
+
+import hashlib
+import json
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from typing import Literal
+from uuid import UUID
+
+from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from mos.commerce import customers
+from mos.commerce.models import MAX_MINOR, Conversion, CustomerOrder, OrderRefund
+from mos.core.db import OrgContext
+from mos.core.ids import uuid7
+from mos.core.money import exponent
+from mos.vault import secrets
+
+Outcome = Literal["created", "duplicate", "updated", "rejected"]
+FUTURE_SLACK = timedelta(minutes=5)
+MAX_REFUNDS = 50
+
+
+@dataclass(frozen=True)
+class RefundIn:
+    external_id: str
+    amount_minor: int
+    refunded_at: datetime
+
+
+@dataclass(frozen=True)
+class OrderIn:
+    external_id: str
+    ordered_at: datetime
+    currency: str
+    value_minor: int
+    margin_minor: int | None = None
+    customer: customers.CustomerIn | None = None
+    refunds: Sequence[RefundIn] = ()
+
+
+@dataclass(frozen=True)
+class ConversionIn:
+    external_id: str
+    name: str
+    occurred_at: datetime
+    value_minor: int | None = None
+    currency: str | None = None
+    customer: customers.CustomerIn | None = None
+
+
+@dataclass(frozen=True)
+class ItemResult:
+    external_id: str
+    outcome: Outcome
+    id: UUID | None = None
+    code: str | None = None
+    detail: str | None = None
+    refunds_added: int = 0
+
+
+@dataclass
+class Received:
+    """Where the items came from: the signed API (with the key) or a file (by a person)."""
+
+    source: Literal["api", "csv", "demo"]
+    realm: Literal["live", "demo", "test"]
+    received_with: UUID | None = None
+    imported_by: UUID | None = None
+    results: list[ItemResult] = field(default_factory=list)
+
+    def count(self, outcome: Outcome) -> int:
+        return sum(1 for r in self.results if r.outcome == outcome)
+
+    def summary(self) -> dict[str, int]:
+        return {
+            "created": self.count("created"),
+            "duplicate": self.count("duplicate"),
+            "updated": self.count("updated"),
+            "rejected": self.count("rejected"),
+            "refunds_added": sum(r.refunds_added for r in self.results),
+        }
+
+
+class ItemError(ValueError):
+    def __init__(self, code: str, detail: str) -> None:
+        super().__init__(detail)
+        self.code = code
+
+
+def dedup_key(kind: Literal["order", "conversion"], brand_id: UUID, external_id: str) -> str:
+    return hashlib.sha256(f"{kind}\n{brand_id}\n{external_id}".encode()).hexdigest()
+
+
+def _hash(parts: dict[str, object]) -> str:
+    return hashlib.sha256(json.dumps(parts, sort_keys=True, default=str).encode()).hexdigest()
+
+
+def _currency(value: str) -> str:
+    code = value.strip().upper()
+    if len(code) != 3 or not code.isalpha() or not code.isascii():
+        raise ItemError("invalid_currency", f"{value[:10]!r} is not an ISO 4217 currency code")
+    exponent(code)
+    return code
+
+
+def _external_id(value: str) -> str:
+    text = value.strip()
+    if not text or len(text) > 200 or not text.isprintable():
+        raise ItemError("invalid_external_id", "an external id has 1 to 200 printable characters")
+    return text
+
+
+def _when(value: datetime, now: datetime, what: str) -> datetime:
+    if value.tzinfo is None:
+        raise ItemError(
+            "invalid_time", f"{what} needs a time zone (for example 2026-03-01T10:00:00Z)"
+        )
+    if value > now + FUTURE_SLACK:
+        raise ItemError("invalid_time", f"{what} is in the future")
+    return value
+
+
+def _amount(value: int, what: str, *, allow_negative: bool = False) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ItemError("invalid_amount", f"{what} is a whole number of minor units")
+    low = -MAX_MINOR if allow_negative else 0
+    if not low <= value <= MAX_MINOR:
+        raise ItemError("invalid_amount", f"{what} is out of range")
+    return value
+
+
+class _RefKey:
+    """The organization's customer reference key, opened once per batch when an item names a
+    customer. Made (the first time) before any item's savepoint, so an item refused later
+    cannot roll the key back while other items already used it."""
+
+    def __init__(self, session: AsyncSession, ctx: OrgContext, keyring: secrets.Keyring) -> None:
+        self._session, self._ctx, self._keyring = session, ctx, keyring
+        self._key: bytes | None = None
+
+    async def prepare(self, wanted: bool) -> None:
+        if wanted and self._key is None:
+            _, self._key = await secrets.ensure(
+                self._session, self._ctx, self._keyring, "customer_ref_key"
+            )
+
+    async def ref(self, customer: customers.CustomerIn | None) -> str | None:
+        if customer is None or not customer.given():
+            return None
+        try:
+            found = customers.identity(customer)
+        except customers.CustomerError as exc:
+            raise ItemError("invalid_customer", str(exc)) from None
+        if found is None:
+            return None
+        if self._key is None:  # pragma: no cover - prepare() runs first
+            raise ItemError("invalid_customer", "the customer reference key is not open")
+        return customers.reference(self._key, *found)
+
+
+async def _order(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    item: OrderIn,
+    received: Received,
+    refs: _RefKey,
+    now: datetime,
+) -> ItemResult:
+    external_id = _external_id(item.external_id)
+    currency = _currency(item.currency)
+    ordered_at = _when(item.ordered_at, now, "ordered_at")
+    value = _amount(item.value_minor, "value_minor")
+    margin = (
+        None
+        if item.margin_minor is None
+        else _amount(item.margin_minor, "margin_minor", allow_negative=True)
+    )
+    if len(item.refunds) > MAX_REFUNDS:
+        raise ItemError("too_many_refunds", f"at most {MAX_REFUNDS} refunds per order")
+    refunds: dict[str, RefundIn] = {}
+    for refund in item.refunds:
+        refund_id = _external_id(refund.external_id)
+        if refund_id in refunds:
+            raise ItemError("duplicate_refund_id", f"refund {refund_id!r} is given twice")
+        refunds[refund_id] = RefundIn(
+            refund_id,
+            _amount(refund.amount_minor, "a refund's amount_minor"),
+            _when(refund.refunded_at, now, "refunded_at"),
+        )
+        if refunds[refund_id].amount_minor == 0:
+            raise ItemError("invalid_amount", "a refund is more than zero")
+    customer_ref = await refs.ref(item.customer)
+    content = _hash(
+        {
+            "ordered_at": ordered_at.isoformat(),
+            "currency": currency,
+            "value": value,
+            "margin": margin,
+            "customer": customer_ref,
+        }
+    )
+    key = dedup_key("order", brand_id, external_id)
+    order_id = await session.scalar(
+        insert(CustomerOrder)
+        .values(
+            id=uuid7(),
+            organization_id=ctx.org_id,
+            brand_id=brand_id,
+            source=received.source,
+            external_id=external_id,
+            dedup_key=key,
+            content_hash=content,
+            ordered_at=ordered_at,
+            currency=currency,
+            value_minor=value,
+            refunded_minor=0,
+            margin_minor=margin,
+            customer_ref=customer_ref,
+            data_realm=received.realm,
+            received_with=received.received_with,
+            imported_by=received.imported_by,
+        )
+        .on_conflict_do_nothing(index_elements=["organization_id", "dedup_key"])
+        .returning(CustomerOrder.id)
+    )
+    created = order_id is not None
+    row: CustomerOrder | None = await session.scalar(
+        select(CustomerOrder)
+        .where(CustomerOrder.organization_id == ctx.org_id, CustomerOrder.dedup_key == key)
+        .with_for_update()
+    )
+    assert row is not None  # noqa: S101 - just inserted or found by the unique key
+    if not created and row.content_hash != content:
+        raise ItemError(
+            "external_id_conflict",
+            "an order with this id was received with another time, currency, value, margin "
+            "or customer; it is kept as first received",
+        )
+    if not created and row.data_realm != received.realm:
+        raise ItemError("external_id_conflict", "an order with this id is in another realm")
+    known = {
+        r.external_id: r
+        for r in await session.scalars(select(OrderRefund).where(OrderRefund.order_id == row.id))
+    }
+    added = []
+    for refund_id, refund in refunds.items():
+        had = known.get(refund_id)
+        if had is not None:
+            if had.amount_minor != refund.amount_minor:
+                raise ItemError(
+                    "refund_conflict",
+                    f"refund {refund_id!r} was received with another amount; "
+                    "it is kept as first received",
+                )
+            continue
+        added.append(refund)
+    total = row.refunded_minor + sum(r.amount_minor for r in added)
+    if total > row.value_minor:
+        raise ItemError("refund_exceeds_value", "the refunds would be more than the order's value")
+    for refund in added:
+        session.add(
+            OrderRefund(
+                organization_id=ctx.org_id,
+                order_id=row.id,
+                external_id=refund.external_id,
+                amount_minor=refund.amount_minor,
+                refunded_at=refund.refunded_at,
+            )
+        )
+    if added:
+        row.refunded_minor = total
+        row.updated_at = func.now()
+    await session.flush()
+    outcome: Outcome = "created" if created else ("updated" if added else "duplicate")
+    return ItemResult(external_id, outcome, row.id, refunds_added=len(added))
+
+
+async def _conversion(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    item: ConversionIn,
+    received: Received,
+    refs: _RefKey,
+    now: datetime,
+) -> ItemResult:
+    external_id = _external_id(item.external_id)
+    name = item.name.strip().lower()
+    if (
+        not name
+        or len(name) > 60
+        or not name[0].isalpha()
+        or not all(c.isascii() and (c.isalnum() or c == "_") for c in name)
+    ):
+        raise ItemError("invalid_name", "a conversion name is a word like lead or signup")
+    occurred_at = _when(item.occurred_at, now, "occurred_at")
+    if (item.value_minor is None) != (item.currency is None):
+        raise ItemError("invalid_amount", "a value needs its currency, and a currency its value")
+    value = None if item.value_minor is None else _amount(item.value_minor, "value_minor")
+    currency = None if item.currency is None else _currency(item.currency)
+    customer_ref = await refs.ref(item.customer)
+    content = _hash(
+        {
+            "name": name,
+            "occurred_at": occurred_at.isoformat(),
+            "value": value,
+            "currency": currency,
+            "customer": customer_ref,
+        }
+    )
+    key = dedup_key("conversion", brand_id, external_id)
+    made = await session.scalar(
+        insert(Conversion)
+        .values(
+            id=uuid7(),
+            organization_id=ctx.org_id,
+            brand_id=brand_id,
+            source=received.source,
+            external_id=external_id,
+            dedup_key=key,
+            content_hash=content,
+            name=name,
+            occurred_at=occurred_at,
+            value_minor=value,
+            currency=currency,
+            customer_ref=customer_ref,
+            data_realm=received.realm,
+            received_with=received.received_with,
+            imported_by=received.imported_by,
+        )
+        .on_conflict_do_nothing(index_elements=["organization_id", "dedup_key"])
+        .returning(Conversion.id)
+    )
+    if made is not None:
+        return ItemResult(external_id, "created", made)
+    row = await session.scalar(
+        select(Conversion).where(
+            Conversion.organization_id == ctx.org_id, Conversion.dedup_key == key
+        )
+    )
+    assert row is not None  # noqa: S101 - the unique key said it exists
+    if row.content_hash != content or row.data_realm != received.realm:
+        raise ItemError(
+            "external_id_conflict",
+            "a conversion with this id was received with other details; "
+            "it is kept as first received",
+        )
+    return ItemResult(external_id, "duplicate", row.id)
+
+
+async def orders(
+    session: AsyncSession,
+    ctx: OrgContext,
+    keyring: secrets.Keyring,
+    brand_id: UUID,
+    items: Sequence[OrderIn],
+    received: Received,
+    *,
+    now: datetime,
+) -> Received:
+    refs = _RefKey(session, ctx, keyring)
+    await refs.prepare(any(i.customer is not None and i.customer.given() for i in items))
+    for item in items:
+        try:
+            async with session.begin_nested():
+                result = await _order(session, ctx, brand_id, item, received, refs, now)
+        except ItemError as exc:
+            result = ItemResult(item.external_id[:200], "rejected", code=exc.code, detail=str(exc))
+        received.results.append(result)
+    return received
+
+
+async def conversions(
+    session: AsyncSession,
+    ctx: OrgContext,
+    keyring: secrets.Keyring,
+    brand_id: UUID,
+    items: Sequence[ConversionIn],
+    received: Received,
+    *,
+    now: datetime,
+) -> Received:
+    refs = _RefKey(session, ctx, keyring)
+    await refs.prepare(any(i.customer is not None and i.customer.given() for i in items))
+    for item in items:
+        try:
+            async with session.begin_nested():
+                result = await _conversion(session, ctx, brand_id, item, received, refs, now)
+        except ItemError as exc:
+            result = ItemResult(item.external_id[:200], "rejected", code=exc.code, detail=str(exc))
+        received.results.append(result)
+    return received

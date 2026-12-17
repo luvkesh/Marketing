@@ -1,4 +1,4 @@
-import { Badge, Card, Field, Input, PageHeader, Textarea } from "@mos/ui";
+import { Badge, Card, Disclosure, Field, Input, PageHeader, Textarea } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
@@ -8,6 +8,15 @@ import { human } from "@/lib/objectives";
 import { restoreVersion, saveProfile } from "./actions";
 
 const MODELS = ["b2b", "b2c", "d2c", "saas", "marketplace", "services", "other"] as const;
+const MODEL_LABEL: Record<(typeof MODELS)[number], string> = {
+  b2b: "To businesses (B2B)",
+  b2c: "To consumers (B2C)",
+  d2c: "Own brand, direct to buyers (D2C)",
+  saas: "Software subscription (SaaS)",
+  marketplace: "Marketplace",
+  services: "Services",
+  other: "Other",
+};
 
 function show(value: unknown): string {
   if (value === null || value === undefined || value === "") return "—";
@@ -49,44 +58,46 @@ export default async function CompanyProfile({
     <>
       <PageHeader
         title="Company profile"
-        description="Who the company is and how it sells. Every save is a new version you can compare or restore."
+        description="Who the company is and how it sells. The AI reads this before it plans or writes. Every save is a new version you can compare or restore."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
         <Card>
           <ActionForm action={saveProfile.bind(null, org, brand)} submitLabel="Save profile">
             <div className="grid gap-4 md:grid-cols-2">
-              <Field id="legal_identity" label="Legal identity">
+              <Field id="legal_identity" label="Registered company name">
                 <Input id="legal_identity" name="legal_identity" defaultValue={p?.legal_identity ?? ""} maxLength={300} />
               </Field>
               <Field id="industry" label="Industry">
                 <Input id="industry" name="industry" defaultValue={p?.industry ?? ""} maxLength={200} />
               </Field>
-              <Field id="business_category" label="Business category">
+              <Field id="business_category" label="Kind of business" hint="e.g. online travel agency">
                 <Input id="business_category" name="business_category" defaultValue={p?.business_category ?? ""} maxLength={200} />
               </Field>
-              <Field id="languages" label="Languages" hint="Comma separated, e.g. English, Hindi">
+              <Field id="languages" label="Languages" hint="Separate with commas, e.g. English, Hindi">
                 <Input id="languages" name="languages" defaultValue={(p?.languages ?? []).join(", ")} />
               </Field>
             </div>
             <fieldset>
-              <legend className="mb-1.5 text-[13px] font-medium">Business models</legend>
+              <legend className="mb-1.5 text-[13px] font-medium">Who you sell to and how</legend>
               <div className="flex flex-wrap gap-4">
                 {MODELS.map((m) => (
                   <label key={m} className="flex items-center gap-1.5 text-sm">
                     <input type="checkbox" name="business_models" value={m} defaultChecked={p?.business_models?.includes(m)} />
-                    {m.toUpperCase()}
+                    {MODEL_LABEL[m]}
                   </label>
                 ))}
               </div>
             </fieldset>
-            <Field id="sales_channels" label="Sales channels" hint="Comma separated, e.g. website, app, agents">
+            <Field id="sales_channels" label="Where you sell" hint="Separate with commas, e.g. website, app, agents">
               <Input id="sales_channels" name="sales_channels" defaultValue={(p?.sales_channels ?? []).join(", ")} />
             </Field>
             <Field id="products_and_services_summary" label="Products and services">
               <Textarea id="products_and_services_summary" name="products_and_services_summary" defaultValue={p?.products_and_services_summary ?? ""} maxLength={4000} />
             </Field>
+            <Disclosure label="Strengths, goals, history and budget" openLabel="Hide strengths, goals, history and budget" keepMounted>
+              <div className="mt-3 flex flex-col gap-4">
             <div className="grid gap-4 md:grid-cols-3">
-              <Field id="unique_selling_propositions" label="Unique selling points" hint="One per line">
+              <Field id="unique_selling_propositions" label="Why customers choose you" hint="One per line">
                 <Textarea id="unique_selling_propositions" name="unique_selling_propositions" defaultValue={(p?.unique_selling_propositions ?? []).join("\n")} />
               </Field>
               <Field id="strengths" label="Strengths" hint="One per line">
@@ -96,15 +107,17 @@ export default async function CompanyProfile({
                 <Textarea id="weaknesses" name="weaknesses" defaultValue={(p?.weaknesses ?? []).join("\n")} />
               </Field>
             </div>
-            <Field id="business_objectives_summary" label="Business objectives (summary)">
+            <Field id="business_objectives_summary" label="What the business wants to achieve">
               <Textarea id="business_objectives_summary" name="business_objectives_summary" defaultValue={p?.business_objectives_summary ?? ""} maxLength={4000} />
             </Field>
-            <Field id="marketing_history" label="Marketing history">
+            <Field id="marketing_history" label="Marketing you have done before">
               <Textarea id="marketing_history" name="marketing_history" defaultValue={p?.marketing_history ?? ""} maxLength={8000} />
             </Field>
-            <Field id="marketing_budget_summary" label="Marketing budget (narrative)" hint="Enforced budgets are set separately.">
+            <Field id="marketing_budget_summary" label="Marketing budget, in words" hint="Spending limits the app enforces are set under Budgets.">
               <Textarea id="marketing_budget_summary" name="marketing_budget_summary" defaultValue={p?.marketing_budget_summary ?? ""} maxLength={1000} />
             </Field>
+              </div>
+            </Disclosure>
           </ActionForm>
         </Card>
         <div className="flex flex-col gap-6">

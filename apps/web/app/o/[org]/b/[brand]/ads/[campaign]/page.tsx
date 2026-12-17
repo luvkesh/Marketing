@@ -1,7 +1,8 @@
-import { Badge, Card, EmptyState, Field, InlineAlert, Input, PageHeader, Select } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader, Select, Term } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { KpiName } from "@/components/kpi-name";
 import { PollRefresh } from "@/components/poll-refresh";
 import {
   type AdCampaign,
@@ -17,9 +18,11 @@ import {
   learning,
   MANAGER_ROLES,
   observedLine,
+  spendKind,
 } from "@/lib/ads";
 import { api, data } from "@/lib/api";
 import { formatDay } from "@/lib/budgets";
+import { GLOSSARY } from "@/lib/glossary";
 import { platformLabel } from "@/lib/integrations";
 import { formatMinor } from "@/lib/money";
 
@@ -42,46 +45,49 @@ function Spend({ spend, c }: { spend: AdSpend; c: AdCampaign }) {
         <h2 id="ad-spend" className="font-medium">
           Spend
         </h2>
-        {spend.data_realm === "demo" ? <Badge tone="warning">demo: simulated platform</Badge> : null}
+        {spend.data_realm === "demo" ? <Badge tone="warning">Demo data: simulated ad platform</Badge> : null}
       </div>
       <p className="text-sm" data-testid="ad-spend-total">
-        {money(spend.spent_minor)} spent ({money(spend.confirmed_minor)} confirmed, {money(spend.estimated_minor)} estimated)
-        {spend.most_minor !== null ? ` of at most ${money(spend.most_minor)}.` : "."}
+        {money(spend.spent_minor)} spent ({money(spend.confirmed_minor)} final, {money(spend.estimated_minor)} still an
+        estimate){spend.most_minor !== null ? ` of at most ${money(spend.most_minor)}.` : "."}
       </p>
       {spend.days.length === 0 ? (
         <p className="text-[13px] text-fg-muted">
           {c.platform_ref ? "Nothing read from the platform yet." : "Nothing is spent before it launches."}
         </p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full max-w-xl text-sm" data-testid="ad-spend-days">
-            <thead className="border-b border-border text-left text-[13px] text-fg-muted">
-              <tr>
-                <th className="py-1 font-normal">Day</th>
-                <th className="py-1 text-right font-normal">Spent</th>
-                <th className="py-1 pl-4 font-normal">Kind</th>
-                <th className="py-1 text-right font-normal">Revised</th>
-              </tr>
-            </thead>
-            <tbody>
-              {spend.days.map((d) => (
-                <tr key={d.day} className="border-b border-border last:border-0">
-                  <td className="py-1">{formatDay(d.day)}</td>
-                  <td className="py-1 text-right tabular-nums">{money(d.amount_minor)}</td>
-                  <td className="py-1 pl-4">
-                    <Badge tone={d.kind === "confirmed" ? "success" : "neutral"}>{d.kind}</Badge>
-                  </td>
-                  <td className="py-1 text-right tabular-nums">{d.revisions ? `${d.revisions}×` : "–"}</td>
+        <Disclosure label="Show spend by day" openLabel="Hide spend by day">
+          <div className="overflow-x-auto">
+            <table className="w-full max-w-xl text-sm" data-testid="ad-spend-days">
+              <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+                <tr>
+                  <th className="py-1 font-normal">Day</th>
+                  <th className="py-1 text-right font-normal">Spent</th>
+                  <th className="py-1 pl-4 font-normal">Status</th>
+                  <th className="py-1 text-right font-normal">Corrected</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {spend.days.map((d) => (
+                  <tr key={d.day} className="border-b border-border last:border-0">
+                    <td className="py-1">{formatDay(d.day)}</td>
+                    <td className="py-1 text-right tabular-nums">{money(d.amount_minor)}</td>
+                    <td className="py-1 pl-4">
+                      <Badge tone={spendKind(d.kind).tone}>{spendKind(d.kind).label}</Badge>
+                    </td>
+                    <td className="py-1 text-right tabular-nums">{d.revisions ? `${d.revisions}×` : "–"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-2 text-[12px] text-fg-muted">
+            Days follow the ad account&apos;s time zone ({c.time_zone}). A day stays an estimate while the platform may
+            still correct it.
+          </p>
+        </Disclosure>
       )}
-      <p className="text-[12px] text-fg-muted">
-        Days of the ad account&apos;s time zone ({c.time_zone}). A day is estimated while the platform may still revise it.
-        {spend.last_read_at ? ` Last read ${when(spend.last_read_at)}.` : ""}
-      </p>
+      {spend.last_read_at ? <p className="text-[12px] text-fg-muted">Last read {when(spend.last_read_at)}.</p> : null}
     </Card>
   );
 }
@@ -109,8 +115,8 @@ function Decision({ d, currency }: { d: AdDecision; currency: string }) {
         </span>
       </div>
       <p className="text-sm">{d.rationale}</p>
-      <p className="text-[13px] text-fg-muted">Based on {d.data_refs.join(", ")}</p>
       <p className="text-[13px]">Expected: {expectedLine(d.expected_outcome)}</p>
+      <p className="text-[13px] text-fg-muted">Based on {d.data_refs.join(", ")}</p>
       {d.reason ? <p className="text-[13px] text-fg-muted">{d.reason}</p> : null}
       {d.executed_at ? <p className="text-[13px] text-fg-muted">Ran {when(d.executed_at)}</p> : null}
       {observed ? (
@@ -124,7 +130,10 @@ function Decision({ d, currency }: { d: AdDecision; currency: string }) {
   );
 }
 
-/** One paid campaign: what it is, its checks, its spend and every decision on it. */
+/**
+ * One paid campaign: its status, budget and spend first; who sees it, what it aims for and
+ * its platform id behind "Show details"; its checks, spend by day and every decision on it.
+ */
 export default async function CampaignPage({ params }: { params: Promise<{ org: string; brand: string; campaign: string }> }) {
   const { org, brand, campaign } = await params;
   const base = `/o/${org}/b/${brand}`;
@@ -158,62 +167,86 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
           <span data-testid="ad-campaign-status">
             <Badge tone={status.tone}>{status.label}</Badge>
           </span>
-          {c.data_realm === "demo" ? <Badge tone="warning">demo: simulated platform</Badge> : null}
+          {c.data_realm === "demo" ? <Badge tone="warning">Demo data: simulated ad platform</Badge> : null}
           {stillLearning && c.learning_until ? (
-            <Badge tone="info">The platform learns until {when(c.learning_until)}</Badge>
+            <Badge tone="info">
+              <Term term={GLOSSARY.learning_phase.term} explanation={GLOSSARY.learning_phase.explanation}>
+                Settling in
+              </Term>{" "}
+              until {when(c.learning_until)}
+            </Badge>
           ) : null}
         </div>
         {c.launch_state ? <InlineAlert tone="info" title={LAUNCH_STATE[c.launch_state]} /> : null}
         {c.reason ? <InlineAlert tone={c.status === "failed" ? "danger" : "warning"} title={c.reason} /> : null}
         <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[10rem_1fr]">
-          <dt className="text-fg-muted">Ad account</dt>
-          <dd>{account ? `${platformLabel(account.platform)}: ${account.display_name}` : c.channel}</dd>
-          <dt className="text-fg-muted">Creative</dt>
-          <dd>
-            <Link className="text-accent hover:underline" href={`${base}/studio/adaptations/${c.adaptation_id}`}>
-              The approved adaptation
-            </Link>
-          </dd>
-          <dt className="text-fg-muted">Objective</dt>
-          <dd>{c.objective}</dd>
-          <dt className="text-fg-muted">Judged by</dt>
-          <dd>{c.kpi_key.toUpperCase()}</dd>
-          <dt className="text-fg-muted">Audience</dt>
-          <dd>
-            {(audience.locations ?? []).join(", ")}, ages {audience.age_min ?? 18} to {audience.age_max === 65 ? "65+" : audience.age_max}
-            {audience.languages?.length ? `, in ${audience.languages.join(", ")}` : ""}
-          </dd>
           <dt className="text-fg-muted">Budget</dt>
           <dd data-testid="ad-campaign-budget">{budgetLine(c)}</dd>
           <dt className="text-fg-muted">Days</dt>
           <dd>
             {formatDay(c.first_day)} to {formatDay(c.last_day)} ({c.time_zone})
           </dd>
-          <dt className="text-fg-muted">Costs at most</dt>
+          <dt className="text-fg-muted">Most it can cost</dt>
           <dd>
             {c.most_minor !== null
-              ? `${formatMinor(c.most_minor, c.currency)} by the platform's rules: what a launch holds in the budgets`
+              ? `${formatMinor(c.most_minor, c.currency)} by the platform's rules: set aside in your budgets at launch`
               : "Unknown: the account no longer runs paid campaigns"}
           </dd>
-          {c.launched_at ? (
-            <>
-              <dt className="text-fg-muted">Launched</dt>
-              <dd>{when(c.launched_at)}</dd>
-            </>
-          ) : null}
-          {c.platform_ref ? (
-            <>
-              <dt className="text-fg-muted">On the platform</dt>
-              <dd className="font-mono text-[13px]">{c.platform_ref}</dd>
-            </>
-          ) : null}
+          <dt className="text-fg-muted">Judged by</dt>
+          <dd>
+            <KpiName id={c.kpi_key} registryName={c.kpi_key.toUpperCase()} />
+          </dd>
+          <dt className="text-fg-muted">Ad account</dt>
+          <dd>{account ? `${platformLabel(account.platform)}: ${account.display_name}` : c.channel}</dd>
         </dl>
+        <Disclosure>
+          <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[10rem_1fr]">
+            <dt className="text-fg-muted">
+              <Term term={GLOSSARY.creative.term} explanation={GLOSSARY.creative.explanation}>
+                Ad content
+              </Term>
+            </dt>
+            <dd>
+              <Link className="text-accent hover:underline" href={`${base}/studio/adaptations/${c.adaptation_id}`}>
+                The approved post
+              </Link>
+            </dd>
+            <dt className="text-fg-muted">
+              <Term term={GLOSSARY.campaign_objective.term} explanation={GLOSSARY.campaign_objective.explanation}>
+                Aim
+              </Term>
+            </dt>
+            <dd className="font-mono text-[13px]">{c.objective}</dd>
+            <dt className="text-fg-muted">
+              <Term term={GLOSSARY.targeting.term} explanation={GLOSSARY.targeting.explanation}>
+                Who sees the ads
+              </Term>
+            </dt>
+            <dd>
+              {(audience.locations ?? []).join(", ")}, ages {audience.age_min ?? 18} to{" "}
+              {audience.age_max === 65 ? "65+" : audience.age_max}
+              {audience.languages?.length ? `, in ${audience.languages.join(", ")}` : ""}
+            </dd>
+            {c.launched_at ? (
+              <>
+                <dt className="text-fg-muted">Launched</dt>
+                <dd>{when(c.launched_at)}</dd>
+              </>
+            ) : null}
+            {c.platform_ref ? (
+              <>
+                <dt className="text-fg-muted">Id on the platform</dt>
+                <dd className="font-mono text-[13px]">{c.platform_ref}</dd>
+              </>
+            ) : null}
+          </dl>
+        </Disclosure>
       </Card>
 
       {c.status === "draft" ? (
         <Card role="region" aria-labelledby="ad-checks" className="mb-4 flex flex-col gap-3">
           <h2 id="ad-checks" className="font-medium">
-            Checks
+            Checks before launch
           </h2>
           <ul className="flex flex-col gap-1 text-sm" data-testid="ad-checks">
             {c.checks.map((k) => (
@@ -230,8 +263,9 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
                 <ActionForm action={launchCampaign.bind(null, org, brand, campaign)} submitLabel="Launch campaign" pendingLabel="Asking…">
                   <Version c={c} />
                   <p className="text-[13px] text-fg-muted">
-                    The Action Gateway decides now, as you, and holds the most it can cost in every budget around it. The
-                    platform makes it paused, it is read back, and only then turned on.
+                    Your rules, AI permissions and pause switches are checked now, as you, and the most it can cost is set
+                    aside in every budget it falls under. The platform makes it paused; once that is confirmed, it is
+                    switched on.
                   </p>
                 </ActionForm>
               ) : null}
@@ -273,7 +307,8 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
           </h2>
           {stillLearning ? (
             <p className="text-[13px] text-fg-muted">
-              While the platform learns, only a {c.status === "active" ? "pause" : "resume"} changes the campaign.
+              While it settles in on the platform, only a {c.status === "active" ? "pause" : "resume"} changes the
+              campaign; other changes would start the settling-in again.
             </p>
           ) : null}
           <ActionForm action={decideCampaign.bind(null, org, brand, campaign, c.currency)} submitLabel="Decide" pendingLabel="Asking…">

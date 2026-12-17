@@ -351,9 +351,11 @@ async def create(
     risk_level: int | None,
     now: datetime,
     proposed_by_execution_id: UUID | None = None,
+    trend_signal_id: UUID | None = None,
 ) -> ContentOpportunity:
     """``proposed_by_execution_id``: the opportunity analyst's run whose candidate a person
-    accepted. Such an opportunity must rest on at least one finding (backlog 3.3.3)."""
+    accepted. Such an opportunity must rest on at least one finding (backlog 3.3.3).
+    ``trend_signal_id``: made from that trend (kind ``trend``, ``mos.opportunities.trends``)."""
     if proposed_by_execution_id is not None and not links.finding_ids:
         raise ProblemError(
             422, "finding_required", "an opportunity an agent proposed must link a finding"
@@ -363,6 +365,8 @@ async def create(
     opportunity = ContentOpportunity(
         organization_id=ctx.org_id,
         brand_id=brand_id,
+        kind="topic" if trend_signal_id is None else "trend",
+        trend_signal_id=trend_signal_id,
         topic=topic,
         description=description,
         risks=risks,
@@ -394,6 +398,7 @@ async def create(
             "segments": len(links.segment_ids),
             "findings": len(links.finding_ids),
             "proposed_by_execution_id": proposed_by_execution_id and str(proposed_by_execution_id),
+            "trend_signal_id": trend_signal_id and str(trend_signal_id),
             **_audit_score(opportunity),
         },
     )

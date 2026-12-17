@@ -2,6 +2,7 @@
 
 from functools import cache
 
+from mos.connectors.amazon_ses import AmazonSES
 from mos.connectors.facebook_pages import FacebookPages
 from mos.connectors.ga4 import GoogleAnalytics
 from mos.connectors.instagram import Instagram
@@ -25,6 +26,7 @@ def connectors() -> dict[str, Connector]:
         SearchConsole(),
         FacebookPages(),
         Instagram(),
+        AmazonSES(),
         *(SimulatedPublisher(channel) for channel in TWINS),
         *(SimulatedSite(cms) for cms in CMS),
         SimulatedEmail(),

@@ -26,6 +26,7 @@ from mos.community import service as community
 from mos.community import whatsapp as whatsapp_inbox
 from mos.connectors.ratelimit import RateLimiter
 from mos.connectors.sdk import SyncWindow
+from mos.connectors.search_console import QUERIES as SEARCH_QUERIES
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.core.storage import ObjectStore
@@ -44,6 +45,7 @@ from mos.measurement import service as measurement
 from mos.orchestration import (
     adaptation_production,
     agent_tasks,
+    assistant_turn,
     community_triage,
     content_production,
     monthly_plan,
@@ -63,6 +65,8 @@ from mos.orchestration.types import (
     AgentTaskReport,
     AgentTaskRequest,
     ApprovalOutcome,
+    AssistantTurnRunRequest,
+    AssistantTurnStep,
     AuditChainBreak,
     AuditVerifyReport,
     CampaignPauseRound,
@@ -113,6 +117,7 @@ from mos.publishing import changes as post_changes
 from mos.publishing import engine as publishing
 from mos.research import capture as captures
 from mos.research import site as sites
+from mos.research import trends
 from mos.research.fetch import FetchUnavailableError, PageFetcher
 from mos.website import audit as site_audits
 from mos.website import publishing as site_publishing
@@ -126,6 +131,9 @@ logger = logging.getLogger(__name__)
 _RETRYABLE = {"rate_limited", "platform_unavailable"}
 # Attempts at an agent task while the model is unavailable; the last one blocks the task.
 AGENT_ATTEMPTS: Final = 5
+# A person waits for an assistant turn: fewer attempts, and short waits between them.
+TURN_ATTEMPTS: Final = 3
+TURN_BACKOFF: Final = timedelta(seconds=5)
 
 
 def agent_backoff(base: timedelta) -> Callable[[int], timedelta]:
@@ -185,6 +193,10 @@ class SyncActivities:
                     )
                 if outcome.ingest is not None and outcome.whatsapp_statuses:
                     await whatsapp_statuses.ingest(session, ctx, row, outcome.whatsapp_statuses)
+                if outcome.ingest is not None and request.resource == SEARCH_QUERIES:
+                    await trends.detect_after_sync(
+                        session, ctx, row.brand_id, outcome.ingest.run.data_source_id
+                    )
                 if outcome.ingest is not None and outcome.email_events:
                     await email_events.ingest(session, ctx, row, outcome.email_events)
                 if outcome.ingest is not None and outcome.whatsapp_templates is not None:
@@ -278,6 +290,57 @@ class AgentActivities:
             status=execution.status if execution else None,
             reason=execution.reason if execution else None,
         )
+
+
+@dataclass
+class AssistantActivities:
+    """The assistant turn's agent step (assistant_turn.py), on the agents pool."""
+
+    maker: async_sessionmaker[AsyncSession]
+    services: AgentServices
+    backoff: timedelta = TURN_BACKOFF
+
+    @activity.defn(name="assistant_turn")
+    async def run_turn(self, request: AssistantTurnRunRequest) -> AssistantTurnStep:
+        """Runs the assistant and records its reply in one transaction. Raises a retryable
+        error while the model is unavailable and an attempt is left."""
+        ctx = _system(request.org_id)
+        info = activity.info()
+        try:
+            async with (
+                _heartbeats(info.heartbeat_timeout),
+                tenant_session(ctx, self.maker) as session,
+            ):
+                step = await assistant_turn.run(
+                    session,
+                    ctx,
+                    self.services,
+                    request.message_id,
+                    final_attempt=info.attempt >= TURN_ATTEMPTS,
+                    now=datetime.now(UTC),
+                )
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+        if step.retry:
+            raise ApplicationError(
+                "the model is unavailable", type="model_unavailable", next_retry_delay=self.backoff
+            )
+        return step
+
+
+@dataclass
+class AssistantTurnActivities:
+    """The assistant turn's database step when the workflow fails (orchestration pool)."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="assistant_turn_fail")
+    async def fail(self, request: AssistantTurnRunRequest, reason: str) -> AssistantTurnStep:
+        ctx = _system(request.org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            return await assistant_turn.fail(
+                session, ctx, request.message_id, reason, now=datetime.now(UTC)
+            )
 
 
 @dataclass

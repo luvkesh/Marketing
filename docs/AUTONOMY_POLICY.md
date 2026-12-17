@@ -57,6 +57,8 @@ Site changes as built (P6, backlog 6.1.4) go out as `website.content_update` or 
 
 Found at once as built (P6, backlog 6.9.4): a new page counts as published only once the CMS's own sitemap, read back in the same execution, lists it with its `lastmod`; the product never writes a sitemap or `robots.txt` (both stay protected zones). Then, within the same attempt, it asks the gateway as the person who asked to publish for a `website.sitemap_submit` per linked Search Console account (key `site-change:<id>:sitemap:<account>`) and a `website.indexnow_notify` on the CMS account (key `site-change:<id>:indexnow`), so a pause or a policy rule stops them like any other action. They open no approval: a refused or held one is recorded as `held` with the reason, and one that fails as `failed`; neither undoes the page, and neither is tried again (Google reads sitemaps on its own, IndexNow is a hint). Each outcome is a `site_change_follow_up` with an audit event.
 
+Internal links as built (P6, backlog 6.10.1): no new action type. Code proposes links to a new page once it is live (relatedness and anchor text decided in code, never by a model) and stores them as proposals; nothing changes on the site. A person makes a proposal a site change draft of the source page, which is checked, approved by someone other than its writer and sent as `website.content_update` through the gateway like any other page update. Protected zones are checked when proposing, when drafting, when approving and when publishing.
+
 ## 5. Thresholds (defaults, per org editable within platform bounds)
 - Budget change auto-limit: ±20% per campaign per 24h; ±10% of channel monthly budget per week.
 - Min data for optimization: ≥ 1,000 impressions and ≥ 30 conversions (or clicks for traffic objectives) per arm, and past platform learning phase.
@@ -68,6 +70,17 @@ A department/channel becomes eligible for a higher level after 30 days at curren
 
 ## 7. Demotion
 Automatic one-level demotion (and notification) on: policy incident, spend discrepancy above threshold, two consecutive verified negative outcomes for autonomous actions of the same type, or token/integration anomalies.
+
+**As built (P8, backlog 8.4.2, `mos.governance.demotion`).** Deterministic code, no model. Each incident lowers the effective level by exactly one at each place it concerns, a full scope (brand, department, channel, action type), with a new `autonomy_setting` recorded as set by `system` (`set_by_type = 'system'`, `set_by` NULL) and the reason. A full-scope setting is the most specific one, so the place resolves to exactly that level; the change is checked with the autonomy preview first and never raises any place (a place where one level down would raise another is lowered further, which can only happen where the channel is unset); L1 is the floor. Each incident is handled once: `autonomy_demotion` is unique per (organization, trigger kind, trigger record), so a retried activity or a twice-delivered event changes nothing. Owners are told with `governance.autonomy.demoted` on the organization's event stream (only when something was lowered) and an audit event; `GET /orgs/{o}/governance/autonomy/demotions` lists them. Raising a level again stays a person's decision with the preview, acknowledgement and MFA step-up (§1).
+
+| Trigger | Defined as | Places lowered |
+|---|---|---|
+| `policy_incident` | An agent asked for an action that an active deny rule of the organization's policy refused (gateway step 5). The gateway kept it from running, but the agent tried what the organization forbids; this is the smallest honest definition until content QA findings after publication exist. A person's denied request is not an incident. | The request's department, channel and action type |
+| `spend_discrepancy` | A spend check alerted: a day's spend on an ad account went past the organization's threshold (7.5.1), once per account and day | Every paid financial action except the safety action `ads.pause` (stopping is never slowed), on the account's channel, for each department that may request it |
+| `negative_outcomes` | The second verified negative outcome in a row (`met` false, not `unavailable`) of ad decisions of one action type, brand and channel that an agent asked for and that ran without a person (`requester_type = 'agent'`, decision `allow`). Unavailable outcomes neither count nor break the run; a miss counted in one pair does not start the next | That action type on that channel |
+| `integration_anomaly` | An integration's sign-in expired (in a sync or an execution) | Every action the account's connector can run, on its channel |
+
+Not built: "repeated errors" as an anomaly (no per-account error count is kept yet), and outcomes of optimization decisions (8.2.3), which feed the same trigger once they exist.
 
 ## 8. Gateway v1 as built (P2, backlog 2.4.1)
 The catalogue above is code in `apps/api/src/mos/governance/catalog.py`; the decision is the pure function `governance/gateway.py::evaluate`, covered by a matrix test over every action type, requester and level (`tests/test_action_gateway.py`). A new action type changes both this document and the catalogue.

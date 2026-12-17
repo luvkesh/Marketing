@@ -242,7 +242,7 @@ async def stop_experiment(
 # --- analysis (backlog 8.1.3) --------------------------------------------------------------
 
 
-class ResultOut(BaseModel):
+class ExperimentResultOut(BaseModel):
     arm_id: UUID
     is_control: bool
     posts: int = Field(description="Verified published posts of the arm counted.")
@@ -268,7 +268,7 @@ class ResultOut(BaseModel):
     observation_ids: list[str] = Field(description="The measurement rows used.")
 
 
-class AnalysisOut(BaseModel):
+class ExperimentAnalysisOut(BaseModel):
     id: UUID
     experiment_id: UUID
     as_of: date
@@ -289,10 +289,10 @@ class AnalysisOut(BaseModel):
     review_note: str | None
     created_at: datetime
     data_realm: str
-    results: list[ResultOut]
+    results: list[ExperimentResultOut]
 
 
-class ReviewIn(BaseModel):
+class ExperimentReviewIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     decision: Literal["accept", "reject"]
     note: str | None = Field(default=None, max_length=2000)
@@ -302,8 +302,8 @@ def _opt(value: Any) -> str | None:
     return None if value is None else _num(value)
 
 
-def analysis_out(row: ExperimentAnalysis, rows: list[ExperimentResult]) -> AnalysisOut:
-    return AnalysisOut(
+def analysis_out(row: ExperimentAnalysis, rows: list[ExperimentResult]) -> ExperimentAnalysisOut:
+    return ExperimentAnalysisOut(
         id=row.id,
         experiment_id=row.experiment_id,
         as_of=row.as_of,
@@ -325,7 +325,7 @@ def analysis_out(row: ExperimentAnalysis, rows: list[ExperimentResult]) -> Analy
         created_at=row.created_at,
         data_realm=row.data_realm,
         results=[
-            ResultOut(
+            ExperimentResultOut(
                 arm_id=r.arm_id,
                 is_control=r.is_control,
                 posts=r.posts,
@@ -353,8 +353,10 @@ def analysis_out(row: ExperimentAnalysis, rows: list[ExperimentResult]) -> Analy
     )
 
 
-@router.post("/experiments/{experiment_id}/analyses", response_model=AnalysisOut, status_code=201)
-async def analyse_experiment(experiment_id: UUID, s: Write, maker: Maker) -> AnalysisOut:
+@router.post(
+    "/experiments/{experiment_id}/analyses", response_model=ExperimentAnalysisOut, status_code=201
+)
+async def analyse_experiment(experiment_id: UUID, s: Write, maker: Maker) -> ExperimentAnalysisOut:
     """Analyse a started experiment from its arms' posts now and propose a conclusion (it
     supersedes an earlier proposed one). 409 ``not_started`` or ``concluded``."""
     async with tenant_session(s.ctx, maker) as session:
@@ -362,8 +364,10 @@ async def analyse_experiment(experiment_id: UUID, s: Write, maker: Maker) -> Ana
         return analysis_out(row, await results.results_of(session, row.id))
 
 
-@router.get("/experiments/{experiment_id}/analyses", response_model=list[AnalysisOut])
-async def list_experiment_analyses(experiment_id: UUID, s: Read, maker: Maker) -> list[AnalysisOut]:
+@router.get("/experiments/{experiment_id}/analyses", response_model=list[ExperimentAnalysisOut])
+async def list_experiment_analyses(
+    experiment_id: UUID, s: Read, maker: Maker
+) -> list[ExperimentAnalysisOut]:
     """Newest first."""
     async with tenant_session(s.ctx, maker) as session:
         return [
@@ -372,21 +376,24 @@ async def list_experiment_analyses(experiment_id: UUID, s: Read, maker: Maker) -
         ]
 
 
-@router.get("/experiments/{experiment_id}/analyses/{analysis_id}", response_model=AnalysisOut)
+@router.get(
+    "/experiments/{experiment_id}/analyses/{analysis_id}", response_model=ExperimentAnalysisOut
+)
 async def get_experiment_analysis(
     experiment_id: UUID, analysis_id: UUID, s: Read, maker: Maker
-) -> AnalysisOut:
+) -> ExperimentAnalysisOut:
     async with tenant_session(s.ctx, maker) as session:
         row = await results.one(session, s.brand_id, experiment_id, analysis_id)
         return analysis_out(row, await results.results_of(session, row.id))
 
 
 @router.post(
-    "/experiments/{experiment_id}/analyses/{analysis_id}/review", response_model=AnalysisOut
+    "/experiments/{experiment_id}/analyses/{analysis_id}/review",
+    response_model=ExperimentAnalysisOut,
 )
 async def review_experiment_analysis(
-    experiment_id: UUID, analysis_id: UUID, body: ReviewIn, s: Review, maker: Maker
-) -> AnalysisOut:
+    experiment_id: UUID, analysis_id: UUID, body: ExperimentReviewIn, s: Review, maker: Maker
+) -> ExperimentAnalysisOut:
     """Accept or reject a proposed conclusion; accepting concludes the experiment. 403
     ``creator_cannot_review`` for the experiment's creator; 409 ``not_proposed`` or
     ``nothing_to_accept`` (inconclusive); a rejection needs a note."""

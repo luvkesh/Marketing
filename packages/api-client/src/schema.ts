@@ -7038,81 +7038,6 @@ export interface components {
             /** Version */
             version: number;
         };
-        /** AnalysisOut */
-        AnalysisOut: {
-            /**
-             * As Of
-             * Format: date
-             */
-            as_of: string;
-            /**
-             * Classification
-             * @enum {string}
-             */
-            classification: "experimental" | "observational";
-            /** Classification Reason */
-            classification_reason: string | null;
-            /**
-             * Conclusion
-             * @enum {string}
-             */
-            conclusion: "winner" | "no_difference" | "inconclusive" | "stopped_early";
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Data Realm */
-            data_realm: string;
-            /** Design Hash */
-            design_hash: string;
-            /**
-             * Experiment Id
-             * Format: uuid
-             */
-            experiment_id: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Information
-             * @description The smallest arm's share of the planned sample.
-             */
-            information: string;
-            /**
-             * Look
-             * @description The O'Brien-Fleming look reached, if any.
-             */
-            look: number | null;
-            /** Method */
-            method: string;
-            /** Reason */
-            reason: string;
-            /**
-             * Requested By
-             * Format: uuid
-             */
-            requested_by: string;
-            /** Results */
-            results: components["schemas"]["mos__api__experiment_routes__ResultOut"][];
-            /** Review Note */
-            review_note: string | null;
-            /** Reviewed At */
-            reviewed_at: string | null;
-            /** Reviewed By */
-            reviewed_by: string | null;
-            /** Sample Reached */
-            sample_reached: boolean;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "proposed" | "accepted" | "rejected" | "superseded";
-            /** Winner Arm Id */
-            winner_arm_id: string | null;
-        };
         /** ApprovalOut */
         ApprovalOut: {
             action_request: components["schemas"]["ApprovedActionOut"];
@@ -11001,6 +10926,81 @@ export interface components {
             /** Tool Calls */
             tool_calls: number;
         };
+        /** ExperimentAnalysisOut */
+        ExperimentAnalysisOut: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /**
+             * Classification
+             * @enum {string}
+             */
+            classification: "experimental" | "observational";
+            /** Classification Reason */
+            classification_reason: string | null;
+            /**
+             * Conclusion
+             * @enum {string}
+             */
+            conclusion: "winner" | "no_difference" | "inconclusive" | "stopped_early";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Design Hash */
+            design_hash: string;
+            /**
+             * Experiment Id
+             * Format: uuid
+             */
+            experiment_id: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Information
+             * @description The smallest arm's share of the planned sample.
+             */
+            information: string;
+            /**
+             * Look
+             * @description The O'Brien-Fleming look reached, if any.
+             */
+            look: number | null;
+            /** Method */
+            method: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /** Results */
+            results: components["schemas"]["ExperimentResultOut"][];
+            /** Review Note */
+            review_note: string | null;
+            /** Reviewed At */
+            reviewed_at: string | null;
+            /** Reviewed By */
+            reviewed_by: string | null;
+            /** Sample Reached */
+            sample_reached: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "proposed" | "accepted" | "rejected" | "superseded";
+            /** Winner Arm Id */
+            winner_arm_id: string | null;
+        };
         /** ExperimentIn */
         ExperimentIn: {
             /**
@@ -11167,6 +11167,97 @@ export interface components {
              * @enum {string}
              */
             stopping_rule: "fixed_horizon" | "obrien_fleming";
+        };
+        /** ExperimentResultOut */
+        ExperimentResultOut: {
+            /**
+             * Arm Id
+             * Format: uuid
+             */
+            arm_id: string;
+            /** Ci High */
+            ci_high: string | null;
+            /** Ci Low */
+            ci_low: string | null;
+            /**
+             * Classification
+             * @enum {string}
+             */
+            classification: "calculated" | "unavailable";
+            /** Confidence */
+            confidence: string | null;
+            /**
+             * Effect
+             * @description Arm minus control, in the KPI's unit.
+             */
+            effect: string | null;
+            /** Is Control */
+            is_control: boolean;
+            /** Method */
+            method: string | null;
+            /**
+             * Observation Ids
+             * @description The measurement rows used.
+             */
+            observation_ids: string[];
+            /**
+             * P Adjusted
+             * @description Holm-adjusted across the arms.
+             */
+            p_adjusted: string | null;
+            /** P Value */
+            p_value: string | null;
+            /**
+             * Posts
+             * @description Verified published posts of the arm counted.
+             */
+            posts: number;
+            /**
+             * Probability Beats Control
+             * @description Beta-binomial chance the arm is better than the control (shares).
+             */
+            probability_beats_control: string | null;
+            /**
+             * Reason
+             * @description Why the arm has no usable numbers.
+             */
+            reason: string | null;
+            /**
+             * Sample
+             * @description Units of sample: trials summed, or posts.
+             */
+            sample: number | null;
+            /** Sample Reached */
+            sample_reached: boolean;
+            /** Sd */
+            sd: string | null;
+            /**
+             * Statistic
+             * @description z for shares, Welch's t for means.
+             */
+            statistic: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            /** Successes */
+            successes: number | null;
+            /**
+             * Value
+             * @description The arm's KPI (percent for a share, else mean).
+             */
+            value: string | null;
+        };
+        /** ExperimentReviewIn */
+        ExperimentReviewIn: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "accept" | "reject";
+            /** Note */
+            note?: string | null;
         };
         /**
          * ExplainOut
@@ -14166,7 +14257,7 @@ export interface components {
              * @description What the person needs to confirm it.
              */
             permission: string;
-            result?: components["schemas"]["mos__api__assistant_routes__ResultOut"] | null;
+            result?: components["schemas"]["ResultOut"] | null;
             /**
              * Result Text
              * @description What happened, in a sentence.
@@ -15533,6 +15624,21 @@ export interface components {
              */
             note?: string | null;
         };
+        /** ResultOut */
+        ResultOut: {
+            /** Id */
+            id: string | null;
+            /**
+             * Kind
+             * @description What the request made, such as research_question.
+             */
+            kind: string;
+            /**
+             * Path
+             * @description The page that shows it, under /o/{org}/b/{brand}/; None when no page shows it yet (a scheduled task: ask the assistant about it).
+             */
+            path: string | null;
+        };
         /** ResultsReportOut */
         ResultsReportOut: {
             /**
@@ -15667,16 +15773,6 @@ export interface components {
              * Format: date-time
              */
             start: string;
-        };
-        /** ReviewIn */
-        ReviewIn: {
-            /**
-             * Decision
-             * @enum {string}
-             */
-            decision: "accept" | "reject";
-            /** Note */
-            note?: string | null;
         };
         /** RevisionOut */
         RevisionOut: {
@@ -19149,21 +19245,6 @@ export interface components {
             /** Passed */
             passed: boolean;
         };
-        /** ResultOut */
-        mos__api__assistant_routes__ResultOut: {
-            /** Id */
-            id: string | null;
-            /**
-             * Kind
-             * @description What the request made, such as research_question.
-             */
-            kind: string;
-            /**
-             * Path
-             * @description The page that shows it, under /o/{org}/b/{brand}/; None when no page shows it yet (a scheduled task: ask the assistant about it).
-             */
-            path: string | null;
-        };
         /** AudienceIn */
         mos__api__bi_schemas__AudienceIn: {
             /**
@@ -19280,87 +19361,6 @@ export interface components {
             message: string;
             /** Step */
             step: string;
-        };
-        /** ResultOut */
-        mos__api__experiment_routes__ResultOut: {
-            /**
-             * Arm Id
-             * Format: uuid
-             */
-            arm_id: string;
-            /** Ci High */
-            ci_high: string | null;
-            /** Ci Low */
-            ci_low: string | null;
-            /**
-             * Classification
-             * @enum {string}
-             */
-            classification: "calculated" | "unavailable";
-            /** Confidence */
-            confidence: string | null;
-            /**
-             * Effect
-             * @description Arm minus control, in the KPI's unit.
-             */
-            effect: string | null;
-            /** Is Control */
-            is_control: boolean;
-            /** Method */
-            method: string | null;
-            /**
-             * Observation Ids
-             * @description The measurement rows used.
-             */
-            observation_ids: string[];
-            /**
-             * P Adjusted
-             * @description Holm-adjusted across the arms.
-             */
-            p_adjusted: string | null;
-            /** P Value */
-            p_value: string | null;
-            /**
-             * Posts
-             * @description Verified published posts of the arm counted.
-             */
-            posts: number;
-            /**
-             * Probability Beats Control
-             * @description Beta-binomial chance the arm is better than the control (shares).
-             */
-            probability_beats_control: string | null;
-            /**
-             * Reason
-             * @description Why the arm has no usable numbers.
-             */
-            reason: string | null;
-            /**
-             * Sample
-             * @description Units of sample: trials summed, or posts.
-             */
-            sample: number | null;
-            /** Sample Reached */
-            sample_reached: boolean;
-            /** Sd */
-            sd: string | null;
-            /**
-             * Statistic
-             * @description z for shares, Welch's t for means.
-             */
-            statistic: string | null;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "ok" | "unavailable";
-            /** Successes */
-            successes: number | null;
-            /**
-             * Value
-             * @description The arm's KPI (percent for a share, else mean).
-             */
-            value: string | null;
         };
         /** DecisionIn */
         mos__api__governance_routes__DecisionIn: {
@@ -24363,7 +24363,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AnalysisOut"][];
+                    "application/json": components["schemas"]["ExperimentAnalysisOut"][];
                 };
             };
             /** @description Validation Error */
@@ -24396,7 +24396,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AnalysisOut"];
+                    "application/json": components["schemas"]["ExperimentAnalysisOut"];
                 };
             };
             /** @description Validation Error */
@@ -24430,7 +24430,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AnalysisOut"];
+                    "application/json": components["schemas"]["ExperimentAnalysisOut"];
                 };
             };
             /** @description Validation Error */
@@ -24458,7 +24458,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReviewIn"];
+                "application/json": components["schemas"]["ExperimentReviewIn"];
             };
         };
         responses: {
@@ -24468,7 +24468,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AnalysisOut"];
+                    "application/json": components["schemas"]["ExperimentAnalysisOut"];
                 };
             };
             /** @description Validation Error */

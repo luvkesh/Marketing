@@ -1734,190 +1734,6 @@
         "title": "AgentVersionOut",
         "type": "object"
       },
-      "AnalysisOut": {
-        "properties": {
-          "as_of": {
-            "format": "date",
-            "title": "As Of",
-            "type": "string"
-          },
-          "classification": {
-            "enum": [
-              "experimental",
-              "observational"
-            ],
-            "title": "Classification",
-            "type": "string"
-          },
-          "classification_reason": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Classification Reason"
-          },
-          "conclusion": {
-            "enum": [
-              "winner",
-              "no_difference",
-              "inconclusive",
-              "stopped_early"
-            ],
-            "title": "Conclusion",
-            "type": "string"
-          },
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "data_realm": {
-            "title": "Data Realm",
-            "type": "string"
-          },
-          "design_hash": {
-            "title": "Design Hash",
-            "type": "string"
-          },
-          "experiment_id": {
-            "format": "uuid",
-            "title": "Experiment Id",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "information": {
-            "description": "The smallest arm's share of the planned sample.",
-            "title": "Information",
-            "type": "string"
-          },
-          "look": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The O'Brien-Fleming look reached, if any.",
-            "title": "Look"
-          },
-          "method": {
-            "title": "Method",
-            "type": "string"
-          },
-          "reason": {
-            "title": "Reason",
-            "type": "string"
-          },
-          "requested_by": {
-            "format": "uuid",
-            "title": "Requested By",
-            "type": "string"
-          },
-          "results": {
-            "items": {
-              "$ref": "#/components/schemas/mos__api__experiment_routes__ResultOut"
-            },
-            "title": "Results",
-            "type": "array"
-          },
-          "review_note": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Review Note"
-          },
-          "reviewed_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reviewed At"
-          },
-          "reviewed_by": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reviewed By"
-          },
-          "sample_reached": {
-            "title": "Sample Reached",
-            "type": "boolean"
-          },
-          "status": {
-            "enum": [
-              "proposed",
-              "accepted",
-              "rejected",
-              "superseded"
-            ],
-            "title": "Status",
-            "type": "string"
-          },
-          "winner_arm_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Winner Arm Id"
-          }
-        },
-        "required": [
-          "id",
-          "experiment_id",
-          "as_of",
-          "method",
-          "design_hash",
-          "information",
-          "look",
-          "sample_reached",
-          "conclusion",
-          "winner_arm_id",
-          "reason",
-          "classification",
-          "classification_reason",
-          "status",
-          "requested_by",
-          "reviewed_by",
-          "reviewed_at",
-          "review_note",
-          "created_at",
-          "data_realm",
-          "results"
-        ],
-        "title": "AnalysisOut",
-        "type": "object"
-      },
       "ApprovalOut": {
         "properties": {
           "action_request": {
@@ -12339,6 +12155,190 @@
         "title": "ExecutionOut",
         "type": "object"
       },
+      "ExperimentAnalysisOut": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "classification": {
+            "enum": [
+              "experimental",
+              "observational"
+            ],
+            "title": "Classification",
+            "type": "string"
+          },
+          "classification_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classification Reason"
+          },
+          "conclusion": {
+            "enum": [
+              "winner",
+              "no_difference",
+              "inconclusive",
+              "stopped_early"
+            ],
+            "title": "Conclusion",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "design_hash": {
+            "title": "Design Hash",
+            "type": "string"
+          },
+          "experiment_id": {
+            "format": "uuid",
+            "title": "Experiment Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "information": {
+            "description": "The smallest arm's share of the planned sample.",
+            "title": "Information",
+            "type": "string"
+          },
+          "look": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The O'Brien-Fleming look reached, if any.",
+            "title": "Look"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "requested_by": {
+            "format": "uuid",
+            "title": "Requested By",
+            "type": "string"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/ExperimentResultOut"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "review_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Note"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          },
+          "sample_reached": {
+            "title": "Sample Reached",
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "accepted",
+              "rejected",
+              "superseded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "winner_arm_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Winner Arm Id"
+          }
+        },
+        "required": [
+          "id",
+          "experiment_id",
+          "as_of",
+          "method",
+          "design_hash",
+          "information",
+          "look",
+          "sample_reached",
+          "conclusion",
+          "winner_arm_id",
+          "reason",
+          "classification",
+          "classification_reason",
+          "status",
+          "requested_by",
+          "reviewed_by",
+          "reviewed_at",
+          "review_note",
+          "created_at",
+          "data_realm",
+          "results"
+        ],
+        "title": "ExperimentAnalysisOut",
+        "type": "object"
+      },
       "ExperimentIn": {
         "additionalProperties": false,
         "properties": {
@@ -12756,6 +12756,268 @@
           "arms"
         ],
         "title": "ExperimentOut",
+        "type": "object"
+      },
+      "ExperimentResultOut": {
+        "properties": {
+          "arm_id": {
+            "format": "uuid",
+            "title": "Arm Id",
+            "type": "string"
+          },
+          "ci_high": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci High"
+          },
+          "ci_low": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci Low"
+          },
+          "classification": {
+            "enum": [
+              "calculated",
+              "unavailable"
+            ],
+            "title": "Classification",
+            "type": "string"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "effect": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Arm minus control, in the KPI's unit.",
+            "title": "Effect"
+          },
+          "is_control": {
+            "title": "Is Control",
+            "type": "boolean"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
+          "observation_ids": {
+            "description": "The measurement rows used.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Observation Ids",
+            "type": "array"
+          },
+          "p_adjusted": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Holm-adjusted across the arms.",
+            "title": "P Adjusted"
+          },
+          "p_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Value"
+          },
+          "posts": {
+            "description": "Verified published posts of the arm counted.",
+            "title": "Posts",
+            "type": "integer"
+          },
+          "probability_beats_control": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Beta-binomial chance the arm is better than the control (shares).",
+            "title": "Probability Beats Control"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the arm has no usable numbers.",
+            "title": "Reason"
+          },
+          "sample": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Units of sample: trials summed, or posts.",
+            "title": "Sample"
+          },
+          "sample_reached": {
+            "title": "Sample Reached",
+            "type": "boolean"
+          },
+          "sd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sd"
+          },
+          "statistic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "z for shares, Welch's t for means.",
+            "title": "Statistic"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "successes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Successes"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The arm's KPI (percent for a share, else mean).",
+            "title": "Value"
+          }
+        },
+        "required": [
+          "arm_id",
+          "is_control",
+          "posts",
+          "sample",
+          "successes",
+          "value",
+          "sd",
+          "status",
+          "classification",
+          "reason",
+          "sample_reached",
+          "effect",
+          "ci_low",
+          "ci_high",
+          "confidence",
+          "statistic",
+          "p_value",
+          "p_adjusted",
+          "probability_beats_control",
+          "method",
+          "observation_ids"
+        ],
+        "title": "ExperimentResultOut",
+        "type": "object"
+      },
+      "ExperimentReviewIn": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "enum": [
+              "accept",
+              "reject"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "title": "ExperimentReviewIn",
         "type": "object"
       },
       "ExplainOut": {
@@ -20781,7 +21043,7 @@
           "result": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/mos__api__assistant_routes__ResultOut"
+                "$ref": "#/components/schemas/ResultOut"
               },
               {
                 "type": "null"
@@ -24219,6 +24481,45 @@
         "title": "RestoreIn",
         "type": "object"
       },
+      "ResultOut": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "kind": {
+            "description": "What the request made, such as research_question.",
+            "title": "Kind",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The page that shows it, under /o/{org}/b/{brand}/; None when no page shows it yet (a scheduled task: ask the assistant about it).",
+            "title": "Path"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "path"
+        ],
+        "title": "ResultOut",
+        "type": "object"
+      },
       "ResultsReportOut": {
         "properties": {
           "created_at": {
@@ -24489,36 +24790,6 @@
           "by_currency"
         ],
         "title": "RevenueReport",
-        "type": "object"
-      },
-      "ReviewIn": {
-        "additionalProperties": false,
-        "properties": {
-          "decision": {
-            "enum": [
-              "accept",
-              "reject"
-            ],
-            "title": "Decision",
-            "type": "string"
-          },
-          "note": {
-            "anyOf": [
-              {
-                "maxLength": 2000,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Note"
-          }
-        },
-        "required": [
-          "decision"
-        ],
-        "title": "ReviewIn",
         "type": "object"
       },
       "RevisionOut": {
@@ -32951,45 +33222,6 @@
         "title": "CheckOut",
         "type": "object"
       },
-      "mos__api__assistant_routes__ResultOut": {
-        "properties": {
-          "id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Id"
-          },
-          "kind": {
-            "description": "What the request made, such as research_question.",
-            "title": "Kind",
-            "type": "string"
-          },
-          "path": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The page that shows it, under /o/{org}/b/{brand}/; None when no page shows it yet (a scheduled task: ask the assistant about it).",
-            "title": "Path"
-          }
-        },
-        "required": [
-          "kind",
-          "id",
-          "path"
-        ],
-        "title": "ResultOut",
-        "type": "object"
-      },
       "mos__api__bi_schemas__AudienceIn": {
         "properties": {
           "definition": {
@@ -33272,238 +33504,6 @@
           "message"
         ],
         "title": "ReasonOut",
-        "type": "object"
-      },
-      "mos__api__experiment_routes__ResultOut": {
-        "properties": {
-          "arm_id": {
-            "format": "uuid",
-            "title": "Arm Id",
-            "type": "string"
-          },
-          "ci_high": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ci High"
-          },
-          "ci_low": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ci Low"
-          },
-          "classification": {
-            "enum": [
-              "calculated",
-              "unavailable"
-            ],
-            "title": "Classification",
-            "type": "string"
-          },
-          "confidence": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Confidence"
-          },
-          "effect": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Arm minus control, in the KPI's unit.",
-            "title": "Effect"
-          },
-          "is_control": {
-            "title": "Is Control",
-            "type": "boolean"
-          },
-          "method": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Method"
-          },
-          "observation_ids": {
-            "description": "The measurement rows used.",
-            "items": {
-              "type": "string"
-            },
-            "title": "Observation Ids",
-            "type": "array"
-          },
-          "p_adjusted": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Holm-adjusted across the arms.",
-            "title": "P Adjusted"
-          },
-          "p_value": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "P Value"
-          },
-          "posts": {
-            "description": "Verified published posts of the arm counted.",
-            "title": "Posts",
-            "type": "integer"
-          },
-          "probability_beats_control": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Beta-binomial chance the arm is better than the control (shares).",
-            "title": "Probability Beats Control"
-          },
-          "reason": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Why the arm has no usable numbers.",
-            "title": "Reason"
-          },
-          "sample": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Units of sample: trials summed, or posts.",
-            "title": "Sample"
-          },
-          "sample_reached": {
-            "title": "Sample Reached",
-            "type": "boolean"
-          },
-          "sd": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Sd"
-          },
-          "statistic": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "z for shares, Welch's t for means.",
-            "title": "Statistic"
-          },
-          "status": {
-            "enum": [
-              "ok",
-              "unavailable"
-            ],
-            "title": "Status",
-            "type": "string"
-          },
-          "successes": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Successes"
-          },
-          "value": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The arm's KPI (percent for a share, else mean).",
-            "title": "Value"
-          }
-        },
-        "required": [
-          "arm_id",
-          "is_control",
-          "posts",
-          "sample",
-          "successes",
-          "value",
-          "sd",
-          "status",
-          "classification",
-          "reason",
-          "sample_reached",
-          "effect",
-          "ci_low",
-          "ci_high",
-          "confidence",
-          "statistic",
-          "p_value",
-          "p_adjusted",
-          "probability_beats_control",
-          "method",
-          "observation_ids"
-        ],
-        "title": "ResultOut",
         "type": "object"
       },
       "mos__api__governance_routes__DecisionIn": {
@@ -44596,7 +44596,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/AnalysisOut"
+                    "$ref": "#/components/schemas/ExperimentAnalysisOut"
                   },
                   "title": "Response List Experiment Analyses Api V1 Orgs  Org Id  Brands  Brand Id  Experiments  Experiment Id  Analyses Get",
                   "type": "array"
@@ -44666,7 +44666,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AnalysisOut"
+                  "$ref": "#/components/schemas/ExperimentAnalysisOut"
                 }
               }
             },
@@ -44744,7 +44744,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AnalysisOut"
+                  "$ref": "#/components/schemas/ExperimentAnalysisOut"
                 }
               }
             },
@@ -44822,7 +44822,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReviewIn"
+                "$ref": "#/components/schemas/ExperimentReviewIn"
               }
             }
           },
@@ -44833,7 +44833,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AnalysisOut"
+                  "$ref": "#/components/schemas/ExperimentAnalysisOut"
                 }
               }
             },

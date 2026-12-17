@@ -109,3 +109,9 @@ The live connector also needs the Facebook Page the ads run as (`page_id`), from
 connected account; the twin needs none. Not stated on the pages read: whether a targeting
 change on a running ad set restarts learning (the product changes nothing but pauses while
 `learning_until` lasts), and video ads (`advideos`): not built.
+
+Creative swaps and audience changes (backlog 7.4.3, docs above, read 2026-12-17): since an
+ad creative updates only its name, status and labels, `ads.creative_swap` makes a new
+creative and a new ad in the same ad set (paused, read back, turned on) and pauses the old
+ad (`POST /{ad_id}` with `status` PAUSED); `ads.audience_change` updates the ad set's
+`targeting` (`POST /{ad_set_id}`, as in the ad set page's update example) and reads it back.

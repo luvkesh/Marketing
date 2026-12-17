@@ -50,7 +50,7 @@ from mos.integrations import service as integrations
 from mos.integrations import worker
 from mos.integrations.models import IntegrationAccount
 from mos.integrations.service import TokenConfig
-from mos.whatsapp import broadcasts, costs, templates
+from mos.whatsapp import broadcasts, costs, statuses, templates
 from mos.whatsapp.models import (
     BROADCAST_IN_FLIGHT,
     BroadcastMessage,
@@ -62,7 +62,7 @@ from mos.whatsapp.models import (
 RATE_LIMIT_FLOOR: Final = 30.0
 PAUSE_POLL: Final = 300.0
 WINDOW: Final = timedelta(hours=24)
-NOT_REACHABLE: Final = "no longer agrees to WhatsApp messages, or the number is suppressed"
+NOT_REACHABLE: Final = statuses.NOT_REACHABLE
 
 
 @dataclass(frozen=True)

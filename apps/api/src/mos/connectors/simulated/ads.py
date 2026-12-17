@@ -45,6 +45,7 @@ from mos.connectors.sdk import (
     AdAccountRead,
     AdBudget,
     AdCampaignRead,
+    AdGroupRead,
     Ads,
     AdSpendRead,
     ApprovedAction,
@@ -100,6 +101,26 @@ def _dump(body: Any) -> bytes:
 
 
 @dataclass
+class _Ad:
+    ref: str
+    name: str  # tag included
+    creative_ref: str
+    image_refs: tuple[str, ...]
+    text: str
+    link: str
+    status: str = "paused"  # active | paused | removed
+
+
+@dataclass
+class _Group:
+    ref: str
+    name: str  # tag included
+    audience: ads.Audience
+    status: str = "paused"
+    ads: list[_Ad] = field(default_factory=list)
+
+
+@dataclass
 class _Campaign:
     ref: str
     name: str  # as the platform keeps it, tag included
@@ -112,6 +133,7 @@ class _Campaign:
     status: str = "paused"  # active | paused | removed
     # Days it was on: [first day, last day or None while on].
     on: list[list[date | None]] = field(default_factory=list)
+    groups: list[_Group] = field(default_factory=list)
 
     def budget_on(self, day: date) -> AdBudget:
         found = self.budgets[0][1]
@@ -132,6 +154,12 @@ class _AdAccount:
     campaigns: list[_Campaign] = field(default_factory=list)
     made: int = 0
     extra: dict[tuple[str, date], int] = field(default_factory=dict)
+    # Uploaded images by sha256 (Meta: hash; Google: asset resource name), and objects
+    # made below campaigns, for ids.
+    images: dict[str, str] = field(default_factory=dict)
+    objects: int = 0
+    # Meta's locale ids the twin answered Targeting Search with (its own ids).
+    locales: dict[str, int] = field(default_factory=dict)
 
 
 class _SimulatedAds:
@@ -192,6 +220,18 @@ class _SimulatedAds:
         raise NotImplementedError
 
     def _changed_body(self, c: _Campaign) -> bytes:
+        raise NotImplementedError
+
+    def _object_id(self, a: _AdAccount, kind: str) -> str:
+        raise NotImplementedError
+
+    def _upload_body(self, a: _AdAccount, image: ads.Image, ref: str) -> bytes:
+        raise NotImplementedError
+
+    def _read_upload(self, raw: bytes) -> str:
+        raise NotImplementedError
+
+    def _groups_read(self, a: _AdAccount, c: _Campaign) -> tuple[AdGroupRead, ...]:
         raise NotImplementedError
 
     # The simulated account.
@@ -386,6 +426,8 @@ class _SimulatedAds:
             a.currency,
         )
         self._check_new(a, new)
+        group_in, ad_in = ads.read_groups(action.payload)
+        self._check_groups(new.objective, group_in, ad_in)
         tag = ads.tag(new.campaign_key)
         if any(c.status != "removed" and ads.tag_of(c.name) == tag for c in a.campaigns):
             raise PermanentError("the campaign was made already; find it instead")
@@ -404,17 +446,104 @@ class _SimulatedAds:
             c.budget_ref = self._new_id(a, "budget")
         a.campaigns.append(c)
         a.made += 1
+        # Its ad group and ad, paused too; the ad's images are uploaded first.
+        if group_in is not None:
+            g = self._make_group(a, c, group_in)
+            if ad_in is not None:
+                self._make_ad(a, c, g, ad_in)
         # Read back before it can spend: only a campaign that reads as asked is turned on.
         read = next(
             r for r in self._read_campaigns(self._campaigns_body(a), a.currency) if r.ref == c.ref
         )
         if read.budget != new.budget or (self.rules.spend_cap and read.spend_cap_minor is None):
             return ExecutionResult("failed", c.ref, self._created_body(c), "read back differs")
+        if not self._groups_as_asked(self._groups_read(a, c), group_in, ad_in):
+            return ExecutionResult("failed", c.ref, self._created_body(c), "read back differs")
         if new.activate:
+            for g in c.groups:
+                g.status = "active"
+                for ad in g.ads:
+                    ad.status = "active"
             self._turn(c, on=True)
         if _flag(account.account_ref) == "lost":
             raise TransientError("simulated timeout after the campaign was made")
         return ExecutionResult("succeeded", c.ref, self._created_body(c))
+
+    # Ad groups and ads (backlog 7.4.2 part 2).
+
+    def _check_groups(
+        self, objective: str, group: ads.AdGroupIn | None, ad: ads.AdIn | None
+    ) -> None:
+        if group is None:
+            return
+        if objective not in self.rules.ad_group_objectives:
+            raise PermanentError(f"{self.rules.name} makes no ad groups for {objective} here")
+        refused = ads.audience_refusals(self.rules, group.audience)
+        if refused:
+            raise PermanentError("; ".join(refused))
+        if ad is not None and objective not in self.rules.ad_objectives:
+            raise PermanentError(f"{self.rules.name} makes no ads for {objective} here")
+
+    def _upload(self, a: _AdAccount, image: ads.Image) -> str:
+        """An image uploaded once per account (the platform keeps it by its content)."""
+        if image.mime not in ("image/jpeg", "image/png"):
+            raise PermanentError(f"{self.rules.name} takes JPEG or PNG images here")
+        if image.sha256 not in a.images:
+            a.objects += 1
+            ref = self._object_id(a, "image")
+            a.images[image.sha256] = self._read_upload(self._upload_body(a, image, ref))
+        return a.images[image.sha256]
+
+    def _make_group(self, a: _AdAccount, c: _Campaign, new: ads.AdGroupIn) -> _Group:
+        if any(ads.tag_of(g.name) == ads.tag(new.key) for g in c.groups):
+            raise PermanentError("the ad group was made already; find it instead")
+        a.objects += 1
+        g = _Group(self._object_id(a, "group"), ads.tagged(new.name, new.key), new.audience)
+        c.groups.append(g)
+        return g
+
+    def _make_ad(self, a: _AdAccount, c: _Campaign, g: _Group, new: ads.AdIn) -> _Ad:
+        if any(ads.tag_of(x.name) == ads.tag(new.key) for x in g.ads):
+            raise PermanentError("the ad was made already; find it instead")
+        images = tuple(self._upload(a, i) for i in new.creative.images)
+        a.objects += 1
+        creative = self._object_id(a, "creative")
+        a.objects += 1
+        ad = _Ad(
+            self._object_id(a, "ad"),
+            ads.tagged(new.name, new.key),
+            creative,
+            images,
+            new.creative.text,
+            new.creative.link,
+        )
+        g.ads.append(ad)
+        return ad
+
+    def _groups_as_asked(
+        self,
+        groups: tuple[AdGroupRead, ...],
+        group: ads.AdGroupIn | None,
+        ad: ads.AdIn | None,
+        status: str | None = None,
+    ) -> bool:
+        if group is None:
+            return True
+        found = next((g for g in groups if g.tag == ads.tag(group.key)), None)
+        if found is None or ads.read_audience(found.audience) != group.audience:
+            return False
+        if status is not None and found.status != status:
+            return False
+        if ad is None:
+            return True
+        made = next((x for x in found.ads if x.tag == ads.tag(ad.key)), None)
+        if made is None or len(made.image_refs) != len(ad.creative.images):
+            return False
+        return status is None or made.status == status
+
+    async def ad_groups(self, account: Account, campaign_ref: str) -> tuple[AdGroupRead, ...]:
+        a = self._open(account)
+        return self._groups_read(a, self._find(a, campaign_ref))
 
     def _turn(self, c: _Campaign, *, on: bool) -> None:
         today = self.today()
@@ -498,7 +627,18 @@ class _SimulatedAds:
         if action.action_type == ads.BUDGET:
             return read.budget == ads.read_budget_change(action.payload).budget
         new = ads.read_create(action.payload)
-        return read.budget == new.budget and read.status == ("active" if new.activate else "paused")
+        status = "active" if new.activate else "paused"
+        if read.budget != new.budget or read.status != status:
+            return False
+        group, ad = ads.read_groups(action.payload)
+        a = self._accounts[self._account_of(read.ref)]
+        c = self._find(a, read.ref)
+        return self._groups_as_asked(self._groups_read(a, c), group, ad, status)
+
+    def _account_of(self, campaign_ref: str) -> str:
+        return next(
+            k for k, a in self._accounts.items() if any(c.ref == campaign_ref for c in a.campaigns)
+        )
 
     async def verify_execution(
         self, account: Account, action: ApprovedAction, result: ExecutionResult
@@ -530,6 +670,9 @@ class SimulatedMetaAds(_SimulatedAds):
         objectives=tuple(sorted(META_OBJECTIVES)),
         day_most=(5, 4),
         spend_cap=True,
+        audience_fields=frozenset({"locations", "ages", "genders", "languages", "interests"}),
+        ad_group_objectives=frozenset(meta.AD_SET_GOALS),
+        ad_objectives=frozenset(meta.AD_SET_GOALS),
     )
     _sample_objective = "OUTCOME_TRAFFIC"
 
@@ -624,6 +767,70 @@ class SimulatedMetaAds(_SimulatedAds):
     def _changed_body(self, c: _Campaign) -> bytes:
         return _dump({"success": True})
 
+    def _object_id(self, a: _AdAccount, kind: str) -> str:
+        seed = int(hashlib.sha256(f"{a.ref}|{kind}".encode()).hexdigest()[:8], 16)
+        return str(120_300_000_000_000_000 + seed * 1000 + a.objects)
+
+    def _upload_body(self, a: _AdAccount, image: ads.Image, ref: str) -> bytes:
+        digest = hashlib.sha256(f"{image.sha256}|{ref}".encode()).hexdigest()[:32]
+        name = f"{image.sha256[:12]}.jpg"
+        return _dump({"images": {name: {"hash": digest, "url": f"https://simulated/{digest}"}}})
+
+    def _read_upload(self, raw: bytes) -> str:
+        return meta.image_hashes(raw)[0]
+
+    def _locales(self, a: _AdAccount, audience: ads.Audience) -> dict[str, int]:
+        """Targeting Search (``type=adlocale``) as the twin answers it: its own ids."""
+        for code in audience.languages:
+            a.locales.setdefault(
+                code, 100_000 + sum((ord(ch) - 96) * 27**i for i, ch in enumerate(code))
+            )
+        return a.locales
+
+    def _groups_read(self, a: _AdAccount, c: _Campaign) -> tuple[AdGroupRead, ...]:
+        sets, listed = [], []
+        status = {"active": "ACTIVE", "paused": "PAUSED", "removed": "DELETED"}
+        goal = meta.AD_SET_GOALS.get(c.objective, "LINK_CLICKS")
+        for g in c.groups:
+            sets.append(
+                {
+                    "id": g.ref,
+                    "name": g.name,
+                    "campaign_id": c.ref,
+                    "status": status[g.status],
+                    "targeting": meta.targeting(g.audience, self._locales(a, g.audience)),
+                    "billing_event": meta.BILLING_EVENT,
+                    "optimization_goal": goal,
+                    "bid_strategy": meta.BID_STRATEGY,
+                }
+            )
+            for ad in g.ads:
+                effective = status[ad.status]
+                if ad.status == "active" and (g.status != "active" or c.status != "active"):
+                    effective = "ADSET_PAUSED" if g.status != "active" else "CAMPAIGN_PAUSED"
+                listed.append(
+                    {
+                        "id": ad.ref,
+                        "name": ad.name,
+                        "adset_id": g.ref,
+                        "status": status[ad.status],
+                        "effective_status": effective,
+                        "creative": {
+                            "id": ad.creative_ref,
+                            "object_story_spec": {
+                                "link_data": {
+                                    "image_hash": ad.image_refs[0],
+                                    "link": ad.link,
+                                    "message": ad.text,
+                                }
+                            },
+                        },
+                    }
+                )
+        return meta.ad_sets(
+            _dump({"data": sets, "paging": {}}), _dump({"data": listed, "paging": {}}), a.locales
+        )
+
 
 class SimulatedGoogleAds(_SimulatedAds):
     platform = "simulated_google_ads"
@@ -634,6 +841,9 @@ class SimulatedGoogleAds(_SimulatedAds):
         objectives=("SEARCH", *sorted(GOOGLE_TYPES - {"SEARCH"})),
         day_most=(2, 1),
         month_most=(152, 5),
+        audience_fields=frozenset({"locations", "ages", "genders"}),
+        age_steps=google.AGE_STEPS,
+        ad_group_objectives=frozenset({"SEARCH"}),
     )
     _sample_objective = "SEARCH"
 
@@ -754,6 +964,79 @@ class SimulatedGoogleAds(_SimulatedAds):
 
     def _changed_body(self, c: _Campaign) -> bytes:
         return _dump({"results": [{"resourceName": c.budget_ref or c.ref}]})
+
+    def _object_id(self, a: _AdAccount, kind: str) -> str:
+        what = {"group": "adGroups", "image": "assets"}.get(kind, "adGroupAds")
+        return f"customers/{a.platform_id}/{what}/{30_000_000_000 + a.objects}"
+
+    def _upload_body(self, a: _AdAccount, image: ads.Image, ref: str) -> bytes:
+        return _dump({"results": [{"resourceName": ref}]})
+
+    def _read_upload(self, raw: bytes) -> str:
+        return google.mutated(raw)[0]
+
+    @staticmethod
+    def _constant(country: str) -> str:
+        """GeoTargetConstantService as the twin answers it: its own ids, not Google's."""
+        return f"geoTargetConstants/{90_000 + (ord(country[0]) - 65) * 26 + ord(country[1]) - 65}"
+
+    def _groups_read(self, a: _AdAccount, c: _Campaign) -> tuple[AdGroupRead, ...]:
+        status = {"active": "ENABLED", "paused": "PAUSED", "removed": "REMOVED"}
+        groups, criteria, located = [], [], []
+        countries: dict[str, str] = {}
+        for g in c.groups:
+            groups.append(
+                {
+                    "adGroup": {
+                        "resourceName": g.ref,
+                        "id": g.ref.rsplit("/", 1)[1],
+                        "name": g.name,
+                        "status": status[g.status],
+                        "type": google.AD_GROUP_TYPE,
+                        "campaign": c.ref,
+                    }
+                }
+            )
+            aud = g.audience
+            for n, age in enumerate(google.excluded_ages(aud.age_min, aud.age_max)):
+                criteria.append(
+                    {
+                        "adGroupCriterion": {
+                            "resourceName": f"{g.ref.replace('adGroups', 'adGroupCriteria')}~{n}",
+                            "adGroup": g.ref,
+                            "negative": True,
+                            "ageRange": {"type": age},
+                        }
+                    }
+                )
+            prefix = g.ref.replace("adGroups", "adGroupCriteria")
+            for gender in aud.genders:
+                criteria.append(
+                    {
+                        "adGroupCriterion": {
+                            "resourceName": f"{prefix}~g{gender}",
+                            "adGroup": g.ref,
+                            "negative": False,
+                            "gender": {"type": google.GENDERS[gender]},
+                        }
+                    }
+                )
+            # Locations are the campaign's (one ad group per campaign here).
+            located = [
+                {
+                    "campaignCriterion": {
+                        "resourceName": f"{c.ref.replace('campaigns', 'campaignCriteria')}~{x}",
+                        "location": {"geoTargetConstant": self._constant(x)},
+                    }
+                }
+                for x in aud.locations
+            ]
+            countries |= {self._constant(x): x for x in aud.locations}
+
+        def stream(results: list[dict[str, Any]]) -> bytes:
+            return _dump([{"results": results, "fieldMask": "ad_group.id", "requestId": "sim"}])
+
+        return google.ad_groups(stream(groups), stream(criteria), stream(located), countries)
 
 
 def _major(minor: int, currency: str) -> str:

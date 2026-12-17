@@ -64,3 +64,48 @@ Not stated on the pages read, to settle with the live connector (7.2.2): how man
 Insights restate spend (the twin restates three), whether a campaign's tag in its name is
 the best way to find it again (the twin finds a campaign by `[mos <tag>]` at the end of its
 name, `mos.connectors.ads.tagged`), and Meta's weekly limit on daily budgets.
+
+## Ad sets, ads and creative (backlog 7.4.2 part 2)
+
+Docs read on 2026-12-17 (Graph API v26.0):
+
+- Ad set: https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/ad-campaign.md
+  (`POST /act_{ad_account_id}/adsets` with `name`, `campaign_id`, `billing_event`
+  (IMPRESSIONS, LINK_CLICKS, …), `optimization_goal` (LINK_CLICKS, REACH, …),
+  `bid_strategy` (LOWEST_COST_WITHOUT_CAP needs no `bid_amount`), `targeting`, `status`
+  (ACTIVE or PAUSED at creation), `start_time`/`end_time`; updated by `POST /{ad_set_id}`,
+  whose example changes `targeting`; `learning_stage_info`). The product puts the budget on
+  the campaign, so its ad sets carry none ("a budget on the campaign or on its ad sets, not
+  both", the campaign page above). Ad sets are made for `OUTCOME_TRAFFIC` (LINK_CLICKS) and
+  `OUTCOME_AWARENESS` (REACH) only (`parse.AD_SET_GOALS`), billed by IMPRESSIONS; other
+  objectives need promoted objects (a pixel, an app) the product does not hold yet, so their
+  campaigns launch without an ad set as before.
+- Basic targeting: https://developers.facebook.com/docs/marketing-api/audiences/reference/basic-targeting
+  (`geo_locations.countries`, at least one country; `age_min` 13 or more, default 18;
+  `age_max` 65 or less; `genders` `[1]` males, `[2]` females, default all; `interests` as
+  `{id, name}` found by Targeting Search `type=adinterest`). The product maps only countries,
+  ages, genders, locales and interests (`parse.targeting`); a spec read back with anything
+  else (regions, cities, behaviors) is refused rather than read as wider.
+- Advanced targeting: https://developers.facebook.com/docs/marketing-api/audiences/reference/advanced-targeting
+  (`locales`: language ids, "such as 5 for German", from Targeting Search `type=adlocale`;
+  at most 50). The live connector looks each language's id up; the twin answers with ids of
+  its own.
+- Ad: https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/adgroup
+  (`POST /act_{id}/ads` with `name`, `adset_id`, `creative: {"creative_id"}`, `status`
+  ACTIVE or PAUSED at creation; `effective_status` adds PENDING_REVIEW, DISAPPROVED,
+  CAMPAIGN_PAUSED, ADSET_PAUSED, WITH_ISSUES, …; "Only update fields that were used during
+  ad creation can be updated").
+- Ad creative: https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/ad-creative
+  (`POST /act_{id}/adcreatives` with `object_story_spec`: `page_id` and `link_data`
+  {`link`, `message`, `image_hash`, `call_to_action`}; an existing creative updates only
+  `name`, `status`, `adlabels` and `account_id`, so new content is a new creative and a new
+  ad: how a creative swap is built, 7.4.3).
+- Ad images: https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/ad-account/adimages.md
+  (`POST /act_{id}/adimages` with `bytes` (base64); answers a map of names to `{hash, url,
+  …}`, read by `parse.image_hashes`). No size or format limits are stated on that page: the
+  twin takes JPEG and PNG.
+
+The live connector also needs the Facebook Page the ads run as (`page_id`), from the
+connected account; the twin needs none. Not stated on the pages read: whether a targeting
+change on a running ad set restarts learning (the product changes nothing but pauses while
+`learning_until` lasts), and video ads (`advideos`): not built.

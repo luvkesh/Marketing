@@ -547,6 +547,18 @@
             "title": "Data Realm",
             "type": "string"
           },
+          "destination_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where its ads link to.",
+            "title": "Destination Url"
+          },
           "first_day": {
             "format": "date",
             "title": "First Day",
@@ -705,6 +717,7 @@
           "hypothesis",
           "kpi_key",
           "audience",
+          "destination_url",
           "budget_kind",
           "budget_minor",
           "currency",
@@ -926,6 +939,117 @@
           "created_at"
         ],
         "title": "AdDecisionOut",
+        "type": "object"
+      },
+      "AdGroupOut": {
+        "description": "An ad group (Meta: ad set) as the platform last read it back.",
+        "properties": {
+          "ad_campaign_id": {
+            "format": "uuid",
+            "title": "Ad Campaign Id",
+            "type": "string"
+          },
+          "ads": {
+            "description": "Oldest first.",
+            "items": {
+              "$ref": "#/components/schemas/AdvertisementOut"
+            },
+            "title": "Ads",
+            "type": "array"
+          },
+          "audience": {
+            "additionalProperties": true,
+            "description": "As the platform reads it back.",
+            "title": "Audience",
+            "type": "object"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "platform_ref": {
+            "title": "Platform Ref",
+            "type": "string"
+          },
+          "read_at": {
+            "format": "date-time",
+            "title": "Read At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "paused",
+              "removed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "ad_campaign_id",
+          "platform_ref",
+          "name",
+          "status",
+          "audience",
+          "data_realm",
+          "version",
+          "read_at",
+          "created_at",
+          "ads"
+        ],
+        "title": "AdGroupOut",
+        "type": "object"
+      },
+      "AdMediaOut": {
+        "properties": {
+          "asset_version_id": {
+            "format": "uuid",
+            "title": "Asset Version Id",
+            "type": "string"
+          },
+          "platform_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The uploaded image's id on the platform (Meta: hash; Google: asset).",
+            "title": "Platform Ref"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "asset_version_id",
+          "sha256",
+          "platform_ref"
+        ],
+        "title": "AdMediaOut",
         "type": "object"
       },
       "AdProposalApproveIn": {
@@ -1714,6 +1838,126 @@
           "finished_at"
         ],
         "title": "AdaptationProductionOut",
+        "type": "object"
+      },
+      "AdvertisementOut": {
+        "properties": {
+          "ad_group_id": {
+            "format": "uuid",
+            "title": "Ad Group Id",
+            "type": "string"
+          },
+          "adaptation_id": {
+            "description": "The approved creative it shows.",
+            "format": "uuid",
+            "title": "Adaptation Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "creative_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Creative Ref"
+          },
+          "decision_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The decision that made it.",
+            "title": "Decision Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "media": {
+            "items": {
+              "$ref": "#/components/schemas/AdMediaOut"
+            },
+            "title": "Media",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "platform_ref": {
+            "title": "Platform Ref",
+            "type": "string"
+          },
+          "platform_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The platform's own word on it.",
+            "title": "Platform Status"
+          },
+          "read_at": {
+            "format": "date-time",
+            "title": "Read At",
+            "type": "string"
+          },
+          "replaced_by_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ad a creative swap put in its place.",
+            "title": "Replaced By Id"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "paused",
+              "removed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "ad_group_id",
+          "adaptation_id",
+          "platform_ref",
+          "name",
+          "status",
+          "platform_status",
+          "creative_ref",
+          "media",
+          "decision_id",
+          "replaced_by_id",
+          "read_at",
+          "created_at"
+        ],
+        "title": "AdvertisementOut",
         "type": "object"
       },
       "AgentDetailOut": {
@@ -4961,6 +5205,48 @@
         "title": "BriefPatch",
         "type": "object"
       },
+      "BroadcastCostOut": {
+        "description": "What the broadcast costs (backlog 6.6.2 part 3b): the most it could cost, held when\nthe send was asked; what Meta charged so far by its confirmed rates; and what the\nbudgets count now, which settles to what was charged once no message is open.",
+        "properties": {
+          "charged": {
+            "$ref": "#/components/schemas/CostValue",
+            "description": "Charged so far: delivered messages priced."
+          },
+          "counted": {
+            "$ref": "#/components/schemas/CostValue",
+            "description": "What the budgets count now: charged so far, plus the most the messages still open or without a confirmed rate can cost."
+          },
+          "final": {
+            "description": "No message can still be charged.",
+            "title": "Final",
+            "type": "boolean"
+          },
+          "held": {
+            "$ref": "#/components/schemas/CostValue",
+            "description": "The most it can cost: every message delivered."
+          },
+          "open": {
+            "description": "Messages that may still be delivered and charged.",
+            "title": "Open",
+            "type": "integer"
+          },
+          "unpriced": {
+            "description": "Delivered without a confirmed rate: counted at most.",
+            "title": "Unpriced",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "held",
+          "charged",
+          "counted",
+          "final",
+          "open",
+          "unpriced"
+        ],
+        "title": "BroadcastCostOut",
+        "type": "object"
+      },
       "BroadcastCountsOut": {
         "properties": {
           "failed": {
@@ -5033,6 +5319,12 @@
           "free": {
             "description": "Delivered free (inside a customer service window).",
             "title": "Free",
+            "type": "integer"
+          },
+          "opted_out": {
+            "default": 0,
+            "description": "Stopped the business's marketing messages (131050), or opted out or were suppressed before their batch went.",
+            "title": "Opted Out",
             "type": "integer"
           },
           "read": {
@@ -6914,6 +7206,19 @@
               }
             ],
             "title": "Budget Minor"
+          },
+          "destination_url": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "pattern": "^https://\\S+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Url"
           },
           "first_day": {
             "anyOf": [
@@ -11773,6 +12078,58 @@
         "title": "CostReportOut",
         "type": "object"
       },
+      "CostValue": {
+        "description": "An amount of money with how it is known.",
+        "properties": {
+          "amount_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Minor units; None when unavailable.",
+            "title": "Amount Minor"
+          },
+          "classification": {
+            "enum": [
+              "measured",
+              "calculated",
+              "estimated",
+              "forecast",
+              "proxy",
+              "unavailable"
+            ],
+            "title": "Classification",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it is unavailable.",
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "amount_minor",
+          "currency",
+          "classification"
+        ],
+        "title": "CostValue",
+        "type": "object"
+      },
       "CreditOut": {
         "properties": {
           "credited_minor": {
@@ -16296,6 +16653,27 @@
           "created_by"
         ],
         "title": "IngestionKeyOut",
+        "type": "object"
+      },
+      "InterestIn": {
+        "properties": {
+          "id": {
+            "description": "The platform's own id (Meta's).",
+            "pattern": "^\\d{1,20}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "InterestIn",
         "type": "object"
       },
       "InvitationCreate": {
@@ -34659,6 +35037,17 @@
             "title": "Category",
             "type": "string"
           },
+          "cost": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastCostOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Once asked to send: held, charged so far and counted."
+          },
           "counts": {
             "anyOf": [
               {
@@ -35395,6 +35784,7 @@
         "type": "object"
       },
       "mos__ads__campaigns__AudienceIn": {
+        "description": "Who the campaign's ad group reaches, in the product's own words; each platform takes\nwhat its docs offer (Google: ages in its ranges, no languages or interests) and the\nrest is refused (422 ``audience_not_offered``), never dropped.",
         "properties": {
           "age_max": {
             "default": 65,
@@ -35410,6 +35800,28 @@
             "minimum": 13.0,
             "title": "Age Min",
             "type": "integer"
+          },
+          "genders": {
+            "description": "None: everyone.",
+            "items": {
+              "enum": [
+                "female",
+                "male"
+              ],
+              "type": "string"
+            },
+            "maxItems": 2,
+            "title": "Genders",
+            "type": "array"
+          },
+          "interests": {
+            "description": "Meta only: ids from its Targeting Search.",
+            "items": {
+              "$ref": "#/components/schemas/InterestIn"
+            },
+            "maxItems": 25,
+            "title": "Interests",
+            "type": "array"
           },
           "languages": {
             "description": "ISO 639.",
@@ -35479,6 +35891,20 @@
             "pattern": "^[A-Z]{3}$",
             "title": "Currency",
             "type": "string"
+          },
+          "destination_url": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "pattern": "^https://\\S+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where its ads link.",
+            "title": "Destination Url"
           },
           "first_day": {
             "format": "date",
@@ -38202,7 +38628,7 @@
         ]
       },
       "post": {
-        "description": "A draft campaign from approved creative, with its proposed launch decision. 404 for\nan account, content or planning campaign not of this brand; 409\n``integration_not_connected``; 422 ``not_an_ad_account``, ``currency_mismatch``,\n``unknown_objective``, ``budget_kind_not_offered``, ``unknown_kpi``,\n``invalid_schedule``, ``unknown_data_ref``, or a launch without its rationale, data\nrefs or expected outcome.",
+        "description": "A draft campaign from approved creative, with its proposed launch decision. 404 for\nan account, content or planning campaign not of this brand; 409\n``integration_not_connected``; 422 ``not_an_ad_account``, ``currency_mismatch``,\n``unknown_objective``, ``budget_kind_not_offered``, ``audience_not_offered``,\n``unknown_kpi``, ``invalid_schedule``, ``unknown_data_ref``, or a launch without its\nrationale, data refs or expected outcome.",
         "operationId": "draft_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns_post",
         "parameters": [
           {
@@ -38409,6 +38835,79 @@
           }
         ],
         "summary": "Change Ad Campaign",
+        "tags": [
+          "ads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/ad-groups": {
+      "get": {
+        "description": "The campaign's ad groups and their ads, as the platform read them back after its\nlaunch or a later change (none before it launched).",
+        "operationId": "list_ad_groups_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__ad_groups_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AdGroupOut"
+                  },
+                  "title": "Response List Ad Groups Api V1 Orgs  Org Id  Brands  Brand Id  Ad Campaigns  Campaign Id  Ad Groups Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Ad Groups",
         "tags": [
           "ads"
         ]

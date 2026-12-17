@@ -294,9 +294,9 @@ export interface paths {
          * @description A draft campaign from approved creative, with its proposed launch decision. 404 for
          *     an account, content or planning campaign not of this brand; 409
          *     ``integration_not_connected``; 422 ``not_an_ad_account``, ``currency_mismatch``,
-         *     ``unknown_objective``, ``budget_kind_not_offered``, ``unknown_kpi``,
-         *     ``invalid_schedule``, ``unknown_data_ref``, or a launch without its rationale, data
-         *     refs or expected outcome.
+         *     ``unknown_objective``, ``budget_kind_not_offered``, ``audience_not_offered``,
+         *     ``unknown_kpi``, ``invalid_schedule``, ``unknown_data_ref``, or a launch without its
+         *     rationale, data refs or expected outcome.
          */
         post: operations["draft_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns_post"];
         delete?: never;
@@ -325,6 +325,27 @@ export interface paths {
          *     ``version_conflict``; 422 as for a draft.
          */
         patch: operations["change_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/ad-groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Ad Groups
+         * @description The campaign's ad groups and their ads, as the platform read them back after its
+         *     launch or a later change (none before it launched).
+         */
+        get: operations["list_ad_groups_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__ad_groups_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/cancel": {
@@ -7365,6 +7386,11 @@ export interface components {
             /** Data Realm */
             data_realm: string;
             /**
+             * Destination Url
+             * @description Where its ads link to.
+             */
+            destination_url: string | null;
+            /**
              * First Day
              * Format: date
              */
@@ -7508,6 +7534,72 @@ export interface components {
             review_id?: string | null;
             /** Status */
             status: string;
+        };
+        /**
+         * AdGroupOut
+         * @description An ad group (Meta: ad set) as the platform last read it back.
+         */
+        AdGroupOut: {
+            /**
+             * Ad Campaign Id
+             * Format: uuid
+             */
+            ad_campaign_id: string;
+            /**
+             * Ads
+             * @description Oldest first.
+             */
+            ads: components["schemas"]["AdvertisementOut"][];
+            /**
+             * Audience
+             * @description As the platform reads it back.
+             */
+            audience: {
+                [key: string]: unknown;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Platform Ref */
+            platform_ref: string;
+            /**
+             * Read At
+             * Format: date-time
+             */
+            read_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused" | "removed";
+            /** Version */
+            version: number;
+        };
+        /** AdMediaOut */
+        AdMediaOut: {
+            /**
+             * Asset Version Id
+             * Format: uuid
+             */
+            asset_version_id: string;
+            /**
+             * Platform Ref
+             * @description The uploaded image's id on the platform (Meta: hash; Google: asset).
+             */
+            platform_ref: string | null;
+            /** Sha256 */
+            sha256: string;
         };
         /** AdProposalApproveIn */
         AdProposalApproveIn: {
@@ -7818,6 +7910,63 @@ export interface components {
             updated_at: string;
             /** Workflow Instance Id */
             workflow_instance_id: string | null;
+        };
+        /** AdvertisementOut */
+        AdvertisementOut: {
+            /**
+             * Ad Group Id
+             * Format: uuid
+             */
+            ad_group_id: string;
+            /**
+             * Adaptation Id
+             * Format: uuid
+             * @description The approved creative it shows.
+             */
+            adaptation_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Creative Ref */
+            creative_ref: string | null;
+            /**
+             * Decision Id
+             * @description The decision that made it.
+             */
+            decision_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Media */
+            media: components["schemas"]["AdMediaOut"][];
+            /** Name */
+            name: string;
+            /** Platform Ref */
+            platform_ref: string;
+            /**
+             * Platform Status
+             * @description The platform's own word on it.
+             */
+            platform_status: string | null;
+            /**
+             * Read At
+             * Format: date-time
+             */
+            read_at: string;
+            /**
+             * Replaced By Id
+             * @description The ad a creative swap put in its place.
+             */
+            replaced_by_id: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused" | "removed";
         };
         /** AgentDetailOut */
         AgentDetailOut: {
@@ -9023,6 +9172,35 @@ export interface components {
              */
             topic: string;
         };
+        /**
+         * BroadcastCostOut
+         * @description What the broadcast costs (backlog 6.6.2 part 3b): the most it could cost, held when
+         *     the send was asked; what Meta charged so far by its confirmed rates; and what the
+         *     budgets count now, which settles to what was charged once no message is open.
+         */
+        BroadcastCostOut: {
+            /** @description Charged so far: delivered messages priced. */
+            charged: components["schemas"]["CostValue"];
+            /** @description What the budgets count now: charged so far, plus the most the messages still open or without a confirmed rate can cost. */
+            counted: components["schemas"]["CostValue"];
+            /**
+             * Final
+             * @description No message can still be charged.
+             */
+            final: boolean;
+            /** @description The most it can cost: every message delivered. */
+            held: components["schemas"]["CostValue"];
+            /**
+             * Open
+             * @description Messages that may still be delivered and charged.
+             */
+            open: number;
+            /**
+             * Unpriced
+             * @description Delivered without a confirmed rate: counted at most.
+             */
+            unpriced: number;
+        };
         /** BroadcastCountsOut */
         BroadcastCountsOut: {
             /** Failed */
@@ -9071,6 +9249,12 @@ export interface components {
              * @description Delivered free (inside a customer service window).
              */
             free: number;
+            /**
+             * Opted Out
+             * @description Stopped the business's marketing messages (131050), or opted out or were suppressed before their batch went.
+             * @default 0
+             */
+            opted_out: number;
             /** Read */
             read: number;
             /**
@@ -9761,6 +9945,8 @@ export interface components {
             budget_kind?: ("daily" | "lifetime") | null;
             /** Budget Minor */
             budget_minor?: number | null;
+            /** Destination Url */
+            destination_url?: string | null;
             /** First Day */
             first_day?: string | null;
             /** Hypothesis */
@@ -11612,6 +11798,29 @@ export interface components {
              */
             totals: components["schemas"]["CostLineOut"][];
         };
+        /**
+         * CostValue
+         * @description An amount of money with how it is known.
+         */
+        CostValue: {
+            /**
+             * Amount Minor
+             * @description Minor units; None when unavailable.
+             */
+            amount_minor: number | null;
+            /**
+             * Classification
+             * @enum {string}
+             */
+            classification: "measured" | "calculated" | "estimated" | "forecast" | "proxy" | "unavailable";
+            /** Currency */
+            currency: string;
+            /**
+             * Reason
+             * @description Why it is unavailable.
+             */
+            reason?: string | null;
+        };
         /** CreditOut */
         CreditOut: {
             /** Credited Minor */
@@ -13392,6 +13601,19 @@ export interface components {
             usable_until: string | null;
             /** Version */
             version: number;
+        };
+        /** InterestIn */
+        InterestIn: {
+            /**
+             * Id
+             * @description The platform's own id (Meta's).
+             */
+            id: string;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
         };
         /** InvitationCreate */
         InvitationCreate: {
@@ -20643,6 +20865,8 @@ export interface components {
             brand_id: string;
             /** Category */
             category: string;
+            /** @description Once asked to send: held, charged so far and counted. */
+            cost?: components["schemas"]["BroadcastCostOut"] | null;
             counts?: components["schemas"]["BroadcastCountsOut"] | null;
             /**
              * Created At
@@ -20978,7 +21202,12 @@ export interface components {
              */
             source: "default" | "platform" | "brand";
         };
-        /** AudienceIn */
+        /**
+         * AudienceIn
+         * @description Who the campaign's ad group reaches, in the product's own words; each platform takes
+         *     what its docs offer (Google: ages in its ranges, no languages or interests) and the
+         *     rest is refused (422 ``audience_not_offered``), never dropped.
+         */
         mos__ads__campaigns__AudienceIn: {
             /**
              * Age Max
@@ -20991,6 +21220,16 @@ export interface components {
              * @default 18
              */
             age_min: number;
+            /**
+             * Genders
+             * @description None: everyone.
+             */
+            genders?: ("female" | "male")[];
+            /**
+             * Interests
+             * @description Meta only: ids from its Targeting Search.
+             */
+            interests?: components["schemas"]["InterestIn"][];
             /**
              * Languages
              * @description ISO 639.
@@ -21027,6 +21266,11 @@ export interface components {
              * @description The ad account's currency.
              */
             currency: string;
+            /**
+             * Destination Url
+             * @description Where its ads link.
+             */
+            destination_url?: string | null;
             /**
              * First Day
              * Format: date
@@ -22279,6 +22523,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdCampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_ad_groups_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__ad_groups_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdGroupOut"][];
                 };
             };
             /** @description Validation Error */

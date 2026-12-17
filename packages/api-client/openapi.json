@@ -11407,6 +11407,81 @@
         "title": "FindingOut",
         "type": "object"
       },
+      "FollowUpOut": {
+        "properties": {
+          "action_request_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action Request Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "integration_account_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Integration Account Id"
+          },
+          "outcome": {
+            "description": "held: the Action Gateway refused it or wanted an approval, so it was not sent. A step that is not done never takes the page down.",
+            "enum": [
+              "done",
+              "failed",
+              "skipped",
+              "held"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "step": {
+            "description": "sitemap: the CMS's sitemap lists the page; llms_txt: its line in llms.txt; search_console: the sitemap resubmitted; indexnow: IndexNow told.",
+            "enum": [
+              "sitemap",
+              "llms_txt",
+              "search_console",
+              "indexnow"
+            ],
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "step",
+          "outcome",
+          "detail",
+          "integration_account_id",
+          "action_request_id",
+          "created_at"
+        ],
+        "title": "FollowUpOut",
+        "type": "object"
+      },
       "FormatLimits": {
         "description": "One channel format. Media kinds left ``None`` are not accepted; ``min_media`` and\n``max_media`` count all media together, and ``mixed`` says whether kinds may mix.",
         "properties": {
@@ -46955,6 +47030,89 @@
           }
         ],
         "summary": "Decide Site Change",
+        "tags": [
+          "website"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/follow-ups": {
+      "get": {
+        "description": "What followed a new page's publishing (backlog 6.9.4), oldest first.",
+        "operationId": "list_site_change_follow_ups_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__follow_ups_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Site Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "change_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Change Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FollowUpOut"
+                  },
+                  "title": "Response List Site Change Follow Ups Api V1 Orgs  Org Id  Brands  Brand Id  Sites  Site Id  Changes  Change Id  Follow Ups Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Site Change Follow Ups",
         "tags": [
           "website"
         ]

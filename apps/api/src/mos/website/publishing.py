@@ -51,7 +51,7 @@ from mos.integrations.credentials import CredentialAccess
 from mos.integrations.models import IntegrationAccount
 from mos.integrations.service import TokenConfig
 from mos.outbox import service as outbox
-from mos.website import changes, checks, page_numbers, sites, zones
+from mos.website import changes, checks, indexing, page_numbers, sites, zones
 from mos.website.models import IN_FLIGHT, MAX_PUBLISH_ATTEMPTS, Site, SiteChange
 
 DEPARTMENT: Final = "website_seo"
@@ -65,9 +65,6 @@ ACTIONS: Final = {
 RATE_LIMIT_FLOOR: Final = 30.0
 # Links to the site's own pages fetched before the first send, at most.
 MAX_LINKS: Final = 20
-# The llms.txt a CMS may serve (llmstxt.org), checked against the zones as a site file.
-LLMS_TXT: Final = "/llms.txt"
-SITE_FILE: Final = "site_file"
 
 
 @dataclass(frozen=True)
@@ -321,14 +318,6 @@ async def _approval(session: AsyncSession, asked: ActionRequest) -> tuple[str, A
     return status, None
 
 
-async def llms_txt_writable(session: AsyncSession, site: Site, account: IntegrationAccount) -> bool:
-    """The CMS serves ``/llms.txt`` and no protected zone covers it (6.9.4)."""
-    website = integrations.connector_for(account.platform).profile.website
-    if website is None or not website.llms_txt:
-        return False
-    return zones.protecting(await sites.zones_of(session, site), SITE_FILE, LLMS_TXT) is None
-
-
 def _payload(row: SiteChange, original: SiteChange | None, llms_txt: bool) -> dict[str, Any]:
     if row.kind == "new":
         payload: dict[str, Any] = {
@@ -389,7 +378,7 @@ async def _gateway_request(
             payload=_payload(
                 row,
                 original,
-                row.kind == "new" and await llms_txt_writable(session, site, account),
+                row.kind == "new" and await indexing.llms_txt_writable(session, site, account),
             ),
             channel=CHANNEL,
             target_ref={
@@ -439,11 +428,14 @@ async def _before_first_send(
 async def _published(
     session: AsyncSession,
     ctx: OrgContext,
+    store: ObjectStore,
+    tokens: TokenConfig,
     row: SiteChange,
     original: SiteChange | None,
     account: IntegrationAccount,
     executed: ActionExecution,
     url: str | None,
+    limiter: RateLimiter | None,
     credentials: CredentialAccess | None,
 ) -> None:
     row.published_ref = executed.platform_ref
@@ -456,14 +448,22 @@ async def _published(
             page = None  # verified already; the version marker is only kept for reference
     row.published_version = page.version if page is not None else None
     row.url = url or (page.url if page is not None and page.status == "live" else None)
+    await _set(session, ctx, row, "published", None)
     site = await session.get(Site, row.site_id)
-    found: dict[str, object] = {}
-    if row.kind == "new":
-        found = {
-            "sitemap": executed.verification_detail,
-            "llms_txt": await _llms_listed(session, ctx, site, row, account, credentials),
-        }
-    await _set(session, ctx, row, "published", None, **found)
+    if site is not None and row.kind == "new":
+        # Found at once (6.9.4): its sitemap listing, llms.txt, Search Console, IndexNow.
+        await indexing.after_publish(
+            session,
+            ctx,
+            store,
+            tokens,
+            site,
+            row,
+            account,
+            executed.verification_detail,
+            limiter,
+            credentials,
+        )
     if site is not None:
         # Its page is read from now on, and the days before it are asked for (6.3.2).
         await page_numbers.track_change(session, ctx, site, row)
@@ -473,29 +473,6 @@ async def _published(
             original.reason = f"Rolled back by site change {row.id}."
         await session.flush()
         await _event(session, ctx, original, "website.change.rolled_back", rollback=str(row.id))
-
-
-async def _llms_listed(
-    session: AsyncSession,
-    ctx: OrgContext,
-    site: Site | None,
-    row: SiteChange,
-    account: IntegrationAccount,
-    credentials: CredentialAccess | None,
-) -> str:
-    """Whether the site's llms.txt lists the new page now. It is kept because it costs
-    little, not counted on, so a page it does not list is still published."""
-    if site is None or not await llms_txt_writable(session, site, account):
-        return "not served: the CMS cannot serve llms.txt, or a protected zone covers it"
-    try:
-        served = await _fetch(session, ctx, account, LLMS_TXT, credentials)
-    except ProblemError as problem:
-        return f"not read: {problem.title}"
-    if served.status_code != 200:
-        return f"not listed: {LLMS_TXT} answered {served.status_code}"
-    if row.url is not None and f"]({row.url})" in served.body:
-        return "listed"
-    return "not listed"
 
 
 async def _not_verified(
@@ -650,7 +627,19 @@ async def attempt(
     executed = done.execution
     row.attempts += 1
     if executed.status == "succeeded" and executed.verified:
-        await _published(session, ctx, row, original, account, executed, done.url, credentials)
+        await _published(
+            session,
+            ctx,
+            store,
+            tokens,
+            row,
+            original,
+            account,
+            executed,
+            done.url,
+            limiter,
+            credentials,
+        )
         return _final(row)
     if executed.status == "succeeded":
         await _not_verified(session, ctx, site, row, executed, credentials)

@@ -37,7 +37,7 @@ export async function createObjective(
   });
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand));
-  return { ok: `Objective "${result.data.name}" created.` };
+  return { ok: `Goal "${result.data.name}" added.` };
 }
 
 export async function saveWeights(

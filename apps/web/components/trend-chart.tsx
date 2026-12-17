@@ -208,7 +208,7 @@ export function TrendChart({
             )}
             <p className="text-fg-muted">
               {bucketLabel(shown.start, by)}
-              {shown.provisional ? " · provisional" : ""}
+              {shown.provisional ? " · may still change" : ""}
             </p>
             {partialNote(shown) ? <p className="text-fg-muted">{partialNote(shown)}</p> : null}
           </div>

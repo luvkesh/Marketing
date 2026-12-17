@@ -179,6 +179,7 @@ DESTINATIONS: Final[dict[str, Destination]] = {
         ),
         _d("studio", "Studio: briefs, writing and checking content, and getting it ready."),
         _d("studio/publishing", "Publishing: posts scheduled or published, and their status."),
+        _d("trends", "Trends: searches rising on your site and the pages made from them."),
         _d(
             "community",
             "Community: comments people left on your posts, with suggested replies.",
@@ -226,6 +227,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "Saved reports: results summaries that scheduled tasks saved, each with its "
             "numbers for a week or month and where they came from.",
             record_path="reports/{id}",
+        ),
+        _d(
+            "sales",
+            "Sales: orders and leads sent from your shop or a spreadsheet, revenue after "
+            "refunds, and the keys your shop signs with.",
         ),
         _d("costs", "Costs: what the AI's work cost, against the monthly limit."),
         _d(

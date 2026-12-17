@@ -44,7 +44,7 @@ test("community: comments come in, a rule sends some to a person, people decide 
   await expect(items).toHaveCount(counts.escalated);
   await expect(page.getByTestId("escalated-because").first()).toContainText("Why a person: escalation_terms@1: ");
   await expect(items.first().getByText("Escalate, by a rule")).toBeVisible();
-  await expect(items.first().getByText("demo", { exact: true })).toBeVisible();
+  await expect(items.first().getByText("Demo data", { exact: true })).toBeVisible();
   await expect(items.first().getByText("On a post not published from here")).toBeVisible();
 
   // A person handles one: it leaves the queue, with their category and note.
@@ -76,7 +76,7 @@ test("community: comments come in, a rule sends some to a person, people decide 
   const open = items.filter({ hasText: "New" }).first();
   await open.getByLabel("Reply").fill("Thank you, we have sent you a message.");
   await open.getByRole("button", { name: "Send reply" }).click();
-  await expect(open.getByText(/^Queued: it goes out through the Action Gateway as you/)).toBeVisible();
+  await expect(open.getByText(/^Queued: it goes out as you once your rules allow it/)).toBeVisible();
   const reply = open.getByTestId("reply");
   await expect(reply).toHaveCount(1);
   await expect(reply.getByText("Sending", { exact: true })).toBeVisible();

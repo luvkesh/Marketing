@@ -230,3 +230,16 @@ the ad account's, in Asia/Kolkata; the account's currency is the integration acc
   RESOURCE_EXHAUSTED); `:lost` makes the campaign and loses the answer, so `find_made`
   must find it (by its tag) before another is made; `discrepancy()` adds to what the
   platform reports for a day, for reconciliation tests (7.5.1).
+
+## Discovery twins (`simulated_reddit`, `simulated_discord`, `simulated_stackexchange`, `simulated_hackernews`, `simulated_web`; backlog 6.8)
+
+`discovery.py` adds one read-only twin per platform a brand's community can be on
+(`mos.connectors.discovery`). They serve only `demo` sources and make no network calls.
+`find` returns, for each search term and day since the time asked, none to two threads
+drawn from the source's place, the term and the day (so a second read returns the same
+threads): questions about the term, threads that only mention it, and one unrelated thread a
+day. Ids are `sim…`, authors `simu_…`, links `https://simulated.invalid/<platform>/…`.
+Engagement is a score and a comment count. What a live reader needs from the owner is in
+each twin's `needs`: Reddit's approval of the brand's app; the brand's Discord app with the
+Message Content intent, installed by each server; an optional Stack Exchange key; a web
+search API (OD-04).

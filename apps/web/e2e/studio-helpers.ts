@@ -12,8 +12,8 @@ export async function planEntry(page: Page, topic: string, placement: string, da
   await openPage(page, "Goals");
   await page.waitForURL(/\/objectives$/);
   await page.getByLabel("Name", { exact: true }).fill("Revenue growth");
-  await page.getByRole("button", { name: "Create objective" }).click();
-  await expect(page.getByText('Objective "Revenue growth" created.')).toBeVisible();
+  await page.getByRole("button", { name: "Add goal" }).click();
+  await expect(page.getByText('Goal "Revenue growth" added.')).toBeVisible();
   await openPage(page, "Calendar");
   await page.waitForURL(/\/calendar$/);
   const plan = page.getByRole("region", { name: "Plan an entry" });
@@ -21,8 +21,8 @@ export async function planEntry(page: Page, topic: string, placement: string, da
   await plan.getByLabel("Day").fill(day);
   await plan.getByLabel("Time").fill("10:00");
   await plan.getByLabel("Channel and format").selectOption({ label: placement });
-  await plan.getByLabel("Objective it serves").selectOption({ label: "Revenue growth" });
-  await plan.getByLabel("KPI that judges it").selectOption({ label: "Return on ad spend (attributed)" });
+  await plan.getByLabel("Goal it serves").selectOption({ label: "Revenue growth" });
+  await plan.getByLabel("Number that shows if it worked").selectOption({ label: "Return on ad spend (attributed)" });
   await plan.getByRole("button", { name: "Add to calendar" }).click();
   await expect(plan.getByText(`"${topic}" planned.`)).toBeVisible();
 }
@@ -64,33 +64,37 @@ export async function approvedAdaptation(owner: Page, writer: Page, text: string
   await expect(writer.getByRole("button", { name: "Approve brief" })).toBeVisible();
   await owner.goto(writer.url());
   await owner.getByRole("button", { name: "Approve brief" }).click();
-  await expect(owner.getByText("Approved. Master content can be written for it.")).toBeVisible();
+  await expect(owner.getByText("Approved. The main version can be written now.")).toBeVisible();
 
   await writer.reload();
-  await writer.getByRole("link", { name: "Write master content" }).click();
-  await writer.getByLabel("Concept").fill("Cool hill towns for the monsoon.");
+  await writer.getByRole("link", { name: "Write the main version" }).click();
+  await writer.getByLabel("The idea").fill("Cool hill towns for the monsoon.");
   await writer.getByLabel("Headline").fill("Escape to the hills");
-  await writer.getByLabel("Core message").fill("The hills are a short flight away.");
-  await writer.getByLabel("Body").fill("Hill stations are a short flight away, and cool all monsoon.");
+  await writer.getByLabel("Main message").fill("The hills are a short flight away.");
+  await writer.getByLabel("Text", { exact: true }).fill("Hill stations are a short flight away, and cool all monsoon.");
   await writer.getByRole("button", { name: "Save version" }).click();
   await writer.waitForURL(/\/studio\/content\//);
-  await writer.getByRole("button", { name: "Send to QA" }).click();
+  await writer.getByRole("button", { name: "Send for checks" }).click();
   await expect(writer.getByTestId("qa-panel").getByTestId("qa-check").first()).toBeVisible();
   await owner.goto(writer.url());
   await owner.getByRole("button", { name: "Approve content" }).click();
-  await expect(owner.getByText("Approved. It can now be adapted for channels.")).toBeVisible();
+  await expect(owner.getByText("Approved. Channel versions can be made now.")).toBeVisible();
 
   await writer.reload();
-  await writer.getByRole("link", { name: "Adapt for a channel" }).click();
+  await writer.getByRole("link", { name: "Make a channel version" }).click();
   await writer.getByRole("button", { name: "Continue" }).click();
-  await writer.getByLabel("Text", { exact: true }).fill(text);
-  await writer.getByRole("button", { name: "Save adaptation" }).click();
+  // Wait for the editor to finish loading: typing before then can leave the old text in the field.
+  await writer.waitForLoadState("networkidle");
+  const copy = writer.getByLabel("Text", { exact: true });
+  await copy.fill(text);
+  await expect(copy).toHaveValue(text);
+  await writer.getByRole("button", { name: "Save channel version" }).click();
   await writer.waitForURL(/\/studio\/adaptations\//);
-  await writer.getByRole("button", { name: "Send to QA" }).click();
+  await writer.getByRole("button", { name: "Send for checks" }).click();
   await expect(writer.getByTestId("qa-panel").getByText("Within the format's limits")).toBeVisible();
   const url = writer.url();
   await owner.goto(url);
-  await owner.getByRole("button", { name: "Approve adaptation" }).click();
+  await owner.getByRole("button", { name: "Approve channel version" }).click();
   await expect(owner.getByText("Approved for this channel.")).toBeVisible();
   return url;
 }

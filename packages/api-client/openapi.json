@@ -279,7 +279,7 @@
           "policy_dry_run": {
             "description": "What dry-run policy rules would have done; never applied.",
             "items": {
-              "$ref": "#/components/schemas/ReasonOut"
+              "$ref": "#/components/schemas/mos__api__governance_routes__ReasonOut"
             },
             "title": "Policy Dry Run",
             "type": "array"
@@ -290,7 +290,7 @@
           },
           "reasons": {
             "items": {
-              "$ref": "#/components/schemas/ReasonOut"
+              "$ref": "#/components/schemas/mos__api__governance_routes__ReasonOut"
             },
             "title": "Reasons",
             "type": "array"
@@ -1897,7 +1897,7 @@
           },
           "reasons": {
             "items": {
-              "$ref": "#/components/schemas/ReasonOut"
+              "$ref": "#/components/schemas/mos__api__governance_routes__ReasonOut"
             },
             "title": "Reasons",
             "type": "array"
@@ -2899,6 +2899,169 @@
           "upload"
         ],
         "title": "AssetVersionUploadStarted",
+        "type": "object"
+      },
+      "AttributionOut": {
+        "properties": {
+          "by_campaign": {
+            "items": {
+              "$ref": "#/components/schemas/CreditOut"
+            },
+            "title": "By Campaign",
+            "type": "array"
+          },
+          "by_channel": {
+            "items": {
+              "$ref": "#/components/schemas/CreditOut"
+            },
+            "title": "By Channel",
+            "type": "array"
+          },
+          "classification": {
+            "enum": [
+              "calculated",
+              "unavailable"
+            ],
+            "title": "Classification",
+            "type": "string"
+          },
+          "coverage_percent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Share of orders with a touchpoint.",
+            "title": "Coverage Percent"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Limitations",
+            "type": "array"
+          },
+          "linear_min_coverage_percent": {
+            "title": "Linear Min Coverage Percent",
+            "type": "integer"
+          },
+          "lookback_days": {
+            "title": "Lookback Days",
+            "type": "integer"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "model": {
+            "enum": [
+              "first_touch",
+              "last_touch",
+              "linear"
+            ],
+            "title": "Model",
+            "type": "string"
+          },
+          "orders": {
+            "title": "Orders",
+            "type": "integer"
+          },
+          "orders_with_touchpoints": {
+            "title": "Orders With Touchpoints",
+            "type": "integer"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "unattributed": {
+            "items": {
+              "$ref": "#/components/schemas/CreditOut"
+            },
+            "title": "Unattributed",
+            "type": "array"
+          }
+        },
+        "required": [
+          "model",
+          "method",
+          "lookback_days",
+          "start",
+          "end",
+          "data_realm",
+          "status",
+          "reason",
+          "classification",
+          "orders",
+          "orders_with_touchpoints",
+          "coverage_percent",
+          "linear_min_coverage_percent",
+          "by_channel",
+          "by_campaign",
+          "unattributed",
+          "limitations"
+        ],
+        "title": "AttributionOut",
+        "type": "object"
+      },
+      "AttributionSettingIn": {
+        "properties": {
+          "linear_min_coverage_percent": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Linear Min Coverage Percent",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "linear_min_coverage_percent"
+        ],
+        "title": "AttributionSettingIn",
+        "type": "object"
+      },
+      "AttributionSettingOut": {
+        "properties": {
+          "linear_min_coverage_percent": {
+            "title": "Linear Min Coverage Percent",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "linear_min_coverage_percent"
+        ],
+        "title": "AttributionSettingOut",
         "type": "object"
       },
       "AudienceOut": {
@@ -6830,6 +6993,123 @@
         "title": "CampaignSpendOut",
         "type": "object"
       },
+      "CandidateOut": {
+        "properties": {
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "floors": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/FloorOut"
+            },
+            "title": "Floors",
+            "type": "array"
+          },
+          "kpis": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/KpiScoreOut"
+            },
+            "title": "Kpis",
+            "type": "array"
+          },
+          "multiplier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Multiplier"
+          },
+          "name": {
+            "enum": [
+              "keep",
+              "scale_down",
+              "scale_up",
+              "pause",
+              "swap"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Weighted standard errors; keep is 0.",
+            "title": "Score"
+          },
+          "spend_per_day_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spend Per Day Minor"
+          },
+          "status": {
+            "description": "excluded: past a floor; skipped: not possible (a swap without ad sets).",
+            "enum": [
+              "scored",
+              "excluded",
+              "skipped"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "weight_covered": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The share of the objective weights it could be scored on.",
+            "title": "Weight Covered"
+          }
+        },
+        "required": [
+          "name",
+          "status",
+          "score",
+          "reason"
+        ],
+        "title": "CandidateOut",
+        "type": "object"
+      },
       "ChainReportOut": {
         "properties": {
           "events_checked": {
@@ -7955,6 +8235,420 @@
         "title": "CommentsWaitingOut",
         "type": "object"
       },
+      "CommunityPlaceOut": {
+        "properties": {
+          "example": {
+            "title": "Example",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "pattern": {
+            "title": "Pattern",
+            "type": "string"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "label",
+          "pattern",
+          "required",
+          "example"
+        ],
+        "title": "CommunityPlaceOut",
+        "type": "object"
+      },
+      "CommunityPlatformOut": {
+        "properties": {
+          "ai_replies": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "False where AI-written answers are banned.",
+            "title": "Ai Replies"
+          },
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "missing": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the owner must supply first, if anything.",
+            "title": "Missing"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CommunityPlaceOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "platform": {
+            "enum": [
+              "reddit",
+              "discord",
+              "stackexchange",
+              "hackernews",
+              "web"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "posting": {
+            "anyOf": [
+              {
+                "enum": [
+                  "api",
+                  "person"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "api: replies go through the platform's API once approved; person: a person posts the draft and pastes the link.",
+            "title": "Posting"
+          },
+          "realm": {
+            "enum": [
+              "live",
+              "demo"
+            ],
+            "title": "Realm",
+            "type": "string"
+          }
+        },
+        "required": [
+          "platform",
+          "realm",
+          "available",
+          "name",
+          "place",
+          "posting",
+          "ai_replies",
+          "missing"
+        ],
+        "title": "CommunityPlatformOut",
+        "type": "object"
+      },
+      "CommunityRulesIn": {
+        "additionalProperties": false,
+        "properties": {
+          "ai_replies_allowed": {
+            "description": "The community allows AI-written replies.",
+            "title": "Ai Replies Allowed",
+            "type": "boolean"
+          },
+          "daily_reply_cap": {
+            "default": 3,
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Daily Reply Cap",
+            "type": "integer"
+          },
+          "links_allowed": {
+            "description": "The community allows links in replies.",
+            "title": "Links Allowed",
+            "type": "boolean"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The rules as written there.",
+            "title": "Note"
+          },
+          "replies_welcome": {
+            "description": "The community welcomes replies from brands.",
+            "title": "Replies Welcome",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "links_allowed",
+          "replies_welcome",
+          "ai_replies_allowed"
+        ],
+        "title": "CommunityRulesIn",
+        "type": "object"
+      },
+      "CommunitySourceChangeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "rules": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CommunityRulesIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "active",
+                  "paused"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "terms": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 10,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terms"
+          }
+        },
+        "title": "CommunitySourceChangeIn",
+        "type": "object"
+      },
+      "CommunitySourceIn": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place"
+          },
+          "platform": {
+            "enum": [
+              "reddit",
+              "discord",
+              "stackexchange",
+              "hackernews",
+              "web"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "realm": {
+            "default": "live",
+            "enum": [
+              "live",
+              "demo"
+            ],
+            "title": "Realm",
+            "type": "string"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/CommunityRulesIn"
+          },
+          "terms": {
+            "items": {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Terms",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "platform",
+          "rules"
+        ],
+        "title": "CommunitySourceIn",
+        "type": "object"
+      },
+      "CommunitySourceOut": {
+        "properties": {
+          "ai_replies_allowed": {
+            "title": "Ai Replies Allowed",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "format": "uuid",
+            "title": "Created By",
+            "type": "string"
+          },
+          "daily_reply_cap": {
+            "title": "Daily Reply Cap",
+            "type": "integer"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "links_allowed": {
+            "title": "Links Allowed",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place"
+          },
+          "platform": {
+            "enum": [
+              "reddit",
+              "discord",
+              "stackexchange",
+              "hackernews",
+              "web"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "reader": {
+            "description": "The read connector it is read with.",
+            "title": "Reader",
+            "type": "string"
+          },
+          "replies_welcome": {
+            "title": "Replies Welcome",
+            "type": "boolean"
+          },
+          "rules_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rules Note"
+          },
+          "rules_set_at": {
+            "format": "date-time",
+            "title": "Rules Set At",
+            "type": "string"
+          },
+          "rules_set_by": {
+            "format": "uuid",
+            "title": "Rules Set By",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "paused"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "terms": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Terms",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "platform",
+          "reader",
+          "place",
+          "terms",
+          "links_allowed",
+          "replies_welcome",
+          "ai_replies_allowed",
+          "rules_note",
+          "daily_reply_cap",
+          "rules_set_by",
+          "rules_set_at",
+          "status",
+          "data_realm",
+          "created_by",
+          "created_at"
+        ],
+        "title": "CommunitySourceOut",
+        "type": "object"
+      },
       "CompanyProfileContent": {
         "additionalProperties": false,
         "description": "PRD \u00a73.1. Structured where it feeds decisions; free text where it is context.",
@@ -9054,6 +9748,158 @@
         "title": "ConversationOut",
         "type": "object"
       },
+      "ConversionBody": {
+        "properties": {
+          "currency": {
+            "anyOf": [
+              {
+                "maxLength": 3,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "customer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CustomerBody"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "external_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "External Id",
+            "type": "string"
+          },
+          "name": {
+            "description": "lead, signup, booking_request\u2026",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "value_minor": {
+            "anyOf": [
+              {
+                "maximum": 1000000000000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value Minor"
+          }
+        },
+        "required": [
+          "external_id",
+          "name",
+          "occurred_at"
+        ],
+        "title": "ConversionBody",
+        "type": "object"
+      },
+      "ConversionOut": {
+        "properties": {
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "external_id": {
+            "title": "External Id",
+            "type": "string"
+          },
+          "has_customer": {
+            "title": "Has Customer",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "value_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value Minor"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "external_id",
+          "name",
+          "occurred_at",
+          "value_minor",
+          "currency",
+          "has_customer",
+          "data_realm"
+        ],
+        "title": "ConversionOut",
+        "type": "object"
+      },
+      "ConversionsIn": {
+        "properties": {
+          "conversions": {
+            "items": {
+              "$ref": "#/components/schemas/ConversionBody"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Conversions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "conversions"
+        ],
+        "title": "ConversionsIn",
+        "type": "object"
+      },
       "CostAbove": {
         "additionalProperties": false,
         "description": "The estimated cost is above an amount. A cost in another currency matches, and so\ndoes a missing estimate for an action type that spends: an unknown cost is not known to\nbe below the limit. Action types that cannot spend have nothing to limit.",
@@ -9221,6 +10067,43 @@
         "title": "CostReportOut",
         "type": "object"
       },
+      "CreditOut": {
+        "properties": {
+          "credited_minor": {
+            "title": "Credited Minor",
+            "type": "integer"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The channel, or our campaign's id.",
+            "title": "Key"
+          },
+          "orders": {
+            "description": "Orders this channel or campaign had a share of.",
+            "title": "Orders",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "currency",
+          "credited_minor",
+          "orders"
+        ],
+        "title": "CreditOut",
+        "type": "object"
+      },
       "CriterionOut": {
         "properties": {
           "key": {
@@ -9296,6 +10179,56 @@
           "updated_by"
         ],
         "title": "CurrencyThresholdOut",
+        "type": "object"
+      },
+      "CustomerBody": {
+        "description": "Who bought: hashed with the organization's key on arrival and never stored as sent.\nThe first given of id, email and phone is used.",
+        "properties": {
+          "default_calling_code": {
+            "default": "91",
+            "pattern": "^[1-9][0-9]{0,2}$",
+            "title": "Default Calling Code",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 320,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The brand's own customer id.",
+            "title": "Id"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          }
+        },
+        "title": "CustomerBody",
         "type": "object"
       },
       "DataExportOut": {
@@ -11503,6 +12436,71 @@
         "title": "FindingOut",
         "type": "object"
       },
+      "FloorOut": {
+        "properties": {
+          "expected": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected"
+          },
+          "floor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floor"
+          },
+          "kpi_key": {
+            "title": "Kpi Key",
+            "type": "string"
+          },
+          "objective_id": {
+            "title": "Objective Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "kept",
+              "breached",
+              "not_applicable",
+              "not_checked"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "objective_id",
+          "kpi_key",
+          "floor",
+          "expected",
+          "status",
+          "reason"
+        ],
+        "title": "FloorOut",
+        "type": "object"
+      },
       "FollowUpOut": {
         "properties": {
           "action_request_id": {
@@ -12401,6 +13399,74 @@
         "title": "ImportIn",
         "type": "object"
       },
+      "IngestionKeyOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "id": {
+            "description": "Sent as X-MOS-Key-Id.",
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "retired"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "usable": {
+            "description": "Whether a request signed with it is accepted now.",
+            "title": "Usable",
+            "type": "boolean"
+          },
+          "usable_until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A rotated key keeps working until then; null for an active key, or a retired one that no longer works.",
+            "title": "Usable Until"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "status",
+          "usable",
+          "usable_until",
+          "created_at",
+          "created_by"
+        ],
+        "title": "IngestionKeyOut",
+        "type": "object"
+      },
       "InvitationCreate": {
         "properties": {
           "brand_ids": {
@@ -12647,6 +13713,104 @@
         "title": "InvitationToken",
         "type": "object"
       },
+      "IssuedKeyOut": {
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/IngestionKeyOut"
+          },
+          "replaced": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IngestionKeyOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "secret": {
+            "description": "Shown once. Key the HMAC-SHA256 signature with it.",
+            "title": "Secret",
+            "type": "string"
+          },
+          "signing": {
+            "description": "How to sign a request.",
+            "title": "Signing",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "secret",
+          "replaced",
+          "signing"
+        ],
+        "title": "IssuedKeyOut",
+        "type": "object"
+      },
+      "ItemOut": {
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "external_id": {
+            "title": "External Id",
+            "type": "string"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "outcome": {
+            "enum": [
+              "created",
+              "duplicate",
+              "updated",
+              "rejected"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "refunds_added": {
+            "default": 0,
+            "title": "Refunds Added",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "external_id",
+          "outcome"
+        ],
+        "title": "ItemOut",
+        "type": "object"
+      },
       "JsonValue": {},
       "KpiOut": {
         "properties": {
@@ -12720,6 +13884,89 @@
           "notes"
         ],
         "title": "KpiOut",
+        "type": "object"
+      },
+      "KpiScoreOut": {
+        "properties": {
+          "change": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Expected change from keeping it as it is.",
+            "title": "Change"
+          },
+          "expected": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Per day: calculated for keep (the campaign's own average), forecast for the others; money in minor units."
+          },
+          "kpi_key": {
+            "title": "Kpi Key",
+            "type": "string"
+          },
+          "objective_id": {
+            "title": "Objective Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "relative_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relative Error"
+          },
+          "status": {
+            "description": "not_applicable: a rate when nothing would be delivered (a pause).",
+            "enum": [
+              "scored",
+              "unavailable",
+              "not_applicable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "z": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The change in standard errors, better positive.",
+            "title": "Z"
+          }
+        },
+        "required": [
+          "objective_id",
+          "kpi_key",
+          "status",
+          "expected",
+          "change",
+          "z",
+          "reason"
+        ],
+        "title": "KpiScoreOut",
         "type": "object"
       },
       "LabRunIn": {
@@ -16182,6 +17429,368 @@
         "title": "OpportunityWeightsSaved",
         "type": "object"
       },
+      "OptimizationDecisionOut": {
+        "properties": {
+          "action_request_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action Request Id"
+          },
+          "ad_campaign_id": {
+            "format": "uuid",
+            "title": "Ad Campaign Id",
+            "type": "string"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateOut"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "challenger": {
+            "anyOf": [
+              {
+                "enum": [
+                  "keep",
+                  "scale_down",
+                  "scale_up",
+                  "pause",
+                  "swap"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The candidate that beat keep by the margin this time.",
+            "title": "Challenger"
+          },
+          "chosen": {
+            "anyOf": [
+              {
+                "enum": [
+                  "keep",
+                  "scale_down",
+                  "scale_up",
+                  "pause",
+                  "swap"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chosen"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "data_refs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Data Refs",
+            "type": "array"
+          },
+          "evaluated_at": {
+            "format": "date-time",
+            "title": "Evaluated At",
+            "type": "string"
+          },
+          "evaluated_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evaluated By"
+          },
+          "expected_outcome": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Outcome"
+          },
+          "gate": {
+            "$ref": "#/components/schemas/GateOut"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "insufficient_data",
+              "hold",
+              "change"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "method_versions": {
+            "additionalProperties": true,
+            "title": "Method Versions",
+            "type": "object"
+          },
+          "observed_outcome": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed Outcome"
+          },
+          "rationale": {
+            "title": "Rationale",
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/mos__api__optimization_routes__ReasonOut"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "streak": {
+            "description": "Evaluations in a row the challenger has won.",
+            "title": "Streak",
+            "type": "integer"
+          },
+          "weights_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weights Version"
+          }
+        },
+        "required": [
+          "id",
+          "ad_campaign_id",
+          "kind",
+          "status",
+          "candidates",
+          "chosen",
+          "challenger",
+          "streak",
+          "rationale",
+          "reasons",
+          "data_refs",
+          "weights_version",
+          "gate",
+          "method_versions",
+          "expected_outcome",
+          "observed_outcome",
+          "action_request_id",
+          "data_realm",
+          "evaluated_at",
+          "evaluated_by"
+        ],
+        "title": "OptimizationDecisionOut",
+        "type": "object"
+      },
+      "OrderBody": {
+        "properties": {
+          "currency": {
+            "description": "ISO 4217, e.g. INR.",
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Currency",
+            "type": "string"
+          },
+          "customer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CustomerBody"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "external_id": {
+            "description": "The order's id in the brand's own system.",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "External Id",
+            "type": "string"
+          },
+          "margin_minor": {
+            "anyOf": [
+              {
+                "maximum": 1000000000000000.0,
+                "minimum": -1000000000000000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin Minor"
+          },
+          "ordered_at": {
+            "format": "date-time",
+            "title": "Ordered At",
+            "type": "string"
+          },
+          "refunds": {
+            "items": {
+              "$ref": "#/components/schemas/RefundBody"
+            },
+            "maxItems": 50,
+            "title": "Refunds",
+            "type": "array"
+          },
+          "touchpoints": {
+            "description": "Kept with the order the first time it is received.",
+            "items": {
+              "$ref": "#/components/schemas/TouchpointBody"
+            },
+            "maxItems": 20,
+            "title": "Touchpoints",
+            "type": "array"
+          },
+          "value_minor": {
+            "description": "What the customer paid, in minor units (paise).",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Value Minor",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "external_id",
+          "ordered_at",
+          "currency",
+          "value_minor"
+        ],
+        "title": "OrderBody",
+        "type": "object"
+      },
+      "OrderOut": {
+        "properties": {
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "external_id": {
+            "title": "External Id",
+            "type": "string"
+          },
+          "has_customer": {
+            "title": "Has Customer",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "margin_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin Minor"
+          },
+          "net_minor": {
+            "title": "Net Minor",
+            "type": "integer"
+          },
+          "ordered_at": {
+            "format": "date-time",
+            "title": "Ordered At",
+            "type": "string"
+          },
+          "refunded_minor": {
+            "title": "Refunded Minor",
+            "type": "integer"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "value_minor": {
+            "title": "Value Minor",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "external_id",
+          "ordered_at",
+          "currency",
+          "value_minor",
+          "refunded_minor",
+          "net_minor",
+          "margin_minor",
+          "has_customer",
+          "data_realm"
+        ],
+        "title": "OrderOut",
+        "type": "object"
+      },
+      "OrdersIn": {
+        "properties": {
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/OrderBody"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Orders",
+            "type": "array"
+          }
+        },
+        "required": [
+          "orders"
+        ],
+        "title": "OrdersIn",
+        "type": "object"
+      },
       "OrgDeletionOut": {
         "properties": {
           "created_at": {
@@ -17314,6 +18923,38 @@
         "title": "PlannedItemOut",
         "type": "object"
       },
+      "PlatformFiguresOut": {
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "conversions": {
+            "$ref": "#/components/schemas/MetricValue"
+          },
+          "label": {
+            "const": "platform_reported",
+            "title": "Label",
+            "type": "string"
+          },
+          "provisional": {
+            "title": "Provisional",
+            "type": "boolean"
+          },
+          "revenue": {
+            "$ref": "#/components/schemas/MetricValue"
+          }
+        },
+        "required": [
+          "channel",
+          "label",
+          "conversions",
+          "revenue",
+          "provisional"
+        ],
+        "title": "PlatformFiguresOut",
+        "type": "object"
+      },
       "PlatformPublishingOut": {
         "properties": {
           "actions": {
@@ -17380,6 +19021,44 @@
           "docs_reviewed_on"
         ],
         "title": "PlatformPublishingOut",
+        "type": "object"
+      },
+      "PlatformReportedOut": {
+        "properties": {
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "platforms": {
+            "items": {
+              "$ref": "#/components/schemas/PlatformFiguresOut"
+            },
+            "title": "Platforms",
+            "type": "array"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "data_realm",
+          "note",
+          "platforms"
+        ],
+        "title": "PlatformReportedOut",
         "type": "object"
       },
       "PoliciesOut": {
@@ -19541,27 +21220,73 @@
         "title": "ReadinessReport",
         "type": "object"
       },
-      "ReasonOut": {
+      "ReceivedOut": {
         "properties": {
-          "code": {
-            "title": "Code",
+          "created": {
+            "title": "Created",
+            "type": "integer"
+          },
+          "duplicate": {
+            "title": "Duplicate",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "refunds_added": {
+            "title": "Refunds Added",
+            "type": "integer"
+          },
+          "rejected": {
+            "title": "Rejected",
+            "type": "integer"
+          },
+          "updated": {
+            "title": "Updated",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "created",
+          "duplicate",
+          "updated",
+          "rejected",
+          "refunds_added",
+          "items"
+        ],
+        "title": "ReceivedOut",
+        "type": "object"
+      },
+      "RefundBody": {
+        "properties": {
+          "amount_minor": {
+            "maximum": 1000000000000000.0,
+            "minimum": 1.0,
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "external_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "External Id",
             "type": "string"
           },
-          "message": {
-            "title": "Message",
-            "type": "string"
-          },
-          "step": {
-            "title": "Step",
+          "refunded_at": {
+            "format": "date-time",
+            "title": "Refunded At",
             "type": "string"
           }
         },
         "required": [
-          "step",
-          "code",
-          "message"
+          "external_id",
+          "amount_minor",
+          "refunded_at"
         ],
-        "title": "ReasonOut",
+        "title": "RefundBody",
         "type": "object"
       },
       "ReleaseIn": {
@@ -21977,6 +23702,126 @@
         "title": "RetireIn",
         "type": "object"
       },
+      "RevenueOut": {
+        "properties": {
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "customers": {
+            "description": "Distinct customer references (orders without one not counted).",
+            "title": "Customers",
+            "type": "integer"
+          },
+          "gross_minor": {
+            "title": "Gross Minor",
+            "type": "integer"
+          },
+          "margin_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null unless every order has a margin.",
+            "title": "Margin Minor"
+          },
+          "net_minor": {
+            "title": "Net Minor",
+            "type": "integer"
+          },
+          "orders": {
+            "title": "Orders",
+            "type": "integer"
+          },
+          "orders_with_margin": {
+            "title": "Orders With Margin",
+            "type": "integer"
+          },
+          "refunded_minor": {
+            "title": "Refunded Minor",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "currency",
+          "orders",
+          "gross_minor",
+          "refunded_minor",
+          "net_minor",
+          "margin_minor",
+          "orders_with_margin",
+          "customers"
+        ],
+        "title": "RevenueOut",
+        "type": "object"
+      },
+      "RevenueReport": {
+        "properties": {
+          "by_currency": {
+            "items": {
+              "$ref": "#/components/schemas/RevenueOut"
+            },
+            "title": "By Currency",
+            "type": "array"
+          },
+          "classification": {
+            "enum": [
+              "measured",
+              "unavailable"
+            ],
+            "title": "Classification",
+            "type": "string"
+          },
+          "data_realm": {
+            "enum": [
+              "live",
+              "demo"
+            ],
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "source": {
+            "default": "first_party_orders",
+            "title": "Source",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "data_realm",
+          "classification",
+          "reason",
+          "by_currency"
+        ],
+        "title": "RevenueReport",
+        "type": "object"
+      },
       "RevisionOut": {
         "properties": {
           "changed_by": {
@@ -22460,6 +24305,175 @@
           "tasks"
         ],
         "title": "RunSummaryOut",
+        "type": "object"
+      },
+      "SalesImportIn": {
+        "properties": {
+          "csv": {
+            "maxLength": 2000000,
+            "minLength": 1,
+            "title": "Csv",
+            "type": "string"
+          },
+          "default_calling_code": {
+            "default": "91",
+            "pattern": "^[1-9][0-9]{0,2}$",
+            "title": "Default Calling Code",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "orders",
+              "conversions"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "time_zone": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For times without a zone; the brand's time zone when not given.",
+            "title": "Time Zone"
+          }
+        },
+        "required": [
+          "kind",
+          "csv"
+        ],
+        "title": "SalesImportIn",
+        "type": "object"
+      },
+      "SalesImportOut": {
+        "properties": {
+          "created": {
+            "title": "Created",
+            "type": "integer"
+          },
+          "duplicate": {
+            "description": "Already received: nothing changed.",
+            "title": "Duplicate",
+            "type": "integer"
+          },
+          "ignored_columns": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Ignored Columns",
+            "type": "array"
+          },
+          "invalid": {
+            "description": "The first 100 rows refused, by line.",
+            "items": {
+              "$ref": "#/components/schemas/SalesRowProblemOut"
+            },
+            "title": "Invalid",
+            "type": "array"
+          },
+          "invalid_count": {
+            "title": "Invalid Count",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "orders",
+              "conversions"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "refunds_added": {
+            "title": "Refunds Added",
+            "type": "integer"
+          },
+          "rows": {
+            "title": "Rows",
+            "type": "integer"
+          },
+          "updated": {
+            "description": "Orders that gained refunds.",
+            "title": "Updated",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "rows",
+          "created",
+          "duplicate",
+          "updated",
+          "refunds_added",
+          "invalid",
+          "invalid_count",
+          "ignored_columns"
+        ],
+        "title": "SalesImportOut",
+        "type": "object"
+      },
+      "SalesRowProblemOut": {
+        "properties": {
+          "line": {
+            "title": "Line",
+            "type": "integer"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line",
+          "reason"
+        ],
+        "title": "SalesRowProblemOut",
+        "type": "object"
+      },
+      "SampleOrdersIn": {
+        "properties": {
+          "days": {
+            "default": 90,
+            "maximum": 180.0,
+            "minimum": 1.0,
+            "title": "Days",
+            "type": "integer"
+          }
+        },
+        "title": "SampleOrdersIn",
+        "type": "object"
+      },
+      "SampleOrdersOut": {
+        "properties": {
+          "already_there": {
+            "title": "Already There",
+            "type": "integer"
+          },
+          "conversions_created": {
+            "title": "Conversions Created",
+            "type": "integer"
+          },
+          "data_realm": {
+            "const": "demo",
+            "default": "demo",
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "orders_created": {
+            "title": "Orders Created",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "orders_created",
+          "conversions_created",
+          "already_there"
+        ],
+        "title": "SampleOrdersOut",
         "type": "object"
       },
       "ScheduledTaskDetailOut": {
@@ -27316,6 +29330,119 @@
         "title": "ThresholdsIn",
         "type": "object"
       },
+      "TouchpointBody": {
+        "description": "Where the customer came from before the order: the landing page's address (its UTM\nvalues and click ids are read from it) or the values themselves.",
+        "properties": {
+          "fbclid": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Meta click id.",
+            "title": "Fbclid"
+          },
+          "gclid": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Google Ads click id.",
+            "title": "Gclid"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "utm_campaign": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utm Campaign"
+          },
+          "utm_content": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utm Content"
+          },
+          "utm_medium": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utm Medium"
+          },
+          "utm_source": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utm Source"
+          },
+          "utm_term": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utm Term"
+          }
+        },
+        "required": [
+          "occurred_at"
+        ],
+        "title": "TouchpointBody",
+        "type": "object"
+      },
       "TrackIn": {
         "properties": {
           "urls": {
@@ -30300,6 +32427,29 @@
         "title": "DecisionIn",
         "type": "object"
       },
+      "mos__api__governance_routes__ReasonOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step",
+          "code",
+          "message"
+        ],
+        "title": "ReasonOut",
+        "type": "object"
+      },
       "mos__api__knowledge_routes__DecisionIn": {
         "properties": {
           "accept": {
@@ -30552,6 +32702,24 @@
           "kpi_version"
         ],
         "title": "TargetOut",
+        "type": "object"
+      },
+      "mos__api__optimization_routes__ReasonOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ReasonOut",
         "type": "object"
       },
       "mos__api__optimization_routes__ThresholdsOut": {
@@ -30883,6 +33051,230 @@
         "summary": "Suspend",
         "tags": [
           "platform admin"
+        ]
+      }
+    },
+    "/api/v1/ingest/orgs/{org_id}/brands/{brand_id}/conversions": {
+      "post": {
+        "description": "Conversions that are not orders (leads, sign-ups), each once by its external id.",
+        "operationId": "receive_conversions_api_v1_ingest_orgs__org_id__brands__brand_id__conversions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-mos-key-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Mos-Key-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-mos-timestamp",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Mos-Timestamp"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-mos-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Mos-Signature"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversionsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceivedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Receive Conversions",
+        "tags": [
+          "ingest"
+        ]
+      }
+    },
+    "/api/v1/ingest/orgs/{org_id}/brands/{brand_id}/orders": {
+      "post": {
+        "description": "Orders from the brand's systems, each once by its external id. Refunds sent with an\norder that we do not have yet are added to it.",
+        "operationId": "receive_orders_api_v1_ingest_orgs__org_id__brands__brand_id__orders_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-mos-key-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Mos-Key-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-mos-timestamp",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Mos-Timestamp"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-mos-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Mos-Signature"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrdersIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceivedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Receive Orders",
+        "tags": [
+          "ingest"
         ]
       }
     },
@@ -32232,6 +34624,75 @@
         "summary": "Launch Ad Campaign",
         "tags": [
           "ads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/optimization-decisions": {
+      "post": {
+        "description": "Evaluate the campaign now and store the decision. It only proposes (nothing is\nasked of the gateway): ``insufficient_data`` when the gate fails, otherwise ``hold`` or\n``change`` with the candidates' scores. 409 ``campaign_not_running``.",
+        "operationId": "evaluate_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__optimization_decisions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptimizationDecisionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Evaluate Ad Campaign",
+        "tags": [
+          "optimization"
         ]
       }
     },
@@ -35106,6 +37567,368 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/attribution": {
+      "get": {
+        "description": "First-party revenue in the window per channel and per our campaign under one model,\nwith its window, coverage and limitations. Never adds platform-reported conversions.",
+        "operationId": "attribution_report_api_v1_orgs__org_id__brands__brand_id__attribution_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "model",
+            "required": false,
+            "schema": {
+              "default": "last_touch",
+              "enum": [
+                "first_touch",
+                "last_touch",
+                "linear"
+              ],
+              "title": "Model",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Inclusive; 30 days before end by default.",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive; 30 days before end by default.",
+              "title": "Start"
+            }
+          },
+          {
+            "description": "Exclusive; now by default.",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exclusive; now by default.",
+              "title": "End"
+            }
+          },
+          {
+            "in": "query",
+            "name": "data_realm",
+            "required": false,
+            "schema": {
+              "default": "live",
+              "enum": [
+                "live",
+                "demo"
+              ],
+              "title": "Data Realm",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttributionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Attribution Report",
+        "tags": [
+          "commerce"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/attribution-settings": {
+      "get": {
+        "operationId": "read_attribution_settings_api_v1_orgs__org_id__brands__brand_id__attribution_settings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttributionSettingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Attribution Settings",
+        "tags": [
+          "commerce"
+        ]
+      },
+      "put": {
+        "description": "The share of orders that must come with a touchpoint before an even split is shown.",
+        "operationId": "change_attribution_settings_api_v1_orgs__org_id__brands__brand_id__attribution_settings_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttributionSettingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttributionSettingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Attribution Settings",
+        "tags": [
+          "commerce"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/attribution/platform-reported": {
+      "get": {
+        "description": "Each platform's own count of the conversions it claims, per platform. There is no\ntotal: platforms count the same order by their own rules, so they are never added up.",
+        "operationId": "platform_reported_api_v1_orgs__org_id__brands__brand_id__attribution_platform_reported_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "First day; 30 days before end by default.",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "First day; 30 days before end by default.",
+              "title": "Start"
+            }
+          },
+          {
+            "description": "Last day, included; today by default.",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last day, included; today by default.",
+              "title": "End"
+            }
+          },
+          {
+            "in": "query",
+            "name": "data_realm",
+            "required": false,
+            "schema": {
+              "default": "live",
+              "enum": [
+                "live",
+                "demo"
+              ],
+              "title": "Data Realm",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformReportedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Platform Reported",
+        "tags": [
+          "commerce"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/audiences": {
       "get": {
         "operationId": "list_audiences_api_v1_orgs__org_id__brands__brand_id__audiences_get",
@@ -37936,6 +40759,341 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-platforms": {
+      "get": {
+        "description": "Where a community can be watched, in each realm, or what is missing first.",
+        "operationId": "community_platforms_api_v1_orgs__org_id__brands__brand_id__community_platforms_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CommunityPlatformOut"
+                  },
+                  "title": "Response Community Platforms Api V1 Orgs  Org Id  Brands  Brand Id  Community Platforms Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Community Platforms",
+        "tags": [
+          "conversations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-sources": {
+      "get": {
+        "operationId": "list_sources_api_v1_orgs__org_id__brands__brand_id__community_sources_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CommunitySourceOut"
+                  },
+                  "title": "Response List Sources Api V1 Orgs  Org Id  Brands  Brand Id  Community Sources Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Sources",
+        "tags": [
+          "conversations"
+        ]
+      },
+      "post": {
+        "operationId": "add_source_api_v1_orgs__org_id__brands__brand_id__community_sources_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommunitySourceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommunitySourceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Source",
+        "tags": [
+          "conversations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-sources/{source_id}": {
+      "get": {
+        "operationId": "get_source_api_v1_orgs__org_id__brands__brand_id__community_sources__source_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Source Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommunitySourceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Source",
+        "tags": [
+          "conversations"
+        ]
+      },
+      "patch": {
+        "operationId": "change_source_api_v1_orgs__org_id__brands__brand_id__community_sources__source_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Source Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommunitySourceChangeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommunitySourceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Source",
+        "tags": [
+          "conversations"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/competitors": {
       "get": {
         "operationId": "list_competitors_api_v1_orgs__org_id__brands__brand_id__competitors_get",
@@ -39124,6 +42282,150 @@
         "summary": "Get Production",
         "tags": [
           "content production"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/conversions": {
+      "get": {
+        "description": "First-party conversions in the window, newest first.",
+        "operationId": "list_conversions_api_v1_orgs__org_id__brands__brand_id__conversions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Inclusive; 30 days before end by default.",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive; 30 days before end by default.",
+              "title": "Start"
+            }
+          },
+          {
+            "description": "Exclusive; now by default.",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exclusive; now by default.",
+              "title": "End"
+            }
+          },
+          {
+            "in": "query",
+            "name": "data_realm",
+            "required": false,
+            "schema": {
+              "default": "live",
+              "enum": [
+                "live",
+                "demo"
+              ],
+              "title": "Data Realm",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "name",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 60,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Name"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ConversionOut"
+                  },
+                  "title": "Response List Conversions Api V1 Orgs  Org Id  Brands  Brand Id  Conversions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Conversions",
+        "tags": [
+          "commerce"
         ]
       }
     },
@@ -40613,6 +43915,195 @@
         "summary": "Guideline History",
         "tags": [
           "guidelines"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ingestion-keys": {
+      "get": {
+        "description": "The brand's keys, newest first, without their secrets.",
+        "operationId": "list_ingestion_keys_api_v1_orgs__org_id__brands__brand_id__ingestion_keys_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/IngestionKeyOut"
+                  },
+                  "title": "Response List Ingestion Keys Api V1 Orgs  Org Id  Brands  Brand Id  Ingestion Keys Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Ingestion Keys",
+        "tags": [
+          "commerce"
+        ]
+      },
+      "post": {
+        "description": "A new key for the brand's systems to sign orders and conversions with. When the brand\nhas one, it is rotated: the old key keeps working for a day.",
+        "operationId": "issue_ingestion_key_api_v1_orgs__org_id__brands__brand_id__ingestion_keys_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssuedKeyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Issue Ingestion Key",
+        "tags": [
+          "commerce"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ingestion-keys/{key_id}/revoke": {
+      "post": {
+        "description": "Stops a key at once, also one still in its rotation's grace period.",
+        "operationId": "revoke_ingestion_key_api_v1_orgs__org_id__brands__brand_id__ingestion_keys__key_id__revoke_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Key Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestionKeyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Revoke Ingestion Key",
+        "tags": [
+          "commerce"
         ]
       }
     },
@@ -45561,6 +49052,431 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/optimization-decisions": {
+      "get": {
+        "description": "The brand's optimization decisions, newest first.",
+        "operationId": "list_optimization_decisions_api_v1_orgs__org_id__brands__brand_id__optimization_decisions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ad_campaign_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ad Campaign Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OptimizationDecisionOut"
+                  },
+                  "title": "Response List Optimization Decisions Api V1 Orgs  Org Id  Brands  Brand Id  Optimization Decisions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Optimization Decisions",
+        "tags": [
+          "optimization"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/optimization-decisions/{decision_id}": {
+      "get": {
+        "operationId": "get_optimization_decision_api_v1_orgs__org_id__brands__brand_id__optimization_decisions__decision_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "decision_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Decision Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptimizationDecisionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Optimization Decision",
+        "tags": [
+          "optimization"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/orders": {
+      "get": {
+        "description": "Orders in the window, newest first.",
+        "operationId": "list_orders_api_v1_orgs__org_id__brands__brand_id__orders_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Inclusive; 30 days before end by default.",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive; 30 days before end by default.",
+              "title": "Start"
+            }
+          },
+          {
+            "description": "Exclusive; now by default.",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exclusive; now by default.",
+              "title": "End"
+            }
+          },
+          {
+            "in": "query",
+            "name": "data_realm",
+            "required": false,
+            "schema": {
+              "default": "live",
+              "enum": [
+                "live",
+                "demo"
+              ],
+              "title": "Data Realm",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OrderOut"
+                  },
+                  "title": "Response List Orders Api V1 Orgs  Org Id  Brands  Brand Id  Orders Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Orders",
+        "tags": [
+          "commerce"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/orders/demo": {
+      "post": {
+        "description": "Sample orders and leads for the days before today, in the demo realm only (badged,\nnever added to live numbers). Seeding again makes the same ones and changes nothing.",
+        "operationId": "seed_demo_orders_api_v1_orgs__org_id__brands__brand_id__orders_demo_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SampleOrdersIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SampleOrdersOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Seed Demo Orders",
+        "tags": [
+          "commerce"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/orders/import": {
+      "post": {
+        "description": "Orders or conversions from a CSV file, each once by its id: the same file twice\nchanges nothing. Rows that cannot be read are listed by line.",
+        "operationId": "import_orders_api_v1_orgs__org_id__brands__brand_id__orders_import_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SalesImportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesImportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Import Orders",
+        "tags": [
+          "commerce"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/products": {
       "get": {
         "operationId": "list_products_api_v1_orgs__org_id__brands__brand_id__products_get",
@@ -49195,6 +53111,117 @@
         "summary": "Get Report",
         "tags": [
           "scheduled-tasks"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/revenue": {
+      "get": {
+        "description": "First-party revenue in the window per currency, net of the refunds received (never\nadded across currencies). No orders: unavailable, not zero.",
+        "operationId": "first_party_revenue_api_v1_orgs__org_id__brands__brand_id__revenue_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Inclusive; 30 days before end by default.",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive; 30 days before end by default.",
+              "title": "Start"
+            }
+          },
+          {
+            "description": "Exclusive; now by default.",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exclusive; now by default.",
+              "title": "End"
+            }
+          },
+          {
+            "in": "query",
+            "name": "data_realm",
+            "required": false,
+            "schema": {
+              "default": "live",
+              "enum": [
+                "live",
+                "demo"
+              ],
+              "title": "Data Realm",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevenueReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "First Party Revenue",
+        "tags": [
+          "commerce"
         ]
       }
     },

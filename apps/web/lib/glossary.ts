@@ -139,6 +139,228 @@ export const GLOSSARY = {
     term: "KPI (key performance indicator)",
     explanation: "A number that shows whether you are getting closer to a goal.",
   },
+  // Reach customers and Results & money pages (ads, website, email, WhatsApp, comments,
+  // budgets, costs) and the classifications every number carries.
+  measured: {
+    plain: "Measured",
+    term: "Measured",
+    explanation: "Reported directly by the platform or your own records.",
+  },
+  calculated: {
+    plain: "Calculated",
+    term: "Calculated",
+    explanation: "Worked out by the app from measured numbers with a fixed, published formula.",
+  },
+  estimated: {
+    plain: "Estimate",
+    term: "Estimated",
+    explanation: "Not measured directly, so it may be off; the platform may still correct it.",
+  },
+  forecast: {
+    plain: "Forecast",
+    term: "Forecast",
+    explanation: "What the number is expected to be; it has not happened yet.",
+  },
+  proxy: {
+    plain: "Stand-in",
+    term: "Proxy",
+    explanation: "A related number used because the one you asked for cannot be measured.",
+  },
+  provisional: {
+    plain: "May still change",
+    term: "Provisional",
+    explanation: "Google, Meta or another source can still revise this number, usually for the last few days.",
+  },
+  stale: {
+    plain: "Out of date",
+    term: "Stale data",
+    explanation: "Not refreshed from its source in the expected time, so it may be behind.",
+  },
+  frequency: {
+    plain: "Times each person saw it",
+    term: "Frequency",
+    explanation: "Times shown divided by people reached: how often the same person saw your ad.",
+  },
+  learning_phase: {
+    plain: "Settling-in period",
+    term: "Learning phase",
+    explanation: "After a launch, Google or Meta tests who to show the ad to; big changes start this again.",
+  },
+  creative: {
+    plain: "Ad content",
+    term: "Creative",
+    explanation: "The words, pictures or video people see in an ad.",
+  },
+  attribution: {
+    plain: "Who gets the credit",
+    term: "Attribution",
+    explanation: "The rule that decides which ad, post or email gets the credit for a booking or sign-up.",
+  },
+  ad_account: {
+    plain: "Ad account",
+    term: "Ad account (Meta) or Google Ads account",
+    explanation: "Where your ads run and are paid for on Google or Meta.",
+  },
+  daily_budget: {
+    plain: "Each day",
+    term: "Daily budget",
+    explanation: "The most the platform should spend on the campaign in one day; some days may go a little over.",
+  },
+  lifetime_budget: {
+    plain: "In total",
+    term: "Lifetime budget",
+    explanation: "The most the platform should spend from the first day to the last.",
+  },
+  targeting: {
+    plain: "Who sees the ads",
+    term: "Targeting",
+    explanation: "The places, languages and ages you ask Google or Meta to show the ads to.",
+  },
+  lcp: {
+    plain: "Loading time",
+    term: "LCP (Largest Contentful Paint)",
+    explanation: "How long until the biggest thing on the page, such as the main picture or headline, appears.",
+  },
+  inp: {
+    plain: "Response to taps",
+    term: "INP (Interaction to Next Paint)",
+    explanation: "How quickly the page reacts after someone taps, clicks or types.",
+  },
+  cls: {
+    plain: "Layout jumps",
+    term: "CLS (Cumulative Layout Shift)",
+    explanation: "How much things on the page jump around while it loads; lower is steadier.",
+  },
+  tbt: {
+    plain: "Frozen time",
+    term: "TBT (Total Blocking Time)",
+    explanation: "How long a test load kept the page too busy to respond to a tap or click.",
+  },
+  field_data: {
+    plain: "Real visitors",
+    term: "Field data (Chrome UX Report)",
+    explanation: "What real Chrome users experienced on your site over the last 28 days.",
+  },
+  lab_data: {
+    plain: "Test load",
+    term: "Lab data (PageSpeed Insights)",
+    explanation: "One test load of a page by Google's tool, handy for checking a fix straight away.",
+  },
+  p75: {
+    plain: "3 in 4 visits",
+    term: "75th percentile",
+    explanation: "Three of every four visits were this fast or faster; Google judges pages by it.",
+  },
+  seo: {
+    plain: "Showing up in Google",
+    term: "SEO (search engine optimisation)",
+    explanation: "Work that helps your pages appear higher in Google's unpaid results.",
+  },
+  cms: {
+    plain: "Website editor",
+    term: "CMS (content management system)",
+    explanation: "The tool your website is built and edited in, such as WordPress or Shopify.",
+  },
+  site_audit: {
+    plain: "Health check",
+    term: "Technical SEO audit",
+    explanation: "A check of every page read for errors, broken links and missing titles or descriptions.",
+  },
+  meta_description: {
+    plain: "Search result description",
+    term: "Meta description",
+    explanation: "The short text Google may show under your page's title in search results.",
+  },
+  title_tag: {
+    plain: "Title in search results",
+    term: "Title tag",
+    explanation: "The page's name in the browser tab, and the headline Google usually shows for it.",
+  },
+  canonical: {
+    plain: "Main address of a page",
+    term: "Canonical URL",
+    explanation: "The address you tell Google is the main one when a page can be reached at several.",
+  },
+  noindex: {
+    plain: "Hidden from Google",
+    term: "noindex",
+    explanation: "A tag that asks Google to keep the page out of its search results.",
+  },
+  sitemap: {
+    plain: "List of your pages",
+    term: "Sitemap",
+    explanation: "A file that lists your website's pages so that Google can find them all.",
+  },
+  key_events: {
+    plain: "Key actions",
+    term: "Key events (Google Analytics)",
+    explanation: "Actions you marked as important in Google Analytics, such as a booking or a sign-up.",
+  },
+  landing_page: {
+    plain: "Landing page",
+    term: "Landing page",
+    explanation: "The page people arrive on from an ad, an email or a search result.",
+  },
+  engagement: {
+    plain: "Likes, comments and shares",
+    term: "Engagement",
+    explanation: "How people interact with a post: likes, comments, shares, saves and clicks.",
+  },
+  sentiment: {
+    plain: "Mood",
+    term: "Sentiment",
+    explanation: "Whether a message sounds happy, neutral or unhappy.",
+  },
+  bounce: {
+    plain: "Could not be delivered",
+    term: "Bounce (hard or soft)",
+    explanation: "The receiving server refused the email: for good (hard) or for now (soft).",
+  },
+  spam_complaint: {
+    plain: "Marked as spam",
+    term: "Spam complaint",
+    explanation: "Someone pressed Report spam on your email; too many hurt future delivery.",
+  },
+  suppression: {
+    plain: "Do-not-contact list",
+    term: "Suppression list",
+    explanation: "Addresses and numbers the app never messages, such as people who unsubscribed.",
+  },
+  opt_in: {
+    plain: "Permission to message",
+    term: "Opt-in (consent)",
+    explanation: "A person's clear yes to get your emails or WhatsApp messages.",
+  },
+  sender_domain: {
+    plain: "Sending address check",
+    term: "Sender authentication (SPF, DKIM, DMARC)",
+    explanation: "Records on your domain that prove your emails really come from you.",
+  },
+  whatsapp_template: {
+    plain: "Pre-approved message",
+    term: "Message template",
+    explanation: "A message WhatsApp approves in advance; you need one to start a chat or follow up later.",
+  },
+  template_category: {
+    plain: "Message type",
+    term: "Template category",
+    explanation: "WhatsApp's label for what a template is for (marketing, utility or login); it sets the price.",
+  },
+  quality_rating: {
+    plain: "WhatsApp's quality score",
+    term: "Quality rating",
+    explanation: "WhatsApp's grade for how people react to your messages; a low one can limit sending.",
+  },
+  service_window: {
+    plain: "24-hour reply window",
+    term: "Customer service window",
+    explanation: "For 24 hours after a customer writes, you may reply freely; after that, only approved messages.",
+  },
+  tokens: {
+    plain: "AI usage",
+    term: "Tokens",
+    explanation: "The pieces of text an AI model reads and writes; AI providers charge by them.",
+  },
   core_web_vitals: {
     plain: "Page speed and stability",
     term: "Core Web Vitals",
@@ -153,6 +375,103 @@ export const GLOSSARY = {
     plain: "Visits where people stayed",
     term: "Engaged sessions (GA4)",
     explanation: "Visits that lasted over 10 seconds, viewed two pages or ended in a result, as Google Analytics counts them.",
+  },
+  // Planning and making content (Goals, Strategy, Ideas, Campaigns, Calendar, Studio,
+  // Media library, Research, Knowledge).
+  baseline: {
+    plain: "Starting point",
+    term: "Baseline",
+    explanation: "Where the number stands before you start, so progress can be measured against it.",
+  },
+  floor: {
+    plain: "Lowest acceptable",
+    term: "Floor",
+    explanation: "The value the number should never fall below while you chase the target.",
+  },
+  objective_weights: {
+    plain: "How much each goal matters",
+    term: "Objective weights",
+    explanation: "Your goals' shares of 100%; the AI favours work for the goals with the larger share.",
+  },
+  content_pillar: {
+    plain: "Main theme",
+    term: "Content pillar",
+    explanation: "One of a few big themes your posts keep coming back to, such as tips, offers or stories.",
+  },
+  content_mix: {
+    plain: "Share of posts",
+    term: "Content mix target",
+    explanation: "Roughly what part of all your posts each main theme should take up.",
+  },
+  opportunity_score: {
+    plain: "Ranking score",
+    term: "Opportunity score",
+    explanation: "Points from 0 to 100 worked out by fixed rules from your goals, research and ratings.",
+  },
+  coverage: {
+    plain: "How much is known",
+    term: "Score coverage",
+    explanation: "The share of the scoring that has information behind it; unknown parts are left out, not zero.",
+  },
+  flight: {
+    plain: "Short burst",
+    term: "Flight",
+    explanation: "A short run of a campaign with its own dates, such as a two-week sale inside a season.",
+  },
+  brief: {
+    plain: "Brief",
+    term: "Creative brief",
+    explanation: "Short instructions for a piece of content: the topic, the key messages and what readers should do.",
+  },
+  cta: {
+    plain: "What readers should do",
+    term: "CTA (call to action)",
+    explanation: "The one action you ask for, such as Book now or Call us.",
+  },
+  master_content: {
+    plain: "Main version",
+    term: "Master content",
+    explanation: "The core text written once, before it is tailored for each channel.",
+  },
+  adaptation: {
+    plain: "Channel version",
+    term: "Channel adaptation",
+    explanation: "The main version rewritten to fit one channel and format, such as an Instagram post.",
+  },
+  qa: {
+    plain: "Checks",
+    term: "QA (quality assurance)",
+    explanation: "Automatic checks for banned words, unsupported figures, format limits and media rights.",
+  },
+  claim: {
+    plain: "Approved statement",
+    term: "Claim",
+    explanation: "A fact or promise about the business, such as a price or a rating, that someone has checked.",
+  },
+  disclosure: {
+    plain: "Required small print",
+    term: "Disclosure",
+    explanation: "Words that must appear next to a statement, such as Terms apply or Prices from.",
+  },
+  licence: {
+    plain: "Right to use",
+    term: "Licence",
+    explanation: "Proof that you own a picture or are allowed to use it, and where and until when.",
+  },
+  evidence_grade: {
+    plain: "How strong the evidence is",
+    term: "Evidence grade",
+    explanation: "A for your own measured numbers down to D for an unchecked claim.",
+  },
+  robots_txt: {
+    plain: "Site's reading rules",
+    term: "robots.txt",
+    explanation: "A file on a website that says which pages automated readers may open.",
+  },
+  semantic_search: {
+    plain: "Search by meaning",
+    term: "Semantic search",
+    explanation: "Finds passages about the same idea even when they use different words.",
   },
 } as const satisfies Record<string, GlossaryEntry>;
 

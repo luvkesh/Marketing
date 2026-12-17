@@ -51,7 +51,7 @@ export async function rate(
   });
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand));
-  return { ok: "Ratings saved and rescored." };
+  return { ok: "Ratings saved and the score updated." };
 }
 
 export async function move(
@@ -82,7 +82,7 @@ export async function rescore(org: string, brand: string, _prev: FormState): Pro
   });
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand));
-  return { ok: `Rescored ${result.data.rescored === 1 ? "1 opportunity" : `${result.data.rescored} opportunities`}.` };
+  return { ok: `Updated the scores of ${result.data.rescored === 1 ? "1 idea" : `${result.data.rescored} ideas`}.` };
 }
 
 export async function saveFactorWeights(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {

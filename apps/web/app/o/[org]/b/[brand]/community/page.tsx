@@ -1,10 +1,11 @@
-import { Badge, Card, EmptyState, Field, Input, InlineAlert, PageHeader, Select, Textarea } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState, Field, Input, InlineAlert, PageHeader, Select, Textarea, Term } from "@mos/ui";
 import Link from "next/link";
 
 import type { components } from "@mos/api-client";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
+import { GLOSSARY } from "@/lib/glossary";
 import {
   CATEGORY_LABEL,
   COMMUNITY_ROLES,
@@ -67,9 +68,16 @@ export default async function Community({
   return (
     <>
       <PageHeader
-        title="Community"
-        description={`Comments people left on the brand's posts and messages customers sent its WhatsApp number, read with each sync of the connected accounts. A comment that names a legal, press, safety or refund topic goes to a person as it arrives; a WhatsApp STOP opts the number out of marketing by itself. Replies are written by people and go out through the Action Gateway as the person who wrote them. Times are in ${zone}.`}
+        title="Comments & messages"
+        description={`Comments on your posts and messages to your WhatsApp number, in one place. Replies are written by people and go out as the person who wrote them. Times are in ${zone}.`}
       />
+      <Disclosure label="How comments are sorted" openLabel="Hide how comments are sorted" className="mb-4">
+        <p className="max-w-2xl text-[13px] text-fg-muted">
+          New comments and messages arrive each time the connected accounts sync. One that names a legal, press, safety
+          or refund topic goes straight to a person (Needs a person). A WhatsApp STOP stops marketing messages to that
+          number by itself. The AI can suggest a category and a reply, but only a person sends anything.
+        </p>
+      </Disclosure>
       <nav aria-label="Filter comments" className="mb-4 flex flex-wrap gap-2 text-[13px]">
         {FILTERS.map((f) => {
           const count = f.value === "escalated" ? waiting.escalated : f.value === "new" ? waiting.new : null;
@@ -95,10 +103,15 @@ export default async function Community({
           <Badge tone="accent">AI suggestions</Badge>
         </div>
         <p className="text-[13px] text-fg-muted">
-          An agent reads the new comments nobody has sorted, suggests a category for each and drafts a reply in the
-          brand&apos;s voice. It never sends anything: you edit a suggested reply and send it yourself. Comments a rule
-          sent to a person are never given to it, and it can send more to a person.
+          Suggests a category and drafts a reply in your brand&apos;s voice for new comments nobody has sorted. It never
+          sends anything: you edit a suggested reply and send it yourself.
         </p>
+        <Disclosure label="What the AI may see and do" openLabel="Hide what the AI may see and do">
+          <p className="text-[13px] text-fg-muted">
+            Comments a rule sent to a person are never given to it. It can send more comments to a person, but it cannot
+            dismiss, handle or answer any.
+          </p>
+        </Disclosure>
         {latestText ? (
           <InlineAlert tone={latestText.tone} title={latestText.text}>
             {latest?.data_realm === "demo" ? "Demo data: the comments came from simulated accounts." : null}
@@ -111,7 +124,7 @@ export default async function Community({
       {comments.length === 0 ? (
         <Card>
           <EmptyState title={filter ? "No comments here" : "No comments yet"}>
-            Comments on the brand&apos;s published posts arrive with each sync of the account they were posted to.
+            Comments on your published posts arrive each time the account they were posted to syncs.
           </EmptyState>
         </Card>
       ) : (
@@ -172,7 +185,7 @@ function CommentItem({
           <span className="text-fg-muted">
             on {account} · {inZone(c.commented_at, zone)}
           </span>
-          {c.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+          {c.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
         </div>
         <p className="whitespace-pre-wrap">{c.text}</p>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-fg-muted">
@@ -197,7 +210,7 @@ function CommentItem({
         </div>
         {c.suggestion_note ? (
           <p className="text-[13px] text-fg-muted" data-testid="suggestion-note">
-            Agent&apos;s note ({c.suggestion_confidence ?? "unknown"} confidence): {c.suggestion_note}
+            The AI&apos;s note ({c.suggestion_confidence ?? "unknown"} confidence): {c.suggestion_note}
           </p>
         ) : null}
         {replies.length ? (
@@ -224,7 +237,10 @@ function CommentItem({
         ) : null}
         {window !== null && c.status !== "handled" && c.status !== "dismissed" ? (
           <p className="text-[13px] text-fg-muted" data-testid="reply-window">
-            {windowText(window, zone)}
+            {windowText(window, zone)}{" "}
+            <Term term={GLOSSARY.service_window.term} explanation={GLOSSARY.service_window.explanation}>
+              About the 24-hour reply window
+            </Term>
           </p>
         ) : null}
         {canReply ? (
@@ -236,10 +252,10 @@ function CommentItem({
                 c.status === "escalated"
                   ? "This comment was sent to a person: you are that person. Check what you promise."
                   : suggested
-                    ? "Drafted by the community manager (AI). Edit it before you send: it goes out as you, through the Action Gateway."
+                    ? "Drafted by the community manager (AI). Edit it before you send: it goes out as you, once your rules allow it."
                     : window !== null
-                      ? "Sent as you to the customer's WhatsApp, through the Action Gateway (at most 4,096 characters)."
-                      : "Sent as you, through the Action Gateway."
+                      ? "Sent as you to the customer's WhatsApp, once your rules allow it (at most 4,096 characters)."
+                      : "Sent as you, once your rules allow it."
               }
             >
               <Textarea
@@ -294,5 +310,5 @@ function windowText(window: ReplyWindow, zone: string): string {
     return "Meta shares no phone number for this customer, so the reply cannot go from here: answer them in WhatsApp itself.";
   }
   const when = window.closes ? ` at ${inZone(window.closes, zone)}` : "";
-  return `The 24-hour window closed${when}: WhatsApp takes only an approved template now, so answer with a broadcast or wait for the customer to write again.`;
+  return `The 24-hour reply window closed${when}: WhatsApp accepts only a pre-approved message now, so answer with a broadcast or wait for the customer to write again.`;
 }

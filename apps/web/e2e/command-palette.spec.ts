@@ -1,15 +1,15 @@
 import { expect, test } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 test("command palette: Ctrl K goes to pages and finds records by name", async ({ browser }) => {
   const page = await onboard(browser, `palette-${Date.now()}@example.test`, "Palette Co", "Main");
-  await page.getByRole("link", { name: "Products" }).click();
+  await openPage(page, "Products");
   await page.getByLabel("SKU").fill("GOA-01");
   await page.getByLabel("Name", { exact: true }).fill("Goa beach holiday");
   await page.getByRole("button", { name: "Add product" }).click();
   await expect(page.getByText("Goa beach holiday added.")).toBeVisible();
-  await page.getByRole("link", { name: "Home" }).click();
+  await openPage(page, "Home");
 
   // The keyboard shortcut opens it; pages are listed and filtered as you type.
   await page.keyboard.press("Control+k");
@@ -17,7 +17,7 @@ test("command palette: Ctrl K goes to pages and finds records by name", async ({
   const search = palette.getByRole("combobox", { name: "Search pages and records" });
   await expect(search).toBeFocused();
   await search.fill("pause");
-  await expect(palette.getByRole("option")).toHaveText([/Pause switches/]);
+  await expect(palette.getByRole("option")).toHaveText([/^Pause\s*Page$/]);
   await search.press("Enter");
   await page.waitForURL("**/pauses");
   await expect(palette).toBeHidden();
@@ -29,6 +29,9 @@ test("command palette: Ctrl K goes to pages and finds records by name", async ({
   await expect(product).toContainText("SKU GOA-01");
   await expect(product).toContainText("Product");
   await expect(palette.getByText("1 record matches “goa”.")).toBeVisible();
+  // Pages come first: "goa" also names the Goals page; the second arrow reaches the product.
+  await expect(palette.getByRole("option")).toHaveText([/^Goals\s*Page$/, /Goa beach holiday/]);
+  await search.press("ArrowDown");
   await search.press("ArrowDown");
   await expect(product).toHaveAttribute("aria-selected", "true");
   await search.press("Enter");

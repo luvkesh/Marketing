@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 const DESCRIPTION = "Who we are, where we started and the team that plans your trips.";
 const TITLE = "Flights, hotels and holidays across India since 2012";
@@ -31,15 +31,15 @@ test("website: the SEO strategist's proposals cite their evidence, and a person 
   test.setTimeout(150_000);
   const stamp = Date.now();
   const owner = await onboard(browser, `seo-${stamp}@example.test`, "Seo Co", "Main");
-  await owner.getByRole("link", { name: "Integrations" }).click();
+  await openPage(owner, "Connected accounts");
   await owner.getByLabel("Platform").selectOption({ label: "Simulated WordPress" });
   await owner.getByLabel("Display name").fill("Main site");
   await owner.getByLabel("Account ID").fill(`wp-${stamp}`);
   await owner.getByRole("button", { name: "Connect", exact: true }).click();
   await expect(owner.getByText('Simulated WordPress account "Main site" connected.')).toBeVisible();
-  await owner.getByRole("link", { name: "Website", exact: true }).click();
+  await openPage(owner, "Website");
   await owner.getByLabel("Name", { exact: true }).fill("Main site");
-  await expect(owner.getByLabel("CMS account", { exact: true })).toHaveValue(/.+/);
+  await expect(owner.getByLabel("Website editor account", { exact: true })).toHaveValue(/.+/);
   await owner.getByRole("button", { name: "Add site" }).click();
   await owner.waitForURL(/\/website\/[0-9a-f-]+$/);
   const siteUrl = owner.url();
@@ -47,14 +47,14 @@ test("website: the SEO strategist's proposals cite their evidence, and a person 
 
   // The strategist is active (its live evaluation passed), so a writer can ask. Browser
   // tests run no worker, so the helper below asks and records an answer itself.
-  const card = owner.getByRole("region", { name: "SEO proposals" });
-  await expect(card.getByTestId("seo-latest")).toContainText("The SEO strategist proposes titles and descriptions");
-  await card.getByRole("link", { name: "See SEO proposals" }).click();
+  const card = owner.getByRole("region", { name: "Search suggestions" });
+  await expect(card.getByTestId("seo-latest")).toContainText("The SEO strategist suggests page titles and descriptions");
+  await card.getByRole("link", { name: "See search suggestions" }).click();
   await owner.waitForURL(/\/seo$/);
-  const ask = owner.getByRole("region", { name: "Ask for proposals" });
+  const ask = owner.getByRole("region", { name: "Ask for suggestions" });
   await expect(ask.getByRole("button", { name: "Ask the SEO strategist" })).toBeVisible();
   await expect(ask.getByText("The SEO strategist is not active yet")).toHaveCount(0);
-  await expect(owner.getByText("No proposals yet")).toBeVisible();
+  await expect(owner.getByText("No suggestions yet")).toBeVisible();
 
   // The audit finds /about without a description and a broken link on the home page.
   expect(helper(owner, "tests.e2e_site_audit", `wp-${stamp}.wordpress.simulated.invalid`)).toMatch(/found 3 opened 3/);
@@ -63,25 +63,25 @@ test("website: the SEO strategist's proposals cite their evidence, and a person 
   const request = owner.getByTestId("seo-request");
   await expect(request).toHaveCount(1);
   await expect(request.getByText("Answered", { exact: true })).toBeVisible();
-  await expect(request).toContainText("2 pages looked at; 2 proposals, 2 waiting for a person.");
+  await expect(request).toContainText("2 pages looked at; 2 suggestions, 2 waiting for a person.");
   await request.getByRole("link", { name: /^Asked / }).click();
   await owner.waitForURL(/\/seo\/[0-9a-f-]+$/);
   const requestUrl = owner.url();
 
   const given = owner.getByTestId("seo-pages");
-  await expect(given).toContainText("Audit: Missing description (medium): The page has no meta description.");
-  await expect(given).toContainText("Audit: Broken link (high): The page links to");
+  await expect(given).toContainText("Health check: Missing description (medium): The page has no meta description.");
+  await expect(given).toContainText("Health check: Broken link (high): The page links to");
   const proposals = owner.getByTestId("seo-proposal");
   await expect(proposals).toHaveCount(2);
-  const about = owner.getByRole("article", { name: "Proposal for /about", exact: true });
-  await expect(about).toContainText("Meta description");
+  const about = owner.getByRole("article", { name: "Suggestion for /about", exact: true });
+  await expect(about).toContainText("Search result description");
   await expect(about).toContainText("Now: (empty)");
-  await expect(about).toContainText(`Proposed: ${DESCRIPTION}`);
-  await expect(about).toContainText("Audit: Missing description (medium)");
+  await expect(about).toContainText(`Suggested: ${DESCRIPTION}`);
+  await expect(about).toContainText("Health check: Missing description (medium)");
   await expect(about.getByText("Waiting for a person")).toBeVisible();
-  const home = owner.getByRole("article", { name: "Proposal for /", exact: true });
+  const home = owner.getByRole("article", { name: "Suggestion for /", exact: true });
   await expect(home).toContainText("Now: Home");
-  await expect(home).toContainText(`Proposed: ${TITLE}`);
+  await expect(home).toContainText(`Suggested: ${TITLE}`);
   // A year that nothing the strategist was given states is shown for the person to check.
   await expect(home.getByText("Check this number: 2012")).toBeVisible();
 
@@ -103,5 +103,5 @@ test("website: the SEO strategist's proposals cite their evidence, and a person 
   await expect(about.getByText(/^Drafted as a change by a person on /)).toBeVisible();
   await expect(about.getByRole("link", { name: "See the change" })).toHaveAttribute("href", /\/changes\/[0-9a-f-]+$/);
   await owner.goto(siteUrl);
-  await expect(card.getByTestId("seo-latest")).toContainText("answered. 2 pages looked at; 2 proposals, all decided.");
+  await expect(card.getByTestId("seo-latest")).toContainText("answered. 2 pages looked at; 2 suggestions, all decided.");
 });

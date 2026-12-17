@@ -46,7 +46,14 @@ from sqlalchemy.orm import Mapped, mapped_column
 from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
 
 REALMS = ("live", "demo", "test")
-SOURCE_KINDS = ("manual", "simulated", "ga4", "search_console", "meta_insights")
+SOURCE_KINDS = (
+    "manual",
+    "simulated",
+    "ga4",
+    "search_console",
+    "meta_insights",
+    "email_provider",
+)
 SOURCE_STATUSES = ("active", "paused", "error", "revoked")
 RUN_STATUSES = ("running", "succeeded", "failed")
 VALUE_STATUSES = ("present", "missing", "withheld")

@@ -44,7 +44,7 @@ export default async function Contacts({
     <>
       <PageHeader
         title="Contacts"
-        description="The people this brand may email. Someone is emailed only with an address, a recorded opt-in that says how we know, and an address that is not on the organization's suppression list. Consent is recorded, never edited: an opt-out suppresses the address for every brand."
+        description="The people this brand may email or message. Someone is contacted only when they have agreed (and we have noted how we know) and they are not on the do-not-contact list. Agreements are added, never edited: when someone asks to stop, no brand contacts them again."
       />
       <Card className="mb-4 flex flex-wrap items-center gap-3">
         <span className="font-medium" data-testid="contacts-summary">
@@ -105,7 +105,7 @@ export default async function Contacts({
                         {c.name && c.email ? <div className="text-[13px] text-fg-muted">{c.email}</div> : null}
                         {c.data_realm === "demo" ? (
                           <span className="ml-2">
-                            <Badge tone="warning">demo</Badge>
+                            <Badge tone="warning">Demo data</Badge>
                           </span>
                         ) : null}
                       </td>
@@ -170,7 +170,7 @@ export default async function Contacts({
           <p className="text-[13px] text-fg-muted">
             Columns: email, phone, name, tags, email_opt_in_at, whatsapp_opt_in_at, consent_evidence, notice_version. An
             opt-in counts only with its evidence and a notice version; rows without them are imported but not reachable.
-            A file never removes consent or lifts a suppression. Up to 2 MB and 10,000 rows.
+            A file never removes an agreement or takes anyone off the do-not-contact list. Up to 2 MB and 10,000 rows.
           </p>
           <ActionForm action={importContacts.bind(null, org, brand)} submitLabel="Import" pendingLabel="Importing…">
             <Field id="file" label="CSV file">
@@ -191,14 +191,15 @@ export default async function Contacts({
 
       <Card role="region" className="flex flex-col gap-3" aria-labelledby="suppressions">
         <h2 id="suppressions" className="font-medium">
-          Suppression list
+          Do-not-contact list
         </h2>
         <p className="text-[13px] text-fg-muted">
-          Addresses the organization never sends marketing to, for every brand: unsubscribes, addresses that bounced for
-          good, spam complaints and the ones people add. It keeps a keyed hash, not the address; nothing lifts an entry.
+          Addresses no brand of the organization ever sends marketing to: people who unsubscribed, addresses that no longer
+          work, spam complaints and the ones people add. Only a scrambled copy of each address is kept, and nothing takes one
+          off the list.
         </p>
         {suppressions.length === 0 ? (
-          <p className="text-sm">No suppressed addresses.</p>
+          <p className="text-sm">Nobody on the list yet.</p>
         ) : (
           <ul className="divide-y divide-border text-sm" data-testid="suppressions">
             {suppressions.map((s) => (
@@ -214,7 +215,7 @@ export default async function Contacts({
         )}
         <ActionForm
           action={suppressAddress.bind(null, org, brand)}
-          submitLabel="Suppress"
+          submitLabel="Add to the list"
           variant="secondary"
           resetOnSuccess
           className="flex flex-wrap items-end gap-3"

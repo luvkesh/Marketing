@@ -33,10 +33,11 @@ from mos.connectors.sdk import Account, Connector, PageRead, SiteConnector, Webs
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
+from mos.core.storage import ObjectStore
 from mos.creative import claims
 from mos.integrations import service as integrations
 from mos.integrations.models import IntegrationAccount
-from mos.website import checks, sites, zones
+from mos.website import checks, sites, trend_pages, zones
 from mos.website.models import CHANGE_OPEN, MAX_CHANGE_CLAIMS, Site, SiteChange
 
 FIELDS: Final = ("title", "body", "excerpt", "meta_title", "meta_description", "canonical")
@@ -294,7 +295,9 @@ async def listed(
     return list(rows)
 
 
-async def material(session: AsyncSession, site: Site, row: SiteChange) -> checks.Material:
+async def material(
+    session: AsyncSession, store: ObjectStore, site: Site, row: SiteChange
+) -> checks.Material:
     _, banned = await brand_rules(session, site.brand_id)
     named = list(row.claim_ids)
     today = await claims.today(session, site.brand_id)
@@ -307,14 +310,20 @@ async def material(session: AsyncSession, site: Site, row: SiteChange) -> checks
         claim_ids=named,
         claim_texts={c.id: c.claim_text for c in found.values() if c.brand_id == site.brand_id},
         unusable={u.claim_id: u.reason for u in unusable},
+        trend=await trend_pages.facts(session, store, site, row),
     )
 
 
 async def check(
-    session: AsyncSession, ctx: OrgContext, site: Site, row: SiteChange, stage: str = "draft"
+    session: AsyncSession,
+    ctx: OrgContext,
+    store: ObjectStore,
+    site: Site,
+    row: SiteChange,
+    stage: str = "draft",
 ) -> dict[str, Any]:
     """Runs the checks on the change as it is and keeps the result on it."""
-    result = checks.run(await material(session, site, row), stage)
+    result = checks.run(await material(session, store, site, row), stage)
     row.qa = result
     await session.flush()
     failed = [c["check"] for c in result["checks"] if c["outcome"] == "failed"]
@@ -340,7 +349,9 @@ async def locked(session: AsyncSession, brand_id: UUID, change_id: UUID) -> Site
     return row
 
 
-async def submit(session: AsyncSession, ctx: OrgContext, site: Site, change_id: UUID) -> SiteChange:
+async def submit(
+    session: AsyncSession, ctx: OrgContext, store: ObjectStore, site: Site, change_id: UUID
+) -> SiteChange:
     """Sends a draft for review: its checks run and are kept, failed or not, so the reviewer
     sees them; a failed one cannot be approved."""
     person(ctx)
@@ -349,7 +360,7 @@ async def submit(session: AsyncSession, ctx: OrgContext, site: Site, change_id: 
         raise ProblemError(409, "not_a_draft", f"the change is {row.status}")
     # The zones may have grown since it was drafted.
     zones.refuse_if_protected(await sites.zones_of(session, site), row.page_kind, row.path)
-    await check(session, ctx, site, row)
+    await check(session, ctx, store, site, row)
     row.status = "in_review"
     row.submitted_at = datetime.now(UTC)
     await session.flush()

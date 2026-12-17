@@ -1,4 +1,22 @@
-export { Button, type ButtonProps } from "./button";
+export { Button, buttonVariants, type ButtonProps } from "./button";
 export { cn } from "./cn";
+export { Disclosure } from "./disclosure";
+export {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "./dropdown-menu";
 export { Badge, Card, EmptyState, InlineAlert, PageHeader, type Tone } from "./display";
 export { Field, Input, Label, Select, Textarea } from "./form";
+export { Kbd } from "./kbd";
+export { FadeIn, MotionProvider } from "./motion";
+export { DURATION, EASE_SOFT } from "./motion-tokens";
+export { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "./sheet";
+export { Skeleton } from "./skeleton";
+export { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
+export { Term } from "./term";
+export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip";

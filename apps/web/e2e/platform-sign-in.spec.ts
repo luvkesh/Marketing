@@ -58,7 +58,7 @@ test("platform sign-in: sent to Google with PKCE, a refusal and a forged return 
   await startGa4SignIn(page, integrations, authorize);
   await page.goto(`/integrations/callback?state=${"x".repeat(43)}&code=4%2Fforged`);
   await expect(page.getByText("This sign-in link was not valid, so it was stopped.")).toBeVisible();
-  await page.getByRole("link", { name: "Back to integrations" }).first().click();
+  await page.getByRole("link", { name: "Back to connected accounts" }).first().click();
   await expect(page.getByText("No accounts connected")).toBeVisible();
 });
 
@@ -93,9 +93,9 @@ test("platform sign-in: choose properties to connect from one Google sign-in", a
   await expect(blog.getByRole("button", { name: "Connect" })).toBeVisible();
 
   // On Integrations it is a live account that the worker reads on its schedule.
-  await page.getByRole("link", { name: "Back to integrations" }).click();
+  await page.getByRole("link", { name: "Back to connected accounts" }).click();
   const account = page.getByRole("region", { name: "Main site account" });
-  await expect(account.getByText("connected", { exact: true })).toBeVisible();
+  await expect(account.getByText("Connected", { exact: true })).toBeVisible();
   await expect(account.getByText("Google Analytics 4")).toBeVisible();
   await expect(account.getByText("Demo data")).toHaveCount(0);
   await expect(account.getByText("Numbers are read automatically every few hours.")).toBeVisible();

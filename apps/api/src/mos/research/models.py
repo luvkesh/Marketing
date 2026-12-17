@@ -8,19 +8,23 @@ source of the same brand. Sources and links are never changed; findings are arch
 deleted.
 """
 
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
 from sqlalchemy import (
+    BigInteger,
+    Boolean,
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
     Index,
     Integer,
     Numeric,
+    SmallInteger,
     String,
     Text,
     UniqueConstraint,
@@ -38,12 +42,14 @@ from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
 # metric_calculation: a stored KPI calculation (measurement), with its inputs. web_page: a
 # public page the worker fetched once for a person (ResearchCapture), kept as a snapshot.
 # search_query_report: Search Console queries over a period, as measurement computed them.
+# trend_signal: a trend computed in code from stored numbers (``mos.research.trends``).
 SOURCE_KINDS = (
     "reference",
     "knowledge_document",
     "metric_calculation",
     "web_page",
     "search_query_report",
+    "trend_signal",
 )
 # A strongest; D weakest. A finding cannot be graded above its best source's cap.
 GRADES = ("A", "B", "C", "D")
@@ -73,6 +79,14 @@ QUESTION_STATUSES = ("requested", "researching", "answered", "failed")
 QUESTION_AGENTS = ("d2.market_researcher", "d2.keyword_analyst")
 OPEN_QUESTION = ("requested", "researching")
 PROPOSAL_STATUSES = ("pending", "accepted", "rejected")
+# Trend signals (backlog 6.9.1). Where a trend comes from; what it measures; rising (the
+# number grew from a complete previous window) or emerging (not listed before, so how much
+# it grew is unavailable). new: not looked at; dismissed: not pursued (with a reason); used:
+# an opportunity was made from it.
+TREND_SOURCES = ("search_console",)
+TREND_MEASURES = ("impressions",)
+TREND_KINDS = ("rising", "emerging")
+TREND_STATUSES = ("new", "dismissed", "used")
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -96,6 +110,10 @@ class ResearchSource(IdMixin, Base):
             ["organization_id", "search_query_report_id"],
             ["search_query_report.organization_id", "search_query_report.id"],
         ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "trend_signal_id"],
+            ["trend_signal.organization_id", "trend_signal.brand_id", "trend_signal.id"],
+        ),
         CheckConstraint(_in("kind", SOURCE_KINDS), name="kind_valid"),
         CheckConstraint(_in("data_realm", REALMS), name="realm_valid"),
         CheckConstraint(_in("created_by_type", CREATORS), name="creator_valid"),
@@ -110,6 +128,10 @@ class ResearchSource(IdMixin, Base):
         CheckConstraint(
             "(kind = 'search_query_report') = (search_query_report_id IS NOT NULL)",
             name="query_kind_has_report",
+        ),
+        CheckConstraint(
+            "(kind = 'trend_signal') = (trend_signal_id IS NOT NULL)",
+            name="trend_kind_has_signal",
         ),
         CheckConstraint(
             "kind <> 'reference' OR url IS NOT NULL OR publisher IS NOT NULL",
@@ -138,6 +160,7 @@ class ResearchSource(IdMixin, Base):
     knowledge_document_id: Mapped[UUID | None]
     metric_calculation_id: Mapped[UUID | None]
     search_query_report_id: Mapped[UUID | None]
+    trend_signal_id: Mapped[UUID | None]
     # A web page: the bytes as fetched, and the text read from them (object storage; the
     # purge deletes both through these *_storage_key columns).
     snapshot_storage_key: Mapped[str | None] = mapped_column(String(500))
@@ -438,3 +461,79 @@ class ResearchProfileDraft(IdMixin, TimestampMixin, Base):
     proposals: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
     reason: Mapped[str | None] = mapped_column(String(1000))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class TrendSignal(IdMixin, Base):
+    """A trend in the brand's own numbers, computed in code (``mos.research.trends``,
+    methodology in ``mos.measurement.search_trends``): what was counted, over which two
+    windows, and how much it grew. A missing number is NULL with the reason, never 0.
+    Signals are never changed except their status; one per source, term and window."""
+
+    __tablename__ = "trend_signal"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        UniqueConstraint("brand_id", "data_source_id", "term", "current_end"),
+        ForeignKeyConstraint(
+            ["organization_id", "data_source_id"],
+            ["data_source.organization_id", "data_source.id"],
+        ),
+        CheckConstraint(_in("source", TREND_SOURCES), name="source_valid"),
+        CheckConstraint(_in("measure", TREND_MEASURES), name="measure_valid"),
+        CheckConstraint(_in("kind", TREND_KINDS), name="kind_valid"),
+        CheckConstraint(_in("status", TREND_STATUSES), name="status_valid"),
+        CheckConstraint(_in("data_realm", REALMS), name="realm_valid"),
+        CheckConstraint(
+            "current_end - current_start = previous_end - previous_start "
+            "AND previous_end < current_start AND current_start <= current_end",
+            name="windows_valid",
+        ),
+        CheckConstraint("current_value >= 0 AND current_days >= 1", name="current_counted"),
+        CheckConstraint("previous_days >= 0", name="previous_days_valid"),
+        CheckConstraint("(growth IS NULL) = (growth_reason IS NOT NULL)", name="growth_or_why"),
+        CheckConstraint(
+            "kind <> 'rising' OR (growth IS NOT NULL AND previous_value > 0)",
+            name="rising_has_growth",
+        ),
+        CheckConstraint(
+            "kind <> 'emerging' OR (previous_value IS NULL AND previous_days = 0)",
+            name="emerging_not_listed",
+        ),
+        CheckConstraint("status <> 'dismissed' OR status_reason IS NOT NULL", name="dismissed_why"),
+        Index("ix_trend_signal_brand", "brand_id", "status", "current_end"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    source: Mapped[str] = mapped_column(String(20))
+    data_source_id: Mapped[UUID]
+    # The search query (or, later, the article or topic), as the source listed it.
+    term: Mapped[str] = mapped_column(String(200))
+    kind: Mapped[str] = mapped_column(String(10))
+    measure: Mapped[str] = mapped_column(String(20))
+    current_start: Mapped[date] = mapped_column(Date)
+    current_end: Mapped[date] = mapped_column(Date)
+    previous_start: Mapped[date] = mapped_column(Date)
+    previous_end: Mapped[date] = mapped_column(Date)
+    current_value: Mapped[int] = mapped_column(BigInteger)
+    # Days of the window on which the source listed the term.
+    current_days: Mapped[int] = mapped_column(SmallInteger)
+    # NULL: the term was not listed in the previous window, which is not zero.
+    previous_value: Mapped[int | None] = mapped_column(BigInteger)
+    previous_days: Mapped[int] = mapped_column(SmallInteger)
+    # (current - previous) / previous, 4 places; NULL with the reason when it cannot be known.
+    growth: Mapped[Decimal | None] = mapped_column(Numeric(12, 4))
+    growth_reason: Mapped[str | None] = mapped_column(String(40))
+    # The source's other numbers for the windows (clicks), keyed "current" and "previous".
+    detail: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    # The source may still revise these numbers (within its settlement days).
+    provisional: Mapped[bool] = mapped_column(Boolean)
+    methodology: Mapped[str] = mapped_column(String(40))
+    status: Mapped[str] = mapped_column(String(10), default="new")
+    status_reason: Mapped[str | None] = mapped_column(String(500))
+    status_changed_by: Mapped[UUID | None]
+    status_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    data_realm: Mapped[str] = mapped_column(String(10))
+    computed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )

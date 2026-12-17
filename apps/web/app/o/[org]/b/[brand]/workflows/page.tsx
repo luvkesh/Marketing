@@ -1,4 +1,5 @@
 import { Badge, Card, cn, EmptyState, PageHeader } from "@mos/ui";
+import { Workflow } from "lucide-react";
 import Link from "next/link";
 
 import { LiveRefresh } from "@/components/live-refresh";
@@ -36,8 +37,8 @@ export default async function Workflows({
   return (
     <>
       <PageHeader
-        title="Workflows"
-        description="Runs of multi-step work, such as the weekly review: which tasks they hold, who works on each, and where each stands. Open a run to see its task graph or to pause it."
+        title="Review steps"
+        description="Work that happens in several steps, such as the weekly review: who does each step, in what order, and where each one stands. Open one to see its steps or to pause it."
       />
       <LiveRefresh url={eventsUrl(org, brand)} />
       <nav aria-label="Run status" className="mb-6 flex gap-1 border-b border-border">
@@ -57,8 +58,11 @@ export default async function Workflows({
       </nav>
       {runs.length === 0 ? (
         <Card className="max-w-4xl">
-          <EmptyState title={status === "all" ? "No workflow runs yet" : `No ${RUN_STATUS_LABEL[status].toLowerCase()} runs`}>
-            Runs appear here when a schedule, an event or a person starts multi-step work for this brand.
+          <EmptyState
+            icon={Workflow}
+            title={status === "all" ? "Nothing running yet" : `No ${RUN_STATUS_LABEL[status].toLowerCase()} runs`}
+          >
+            Work appears here when a schedule, an event or a person starts something with several steps for this brand.
           </EmptyState>
         </Card>
       ) : (
@@ -66,8 +70,8 @@ export default async function Workflows({
           <table className="w-full text-sm">
             <thead className="border-b border-border text-left text-[12px] uppercase tracking-wide text-fg-muted">
               <tr>
-                <th scope="col" className="px-4 py-2 font-medium">Run</th>
-                <th scope="col" className="px-4 py-2 font-medium">State</th>
+                <th scope="col" className="px-4 py-2 font-medium">Work</th>
+                <th scope="col" className="px-4 py-2 font-medium">Status</th>
                 <th scope="col" className="px-4 py-2 font-medium">Tasks</th>
                 <th scope="col" className="px-4 py-2 font-medium">Started by</th>
                 <th scope="col" className="px-4 py-2 font-medium">Started</th>

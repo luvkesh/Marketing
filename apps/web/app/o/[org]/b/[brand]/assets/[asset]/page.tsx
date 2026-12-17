@@ -1,11 +1,13 @@
-import { Badge, Card, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import { Badge, Card, Disclosure, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
 import Image from "next/image";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { AssetUpload } from "@/components/asset-upload";
+import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
 import {
+  BASIS_LABEL,
   LICENCE_BASES,
   LICENCE_LABEL,
   LICENCE_TONE,
@@ -62,7 +64,7 @@ export default async function AssetDetail({ params }: { params: Promise<{ org: s
       />
       <p className="mb-4 text-[13px]">
         <Link className="text-accent hover:underline" href={base}>
-          ← All assets
+          ← All files
         </Link>
       </p>
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
@@ -141,20 +143,20 @@ export default async function AssetDetail({ params }: { params: Promise<{ org: s
           </Card>
           {asset.kind === "image" || asset.kind === "logo" ? (
             <Card data-testid="asset-qa">
-              <h2 className="mb-2 font-medium">QA history</h2>
+              <h2 className="mb-2 font-medium">Check history</h2>
               {qa.length === 0 ? (
-                <p className="text-[13px] text-fg-muted">No adaptation that shows it has been through QA yet.</p>
+                <p className="text-[13px] text-fg-muted">No channel version that shows it has been checked yet.</p>
               ) : (
                 <ul className="flex flex-col gap-1 text-[13px]">
                   {qa.map((h) => (
                     <li key={`${h.review.id}-${h.assetVersion}`} className="flex items-center justify-between gap-2">
                       <span>
-                        v{h.assetVersion} as media #{h.position + 1} of{" "}
+                        Version {h.assetVersion} as picture {h.position + 1} of{" "}
                         <Link
                           className="text-accent hover:underline"
                           href={`/o/${org}/b/${brand}/studio/adaptations/${h.channel_adaptation_id}`}
                         >
-                          {placement(h)} v{h.adaptation_version}
+                          {placement(h)}, version {h.adaptation_version}
                         </Link>
                         <span className="text-fg-muted">
                           {" "}
@@ -188,16 +190,18 @@ export default async function AssetDetail({ params }: { params: Promise<{ org: s
         <div className="flex flex-col gap-6">
           <Card className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-medium">Licence</h2>
+              <h2 className="font-medium">
+                <GlossaryTerm id="licence" />
+              </h2>
               <Badge tone={LICENCE_TONE[asset.licence_state] ?? "neutral"}>{LICENCE_LABEL[asset.licence_state]}</Badge>
             </div>
             {asset.licence ? (
               <dl className="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-1 text-[13px]">
-                <dt className="text-fg-muted">Basis</dt>
-                <dd>{asset.licence.basis.replaceAll("_", " ")}</dd>
+                <dt className="text-fg-muted">How</dt>
+                <dd>{BASIS_LABEL[asset.licence.basis] ?? asset.licence.basis.replaceAll("_", " ")}</dd>
                 {asset.licence.licensor ? (
                   <>
-                    <dt className="text-fg-muted">Licensor</dt>
+                    <dt className="text-fg-muted">Given by</dt>
                     <dd>{asset.licence.licensor}</dd>
                   </>
                 ) : null}
@@ -211,7 +215,7 @@ export default async function AssetDetail({ params }: { params: Promise<{ org: s
                 ) : null}
                 {asset.licence.scope ? (
                   <>
-                    <dt className="text-fg-muted">Scope</dt>
+                    <dt className="text-fg-muted">Where</dt>
                     <dd>{asset.licence.scope}</dd>
                   </>
                 ) : null}
@@ -224,16 +228,16 @@ export default async function AssetDetail({ params }: { params: Promise<{ org: s
               </dl>
             ) : (
               <p className="text-[13px] text-fg-muted">
-                No licence is recorded, so QA refuses content that shows this asset. Record who holds the rights.
+                No right to use is recorded, so the checks stop content that shows this file. Record who holds the rights.
               </p>
             )}
             {licences.length > 1 ? (
               <details className="text-[13px]">
-                <summary className="cursor-pointer text-accent">Earlier licences ({licences.length - 1})</summary>
+                <summary className="cursor-pointer text-accent">Earlier records ({licences.length - 1})</summary>
                 <ul className="mt-2 flex flex-col gap-1 text-fg-muted">
                   {licences.slice(1).map((l) => (
                     <li key={l.id}>
-                      {l.basis.replaceAll("_", " ")}
+                      {BASIS_LABEL[l.basis] ?? l.basis.replaceAll("_", " ")}
                       {l.licensor ? `, ${l.licensor}` : ""}
                       {l.expires_on ? `, to ${l.expires_on}` : ""} (recorded{" "}
                       {new Date(l.created_at).toLocaleDateString("en-IN")})
@@ -243,25 +247,27 @@ export default async function AssetDetail({ params }: { params: Promise<{ org: s
               </details>
             ) : null}
             <details>
-              <summary className="cursor-pointer text-[13px] text-accent">Record a licence</summary>
+              <summary className="cursor-pointer text-[13px] text-accent">Record the right to use</summary>
               <div className="mt-3">
-                <ActionForm action={recordLicence.bind(null, org, brand, asset.id)} submitLabel="Record licence" resetOnSuccess>
-                  <Field id="lic-basis" label="Basis">
+                <ActionForm action={recordLicence.bind(null, org, brand, asset.id)} submitLabel="Save right to use" resetOnSuccess>
+                  <Field id="lic-basis" label="How you have the right">
                     <Select id="lic-basis" name="basis" defaultValue="owned">
                       {LICENCE_BASES.map((b) => (
                         <option key={b} value={b}>
-                          {b.replaceAll("_", " ")}
+                          {BASIS_LABEL[b] ?? b}
                         </option>
                       ))}
                     </Select>
                   </Field>
-                  <Field id="lic-licensor" label="Licensor" hint="Needed for licensed and generated assets.">
+                  <Field id="lic-licensor" label="Who gave the right" hint="Needed when it is licensed or made with AI, e.g. the stock site or AI provider.">
                     <Input id="lic-licensor" name="licensor" maxLength={200} />
                   </Field>
-                  <Field id="lic-terms" label="Terms" hint="Needed for licensed assets.">
+                  <Field id="lic-terms" label="Terms" hint="Needed when it is licensed.">
                     <Textarea id="lic-terms" name="terms" maxLength={4000} rows={3} />
                   </Field>
-                  <Field id="lic-scope" label="Scope (optional)">
+                  <Disclosure label="Where it may be used, source and reference" openLabel="Hide extra details" keepMounted>
+                  <div className="mt-3 flex flex-col gap-4">
+                  <Field id="lic-scope" label="Where it may be used (optional)">
                     <Input id="lic-scope" name="scope" maxLength={1000} placeholder="e.g. social and web, India" />
                   </Field>
                   <Field id="lic-source" label="Source link (optional)">
@@ -270,6 +276,8 @@ export default async function AssetDetail({ params }: { params: Promise<{ org: s
                   <Field id="lic-reference" label="Reference (optional)">
                     <Input id="lic-reference" name="reference" maxLength={200} />
                   </Field>
+                  </div>
+                  </Disclosure>
                   <div className="grid grid-cols-2 gap-3">
                     <Field id="lic-starts" label="Starts on">
                       <Input id="lic-starts" name="starts_on" type="date" />
@@ -286,16 +294,16 @@ export default async function AssetDetail({ params }: { params: Promise<{ org: s
             {asset.status === "active" ? (
               <ActionForm
                 action={setAssetStatus.bind(null, org, brand, asset.id, "archived")}
-                submitLabel="Archive asset"
+                submitLabel="Archive file"
                 variant="secondary"
               >
                 <p className="text-[13px] text-fg-muted">
-                  Archived assets leave the library and cannot be used in new content; their versions are kept.
+                  Archived files leave the library and cannot be used in new content; their versions are kept.
                 </p>
               </ActionForm>
             ) : (
-              <ActionForm action={setAssetStatus.bind(null, org, brand, asset.id, "active")} submitLabel="Restore asset">
-                <p className="text-[13px] text-fg-muted">This asset is archived.</p>
+              <ActionForm action={setAssetStatus.bind(null, org, brand, asset.id, "active")} submitLabel="Restore file">
+                <p className="text-[13px] text-fg-muted">This file is archived.</p>
               </ActionForm>
             )}
           </Card>

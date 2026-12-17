@@ -33,13 +33,13 @@ export const CANDIDATE_STATUS: Record<Candidate["status"], { label: string; tone
 export function candidateSummary(s: Pick<Suggestion, "status" | "candidates">): string {
   if (s.status !== "answered") return "";
   const total = s.candidates.length;
-  if (total === 0) return "No candidates: the findings did not support any.";
+  if (total === 0) return "No ideas: the findings did not support any.";
   const waiting = s.candidates.filter((c) => c.status === "pending").length;
-  const found = `${total} candidate${total === 1 ? "" : "s"}`;
+  const found = `${total} suggested idea${total === 1 ? "" : "s"}`;
   return waiting === 0 ? `${found}, all decided` : `${found}, ${waiting} waiting for a person`;
 }
 
 /** The title of a request: its focus, or what it was about when it had none. */
 export function suggestionTitle(s: Pick<Suggestion, "focus">): string {
-  return s.focus ? `Opportunities about ${s.focus}` : "Opportunities from all findings";
+  return s.focus ? `Ideas about ${s.focus}` : "Ideas from all findings";
 }

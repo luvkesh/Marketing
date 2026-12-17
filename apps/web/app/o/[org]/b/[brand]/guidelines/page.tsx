@@ -31,7 +31,7 @@ export default async function Guidelines({
     <>
       <PageHeader
         title="Brand guidelines"
-        description={`${overview.confirmed.length} of ${sections.length} sections confirmed. Only confirmed sections are used as brand knowledge; AI proposals wait for a person.`}
+        description={`${overview.confirmed.length} of ${sections.length} sections confirmed. The AI follows only confirmed sections; its suggestions wait for a person.`}
       />
       <div className="flex flex-col gap-4">
         {sections.map((section) => {
@@ -43,15 +43,15 @@ export default async function Guidelines({
                   <span className="font-medium">{human(section)}</span>
                   <span className="flex gap-1">
                     {proposals.get(section)?.length ? (
-                      <Badge tone="warning">{proposals.get(section)?.length} AI proposal(s)</Badge>
+                      <Badge tone="warning">{proposals.get(section)?.length} AI suggestion(s)</Badge>
                     ) : null}
-                    {current ? <Badge tone="success">Confirmed v{current.version}</Badge> : <Badge>Missing</Badge>}
+                    {current ? <Badge tone="success">Confirmed, version {current.version}</Badge> : <Badge>Not written yet</Badge>}
                   </span>
                 </summary>
                 <div className="mt-4 flex flex-col gap-4">
                   {(proposals.get(section) ?? []).map((p) => (
                     <div key={p.id} className="rounded-md border border-warning/40 p-3">
-                      <p className="mb-1 text-[13px] font-medium text-warning">AI proposal (not confirmed)</p>
+                      <p className="mb-1 text-[13px] font-medium text-warning">AI suggestion (not confirmed yet)</p>
                       <pre className="whitespace-pre-wrap text-sm">{body(p.content)}</pre>
                       {p.rationale ? <p className="mt-2 text-[13px] text-fg-muted">Why: {p.rationale}</p> : null}
                       <div className="mt-3 flex gap-2">

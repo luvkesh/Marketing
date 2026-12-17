@@ -1,12 +1,17 @@
 import type { Schemas } from "@mos/api-client";
-import { Badge, Button, Card, EmptyState, Field, InlineAlert, Input, PageHeader, Select } from "@mos/ui";
+import { Badge, Button, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader, Select, Term } from "@mos/ui";
+import type { ReactNode } from "react";
 
 import { ActionForm } from "@/components/action-form";
 import { Drawer } from "@/components/drawer";
+import { KpiName } from "@/components/kpi-name";
 import { MetricValue } from "@/components/metric-value";
+import { MoreFields } from "@/components/more-fields";
 import { TrendChart } from "@/components/trend-chart";
 import { api, data } from "@/lib/api";
 import { FRESHNESS_LABEL, FRESHNESS_TONE, freshnessDetail, freshnessOf, staleSources, staleWarning } from "@/lib/freshness";
+import { GLOSSARY } from "@/lib/glossary";
+import { categoryName, kpiName } from "@/lib/kpi-names";
 import { CLASSIFICATION_LABELS, type Classification, formatInput, storedInputs, withDecimals } from "@/lib/metrics";
 import { problemState } from "@/lib/form";
 import { defaultWindow } from "@/lib/periods";
@@ -27,6 +32,23 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SHOWN_OBSERVATIONS = 200;
 const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 const label = (classification: string) => CLASSIFICATION_LABELS[classification as Classification] ?? classification;
+const CLASSIFIED = ["measured", "calculated", "estimated", "forecast", "proxy"] as const;
+/** The classification in plain words, with the platform's term and a line on demand. */
+function Classified({ classification }: { classification: string }): ReactNode {
+  const key = CLASSIFIED.find((c) => c === classification);
+  if (!key) return label(classification);
+  const entry = GLOSSARY[key];
+  return (
+    <Term term={entry.term} explanation={entry.explanation}>
+      {label(classification)}
+    </Term>
+  );
+}
+const DIRECTION: Record<string, string> = {
+  higher_is_better: "Higher is better",
+  lower_is_better: "Lower is better",
+  target_range: "Best inside a range",
+};
 
 export default async function Analytics({
   params,
@@ -74,6 +96,7 @@ export default async function Analytics({
       : Promise.resolve(null),
   ]);
   const kpiByKey = new Map(kpis.map((k) => [k.key, k]));
+  const plainName = (key: string) => kpiName(key, kpiByKey.get(key)?.name);
   const sourceById = new Map(sources.map((s) => [s.id, s]));
   const categories = [...new Set(kpis.map((k) => k.category))].sort();
   const calc = explained?.calculation;
@@ -84,28 +107,28 @@ export default async function Analytics({
   return (
     <>
       <PageHeader
-        title="Analytics"
-        description="Calculate any KPI from the registry over measured data. Every value shows how it was classified and opens an inspector with its formula, inputs and the raw platform records behind it. Demo data is calculated separately and never mixed with live numbers."
+        title="Results"
+        description="See how any of your numbers did over a period, from what your connected accounts report. Each number says whether it was measured, calculated or estimated, and shows exactly where it came from. Demo numbers are kept apart from real ones."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
         <div className="flex flex-col gap-3">
           {!calc ? (
             <Card>
-              <EmptyState title="No KPI selected">Choose a KPI and period, then calculate it.</EmptyState>
+              <EmptyState title="No number chosen yet">Choose a number and a period, then calculate it.</EmptyState>
             </Card>
           ) : (
-            <Card role="region" aria-label="KPI result" className="flex flex-col gap-4">
+            <Card role="region" aria-label="Your result" className="flex flex-col gap-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="font-medium">
-                    {kpi?.name ?? calc.kpi_key} <span className="text-fg-muted">v{calc.kpi_version}</span>
+                    <KpiName id={calc.kpi_key} registryName={kpi?.name} />
                   </h2>
                   <p className="text-[13px] text-fg-muted">
-                    {calc.period_start} to {calc.period_end} · {label(calc.classification)} ·{" "}
-                    {calc.data_realm === "demo" ? "demo realm" : `${calc.data_realm} realm`}
+                    {calc.period_start} to {calc.period_end} · <Classified classification={calc.classification} /> ·{" "}
+                    {calc.data_realm === "demo" ? "demo numbers" : `${calc.data_realm} numbers`}
                   </p>
                 </div>
-                <Drawer trigger="Inspect" title={`How ${kpi?.name ?? calc.kpi_key} was calculated`}>
+                <Drawer trigger="How it was worked out" title={`${plainName(calc.kpi_key)}: how it was worked out`}>
                   <Inspector explained={explained} kpi={kpi} sourceName={(id) => sourceById.get(id)?.name ?? id} />
                 </Drawer>
               </div>
@@ -126,17 +149,18 @@ export default async function Analytics({
                 </InlineAlert>
               ) : null}
               {stale ? (
-                <InlineAlert tone="warning" title="Stale data">
+                <InlineAlert tone="warning" title="Data may be out of date">
                   {stale}
                 </InlineAlert>
               ) : null}
               {calc.provisional ? (
                 <p className="text-[13px] text-fg-muted">
-                  Provisional: a source may still revise numbers for this period.
+                  These numbers may still change: a source can still correct this period.
                 </p>
               ) : null}
-              {scope.length || calc.notes.length ? (
+              <Disclosure>
                 <ul className="list-disc pl-5 text-[13px] text-fg-muted">
+                  <li>Formula version {calc.kpi_version}</li>
                   {scope.map(([k, v]) => (
                     <li key={k}>
                       {k.replaceAll("_", " ")}: {String(v)}
@@ -146,7 +170,7 @@ export default async function Analytics({
                     <li key={n}>{n}</li>
                   ))}
                 </ul>
-              ) : null}
+              </Disclosure>
               {calc.status === "ok" ? (
                 <ActionForm
                   action={citeCalculation.bind(null, org, brand, calc.id)}
@@ -161,23 +185,11 @@ export default async function Analytics({
         </div>
         <Card role="region" aria-labelledby="calculate-heading">
           <h2 id="calculate-heading" className="mb-4 font-medium">
-            Calculate a KPI
+            Check a number
           </h2>
           <ActionForm action={calculate.bind(null, org, brand)} submitLabel="Calculate">
-            <Field id="kpi" label="KPI">
-              <Select id="kpi" name="kpi" defaultValue={calc?.kpi_key ?? "ctr"}>
-                {categories.map((c) => (
-                  <optgroup key={c} label={c}>
-                    {kpis
-                      .filter((k) => k.category === c)
-                      .map((k) => (
-                        <option key={k.key} value={k.key}>
-                          {k.name}
-                        </option>
-                      ))}
-                  </optgroup>
-                ))}
-              </Select>
+            <Field id="kpi" label="Number">
+              <KpiOptions id="kpi" name="kpi" defaultValue={calc?.kpi_key ?? "ctr"} kpis={kpis} categories={categories} />
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field id="period_start" label="From">
@@ -187,17 +199,18 @@ export default async function Analytics({
                 <Input id="period_end" name="period_end" type="date" defaultValue={calc?.period_end ?? window.end} required />
               </Field>
             </div>
-            <Field id="realm" label="Data" hint="Demo data comes from simulated sources and is never combined with live data.">
+            <Field id="realm" label="Data" hint="Demo numbers come from simulated accounts and are never added to real ones.">
               <Select id="realm" name="realm" defaultValue={calc?.data_realm === "demo" ? "demo" : "live"}>
                 <option value="live">Live</option>
                 <option value="demo">Demo</option>
               </Select>
             </Field>
-            <Field id="channel" label="Channel (optional)">
+            <MoreFields label="Narrow it down">
+            <Field id="channel" label="Channel (optional)" hint="Count one channel only, such as social or email.">
               <Input id="channel" name="channel" placeholder="for example social" pattern="[a-z0-9_.:\-]+" />
             </Field>
             {sources.length > 1 ? (
-              <Field id="data_source_id" label="Source" hint="Pick one when two sources report the same metric.">
+              <Field id="data_source_id" label="Source" hint="Pick one when two accounts report the same number.">
                 <Select id="data_source_id" name="data_source_id" defaultValue="">
                   <option value="">All sources</option>
                   {sources.map((s) => (
@@ -209,6 +222,7 @@ export default async function Analytics({
                 </Select>
               </Field>
             ) : null}
+            </MoreFields>
           </ActionForm>
         </Card>
       </div>
@@ -224,6 +238,37 @@ export default async function Analytics({
         sources={sources}
       />
     </>
+  );
+}
+
+/** The registry's numbers by their plain names, grouped by plain category names. */
+function KpiOptions({
+  id,
+  name,
+  defaultValue,
+  kpis,
+  categories,
+}: {
+  id: string;
+  name: string;
+  defaultValue: string;
+  kpis: Kpi[];
+  categories: string[];
+}) {
+  return (
+    <Select id={id} name={name} defaultValue={defaultValue}>
+      {categories.map((c) => (
+        <optgroup key={c} label={categoryName(c)}>
+          {kpis
+            .filter((k) => k.category === c)
+            .map((k) => (
+              <option key={k.key} value={k.key}>
+                {kpiName(k.key, k.name)}
+              </option>
+            ))}
+        </optgroup>
+      ))}
+    </Select>
   );
 }
 
@@ -259,7 +304,7 @@ function Trend({
 }) {
   const shown = series && "shown" in series ? series.shown : null;
   const kpi = trend ? kpis.find((k) => k.key === trend.kpi) : undefined;
-  const name = kpi?.name ?? trend?.kpi ?? "";
+  const name = trend ? kpiName(trend.kpi, kpi?.name) : "";
   const used = shown ? sources.filter((s) => shown.source_ids.includes(s.id)) : [];
   const stale = staleWarning(staleSources(used));
   const points = (shown?.points ?? []).map((p) => ({
@@ -278,24 +323,12 @@ function Trend({
   return (
     <section aria-labelledby="trend-heading" className="mt-8 flex flex-col gap-3">
       <h2 id="trend-heading" className="font-medium">
-        Trend
+        Over time
       </h2>
       <form method="get" role="search" aria-label="Trend filters" className="flex flex-wrap items-end gap-3">
         {calculation ? <input type="hidden" name="calculation" value={calculation} /> : null}
-        <Field id="trend_kpi" label="Trend KPI">
-          <Select id="trend_kpi" name="trend" defaultValue={trend?.kpi ?? "ctr"}>
-            {categories.map((c) => (
-              <optgroup key={c} label={c}>
-                {kpis
-                  .filter((k) => k.category === c)
-                  .map((k) => (
-                    <option key={k.key} value={k.key}>
-                      {k.name}
-                    </option>
-                  ))}
-              </optgroup>
-            ))}
-          </Select>
+        <Field id="trend_kpi" label="Number to follow">
+          <KpiOptions id="trend_kpi" name="trend" defaultValue={trend?.kpi ?? "ctr"} kpis={kpis} categories={categories} />
         </Field>
         <Field id="trend_by" label="Each point is a">
           <Select id="trend_by" name="by" defaultValue={trend?.by ?? "day"}>
@@ -331,20 +364,20 @@ function Trend({
           Show trend
         </Button>
       </form>
-      <Card role="region" aria-label="KPI trend" className="flex flex-col gap-4">
+      <Card role="region" aria-label="Number over time" className="flex flex-col gap-4">
         {!trend ? (
           <EmptyState title="No trend shown">
-            Choose a KPI and a period to see it day by day, week by week or month by month.
+            Choose a number and a period to see it day by day, week by week or month by month.
           </EmptyState>
         ) : series && "refused" in series ? (
           <InlineAlert tone="warning" title="This trend cannot be shown">
-            {series.refused ?? "Choose another KPI or period."}
+            {series.refused ?? "Choose another number or period."}
           </InlineAlert>
         ) : shown ? (
           <>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="font-medium">
-                {name} <span className="text-fg-muted">v{shown.version}</span>
+                <KpiName id={shown.kpi} registryName={kpi?.name} />
               </h3>
               <p className="text-[13px] text-fg-muted">
                 By {shown.granularity}, {bucketLabel(shown.period_start, trend.by)} to{" "}
@@ -358,28 +391,28 @@ function Trend({
               <TrendChart name={name} points={points} unit={shown.unit} by={trend.by} />
             ) : (
               <EmptyState title="Unavailable, not zero">
-                No point in this period has the data this KPI needs. Gaps are never drawn as zero.
+                No point in this period has the data this number needs. Gaps are never drawn as zero.
               </EmptyState>
             )}
             {stale ? (
-              <InlineAlert tone="warning" title="Stale data">
+              <InlineAlert tone="warning" title="Data may be out of date">
                 {stale}
               </InlineAlert>
             ) : null}
-            {shown.notes.length ? (
+            <Disclosure label="How this is worked out" openLabel="Hide how this is worked out">
               <ul className="list-disc pl-5 text-[13px] text-fg-muted">
+                <li>Formula version {shown.version}.</li>
+                <li>
+                  Points are worked out when you look and are not stored. Open one from the table to store it and see
+                  the records behind it.
+                </li>
                 {shown.notes.map((n) => (
                   <li key={n}>{n}</li>
                 ))}
               </ul>
-            ) : null}
-            <p className="text-[13px] text-fg-muted">
-              Points are worked out when you look and are not stored. Inspect one to store it and see the
-              records behind it.
-            </p>
-            <details>
-              <summary className="cursor-pointer text-[13px] font-medium">Table view</summary>
-              <table className="mt-3 w-full text-[13px]">
+            </Disclosure>
+            <Disclosure label="Show as a table" openLabel="Hide the table">
+              <table className="w-full text-[13px]">
                 <caption className="sr-only">{name} by {shown.granularity}</caption>
                 <thead>
                   <tr className="text-left text-fg-muted">
@@ -390,7 +423,7 @@ function Trend({
                       Value
                     </th>
                     <th scope="col" className="py-1 font-medium">
-                      <span className="sr-only">Inspect</span>
+                      <span className="sr-only">Details</span>
                     </th>
                   </tr>
                 </thead>
@@ -422,7 +455,7 @@ function Trend({
                         {p.value.status === "ok" ? (
                           <ActionForm
                             action={inspectPoint.bind(null, org, brand, back)}
-                            submitLabel="Inspect"
+                            submitLabel="See details"
                             pendingLabel="Opening…"
                             variant="secondary"
                             className="flex flex-col items-end gap-2"
@@ -439,7 +472,7 @@ function Trend({
                   ))}
                 </tbody>
               </table>
-            </details>
+            </Disclosure>
           </>
         ) : null}
       </Card>
@@ -463,29 +496,32 @@ function Inspector({
   return (
     <>
       <section className="flex flex-col gap-2">
-        <h3 className="font-medium">Definition</h3>
+        <h3 className="font-medium">What it is</h3>
         <dl className="grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[9rem_1fr]">
-          <dt className="text-fg-muted">KPI</dt>
+          <dt className="text-fg-muted">Number</dt>
           <dd>
-            {kpi?.name ?? calc.kpi_key} ({calc.kpi_key}, version {calc.kpi_version})
+            {kpiName(calc.kpi_key, kpi?.name)}: {kpi?.name ?? calc.kpi_key} in the registry ({calc.kpi_key}, version{" "}
+            {calc.kpi_version})
           </dd>
           <dt className="text-fg-muted">Formula</dt>
           <dd className="font-mono">{explained.formula}</dd>
-          <dt className="text-fg-muted">Classification</dt>
-          <dd>{label(calc.classification)}</dd>
+          <dt className="text-fg-muted">Kind of number</dt>
+          <dd>
+            <Classified classification={calc.classification} />
+          </dd>
           {kpi ? (
             <>
-              <dt className="text-fg-muted">Direction</dt>
-              <dd>{kpi.direction.replaceAll("_", " ")}</dd>
+              <dt className="text-fg-muted">Better when</dt>
+              <dd>{DIRECTION[kpi.direction] ?? kpi.direction.replaceAll("_", " ")}</dd>
             </>
           ) : null}
-          <dt className="text-fg-muted">Calculated</dt>
+          <dt className="text-fg-muted">Worked out</dt>
           <dd>
-            {when(calc.computed_at)} by {calc.computed_by_type}
+            {when(calc.computed_at)} by {calc.computed_by_type === "user" ? "a person" : calc.computed_by_type}
           </dd>
           {kpi?.notes ? (
             <>
-              <dt className="text-fg-muted">Limitations</dt>
+              <dt className="text-fg-muted">Keep in mind</dt>
               <dd>{kpi.notes}</dd>
             </>
           ) : null}
@@ -493,9 +529,9 @@ function Inspector({
       </section>
 
       <section className="flex flex-col gap-2">
-        <h3 className="font-medium">Inputs</h3>
+        <h3 className="font-medium">Numbers it used</h3>
         {sums.length === 0 ? (
-          <p className="text-[13px] text-fg-muted">No inputs were found for this scope and period.</p>
+          <p className="text-[13px] text-fg-muted">Nothing was found for this period and these choices.</p>
         ) : (
           <table className="text-[13px]">
             <tbody>
@@ -512,13 +548,13 @@ function Inspector({
         )}
         {context.length ? (
           <p className="text-[13px] text-fg-muted">
-            Context: {context.map(([k, v]) => `${k.replaceAll("_", " ")} ${v}`).join(", ")}
+            Also used: {context.map(([k, v]) => `${k.replaceAll("_", " ")} ${v}`).join(", ")}
           </p>
         ) : null}
       </section>
 
       <section className="flex flex-col gap-2">
-        <h3 className="font-medium">Observations ({explained.observations.length})</h3>
+        <h3 className="font-medium">Readings from your accounts ({explained.observations.length})</h3>
         {explained.observations.length > SHOWN_OBSERVATIONS ? (
           <p className="text-[13px] text-fg-muted">Showing the first {SHOWN_OBSERVATIONS}.</p>
         ) : null}
@@ -527,9 +563,9 @@ function Inspector({
             <thead>
               <tr className="border-b border-border text-left text-fg-muted">
                 <th className="py-1 pr-3 font-normal">Period</th>
-                <th className="py-1 pr-3 font-normal">Metric</th>
+                <th className="py-1 pr-3 font-normal">What</th>
                 <th className="py-1 pr-3 font-normal">Value</th>
-                <th className="py-1 pr-3 font-normal">Source</th>
+                <th className="py-1 pr-3 font-normal">From</th>
               </tr>
             </thead>
             <tbody>
@@ -554,12 +590,12 @@ function Inspector({
       </section>
 
       <section className="flex flex-col gap-2">
-        <h3 className="font-medium">Raw records</h3>
+        <h3 className="font-medium">What the accounts sent</h3>
         <ul className="flex flex-col gap-2 text-[13px]">
           {explained.runs.map((r) => (
             <li key={r.id} className="rounded-md border border-border p-2">
               <p>
-                {sourceName(r.data_source_id)} · {r.window_start} to {r.window_end} · {r.records} records · fetched{" "}
+                {sourceName(r.data_source_id)} · {r.window_start} to {r.window_end} · {r.records} records · read{" "}
                 {when(r.started_at)}
               </p>
               <p className="break-all font-mono text-fg-muted">SHA-256 {r.raw_sha256 ?? "not stored"}</p>

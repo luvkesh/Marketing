@@ -16794,6 +16794,13 @@ export interface components {
              * @description A budget change: from this day the campaign's earlier reservations stop counting.
              */
             replaces_from: string | null;
+            /** Settled At */
+            settled_at?: string | null;
+            /**
+             * Settled Minor
+             * @description Settled: what the action is now known to cost at most in this window, counted instead of amount_minor (a WhatsApp broadcast once Meta reported on it).
+             */
+            settled_minor?: number | null;
             /**
              * Status
              * @enum {string}

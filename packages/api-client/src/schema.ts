@@ -405,15 +405,19 @@ export interface paths {
         /**
          * Decide Ad Campaign
          * @description Decide to pause an active campaign, resume a paused one or change a running one's
-         *     budget (``budget_minor``, of the campaign's kind; not while the platform learns), with
+         *     budget (``budget_minor``, of the campaign's kind), its ad's creative (``adaptation_id``,
+         *     approved: a new ad replaces the old) or its ad group's audience (``audience``); none but
+         *     a pause or a resume while the platform learns. With
          *     why, what it rests on and what you expect of a KPI by when. The Action Gateway decides
          *     now, as you, and a budget change holds the most the new budget can spend in place of
          *     what the launch held for the days left; the platform's campaign is then changed and read
          *     back (``requested`` until then, or ``rejected`` with the gateway's reason). 403
          *     ``people_only``; 409 ``version_conflict``, ``not_active``, ``not_paused``,
          *     ``not_running``, ``campaign_ended``, ``learning_period``, ``decision_in_flight``,
-         *     ``integration_not_connected``; 422 ``unknown_kpi``, ``unknown_data_ref``,
-         *     ``budget_unchanged``.
+         *     ``integration_not_connected``, ``no_ad_group``, ``no_ad``, ``ads_not_built``,
+         *     ``creative_not_approved``, ``creative_not_usable``; 422 ``unknown_kpi``,
+         *     ``unknown_data_ref``, ``budget_unchanged``, ``creative_unchanged``,
+         *     ``audience_unchanged``, ``audience_not_offered``.
          */
         post: operations["decide_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__decisions_post"];
         delete?: never;
@@ -4310,6 +4314,102 @@ export interface paths {
          *     changes nothing. Rows that cannot be read are listed by line.
          */
         post: operations["import_orders_api_v1_orgs__org_id__brands__brand_id__orders_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/page-refreshes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Page Refreshes
+         * @description Newest window first, then the pages that lost most clicks.
+         */
+        get: operations["list_page_refreshes_api_v1_orgs__org_id__brands__brand_id__page_refreshes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/page-refreshes/detect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Detect Page Refreshes
+         * @description Compares each Search Console account's newest 28 days of page numbers with the 28
+         *     before (409 ``no_page_data`` without any). Kept once per page and window.
+         */
+        post: operations["detect_page_refreshes_api_v1_orgs__org_id__brands__brand_id__page_refreshes_detect_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/page-refreshes/{refresh_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Page Refresh */
+        get: operations["get_page_refresh_api_v1_orgs__org_id__brands__brand_id__page_refreshes__refresh_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/page-refreshes/{refresh_id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dismiss Page Refresh */
+        post: operations["dismiss_page_refresh_api_v1_orgs__org_id__brands__brand_id__page_refreshes__refresh_id__dismiss_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/page-refreshes/{refresh_id}/opportunity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Opportunity From Page Refresh
+         * @description Cites the page's before and after numbers as research (a source and a finding) and
+         *     makes a ``refresh`` opportunity linked to that finding; the proposal becomes ``used``.
+         */
+        post: operations["opportunity_from_page_refresh_api_v1_orgs__org_id__brands__brand_id__page_refreshes__refresh_id__opportunity_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10314,55 +10414,6 @@ export interface components {
             /** Window Days */
             window_days: number;
         };
-        /** ChangeOut */
-        ChangeOut: {
-            /**
-             * After Snapshot Id
-             * Format: uuid
-             */
-            after_snapshot_id: string;
-            /** Before Snapshot Id */
-            before_snapshot_id: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Data Realm */
-            data_realm: string;
-            /** Decided At */
-            decided_at: string | null;
-            /** Decided By */
-            decided_by: string | null;
-            /** Detail */
-            detail: {
-                [key: string]: unknown;
-            };
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Key */
-            key: string;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "price_up" | "price_down" | "price_new" | "price_gone" | "text_changed" | "new_ad" | "followers_moved" | "new_posts";
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "new" | "kept" | "dismissed";
-            /** Summary */
-            summary: string;
-            /**
-             * Watch Id
-             * Format: uuid
-             */
-            watch_id: string;
-        };
         /**
          * ChangeableOut
          * @description What can be done to a published post now; each ``*_reason`` says why not.
@@ -11988,6 +12039,13 @@ export interface components {
         /** DecisionChangeIn */
         DecisionChangeIn: {
             /**
+             * Adaptation Id
+             * @description A creative swap: the approved creative its new ad shows.
+             */
+            adaptation_id?: string | null;
+            /** @description An audience change: the ad group's whole new audience. */
+            audience?: components["schemas"]["mos__ads__campaigns__AudienceIn"] | null;
+            /**
              * Budget Minor
              * @description A budget change: the new budget, of the campaign's kind (daily or total).
              */
@@ -11999,7 +12057,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "pause" | "resume" | "budget_change";
+            kind: "pause" | "resume" | "budget_change" | "creative_swap" | "audience_change";
             /** Rationale */
             rationale: string;
             /**
@@ -12131,75 +12189,6 @@ export interface components {
             } | null;
             /** Record Id */
             record_id: string | null;
-        };
-        /** DetectIn */
-        DetectIn: {
-            /**
-             * Data Source Id
-             * @description Use one source when several report the brand's queries.
-             */
-            data_source_id?: string | null;
-            /**
-             * Realm
-             * @default live
-             * @enum {string}
-             */
-            realm: "live" | "demo" | "test";
-        };
-        /** DetectOut */
-        DetectOut: {
-            /**
-             * Considered
-             * @description Queries listed every day of the newer window with enough impressions.
-             */
-            considered: number;
-            /** Created */
-            created: components["schemas"]["TrendOut"][];
-            /**
-             * Current End
-             * Format: date
-             */
-            current_end: string;
-            /**
-             * Current Start
-             * Format: date
-             */
-            current_start: string;
-            /**
-             * Data Source Id
-             * Format: uuid
-             */
-            data_source_id: string;
-            /** Methodology */
-            methodology: string;
-            /** Min Growth */
-            min_growth: string;
-            /** Min Impressions */
-            min_impressions: number;
-            /** Notes */
-            notes: string[];
-            /**
-             * Partial
-             * @description Of those, listed on only some days of the week before.
-             */
-            partial: number;
-            /**
-             * Previous End
-             * Format: date
-             */
-            previous_end: string;
-            /**
-             * Previous Start
-             * Format: date
-             */
-            previous_start: string;
-            /** Provisional */
-            provisional: boolean;
-            /**
-             * Unchanged
-             * @description Trends of this window already kept.
-             */
-            unchanged: number;
         };
         /** DocumentLimits */
         DocumentLimits: {
@@ -15014,9 +15003,14 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "topic" | "trend";
+            kind: "topic" | "trend" | "refresh";
             /** Objective Ids */
             objective_ids: string[];
+            /**
+             * Page Refresh Signal Id
+             * @description The page refresh proposal it was made from (kind refresh).
+             */
+            page_refresh_signal_id: string | null;
             /**
              * Proposed By Execution Id
              * @description The opportunity analyst's run, when a person accepted its candidate.
@@ -15647,6 +15641,90 @@ export interface components {
             /** Version */
             version: string;
             zone: components["schemas"]["ZoneOut"] | null;
+        };
+        /** PageRefreshOut */
+        PageRefreshOut: {
+            /**
+             * After
+             * @description The same over the newer window.
+             */
+            after: components["schemas"]["MetricValue"][];
+            /**
+             * Before
+             * @description The page's clicks, impressions, click-through rate and average position over the previous window, as measurement gave them.
+             */
+            before: components["schemas"]["MetricValue"][];
+            /** @description (after - before) / before; -0.5 is -50%. */
+            click_change: components["schemas"]["mos__api__page_refresh_routes__ChangeOut"];
+            /** Clicks Lost */
+            clicks_lost: boolean;
+            /**
+             * Computed At
+             * Format: date-time
+             */
+            computed_at: string;
+            /**
+             * Current End
+             * Format: date
+             */
+            current_end: string;
+            /**
+             * Current Start
+             * Format: date
+             */
+            current_start: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Data Source Id
+             * Format: uuid
+             */
+            data_source_id: string;
+            /**
+             * Evidence
+             * @description The before and after numbers, in words.
+             */
+            evidence: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Methodology */
+            methodology: string;
+            /** @description After minus before, in places; positive is lower on the page. */
+            position_change: components["schemas"]["mos__api__page_refresh_routes__ChangeOut"];
+            /** Position Lost */
+            position_lost: boolean;
+            /**
+             * Previous End
+             * Format: date
+             */
+            previous_end: string;
+            /**
+             * Previous Start
+             * Format: date
+             */
+            previous_start: string;
+            /**
+             * Provisional
+             * @description The source may still revise these numbers.
+             */
+            provisional: boolean;
+            /**
+             * Source
+             * @constant
+             */
+            source: "search_console";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "dismissed" | "used";
+            /** Status Reason */
+            status_reason: string | null;
+            /** Url */
+            url: string;
         };
         /** PageWindowOut */
         PageWindowOut: {
@@ -16745,6 +16823,24 @@ export interface components {
             rejected: number;
             /** Updated */
             updated: number;
+        };
+        /** RefreshOpportunityIn */
+        RefreshOpportunityIn: {
+            /** Audience Fit */
+            audience_fit?: number | null;
+            /** Audience Segment Ids */
+            audience_segment_ids?: string[];
+            /** Effort */
+            effort?: number | null;
+            /** Objective Ids */
+            objective_ids?: string[];
+            /**
+             * Relevance
+             * @description A person's judgment of how much the page matters to the brand, 0 to 1.
+             */
+            relevance: number | string;
+            /** Risk Level */
+            risk_level?: number | null;
         };
         /** RefundBody */
         RefundBody: {
@@ -19440,6 +19536,46 @@ export interface components {
              */
             site_id: string;
         };
+        /** SourceComparisonOut */
+        SourceComparisonOut: {
+            /**
+             * Considered
+             * @description Pages whose clicks are known for both windows.
+             */
+            considered: number;
+            /**
+             * Current End
+             * Format: date
+             */
+            current_end: string;
+            /**
+             * Current Start
+             * Format: date
+             */
+            current_start: string;
+            /**
+             * Data Source Id
+             * Format: uuid
+             */
+            data_source_id: string;
+            /**
+             * Incomplete
+             * @description Pages with a day of either window not read yet.
+             */
+            incomplete: number;
+            /**
+             * Previous End
+             * Format: date
+             */
+            previous_end: string;
+            /**
+             * Previous Start
+             * Format: date
+             */
+            previous_start: string;
+            /** Provisional */
+            provisional: boolean;
+        };
         /** SourceIn */
         SourceIn: {
             /** Account Ref */
@@ -21618,10 +21754,59 @@ export interface components {
              */
             strategy_id?: string | null;
         };
+        /** ChangeOut */
+        mos__api__competitor_routes__ChangeOut: {
+            /**
+             * After Snapshot Id
+             * Format: uuid
+             */
+            after_snapshot_id: string;
+            /** Before Snapshot Id */
+            before_snapshot_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decided By */
+            decided_by: string | null;
+            /** Detail */
+            detail: {
+                [key: string]: unknown;
+            };
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Key */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "price_up" | "price_down" | "price_new" | "price_gone" | "text_changed" | "new_ad" | "followers_moved" | "new_posts";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "kept" | "dismissed";
+            /** Summary */
+            summary: string;
+            /**
+             * Watch Id
+             * Format: uuid
+             */
+            watch_id: string;
+        };
         /** CheckOut */
         mos__api__competitor_routes__CheckOut: {
             /** Changes */
-            changes: components["schemas"]["ChangeOut"][];
+            changes: components["schemas"]["mos__api__competitor_routes__ChangeOut"][];
             snapshot: components["schemas"]["mos__api__competitor_routes__SnapshotOut"];
         };
         /** DecisionIn */
@@ -21909,6 +22094,81 @@ export interface components {
             /** Updated By */
             updated_by: string | null;
         };
+        /**
+         * ChangeOut
+         * @description A change computed in code from the two windows' values.
+         */
+        mos__api__page_refresh_routes__ChangeOut: {
+            /**
+             * Classification
+             * @enum {string}
+             */
+            classification: "calculated" | "unavailable";
+            /** Methodology */
+            methodology: string;
+            /**
+             * Reason
+             * @description Why the change is unavailable.
+             */
+            reason: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "ratio" | "places";
+            /** Value */
+            value: string | null;
+        };
+        /** DetectIn */
+        mos__api__page_refresh_routes__DetectIn: {
+            /**
+             * Data Source Id
+             * @description Only this source's pages.
+             */
+            data_source_id?: string | null;
+            /**
+             * Realm
+             * @default live
+             * @enum {string}
+             */
+            realm: "live" | "demo" | "test";
+        };
+        /** DetectOut */
+        mos__api__page_refresh_routes__DetectOut: {
+            /** Created */
+            created: components["schemas"]["PageRefreshOut"][];
+            /** Max Click Change */
+            max_click_change: string;
+            /** Methodology */
+            methodology: string;
+            /** Min Clicks */
+            min_clicks: number;
+            /** Min Impressions */
+            min_impressions: number;
+            /** Notes */
+            notes: string[];
+            /** Position Drop */
+            position_drop: string;
+            /** Sources */
+            sources: components["schemas"]["SourceComparisonOut"][];
+            /**
+             * Unchanged
+             * @description Proposals of these windows already kept.
+             */
+            unchanged: number;
+            /** Window Days */
+            window_days: number;
+        };
+        /** DismissIn */
+        mos__api__page_refresh_routes__DismissIn: {
+            /** Reason */
+            reason: string;
+        };
         /** SnapshotOut */
         mos__api__research_routes__SnapshotOut: {
             /** Url */
@@ -21930,6 +22190,75 @@ export interface components {
             default: string;
             /** Thresholds */
             thresholds: components["schemas"]["CurrencyThresholdOut"][];
+        };
+        /** DetectIn */
+        mos__api__trend_routes__DetectIn: {
+            /**
+             * Data Source Id
+             * @description Use one source when several report the brand's queries.
+             */
+            data_source_id?: string | null;
+            /**
+             * Realm
+             * @default live
+             * @enum {string}
+             */
+            realm: "live" | "demo" | "test";
+        };
+        /** DetectOut */
+        mos__api__trend_routes__DetectOut: {
+            /**
+             * Considered
+             * @description Queries listed every day of the newer window with enough impressions.
+             */
+            considered: number;
+            /** Created */
+            created: components["schemas"]["TrendOut"][];
+            /**
+             * Current End
+             * Format: date
+             */
+            current_end: string;
+            /**
+             * Current Start
+             * Format: date
+             */
+            current_start: string;
+            /**
+             * Data Source Id
+             * Format: uuid
+             */
+            data_source_id: string;
+            /** Methodology */
+            methodology: string;
+            /** Min Growth */
+            min_growth: string;
+            /** Min Impressions */
+            min_impressions: number;
+            /** Notes */
+            notes: string[];
+            /**
+             * Partial
+             * @description Of those, listed on only some days of the week before.
+             */
+            partial: number;
+            /**
+             * Previous End
+             * Format: date
+             */
+            previous_end: string;
+            /**
+             * Previous Start
+             * Format: date
+             */
+            previous_start: string;
+            /** Provisional */
+            provisional: boolean;
+            /**
+             * Unchanged
+             * @description Trends of this window already kept.
+             */
+            unchanged: number;
         };
         /** DismissIn */
         mos__api__trend_routes__DismissIn: {
@@ -26679,7 +27008,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ChangeOut"][];
+                    "application/json": components["schemas"]["mos__api__competitor_routes__ChangeOut"][];
                 };
             };
             /** @description Validation Error */
@@ -26716,7 +27045,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ChangeOut"];
+                    "application/json": components["schemas"]["mos__api__competitor_routes__ChangeOut"];
                 };
             };
             /** @description Validation Error */
@@ -31578,6 +31907,184 @@ export interface operations {
             };
         };
     };
+    list_page_refreshes_api_v1_orgs__org_id__brands__brand_id__page_refreshes_get: {
+        parameters: {
+            query?: {
+                status?: ("new" | "dismissed" | "used") | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageRefreshOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    detect_page_refreshes_api_v1_orgs__org_id__brands__brand_id__page_refreshes_detect_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["mos__api__page_refresh_routes__DetectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__page_refresh_routes__DetectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_page_refresh_api_v1_orgs__org_id__brands__brand_id__page_refreshes__refresh_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refresh_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageRefreshOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dismiss_page_refresh_api_v1_orgs__org_id__brands__brand_id__page_refreshes__refresh_id__dismiss_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refresh_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["mos__api__page_refresh_routes__DismissIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageRefreshOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    opportunity_from_page_refresh_api_v1_orgs__org_id__brands__brand_id__page_refreshes__refresh_id__opportunity_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refresh_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefreshOpportunityIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_products_api_v1_orgs__org_id__brands__brand_id__products_get: {
         parameters: {
             query?: never;
@@ -35377,7 +35884,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DetectIn"];
+                "application/json": components["schemas"]["mos__api__trend_routes__DetectIn"];
             };
         };
         responses: {
@@ -35387,7 +35894,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DetectOut"];
+                    "application/json": components["schemas"]["mos__api__trend_routes__DetectOut"];
                 };
             };
             /** @description Validation Error */

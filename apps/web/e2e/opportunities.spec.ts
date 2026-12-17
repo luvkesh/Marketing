@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 test("opportunities: scored in code with a breakdown, reweighted with a preview, and decided", async ({ browser }) => {
   const stamp = Date.now();
   const page = await onboard(browser, `opportunities-${stamp}@example.test`, "Opportunity Works", "Main");
 
   // What an opportunity is scored on: weighted objectives, an audience, a research finding.
-  await page.getByRole("link", { name: "Objectives", exact: true }).click();
+  await openPage(page, "Goals");
   await page.waitForURL(/\/objectives$/);
   for (const name of ["Revenue growth", "Brand awareness"]) {
     await page.getByLabel("Name", { exact: true }).fill(name);
@@ -19,14 +19,14 @@ test("opportunities: scored in code with a breakdown, reweighted with a preview,
   await page.getByRole("button", { name: "Save weights" }).click();
   await expect(page.getByText("Saved as version 1.")).toBeVisible();
 
-  await page.getByRole("link", { name: "Audiences", exact: true }).click();
+  await openPage(page, "Customer groups");
   await page.waitForURL(/\/audiences$/);
   await page.getByLabel("Name", { exact: true }).fill("Weekend explorers");
   await page.getByLabel("Places").fill("Mumbai, Pune");
   await page.getByRole("button", { name: "Save audience" }).click();
   await expect(page.getByText('Audience "Weekend explorers" saved.')).toBeVisible();
 
-  await page.getByRole("link", { name: "Research", exact: true }).click();
+  await openPage(page, "Research");
   const reference = page.getByRole("region", { name: "Add a reference" });
   await reference.getByLabel("Title").fill("Monsoon travel outlook");
   await reference.getByLabel("Publisher").fill("Example Research");
@@ -39,7 +39,7 @@ test("opportunities: scored in code with a breakdown, reweighted with a preview,
   await record.getByRole("button", { name: "Record finding" }).click();
   await expect(record.getByText('Finding recorded under "Seasonal demand".')).toBeVisible();
 
-  await page.getByRole("link", { name: "Opportunities", exact: true }).click();
+  await openPage(page, "Ideas");
   await expect(page.getByText("Prioritization, not prediction", { exact: false })).toBeVisible();
   await expect(page.getByText("No open opportunities")).toBeVisible();
 

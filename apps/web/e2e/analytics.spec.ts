@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 test("analytics: a demo KPI traces to its raw records and never reaches live numbers", async ({ browser }) => {
   const stamp = Date.now();
   const page = await onboard(browser, `kpi-${stamp}@example.test`, "Metric Works", "Main");
-  await page.getByRole("link", { name: "Integrations", exact: true }).click();
+  await openPage(page, "Connected accounts");
   await page.getByLabel("Display name").fill("Demo page");
   await page.getByLabel("Account ID").fill(`kpi-${stamp}`);
   await page.getByRole("button", { name: "Connect", exact: true }).click();
@@ -16,7 +16,7 @@ test("analytics: a demo KPI traces to its raw records and never reaches live num
   await account.getByRole("button", { name: "Sync now" }).click();
   await expect(account.getByText(/^Synced:/)).toBeVisible();
 
-  await page.getByRole("link", { name: "Analytics", exact: true }).click();
+  await openPage(page, "Results");
   await expect(page.getByText("No KPI selected")).toBeVisible();
   const form = page.getByRole("region", { name: "Calculate a KPI" });
   await form.getByLabel("KPI", { exact: true }).selectOption({ value: "ctr" });
@@ -56,7 +56,7 @@ test("analytics: a demo KPI traces to its raw records and never reaches live num
 test("analytics: a KPI trend shows each week and opens any point's records", async ({ browser }) => {
   const stamp = Date.now();
   const page = await onboard(browser, `trend-${stamp}@example.test`, "Trend Works", "Main");
-  await page.getByRole("link", { name: "Integrations", exact: true }).click();
+  await openPage(page, "Connected accounts");
   await page.getByLabel("Display name").fill("Demo page");
   await page.getByLabel("Account ID").fill(`trend-${stamp}`);
   await page.getByRole("button", { name: "Connect", exact: true }).click();
@@ -67,7 +67,7 @@ test("analytics: a KPI trend shows each week and opens any point's records", asy
   await account.getByRole("button", { name: "Sync now" }).click();
   await expect(account.getByText(/^Synced:/)).toBeVisible();
 
-  await page.getByRole("link", { name: "Analytics", exact: true }).click();
+  await openPage(page, "Results");
   const trend = page.getByRole("region", { name: "KPI trend" });
   await expect(trend.getByText("No trend shown")).toBeVisible();
   const filters = page.getByRole("search", { name: "Trend filters" });

@@ -22,6 +22,8 @@ from mos.core.errors import not_found
 from mos.governance import approvals, autonomy, demotion, policy, policy_store, service
 from mos.governance.catalog import ACTION_TYPES, DEPARTMENTS
 from mos.governance.models import ActionRequest, Approval, PolicySet
+from mos.measurement.values import MetricValue
+from mos.promotion import service as promotion
 from mos.tenancy.models import Brand
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["governance"])
@@ -351,6 +353,75 @@ def _preview_out(found: service.AutonomyPreview) -> AutonomyPreviewOut:
 
 
 Manage = Annotated[OrgContext, Depends(require("autonomy.manage"))]
+
+
+class CriterionOut(BaseModel):
+    key: Literal[
+        "days_at_level",
+        "override_rate",
+        "qa_first_pass_rate",
+        "policy_incidents",
+        "publishing_success_rate",
+    ]
+    threshold: str = Field(description="AUTONOMY_POLICY.md §6, e.g. '< 5%'.")
+    status: Literal["met", "not_met", "unavailable"] = Field(
+        description="unavailable: its figure is missing, which is never a pass."
+    )
+    met: bool
+
+
+class PromotionSuggestionOut(BaseModel):
+    department: str
+    channel: str | None
+    level: int = Field(description="The lowest level over the department's action types here.")
+    at_level_since: datetime
+    days_at_level: int
+    figures: dict[str, MetricValue] = Field(
+        description="override_rate, qa_first_pass_rate, policy_incidents and"
+        " publishing_success_rate over the last 30 days, computed in code (method"
+        " promotion@1; the two rates of the KPI registry by its formulas)."
+    )
+    criteria: list[CriterionOut]
+    eligible: bool = Field(description="A suggestion only: nothing is raised automatically.")
+    suggested_level: int | None
+    reasons: list[str] = Field(description="Why it is not eligible, in words.")
+
+
+@router.get(
+    "/governance/autonomy/promotion-suggestions", response_model=list[PromotionSuggestionOut]
+)
+async def promotion_suggestions(
+    ctx: OrgRead, maker: Maker, brand_id: Annotated[UUID, Query()]
+) -> list[PromotionSuggestionOut]:
+    """For each department and channel where the brand's agents asked for something or
+    wrote content in the last 30 days: the four §6 figures, the criteria and whether a
+    level higher is suggested (AUTONOMY_POLICY.md §6). Readable by whoever can read the
+    autonomy settings. Never applied and nothing is written: a person raises a level with
+    the preview."""
+    if ctx.brand_ids is not None and brand_id not in ctx.brand_ids:
+        raise not_found("brand")
+    async with tenant_session(ctx, maker) as session:
+        if await session.get(Brand, brand_id) is None:
+            raise not_found("brand")
+        found = await promotion.suggestions(session, ctx.org_id, brand_id)
+        return [
+            PromotionSuggestionOut(
+                department=f.department,
+                channel=f.channel,
+                level=f.level,
+                at_level_since=f.at_level_since,
+                days_at_level=f.days_at_level,
+                figures=f.figures,
+                criteria=[
+                    CriterionOut(key=c.key, threshold=c.threshold, status=c.status, met=c.met)
+                    for c in f.criteria
+                ],
+                eligible=f.eligible,
+                suggested_level=f.suggested_level,
+                reasons=f.reasons,
+            )
+            for f in found
+        ]
 
 
 @router.post("/governance/autonomy/preview", response_model=AutonomyPreviewOut)

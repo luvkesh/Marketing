@@ -10,12 +10,16 @@ after a lost answer does not post twice. Replies live in this process's memory.
 Payload of ``community.external_reply``: ``{reply_id, thread_ref, place, text}``. Refused:
 an empty reply, one longer than the platform takes (Reddit 10,000 characters, Discord
 2,000), or ``"simulate": "fail"``; ``"simulate": "unknown"`` posts and loses the answer.
+
+Resource ``reply_metrics`` (backlog 6.8.5) reports each reply's lifetime numbers: Reddit its
+score and the answers to it, Discord its reactions as the score (no answer count, so that
+number is unavailable, never zero).
 """
 
 import hashlib
 import json
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 from mos.connectors.sdk import (
     Account,
@@ -23,6 +27,7 @@ from mos.connectors.sdk import (
     CapabilityProfile,
     ExecutionResult,
     Health,
+    ObservationDraft,
     PermanentError,
     SyncResult,
     SyncWindow,
@@ -30,6 +35,11 @@ from mos.connectors.sdk import (
 )
 
 ACTION = "community.external_reply"
+REPLY_METRICS = "reply_metrics"
+REPLY_ENTITY = "community_reply"
+# What each platform reports about a reply: Reddit its score and the replies to it; a
+# Discord message its reactions (as the score) and no count of answers.
+REPORTED = {"reddit": ("reply_score", "reply_answers"), "discord": ("reply_score",)}
 LIMITS = {"reddit": 10_000, "discord": 2_000}
 URL_BASE = "https://simulated.invalid"
 
@@ -59,8 +69,8 @@ class SimulatedCommunityPoster:
             version="2026-12-17",
             channel=channel,
             simulated=True,
-            sync_resources=(),
-            metrics=(),
+            sync_resources=(REPLY_METRICS,),
+            metrics=REPORTED[channel],
             actions=(ACTION,),
         )
 
@@ -91,7 +101,55 @@ class SimulatedCommunityPoster:
         return Health(True, f"simulated {self.channel} reachable")
 
     async def sync(self, account: Account, resource: str, window: SyncWindow) -> SyncResult:
-        raise PermanentError(f"unknown resource {resource!r}")
+        """Resource ``reply_metrics``: each reply made on the account up to the window's
+        end, with its lifetime numbers as of that day (they grow with its age and come from
+        its id, so a window reads the same numbers again)."""
+        self._demo_only(account)
+        if resource != REPLY_METRICS:
+            raise PermanentError(f"unknown resource {resource!r}")
+        rows = []
+        for reply in self._platform.replies.values():
+            made = reply.made_at.date()
+            if reply.account_ref != account.account_ref or made > window.end:
+                continue
+            age = (window.end - made).days + 1
+            seed = int(hashlib.sha256(reply.ref.encode()).hexdigest()[:8], 16)
+            numbers = {"reply_score": min(age, 7) * (1 + seed % 9), "reply_answers": seed % 4}
+            rows.append(
+                {
+                    "id": reply.ref,
+                    "created": made.isoformat(),
+                    "metrics": {k: v for k, v in numbers.items() if k in REPORTED[self.channel]},
+                }
+            )
+        payload = {
+            "platform": self.profile.platform,
+            "account": account.account_ref,
+            "resource": resource,
+            "as_of": window.end.isoformat(),
+            "replies": rows,
+        }
+        raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+        return SyncResult(raw, "application/json", tuple(self._parse(raw)))
+
+    def _parse(self, raw: bytes) -> list[ObservationDraft]:
+        """Observations come from the stored payload, never from anywhere else."""
+        payload = json.loads(raw)
+        as_of = date.fromisoformat(payload["as_of"])
+        return [
+            ObservationDraft(
+                metric_key=metric,
+                period_start=date.fromisoformat(row["created"]),
+                period_end=as_of,
+                grain="lifetime",
+                value=int(value),
+                channel=self.channel,
+                entity_type=REPLY_ENTITY,
+                entity_id=row["id"],
+            )
+            for row in payload["replies"]
+            for metric, value in row["metrics"].items()
+        ]
 
     def find_reply(self, account: Account, reply_id: str) -> _Reply | None:
         for reply in self._platform.replies.values():

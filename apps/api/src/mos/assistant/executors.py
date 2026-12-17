@@ -43,6 +43,9 @@ from mos.research import service as research
 from mos.scheduled_tasks import api as schedules
 from mos.website import seo, sites
 
+# The page that lists the brand's scheduled tasks (a destination of the assistant).
+SCHEDULES_PAGE: Final = "schedules"
+
 # The reason a task paused from the chat keeps when the person gave none.
 PAUSED_FROM_CHAT: Final = "Paused from the chat."
 
@@ -193,7 +196,7 @@ def _scheduler(kind: str) -> Executor:
         return Done(
             "scheduled_task",
             task.id,
-            None,
+            SCHEDULES_PAGE,
             f"\u201c{task.title}\u201d is set up: it runs {schedules.schedule_text(task)}, first "
             f"on {_local(task.next_run_at, task.timezone)}. {_AFTER[kind]}",
         )
@@ -210,7 +213,7 @@ async def _pause(
     return Done(
         "scheduled_task",
         task.id,
-        None,
+        SCHEDULES_PAGE,
         f"Paused \u201c{task.title}\u201d. It does not run until you resume it.",
     )
 
@@ -222,7 +225,7 @@ async def _resume(
     return Done(
         "scheduled_task",
         task.id,
-        None,
+        SCHEDULES_PAGE,
         f"\u201c{task.title}\u201d runs again, next on {_local(task.next_run_at, task.timezone)}.",
     )
 
@@ -234,7 +237,7 @@ async def _remove(
     return Done(
         "scheduled_task",
         task.id,
-        None,
+        SCHEDULES_PAGE,
         f"Removed \u201c{task.title}\u201d. It will not run again; its past runs and reports "
         "are kept.",
     )

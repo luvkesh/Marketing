@@ -185,6 +185,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "Community: comments people left on your posts, with suggested replies.",
         ),
         _d(
+            "conversations",
+            "Community threads: conversations in forums and communities the brand watches "
+            "(Reddit, Discord, Stack Exchange), with replies a person approves.",
+        ),
+        _d(
             "website",
             "Website: your sites and the changes waiting to go live.",
             record_path="website/{id}",

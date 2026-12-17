@@ -54,3 +54,49 @@ export function importDetails(r: ImportResult): string[] {
     ...(r.invalid_count > r.invalid.length ? [`And ${r.invalid_count - r.invalid.length} more rows skipped.`] : []),
   ];
 }
+
+export type Attribution = Schemas["AttributionOut"];
+export type Credit = Schemas["CreditOut"];
+export type AttributionModel = Attribution["model"];
+
+/** Plain names, with the platform term on hover. */
+export const MODELS: readonly { key: AttributionModel; label: string; title: string }[] = [
+  { key: "last_touch", label: "Last visit", title: "Last-touch attribution: the whole order goes to the last tagged visit before it" },
+  { key: "first_touch", label: "First visit", title: "First-touch attribution: the whole order goes to the first tagged visit" },
+  {
+    key: "linear",
+    label: "Shared equally",
+    title: "Linear attribution: each tagged visit gets an equal share; shown only when enough orders have visits",
+  },
+];
+
+export const modelOf = (value: string | string[] | undefined): AttributionModel => {
+  const v = Array.isArray(value) ? value[0] : value;
+  return MODELS.find((m) => m.key === v)?.key ?? "last_touch";
+};
+
+const SOURCES: Record<string, string> = {
+  google_ads: "Google Ads",
+  meta_ads: "Meta Ads",
+  untagged: "Visits without our tags",
+};
+
+/** Where a credit went, in words: a channel, or "No visit recorded" for orders without one. */
+export function sourceLabel(key: string | null): string {
+  if (key === null) return "No visit recorded";
+  if (SOURCES[key]) return SOURCES[key];
+  const spaced = key.replaceAll("_", " ");
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
+
+/** "12 of 40 orders (30%) have a visit we can trace". */
+export function coverageLine(a: Attribution): string {
+  if (a.orders === 0) return "No orders in this period.";
+  const pct = a.coverage_percent === null ? "" : ` (${Number(a.coverage_percent).toLocaleString("en-IN")}%)`;
+  return `${a.orders_with_touchpoints.toLocaleString("en-IN")} of ${a.orders.toLocaleString("en-IN")} orders${pct} have a visit we can trace.`;
+}
+
+/** "₹1,200.00 credited, from 3 orders". */
+export function creditLine(c: Credit): string {
+  return `${formatMinor(c.credited_minor, c.currency)} credited, from ${c.orders.toLocaleString("en-IN")} ${c.orders === 1 ? "order" : "orders"}`;
+}

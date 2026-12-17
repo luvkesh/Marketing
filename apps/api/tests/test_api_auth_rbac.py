@@ -113,6 +113,29 @@ async def test_other_org_is_invisible(client: AsyncClient, method: str, path: st
     assert resp.status_code == 404
 
 
+async def test_another_orgs_brand_under_my_org_is_not_found(client: AsyncClient) -> None:
+    # Regression (black-box isolation suite, 9.6.1): an owner's own organization with
+    # another organization's brand id used to pass the brand check, so a unique index on
+    # that brand answered 409 "already has a contact with this address" for the other
+    # organization, lists answered 200 and some writes failed on a foreign key with 500.
+    mine, theirs = _sub(), _sub()
+    org = await new_org(client, mine)
+    other = await new_org(client, theirs)
+    their_brand = (
+        await client.get(f"/api/v1/orgs/{other['id']}/brands", headers=auth(theirs))
+    ).json()[0]["id"]
+    their_base = f"/api/v1/orgs/{other['id']}/brands/{their_brand}"
+    contact = {"email": "secret@example.test"}
+    made = await client.post(f"{their_base}/contacts", json=contact, headers=auth(theirs))
+    assert made.status_code == 201, made.text
+
+    crossed = f"/api/v1/orgs/{org['id']}/brands/{their_brand}"
+    probe = await client.post(f"{crossed}/contacts", json=contact, headers=auth(mine))
+    assert (probe.status_code, probe.json()["code"]) == (404, "not_found")
+    for path in ("/contacts", "/suppressions", "/campaigns"):
+        assert (await client.get(f"{crossed}{path}", headers=auth(mine))).status_code == 404
+
+
 # --- role matrix -------------------------------------------------------------------------
 
 ROLE_EXPECTATIONS = {

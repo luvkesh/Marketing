@@ -50,6 +50,7 @@ from tests.test_calendar import team
 from tests.test_channel_adaptations import adapt, approved_master
 from tests.test_email_campaigns import campaign as email_campaign
 from tests.test_email_campaigns import email_adaptation
+from tests.test_page_refreshes import page_rows
 from tests.test_publications import approved_adaptation, connect, schedule
 from tests.test_search_query_reports import synced as search_rows
 from tests.test_trends import weeks as trend_weeks
@@ -108,6 +109,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "objectives/": "business_objective",
     "opportunities/": "content_opportunity",
     "opportunity-suggestions/": "opportunity_suggestion",
+    "page-refreshes/": "page_refresh_signal",
     "pauses/": "pause_switch",
     "products/": "product",
     "publications/": "publication",
@@ -536,7 +538,8 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     helpers: approved briefs, master content and channel adaptations, a scheduled
     publication, an email campaign, a submitted WhatsApp template, a paid campaign
     draft with its launch decision, two weeks of Search Console query rows with the trend
-    signals found in them, and a manual sync run."""
+    signals found in them, two windows of page numbers with the page refresh proposals
+    found in them, and a manual sync run."""
     t = await team(client, test_db)
     master = await approved_master(t)
     drafted = await adapt(t, master, channel="x", format="post", copy={"text": MARKER})
@@ -564,6 +567,13 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     found = await client.post(f"{t.base}/trends/detect", json={}, headers=auth(t.subs["owner"]))
     assert found.status_code == 200, found.text
     assert found.json()["created"], found.text
+    # Two windows of Search Console page numbers, so B has page refresh proposals.
+    await page_rows(test_db, store, {"org": t.org, "brand": t.brand})
+    refreshes = await client.post(
+        f"{t.base}/page-refreshes/detect", json={}, headers=auth(t.subs["owner"])
+    )
+    assert refreshes.status_code == 200, refreshes.text
+    assert refreshes.json()["created"], refreshes.text
 
     manual = await data_source(client, t.base, t.subs["owner"])
     synced = await upload(client, t.base, t.subs["owner"], manual["id"], [obs("clicks", 10)])

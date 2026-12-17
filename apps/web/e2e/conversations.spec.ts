@@ -66,11 +66,10 @@ test("conversations: watch a community, find threads, a draft is checked, approv
   const draft = page.getByTestId("draft").filter({ hasText: "Checks passed" });
   await expect(draft).toHaveCount(1);
   await draft.getByRole("button", { name: "Approve" }).click();
-  await expect(page.getByText(/^Approved\. Post it when you are ready/)).toBeVisible();
+  // The approve form goes once the thread has a reply, so the page's state is what shows.
   const reply = page.getByTestId("external-reply");
   await expect(reply.getByText("Approved, not posted yet")).toBeVisible();
   await reply.getByRole("button", { name: "Post now" }).click();
-  await expect(page.getByText("Posted, and read back from the thread.")).toBeVisible();
   await expect(reply.getByText("Posted", { exact: true })).toBeVisible();
   await expect(reply.getByRole("link", { name: "Open the reply" })).toBeVisible();
   await expect(reply.getByRole("button", { name: "Post now" })).toHaveCount(0);

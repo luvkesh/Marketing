@@ -928,6 +928,83 @@
         "title": "AdDecisionOut",
         "type": "object"
       },
+      "AdProposalApproveIn": {
+        "properties": {
+          "version": {
+            "description": "The campaign's version read.",
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "title": "AdProposalApproveIn",
+        "type": "object"
+      },
+      "AdProposalRejectIn": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "title": "AdProposalRejectIn",
+        "type": "object"
+      },
+      "AdReviewDroppedOut": {
+        "properties": {
+          "budget_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Minor"
+          },
+          "campaign_ref": {
+            "title": "Campaign Ref",
+            "type": "string"
+          },
+          "issues": {
+            "description": "Why it was not kept as a proposal.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "rationale": {
+            "title": "Rationale",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campaign_ref",
+          "kind",
+          "budget_minor",
+          "rationale",
+          "issues"
+        ],
+        "title": "AdReviewDroppedOut",
+        "type": "object"
+      },
       "AdReviewIn": {
         "properties": {
           "campaign_ids": {
@@ -984,7 +1061,7 @@
           },
           "dropped": {
             "items": {
-              "$ref": "#/components/schemas/mos__api__ad_review_routes__DroppedOut"
+              "$ref": "#/components/schemas/AdReviewDroppedOut"
             },
             "title": "Dropped",
             "type": "array"
@@ -1988,21 +2065,6 @@
           "action_request"
         ],
         "title": "ApprovalOut",
-        "type": "object"
-      },
-      "ApproveIn": {
-        "properties": {
-          "version": {
-            "description": "The campaign's version read.",
-            "minimum": 1.0,
-            "title": "Version",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "version"
-        ],
-        "title": "ApproveIn",
         "type": "object"
       },
       "ApprovedActionOut": {
@@ -10264,6 +10326,34 @@
         "title": "DraftOut",
         "type": "object"
       },
+      "DroppedOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "destination",
+              "proposal",
+              "source_ref"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "key",
+          "reason"
+        ],
+        "title": "DroppedOut",
+        "type": "object"
+      },
       "EmailCampaignIn": {
         "properties": {
           "account_id": {
@@ -13979,7 +14069,7 @@
           "dropped": {
             "description": "What the checks took out of the reply.",
             "items": {
-              "$ref": "#/components/schemas/mos__api__assistant_routes__DroppedOut"
+              "$ref": "#/components/schemas/DroppedOut"
             },
             "title": "Dropped",
             "type": "array"
@@ -19714,24 +19804,6 @@
           "message"
         ],
         "title": "ReasonOut",
-        "type": "object"
-      },
-      "RejectIn": {
-        "properties": {
-          "note": {
-            "anyOf": [
-              {
-                "maxLength": 500,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Note"
-          }
-        },
-        "title": "RejectIn",
         "type": "object"
       },
       "ReleaseIn": {
@@ -30051,50 +30123,6 @@
         "title": "DecisionIn",
         "type": "object"
       },
-      "mos__api__ad_review_routes__DroppedOut": {
-        "properties": {
-          "budget_minor": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Budget Minor"
-          },
-          "campaign_ref": {
-            "title": "Campaign Ref",
-            "type": "string"
-          },
-          "issues": {
-            "description": "Why it was not kept as a proposal.",
-            "items": {
-              "type": "string"
-            },
-            "title": "Issues",
-            "type": "array"
-          },
-          "kind": {
-            "title": "Kind",
-            "type": "string"
-          },
-          "rationale": {
-            "title": "Rationale",
-            "type": "string"
-          }
-        },
-        "required": [
-          "campaign_ref",
-          "kind",
-          "budget_minor",
-          "rationale",
-          "issues"
-        ],
-        "title": "DroppedOut",
-        "type": "object"
-      },
       "mos__api__adaptation_production_routes__TargetIn": {
         "additionalProperties": false,
         "properties": {
@@ -30220,34 +30248,6 @@
           "message"
         ],
         "title": "CheckOut",
-        "type": "object"
-      },
-      "mos__api__assistant_routes__DroppedOut": {
-        "properties": {
-          "key": {
-            "title": "Key",
-            "type": "string"
-          },
-          "kind": {
-            "enum": [
-              "destination",
-              "proposal",
-              "source_ref"
-            ],
-            "title": "Kind",
-            "type": "string"
-          },
-          "reason": {
-            "title": "Reason",
-            "type": "string"
-          }
-        },
-        "required": [
-          "kind",
-          "key",
-          "reason"
-        ],
-        "title": "DroppedOut",
         "type": "object"
       },
       "mos__api__bi_schemas__AudienceIn": {
@@ -32742,7 +32742,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ApproveIn"
+                "$ref": "#/components/schemas/AdProposalApproveIn"
               }
             }
           },
@@ -32821,7 +32821,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RejectIn"
+                "$ref": "#/components/schemas/AdProposalRejectIn"
               }
             }
           },

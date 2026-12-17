@@ -6294,6 +6294,35 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** AdProposalApproveIn */
+        AdProposalApproveIn: {
+            /**
+             * Version
+             * @description The campaign's version read.
+             */
+            version: number;
+        };
+        /** AdProposalRejectIn */
+        AdProposalRejectIn: {
+            /** Note */
+            note?: string | null;
+        };
+        /** AdReviewDroppedOut */
+        AdReviewDroppedOut: {
+            /** Budget Minor */
+            budget_minor: number | null;
+            /** Campaign Ref */
+            campaign_ref: string;
+            /**
+             * Issues
+             * @description Why it was not kept as a proposal.
+             */
+            issues: string[];
+            /** Kind */
+            kind: string;
+            /** Rationale */
+            rationale: string;
+        };
         /** AdReviewIn */
         AdReviewIn: {
             /**
@@ -6321,7 +6350,7 @@ export interface components {
             /** Data Realm */
             data_realm: string;
             /** Dropped */
-            dropped: components["schemas"]["mos__api__ad_review_routes__DroppedOut"][];
+            dropped: components["schemas"]["AdReviewDroppedOut"][];
             /** Finished At */
             finished_at: string | null;
             /** Gaps */
@@ -6707,14 +6736,6 @@ export interface components {
              * @enum {string}
              */
             status: "pending" | "approved" | "rejected" | "expired" | "void";
-        };
-        /** ApproveIn */
-        ApproveIn: {
-            /**
-             * Version
-             * @description The campaign's version read.
-             */
-            version: number;
         };
         /**
          * ApprovedActionOut
@@ -9783,6 +9804,18 @@ export interface components {
             campaign: components["schemas"]["AdCampaignOut"];
             launch: components["schemas"]["AdDecisionOut"];
         };
+        /** DroppedOut */
+        DroppedOut: {
+            /** Key */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "destination" | "proposal" | "source_ref";
+            /** Reason */
+            reason: string;
+        };
         /** EmailCampaignIn */
         EmailCampaignIn: {
             /**
@@ -11194,7 +11227,7 @@ export interface components {
              * Dropped
              * @description What the checks took out of the reply.
              */
-            dropped: components["schemas"]["mos__api__assistant_routes__DroppedOut"][];
+            dropped: components["schemas"]["DroppedOut"][];
             /** Finished At */
             finished_at: string | null;
             /**
@@ -13331,11 +13364,6 @@ export interface components {
             message: string;
             /** Step */
             step: string;
-        };
-        /** RejectIn */
-        RejectIn: {
-            /** Note */
-            note?: string | null;
         };
         /** ReleaseIn */
         ReleaseIn: {
@@ -17554,22 +17582,6 @@ export interface components {
             /** Rationale */
             rationale: string;
         };
-        /** DroppedOut */
-        mos__api__ad_review_routes__DroppedOut: {
-            /** Budget Minor */
-            budget_minor: number | null;
-            /** Campaign Ref */
-            campaign_ref: string;
-            /**
-             * Issues
-             * @description Why it was not kept as a proposal.
-             */
-            issues: string[];
-            /** Kind */
-            kind: string;
-            /** Rationale */
-            rationale: string;
-        };
         /** TargetIn */
         mos__api__adaptation_production_routes__TargetIn: {
             /**
@@ -17620,18 +17632,6 @@ export interface components {
             message: string;
             /** Passed */
             passed: boolean;
-        };
-        /** DroppedOut */
-        mos__api__assistant_routes__DroppedOut: {
-            /** Key */
-            key: string;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "destination" | "proposal" | "source_ref";
-            /** Reason */
-            reason: string;
         };
         /** AudienceIn */
         mos__api__bi_schemas__AudienceIn: {
@@ -18804,7 +18804,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ApproveIn"];
+                "application/json": components["schemas"]["AdProposalApproveIn"];
             };
         };
         responses: {
@@ -18841,7 +18841,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RejectIn"];
+                "application/json": components["schemas"]["AdProposalRejectIn"];
             };
         };
         responses: {

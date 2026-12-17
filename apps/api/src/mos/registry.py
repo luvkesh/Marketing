@@ -23,6 +23,7 @@ from mos.opportunities import models as opportunities_models
 from mos.outbox import models as outbox_models
 from mos.planning import models as planning_models
 from mos.publishing import models as publishing_models
+from mos.reports import models as reports_models
 from mos.research import models as research_models
 from mos.tenancy import models as tenancy_models
 from mos.vault import models as vault_models
@@ -54,6 +55,7 @@ __all__ = [
     "outbox_models",
     "planning_models",
     "publishing_models",
+    "reports_models",
     "research_models",
     "tenancy_models",
     "vault_models",

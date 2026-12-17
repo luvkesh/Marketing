@@ -5184,6 +5184,85 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Reports */
+        get: operations["list_reports_api_v1_orgs__org_id__reports_get"];
+        put?: never;
+        /** Create Report */
+        post: operations["create_report_api_v1_orgs__org_id__reports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/reports/{report_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Report */
+        get: operations["get_report_api_v1_orgs__org_id__reports__report_id__get"];
+        /** Update Report */
+        put: operations["update_report_api_v1_orgs__org_id__reports__report_id__put"];
+        post?: never;
+        /** Delete Report */
+        delete: operations["delete_report_api_v1_orgs__org_id__reports__report_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/reports/{report_id}/export.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Csv
+         * @description The run as CSV, one row per KPI, channel and period, with a classification column
+         *     on every row.
+         */
+        get: operations["export_csv_api_v1_orgs__org_id__reports__report_id__export_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/reports/{report_id}/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run Report
+         * @description Every KPI for every channel over the report's dates, each a ``MetricValue`` with
+         *     its classification; missing data is unavailable with the reason, never zero.
+         */
+        post: operations["run_report_api_v1_orgs__org_id__reports__report_id__run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/spend-alert-thresholds": {
         parameters: {
             query?: never;
@@ -9846,6 +9925,16 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** KpiRef */
+        KpiRef: {
+            /** Key */
+            key: string;
+            /**
+             * Version
+             * @description A registry version; the report stays on it.
+             */
+            version: number;
+        };
         /** LabRunIn */
         LabRunIn: {
             /**
@@ -12273,6 +12362,189 @@ export interface components {
             /** Verified At */
             verified_at: string | null;
         };
+        /** ReportIn */
+        ReportIn: {
+            /**
+             * Brand Id
+             * @description Without a brand, a run names the brand to read.
+             */
+            brand_id?: string | null;
+            /**
+             * Channels
+             * @description One result per channel; empty means all channels together.
+             */
+            channels?: string[];
+            /** Context */
+            context?: {
+                [key: string]: string;
+            };
+            /**
+             * Data Realm
+             * @description Demo and live data are never combined.
+             * @default live
+             * @enum {string}
+             */
+            data_realm: "live" | "demo" | "test";
+            /**
+             * Granularity
+             * @description total: one value over the range; otherwise whole calendar buckets.
+             * @default total
+             * @enum {string}
+             */
+            granularity: "total" | "day" | "week" | "month";
+            /** Kpis */
+            kpis: components["schemas"]["KpiRef"][];
+            /** Name */
+            name: string;
+            /** Period End */
+            period_end?: string | null;
+            /** Period Start */
+            period_start?: string | null;
+            /**
+             * Range Kind
+             * @enum {string}
+             */
+            range_kind: "fixed" | "rolling";
+            /**
+             * Rolling Days
+             * @description The last N whole days, ending yesterday (UTC).
+             */
+            rolling_days?: number | null;
+        };
+        /** ReportOut */
+        ReportOut: {
+            /** Brand Id */
+            brand_id: string | null;
+            /** Channels */
+            channels: string[];
+            /** Context */
+            context: {
+                [key: string]: string;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /** Granularity */
+            granularity: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kpis */
+            kpis: components["schemas"]["KpiRef"][];
+            /** Name */
+            name: string;
+            /** Period End */
+            period_end: string | null;
+            /** Period Start */
+            period_start: string | null;
+            /** Range Kind */
+            range_kind: string;
+            /** Rolling Days */
+            rolling_days: number | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Updated By */
+            updated_by: string | null;
+        };
+        /** ReportPointOut */
+        ReportPointOut: {
+            /**
+             * Days
+             * @description Days in the period.
+             */
+            days: number;
+            /**
+             * Days With Data
+             * @description Days the data used covers.
+             */
+            days_with_data: number;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            value: components["schemas"]["MetricValue"];
+        };
+        /** ReportResultOut */
+        ReportResultOut: {
+            /**
+             * Channel
+             * @description Null: all channels together.
+             */
+            channel: string | null;
+            /** Kpi */
+            kpi: string;
+            /** Name */
+            name: string;
+            /** Notes */
+            notes: string[];
+            /** Points */
+            points: components["schemas"]["ReportPointOut"][];
+            /**
+             * Source Ids
+             * @description Sources whose observations the values used.
+             */
+            source_ids: string[];
+            /** Unit */
+            unit: string;
+            /** Version */
+            version: number;
+        };
+        /**
+         * ReportRunOut
+         * @description Computed now by ``measurement``; nothing is stored.
+         */
+        ReportRunOut: {
+            /**
+             * Brand Id
+             * Format: uuid
+             */
+            brand_id: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /** Granularity */
+            granularity: string;
+            /** Name */
+            name: string;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /**
+             * Report Id
+             * Format: uuid
+             */
+            report_id: string;
+            /** Results */
+            results: components["schemas"]["ReportResultOut"][];
+        };
         /** RescheduleIn */
         RescheduleIn: {
             /**
@@ -13149,6 +13421,14 @@ export interface components {
             updated_at: string;
             /** Version */
             version: number;
+        };
+        /** RunIn */
+        RunIn: {
+            /**
+             * Brand Id
+             * @description Required for a report without a brand.
+             */
+            brand_id?: string | null;
         };
         /** RunSummaryOut */
         RunSummaryOut: {
@@ -27605,6 +27885,240 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlatformPublishingOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_reports_api_v1_orgs__org_id__reports_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_report_api_v1_orgs__org_id__reports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_report_api_v1_orgs__org_id__reports__report_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_report_api_v1_orgs__org_id__reports__report_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_report_api_v1_orgs__org_id__reports__report_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_csv_api_v1_orgs__org_id__reports__report_id__export_csv_get: {
+        parameters: {
+            query?: {
+                brand_id?: string | null;
+            };
+            header?: never;
+            path: {
+                report_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The run as CSV. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_report_api_v1_orgs__org_id__reports__report_id__run_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RunIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportRunOut"];
                 };
             };
             /** @description Validation Error */

@@ -37,6 +37,7 @@ from mos.api.opportunity_routes import router as opportunity_router
 from mos.api.production_routes import router as production_router
 from mos.api.publishing_routes import router as publishing_router
 from mos.api.qa_routes import router as qa_router
+from mos.api.report_routes import router as report_router
 from mos.api.research_routes import router as research_router
 from mos.api.routes import router as api_router
 from mos.api.search_query_routes import router as search_query_router
@@ -155,6 +156,7 @@ def create_app(
     app.include_router(ads_router)
     app.include_router(budget_router)
     app.include_router(spend_check_router)
+    app.include_router(report_router)
     app.include_router(format_router)
     app.include_router(adaptation_router)
     app.include_router(research_router)

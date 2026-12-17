@@ -43,6 +43,7 @@ def test_role_matrix_key_properties() -> None:
             "integrations.manage",
             "contacts.read",
             "contacts.manage",
+            "reports.write",
         )
     }
     assert holders == {
@@ -52,5 +53,7 @@ def test_role_matrix_key_properties() -> None:
         # People's details: not approvers, analysts or viewers.
         "contacts.read": {"owner", "admin", "marketer"},
         "contacts.manage": {"owner", "admin", "marketer"},
+        # Saved reports: analysts and marketers, not approvers or viewers.
+        "reports.write": {"owner", "admin", "marketer", "analyst"},
     }
     assert permissions_for("unknown") == frozenset()

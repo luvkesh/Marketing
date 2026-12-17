@@ -3,8 +3,8 @@
 ``community_thread`` (backlog 6.8.2): a public thread found in a community the brand watches,
 kept once per source and platform id, with its relevance and intent scored in code.
 
-Revision ID: 0108
-Revises: 0107
+Revision ID: 0109
+Revises: 0108
 """
 
 import sqlalchemy as sa
@@ -13,8 +13,8 @@ from sqlalchemy.dialects import postgresql
 
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
-revision = "0108"
-down_revision = "0107"
+revision = "0109"
+down_revision = "0108"
 branch_labels = None
 depends_on = None
 

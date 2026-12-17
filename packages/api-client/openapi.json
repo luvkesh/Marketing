@@ -3309,8 +3309,25 @@
             "title": "Reason"
           },
           "set_by": {
-            "format": "uuid",
-            "title": "Set By",
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The person who set it; null when set by the system.",
+            "title": "Set By"
+          },
+          "set_by_type": {
+            "description": "system: lowered automatically after an incident (AUTONOMY_POLICY.md \u00a77).",
+            "enum": [
+              "user",
+              "system"
+            ],
+            "title": "Set By Type",
             "type": "string"
           }
         },
@@ -3323,6 +3340,7 @@
           "level",
           "reason",
           "set_by",
+          "set_by_type",
           "created_at"
         ],
         "title": "AutonomyOut",
@@ -9778,6 +9796,134 @@
         "title": "ContentPageOut",
         "type": "object"
       },
+      "ConversationDetailOut": {
+        "properties": {
+          "brand_id": {
+            "format": "uuid",
+            "title": "Brand Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "description": "demo: the organization's data is simulated.",
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_message_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Message At"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/MessageOut"
+            },
+            "title": "Messages",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "brand_id",
+          "title",
+          "data_realm",
+          "created_at",
+          "last_message_at",
+          "messages"
+        ],
+        "title": "ConversationDetailOut",
+        "type": "object"
+      },
+      "ConversationIn": {
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Otherwise the first message names it.",
+            "title": "Title"
+          }
+        },
+        "title": "ConversationIn",
+        "type": "object"
+      },
+      "ConversationOut": {
+        "properties": {
+          "brand_id": {
+            "format": "uuid",
+            "title": "Brand Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "description": "demo: the organization's data is simulated.",
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_message_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Message At"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "brand_id",
+          "title",
+          "data_realm",
+          "created_at",
+          "last_message_at"
+        ],
+        "title": "ConversationOut",
+        "type": "object"
+      },
       "CostAbove": {
         "additionalProperties": false,
         "description": "The estimated cost is above an amount. A cost in another currency matches, and so\ndoes a missing estimate for an action type that spends: an unknown cost is not known to\nbe below the limit. Action types that cannot spend have nothing to limit.",
@@ -10174,6 +10320,117 @@
         "title": "DeletionIn",
         "type": "object"
       },
+      "DemotionChangeOut": {
+        "properties": {
+          "action_type": {
+            "title": "Action Type",
+            "type": "string"
+          },
+          "after": {
+            "title": "After",
+            "type": "integer"
+          },
+          "before": {
+            "title": "Before",
+            "type": "integer"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "department": {
+            "title": "Department",
+            "type": "string"
+          },
+          "setting_id": {
+            "format": "uuid",
+            "title": "Setting Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "department",
+          "channel",
+          "action_type",
+          "before",
+          "after",
+          "setting_id"
+        ],
+        "title": "DemotionChangeOut",
+        "type": "object"
+      },
+      "DemotionOut": {
+        "properties": {
+          "brand_id": {
+            "format": "uuid",
+            "title": "Brand Id",
+            "type": "string"
+          },
+          "changes": {
+            "description": "One per place lowered; empty when every place was already at L1.",
+            "items": {
+              "$ref": "#/components/schemas/DemotionChangeOut"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "trigger_kind": {
+            "enum": [
+              "policy_incident",
+              "spend_discrepancy",
+              "negative_outcomes",
+              "integration_anomaly"
+            ],
+            "title": "Trigger Kind",
+            "type": "string"
+          },
+          "trigger_ref": {
+            "description": "The incident, as <entity>:<id>.",
+            "title": "Trigger Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "brand_id",
+          "trigger_kind",
+          "trigger_ref",
+          "evidence",
+          "reason",
+          "changes",
+          "created_at"
+        ],
+        "title": "DemotionOut",
+        "type": "object"
+      },
       "DepartmentOut": {
         "properties": {
           "agents": {
@@ -10232,6 +10489,189 @@
           "status"
         ],
         "title": "DependencyStatus",
+        "type": "object"
+      },
+      "DestinationOut": {
+        "properties": {
+          "key": {
+            "description": "A page of the app, as in the navigation.",
+            "title": "Key",
+            "type": "string"
+          },
+          "path": {
+            "description": "Under /o/{org}/b/{brand}/.",
+            "title": "Path",
+            "type": "string"
+          },
+          "prefill": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a setting the person changes on its page.",
+            "title": "Prefill"
+          },
+          "record_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Id"
+          }
+        },
+        "required": [
+          "key",
+          "record_id",
+          "path"
+        ],
+        "title": "DestinationOut",
+        "type": "object"
+      },
+      "DetectIn": {
+        "additionalProperties": false,
+        "properties": {
+          "data_source_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Use one source when several report the brand's queries.",
+            "title": "Data Source Id"
+          },
+          "realm": {
+            "default": "live",
+            "enum": [
+              "live",
+              "demo",
+              "test"
+            ],
+            "title": "Realm",
+            "type": "string"
+          }
+        },
+        "title": "DetectIn",
+        "type": "object"
+      },
+      "DetectOut": {
+        "properties": {
+          "considered": {
+            "description": "Queries listed every day of the newer window with enough impressions.",
+            "title": "Considered",
+            "type": "integer"
+          },
+          "created": {
+            "items": {
+              "$ref": "#/components/schemas/TrendOut"
+            },
+            "title": "Created",
+            "type": "array"
+          },
+          "current_end": {
+            "format": "date",
+            "title": "Current End",
+            "type": "string"
+          },
+          "current_start": {
+            "format": "date",
+            "title": "Current Start",
+            "type": "string"
+          },
+          "data_source_id": {
+            "format": "uuid",
+            "title": "Data Source Id",
+            "type": "string"
+          },
+          "methodology": {
+            "title": "Methodology",
+            "type": "string"
+          },
+          "min_growth": {
+            "title": "Min Growth",
+            "type": "string"
+          },
+          "min_impressions": {
+            "title": "Min Impressions",
+            "type": "integer"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "partial": {
+            "description": "Of those, listed on only some days of the week before.",
+            "title": "Partial",
+            "type": "integer"
+          },
+          "previous_end": {
+            "format": "date",
+            "title": "Previous End",
+            "type": "string"
+          },
+          "previous_start": {
+            "format": "date",
+            "title": "Previous Start",
+            "type": "string"
+          },
+          "provisional": {
+            "title": "Provisional",
+            "type": "boolean"
+          },
+          "unchanged": {
+            "description": "Trends of this window already kept.",
+            "title": "Unchanged",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "data_source_id",
+          "current_start",
+          "current_end",
+          "previous_start",
+          "previous_end",
+          "provisional",
+          "considered",
+          "partial",
+          "created",
+          "unchanged",
+          "min_impressions",
+          "min_growth",
+          "methodology",
+          "notes"
+        ],
+        "title": "DetectOut",
+        "type": "object"
+      },
+      "DismissIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "DismissIn",
         "type": "object"
       },
       "DocumentLimits": {
@@ -10470,6 +10910,34 @@
           "launch"
         ],
         "title": "DraftOut",
+        "type": "object"
+      },
+      "DroppedOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "destination",
+              "proposal",
+              "source_ref"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "key",
+          "reason"
+        ],
+        "title": "DroppedOut",
         "type": "object"
       },
       "EmailCampaignIn": {
@@ -13099,6 +13567,213 @@
         "title": "Layout",
         "type": "object"
       },
+      "LinkDismissIn": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "title": "LinkDismissIn",
+        "type": "object"
+      },
+      "LinkDraftOut": {
+        "properties": {
+          "change": {
+            "$ref": "#/components/schemas/SiteChangeOut"
+          },
+          "proposal": {
+            "$ref": "#/components/schemas/LinkProposalOut"
+          }
+        },
+        "required": [
+          "proposal",
+          "change"
+        ],
+        "title": "LinkDraftOut",
+        "type": "object"
+      },
+      "LinkProposalOut": {
+        "properties": {
+          "anchor_text": {
+            "description": "The words of the source page that become the link.",
+            "title": "Anchor Text",
+            "type": "string"
+          },
+          "asked_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None when made as the page went live.",
+            "title": "Asked By"
+          },
+          "change_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Id"
+          },
+          "context": {
+            "description": "The source page's text around the anchor text.",
+            "title": "Context",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "href": {
+            "description": "The new page's path on the site.",
+            "title": "Href",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "number": {
+            "description": "The proposal's number among the new page's proposals.",
+            "title": "Number",
+            "type": "integer"
+          },
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          },
+          "shared_terms": {
+            "description": "Terms both pages' titles, headings and descriptions use.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Shared Terms",
+            "type": "array"
+          },
+          "source": {
+            "$ref": "#/components/schemas/LinkSourceOut",
+            "description": "The page that would carry the link."
+          },
+          "status": {
+            "description": "drafted: a person made it a site change draft (change_id). stale: a newer run of the proposals replaced it.",
+            "enum": [
+              "proposed",
+              "drafted",
+              "dismissed",
+              "stale"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "status",
+          "source",
+          "anchor_text",
+          "context",
+          "href",
+          "shared_terms",
+          "score",
+          "change_id",
+          "asked_by",
+          "decided_by",
+          "decided_at",
+          "note",
+          "data_realm",
+          "created_at"
+        ],
+        "title": "LinkProposalOut",
+        "type": "object"
+      },
+      "LinkSourceOut": {
+        "properties": {
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "description": "The CMS's version of the page when it was proposed.",
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "kind",
+          "path",
+          "title",
+          "version"
+        ],
+        "title": "LinkSourceOut",
+        "type": "object"
+      },
       "LogoSlot": {
         "additionalProperties": false,
         "properties": {
@@ -13844,6 +14519,178 @@
           "role"
         ],
         "title": "MembershipSummary",
+        "type": "object"
+      },
+      "MessageIn": {
+        "additionalProperties": false,
+        "properties": {
+          "page": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "pattern": "^[a-z0-9][a-z0-9/_.-]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The page path the person is on, such as budgets or website/<site id>.",
+            "title": "Page"
+          },
+          "text": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "MessageIn",
+        "type": "object"
+      },
+      "MessageOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "destination": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DestinationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dropped": {
+            "description": "What the checks took out of the reply.",
+            "items": {
+              "$ref": "#/components/schemas/DroppedOut"
+            },
+            "title": "Dropped",
+            "type": "array"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The page the person was on.",
+            "title": "Page"
+          },
+          "proposals": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalOut"
+            },
+            "title": "Proposals",
+            "type": "array"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why a reply was held or failed.",
+            "title": "Reason"
+          },
+          "reply_to_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply To Id"
+          },
+          "role": {
+            "enum": [
+              "person",
+              "assistant"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "source_refs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Refs",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "sent",
+              "pending",
+              "answered",
+              "held",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None while pending.",
+            "title": "Text"
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "status",
+          "text",
+          "reason",
+          "page",
+          "reply_to_id",
+          "destination",
+          "proposals",
+          "dropped",
+          "source_refs",
+          "created_at",
+          "finished_at"
+        ],
+        "title": "MessageOut",
         "type": "object"
       },
       "MetricValue": {
@@ -15312,6 +16159,14 @@
             "title": "Id",
             "type": "string"
           },
+          "kind": {
+            "enum": [
+              "topic",
+              "trend"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
           "objective_ids": {
             "items": {
               "format": "uuid",
@@ -15379,6 +16234,19 @@
             "title": "Topic",
             "type": "string"
           },
+          "trend_signal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The trend it was made from (kind trend).",
+            "title": "Trend Signal Id"
+          },
           "updated_at": {
             "format": "date-time",
             "title": "Updated At",
@@ -15387,6 +16255,8 @@
         },
         "required": [
           "id",
+          "kind",
+          "trend_signal_id",
           "topic",
           "description",
           "risks",
@@ -17540,6 +18410,23 @@
         "title": "PostedIn",
         "type": "object"
       },
+      "PostedOut": {
+        "properties": {
+          "message": {
+            "$ref": "#/components/schemas/MessageOut"
+          },
+          "reply": {
+            "$ref": "#/components/schemas/MessageOut",
+            "description": "Pending; poll the conversation for the answer."
+          }
+        },
+        "required": [
+          "message",
+          "reply"
+        ],
+        "title": "PostedOut",
+        "type": "object"
+      },
       "ProductIn": {
         "properties": {
           "availability": {
@@ -18103,6 +18990,48 @@
           "rationale"
         ],
         "title": "ProposalIn",
+        "type": "object"
+      },
+      "ProposalOut": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "args": {
+            "additionalProperties": true,
+            "title": "Args",
+            "type": "object"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "permission": {
+            "description": "What the person needs to confirm it.",
+            "title": "Permission",
+            "type": "string"
+          },
+          "status": {
+            "const": "proposed",
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "description": "What will happen, written in code from the args.",
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "action",
+          "args",
+          "permission",
+          "summary",
+          "status"
+        ],
+        "title": "ProposalOut",
         "type": "object"
       },
       "ProtectionOut": {
@@ -26027,6 +26956,287 @@
         "title": "TranscriptOut",
         "type": "object"
       },
+      "TrendOpportunityIn": {
+        "additionalProperties": false,
+        "properties": {
+          "audience_fit": {
+            "anyOf": [
+              {
+                "maximum": 5.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audience Fit"
+          },
+          "audience_segment_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Audience Segment Ids",
+            "type": "array"
+          },
+          "effort": {
+            "anyOf": [
+              {
+                "maximum": 5.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effort"
+          },
+          "objective_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Objective Ids",
+            "type": "array"
+          },
+          "relevance": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "A person's judgment of how relevant the trend is to the brand, 0 to 1.",
+            "title": "Relevance"
+          },
+          "risk_level": {
+            "anyOf": [
+              {
+                "maximum": 5.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Level"
+          }
+        },
+        "required": [
+          "relevance"
+        ],
+        "title": "TrendOpportunityIn",
+        "type": "object"
+      },
+      "TrendOut": {
+        "properties": {
+          "clicks": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Clicks in the newer window.",
+            "title": "Clicks"
+          },
+          "computed_at": {
+            "format": "date-time",
+            "title": "Computed At",
+            "type": "string"
+          },
+          "current_days": {
+            "description": "Days of the newer window the source listed it.",
+            "title": "Current Days",
+            "type": "integer"
+          },
+          "current_end": {
+            "format": "date",
+            "title": "Current End",
+            "type": "string"
+          },
+          "current_start": {
+            "format": "date",
+            "title": "Current Start",
+            "type": "string"
+          },
+          "current_value": {
+            "title": "Current Value",
+            "type": "integer"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "data_source_id": {
+            "format": "uuid",
+            "title": "Data Source Id",
+            "type": "string"
+          },
+          "evidence": {
+            "description": "The numbers it rests on, in words.",
+            "title": "Evidence",
+            "type": "string"
+          },
+          "growth": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "(current - previous) / previous; 1.25 is +125%.",
+            "title": "Growth"
+          },
+          "growth_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why growth is unavailable.",
+            "title": "Growth Reason"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "rising",
+              "emerging"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "measure": {
+            "const": "impressions",
+            "title": "Measure",
+            "type": "string"
+          },
+          "methodology": {
+            "title": "Methodology",
+            "type": "string"
+          },
+          "previous_clicks": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Clicks"
+          },
+          "previous_days": {
+            "title": "Previous Days",
+            "type": "integer"
+          },
+          "previous_end": {
+            "format": "date",
+            "title": "Previous End",
+            "type": "string"
+          },
+          "previous_start": {
+            "format": "date",
+            "title": "Previous Start",
+            "type": "string"
+          },
+          "previous_value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null: not listed in the previous window, which is not zero.",
+            "title": "Previous Value"
+          },
+          "provisional": {
+            "description": "The source may still revise these numbers.",
+            "title": "Provisional",
+            "type": "boolean"
+          },
+          "source": {
+            "const": "search_console",
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "new",
+              "dismissed",
+              "used"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "status_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status Reason"
+          },
+          "term": {
+            "title": "Term",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "data_source_id",
+          "term",
+          "kind",
+          "measure",
+          "current_start",
+          "current_end",
+          "previous_start",
+          "previous_end",
+          "current_value",
+          "current_days",
+          "previous_value",
+          "previous_days",
+          "growth",
+          "growth_reason",
+          "clicks",
+          "previous_clicks",
+          "provisional",
+          "methodology",
+          "status",
+          "status_reason",
+          "data_realm",
+          "computed_at",
+          "evidence"
+        ],
+        "title": "TrendOut",
+        "type": "object"
+      },
       "TriageOut": {
         "properties": {
           "agent_execution_id": {
@@ -32524,6 +33734,294 @@
         "summary": "Start Version Upload",
         "tags": [
           "assets"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/assistant/conversations": {
+      "get": {
+        "description": "The caller's own, latest message first.",
+        "operationId": "list_conversations_api_v1_orgs__org_id__brands__brand_id__assistant_conversations_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ConversationOut"
+                  },
+                  "title": "Response List Conversations Api V1 Orgs  Org Id  Brands  Brand Id  Assistant Conversations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Conversations",
+        "tags": [
+          "assistant"
+        ]
+      },
+      "post": {
+        "operationId": "start_conversation_api_v1_orgs__org_id__brands__brand_id__assistant_conversations_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Conversation",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/assistant/conversations/{conversation_id}": {
+      "get": {
+        "operationId": "get_conversation_api_v1_orgs__org_id__brands__brand_id__assistant_conversations__conversation_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Conversation",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/assistant/conversations/{conversation_id}/messages": {
+      "post": {
+        "description": "409 ``turn_in_progress`` while the last message waits for its answer, 409\n``conversation_full``, 429 ``daily_limit``.",
+        "operationId": "post_message_api_v1_orgs__org_id__brands__brand_id__assistant_conversations__conversation_id__messages_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Message",
+        "tags": [
+          "assistant"
         ]
       }
     },
@@ -48234,6 +49732,355 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/link-proposals": {
+      "get": {
+        "description": "Links proposed to a new page from other pages of its site (backlog 6.10.1), by\nnumber. They are made when the page is published and verified, and when asked.",
+        "operationId": "list_link_proposals_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__link_proposals_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Site Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "change_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Change Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LinkProposalOut"
+                  },
+                  "title": "Response List Link Proposals Api V1 Orgs  Org Id  Brands  Brand Id  Sites  Site Id  Changes  Change Id  Link Proposals Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Link Proposals",
+        "tags": [
+          "website"
+        ]
+      },
+      "post": {
+        "description": "Reads the site's pages from its CMS and proposes links to the new page again: waiting\nproposals are replaced, drafted and dismissed ones stay. Changes nothing on the site.",
+        "operationId": "propose_links_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__link_proposals_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Site Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "change_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Change Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LinkProposalOut"
+                  },
+                  "title": "Response Propose Links Api V1 Orgs  Org Id  Brands  Brand Id  Sites  Site Id  Changes  Change Id  Link Proposals Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Propose Links",
+        "tags": [
+          "website"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/link-proposals/{index}/dismiss": {
+      "post": {
+        "operationId": "dismiss_link_proposal_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__link_proposals__index__dismiss_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Site Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "change_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Change Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "index",
+            "required": true,
+            "schema": {
+              "title": "Index",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkDismissIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkProposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dismiss Link Proposal",
+        "tags": [
+          "website"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/link-proposals/{index}/draft": {
+      "post": {
+        "description": "Makes a proposal a site change draft of its source page in this person's name, with\nthe anchor text made a link to the new page; it is then checked, reviewed and published\nlike any other change. 409 ``anchor_missing``, ``already_linked``, ``change_open``,\n``page_changed``, ``already_decided``.",
+        "operationId": "draft_link_proposal_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__link_proposals__index__draft_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "site_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Site Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "change_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Change Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "index",
+            "required": true,
+            "schema": {
+              "title": "Index",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkDraftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Draft Link Proposal",
+        "tags": [
+          "website"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/numbers": {
       "get": {
         "description": "The change's page before and after it went live: two windows of 28 days, the day it\nwent live left out, from each account that reads the site's pages, side by side. A\nwindow has a value only once all its days are read. Never presented as a cause.",
@@ -50748,6 +52595,396 @@
         "summary": "Suppress",
         "tags": [
           "contacts"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/trends": {
+      "get": {
+        "description": "Newest window first, then by the newer window's impressions.",
+        "operationId": "list_trends_api_v1_orgs__org_id__brands__brand_id__trends_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "new",
+                    "dismissed",
+                    "used"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TrendOut"
+                  },
+                  "title": "Response List Trends Api V1 Orgs  Org Id  Brands  Brand Id  Trends Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Trends",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/trends/detect": {
+      "post": {
+        "description": "Compares the newest two weeks of the brand's Search Console queries (409\n``not_enough_days`` without rows on each of the 14 days). Kept once per window.",
+        "operationId": "detect_trends_api_v1_orgs__org_id__brands__brand_id__trends_detect_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DetectIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Detect Trends",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/trends/{trend_id}": {
+      "get": {
+        "operationId": "get_trend_api_v1_orgs__org_id__brands__brand_id__trends__trend_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trend_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trend Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Trend",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/trends/{trend_id}/dismiss": {
+      "post": {
+        "operationId": "dismiss_trend_api_v1_orgs__org_id__brands__brand_id__trends__trend_id__dismiss_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trend_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trend Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DismissIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dismiss Trend",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/trends/{trend_id}/opportunity": {
+      "post": {
+        "description": "Cites the trend as research (a source and a finding) and makes a ``trend``\nopportunity linked to that finding; the trend becomes ``used``.",
+        "operationId": "opportunity_from_trend_api_v1_orgs__org_id__brands__brand_id__trends__trend_id__opportunity_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trend_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trend Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrendOpportunityIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpportunityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Opportunity From Trend",
+        "tags": [
+          "opportunities"
         ]
       }
     },
@@ -53431,6 +55668,59 @@
           }
         ],
         "summary": "Set Autonomy",
+        "tags": [
+          "governance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/governance/autonomy/demotions": {
+      "get": {
+        "description": "Automatic one-level demotions, newest first (at most 100): each incident, what it\nrests on and what it lowered (AUTONOMY_POLICY.md \u00a77). Members limited to some brands\nsee those brands' only.",
+        "operationId": "list_demotions_api_v1_orgs__org_id__governance_autonomy_demotions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DemotionOut"
+                  },
+                  "title": "Response List Demotions Api V1 Orgs  Org Id  Governance Autonomy Demotions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Demotions",
         "tags": [
           "governance"
         ]

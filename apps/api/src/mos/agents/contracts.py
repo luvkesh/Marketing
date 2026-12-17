@@ -698,6 +698,78 @@ class ExternalReplyDraft(_Contract):
     claim_refs: list[str] = Field(default_factory=list, max_length=30)
     confidence: Confidence
     rationale: str = Field(min_length=3, max_length=500)
+# --- d0.assistant (the in-app assistant) -----------------------------------------------------
+
+
+class AssistantTurn(_Contract):
+    """An earlier message of the conversation, oldest first."""
+
+    role: Literal["person", "assistant"]
+    text: str = Field(min_length=1, max_length=4_000)
+
+
+class AssistantPage(_Contract):
+    """A page of the app the person's role can open (``mos.assistant.destinations``)."""
+
+    key: str = Field(min_length=1, max_length=80)
+    description: str = Field(min_length=1, max_length=400)
+    # It can show one record (a budget, a campaign) by id.
+    record: bool = False
+
+
+class AssistantArgument(_Contract):
+    name: str = Field(min_length=1, max_length=40)
+    takes: str = Field(min_length=1, max_length=200)
+
+
+class AssistantOffer(_Contract):
+    """Something the person may confirm in the chat (``mos.assistant.actions``)."""
+
+    key: str = Field(min_length=1, max_length=60)
+    description: str = Field(min_length=1, max_length=400)
+    arguments: list[AssistantArgument] = Field(default_factory=list, max_length=6)
+
+
+class AssistantTurnRequest(_Contract):
+    message: str = Field(min_length=1, max_length=2_000)
+    # The page path the person is on, such as "budgets" or "website/<site id>/seo".
+    page: str | None = Field(default=None, max_length=200)
+    history: list[AssistantTurn] = Field(default_factory=list, max_length=10)
+    role: str = Field(min_length=1, max_length=20)
+    brand_name: str = Field(min_length=1, max_length=200)
+    today: date
+    pages: list[AssistantPage] = Field(min_length=1, max_length=80)
+    actions: list[AssistantOffer] = Field(default_factory=list, max_length=20)
+
+
+class AssistantDestination(_Contract):
+    key: str = Field(min_length=1, max_length=80)
+    record_id: str | None = Field(default=None, max_length=100)
+
+
+class AssistantArg(_Contract):
+    name: str = Field(min_length=1, max_length=40)
+    value: str = Field(max_length=500)
+
+
+class AssistantProposal(_Contract):
+    """An offer from the request's actions, with its arguments as text. Code checks them and
+    writes the summary the person confirms."""
+
+    action: str = Field(min_length=1, max_length=60)
+    args: list[AssistantArg] = Field(default_factory=list, max_length=6)
+    summary: str = Field(min_length=3, max_length=200)
+
+
+class AssistantReply(_Contract):
+    """Plain words for a business owner; at most one page to open and three offers. Every
+    figure in ``text`` must be in what the tools showed (the reply's numbers guard)."""
+
+    text: str = Field(min_length=1, max_length=2_000)
+    destination: AssistantDestination | None = None
+    proposals: list[AssistantProposal] = Field(default_factory=list, max_length=3)
+    # What the reply rests on, as the tools named it ("finding:<id>", "kpi:ctr@1").
+    source_refs: list[str] = Field(default_factory=list, max_length=20)
 
 
 CONTRACTS: dict[str, type[BaseModel]] = {
@@ -727,4 +799,6 @@ CONTRACTS: dict[str, type[BaseModel]] = {
     "website.seo_proposals@1": SeoProposals,
     "community.external_reply_request@1": ExternalReplyRequest,
     "community.external_reply@1": ExternalReplyDraft,
+    "assistant.turn_request@1": AssistantTurnRequest,
+    "assistant.reply@1": AssistantReply,
 }

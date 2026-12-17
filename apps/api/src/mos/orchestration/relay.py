@@ -33,6 +33,8 @@ turned into Temporal calls:
   each adaptation once (it ends ready or escalated for people, or failed);
 - ``research.question_asked`` starts ``ResearchQuestion``, which has the research agent
   answer the question once (its findings then wait for people, or the question fails);
+- ``assistant.turn_requested`` starts ``AssistantTurn``, which has the assistant answer one
+  person's message once (answered, held or failed, for that person to read);
 - ``opportunities.suggestions_requested`` starts ``OpportunitySuggestion``, which has the
   opportunity analyst answer once (its candidates then wait for people, or the request
   fails);
@@ -119,6 +121,7 @@ from mos.orchestration.types import (
     AdDecisionRequest,
     AdOutcomesRequest,
     ApprovalWaitRequest,
+    AssistantTurnRunRequest,
     BudgetStopRequest,
     CampaignPauseRequest,
     CommunityTriageRequest,
@@ -152,6 +155,7 @@ from mos.orchestration.workflows import (
     AdDecisionWorkflow,
     AdOutcomesWorkflow,
     ApprovalWaitWorkflow,
+    AssistantTurnWorkflow,
     BudgetStopWorkflow,
     CampaignPauseWorkflow,
     CommunityTriageWorkflow,
@@ -219,6 +223,7 @@ class Relay:
             "creative.production_requested": self._start_content_production,
             "creative.adaptation_production_requested": self._start_adaptation_production,
             "research.question_asked": self._start_research_question,
+            "assistant.turn_requested": self._start_assistant_turn,
             "opportunities.suggestions_requested": self._start_opportunity_suggestion,
             "publishing.publication.scheduled": self._start_publish,
             "publishing.publication.rescheduled": self._start_publish,
@@ -395,6 +400,18 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # researched once already
             await self._client.start_workflow(
                 ResearchQuestionWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_assistant_turn(self, event: OutboxEvent) -> None:
+        request = AssistantTurnRunRequest(org_id=event.organization_id, message_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # answered once already
+            await self._client.start_workflow(
+                AssistantTurnWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

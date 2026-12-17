@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 import { approvedAdaptation, dayFromNow, marketer, planEntry } from "./studio-helpers";
 
 function brandOf(page: Page): [string, string] {
@@ -32,7 +32,7 @@ test("whatsapp broadcasts: the most it can cost is held before sending, and the 
 }) => {
   const stamp = Date.now();
   const owner = await onboard(browser, `wa-bc-${stamp}@example.test`, "Chat Co", "Main");
-  await owner.getByRole("link", { name: "Integrations" }).click();
+  await openPage(owner, "Connected accounts");
   await owner.getByLabel("Platform").selectOption({ label: "Simulated WhatsApp" });
   await owner.getByLabel("Display name").fill("Fares line");
   await owner.getByLabel("Account ID").fill(`waba-${stamp}`);
@@ -91,10 +91,10 @@ test("whatsapp broadcasts: the most it can cost is held before sending, and the 
   await expect(writer.getByTestId("recipients").getByRole("row")).toHaveCount(6);
 
   // The budget counts the lowered amount, with what was held struck through.
-  await owner.getByRole("link", { name: "Budgets" }).click();
+  await openPage(owner, "Budgets");
   await owner.getByRole("link", { name: "Messaging", exact: true }).first().click();
   await owner.waitForURL(/\/budgets\/[0-9a-f-]+$/);
-  const reservations = owner.getByRole("region", { name: "Reservations" });
+  const reservations = owner.getByRole("region", { name: "Money set aside" });
   await expect(reservations.getByText("Lowered to what can still be charged")).toBeVisible();
   await expect(reservations.getByText(held)).toBeVisible();
 

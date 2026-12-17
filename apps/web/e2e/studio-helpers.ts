@@ -12,8 +12,8 @@ export async function planEntry(page: Page, topic: string, placement: string, da
   await openPage(page, "Goals");
   await page.waitForURL(/\/objectives$/);
   await page.getByLabel("Name", { exact: true }).fill("Revenue growth");
-  await page.getByRole("button", { name: "Create objective" }).click();
-  await expect(page.getByText('Objective "Revenue growth" created.')).toBeVisible();
+  await page.getByRole("button", { name: "Add goal" }).click();
+  await expect(page.getByText('Goal "Revenue growth" added.')).toBeVisible();
   await openPage(page, "Calendar");
   await page.waitForURL(/\/calendar$/);
   const plan = page.getByRole("region", { name: "Plan an entry" });
@@ -21,8 +21,8 @@ export async function planEntry(page: Page, topic: string, placement: string, da
   await plan.getByLabel("Day").fill(day);
   await plan.getByLabel("Time").fill("10:00");
   await plan.getByLabel("Channel and format").selectOption({ label: placement });
-  await plan.getByLabel("Objective it serves").selectOption({ label: "Revenue growth" });
-  await plan.getByLabel("KPI that judges it").selectOption({ label: "Return on ad spend (attributed)" });
+  await plan.getByLabel("Goal it serves").selectOption({ label: "Revenue growth" });
+  await plan.getByLabel("Number that shows if it worked").selectOption({ label: "Return on ad spend (attributed)" });
   await plan.getByRole("button", { name: "Add to calendar" }).click();
   await expect(plan.getByText(`"${topic}" planned.`)).toBeVisible();
 }

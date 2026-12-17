@@ -40,7 +40,7 @@ test("studio: master content fails QA, is revised and approved, then adapted for
 
   await owner.goto(writer.url());
   await owner.getByRole("button", { name: "Approve content" }).click();
-  await expect(owner.getByText("This version has not passed QA, so it cannot be approved.")).toBeVisible();
+  await expect(owner.getByText("This version has not passed the checks, so it cannot be approved.")).toBeVisible();
 
   // The writer takes it back and writes version 2 from it.
   await writer.getByRole("button", { name: "Back to draft" }).click();

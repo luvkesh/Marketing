@@ -58,7 +58,7 @@ test("studio publishing: schedule to a simulated account, post one by hand, move
   // The person sees what to post, exactly as approved: the copy to paste and the media.
   const task = byHand.getByTestId("post-by-hand");
   await expect(task.getByLabel("Text")).toHaveValue("Escape to the hills this monsoon. #monsoon");
-  await expect(task.getByText("No media: text only.")).toBeVisible();
+  await expect(task.getByText("No pictures: text only.")).toBeVisible();
 
   // Marking it posted needs a link to a LinkedIn post.
   await byHand.getByLabel("Link to the post").fill("https://example.com/post/1");

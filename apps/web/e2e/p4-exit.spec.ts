@@ -17,16 +17,16 @@ async function adaptation(writer: Page, masterUrl: string, placement: string, te
   await writer.getByLabel("Text", { exact: true }).fill(text);
   await writer.getByLabel("Use Misty hills").check();
   await expect(writer.getByTestId("count-media")).toContainText("1 chosen.");
-  await writer.getByRole("button", { name: "Save adaptation" }).click();
+  await writer.getByRole("button", { name: "Save channel version" }).click();
   await writer.waitForURL(/\/studio\/adaptations\//);
-  await writer.getByRole("button", { name: "Send to QA" }).click();
+  await writer.getByRole("button", { name: "Send for checks" }).click();
   await expect(writer.getByTestId("qa-check").first()).toBeVisible();
   return writer.url();
 }
 
 async function approve(owner: Page, url: string): Promise<void> {
   await owner.goto(url);
-  await owner.getByRole("button", { name: "Approve adaptation" }).click();
+  await owner.getByRole("button", { name: "Approve channel version" }).click();
   await expect(owner.getByText("Approved for this channel.")).toBeVisible();
 }
 
@@ -60,23 +60,23 @@ test("P4 exit: brief to master content to three adaptations with assets, through
   await expect(writer.getByRole("button", { name: "Approve brief" })).toBeVisible();
   await owner.goto(writer.url());
   await owner.getByRole("button", { name: "Approve brief" }).click();
-  await expect(owner.getByText("Approved. Master content can be written for it.")).toBeVisible();
+  await expect(owner.getByText("Approved. The main version can be written now.")).toBeVisible();
 
   // Master content, through QA, approved by someone else.
   await writer.reload();
-  await writer.getByRole("link", { name: "Write master content" }).click();
-  await writer.getByLabel("Concept").fill("Cool hill towns for the monsoon.");
+  await writer.getByRole("link", { name: "Write the main version" }).click();
+  await writer.getByLabel("The idea").fill("Cool hill towns for the monsoon.");
   await writer.getByLabel("Headline").fill("Escape to the hills");
-  await writer.getByLabel("Core message").fill("The hills are a short flight away.");
-  await writer.getByLabel("Body").fill("Hill stations are a short flight away, and cool all monsoon.");
+  await writer.getByLabel("Main message").fill("The hills are a short flight away.");
+  await writer.getByLabel("Text", { exact: true }).fill("Hill stations are a short flight away, and cool all monsoon.");
   await writer.getByRole("button", { name: "Save version" }).click();
   await writer.waitForURL(/\/studio\/content\//);
   const masterUrl = writer.url();
-  await writer.getByRole("button", { name: "Send to QA" }).click();
+  await writer.getByRole("button", { name: "Send for checks" }).click();
   await expect(writer.getByTestId("qa-check").first()).toBeVisible();
   await owner.goto(masterUrl);
   await owner.getByRole("button", { name: "Approve content" }).click();
-  await expect(owner.getByText("Approved. It can now be adapted for channels.")).toBeVisible();
+  await expect(owner.getByText("Approved. Channel versions can be made now.")).toBeVisible();
 
   // Instagram: a figure no claim supports fails QA; the revision passes.
   const first = await adaptation(writer, masterUrl, "instagram/post", "Save 40% on hill flights this monsoon.");
@@ -86,10 +86,10 @@ test("P4 exit: brief to master content to three adaptations with assets, through
   await writer.getByRole("link", { name: "Edit as a new version" }).click();
   await expect(writer.getByLabel("Use Misty hills")).toBeChecked();
   await writer.getByLabel("Text", { exact: true }).fill("Cool hill stations, a short flight away. #monsoon");
-  await writer.getByRole("button", { name: "Save adaptation" }).click();
+  await writer.getByRole("button", { name: "Save channel version" }).click();
   await writer.waitForURL((url) => url.pathname.includes("/studio/adaptations/") && !first.endsWith(url.pathname));
   await expect(writer.getByRole("heading", { name: "Instagram post v2" })).toBeVisible();
-  await writer.getByRole("button", { name: "Send to QA" }).click();
+  await writer.getByRole("button", { name: "Send for checks" }).click();
   await expect(qa.getByTestId("qa-check").first()).toBeVisible();
   await expect(qa.getByText("failed")).toHaveCount(0);
   const instagram = writer.url();

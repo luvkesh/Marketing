@@ -2,6 +2,7 @@ import { Badge, Button, Card, Field, Input, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { GlossaryTerm } from "@/components/glossary-term";
 import { QaPanel } from "@/components/qa-panel";
 import { api, data } from "@/lib/api";
 import { placement } from "@/lib/calendar";
@@ -53,7 +54,7 @@ export default async function MasterContentPage({
     <>
       <PageHeader
         title={master.headline}
-        description={`Master content v${master.version} for "${brief.topic}" · written by ${master.author_type === "agent" ? "the copywriter agent" : "a person"}`}
+        description={`Main version ${master.version} for "${brief.topic}" · written by ${master.author_type === "agent" ? "the AI writer" : "a person"}`}
         actions={<Badge tone={CONTENT_TONE[master.status] ?? "neutral"}>{STATUS_LABEL[master.status] ?? master.status}</Badge>}
       />
       <p className="mb-4 text-[13px]">
@@ -64,26 +65,26 @@ export default async function MasterContentPage({
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
         <div className="flex flex-col gap-6">
           <Card className="flex flex-col gap-3" data-testid="master-detail">
-            {master.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+            {master.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
             <section>
-              <h2 className="text-[13px] font-medium text-fg-muted">Concept</h2>
+              <h2 className="text-[13px] font-medium text-fg-muted">The idea</h2>
               <p className="whitespace-pre-line">{master.concept}</p>
             </section>
             <section>
-              <h2 className="text-[13px] font-medium text-fg-muted">Core message</h2>
+              <h2 className="text-[13px] font-medium text-fg-muted">Main message</h2>
               <p className="whitespace-pre-line">{master.core_message}</p>
             </section>
             <section>
-              <h2 className="text-[13px] font-medium text-fg-muted">Body</h2>
+              <h2 className="text-[13px] font-medium text-fg-muted">Text</h2>
               <p className="whitespace-pre-line">{master.body}</p>
             </section>
             {master.cta ? (
               <p>
-                <span className="text-[13px] font-medium text-fg-muted">Call to action:</span> {master.cta}
+                <span className="text-[13px] font-medium text-fg-muted">What readers should do:</span> {master.cta}
               </p>
             ) : null}
             <section>
-              <h2 className="text-[13px] font-medium text-fg-muted">Claims used</h2>
+              <h2 className="text-[13px] font-medium text-fg-muted">Approved statements used</h2>
               {master.claims.length ? (
                 <ul className="list-disc pl-5">
                   {master.claims.map((c) => (
@@ -96,17 +97,19 @@ export default async function MasterContentPage({
             </section>
             {master.decision_note ? (
               <p className="text-[13px]">
-                <span className="font-medium">Decision note:</span> {master.decision_note}
+                <span className="font-medium">Reviewer's note:</span> {master.decision_note}
               </p>
             ) : null}
           </Card>
           {master.status === "approved" || adaptations.length ? (
             <Card className="flex flex-col gap-3" data-testid="adaptations">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="font-medium">Channel adaptations</h2>
+                <h2 className="font-medium">
+                  <GlossaryTerm id="adaptation">Channel versions</GlossaryTerm>
+                </h2>
                 {master.status === "approved" ? (
                   <Button asChild size="sm">
-                    <Link href={`${base}/content/${master.id}/adapt`}>Adapt for a channel</Link>
+                    <Link href={`${base}/content/${master.id}/adapt`}>Make a channel version</Link>
                   </Button>
                 ) : null}
               </div>
@@ -115,14 +118,14 @@ export default async function MasterContentPage({
                   {adaptations.map((a) => (
                     <li key={a.id} className="flex items-center justify-between gap-2" data-testid="adaptation">
                       <Link className="text-accent hover:underline" href={`${base}/adaptations/${a.id}`}>
-                        {placement(a)} v{a.version}
+                        {placement(a)}, version {a.version}
                       </Link>
                       <Badge tone={CONTENT_TONE[a.status] ?? "neutral"}>{STATUS_LABEL[a.status] ?? a.status}</Badge>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-[13px] text-fg-muted">None yet. Each channel format gets its own copy and media.</p>
+                <p className="text-[13px] text-fg-muted">None yet. Each channel and format gets its own text and pictures.</p>
               )}
             </Card>
           ) : null}
@@ -132,9 +135,9 @@ export default async function MasterContentPage({
             <h2 className="font-medium">Decision</h2>
             {master.status === "draft" ? (
               <>
-                <ActionForm action={move("in_qa")} submitLabel="Send to QA">
+                <ActionForm action={move("in_qa")} submitLabel="Send for checks">
                   <p className="text-[13px] text-fg-muted">
-                    QA runs the brand&apos;s checks at once. Someone with approval rights who did not write it decides.
+                    The brand&apos;s checks run at once. Someone who can approve, and who did not write it, decides.
                   </p>
                 </ActionForm>
                 <Button asChild variant="secondary">
@@ -162,7 +165,7 @@ export default async function MasterContentPage({
               </>
             ) : null}
             {master.status === "approved" ? (
-              <p className="text-[13px] text-fg-muted">Approved. It can now be adapted for channels.</p>
+              <p className="text-[13px] text-fg-muted">Approved. Channel versions can be made now.</p>
             ) : null}
             {(master.status === "approved" || master.status === "rejected") && !open ? (
               <Button asChild variant="secondary">
@@ -183,10 +186,10 @@ export default async function MasterContentPage({
                 {versions.map((v) => (
                   <li key={v.id} className="flex items-center justify-between gap-2">
                     {v.id === master.id ? (
-                      <span className="font-medium">v{v.version}</span>
+                      <span className="font-medium">Version {v.version}</span>
                     ) : (
                       <Link className="text-accent hover:underline" href={`${base}/content/${v.id}`}>
-                        v{v.version}
+                        Version {v.version}
                       </Link>
                     )}
                     <Badge tone={CONTENT_TONE[v.status] ?? "neutral"}>{STATUS_LABEL[v.status] ?? v.status}</Badge>

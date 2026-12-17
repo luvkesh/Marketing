@@ -137,8 +137,8 @@ export default async function AdaptationPage({
   return (
     <>
       <PageHeader
-        title={`${placement(adaptation)} v${adaptation.version}`}
-        description={`${mode} · written by ${adaptation.author_type === "agent" ? "the social writer agent" : "a person"}`}
+        title={`${placement(adaptation)}, version ${adaptation.version}`}
+        description={`${mode} · written by ${adaptation.author_type === "agent" ? "the AI social media writer" : "a person"}`}
         actions={
           <Badge tone={CONTENT_TONE[adaptation.status] ?? "neutral"}>{STATUS_LABEL[adaptation.status] ?? adaptation.status}</Badge>
         }
@@ -151,7 +151,7 @@ export default async function AdaptationPage({
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
         <div className="flex flex-col gap-6">
           <Card className="flex flex-col gap-3" data-testid="adaptation-detail">
-            {adaptation.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+            {adaptation.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
             {copy.length === 0 ? <p className="text-fg-muted">No copy.</p> : null}
             {copy.map(([field, value]) => (
               <section key={field}>
@@ -171,13 +171,13 @@ export default async function AdaptationPage({
             ))}
             {adaptation.decision_note ? (
               <p className="text-[13px]">
-                <span className="font-medium">Decision note:</span> {adaptation.decision_note}
+                <span className="font-medium">Reviewer's note:</span> {adaptation.decision_note}
               </p>
             ) : null}
           </Card>
           {adaptation.asset_version_ids.length ? (
             <Card className="flex flex-col gap-3">
-              <h2 className="font-medium">Media, in order</h2>
+              <h2 className="font-medium">Pictures and videos, in order</h2>
               <ol className="grid grid-cols-2 gap-3 md:grid-cols-4">
                 {adaptation.asset_version_ids.map((id, i) => (
                   <li key={id} className="flex flex-col gap-1 text-[12px]">
@@ -203,9 +203,9 @@ export default async function AdaptationPage({
             <h2 className="font-medium">Decision</h2>
             {adaptation.status === "draft" ? (
               <>
-                <ActionForm action={move("in_qa")} submitLabel="Send to QA">
+                <ActionForm action={move("in_qa")} submitLabel="Send for checks">
                   <p className="text-[13px] text-fg-muted">
-                    QA checks the format&apos;s limits, the media and their licences, claims and disclosures at once.
+                    The checks look at the format&apos;s limits, the pictures and the right to use them, approved statements and small print at once.
                   </p>
                 </ActionForm>
                 <Button asChild variant="secondary">
@@ -215,7 +215,7 @@ export default async function AdaptationPage({
             ) : null}
             {adaptation.status === "in_qa" ? (
               <>
-                <ActionForm action={move("approved")} submitLabel="Approve adaptation">
+                <ActionForm action={move("approved")} submitLabel="Approve channel version">
                   <Field id="approve-note" label="Note (optional)">
                     <Input id="approve-note" name="note" maxLength={2000} />
                   </Field>
@@ -291,10 +291,10 @@ export default async function AdaptationPage({
                 {versions.map((v) => (
                   <li key={v.id} className="flex items-center justify-between gap-2">
                     {v.id === adaptation.id ? (
-                      <span className="font-medium">v{v.version}</span>
+                      <span className="font-medium">Version {v.version}</span>
                     ) : (
                       <Link className="text-accent hover:underline" href={`${base}/adaptations/${v.id}`}>
-                        v{v.version}
+                        Version {v.version}
                       </Link>
                     )}
                     <Badge tone={CONTENT_TONE[v.status] ?? "neutral"}>{STATUS_LABEL[v.status] ?? v.status}</Badge>

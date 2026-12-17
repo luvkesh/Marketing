@@ -21,6 +21,7 @@ test("studio: a marketer starts and submits a brief, and someone else approves i
   await expect(detail.getByText("Cool weather all season")).toBeVisible();
   await expect(detail.getByText("Plan your trip")).toBeVisible();
 
+  await writer.getByRole("button", { name: "Due date and notes" }).click();
   await writer.getByLabel("Notes").fill("Lead with Munnar.");
   await writer.getByRole("button", { name: "Save brief" }).click();
   await expect(writer.getByText("Brief saved.")).toBeVisible();
@@ -38,7 +39,7 @@ test("studio: a marketer starts and submits a brief, and someone else approves i
   await row.getByRole("link", { name: "Monsoon hill stations" }).click();
   await owner.getByLabel("Note (optional)").fill("Good to go.");
   await owner.getByRole("button", { name: "Approve brief" }).click();
-  await expect(owner.getByText("Approved. Master content can be written for it.")).toBeVisible();
-  await expect(owner.getByText("Decision note:")).toBeVisible();
+  await expect(owner.getByText("Approved. The main version can be written now.")).toBeVisible();
+  await expect(owner.getByText("Reviewer's note:")).toBeVisible();
   await expect(owner.getByText("Good to go.")).toBeVisible();
 });

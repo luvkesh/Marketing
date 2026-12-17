@@ -22,6 +22,7 @@ from mos.measurement import models as measurement_models
 from mos.model_gateway import models as model_gateway_models
 from mos.objectives import models as objectives_models
 from mos.opportunities import models as opportunities_models
+from mos.optimization import models as optimization_models
 from mos.outbox import models as outbox_models
 from mos.planning import models as planning_models
 from mos.publishing import models as publishing_models
@@ -55,6 +56,7 @@ __all__ = [
     "model_gateway_models",
     "objectives_models",
     "opportunities_models",
+    "optimization_models",
     "outbox_models",
     "planning_models",
     "publishing_models",

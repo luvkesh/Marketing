@@ -6,8 +6,8 @@ money is split from the order's net value when read) and ``attribution_setting``
 share of orders with a touchpoint an even split needs). Touchpoints and records are
 append-only for the app role. Expand only.
 
-Revision ID: 0101
-Revises: 0100
+Revision ID: 0103
+Revises: 0102
 """
 
 import sqlalchemy as sa
@@ -15,8 +15,8 @@ from alembic import op
 
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
-revision = "0101"
-down_revision = "0100"
+revision = "0103"
+down_revision = "0102"
 branch_labels = None
 depends_on = None
 

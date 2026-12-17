@@ -38,6 +38,13 @@ Keys stay the same over every attempt, so ad groups and ads are found again by t
 their names like campaigns. A connector uploads the creative's images first (Meta: ad
 images, by hash; Google: image assets), makes everything paused, reads it back and only
 then turns it on.
+
+``ads.creative_swap``: ``{"campaign_ref", "ad_group_ref", "replaces_ref", "ad"}``: a new
+ad with approved creative in the ad group, made paused, read back and turned on, then the
+ad it replaces paused (Meta's ad creatives take no new content once made). It spends
+nothing new: the campaign's budget and its cap stay as the launch reserved them.
+``ads.audience_change``: ``{"campaign_ref", "ad_group_ref", "audience"}``: the ad group's
+whole audience replaced, read back as asked; it spends nothing new either.
 """
 
 import hashlib
@@ -66,7 +73,9 @@ CREATE: Final = "ads.create_campaign"
 BUDGET: Final = "ads.budget_change"
 PAUSE: Final = "ads.pause"
 RESUME: Final = "ads.resume"
-ACTIONS: Final = (CREATE, BUDGET, PAUSE, RESUME)
+CREATIVE: Final = "ads.creative_swap"
+AUDIENCE: Final = "ads.audience_change"
+ACTIONS: Final = (CREATE, BUDGET, PAUSE, RESUME, CREATIVE, AUDIENCE)
 SPEND: Final = "campaign_spend"
 MAX_NAME: Final = 200
 MAX_DAYS: Final = 366
@@ -464,3 +473,35 @@ def read_groups(payload: Mapping[str, Any]) -> tuple[AdGroupIn | None, AdIn | No
     if ad is not None and group is None:
         raise PermanentError("an ad is made in an ad group")
     return group, ad
+
+
+@dataclass(frozen=True)
+class CreativeSwap:
+    campaign_ref: str
+    ad_group_ref: str
+    replaces_ref: str
+    ad: AdIn
+
+
+@dataclass(frozen=True)
+class AudienceChange:
+    campaign_ref: str
+    ad_group_ref: str
+    audience: Audience
+
+
+def read_creative_swap(payload: Mapping[str, Any]) -> CreativeSwap:
+    return CreativeSwap(
+        _text(payload, "campaign_ref", 200),
+        _text(payload, "ad_group_ref", 200),
+        _text(payload, "replaces_ref", 200),
+        read_ad(payload.get("ad")),
+    )
+
+
+def read_audience_change(payload: Mapping[str, Any]) -> AudienceChange:
+    return AudienceChange(
+        _text(payload, "campaign_ref", 200),
+        _text(payload, "ad_group_ref", 200),
+        read_audience(payload.get("audience")),
+    )

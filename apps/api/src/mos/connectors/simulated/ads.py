@@ -602,11 +602,54 @@ class _SimulatedAds:
                 raise PermanentError("the campaign's last day has passed")
             self._turn(c, on=action.action_type == ads.RESUME)
             return ExecutionResult("succeeded", c.ref, self._changed_body(c))
+        if action.action_type == ads.CREATIVE:
+            return self._swap(a, action)
+        if action.action_type == ads.AUDIENCE:
+            return self._retarget(a, action)
         raise PermanentError(f"{action.action_type} is not built for the twin yet")
+
+    def _group(self, a: _AdAccount, campaign_ref: str, group_ref: str) -> tuple[_Campaign, _Group]:
+        c = self._find(a, campaign_ref)
+        g = next((x for x in c.groups if x.ref == group_ref and x.status != "removed"), None)
+        if g is None:
+            raise PermanentError("no such ad group in the campaign")
+        return c, g
+
+    def _swap(self, a: _AdAccount, action: ApprovedAction) -> ExecutionResult:
+        """A new ad with the new creative, made paused, read back and turned on; then the ad
+        it replaces paused (Meta's creatives take no new content once made)."""
+        swap = ads.read_creative_swap(action.payload)
+        c, g = self._group(a, swap.campaign_ref, swap.ad_group_ref)
+        if c.objective not in self.rules.ad_objectives:
+            raise PermanentError(f"{self.rules.name} makes no ads for {c.objective} here")
+        old = next((x for x in g.ads if x.ref == swap.replaces_ref), None)
+        if old is None:
+            raise PermanentError("the ad it replaces is not in the ad group")
+        new = self._make_ad(a, c, g, swap.ad)
+        read = next(r for r in self._groups_read(a, c) if r.ref == g.ref)
+        made = next((x for x in read.ads if x.ref == new.ref), None)
+        if made is None or len(made.image_refs) != len(swap.ad.creative.images):
+            return ExecutionResult("failed", new.ref, _dump({"id": new.ref}), "read back differs")
+        new.status = "active"
+        if old.status != "removed":
+            old.status = "paused"
+        return ExecutionResult("succeeded", new.ref, _dump({"id": new.ref}))
+
+    def _retarget(self, a: _AdAccount, action: ApprovedAction) -> ExecutionResult:
+        change = ads.read_audience_change(action.payload)
+        c, g = self._group(a, change.campaign_ref, change.ad_group_ref)
+        refused = ads.audience_refusals(self.rules, change.audience)
+        if refused:
+            raise PermanentError("; ".join(refused))
+        g.audience = change.audience
+        return ExecutionResult("succeeded", g.ref, self._changed_body(c))
 
     async def find_made(self, account: Account, action: ApprovedAction) -> ExecutionResult | None:
         a = self._open(account)
         listed = self._read_campaigns(self._campaigns_body(a), a.currency)
+        if action.action_type in (ads.CREATIVE, ads.AUDIENCE):
+            ref = self._changed_ref(a, action)
+            return None if ref is None else ExecutionResult("succeeded", ref, _dump({"id": ref}))
         if action.action_type == ads.CREATE:
             tag = ads.tag(str(action.payload.get("campaign_key", "")))
             found = next((r for r in listed if r.tag == tag and r.status != "removed"), None)
@@ -635,6 +678,26 @@ class _SimulatedAds:
         c = self._find(a, read.ref)
         return self._groups_as_asked(self._groups_read(a, c), group, ad, status)
 
+    def _changed_ref(self, a: _AdAccount, action: ApprovedAction) -> str | None:
+        """A creative swap's new ad, or the changed ad group, once it reads as asked."""
+        campaign_ref = str(action.payload.get("campaign_ref", ""))
+        group_ref = str(action.payload.get("ad_group_ref", ""))
+        c = next((x for x in a.campaigns if x.ref == campaign_ref), None)
+        if c is None:
+            return None
+        read = next((g for g in self._groups_read(a, c) if g.ref == group_ref), None)
+        if read is None:
+            return None
+        if action.action_type == ads.AUDIENCE:
+            asked = ads.read_audience_change(action.payload).audience
+            return read.ref if ads.read_audience(read.audience) == asked else None
+        swap = ads.read_creative_swap(action.payload)
+        new = next((x for x in read.ads if x.tag == ads.tag(swap.ad.key)), None)
+        old = next((x for x in read.ads if x.ref == swap.replaces_ref), None)
+        if new is None or new.status != "active" or (old is not None and old.status == "active"):
+            return None
+        return new.ref
+
     def _account_of(self, campaign_ref: str) -> str:
         return next(
             k for k, a in self._accounts.items() if any(c.ref == campaign_ref for c in a.campaigns)
@@ -644,6 +707,11 @@ class _SimulatedAds:
         self, account: Account, action: ApprovedAction, result: ExecutionResult
     ) -> Verification:
         a = self._open(account)
+        if action.action_type in (ads.CREATIVE, ads.AUDIENCE):
+            ref = self._changed_ref(a, action)
+            if ref is None or ref != result.platform_ref:
+                return Verification(False, "the ad group does not read as asked")
+            return Verification(True, f"{self.rules.name} reads the ad group as asked")
         listed = self._read_campaigns(self._campaigns_body(a), a.currency)
         read = next((r for r in listed if r.ref == result.platform_ref), None)
         if read is None:

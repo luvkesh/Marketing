@@ -1,4 +1,5 @@
-"""Changes to a running paid campaign as decisions (backlog 7.4.3: pause, resume, budget).
+"""Changes to a running paid campaign as decisions (backlog 7.4.3: pause, resume, budget,
+creative and audience).
 
 A person with ``ads.manage`` decides to pause an active campaign or to turn a paused one on
 again. Like its launch, the decision states why (a rationale), what it rests on (data refs
@@ -31,6 +32,15 @@ and replaces the old one from its first day. ``payload.budget.change_percent`` (
 the change, rounded up) is there for policy rules. A lost answer is found by reading the
 campaign before anything is sent again (``execution.settle``), so its hold is never held
 twice.
+
+A creative swap (``ads.creative_swap``) puts a new ad with other approved creative (its QA
+passed) in the campaign's ad group and pauses the one it replaces: Meta's ad creatives take
+no new content once made, so a new creative is a new ad. An audience change
+(``ads.audience_change``) replaces the ad group's whole audience, refused where the
+platform does not take it. Neither is made while the platform learns, and neither spends
+anything new: the campaign's budget and cap stay as its launch reserved them, so neither
+states a spend (like a resume). Each is read back on the platform; what it read is stored
+(``groups.record``): the new ad is the decision's, and the old one names it.
 """
 
 import json
@@ -44,9 +54,9 @@ from pydantic import Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from mos.ads import budget_stops, campaigns, launch
+from mos.ads import budget_stops, campaigns, groups, launch
 from mos.ads import routine as ad_routine
-from mos.ads.models import MAX_BUDGET_MINOR, AdCampaign, AdDecision
+from mos.ads.models import MAX_BUDGET_MINOR, AdCampaign, AdDecision, Advertisement
 from mos.audit import service as audit
 from mos.connectors import ads as ad_rules
 from mos.connectors.ratelimit import RateLimiter
@@ -62,6 +72,8 @@ from mos.connectors.sdk import (
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.storage import ObjectStore
+from mos.creative import adaptations
+from mos.creative import qa as creative_qa
 from mos.governance import execution, routine
 from mos.governance import service as gateway
 from mos.governance.gateway import Requester
@@ -78,7 +90,12 @@ ACTIONS: Final = {
     "pause": ad_rules.PAUSE,
     "resume": ad_rules.RESUME,
     "budget_change": ad_rules.BUDGET,
+    "creative_swap": ad_rules.CREATIVE,
+    "audience_change": ad_rules.AUDIENCE,
 }
+# Changes to an ad group: they spend nothing new (the campaign's budget and cap stay as
+# its launch reserved them) and are not made while the platform learns.
+GROUP_KINDS: Final = frozenset({"creative_swap", "audience_change"})
 REQUESTED: Final = "ads.decision.requested"
 MAX_ATTEMPTS: Final = 5
 RATE_LIMIT_FLOOR: Final = 30.0
@@ -86,13 +103,19 @@ UNKNOWN_WAIT: Final = 30.0
 
 
 class DecisionChangeIn(campaigns.DecisionIn):
-    kind: Literal["pause", "resume", "budget_change"]
+    kind: Literal["pause", "resume", "budget_change", "creative_swap", "audience_change"]
     version: int = Field(ge=1, description="The campaign's version read.")
     budget_minor: int | None = Field(
         default=None,
         gt=0,
         le=MAX_BUDGET_MINOR,
         description="A budget change: the new budget, of the campaign's kind (daily or total).",
+    )
+    adaptation_id: UUID | None = Field(
+        default=None, description="A creative swap: the approved creative its new ad shows."
+    )
+    audience: campaigns.AudienceIn | None = Field(
+        default=None, description="An audience change: the ad group's whole new audience."
     )
 
 
@@ -153,6 +176,18 @@ def payload_of(c: AdCampaign, d: AdDecision, rules: Ads, today: date) -> dict[st
     }
 
 
+async def group_payload(session: AsyncSession, c: AdCampaign, d: AdDecision) -> dict[str, Any]:
+    """A creative swap's or audience change's action (``mos.connectors.ads``)."""
+    out: dict[str, Any] = {"campaign_ref": c.platform_ref, "ad_group_ref": d.change["ad_group_ref"]}
+    if d.kind == "audience_change":
+        return out | {"audience": d.change["audience"]}
+    creative = await groups.creative_of(session, c, UUID(d.change["adaptation_id"]))
+    return out | {
+        "replaces_ref": d.change["replaces_ref"],
+        "ad": {"key": d.change["ad_key"], "name": c.name, "creative": creative},
+    }
+
+
 async def _event(
     session: AsyncSession, ctx: OrgContext, c: AdCampaign, d: AdDecision, kind: str
 ) -> None:
@@ -206,6 +241,11 @@ async def _ask(
     d.requests += 1
     target = launch.target_of(c, account) | {"ad_decision_id": str(d.id)}
     rules = campaigns.rules_of(account)
+    payload = (
+        await group_payload(session, c, d)
+        if d.kind in GROUP_KINDS
+        else payload_of(c, d, rules, _today(c))
+    )
     submitted = await gateway.submit(
         session,
         person,
@@ -214,7 +254,7 @@ async def _ask(
             action_type=ACTIONS[d.kind],
             department=launch.DEPARTMENT,
             idempotency_key=attempt_key(d),
-            payload=payload_of(c, d, rules, _today(c)),
+            payload=payload,
             channel=c.channel,
             target_ref=target,
         ),
@@ -349,6 +389,12 @@ async def _executed(session: AsyncSession, ctx: OrgContext, c: AdCampaign, d: Ad
     elif d.kind == "resume":
         c.status, c.reason = "active", None
         kind = "ads.campaign.resumed"
+    elif d.kind == "creative_swap":
+        data = {"adaptation_id": d.change["adaptation_id"], "replaces": d.change["replaces_ad_id"]}
+        kind = "ads.campaign.creative_swapped"
+    elif d.kind == "audience_change":
+        data = {"audience": d.change["audience"]}
+        kind = "ads.campaign.audience_changed"
     else:
         data = {"previous_minor": c.budget_minor, "budget_minor": d.change["budget_minor"]}
         c.budget_minor = int(d.change["budget_minor"])
@@ -375,13 +421,38 @@ async def _in_flight(session: AsyncSession, c: AdCampaign) -> AdDecision | None:
     return found
 
 
-def _can(c: AdCampaign, kind: str, budget_minor: int | None) -> None:
+def _can(
+    c: AdCampaign,
+    kind: str,
+    budget_minor: int | None,
+    adaptation_id: UUID | None = None,
+    audience: "campaigns.AudienceIn | None" = None,
+) -> None:
     if (kind == "budget_change") != (budget_minor is not None):
         raise ProblemError(
             422,
             "validation_failed",
             "a budget change states budget_minor, and only a budget change does",
         )
+    if (kind == "creative_swap") != (adaptation_id is not None):
+        raise ProblemError(
+            422,
+            "validation_failed",
+            "a creative swap states adaptation_id, and only a creative swap does",
+        )
+    if (kind == "audience_change") != (audience is not None):
+        raise ProblemError(
+            422,
+            "validation_failed",
+            "an audience change states audience, and only an audience change does",
+        )
+    if kind in GROUP_KINDS:
+        if c.status not in ("active", "paused"):
+            raise ProblemError(
+                409, "not_running", f"only a running campaign's ads change; it is {c.status}"
+            )
+        if c.last_day < _today(c):
+            raise ProblemError(409, "campaign_ended", "the campaign's last day has passed")
     if kind == "budget_change":
         if c.status not in ("active", "paused"):
             raise ProblemError(
@@ -405,16 +476,107 @@ def _can(c: AdCampaign, kind: str, budget_minor: int | None) -> None:
     launch.changeable(c, kind)
 
 
+async def _group_change(
+    session: AsyncSession, brand_id: UUID, c: AdCampaign, body: DecisionChangeIn, rules: Ads
+) -> dict[str, Any]:
+    """What a creative swap or an audience change changes, checked before it is asked."""
+    made = await groups.of_campaign(session, c.id)
+    found = next(((g, ads) for g, ads in made if g.status != "removed"), None)
+    if found is None:
+        raise ProblemError(
+            409, "no_ad_group", "the campaign has no ad group made here (none was built for it)"
+        )
+    group, listed = found
+    out: dict[str, Any] = {"ad_group_id": str(group.id), "ad_group_ref": group.platform_ref}
+    if body.audience is not None:
+        groups.check_audience(rules, body.audience.model_dump())
+        audience = groups.stored(body.audience.model_dump())
+        if audience == groups.stored(group.audience):
+            raise ProblemError(422, "audience_unchanged", "that is the audience it reaches now")
+        return out | {"audience": audience, "previous": dict(group.audience)}
+    assert body.adaptation_id is not None  # noqa: S101 (_can)
+    if c.objective not in rules.ad_objectives:
+        raise ProblemError(
+            409, "ads_not_built", f"{rules.name} ads for {c.objective} are not made here yet"
+        )
+    current = next((a for a in reversed(listed) if a.replaced_by_id is None), None)
+    if current is None:
+        raise ProblemError(409, "no_ad", "the ad group has no ad made here to replace")
+    adaptation = await adaptations.get(session, brand_id, body.adaptation_id)
+    approved = adaptation.status == "approved" and await creative_qa.passed(
+        session, "channel_adaptation", adaptation.id
+    )
+    if not approved:
+        raise ProblemError(
+            409, "creative_not_approved", "the creative is not approved with its QA passed"
+        )
+    if adaptation.id == current.adaptation_id:
+        raise ProblemError(422, "creative_unchanged", "the ad shows that creative now")
+    problem = await groups.creative_problem(session, adaptation)
+    if problem is not None:
+        raise ProblemError(409, "creative_not_usable", problem)
+    return out | {
+        "adaptation_id": str(adaptation.id),
+        "previous_adaptation_id": str(current.adaptation_id),
+        "replaces_ad_id": str(current.id),
+        "replaces_ref": current.platform_ref,
+        "ad_key": groups.ad_key(c, len(listed) + 1),
+    }
+
+
+async def _record_change(
+    session: AsyncSession,
+    ctx: OrgContext,
+    c: AdCampaign,
+    d: AdDecision,
+    account: IntegrationAccount,
+    limiter: RateLimiter | None,
+    credentials: CredentialAccess | None,
+) -> None:
+    """Store the ad group as the platform reads it after a creative swap or an audience
+    change: the new ad (this decision's, showing its creative) and whom it replaced."""
+    try:
+        reads = await groups.read(session, ctx, c, account, limiter, credentials)
+    except ProblemError:
+        return  # read again with the next change or refresh
+    adaptation = UUID(d.change["adaptation_id"]) if d.kind == "creative_swap" else None
+    await groups.record(session, ctx, c, reads, d.id, adaptation)
+    if d.kind != "creative_swap":
+        return
+    new = await session.scalar(
+        select(Advertisement).where(Advertisement.ad_key == d.change["ad_key"])
+    )
+    old = await session.get(Advertisement, UUID(d.change["replaces_ad_id"]))
+    if new is not None and old is not None:
+        old.replaced_by_id = new.id
+        await session.flush()
+        await audit.record(
+            session,
+            ctx,
+            "ads.ad.replaced",
+            "advertisement",
+            old.id,
+            {"replaced_by": str(new.id), "ad_decision_id": str(d.id)},
+        )
+
+
 def check_state(c: AdCampaign, kind: str, budget_minor: int | None) -> None:
     """Whether the campaign's state allows the decision now (the paid media agent's
     proposals are checked again when it answers)."""
     _can(c, kind, budget_minor)
 
 
-async def _ready(session: AsyncSession, c: AdCampaign, kind: str, budget_minor: int | None) -> None:
+async def _ready(
+    session: AsyncSession,
+    c: AdCampaign,
+    kind: str,
+    budget_minor: int | None,
+    adaptation_id: UUID | None = None,
+    audience: "campaigns.AudienceIn | None" = None,
+) -> None:
     """What every decision checks before it is asked of the gateway: the campaign's state
     allows it, no hard budget holds a resume back and nothing else is in flight."""
-    _can(c, kind, budget_minor)
+    _can(c, kind, budget_minor, adaptation_id, audience)
     if kind == "resume" and (held := await budget_stops.holding(session, c)) is not None:
         last = held.stop.window_end - timedelta(days=1)
         raise ProblemError(
@@ -449,8 +611,10 @@ async def request(
     ``people_only``; 409 ``version_conflict``, ``not_active``, ``not_paused``,
     ``campaign_ended``, ``not_running``, ``learning_period``, ``decision_in_flight``,
     ``integration_not_connected``, ``budget_reached`` (a resume under a hard budget its
-    spend reached, 7.5.2); 422 ``unknown_kpi``, ``unknown_data_ref``,
-    ``budget_unchanged``. One the gateway refuses is ``rejected``."""
+    spend reached, 7.5.2), ``no_ad_group``, ``no_ad``, ``ads_not_built``,
+    ``creative_not_approved``, ``creative_not_usable``; 422 ``unknown_kpi``,
+    ``unknown_data_ref``, ``budget_unchanged``, ``creative_unchanged``,
+    ``audience_unchanged``, ``audience_not_offered``. One the gateway refuses is ``rejected``."""
     if ctx.actor_type != "user" or ctx.user_id is None:
         raise ProblemError(403, "people_only", "a person decides this for now")
     c = await campaigns.get(session, brand_id, campaign_id)
@@ -462,24 +626,25 @@ async def request(
             "the campaign changed since it was read",
             {"version": c.version},
         )
-    await _ready(session, c, body.kind, body.budget_minor)
+    await _ready(session, c, body.kind, body.budget_minor, body.adaptation_id, body.audience)
     campaigns.known_kpi(body.expected_outcome.kpi_key)
     await campaigns.check_refs(session, brand_id, body.data_refs)
     account = await _connected(session, c)
+    change: dict[str, Any] = {}
+    if body.budget_minor is not None:
+        change = {
+            "budget_kind": c.budget_kind,
+            "previous_minor": c.budget_minor,
+            "budget_minor": body.budget_minor,
+        }
+    elif body.kind in GROUP_KINDS:
+        change = await _group_change(session, brand_id, c, body, campaigns.rules_of(account))
     d = AdDecision(
         organization_id=ctx.org_id,
         brand_id=brand_id,
         ad_campaign_id=c.id,
         kind=body.kind,
-        change=(
-            {
-                "budget_kind": c.budget_kind,
-                "previous_minor": c.budget_minor,
-                "budget_minor": body.budget_minor,
-            }
-            if body.budget_minor is not None
-            else {}
-        ),
+        change=change,
         rationale=body.rationale,
         data_refs=body.data_refs,
         expected_outcome=body.expected_outcome.model_dump(exclude_none=True),
@@ -774,6 +939,8 @@ async def attempt(
     rules = campaigns.rules_of(account)
     if ran.status == "succeeded" and ran.verified:
         await _executed(session, ctx, c, d)
+        if d.kind in GROUP_KINDS:
+            await _record_change(session, ctx, c, d, account, limiter, credentials)
         return state_of(d)
     if ran.status == "succeeded":
         detail = ran.verification_detail or "not verified"

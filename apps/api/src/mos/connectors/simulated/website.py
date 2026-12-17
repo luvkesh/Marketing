@@ -38,6 +38,12 @@ Webflow list new pages themselves; the product never writes a sitemap), read bac
 name, a summary, and a ``## Pages`` list of ``- [title](url): summary``); a new page sent
 with ``llms_txt`` true is added to it in the same execution, and taken out again when it is
 unpublished.
+
+``website.indexnow_notify`` (payload ``key``, ``urls``): the twin puts the site's IndexNow
+key file at ``/<key>.txt`` (kept from then on) and sends the URLs through the real
+``IndexNowClient`` to a twin endpoint (``simulated.indexnow``), which reads the key file
+back from this site. ``indexnow_rejected``: the CMS does not keep the key file, so the
+endpoint answers 403; ``indexnow_down``: the endpoint answers 503.
 """
 
 import hashlib
@@ -48,7 +54,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Final
 
-from mos.connectors import sitemaps
+from mos.connectors import indexnow, sitemaps
 from mos.connectors.sdk import (
     Account,
     ApprovedAction,
@@ -68,13 +74,15 @@ from mos.connectors.sdk import (
     Verification,
     Website,
 )
+from mos.connectors.simulated.indexnow import SimulatedIndexNow
 from mos.core import site_paths
 
-ACTIONS: Final = ("website.content_update", "website.publish_new_page")
+ACTIONS: Final = ("website.content_update", "website.publish_new_page", "website.indexnow_notify")
+INDEXNOW: Final = "website.indexnow_notify"
 FIELDS: Final = ("title", "body", "excerpt", "meta_title", "meta_description")
 FAILURES: Final = frozenset(
     {"auth_expired", "rate_limited", "fail", "unknown", "lost_once", "transient_once"}
-    | {"stale_public", "sitemap_stale"}
+    | {"stale_public", "sitemap_stale", "indexnow_rejected", "indexnow_down"}
 )
 MAX_SLUG: Final = 100
 DOMAIN: Final = "simulated.invalid"
@@ -108,6 +116,7 @@ WEBSITES: Final[dict[str, Website]] = {
         verified_by="reads the page back from wp/v2 and fetches its link",
         fields=FIELDS,
         llms_txt=True,
+        key_files=True,
     ),
     "shopify": Website(
         name="Shopify",
@@ -128,6 +137,7 @@ WEBSITES: Final[dict[str, Website]] = {
         verified_by="reads the page back with the Admin GraphQL page query and fetches its URL",
         fields=FIELDS,
         llms_txt=True,
+        key_files=True,
     ),
     "webflow": Website(
         name="Webflow",
@@ -140,6 +150,7 @@ WEBSITES: Final[dict[str, Website]] = {
         verified_by="reads the live CMS item and fetches its URL",
         fields=FIELDS,
         llms_txt=True,
+        key_files=True,
     ),
 }
 CMS: Final[tuple[str, ...]] = tuple(WEBSITES)
@@ -230,6 +241,8 @@ class _Cms:
     pages: dict[str, _Page] = field(default_factory=dict)
     # Each account's llms.txt entries: page ref to its line.
     llms: dict[str, dict[str, str]] = field(default_factory=dict)
+    # Each account's IndexNow key files (the keys it serves at /<key>.txt).
+    key_files: dict[str, set[str]] = field(default_factory=dict)
     seeded: set[str] = field(default_factory=set)
     sends: Counter[tuple[str, str]] = field(default_factory=Counter)
 
@@ -241,6 +254,7 @@ class SimulatedSite:
         self.cms = cms
         self.website = WEBSITES[cms]
         self._cms = _Cms()
+        self.indexnow = SimulatedIndexNow(self._key_file)
         self.profile = CapabilityProfile(
             platform=f"simulated_{cms}",
             version="1",
@@ -250,6 +264,7 @@ class SimulatedSite:
             metrics=(),
             actions=ACTIONS,
             website=self.website,
+            docs=indexnow.DOCS,
         )
 
     # What the simulated CMS holds, for tests.
@@ -318,6 +333,17 @@ class SimulatedSite:
 
     def reset(self) -> None:
         self._cms = _Cms()
+        self.indexnow.received.clear()
+
+    async def _key_file(self, host: str, path: str) -> str | None:
+        """What the twin site on ``host`` serves at ``path``, as a search engine reads it."""
+        account_ref = next(
+            (a for a in self._cms.key_files if self.base_url(a) == f"https://{host}"), None
+        )
+        if account_ref is None:
+            return None
+        key = path.removeprefix("/").removesuffix(".txt")
+        return key if key in self._cms.key_files[account_ref] else None
 
     # Helpers.
 
@@ -434,6 +460,9 @@ class SimulatedSite:
             return PublicPage(url, 200, self.sitemap_xml(account.account_ref).decode())
         if normal == "/llms.txt" and self.website.llms_txt:
             return PublicPage(url, 200, self.llms_txt(account.account_ref))
+        key = normal.removeprefix("/").removesuffix(".txt")
+        if normal.endswith(".txt") and key in self._cms.key_files.get(account.account_ref, ()):
+            return PublicPage(url, 200, key)
         page = self._at(account.account_ref, normal)
         if page is None or page.status != "live":
             return PublicPage(url, 404, "<!doctype html><title>Not found</title>")
@@ -545,6 +574,8 @@ class SimulatedSite:
             raise AuthExpiredError("simulated sign-in expired")
         if simulate == "rate_limited":
             raise RateLimitedError(60)
+        if action.action_type == INDEXNOW:
+            return await self._notify(account, action, simulate)
         key = (account.account_ref, _sent_as(action))
         self._cms.sends[key] += 1
         n = self._cms.sends[key]
@@ -563,9 +594,28 @@ class SimulatedSite:
             return ExecutionResult("unknown", None, b"", "simulated timeout after send")
         return ExecutionResult("succeeded", page.ref, self._read(page).raw)
 
+    async def _notify(
+        self, account: Account, action: ApprovedAction, simulate: str | None
+    ) -> ExecutionResult:
+        key = indexnow.check_key(str(action.payload.get("key", "")))
+        urls = action.payload.get("urls")
+        if not isinstance(urls, list) or not all(isinstance(u, str) for u in urls):
+            raise PermanentError("name the addresses to tell IndexNow about")
+        if simulate != "indexnow_rejected":
+            # The key file is a site file the CMS serves from now on.
+            self._seed(account.account_ref)
+            self._cms.key_files.setdefault(account.account_ref, set()).add(key)
+        if simulate == "indexnow_down":
+            raise TransientError("simulated IndexNow 503")
+        host = self.base_url(account.account_ref).removeprefix("https://")
+        answer = await self.indexnow.client().submit(host, key, urls)
+        return indexnow.outcome(answer)
+
     async def verify_execution(
         self, account: Account, action: ApprovedAction, result: ExecutionResult
     ) -> Verification:
+        if action.action_type == INDEXNOW:
+            return indexnow.verification(result)
         if result.status != "succeeded" or result.platform_ref is None:
             return Verification(False, f"execution {result.status}")
         page = await self.read_page(account, result.platform_ref)

@@ -775,11 +775,13 @@ async def dismiss_link_proposal(
     "/brands/{brand_id}/sites/{site_id}/changes/{change_id}/submit",
     response_model=SiteChangeOut,
 )
-async def submit_site_change(site_id: UUID, change_id: UUID, s: Write, maker: Maker) -> Any:
+async def submit_site_change(
+    site_id: UUID, change_id: UUID, s: Write, maker: Maker, store: Store
+) -> Any:
     """Sends a draft for review: its checks run and are kept with it."""
     async with tenant_session(s.ctx, maker) as session:
         site = await sites.get(session, s.brand_id, site_id)
-        return _change_out(await changes.submit(session, s.ctx, site, change_id))
+        return _change_out(await changes.submit(session, s.ctx, store, site, change_id))
 
 
 @router.post(

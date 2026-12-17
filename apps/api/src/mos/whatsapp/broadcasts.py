@@ -48,7 +48,7 @@ from mos.integrations.credentials import CredentialAccess
 from mos.integrations.models import IntegrationAccount
 from mos.outbox import service as outbox
 from mos.planning.models import CalendarEntry
-from mos.whatsapp import templates
+from mos.whatsapp import costs, templates
 from mos.whatsapp.models import (
     BROADCAST_IN_FLIGHT,
     MAX_RECIPIENTS,
@@ -516,6 +516,7 @@ async def cancel(
     row.finished_at = datetime.now(UTC)
     await session.flush()
     await event(session, ctx, row, CANCELLED, skipped=skipped)
+    await costs.settle(session, ctx, row)
     return row
 
 

@@ -25,7 +25,8 @@ reference's last ``:`` part (``demo-ig:unknown``):
 Post metrics (backlog 5.5.1): resource ``post_metrics`` reports each live post made in the
 window, with its lifetime numbers as of the window's last day (grain ``lifetime``, entity
 ``post``). The numbers grow with the post's age and are generated from its id and that day,
-so the same window reads the same numbers. As platforms do, a twin reports only what its
+so the same window reads the same numbers; about one post in eight takes off (three
+times the engagements and clicks). As platforms do, a twin reports only what its
 platform does (Instagram reports no link clicks) and now and then withholds a number,
 which measurement stores as withheld: missing is never zero. Resource ``post_comments``
 (backlog 5.6.1) reports the comments people left on the account's live posts on the
@@ -413,6 +414,11 @@ class SimulatedPublisher:
             "engagements": int(impressions * (0.01 + 0.05 * unit("engagements"))),
             "clicks": int(impressions * (0.002 + 0.012 * unit("clicks"))),
         }
+        # About one post in eight takes off, as real accounts' best posts do: people engage
+        # and click about three times as often (hero content, backlog 7.3).
+        if unit("breakout") < 1 / 8:
+            numbers["engagements"] = 3 * (numbers["engagements"] or 0)
+            numbers["clicks"] = 3 * (numbers["clicks"] or 0)
         reported: dict[str, int | None] = {
             k: v for k, v in numbers.items() if k in REPORTED[self.channel]
         }

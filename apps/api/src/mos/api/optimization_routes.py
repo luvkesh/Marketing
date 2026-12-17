@@ -1,23 +1,27 @@
 """The sufficiency gate (backlog 8.2.1, AUTONOMY_POLICY.md §5): the organization's
-thresholds, and the gate checked for a change to one paid campaign."""
+thresholds, and the gate checked for a change to one paid campaign. Decision scoring
+(backlog 8.2.2): evaluate a paid campaign, and the decisions stored."""
 
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 from mos.api.deps import BrandScope, Maker, brand_scope, require
+from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
-from mos.optimization import gates
-from mos.optimization.models import BOUNDS
+from mos.measurement.values import MetricValue
+from mos.optimization import gates, scoring
+from mos.optimization.models import BOUNDS, OptimizationDecision
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["optimization"])
 
 Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
 OrgRead = Annotated[OrgContext, Depends(require("org.read"))]
 Govern = Annotated[OrgContext, Depends(require("governance.manage"))]
+Manage = Annotated[BrandScope, Depends(brand_scope("ads.manage"))]
 # The same as gates.CHANGES (a test keeps them equal).
 Change = Literal["budget_change", "pause", "resume", "creative_swap", "audience_change"]
 
@@ -137,3 +141,154 @@ async def check_ad_campaign_gate(
             data_realm=r.data_realm,
             checked_at=r.checked_at,
         )
+
+
+# Decision scoring (backlog 8.2.2).
+
+CandidateName = Literal["keep", "scale_down", "scale_up", "pause", "swap"]
+
+
+class KpiScoreOut(BaseModel):
+    objective_id: str
+    kpi_key: str
+    status: Literal["scored", "unavailable", "not_applicable"] = Field(
+        description="not_applicable: a rate when nothing would be delivered (a pause)."
+    )
+    expected: MetricValue = Field(
+        description="Per day: calculated for keep (the campaign's own average), forecast "
+        "for the others; money in minor units."
+    )
+    change: str | None = Field(description="Expected change from keeping it as it is.")
+    relative_error: str | None = None
+    z: str | None = Field(description="The change in standard errors, better positive.")
+    reason: str | None
+
+
+class FloorOut(BaseModel):
+    objective_id: str
+    kpi_key: str
+    floor: str | None
+    expected: str | None
+    status: Literal["kept", "breached", "not_applicable", "not_checked"]
+    reason: str | None
+
+
+class CandidateOut(BaseModel):
+    name: CandidateName
+    status: Literal["scored", "excluded", "skipped"] = Field(
+        description="excluded: past a floor; skipped: not possible (a swap without ad sets)."
+    )
+    score: str | None = Field(description="Weighted standard errors; keep is 0.")
+    multiplier: str | None = None
+    weight_covered: str | None = Field(
+        default=None, description="The share of the objective weights it could be scored on."
+    )
+    spend_per_day_minor: int | None = None
+    currency: str | None = None
+    kpis: list[KpiScoreOut] = []
+    floors: list[FloorOut] = []
+    reason: str | None
+
+
+class ReasonOut(BaseModel):
+    code: str
+    message: str
+
+
+class OptimizationDecisionOut(BaseModel):
+    id: UUID
+    ad_campaign_id: UUID
+    kind: Literal["insufficient_data", "hold", "change"]
+    status: str
+    candidates: list[CandidateOut]
+    chosen: CandidateName | None
+    challenger: CandidateName | None = Field(
+        description="The candidate that beat keep by the margin this time."
+    )
+    streak: int = Field(description="Evaluations in a row the challenger has won.")
+    rationale: str
+    reasons: list[ReasonOut]
+    data_refs: list[str]
+    weights_version: int | None
+    gate: GateOut
+    method_versions: dict[str, Any]
+    expected_outcome: dict[str, Any] | None
+    observed_outcome: dict[str, Any] | None
+    action_request_id: UUID | None
+    data_realm: str
+    evaluated_at: datetime
+    evaluated_by: UUID | None
+
+
+def _decision_out(d: OptimizationDecision) -> OptimizationDecisionOut:
+    return OptimizationDecisionOut(
+        id=d.id,
+        ad_campaign_id=d.ad_campaign_id,
+        kind=d.kind,
+        status=d.status,
+        candidates=[CandidateOut.model_validate(c) for c in d.candidates],
+        chosen=d.chosen,
+        challenger=d.challenger,
+        streak=d.streak,
+        rationale=d.rationale,
+        reasons=[ReasonOut.model_validate(r) for r in d.reasons],
+        data_refs=d.data_refs,
+        weights_version=d.weights_version,
+        gate=GateOut.model_validate(d.gate),
+        method_versions=d.method_versions,
+        expected_outcome=d.expected_outcome,
+        observed_outcome=d.observed_outcome,
+        action_request_id=d.action_request_id,
+        data_realm=d.data_realm,
+        evaluated_at=d.evaluated_at,
+        evaluated_by=d.evaluated_by,
+    )
+
+
+@router.post(
+    "/brands/{brand_id}/ad-campaigns/{campaign_id}/optimization-decisions",
+    response_model=OptimizationDecisionOut,
+    status_code=201,
+)
+async def evaluate_ad_campaign(
+    campaign_id: UUID, s: Manage, maker: Maker, request: Request
+) -> OptimizationDecisionOut:
+    """Evaluate the campaign now and store the decision. It only proposes (nothing is
+    asked of the gateway): ``insufficient_data`` when the gate fails, otherwise ``hold`` or
+    ``change`` with the candidates' scores. 409 ``campaign_not_running``."""
+    settings: Settings = request.app.state.settings
+    async with tenant_session(s.ctx, maker) as session:
+        d = await scoring.evaluate(
+            session,
+            s.ctx,
+            s.brand_id,
+            campaign_id,
+            margin=settings.optimization_switch_margin,
+        )
+        return _decision_out(d)
+
+
+@router.get(
+    "/brands/{brand_id}/optimization-decisions", response_model=list[OptimizationDecisionOut]
+)
+async def list_optimization_decisions(
+    s: Read,
+    maker: Maker,
+    ad_campaign_id: Annotated[UUID | None, Query()] = None,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+) -> list[OptimizationDecisionOut]:
+    """The brand's optimization decisions, newest first."""
+    async with tenant_session(s.ctx, maker) as session:
+        rows = await scoring.list_decisions(session, s.brand_id, ad_campaign_id, limit)
+        return [_decision_out(d) for d in rows]
+
+
+@router.get(
+    "/brands/{brand_id}/optimization-decisions/{decision_id}",
+    response_model=OptimizationDecisionOut,
+)
+async def get_optimization_decision(
+    decision_id: UUID, s: Read, maker: Maker
+) -> OptimizationDecisionOut:
+    async with tenant_session(s.ctx, maker) as session:
+        return _decision_out(await scoring.get_decision(session, s.brand_id, decision_id))

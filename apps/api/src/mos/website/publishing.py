@@ -385,13 +385,14 @@ async def _gateway_request(
 async def _before_first_send(
     session: AsyncSession,
     ctx: OrgContext,
+    store: ObjectStore,
     site: Site,
     row: SiteChange,
     account: IntegrationAccount,
     credentials: CredentialAccess | None,
 ) -> str | None:
     """Why it may not go out now, if so: its checks, its links, a new page's address."""
-    result = await changes.check(session, ctx, site, row, stage="pre_publish")
+    result = await changes.check(session, ctx, store, site, row, stage="pre_publish")
     if result["outcome"] == "failed":
         failed = ", ".join(c["check"] for c in result["checks"] if c["outcome"] == "failed")
         return f"Its checks failed before publishing ({failed}): draft it again."
@@ -544,7 +545,7 @@ async def attempt(
     reconcile = row.attempts > 0
     try:
         if row.kind != "rollback" and row.status == "queued" and not reconcile:
-            why = await _before_first_send(session, ctx, site, row, account, credentials)
+            why = await _before_first_send(session, ctx, store, site, row, account, credentials)
             if why is not None:
                 await _set(session, ctx, row, "failed", why)
                 return _final(row)

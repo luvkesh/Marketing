@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 test("sales: sample orders stay apart from real sales, and a key is shown once", async ({ browser }) => {
   const page = await onboard(browser, `sales-${Date.now()}@example.test`, "Fare Finders", "Main");
-  await page.getByRole("link", { name: "Sales" }).click();
+  await openPage(page, "Sales");
   await expect(page.getByRole("heading", { name: "Sales", exact: true })).toBeVisible();
   await expect(page.getByText("No orders yet")).toBeVisible();
 

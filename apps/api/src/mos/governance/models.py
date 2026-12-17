@@ -5,7 +5,10 @@
 - ``pause_switch``: tenant pauses at org, brand, department, channel or campaign scope.
   Released, never deleted.
 - ``autonomy_setting``: versioned autonomy levels. A change adds a row and marks the old one
-  superseded. No row means L1.
+  superseded. No row means L1. Set by a person (``set_by``), or by the system when it
+  demotes a level (``set_by_type`` ``system``, backlog 8.4.2).
+- ``autonomy_demotion``: one per incident that demoted autonomy (AUTONOMY_POLICY.md §7),
+  unique per trigger, with the places it lowered. Append-only.
 - ``action_request``: every gateway decision with its reasons, append-only. The idempotency
   key is unique per organization.
 - ``action_execution``: one row per redeemed execution token. The unique request id makes
@@ -49,6 +52,14 @@ EXECUTION_STATUSES = ("executing", "succeeded", "failed", "unknown")
 # "budget": a hard budget its spend reached, pausing the campaigns under it (7.5.2).
 REQUESTER_TYPES = ("user", "agent", "pause", "budget")
 APPROVAL_STATUSES = ("pending", "approved", "rejected", "expired", "void")
+SETTERS = ("user", "system")
+# What demotes autonomy by one level (AUTONOMY_POLICY.md §7, backlog 8.4.2).
+DEMOTION_TRIGGERS = (
+    "policy_incident",
+    "spend_discrepancy",
+    "negative_outcomes",
+    "integration_anomaly",
+)
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -120,6 +131,8 @@ class AutonomySetting(IdMixin, Base):
         CheckConstraint(
             f"department IS NULL OR {_in('department', DEPARTMENTS)}", name="department_valid"
         ),
+        CheckConstraint(_in("set_by_type", SETTERS), name="set_by_type_valid"),
+        CheckConstraint("(set_by_type = 'user') = (set_by IS NOT NULL)", name="set_by_given"),
         Index(
             "ix_autonomy_setting_current",
             "organization_id",
@@ -135,9 +148,42 @@ class AutonomySetting(IdMixin, Base):
     action_type: Mapped[str | None] = mapped_column(String(60))
     level: Mapped[int] = mapped_column(Integer)
     reason: Mapped[str | None] = mapped_column(String(500))
-    set_by: Mapped[UUID]
+    # The person who set it; NULL when the system demoted it (``set_by_type`` ``system``).
+    set_by: Mapped[UUID | None]
+    set_by_type: Mapped[str] = mapped_column(String(10), default="user", server_default="user")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     superseded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class AutonomyDemotion(IdMixin, Base):
+    __tablename__ = "autonomy_demotion"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id"],
+            ["brand.organization_id", "brand.id"],
+            ondelete="CASCADE",
+        ),
+        # Once per incident: the same trigger never demotes twice.
+        UniqueConstraint("organization_id", "trigger_kind", "trigger_ref"),
+        CheckConstraint(_in("trigger_kind", DEMOTION_TRIGGERS), name="trigger_valid"),
+        CheckConstraint("jsonb_typeof(evidence) = 'array'", name="evidence_list"),
+        CheckConstraint("jsonb_typeof(changes) = 'array'", name="changes_list"),
+        Index("ix_autonomy_demotion_brand_created", "organization_id", "brand_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    trigger_kind: Mapped[str] = mapped_column(String(30))
+    # The record that triggered it, as ``<entity>:<id>`` (an action request, a spend check,
+    # an ad decision, an outbox event).
+    trigger_ref: Mapped[str] = mapped_column(String(200))
+    # Every record it rests on, as ``<entity>:<id>``.
+    evidence: Mapped[list[str]] = mapped_column(JSONB)
+    reason: Mapped[str] = mapped_column(String(500))
+    # One entry per place: department, channel, action_type, before, after and the new
+    # setting's id. Empty when every place was already at L1.
+    changes: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class ActionRequest(IdMixin, Base):

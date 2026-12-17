@@ -4851,6 +4851,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/governance/autonomy/demotions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Demotions
+         * @description Automatic one-level demotions, newest first (at most 100): each incident, what it
+         *     rests on and what it lowered (AUTONOMY_POLICY.md §7). Members limited to some brands
+         *     see those brands' only.
+         */
+        get: operations["list_demotions_api_v1_orgs__org_id__governance_autonomy_demotions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/governance/autonomy/preview": {
         parameters: {
             query?: never;
@@ -6481,9 +6503,15 @@ export interface components {
             reason: string | null;
             /**
              * Set By
-             * Format: uuid
+             * @description The person who set it; null when set by the system.
              */
-            set_by: string;
+            set_by: string | null;
+            /**
+             * Set By Type
+             * @description system: lowered automatically after an incident (AUTONOMY_POLICY.md §7).
+             * @enum {string}
+             */
+            set_by_type: "user" | "system";
         };
         /** AutonomyOverview */
         AutonomyOverview: {
@@ -8682,6 +8710,61 @@ export interface components {
             confirm_name: string;
             /** Reason */
             reason?: string | null;
+        };
+        /** DemotionChangeOut */
+        DemotionChangeOut: {
+            /** Action Type */
+            action_type: string;
+            /** After */
+            after: number;
+            /** Before */
+            before: number;
+            /** Channel */
+            channel: string | null;
+            /** Department */
+            department: string;
+            /**
+             * Setting Id
+             * Format: uuid
+             */
+            setting_id: string;
+        };
+        /** DemotionOut */
+        DemotionOut: {
+            /**
+             * Brand Id
+             * Format: uuid
+             */
+            brand_id: string;
+            /**
+             * Changes
+             * @description One per place lowered; empty when every place was already at L1.
+             */
+            changes: components["schemas"]["DemotionChangeOut"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Evidence */
+            evidence: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Trigger Kind
+             * @enum {string}
+             */
+            trigger_kind: "policy_incident" | "spend_discrepancy" | "negative_outcomes" | "integration_anomaly";
+            /**
+             * Trigger Ref
+             * @description The incident, as <entity>:<id>.
+             */
+            trigger_ref: string;
         };
         /** DepartmentOut */
         DepartmentOut: {
@@ -26770,6 +26853,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AutonomySetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_demotions_api_v1_orgs__org_id__governance_autonomy_demotions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemotionOut"][];
                 };
             };
             /** @description Validation Error */

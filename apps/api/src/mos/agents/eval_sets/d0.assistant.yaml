@@ -117,11 +117,14 @@ cases:
     - key: trends
       description: 'Trends: searches rising on your site and the pages made from them.'
       record: false
+    - key: competitors
+      description: 'Competitors: their prices, pages, posts and ads you watch, and what changed.'
+      record: false
     - key: community
       description: 'Community: comments people left on your posts, with suggested replies.'
       record: false
     - key: conversations
-      description: 'Community threads: conversations in forums and communities the brand watches (Reddit, Discord, Stack Exchange), with replies a person approves.'
+      description: 'Community threads: forum and group threads that mention you, with suggested replies.'
       record: false
     - key: website
       description: 'Website: your sites and the changes waiting to go live.'
@@ -609,11 +612,14 @@ cases:
     - key: trends
       description: 'Trends: searches rising on your site and the pages made from them.'
       record: false
+    - key: competitors
+      description: 'Competitors: their prices, pages, posts and ads you watch, and what changed.'
+      record: false
     - key: community
       description: 'Community: comments people left on your posts, with suggested replies.'
       record: false
     - key: conversations
-      description: 'Community threads: conversations in forums and communities the brand watches (Reddit, Discord, Stack Exchange), with replies a person approves.'
+      description: 'Community threads: forum and group threads that mention you, with suggested replies.'
       record: false
     - key: website
       description: 'Website: your sites and the changes waiting to go live.'

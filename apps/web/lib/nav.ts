@@ -64,6 +64,12 @@ export const NAV: readonly NavItem[] = [
   { segment: "campaigns", label: "Campaigns", group: "plan" },
   { segment: "calendar", label: "Calendar", group: "plan", aliases: ["schedule", "monthly plan"] },
   {
+    segment: "competitors",
+    label: "Competitors",
+    group: "plan",
+    aliases: ["competitor watch", "rivals", "prices", "ad library"],
+  },
+  {
     segment: "schedules",
     label: "Scheduled tasks",
     group: "plan",
@@ -73,7 +79,7 @@ export const NAV: readonly NavItem[] = [
   { segment: "studio", label: "Studio", group: "create", aliases: ["content", "briefs", "posts", "write"] },
   { segment: "trends", label: "Trends", group: "create", aliases: ["trending searches", "rising searches"] },
   { segment: "assets", label: "Media library", group: "create", aliases: ["assets", "images", "videos", "files"] },
-  { segment: "research", label: "Research", group: "create", aliases: ["findings", "market", "competitors"] },
+  { segment: "research", label: "Research", group: "create", aliases: ["findings", "market", "competitor research"] },
   { segment: "knowledge", label: "Knowledge", group: "create", aliases: ["documents", "facts"] },
 
   { segment: "website", label: "Website", group: "reach", aliases: ["seo", "pages", "site"] },
@@ -112,7 +118,7 @@ export const NAV: readonly NavItem[] = [
   { segment: "costs", label: "Costs", group: "results", aliases: ["ai costs", "spend"] },
 
   { segment: "company", label: "Company profile", group: "business", aliases: ["about", "brand profile"] },
-  { segment: "catalog", label: "Products", group: "business", aliases: ["catalog", "markets", "competitors"] },
+  { segment: "catalog", label: "Products", group: "business", aliases: ["catalog", "markets", "competitor list"] },
   { segment: "audiences", label: "Customer groups", group: "business", aliases: ["audiences", "segments", "personas"] },
   { segment: "guidelines", label: "Brand guidelines", group: "business", aliases: ["tone", "voice", "style"] },
   { segment: "claims", label: "Approved statements", group: "business", aliases: ["claims", "approved claims"] },

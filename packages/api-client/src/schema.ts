@@ -2066,6 +2066,114 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/competitor-changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Changes */
+        get: operations["list_changes_api_v1_orgs__org_id__brands__brand_id__competitor_changes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/competitor-changes/{change_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide Change */
+        post: operations["decide_change_api_v1_orgs__org_id__brands__brand_id__competitor_changes__change_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/competitor-watches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Watches */
+        get: operations["list_watches_api_v1_orgs__org_id__brands__brand_id__competitor_watches_get"];
+        put?: never;
+        /** Add Watch */
+        post: operations["add_watch_api_v1_orgs__org_id__brands__brand_id__competitor_watches_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/competitor-watches/{watch_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Watch */
+        get: operations["get_watch_api_v1_orgs__org_id__brands__brand_id__competitor_watches__watch_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change Watch */
+        patch: operations["change_watch_api_v1_orgs__org_id__brands__brand_id__competitor_watches__watch_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/competitor-watches/{watch_id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Watch
+         * @description Reads it now: a twin at once; a live page is asked for and finished by the next
+         *     check once it was read (robots.txt first).
+         */
+        post: operations["check_watch_api_v1_orgs__org_id__brands__brand_id__competitor_watches__watch_id__check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/competitor-watches/{watch_id}/snapshots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Snapshots */
+        get: operations["list_snapshots_api_v1_orgs__org_id__brands__brand_id__competitor_watches__watch_id__snapshots_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/competitors": {
         parameters: {
             query?: never;
@@ -9669,6 +9777,55 @@ export interface components {
             /** Window Days */
             window_days: number;
         };
+        /** ChangeOut */
+        ChangeOut: {
+            /**
+             * After Snapshot Id
+             * Format: uuid
+             */
+            after_snapshot_id: string;
+            /** Before Snapshot Id */
+            before_snapshot_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decided By */
+            decided_by: string | null;
+            /** Detail */
+            detail: {
+                [key: string]: unknown;
+            };
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Key */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "price_up" | "price_down" | "price_new" | "price_gone" | "text_changed" | "new_ad" | "followers_moved" | "new_posts";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "kept" | "dismissed";
+            /** Summary */
+            summary: string;
+            /**
+             * Watch Id
+             * Format: uuid
+             */
+            watch_id: string;
+        };
         /**
          * ChangeableOut
          * @description What can be done to a published post now; each ``*_reason`` says why not.
@@ -14982,6 +15139,21 @@ export interface components {
             /** @description Pending; poll the conversation for the answer. */
             reply: components["schemas"]["MessageOut"];
         };
+        /** PriceOut */
+        PriceOut: {
+            /**
+             * Amount Minor
+             * @description Integer minor units (paise, cents).
+             */
+            amount_minor: number;
+            /**
+             * Context
+             * @description The words before the price on the page.
+             */
+            context: string;
+            /** Currency */
+            currency: string;
+        };
         /** ProductIn */
         ProductIn: {
             /**
@@ -18392,11 +18564,6 @@ export interface components {
              */
             site_id: string;
         };
-        /** SnapshotOut */
-        SnapshotOut: {
-            /** Url */
-            url: string;
-        };
         /** SourceIn */
         SourceIn: {
             /** Account Ref */
@@ -19732,6 +19899,82 @@ export interface components {
             /** Values */
             values: components["schemas"]["MetricValue"][];
         };
+        /** WatchChangeIn */
+        WatchChangeIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused";
+        };
+        /** WatchIn */
+        WatchIn: {
+            /**
+             * Competitor Id
+             * Format: uuid
+             */
+            competitor_id: string;
+            /**
+             * Kind
+             * @description page: a public page on the competitor's site; instagram: its Instagram professional account; ad_link: an ad from Meta's Ad Library or Google's Ads Transparency Center, pasted by a person.
+             * @enum {string}
+             */
+            kind: "page" | "instagram" | "ad_link";
+            /** Label */
+            label?: string | null;
+            /**
+             * Realm
+             * @default live
+             * @enum {string}
+             */
+            realm: "live" | "demo";
+            /**
+             * Target
+             * @description The URL or username.
+             */
+            target: string;
+        };
+        /** WatchOut */
+        WatchOut: {
+            /**
+             * Competitor Id
+             * Format: uuid
+             */
+            competitor_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "page" | "instagram" | "ad_link";
+            /** Label */
+            label: string | null;
+            /** Last Read At */
+            last_read_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused";
+            /** Target */
+            target: string;
+        };
         /** WeightItem */
         WeightItem: {
             /** Display Percent */
@@ -20396,6 +20639,66 @@ export interface components {
              */
             strategy_id?: string | null;
         };
+        /** CheckOut */
+        mos__api__competitor_routes__CheckOut: {
+            /** Changes */
+            changes: components["schemas"]["ChangeOut"][];
+            snapshot: components["schemas"]["mos__api__competitor_routes__SnapshotOut"];
+        };
+        /** DecisionIn */
+        mos__api__competitor_routes__DecisionIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "kept" | "dismissed";
+        };
+        /** SnapshotOut */
+        mos__api__competitor_routes__SnapshotOut: {
+            /** Capture Id */
+            capture_id: string | null;
+            /** Content Hash */
+            content_hash: string | null;
+            /**
+             * Counts
+             * @description Counts the platform gave; missing ones left out.
+             */
+            counts: {
+                [key: string]: number;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Excerpt */
+            excerpt: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Prices */
+            prices: components["schemas"]["PriceOut"][];
+            /** Read At */
+            read_at: string | null;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "reading" | "read" | "failed";
+            /** Title */
+            title: string | null;
+            /**
+             * Watch Id
+             * Format: uuid
+             */
+            watch_id: string;
+        };
         /** ImportOut */
         mos__api__contacts_routes__ImportOut: {
             /**
@@ -20626,6 +20929,11 @@ export interface components {
             updated_at: string | null;
             /** Updated By */
             updated_by: string | null;
+        };
+        /** SnapshotOut */
+        mos__api__research_routes__SnapshotOut: {
+            /** Url */
+            url: string;
         };
         /** SearchOut */
         mos__api__search_routes__SearchOut: {
@@ -25149,6 +25457,287 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CommunityThreadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_changes_api_v1_orgs__org_id__brands__brand_id__competitor_changes_get: {
+        parameters: {
+            query?: {
+                status?: ("new" | "kept" | "dismissed") | null;
+                watch_id?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_change_api_v1_orgs__org_id__brands__brand_id__competitor_changes__change_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                change_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["mos__api__competitor_routes__DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_watches_api_v1_orgs__org_id__brands__brand_id__competitor_watches_get: {
+        parameters: {
+            query?: {
+                competitor_id?: string | null;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_watch_api_v1_orgs__org_id__brands__brand_id__competitor_watches_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WatchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_watch_api_v1_orgs__org_id__brands__brand_id__competitor_watches__watch_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                watch_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_watch_api_v1_orgs__org_id__brands__brand_id__competitor_watches__watch_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                watch_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WatchChangeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_watch_api_v1_orgs__org_id__brands__brand_id__competitor_watches__watch_id__check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                watch_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__competitor_routes__CheckOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_snapshots_api_v1_orgs__org_id__brands__brand_id__competitor_watches__watch_id__snapshots_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                watch_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__competitor_routes__SnapshotOut"][];
                 };
             };
             /** @description Validation Error */
@@ -31162,7 +31751,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SnapshotOut"];
+                    "application/json": components["schemas"]["mos__api__research_routes__SnapshotOut"];
                 };
             };
             /** @description Validation Error */

@@ -12,14 +12,17 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict, Field
 
 from mos.api.deps import BrandScope, Maker, brand_scope
-from mos.community import discovery, sources
+from mos.community import discovery, drafts, sources
 from mos.community.models import (
+    DRAFT_STATUSES,
     INTENTS,
     MAX_DAILY_REPLIES,
+    MAX_DRAFT,
     MAX_SOURCE_TERMS,
     SOURCE_PLATFORMS,
     SOURCE_STATUSES,
     THREAD_STATUSES,
+    WRITERS,
 )
 from mos.core.config import get_settings
 from mos.core.db import tenant_session
@@ -33,6 +36,8 @@ SourceStatus = Literal[SOURCE_STATUSES]  # type: ignore[valid-type]
 SourceRealm = Literal["live", "demo"]
 Intent = Literal[INTENTS]  # type: ignore[valid-type]
 ThreadStatus = Literal[THREAD_STATUSES]  # type: ignore[valid-type]
+DraftStatus = Literal[DRAFT_STATUSES]  # type: ignore[valid-type]
+Writer = Literal[WRITERS]  # type: ignore[valid-type]
 Term = Annotated[str, Field(min_length=1, max_length=100)]
 
 
@@ -277,3 +282,87 @@ async def set_thread_status(
 ) -> Any:
     async with tenant_session(s.ctx, maker) as session:
         return await discovery.set_status(session, s.ctx, s.brand_id, thread_id, body.status)
+
+
+class CommunityDraftIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    text: str = Field(min_length=1, max_length=MAX_DRAFT)
+    claim_ids: list[UUID] = Field(default_factory=list, max_length=30)
+
+
+class CommunityDraftChangeIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    text: str | None = Field(None, min_length=1, max_length=MAX_DRAFT)
+    claim_ids: list[UUID] | None = Field(None, max_length=30)
+    status: Literal["draft", "discarded"] | None = None
+
+
+class CommunityQaFinding(BaseModel):
+    check: str
+    detail: str
+
+
+class CommunityQaOut(BaseModel):
+    passed: bool
+    checks: list[str]
+    findings: list[CommunityQaFinding]
+
+
+class CommunityDraftOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    thread_id: UUID
+    source_id: UUID
+    text: str
+    claim_ids: list[UUID]
+    written_by: Writer
+    agent_execution_id: UUID | None
+    created_by: UUID | None
+    edited_by: UUID | None
+    qa_passed: bool
+    qa: CommunityQaOut
+    qa_at: datetime
+    status: DraftStatus
+    data_realm: str
+    created_at: datetime
+
+
+@router.post(
+    "/brands/{brand_id}/community-threads/{thread_id}/drafts",
+    response_model=CommunityDraftOut,
+    status_code=201,
+)
+async def write_draft(thread_id: UUID, body: CommunityDraftIn, s: Manage, maker: Maker) -> Any:
+    """A person's draft reply; the QA checks run as it is saved."""
+    async with tenant_session(s.ctx, maker) as session:
+        return await drafts.write(
+            session, s.ctx, s.brand_id, thread_id, text=body.text, claim_ids=body.claim_ids
+        )
+
+
+@router.get("/brands/{brand_id}/community-drafts", response_model=list[CommunityDraftOut])
+async def list_drafts(s: Read, maker: Maker, thread_id: UUID | None = None) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await drafts.listed(session, s.brand_id, thread_id)
+
+
+@router.get("/brands/{brand_id}/community-drafts/{draft_id}", response_model=CommunityDraftOut)
+async def get_draft(draft_id: UUID, s: Read, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await drafts.get(session, s.brand_id, draft_id)
+
+
+@router.patch("/brands/{brand_id}/community-drafts/{draft_id}", response_model=CommunityDraftOut)
+async def change_draft(
+    draft_id: UUID, body: CommunityDraftChangeIn, s: Manage, maker: Maker
+) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await drafts.edit(
+            session,
+            s.ctx,
+            s.brand_id,
+            draft_id,
+            text=body.text,
+            claim_ids=body.claim_ids,
+            status=body.status,
+        )

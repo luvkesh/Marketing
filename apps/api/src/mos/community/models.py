@@ -369,3 +369,68 @@ class CommunityThread(IdMixin, TimestampMixin, Base):
     score_rule: Mapped[str] = mapped_column(String(40))
     status: Mapped[str] = mapped_column(String(10))
     data_realm: Mapped[str] = mapped_column(String(10))
+
+
+DRAFT_STATUSES = ("draft", "discarded", "used")
+WRITERS = ("person", "agent")
+MAX_DRAFT = 40_000
+
+
+class CommunityDraft(IdMixin, TimestampMixin, Base):
+    """A reply drafted for a found thread (backlog 6.8.3), by a person or the community
+    writer agent, with the QA checks it last ran (``mos.community.reply_qa``). A person
+    edits it; each edit runs the checks again. Posting it is 6.8.4."""
+
+    __tablename__ = "community_draft"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "thread_id"],
+            [
+                "community_thread.organization_id",
+                "community_thread.brand_id",
+                "community_thread.id",
+            ],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "source_id"],
+            [
+                "community_source.organization_id",
+                "community_source.brand_id",
+                "community_source.id",
+            ],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "agent_execution_id"],
+            ["agent_execution.organization_id", "agent_execution.id"],
+        ),
+        CheckConstraint(_in("status", DRAFT_STATUSES), name="status_valid"),
+        CheckConstraint(_in("written_by", WRITERS), name="writer_valid"),
+        CheckConstraint(
+            "written_by <> 'agent' OR agent_execution_id IS NOT NULL", name="agent_has_run"
+        ),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        Index("ix_community_draft_thread", "thread_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    thread_id: Mapped[UUID]
+    source_id: Mapped[UUID]
+    text: Mapped[str] = mapped_column(String(MAX_DRAFT))
+    claim_ids: Mapped[list[UUID]] = mapped_column(
+        ARRAY(Uuid()), default=list, server_default=sql_text("'{}'")
+    )
+    # Who wrote the words: an agent's draft stays "agent" after a person edits it, so a
+    # community that allows no AI-written replies never gets it (6.8.4).
+    written_by: Mapped[str] = mapped_column(String(10))
+    agent_execution_id: Mapped[UUID | None]
+    created_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+    edited_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+    # The QA checks' result: passed, the check versions run and their findings.
+    qa_passed: Mapped[bool]
+    qa: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    qa_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    status: Mapped[str] = mapped_column(String(10))
+    data_realm: Mapped[str] = mapped_column(String(10))

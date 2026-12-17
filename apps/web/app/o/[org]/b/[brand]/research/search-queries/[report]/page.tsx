@@ -2,6 +2,7 @@ import { Badge, Card, Field, InlineAlert, PageHeader, Textarea } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
 import { day } from "@/lib/research";
 import { AGENT_LABEL, KEYWORD_ANALYST, proposalSummary, QUESTION_STATUS } from "@/lib/research-questions";
@@ -94,10 +95,18 @@ export default async function SearchQueryReport({
               <thead className="text-left text-fg-muted">
                 <tr>
                   <th className="px-4 py-2 font-medium">Query</th>
-                  <th className="px-4 py-2 text-right font-medium">Clicks</th>
-                  <th className="px-4 py-2 text-right font-medium">Impressions</th>
-                  <th className="px-4 py-2 text-right font-medium">CTR</th>
-                  <th className="px-4 py-2 text-right font-medium">Position</th>
+                  <th className="px-4 py-2 text-right font-medium">
+                    <GlossaryTerm id="clicks" />
+                  </th>
+                  <th className="px-4 py-2 text-right font-medium">
+                    <GlossaryTerm id="impressions" />
+                  </th>
+                  <th className="px-4 py-2 text-right font-medium">
+                    <GlossaryTerm id="ctr" />
+                  </th>
+                  <th className="px-4 py-2 text-right font-medium">
+                    <GlossaryTerm id="position" />
+                  </th>
                   <th className="px-4 py-2 text-right font-medium">Days</th>
                   <th className="px-4 py-2 font-medium">Brand</th>
                 </tr>

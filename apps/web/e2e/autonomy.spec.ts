@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 test("autonomy: raising a level shows what it unlocks and needs a second factor", async ({ browser }) => {
   const page = await onboard(browser, `autonomy-${Date.now()}@example.test`, "Trusting Co", "Main");
-  await page.getByRole("link", { name: "Autonomy" }).click();
+  await openPage(page, "AI permissions");
   await expect(page.getByText("No levels set: every agent action is L1 Advisory")).toBeVisible();
 
   await page.getByLabel("Applies to").selectOption({ label: "All brands" });

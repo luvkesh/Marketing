@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, type Page, test } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const dayName = (day: string) =>
@@ -40,12 +40,12 @@ test("phase 3 exit: research, an opportunity and an approved strategy feed a mon
   const approverEmail = `exit-approver-${stamp}@example.test`;
   const page = await onboard(browser, `exit-${stamp}@example.test`, `Exit Works ${stamp}`, "Main");
 
-  await page.getByRole("link", { name: "Objectives", exact: true }).click();
+  await openPage(page, "Goals");
   await page.waitForURL(/\/objectives$/);
   await page.getByLabel("Name", { exact: true }).fill("Bookings");
   await page.getByRole("button", { name: "Create objective" }).click();
   await expect(page.getByText('Objective "Bookings" created.')).toBeVisible();
-  await page.getByRole("link", { name: "Audiences", exact: true }).click();
+  await openPage(page, "Customer groups");
   await page.waitForURL(/\/audiences$/);
   await page.getByLabel("Name", { exact: true }).fill("Weekend explorers");
   await page.getByLabel("Places").fill("Mumbai, Pune");
@@ -53,7 +53,7 @@ test("phase 3 exit: research, an opportunity and an approved strategy feed a mon
   await expect(page.getByText('Audience "Weekend explorers" saved.')).toBeVisible();
 
   // 1. Research: a finding needs a dated source.
-  await page.getByRole("link", { name: "Research", exact: true }).click();
+  await openPage(page, "Research");
   const reference = page.getByRole("region", { name: "Add a reference" });
   await reference.getByLabel("Title").fill("Monsoon travel outlook");
   await reference.getByLabel("Publisher").fill("Example Research");
@@ -71,7 +71,7 @@ test("phase 3 exit: research, an opportunity and an approved strategy feed a mon
   await expect(finding.getByText(/Reference · Example Research · retrieved \d{1,2} \w{3} \d{4}/)).toBeVisible();
 
   // 2. Opportunity: scored in code with a breakdown and the methodology's version; accepted.
-  await page.getByRole("link", { name: "Opportunities", exact: true }).click();
+  await openPage(page, "Ideas");
   const add = page.getByRole("region", { name: "New opportunity" });
   await add.getByLabel("Topic").fill("Monsoon getaway guides");
   await add.getByRole("checkbox", { name: "Bookings" }).check();
@@ -93,7 +93,7 @@ test("phase 3 exit: research, an opportunity and an approved strategy feed a mon
   const today = new Date();
   const from = iso(new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1)));
   const to = iso(new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 7, 0)));
-  await page.getByRole("link", { name: "Strategy", exact: true }).click();
+  await openPage(page, "Strategy");
   await page.waitForURL(/\/strategy$/);
   const draft = page.getByRole("region", { name: "New strategy" });
   await draft.getByLabel("From").fill(from);
@@ -109,7 +109,7 @@ test("phase 3 exit: research, an opportunity and an approved strategy feed a mon
   await v1.getByRole("button", { name: "Send for review" }).click();
   await expect(v1.getByText("In review", { exact: true })).toBeVisible();
 
-  await page.getByRole("link", { name: "Team", exact: true }).click();
+  await openPage(page, "Team");
   await page.waitForURL(/\/team$/);
   const invite = page.getByRole("region", { name: "Invite someone" });
   await invite.getByLabel("Email").fill(approverEmail);
@@ -129,7 +129,7 @@ test("phase 3 exit: research, an opportunity and an approved strategy feed a mon
   await approver.waitForURL("**/invitations/**");
   await approver.getByRole("button", { name: "Accept and join" }).click();
   await approver.waitForURL("**/home");
-  await approver.getByRole("link", { name: "Strategy", exact: true }).click();
+  await openPage(approver, "Strategy");
   await approver.waitForURL(/\/strategy$/);
   const theirs = approver.getByRole("region", { name: period }).getByRole("article", { name: "Version 1" });
   await theirs.getByRole("button", { name: "Approve" }).click();
@@ -138,7 +138,7 @@ test("phase 3 exit: research, an opportunity and an approved strategy feed a mon
   // 3. Monthly plan: drafted from all of it; a person approves it onto the calendar.
   const plan = planDrafted(page);
   expect(plan.status).toBe("proposed");
-  await page.getByRole("link", { name: "Calendar", exact: true }).click();
+  await openPage(page, "Calendar");
   await page.waitForURL(/\/calendar$/);
   await page.getByRole("region", { name: "Monthly plans" }).getByRole("link", { name: `Plan for ${plan.month}` }).click();
   const item = page.getByRole("article", { name: "Item: Monsoon guide" });

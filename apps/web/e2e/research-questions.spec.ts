@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 const QUESTION = "How is domestic travel demand changing?";
 
@@ -33,7 +33,7 @@ async function addReference(page: Page, title: string) {
 
 test("research questions: a person accepts or rejects each finding the research agent proposes", async ({ browser }) => {
   const page = await onboard(browser, `questions-${Date.now()}@example.test`, "Question Works", "Main");
-  await page.getByRole("link", { name: "Research", exact: true }).click();
+  await openPage(page, "Research");
   await addReference(page, "India travel outlook 2026");
   await addReference(page, "Airline capacity report");
 

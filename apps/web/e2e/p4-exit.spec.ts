@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 import { dayFromNow, marketer, planEntry } from "./studio-helpers";
 
 /**
@@ -37,7 +37,7 @@ test("P4 exit: brief to master content to three adaptations with assets, through
   await planEntry(owner, "Monsoon getaways", "Instagram post", dayFromNow(30));
 
   // A generated image: costed and licensed; the same request again is not paid twice.
-  await owner.getByRole("link", { name: "Assets", exact: true }).click();
+  await openPage(owner, "Media library");
   await owner.getByLabel("Title", { exact: true }).nth(1).fill("Misty hills");
   await owner.getByLabel("Describe the image").fill("Misty hills at dawn, a small train");
   await owner.getByRole("button", { name: "Generate" }).click();
@@ -51,7 +51,7 @@ test("P4 exit: brief to master content to three adaptations with assets, through
 
   // The brief, written by a marketer and approved by the owner.
   const writer = await marketer(browser, owner, `p4-writer-${stamp}@example.test`);
-  await writer.getByRole("link", { name: "Studio", exact: true }).click();
+  await openPage(writer, "Studio");
   await writer.getByLabel("Calendar entry").selectOption({ index: 1 });
   await writer.getByLabel("Key messages (optional)").fill("Hill stations are a short flight away");
   await writer.getByRole("button", { name: "Start brief" }).click();

@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 /** An agent asks to publish through the real Action Gateway (apps/api/tests/e2e_seed_approval.py). */
 function agentPublishes(page: Page, text: string): string {
@@ -18,7 +18,7 @@ function agentPublishes(page: Page, text: string): string {
 test("pause switches: a pause stops agents at once and releasing it needs a second factor", async ({ browser }) => {
   const page = await onboard(browser, `pauses-${Date.now()}@example.test`, "Brakes Co", "Main");
   await expect(page.getByRole("link", { name: "Pause status: Agents can act" })).toBeVisible();
-  await page.getByRole("link", { name: "Pause switches" }).click();
+  await openPage(page, "Pause");
   const active = page.getByRole("region", { name: "Active pauses" });
   await expect(active.getByText("Nothing is paused")).toBeVisible();
 

@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 const FOCUS = "the monsoon";
 
@@ -38,13 +38,13 @@ test("opportunity suggestions: a person accepts or rejects each candidate, and c
 }) => {
   const page = await onboard(browser, `suggestions-${Date.now()}@example.test`, "Suggestion Works", "Main");
 
-  await page.getByRole("link", { name: "Objectives", exact: true }).click();
+  await openPage(page, "Goals");
   await page.waitForURL(/\/objectives$/);
   await page.getByLabel("Name", { exact: true }).fill("Bookings");
   await page.getByRole("button", { name: "Create objective" }).click();
   await expect(page.getByText('Objective "Bookings" created.')).toBeVisible();
 
-  await page.getByRole("link", { name: "Research", exact: true }).click();
+  await openPage(page, "Research");
   const reference = page.getByRole("region", { name: "Add a reference" });
   await reference.getByLabel("Title").fill("India travel outlook 2026");
   await reference.getByLabel("Publisher").fill("Example Research");
@@ -54,7 +54,7 @@ test("opportunity suggestions: a person accepts or rejects each candidate, and c
   await recordFinding(page, "Weekend trips", "Short weekend trips grew across tier-2 cities.");
 
   // The analyst is active (live evaluation of 2026-12-14), so a person may ask it.
-  await page.getByRole("link", { name: "Opportunities", exact: true }).click();
+  await openPage(page, "Ideas");
   await page.getByRole("link", { name: "Ask the opportunity analyst" }).click();
   await expect(page.getByRole("heading", { name: "Suggestions from the opportunity analyst", level: 1 })).toBeVisible();
   await expect(page.getByText("No suggestions yet")).toBeVisible();
@@ -97,7 +97,7 @@ test("opportunity suggestions: a person accepts or rejects each candidate, and c
 
   // Only the accepted one is an opportunity, in the person's name and scored in code.
   await hills.getByRole("link", { name: "See it in opportunities" }).click();
-  await expect(page.getByRole("heading", { name: "Opportunities", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ideas", level: 1 })).toBeVisible();
   const opportunity = page.getByRole("article", { name: "Guide to Hill stations" });
   await expect(opportunity).toContainText("Proposed by the opportunity analyst, accepted by a person");
   await expect(opportunity).toContainText("Coverage");

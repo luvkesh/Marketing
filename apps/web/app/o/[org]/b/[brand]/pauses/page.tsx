@@ -67,7 +67,7 @@ export default async function PauseSwitches({
   return (
     <>
       <PageHeader
-        title="Pause switches"
+        title="Pause"
         description="A pause refuses every new external action in its scope at once: publishing, replies, messages, ads and budget changes, whether an agent or a person asks. Work in progress stops at its next step. Releasing a pause needs a recent sign-in with a second factor."
       />
       <div className="flex max-w-4xl flex-col gap-4">

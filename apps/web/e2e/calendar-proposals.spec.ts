@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 /** No agent proposes calendar changes in the product yet: have a test agent run do it. */
 function agentProposes(page: Page, change: string, reason: string): string {
@@ -19,15 +19,17 @@ function agentProposes(page: Page, change: string, reason: string): string {
 }
 
 test("calendar proposals: an AI agent's changes wait for a person, who accepts or rejects them", async ({ browser }) => {
+  // Two agent runs in a subprocess each: close to the default 30 s on two workers.
+  test.setTimeout(60_000);
   const page = await onboard(browser, `proposals-${Date.now()}@example.test`, "Proposal Works", "Main");
 
-  await page.getByRole("link", { name: "Objectives", exact: true }).click();
+  await openPage(page, "Goals");
   await page.waitForURL(/\/objectives$/);
   await page.getByLabel("Name", { exact: true }).fill("Bookings");
   await page.getByRole("button", { name: "Create objective" }).click();
   await expect(page.getByText('Objective "Bookings" created.')).toBeVisible();
 
-  await page.getByRole("link", { name: "Calendar", exact: true }).click();
+  await openPage(page, "Calendar");
   await page.waitForURL(/\/calendar$/);
   await page.goto(`${page.url()}?date=2030-03-01`);
   const plan = page.getByRole("region", { name: "Plan an entry" });

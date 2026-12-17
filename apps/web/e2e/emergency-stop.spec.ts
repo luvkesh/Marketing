@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 test("emergency stop: one page pauses the whole organization after a second factor", async ({ browser }) => {
   const page = await onboard(browser, `stop-${Date.now()}@example.test`, "Red Button Co", "Main");
   const home = page.url();
-  await page.getByRole("link", { name: "Pause switches" }).click();
+  await openPage(page, "Pause");
   await page.getByRole("link", { name: "emergency stop" }).click();
   await expect(page.getByRole("heading", { name: "Emergency stop" })).toBeVisible();
 

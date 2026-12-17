@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 /** Confirms with the dev second factor, which returns to the page that asked. */
 async function confirmItsYou(page: Page, scope: ReturnType<Page["getByRole"]>) {
@@ -15,13 +15,13 @@ test("strategy: a draft is reviewed and approved by someone else, then revised w
   const approverEmail = `strategy-approver-${stamp}@example.test`;
   const page = await onboard(browser, `strategy-${stamp}@example.test`, `Strategy Works ${stamp}`, "Main");
 
-  await page.getByRole("link", { name: "Objectives", exact: true }).click();
+  await openPage(page, "Goals");
   await page.waitForURL(/\/objectives$/);
   await page.getByLabel("Name", { exact: true }).fill("Revenue growth");
   await page.getByRole("button", { name: "Create objective" }).click();
   await expect(page.getByText('Objective "Revenue growth" created.')).toBeVisible();
 
-  await page.getByRole("link", { name: "Strategy", exact: true }).click();
+  await openPage(page, "Strategy");
   await page.waitForURL(/\/strategy$/);
   await expect(page.getByText("No strategy yet")).toBeVisible();
   await expect(page.getByText("No approved strategy covers today.")).toBeVisible();
@@ -54,7 +54,7 @@ test("strategy: a draft is reviewed and approved by someone else, then revised w
   await expect(v1.getByText("You wrote this version, so someone else must approve it.")).toBeVisible();
 
   // An approver joins and approves it.
-  await page.getByRole("link", { name: "Team", exact: true }).click();
+  await openPage(page, "Team");
   await page.waitForURL(/\/team$/);
   const invite = page.getByRole("region", { name: "Invite someone" });
   await invite.getByLabel("Email").fill(approverEmail);
@@ -75,7 +75,7 @@ test("strategy: a draft is reviewed and approved by someone else, then revised w
   await approver.waitForURL("**/invitations/**");
   await approver.getByRole("button", { name: "Accept and join" }).click();
   await approver.waitForURL("**/home");
-  await approver.getByRole("link", { name: "Strategy", exact: true }).click();
+  await openPage(approver, "Strategy");
   await approver.waitForURL(/\/strategy$/);
   const theirs = approver
     .getByRole("region", { name: "Period 1 Jan 2027 to 31 Mar 2027" })
@@ -87,7 +87,7 @@ test("strategy: a draft is reviewed and approved by someone else, then revised w
   await expect(theirs.getByText("Review note: Agreed in the planning review.")).toBeVisible();
 
   // The next version starts from the approved one; the approved one stays as it was.
-  await page.getByRole("link", { name: "Strategy", exact: true }).click();
+  await openPage(page, "Strategy");
   await page.waitForURL(/\/strategy$/);
   await expect(v1.getByText("Approved", { exact: true })).toBeVisible();
   await v1.getByRole("button", { name: "Start the next version" }).click();
@@ -113,7 +113,7 @@ test("strategy: a draft is reviewed and approved by someone else, then revised w
 test("campaigns: a tree inside its parent's dates, started top-down and finished bottom-up", async ({ browser }) => {
   const stamp = Date.now();
   const page = await onboard(browser, `campaigns-${stamp}@example.test`, "Campaign Works", "Main");
-  await page.getByRole("link", { name: "Campaigns", exact: true }).click();
+  await openPage(page, "Campaigns");
   await page.waitForURL(/\/campaigns$/);
   await expect(page.getByText("No campaigns yet")).toBeVisible();
 

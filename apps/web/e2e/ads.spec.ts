@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 import { approvedAdaptation, dayFromNow, marketer, planEntry } from "./studio-helpers";
 
 /**
@@ -35,7 +35,7 @@ test("ads: a campaign is drafted from approved creative, launched within a budge
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
   const owner = await onboard(browser, `ads-${stamp}@example.test`, "Ads Co", "Main");
 
-  await owner.getByRole("link", { name: "Integrations" }).click();
+  await openPage(owner, "Connected accounts");
   await owner.getByLabel("Platform").selectOption({ label: "Simulated Meta Ads" });
   await owner.getByLabel("Display name").fill("Paid social");
   await owner.getByLabel("Account ID").fill(`act-${stamp}`);
@@ -43,7 +43,7 @@ test("ads: a campaign is drafted from approved creative, launched within a budge
   await expect(owner.getByText(/"Paid social" connected\./)).toBeVisible();
 
   // A budget around the campaign, made by the owner with a second factor.
-  await owner.getByRole("link", { name: "Budgets" }).click();
+  await openPage(owner, "Budgets");
   const make = owner.getByRole("region", { name: "Make a budget" });
   const fill = async () => {
     await make.getByLabel("Name").fill("Paid media");
@@ -67,7 +67,7 @@ test("ads: a campaign is drafted from approved creative, launched within a budge
   await approvedAdaptation(owner, writer, "Five hill stations within two hours of the city, from 2,499 rupees.");
 
   // The draft: why launch it, on what data and expecting what.
-  await writer.getByRole("link", { name: "Ads", exact: true }).click();
+  await openPage(writer, "Ads");
   await expect(writer.getByText("No paid campaigns yet")).toBeVisible();
   const draft = writer.getByRole("region", { name: "Draft a campaign" });
   await draft.getByLabel("Name", { exact: true }).fill("Monsoon hill stations");
@@ -117,7 +117,7 @@ test("ads: a campaign is drafted from approved creative, launched within a budge
 
   // The day past what was reserved alerts once: on the home page, and on the Ads page
   // until someone acknowledges it.
-  await writer.getByRole("link", { name: "Home", exact: true }).click();
+  await openPage(writer, "Home");
   const attention = writer.getByRole("region", { name: "Needs attention" });
   const overspend = attention.getByRole("listitem").filter({ hasText: "past what was reserved" });
   await expect(overspend).toContainText(/Paid social \(Simulated Meta Ads\) spent ₹[\d,.]+ past what was reserved/);
@@ -129,7 +129,7 @@ test("ads: a campaign is drafted from approved creative, launched within a budge
   await alerted.getByLabel("What you found or did").fill("Meta billed the day twice; support case opened.");
   await alerted.getByRole("button", { name: "Acknowledge" }).click();
   await expect(spendChecks.getByText("Acknowledged: Meta billed the day twice; support case opened.")).toBeVisible();
-  await writer.getByRole("link", { name: "Home", exact: true }).click();
+  await openPage(writer, "Home");
   await expect(writer.getByText(/past what was reserved/)).toHaveCount(0);
   await writer.goto(campaignUrl);
 
@@ -166,7 +166,7 @@ test("ads: a campaign is drafted from approved creative, launched within a budge
   await decide.getByRole("button", { name: "Decide" }).click();
   await expect(decide.getByText(/A hard budget over this campaign is spent for now/)).toBeVisible();
 
-  await writer.getByRole("link", { name: "Home", exact: true }).click();
+  await openPage(writer, "Home");
   const stopped = attention.getByRole("listitem").filter({ hasText: "The hard budget Paid media is spent" });
   await expect(stopped).toContainText(/\(₹[\d,.]+ of ₹50,000\.00\)\. 1 campaign paused: they resume once it is raised\./);
   await stopped.getByRole("link", { name: "Open" }).click();

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 test("two organizations onboard through the UI and stay isolated", async ({ browser }) => {
   const run = Date.now();
@@ -9,10 +9,10 @@ test("two organizations onboard through the UI and stay isolated", async ({ brow
   await expect(a.getByText("5 setup steps remain")).toBeVisible();
   await expect(a.getByText("Acme Flights")).toBeVisible();
 
-  await a.getByRole("link", { name: "Team" }).click();
+  await openPage(a, "Team");
   await expect(a.getByRole("cell", { name: `owner-a-${run}@example.test` })).toBeVisible();
 
-  await a.getByRole("link", { name: "Audit log" }).click();
+  await openPage(a, "Activity history");
   await expect(a.getByText("organization.created")).toBeVisible();
   await a.getByRole("link", { name: "Verify chain" }).click();
   await expect(a.getByText(/Chain intact: \d+ events checked/)).toBeVisible();
@@ -29,7 +29,8 @@ test("two organizations onboard through the UI and stay isolated", async ({ brow
 test("signing out ends the session", async ({ browser }) => {
   const page = await onboard(browser, `owner-c-${Date.now()}@example.test`, "Gamma", "Gamma");
   const home = page.url();
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByRole("button", { name: "Your account" }).click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
   await page.waitForURL("http://localhost:3000/");
   await page.goto(home);
   await expect(page).toHaveURL(/\/auth\/dev\?returnTo=/);

@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 /** A day and a half cannot pass in a test: backdate the brand's last syncs instead. */
 function ageSources(page: Page, hours: number): void {
@@ -18,7 +18,7 @@ function ageSources(page: Page, hours: number): void {
 test("integrations: connect a simulated account, sync demo numbers, handle expiry, disconnect", async ({ browser }) => {
   const stamp = Date.now();
   const page = await onboard(browser, `int-${stamp}@example.test`, "Signal Labs", "Main");
-  await page.getByRole("link", { name: "Integrations" }).click();
+  await openPage(page, "Connected accounts");
   await expect(page.getByText("No accounts connected")).toBeVisible();
   // Platforms reached with a sign-in offer it; the ID form offers only the others.
   const ga4 = page.getByRole("listitem").filter({ hasText: "Google Analytics 4" });
@@ -88,7 +88,7 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
   await expect(expiring.getByRole("button", { name: "Reconnect" })).toBeVisible();
 
   // The brand's home says so, with where to act.
-  await page.getByRole("link", { name: "Home", exact: true }).click();
+  await openPage(page, "Home");
   const attention = page.getByRole("region", { name: "Needs attention" });
   await expect(
     attention.getByText("The Expiring page (Simulated social) sign-in expired: reconnect it, then reschedule what it held."),

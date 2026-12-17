@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 test("calendar: plan entries linked to an objective and a KPI, see them in every view, and keep each change", async ({
   browser,
@@ -8,13 +8,13 @@ test("calendar: plan entries linked to an objective and a KPI, see them in every
   const stamp = Date.now();
   const page = await onboard(browser, `calendar-${stamp}@example.test`, "Calendar Works", "Main");
 
-  await page.getByRole("link", { name: "Objectives", exact: true }).click();
+  await openPage(page, "Goals");
   await page.waitForURL(/\/objectives$/);
   await page.getByLabel("Name", { exact: true }).fill("Revenue growth");
   await page.getByRole("button", { name: "Create objective" }).click();
   await expect(page.getByText('Objective "Revenue growth" created.')).toBeVisible();
 
-  await page.getByRole("link", { name: "Campaigns", exact: true }).click();
+  await openPage(page, "Campaigns");
   await page.waitForURL(/\/campaigns$/);
   const campaign = page.getByRole("region", { name: "New campaign" });
   await campaign.getByLabel("Name").fill("Monsoon");
@@ -23,7 +23,7 @@ test("calendar: plan entries linked to an objective and a KPI, see them in every
   await campaign.getByRole("button", { name: "Add campaign" }).click();
   await expect(campaign.getByText('Campaign "Monsoon" added.')).toBeVisible();
 
-  await page.getByRole("link", { name: "Calendar", exact: true }).click();
+  await openPage(page, "Calendar");
   await page.waitForURL(/\/calendar$/);
   await page.goto(`${page.url()}?date=2027-01-01`);
   await expect(page.getByRole("heading", { name: "January 2027" })).toBeVisible();

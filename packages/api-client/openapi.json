@@ -28345,6 +28345,7 @@
               "live",
               "page_failed",
               "taken_down",
+              "faded",
               "cancelled"
             ],
             "title": "Stage",

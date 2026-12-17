@@ -26,7 +26,7 @@ export default async function AuditLog({
   return (
     <>
       <PageHeader
-        title="Audit log"
+        title="Activity history"
         description="Every change, append-only and hash-chained."
         actions={
           <Button asChild variant="secondary" size="sm">

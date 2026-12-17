@@ -50,7 +50,7 @@ export default async function AssetLibrary({
   return (
     <>
       <PageHeader
-        title="Assets"
+        title="Media library"
         description="The brand's images, logos and templates. Every file is type-checked, malware-scanned and hashed; an asset needs a valid licence before content can use it."
       />
       <form method="get" className="mb-4 flex flex-wrap items-end gap-3" role="search" aria-label="Filter assets">

@@ -517,6 +517,121 @@ Planned 2026-12-15, once the P6 exit criteria passed in tests on the twins (live
 |---|---|---|---|---|
 | 7.9.1 | `tests/test_p7_exit.py` shows the five criteria end to end on the twins (relay, Temporal, connector worker); live criteria follow the owner's ad accounts | M | E7.1–E7.8 | recorded in PROJECT_STATUS.md |
 
+## Phase 8 — Autonomous optimization (task level, 2026-12-17)
+Planned 2026-12-17 by the owner's standing instruction to continue straight into later phases, while the rest of P6 and P7 is still being built in parallel. P8 exit criteria are in DEVELOPMENT_ROADMAP.md. The roadmap's lead-time item (60 to 90 days of live data) cannot be met yet: everything below is built and tested on demo data and the twins first (`data_realm='demo'`, badged), and P8 exit is recorded on them, like P5 to P7. Work that needs unfinished P7 parts (first-party conversions 7.6.x, the paid media agent 7.4.4, ad sets and ads 7.4.2 part 2) is marked with that dependency and waits.
+
+**Ground rules for P8.**
+- **Statistics are code, never a model** (constraints 3 and 5): sample sizes, tests, intervals, anomaly scores and decision scores are deterministic functions in Python with fixed, versioned methods (`two_proportion@1`, `welch@1`, `robust_z@1`…), each unit-tested against published worked examples. A model may write a hypothesis or explain a result in words; it never produces a number.
+- **Not enough data means no decision**: every optimization step first runs its sufficiency gate (AUTONOMY_POLICY.md §5: at least 1,000 impressions and 30 conversions, or clicks for traffic objectives, per arm; past the platform's learning period; no change to the same thing in the last 72 hours unless it is a safety pause). A gate that fails returns `insufficient_data` with what is missing and how much more is needed, and the step proposes nothing (P8 exit 1).
+- **Correlation is never called causal**: only a randomized experiment, or a platform lift study, may be labelled `causal`; everything else (before and after, trends, anomalies) is `observational`, and the UI says so in plain words ("we saw this happen together; we have not proven one caused the other").
+- **An experiment is designed before it starts and judged once**: its hypothesis, primary KPI, minimum effect worth finding, significance level, power, the sample size that follows and the planned end are stored and locked at start. Peeking does not end it early except by its pre-declared stopping rule. A conclusion is proposed in code and accepted by a person who is not its creator (constraint 12) (P8 exit 2).
+- **Decisions are reproducible**: every optimization decision stores its inputs (observation and calculation ids, the objective weight set version and floors, the gate result, method versions) so the same code over the stored rows gives the same score and the same choice (P8 exit 4).
+- **Autonomy stays inside delegated boundaries**: an agent's optimization action is an `ActionRequest` like any other; L4 runs only what a routine check in code calls routine, L5 still respects ceilings, hard budgets, the always-human list and `first_spend`; any doubt (missing field, other currency, unknown action) fails safe to approval. Fuzzed inputs never execute outside the boundary (P8 exit 3).
+- **Plain words**: the Studio says "test", "winner", "not enough data yet", "unusual change", "people are tiring of this ad"; the statistics' own terms are one tap away.
+
+**Order.** 8.1.1 statistics library, then 8.1.2 experiments and 8.2.1 sufficiency gate (both use it), 8.3.1 anomaly detection, 8.2.2 decision scoring, 8.5.1 learnings, 8.4.1 routine rules and demotion, 8.1.3 experiment analysis, 8.3.2 fatigue, Studio pages, 8.6 workflow builder, exit.
+
+### E8.1 Experiment engine
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 8.1.1 | `mos.measurement.stats`: sample size for two proportions and two means (normal approximation, two-sided), two-proportion z test with Wilson and Newcombe intervals, Welch's t test, a beta-binomial posterior for "chance B beats A", Holm correction for several arms, an O'Brien-Fleming style alpha spending table for pre-declared interim looks; every function exact on `Decimal`/`int` inputs where it can be and checked against worked examples | M | 2.6.x | results match published examples to 4 decimals; invalid inputs raise, never return 0 (tests) |
+| 8.1.2 | `mos.experiments` (new module beside ads): `experiment` and `experiment_arm` (migration; brand, hypothesis, evidence refs, kind `content` (organic posts, A/B of copy or creative) or `paid` (needs 7.4.2 part 2), primary KPI from the registry, minimum detectable effect, alpha, power, required sample per arm from 8.1.1, planned start and end, stopping rule, status draft → running → stopped/concluded, design locked at start); routes under `/brands/{b}/experiments`; `experiment.start` through the gateway (spends only for `paid`, with its reservation); audit on every change | L | 8.1.1, 2.4.1 | a running experiment's design cannot change (409); the gateway decides every start (tests) |
+| 8.1.3 | Analysis: `experiment_result` per arm from `measurement` (the arm's posts' or campaigns' observations, read through the registry), the effect, interval, p-value or posterior, whether the sample was reached; the proposed conclusion (`winner`, `no_difference`, `inconclusive`, `stopped_early`) in code; accepted or rejected by a reviewer who is not the creator; correlation-only data labelled `observational` | M | 8.1.2 | P8 exit 2: design, sample size and uncertainty are recorded; a creator cannot accept their own conclusion (tests) |
+| 8.1.4 | Studio "Tests" page: draft a test (plain-words form: "what do you want to learn", "what counts as better"), required sample and how long it may take, progress, result with its uncertainty in words | M | 8.1.3 | demo badge; "not enough data yet" instead of a result before the sample is reached |
+
+### E8.2 Decision engine
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 8.2.1 | `mos.optimization.gates`: the sufficiency gate from AUTONOMY_POLICY.md §5, thresholds per organization within platform bounds (`optimization_threshold`, migration), the learning period from `ad_campaign.learning_until`, the 72-hour cooling-off from earlier decisions on the same entity | S | 8.1.1, 7.4.3 | P8 exit 1: small samples give `insufficient_data` with what is missing (tests, including Hypothesis over sample sizes) |
+| 8.2.2 | `mos.optimization.scoring`: candidates (keep, scale, reduce, pause, swap) scored against the brand's current objective weight set (normalized weights, floors that cannot be traded away), each KPI change normalized by its uncertainty; hysteresis (a new choice must beat the current one by a margin and hold for two evaluations); `optimization_decision` (migration: brand, kind, proposal, rationale, data refs, weights version, gate result, method versions, expected outcome, observed outcome, action request id) | L | 8.2.1, 1.6.x | P8 exit 4: replaying a stored decision over its stored inputs gives the same scores and choice (test) |
+| 8.2.3 | Observed outcomes for optimization decisions, as for ad decisions (7.4.3): after the window, measured with its classification; two verified negative outcomes in a row for the same action type feed demotion (8.4.2) | S | 8.2.2 | missing gives `unavailable`, never a negative outcome (test) |
+
+### E8.3 Anomaly and fatigue detection
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 8.3.1 | `mos.measurement.anomalies`: daily series per brand, channel and KPI checked with a robust z-score (median and MAD over the trailing 28 days, by weekday where 8 or more weeks exist); `metric_anomaly` (migration; KPI, day, value, expected range, score, direction, method version, status new → acknowledged/dismissed); run after each sync; one alert per series and day; thin history is `unavailable` with the reason | M | 2.6.x | an injected spike is found; a series with missing days never treats them as zero (tests) |
+| 8.3.2 | Creative fatigue: for a post or ad with daily reach and frequency, falling CTR or engagement rate while frequency rises, judged by a trend test over at least 7 days; a "people are tiring of this" note with the numbers | S | 8.3.1, 7.2.1 | detected on a twin campaign built to tire; not on a stable one (tests) |
+| 8.3.3 | Studio: unusual changes on the brand's home and an "Alerts" list, each with the expected range in words and acknowledge or dismiss | S | 8.3.1 | demo badge |
+
+### E8.4 Autonomous execution
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 8.4.1 | Routine rules in code for the optimization actions the policy names routine at L4 (`ads.budget_change` within ±20% per campaign per 24 h and ±10% of a channel's monthly budget per week; `ads.pause` on a gate-passing negative decision), passed to `governance.service.submit(routine=...)`; property tests with fuzzed payloads (Hypothesis) over every action type and level | M | 8.2.2, 7.4.3 | P8 exit 3: no fuzzed input executes outside the delegated boundary (test) |
+| 8.4.2 | Automatic one-level demotion (AUTONOMY_POLICY.md §7) on a policy incident, a spend discrepancy above the threshold (7.5.1), two verified negative outcomes in a row of the same autonomous action type, or an integration anomaly (expired sign-ins, repeated errors); recorded as an autonomy change by `system` with the reason, owners notified; promotion stays a suggestion (§6) | M | 2.4.3, 7.5.1 | demotion happens once per incident and never raises a level (tests) |
+| 8.4.3 | Promotion suggestions (§6): the 30-day figures (override rate, QA first pass, incidents, publishing success) per department and channel in code, shown to owners; never applied automatically | S | 2.4.3 | the suggestion names its figures (test) |
+
+### E8.5 Learning records
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 8.5.1 | `learning_record` (migration): a finding from a concluded experiment or a decision outcome, with its evidence, classification (`causal` only from an accepted experiment) and scope; promoted to the brand's knowledge (`confirmed` facts) only after a person accepts it; agents read promoted learnings through `agent_context` | M | 8.1.3, 1.5.x | an unaccepted or observational finding is never promoted as causal (tests) |
+
+### E8.6 Workflow builder
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 8.6.1 | Workflow definitions as versioned data (steps from a code catalogue of activities, approvals, waits), validated in code (no cycles, every side effect through the gateway, creator ≠ reviewer kept); a Studio editor (after the new navigation lands) | L | 2.2.x | an invalid definition is refused with the step at fault (tests) |
+
+### E8.7 Exit
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 8.7.1 | `tests/test_p8_exit.py` shows the four criteria on demo data and the twins; live criteria follow 60 to 90 days of the owner's live data | M | E8.1–E8.5 | recorded in PROJECT_STATUS.md |
+
+## Phase 9 — Enterprise and scale (task level, 2026-12-17)
+Planned 2026-12-17 with P8. P9 exit criteria are in DEVELOPMENT_ROADMAP.md. Two of them need things only the owner can arrange: an independent penetration test (a vendor) and a load test and restore drill on real infrastructure (staging on AWS, OD-06 login provider). Everything that can be built and proven in code and CI is built first; the rest is prepared as scripts and runbooks.
+
+**Ground rules for P9.**
+- **Usage comes from ledgers, never counters kept on the side**: billing usage for a period is a query over the ledgers that already exist (model and media costs, publish attempts, synced observations, seats, gateway decisions), versioned as `usage_meter@n`, so the same period always gives the same figures (P9 exit 3). Money is integer minor units with a currency.
+- **No payment provider until the owner picks one**: plans, limits and invoices are built as data and checked in code; charging cards waits on a decision (OD-20, proposed: Stripe Billing, or Razorpay for India-first).
+- **Enterprise sign-in follows the login provider** (OD-06): SAML/OIDC single sign-on and SCIM provisioning are taken from the provider when it offers them; custom roles are only ever a subset of the built-in permissions.
+- **Isolation is tested from outside too**: the isolation suite grows a black-box mode that drives the public API with two organizations' tokens, as a pen tester would, before the vendor's test.
+
+**Order.** 9.2.1 usage meters, 9.5.1 load test harness, 9.5.2 backup and restore drill, 9.6.1 black-box isolation suite, 9.1.2 custom roles, 9.2.2 plans and limits, 9.3.1 report builder, 9.4.1 localization (after the new navigation lands), 9.1.1 SSO/SCIM (after OD-06), 9.7.1 connector SDK, exit.
+
+### E9.1 Enterprise sign-in and roles
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 9.1.1 | Single sign-on per organization (SAML or OIDC through the login provider), verified email domains, SCIM user provisioning and deprovisioning (a removed user's sessions end) | L | OD-06 | a deprovisioned user is refused at once (test) |
+| 9.1.2 | Custom roles: an organization's named role is a subset of built-in permissions (never more than the creating owner holds; owner-only permissions excluded), versioned, audited; the permission matrix tests run over custom roles too | M | 1.2.x | a custom role can never grant what its creator lacks (tests) |
+
+### E9.2 Billing and usage
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 9.2.1 | `mos.billing.usage`: `usage_meter@1` over existing ledgers per organization and calendar month (UTC): AI cost (model and media calls, minor units per currency), published posts, emails and WhatsApp messages sent, synced observations, active seats, gateway decisions; `GET /orgs/{o}/usage?month=`; a snapshot table `usage_statement` (migration) that stores the figures with the ledger row counts and a hash of the inputs | M | 2.7.x | P9 exit 3: recomputing a closed month from the ledgers gives the stored statement (test) |
+| 9.2.2 | Plans and limits as data (`plan`, `organization_plan`, migration): seats, brands, monthly AI spend and posts; limits enforced in code before work starts (quota check, like 2.7 quotas); a Studio "Plan and usage" page | M | 9.2.1 | over a limit refuses with what was used and the limit (tests) |
+| 9.2.3 | Charging and invoices through the chosen provider | M | OD-20 | invoices match statements (test) |
+
+### E9.3 Report builder
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 9.3.1 | Saved reports: chosen registry KPIs, dimensions and periods as data, run through `measurement` (every value a `MetricValue`), scheduled delivery by email later; export CSV | M | 2.6.x | a report never shows a number without its classification (test) |
+
+### E9.4 Localization
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 9.4.1 | UI strings in message catalogues (English first, Hindi next), number, currency and date formatting by the organization's locale (Indian grouping for INR) | M | new navigation | no hard-coded strings in new pages (lint) |
+
+### E9.5 Scale and disaster recovery
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 9.5.1 | Load test harness (`tools/load`): seeds N organizations of demo data and drives reads, syncs and publishing at the target mix (500 orgs, 50k posts a month, 10M observations a month); reports p95 per route against the 400 ms target; a small profile runs in CI | M | 1.x | the CI profile passes; the full profile is a documented run on staging |
+| 9.5.2 | Backup and restore drill: scripted point-in-time restore of Postgres and object storage into a scratch environment, checks row counts and the audit chain, times RPO and RTO (15 min / 4 h); runbook in DEPLOYMENT_ARCHITECTURE.md | M | staging | P9 exit 4 on staging (needs AWS) |
+| 9.5.3 | `metric_observation` partitions by month (deferred since PR #17), expand/contract | M | 2.6.x | the migration is reversible; queries keep their plans (tests) |
+
+### E9.6 Hardening and penetration test
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 9.6.1 | Black-box isolation suite: every public route called with another organization's ids under a valid token of the first (generated from the OpenAPI document, so a new route is covered automatically) | M | 1.2.x | zero cross-tenant reads or writes (test) |
+| 9.6.2 | Security headers, rate limits per token, dependency and image scanning pinned (Trivy deferred after CVE-2026-33634); a vendor's penetration test of staging | M | staging, vendor | P9 exit 2 |
+
+### E9.7 Integration SDK
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 9.7.1 | Connector SDK documentation and a template package so a new platform is added with its twin and the conformance kit; marketplace listing later | M | 2.5.x | the template passes the kit (test) |
+
+### E9.8 Exit
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| 9.8.1 | P9 exit recorded: 9.2.1 in CI; load, pen test and restore drill on staging | S | E9.1–E9.7 | recorded in PROJECT_STATUS.md |
+
 ## Phases 3–9 (epic level)
 | Epic | Features | Depends on |
 |---|---|---|

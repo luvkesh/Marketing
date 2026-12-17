@@ -12,6 +12,7 @@ Last updated: 2026-12-15 · Current phase: **P7 Paid & commercial (planned 2026-
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P8/P9 PR "Phase 8 and 9 plan": the Phase 8 (autonomous optimization) and Phase 9 (enterprise and scale) backlog to task level in ENGINEERING_BACKLOG.md, with ground rules and order. Built on demo data and the twins first; live P8 exit needs 60 to 90 days of the owner's live data; P9 load test, pen test and restore drill need staging (AWS) and a vendor. New open decision OD-20 (payment provider).
 - P6 PR "Plan: community conversations, trending-topic pages and more growth tools": backlog Phase 6 additions (E6.8, E6.9, E6.10), asked by the owner on 2026-12-15.
   - E6.8 finds discussions of the brand's topics where a platform allows reading (Reddit once it approves the app, Discord servers that install the brand's app, Stack Exchange, Hacker News, a web search API for Quora and blogs), drafts disclosed replies, and posts them through a new `community.external_reply` action only where the platform's API allows; elsewhere a person posts the draft.
   - E6.9 turns trend signals (rising Search Console queries, Wikipedia page views, Google Trends when granted, the brand's own searches) into blog pages that go live through `website.publish_new_page`, routine at L4 within a daily quota; each is read back in the CMS's sitemap, the sitemap resubmitted to Search Console, IndexNow told, `llms.txt` updated where the CMS can serve it.
@@ -1206,6 +1207,7 @@ Last updated: 2026-12-15 · Current phase: **P7 Paid & commercial (planned 2026-
 | OD-17 | First ad platforms (P7) | Which platform apps and access to apply for; connector order | Proposed (follows OD-05): Meta (Facebook and Instagram) and Google Ads (Search and YouTube) first; LinkedIn Ads after; TikTok Ads not while TikTok is unavailable in India. Live needs a Meta app with Marketing API access and a Google Ads developer token |
 | OD-18 | Budget currency | Exchange rates are outside data; governance must be deterministic | Proposed: one currency per budget, matching its ad accounts; no exchange rate in governance; totals in different currencies shown side by side, never added |
 | OD-19 | First-party orders and conversions source (P7 attribution) | Which system's orders count as revenue | Proposed: a signed server-to-server API (and CSV) that the brand's own order or booking system calls; Shopify orders for Shopify brands; CRM (HubSpot, Salesforce) later |
+| OD-20 | Payment provider for subscriptions (P9 billing) | Who charges cards and issues invoices; India GST invoices | Proposed: Razorpay Subscriptions for India-first customers, Stripe Billing when billing abroad; until chosen, plans, limits and monthly usage statements are built as data with no charging |
 
 ## Interpretations awaiting confirmation
 See PRODUCT_REQUIREMENTS.md §6: Company=Organization with Brands under it; agents as logical roles in workflows; Level 5 cannot change governance; Reddit/Snapchat organic start in assisted mode; objective sliders store raw importance and always save normalized weights (the 280% mock normalizes to 1.8 / 1.8 / 35.7 / 35.7 / 25.0%).

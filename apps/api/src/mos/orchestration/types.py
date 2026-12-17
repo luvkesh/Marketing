@@ -533,6 +533,36 @@ class ResearchQuestionReport(BaseModel):
     reason: str | None = None
 
 
+class AssistantTurnRunRequest(BaseModel):
+    """Answer one person's message in the assistant (``AssistantTurn``): ids only, the
+    message and its conversation are in Postgres."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    # The pending reply.
+    message_id: UUID
+    heartbeat_seconds: int = Field(default=60, ge=2, le=600)
+
+    @property
+    def workflow_id(self) -> str:
+        return f"assistant-turn:{self.message_id}"
+
+
+class AssistantTurnStep(BaseModel):
+    """Where the reply stands after a step; ``retry``: the model was unavailable and an
+    attempt is left."""
+
+    status: str
+    reason: str | None = None
+    retry: bool = False
+
+
+class AssistantTurnReport(BaseModel):
+    message_id: UUID
+    status: str
+    reason: str | None = None
+
+
 class OpportunitySuggestionRunRequest(BaseModel):
     """Suggest opportunities for one person's request (``OpportunitySuggestion``, 3.3.3)."""
 

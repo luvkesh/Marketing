@@ -32,6 +32,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.agent_context.builder import build as build_context
 from mos.agent_context.tools import catalogue
+from mos.agent_context.workspace import Viewer
 from mos.agents import runtime
 from mos.agents.definition import AgentDefinition
 from mos.agents.registry import Registry, registry
@@ -57,8 +58,9 @@ class AgentServices:
     # Object storage, for tools that read stored text (captured pages).
     store: ObjectStore | None = None
 
-    def tools(self) -> Mapping[str, AgentTool]:
-        return catalogue(self.embedder, self.store)
+    def tools(self, viewer: Viewer | None = None) -> Mapping[str, AgentTool]:
+        """``viewer``: the person an assistant turn answers."""
+        return catalogue(self.embedder, self.store, viewer)
 
 
 @dataclass(frozen=True)

@@ -998,6 +998,65 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/assistant/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Conversations
+         * @description The caller's own, latest message first.
+         */
+        get: operations["list_conversations_api_v1_orgs__org_id__brands__brand_id__assistant_conversations_get"];
+        put?: never;
+        /** Start Conversation */
+        post: operations["start_conversation_api_v1_orgs__org_id__brands__brand_id__assistant_conversations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/assistant/conversations/{conversation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Conversation */
+        get: operations["get_conversation_api_v1_orgs__org_id__brands__brand_id__assistant_conversations__conversation_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/assistant/conversations/{conversation_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Message
+         * @description 409 ``turn_in_progress`` while the last message waits for its answer, 409
+         *     ``conversation_full``, 429 ``daily_limit``.
+         */
+        post: operations["post_message_api_v1_orgs__org_id__brands__brand_id__assistant_conversations__conversation_id__messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/audiences": {
         parameters: {
             query?: never;
@@ -3840,6 +3899,72 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/link-proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Link Proposals
+         * @description Links proposed to a new page from other pages of its site (backlog 6.10.1), by
+         *     number. They are made when the page is published and verified, and when asked.
+         */
+        get: operations["list_link_proposals_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__link_proposals_get"];
+        put?: never;
+        /**
+         * Propose Links
+         * @description Reads the site's pages from its CMS and proposes links to the new page again: waiting
+         *     proposals are replaced, drafted and dismissed ones stay. Changes nothing on the site.
+         */
+        post: operations["propose_links_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__link_proposals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/link-proposals/{index}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dismiss Link Proposal */
+        post: operations["dismiss_link_proposal_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__link_proposals__index__dismiss_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/link-proposals/{index}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft Link Proposal
+         * @description Makes a proposal a site change draft of its source page in this person's name, with
+         *     the anchor text made a link to the new page; it is then checked, reviewed and published
+         *     like any other change. 409 ``anchor_missing``, ``already_linked``, ``change_open``,
+         *     ``page_changed``, ``already_decided``.
+         */
+        post: operations["draft_link_proposal_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__link_proposals__index__draft_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/numbers": {
         parameters: {
             query?: never;
@@ -5866,7 +5991,7 @@ export interface components {
             /** Data Realm */
             data_realm: string;
             /** Dropped */
-            dropped: components["schemas"]["DroppedOut"][];
+            dropped: components["schemas"]["mos__api__ad_review_routes__DroppedOut"][];
             /** Finished At */
             finished_at: string | null;
             /** Gaps */
@@ -8819,6 +8944,70 @@ export interface components {
             /** Verified At */
             verified_at: string | null;
         };
+        /** ConversationDetailOut */
+        ConversationDetailOut: {
+            /**
+             * Brand Id
+             * Format: uuid
+             */
+            brand_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Data Realm
+             * @description demo: the organization's data is simulated.
+             */
+            data_realm: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Message At */
+            last_message_at: string | null;
+            /** Messages */
+            messages: components["schemas"]["MessageOut"][];
+            /** Title */
+            title: string;
+        };
+        /** ConversationIn */
+        ConversationIn: {
+            /**
+             * Title
+             * @description Otherwise the first message names it.
+             */
+            title?: string | null;
+        };
+        /** ConversationOut */
+        ConversationOut: {
+            /**
+             * Brand Id
+             * Format: uuid
+             */
+            brand_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Data Realm
+             * @description demo: the organization's data is simulated.
+             */
+            data_realm: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Message At */
+            last_message_at: string | null;
+            /** Title */
+            title: string;
+        };
         /**
          * CostAbove
          * @description The estimated cost is above an amount. A cost in another currency matches, and so
@@ -9073,6 +9262,28 @@ export interface components {
              */
             status: "ok" | "failing";
         };
+        /** DestinationOut */
+        DestinationOut: {
+            /**
+             * Key
+             * @description A page of the app, as in the navigation.
+             */
+            key: string;
+            /**
+             * Path
+             * @description Under /o/{org}/b/{brand}/.
+             */
+            path: string;
+            /**
+             * Prefill
+             * @description For a setting the person changes on its page.
+             */
+            prefill?: {
+                [key: string]: unknown;
+            } | null;
+            /** Record Id */
+            record_id: string | null;
+        };
         /** DetectIn */
         DetectIn: {
             /**
@@ -9220,22 +9431,6 @@ export interface components {
         DraftOut: {
             campaign: components["schemas"]["AdCampaignOut"];
             launch: components["schemas"]["AdDecisionOut"];
-        };
-        /** DroppedOut */
-        DroppedOut: {
-            /** Budget Minor */
-            budget_minor: number | null;
-            /** Campaign Ref */
-            campaign_ref: string;
-            /**
-             * Issues
-             * @description Why it was not kept as a proposal.
-             */
-            issues: string[];
-            /** Kind */
-            kind: string;
-            /** Rationale */
-            rationale: string;
         };
         /** EmailCampaignIn */
         EmailCampaignIn: {
@@ -10231,6 +10426,90 @@ export interface components {
             /** Width */
             width: number;
         };
+        /** LinkDismissIn */
+        LinkDismissIn: {
+            /** Note */
+            note?: string | null;
+        };
+        /** LinkDraftOut */
+        LinkDraftOut: {
+            change: components["schemas"]["SiteChangeOut"];
+            proposal: components["schemas"]["LinkProposalOut"];
+        };
+        /** LinkProposalOut */
+        LinkProposalOut: {
+            /**
+             * Anchor Text
+             * @description The words of the source page that become the link.
+             */
+            anchor_text: string;
+            /**
+             * Asked By
+             * @description None when made as the page went live.
+             */
+            asked_by: string | null;
+            /** Change Id */
+            change_id: string | null;
+            /**
+             * Context
+             * @description The source page's text around the anchor text.
+             */
+            context: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decided By */
+            decided_by: string | null;
+            /**
+             * Href
+             * @description The new page's path on the site.
+             */
+            href: string;
+            /** Note */
+            note: string | null;
+            /**
+             * Number
+             * @description The proposal's number among the new page's proposals.
+             */
+            number: number;
+            /** Score */
+            score: number;
+            /**
+             * Shared Terms
+             * @description Terms both pages' titles, headings and descriptions use.
+             */
+            shared_terms: string[];
+            /** @description The page that would carry the link. */
+            source: components["schemas"]["LinkSourceOut"];
+            /**
+             * Status
+             * @description drafted: a person made it a site change draft (change_id). stale: a newer run of the proposals replaced it.
+             * @enum {string}
+             */
+            status: "proposed" | "drafted" | "dismissed" | "stale";
+        };
+        /** LinkSourceOut */
+        LinkSourceOut: {
+            /** Kind */
+            kind: string;
+            /** Path */
+            path: string;
+            /** Ref */
+            ref: string;
+            /** Title */
+            title: string;
+            /**
+             * Version
+             * @description The CMS's version of the page when it was proposed.
+             */
+            version: string;
+        };
         /** LogoSlot */
         LogoSlot: {
             /** H */
@@ -10504,6 +10783,68 @@ export interface components {
              * @enum {string}
              */
             role: "owner" | "admin" | "marketer" | "approver" | "analyst" | "viewer";
+        };
+        /** MessageIn */
+        MessageIn: {
+            /**
+             * Page
+             * @description The page path the person is on, such as budgets or website/<site id>.
+             */
+            page?: string | null;
+            /** Text */
+            text: string;
+        };
+        /** MessageOut */
+        MessageOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            destination: components["schemas"]["DestinationOut"] | null;
+            /**
+             * Dropped
+             * @description What the checks took out of the reply.
+             */
+            dropped: components["schemas"]["mos__api__assistant_routes__DroppedOut"][];
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Page
+             * @description The page the person was on.
+             */
+            page: string | null;
+            /** Proposals */
+            proposals: components["schemas"]["ProposalOut"][];
+            /**
+             * Reason
+             * @description Why a reply was held or failed.
+             */
+            reason: string | null;
+            /** Reply To Id */
+            reply_to_id: string | null;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "person" | "assistant";
+            /** Source Refs */
+            source_refs: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "sent" | "pending" | "answered" | "held" | "failed";
+            /**
+             * Text
+             * @description None while pending.
+             */
+            text: string | null;
         };
         /** MetricValue */
         MetricValue: {
@@ -11880,6 +12221,12 @@ export interface components {
              */
             url: string;
         };
+        /** PostedOut */
+        PostedOut: {
+            message: components["schemas"]["MessageOut"];
+            /** @description Pending; poll the conversation for the answer. */
+            reply: components["schemas"]["MessageOut"];
+        };
         /** ProductIn */
         ProductIn: {
             /**
@@ -12058,6 +12405,32 @@ export interface components {
             /** Source Ref */
             source_ref?: string | null;
             value: components["schemas"]["JsonValue"];
+        };
+        /** ProposalOut */
+        ProposalOut: {
+            /** Action */
+            action: string;
+            /** Args */
+            args: {
+                [key: string]: unknown;
+            };
+            /** Index */
+            index: number;
+            /**
+             * Permission
+             * @description What the person needs to confirm it.
+             */
+            permission: string;
+            /**
+             * Status
+             * @constant
+             */
+            status: "proposed";
+            /**
+             * Summary
+             * @description What will happen, written in code from the args.
+             */
+            summary: string;
         };
         /** ProtectionOut */
         ProtectionOut: {
@@ -16153,6 +16526,22 @@ export interface components {
             /** Rationale */
             rationale: string;
         };
+        /** DroppedOut */
+        mos__api__ad_review_routes__DroppedOut: {
+            /** Budget Minor */
+            budget_minor: number | null;
+            /** Campaign Ref */
+            campaign_ref: string;
+            /**
+             * Issues
+             * @description Why it was not kept as a proposal.
+             */
+            issues: string[];
+            /** Kind */
+            kind: string;
+            /** Rationale */
+            rationale: string;
+        };
         /** TargetIn */
         mos__api__adaptation_production_routes__TargetIn: {
             /**
@@ -16203,6 +16592,18 @@ export interface components {
             message: string;
             /** Passed */
             passed: boolean;
+        };
+        /** DroppedOut */
+        mos__api__assistant_routes__DroppedOut: {
+            /** Key */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "destination" | "proposal" | "source_ref";
+            /** Reason */
+            reason: string;
         };
         /** AudienceIn */
         mos__api__bi_schemas__AudienceIn: {
@@ -18446,6 +18847,146 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AssetVersionUploadStarted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_conversations_api_v1_orgs__org_id__brands__brand_id__assistant_conversations_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_conversation_api_v1_orgs__org_id__brands__brand_id__assistant_conversations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_conversation_api_v1_orgs__org_id__brands__brand_id__assistant_conversations__conversation_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_message_api_v1_orgs__org_id__brands__brand_id__assistant_conversations__conversation_id__messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostedOut"];
                 };
             };
             /** @description Validation Error */
@@ -25268,6 +25809,148 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FollowUpOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_link_proposals_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__link_proposals_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                change_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkProposalOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    propose_links_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__link_proposals_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                change_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkProposalOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dismiss_link_proposal_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__link_proposals__index__dismiss_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                change_id: string;
+                index: number;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkDismissIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkProposalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_link_proposal_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__link_proposals__index__draft_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                change_id: string;
+                index: number;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkDraftOut"];
                 };
             };
             /** @description Validation Error */

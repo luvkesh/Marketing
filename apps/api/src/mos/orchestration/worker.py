@@ -36,6 +36,8 @@ from mos.orchestration.activities import (
     AdReviewActivities,
     AgentActivities,
     ApprovalActivities,
+    AssistantActivities,
+    AssistantTurnActivities,
     AuditActivities,
     BudgetStopActivities,
     CampaignPauseActivities,
@@ -82,6 +84,7 @@ from mos.orchestration.workflows import (
     AdReviewWorkflow,
     AgentTaskWorkflow,
     ApprovalWaitWorkflow,
+    AssistantTurnWorkflow,
     AuditChainVerifyWorkflow,
     AuditRetentionWorkflow,
     BudgetStopWorkflow,
@@ -160,6 +163,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         productions = ContentProductionActivities(deps.maker)
         adapting = AdaptationProductionActivities(deps.maker)
         questions = ResearchQuestionActivities(deps.maker)
+        turns = AssistantTurnActivities(deps.maker)
         suggestions = OpportunitySuggestionActivities(deps.maker)
         drafts = ProfileDraftActivities(deps.maker)
         publish_checks = PublishCheckActivities(deps.maker)
@@ -195,6 +199,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             ContentProductionWorkflow,
             AdaptationProductionWorkflow,
             ResearchQuestionWorkflow,
+            AssistantTurnWorkflow,
             OpportunitySuggestionWorkflow,
             ProfileDraftWorkflow,
             PublishWorkflow,
@@ -249,6 +254,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             questions.prepare,
             questions.record,
             questions.fail,
+            turns.fail,
             suggestions.prepare,
             suggestions.record,
             suggestions.fail,
@@ -281,9 +287,11 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         if deps.agents is None:
             raise ValueError("the agents pool needs the model gateway and an embedder")
         agents = AgentActivities(deps.maker, deps.agents)
+        assistant = AssistantActivities(deps.maker, deps.agents)
         if deps.agent_backoff is not None:
             agents.backoff = deps.agent_backoff
-        return [], [agents.run_task]
+            assistant.backoff = deps.agent_backoff(1)
+        return [], [agents.run_task, assistant.run_turn]
     sync = SyncActivities(deps.maker, deps.store, deps.limiter, deps.credentials)
     release = ReleaseActivities(deps.maker, deps.credentials)
     pages = CaptureActivities(deps.maker, deps.store, deps.fetcher)

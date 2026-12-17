@@ -78,6 +78,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "brands/": "brand",
     "ad-campaigns/": "ad_campaign",
     "ad-decisions/": "ad_decision",
+    "assistant/conversations/": "assistant_conversation",
     "adaptation-productions/": "adaptation_production",
     "adaptations/": "channel_adaptation",
     "executions/": "agent_execution",

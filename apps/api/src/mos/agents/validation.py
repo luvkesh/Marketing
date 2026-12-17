@@ -48,10 +48,19 @@ and fits the field's limit, and cites only evidence it was given (the page's or 
 site's). A percentage, multiplier or price in a new value that the page does not already
 state blocks the proposal (the page would make a claim nobody checked); any other number in
 a value or the rationale that neither the page nor the evidence contains is flagged.
+
+The assistant's numbers guard (``assistant.reply@1``): every number in the reply's text must
+be one the tools showed the agent in the same execution (the runtime passes what they said
+as ``said``; formatting aside, "1,250" equals "1250.00"), one in the catalogue text of the
+request (pages and actions, written in code), or a part of today's date. Anything else
+blocks the reply: the person is told an answer had a number that could not be checked,
+never shown the model's text. A record id in the destination, and an id in a proposal's
+arguments, that the tools never showed (nor the person's page or messages) is flagged; the
+assistant drops it. Numbers written as words are not caught.
 """
 
 import re
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import asdict, dataclass
 from datetime import date
 from decimal import Decimal, InvalidOperation
@@ -67,6 +76,8 @@ from mos.agents.contracts import (
     AdaptText,
     AnalysisNarrative,
     AnalysisRequest,
+    AssistantReply,
+    AssistantTurnRequest,
     BrandProfileProposals,
     BrandProfileRequest,
     BrandReview,
@@ -114,14 +125,24 @@ class Issue:
 
 # (output, input, refs of what the agent's tools showed it) -> issues
 Check = Callable[[BaseModel, BaseModel, frozenset[str]], list[Issue]]
+# The same, with the text the tools answered (checks that look for figures in it).
+SaidCheck = Callable[[BaseModel, BaseModel, frozenset[str], tuple[str, ...]], list[Issue]]
 GRADES: Final = ("A", "B", "C", "D")
 
 
 def validate(
-    contract: str, output: BaseModel, given: BaseModel, *, read: frozenset[str] = frozenset()
+    contract: str,
+    output: BaseModel,
+    given: BaseModel,
+    *,
+    read: frozenset[str] = frozenset(),
+    said: Sequence[str] = (),
 ) -> list[Issue]:
     """The issues of ``output`` (of contract ``contract``) for the input ``given``, when the
-    agent's tools showed it ``read`` (refs such as "source:<id>")."""
+    agent's tools showed it ``read`` (refs such as "source:<id>") and answered ``said``."""
+    with_text = SAID_CHECKS.get(contract)
+    if with_text is not None:
+        return with_text(output, given, read, tuple(said))
     check = CHECKS.get(contract)
     return check(output, given, read) if check is not None else []
 
@@ -775,6 +796,53 @@ CHECKS: Final[dict[str, Check]] = {
     "website.seo_proposals@1": _seo,
     "paid_media.decision_proposals@1": _media,
 }
+
+
+def _assistant(
+    output: BaseModel, given: BaseModel, read: frozenset[str], said: tuple[str, ...]
+) -> list[Issue]:
+    """Figures only from what the tools said (or the catalogue text, or today's date); ids
+    only from what the tools, the page or the person's messages showed."""
+    del read
+    assert isinstance(output, AssistantReply)  # noqa: S101 (registered for this contract)
+    assert isinstance(given, AssistantTurnRequest)  # noqa: S101
+    shown = normal(" ".join(said))
+    catalogue = " ".join(
+        [p.description for p in given.pages]
+        + [a.description for a in given.actions]
+        + [arg.takes for a in given.actions for arg in a.arguments]
+    )
+    known = {_decimal(n.rstrip("%")) for n in numbers(f"{shown} {normal(catalogue)}")}
+    today = set(_date_parts(given.today))
+    issues: list[Issue] = []
+    for token in numbers(_LIST_MARKER.sub(" ", normal(output.text))):
+        if token.isdigit() and int(token) in today:
+            continue
+        value = _decimal(token.rstrip("%"))
+        if value is None or value not in known:
+            issues.append(Issue("unchecked_number", "block", "text", token))
+    seen = " ".join(
+        [shown, given.page or "", given.message, *(t.text for t in given.history)]
+    ).casefold()
+    record = output.destination.record_id if output.destination is not None else None
+    if record is not None and record.strip().casefold() not in seen:
+        issues.append(Issue("record_not_read", "flag", "destination.record_id", record))
+    for i, proposal in enumerate(output.proposals):
+        for arg in proposal.args:
+            if _is_uuid(arg.value) and arg.value.strip().casefold() not in seen:
+                issues.append(Issue("id_not_read", "flag", f"proposals[{i}]", arg.name))
+    return issues
+
+
+def _is_uuid(value: str) -> bool:
+    try:
+        UUID(value.strip())
+    except ValueError:
+        return False
+    return True
+
+
+SAID_CHECKS: Final[dict[str, SaidCheck]] = {"assistant.reply@1": _assistant}
 
 
 def as_record(issues: list[Issue]) -> dict[str, Any]:

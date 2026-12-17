@@ -14,7 +14,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from mos.agent_context import ads, builder
+from mos.agent_context import ads, builder, workspace
+from mos.agent_context.workspace import Viewer
 from mos.agents.context import ContextItem, Trust, render
 from mos.agents.tools import AgentTool, Handler, ToolAnswer, ToolContext
 from mos.brand.models import GUIDELINE_SECTIONS
@@ -336,10 +337,14 @@ def _today() -> date:
     return datetime.now(UTC).date()
 
 
-def catalogue(embedder: Embedder, store: ObjectStore | None = None) -> dict[str, AgentTool]:
+def catalogue(
+    embedder: Embedder, store: ObjectStore | None = None, viewer: Viewer | None = None
+) -> dict[str, AgentTool]:
     """Every catalogue tool, by catalogue name, for ``runtime.run(tools=...)``. Without a
-    ``store``, captured pages answer that their text cannot be read."""
+    ``store``, captured pages answer that their text cannot be read. ``viewer``: the person
+    an assistant turn answers (``workspace``)."""
     return {
+        **workspace.tools(viewer),
         "knowledge.search": AgentTool("knowledge.search", SearchArgs, _search(embedder)),
         "facts.read": AgentTool("facts.read", FactArgs, _facts),
         "guidelines.read": AgentTool("guidelines.read", GuidelineArgs, _guidelines),

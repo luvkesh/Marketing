@@ -18,6 +18,9 @@ MEMORY_SCOPES: Final[frozenset[str]] = frozenset(
         # Research sources (references, documents, KPI calculations, captured pages) and the
         # findings that cite them (mos.research).
         "research",
+        # How the AI is set up for the brand: pause switches, autonomy levels, budgets and
+        # the approvals waiting (mos.governance, mos.budget; read only).
+        "governance_settings",
     }
 )
 
@@ -52,6 +55,16 @@ TOOLS: Final[dict[str, str]] = {
     "budgets.read": (
         "Read the budgets that bind the brand and how much of each is used in today's window."
     ),
+    "kpis.results": (
+        "Read one KPI's value for this or last week or month and the period before, as"
+        " measurement computes it from stored numbers, with its classification, or unavailable"
+        " with the reason."
+    ),
+    "trends.read": "Read the brand's new trend signals: searches rising in Search Console.",
+    "settings.read": (
+        "Read how the AI is set up for the brand: pause switches, autonomy levels and budgets."
+    ),
+    "approvals.read": "Read the approvals waiting for a person's yes or no in this brand.",
 }
 TOOL_SCOPES: Final[dict[str, str | None]] = {
     "knowledge.search": "company_documents",
@@ -67,4 +80,8 @@ TOOL_SCOPES: Final[dict[str, str | None]] = {
     "ads.kpi.read": "performance_history",
     "ads.decisions.read": "performance_history",
     "budgets.read": "performance_history",
+    "kpis.results": "performance_history",
+    "trends.read": "research",
+    "settings.read": "governance_settings",
+    "approvals.read": "governance_settings",
 }

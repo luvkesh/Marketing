@@ -96,6 +96,7 @@ layers = [
   "mos.main | mos.registry",
   "mos.api | mos.orchestration",
   "mos.platform_admin",
+  "mos.scheduled_tasks",
   "mos.agent_context | mos.search",
   "mos.assistant",
   "mos.community",

@@ -182,5 +182,5 @@ async def test_verified_posts_are_scored_reproducibly_and_candidates_say_why(
         f"/api/v1/orgs/{other.org}/brands/{t.brand}/hero-posts",
         headers=auth(other.subs["viewer"]),
     )
-    # Row-level security: another organization's brand id reads nothing.
-    assert (r.status_code, r.json()) == (200, [])
+    # Another organization's brand id is not found.
+    assert r.status_code == 404

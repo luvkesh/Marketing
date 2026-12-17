@@ -6,7 +6,7 @@ reach (``SignInConnector``; the OAuth flow itself is in ``mos.connectors.oauth``
 Webhooks and reconciliation are added with the first platform connector that needs them.
 """
 
-from collections.abc import Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
@@ -471,6 +471,12 @@ class SyncResult:
     # An ad account's spend per campaign and day (resource ``campaign_spend``), for the
     # budget ledger; the same numbers go to measurement as observations.
     ad_spend: AdSpendRead | None = None
+    # Called once what the sync returned is committed, for sources that hand each item over
+    # once (Amazon SES events from an SQS queue are deleted here). Not called when storing
+    # failed, so the source gives the items again; their ids make the second time a no-op.
+    acknowledge: Callable[[], Awaitable[None]] | None = field(
+        default=None, repr=False, compare=False
+    )
 
 
 @dataclass(frozen=True)

@@ -145,6 +145,9 @@ cases:
     - key: costs
       description: 'Costs: what the AI''s work cost, against the monthly limit.'
       record: false
+    - key: plan
+      description: 'Plan and usage: your plan''s limits on people, brands, AI spend and posts, and how much of each is used.'
+      record: false
     - key: integrations
       description: 'Integrations: connect or disconnect accounts such as Google, Meta, your website and
         email.'
@@ -622,6 +625,9 @@ cases:
       record: false
     - key: costs
       description: 'Costs: what the AI''s work cost, against the monthly limit.'
+      record: false
+    - key: plan
+      description: 'Plan and usage: your plan''s limits on people, brands, AI spend and posts, and how much of each is used.'
       record: false
     - key: integrations
       description: 'Integrations: connect or disconnect accounts such as Google, Meta, your website and

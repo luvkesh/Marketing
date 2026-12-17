@@ -223,6 +223,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
         ),
         _d("costs", "Costs: what the AI's work cost, against the monthly limit."),
         _d(
+            "plan",
+            "Plan and usage: your plan's limits on people, brands, AI spend and posts, and how "
+            "much of each is used.",
+        ),
+        _d(
             "integrations",
             "Integrations: connect or disconnect accounts such as Google, Meta, your website "
             "and email.",

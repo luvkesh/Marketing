@@ -32,7 +32,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from mos.core.db import Base, IdMixin, brand_fk
+from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
 from mos.customers.rfm import GROUP_KEYS
 
 MIN_WINDOW_DAYS = 30
@@ -121,3 +121,156 @@ class CustomerGroupMember(IdMixin, Base):
     f_score: Mapped[int] = mapped_column(SmallInteger)
     m_score: Mapped[int] = mapped_column(SmallInteger)
     group_key: Mapped[str] = mapped_column(String(20))
+
+
+# --- referral programmes (backlog H.2.1, H.2.2) -----------------------------------------------
+
+PROGRAMME_STATUSES = ("draft", "active", "ended")
+REWARD_KINDS = ("fixed", "percent")
+REFERRAL_STATUSES = ("pending", "confirmed", "cancelled", "refused")
+MAX_HOLD_DAYS = 90
+# Percent rewards are in basis points: 1,000 is 10%.
+MAX_BASIS_POINTS = 10_000
+
+
+def _reward_checks(who: str) -> list[CheckConstraint]:
+    return [
+        CheckConstraint(_in(f"{who}_reward_kind", REWARD_KINDS), name=f"{who}_kind_valid"),
+        CheckConstraint(
+            f"{who}_reward_value >= 0 AND ({who}_reward_kind = 'fixed' "
+            f"OR {who}_reward_value <= {MAX_BASIS_POINTS})",
+            name=f"{who}_value_range",
+        ),
+        CheckConstraint(
+            f"{who}_reward_cap_minor IS NULL OR {who}_reward_cap_minor >= 0",
+            name=f"{who}_cap_range",
+        ),
+    ]
+
+
+class ReferralProgramme(IdMixin, TimestampMixin, Base):
+    """What a brand gives for a referred order. The terms change only while it is a draft;
+    a person activates it and ends it. Rewards are recorded here and paid by the brand in
+    its own systems: nothing is paid by software."""
+
+    __tablename__ = "referral_programme"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        UniqueConstraint("brand_id", "name"),
+        CheckConstraint(_in("status", PROGRAMME_STATUSES), name="status_valid"),
+        CheckConstraint("currency ~ '^[A-Z]{3}$'", name="currency_format"),
+        CheckConstraint("ends_on IS NULL OR ends_on >= starts_on", name="dates_in_order"),
+        CheckConstraint("min_order_minor >= 0", name="min_order_range"),
+        CheckConstraint(f"hold_days BETWEEN 0 AND {MAX_HOLD_DAYS}", name="hold_range"),
+        *_reward_checks("inviter"),
+        *_reward_checks("friend"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    name: Mapped[str] = mapped_column(String(120))
+    status: Mapped[str] = mapped_column(String(10))
+    # Days in the brand's time zone, both included.
+    starts_on: Mapped[date] = mapped_column(Date)
+    ends_on: Mapped[date | None] = mapped_column(Date)
+    currency: Mapped[str] = mapped_column(String(3))
+    inviter_reward_kind: Mapped[str] = mapped_column(String(10))
+    inviter_reward_value: Mapped[int] = mapped_column(BigInteger)
+    inviter_reward_cap_minor: Mapped[int | None] = mapped_column(BigInteger)
+    friend_reward_kind: Mapped[str] = mapped_column(String(10))
+    friend_reward_value: Mapped[int] = mapped_column(BigInteger)
+    friend_reward_cap_minor: Mapped[int | None] = mapped_column(BigInteger)
+    min_order_minor: Mapped[int] = mapped_column(BigInteger)
+    first_order_only: Mapped[bool]
+    # A referral is confirmed this many days after its order unless refunded before.
+    hold_days: Mapped[int] = mapped_column(SmallInteger)
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    created_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+
+
+class ReferralCode(IdMixin, Base):
+    """One customer's code in one programme; the same customer always gets the same code."""
+
+    __tablename__ = "referral_code"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "programme_id"],
+            [
+                "referral_programme.organization_id",
+                "referral_programme.brand_id",
+                "referral_programme.id",
+            ],
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        UniqueConstraint("brand_id", "code"),
+        UniqueConstraint("programme_id", "customer_ref"),
+        CheckConstraint("code ~ '^[A-Z0-9][A-Z0-9-]*$'", name="code_format"),
+        CheckConstraint("status IN ('active', 'revoked')", name="status_valid"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    programme_id: Mapped[UUID] = mapped_column(index=True)
+    code: Mapped[str] = mapped_column(String(40))
+    # The inviter, by their keyed customer reference.
+    customer_ref: Mapped[str] = mapped_column(String(64))
+    status: Mapped[str] = mapped_column(String(10), default="active")
+    created_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=text("now()")
+    )
+
+
+class Referral(IdMixin, TimestampMixin, Base):
+    """An order that came with a referral code, once per order: what it earned, or why it
+    earned nothing. Pending until ``confirm_after``; a refund before then cancels it."""
+
+    __tablename__ = "referral"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "order_id"],
+            ["customer_order.organization_id", "customer_order.id"],
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "code_id"],
+            ["referral_code.organization_id", "referral_code.brand_id", "referral_code.id"],
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("order_id"),
+        Index("ix_referral_brand", "brand_id", "ordered_at"),
+        Index("ix_referral_by_code", "code_id"),
+        CheckConstraint(_in("status", REFERRAL_STATUSES), name="status_valid"),
+        CheckConstraint(
+            "(status IN ('refused', 'cancelled')) = (reason IS NOT NULL)", name="reason_given"
+        ),
+        CheckConstraint(
+            "inviter_reward_minor >= 0 AND friend_reward_minor >= 0", name="rewards_range"
+        ),
+        CheckConstraint(
+            "status = 'refused' OR (code_id IS NOT NULL AND confirm_after IS NOT NULL)",
+            name="matched_has_code",
+        ),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    order_id: Mapped[UUID]
+    code: Mapped[str] = mapped_column(String(40))
+    # NULL when the code is not one of the brand's.
+    code_id: Mapped[UUID | None]
+    status: Mapped[str] = mapped_column(String(10))
+    reason: Mapped[str | None] = mapped_column(String(40))
+    friend_ref: Mapped[str | None] = mapped_column(String(64))
+    ordered_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    currency: Mapped[str] = mapped_column(String(3))
+    # The order's value after refunds when last settled.
+    order_net_minor: Mapped[int] = mapped_column(BigInteger)
+    inviter_reward_minor: Mapped[int] = mapped_column(BigInteger, default=0)
+    friend_reward_minor: Mapped[int] = mapped_column(BigInteger, default=0)
+    confirm_after: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    settled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

@@ -18,6 +18,7 @@ Gateway; the caller audits each batch.
 
 import hashlib
 import json
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -31,7 +32,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.commerce import attribution, customers, utm
 from mos.commerce.models import (
     MAX_MINOR,
+    MAX_REFERRAL_CODE,
     MAX_TOUCHPOINTS,
+    REFERRAL_CODE,
     Conversion,
     CustomerOrder,
     OrderRefund,
@@ -74,6 +77,8 @@ class OrderIn:
     refunds: Sequence[RefundIn] = ()
     # Kept with a new order only; an order sent again keeps the touchpoints it came with.
     touchpoints: Sequence[TouchpointRaw] = ()
+    # Kept with a new order only, like touchpoints (backlog H.2.2).
+    referral_code: str | None = None
 
 
 @dataclass(frozen=True)
@@ -148,6 +153,18 @@ def _external_id(value: str) -> str:
     return text
 
 
+def _referral_code(value: str | None) -> str | None:
+    if value is None or not value.strip():
+        return None
+    code = value.strip().upper()
+    if len(code) > MAX_REFERRAL_CODE or not re.fullmatch(REFERRAL_CODE, code):
+        raise ItemError(
+            "invalid_referral_code",
+            f"a referral code has 1 to {MAX_REFERRAL_CODE} letters, digits and hyphens",
+        )
+    return code
+
+
 def _when(value: datetime, now: datetime, what: str) -> datetime:
     if value.tzinfo is None:
         raise ItemError(
@@ -196,6 +213,21 @@ class _RefKey:
         return customers.reference(self._key, *found)
 
 
+async def customer_reference(
+    session: AsyncSession,
+    ctx: OrgContext,
+    keyring: secrets.Keyring,
+    customer: customers.CustomerIn,
+) -> str | None:
+    """The customer's reference, as an order naming them would get (for referral codes).
+    Raises ``customers.CustomerError`` for an address that cannot be read."""
+    found = customers.identity(customer)
+    if found is None:
+        return None
+    _, key = await secrets.ensure(session, ctx, keyring, "customer_ref_key")
+    return customers.reference(key, *found)
+
+
 async def _order(
     session: AsyncSession,
     ctx: OrgContext,
@@ -239,6 +271,7 @@ async def _order(
                 _when(t.occurred_at, now, "a touchpoint's occurred_at"), utm.read(t.params, t.url)
             )
         )
+    referral_code = _referral_code(item.referral_code)
     customer_ref = await refs.ref(item.customer)
     content = _hash(
         {
@@ -266,6 +299,7 @@ async def _order(
             refunded_minor=0,
             margin_minor=margin,
             customer_ref=customer_ref,
+            referral_code=referral_code,
             data_realm=received.realm,
             received_with=received.received_with,
             imported_by=received.imported_by,

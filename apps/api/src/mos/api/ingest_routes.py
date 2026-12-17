@@ -23,6 +23,7 @@ from mos.commerce import ingest, keys, signing
 from mos.commerce.customers import CustomerIn
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
+from mos.customers import referrals
 from mos.tenancy.models import Organization
 from mos.vault.secrets import Keyring
 
@@ -85,6 +86,11 @@ class OrderBody(BaseModel):
         max_length=20,
         description="Kept with the order the first time it is received.",
     )
+    referral_code: str | None = Field(
+        default=None,
+        max_length=40,
+        description="The referral code the customer used, if any; kept the first time.",
+    )
 
     def to_service(self) -> ingest.OrderIn:
         return ingest.OrderIn(
@@ -96,6 +102,7 @@ class OrderBody(BaseModel):
             self.customer.to_service() if self.customer else None,
             [ingest.RefundIn(r.external_id, r.amount_minor, r.refunded_at) for r in self.refunds],
             [t.to_service() for t in self.touchpoints],
+            self.referral_code,
         )
 
 
@@ -244,6 +251,8 @@ async def receive_orders(body: OrdersIn, caller: Caller, request: Request, maker
             now=datetime.now(UTC),
         )
         await _audit(caller, received, "orders", session)
+        # Orders that came with a referral code get their referral now (backlog H.2.2).
+        await referrals.match(session, caller.ctx, caller.brand_id)
     return _out(received)
 
 

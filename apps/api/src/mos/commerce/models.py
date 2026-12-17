@@ -35,6 +35,8 @@ SOURCES = ("api", "csv", "demo")
 REALMS = ("live", "demo", "test")
 MAX_EXTERNAL_ID = 200
 MAX_MINOR = 10**15
+MAX_REFERRAL_CODE = 40
+REFERRAL_CODE = r"^[A-Z0-9][A-Z0-9-]*$"
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -61,6 +63,16 @@ class CustomerOrder(IdMixin, TimestampMixin, Base):
             name="margin_range",
         ),
         CheckConstraint("length(external_id) > 0", name="external_id_given"),
+        CheckConstraint(
+            f"referral_code IS NULL OR referral_code ~ '{REFERRAL_CODE}'",
+            name="referral_code_format",
+        ),
+        Index(
+            "ix_customer_order_referral",
+            "brand_id",
+            "referral_code",
+            postgresql_where=text("referral_code IS NOT NULL"),
+        ),
     )
 
     organization_id: Mapped[UUID] = mapped_column(index=True)
@@ -80,6 +92,9 @@ class CustomerOrder(IdMixin, TimestampMixin, Base):
     # Only where the brand gives it; NULL is unknown, never zero.
     margin_minor: Mapped[int | None] = mapped_column(BigInteger)
     customer_ref: Mapped[str | None] = mapped_column(String(64))
+    # The referral code the customer used (upper case), kept as first received (H.2.2);
+    # ``mos.customers.referrals`` matches it to a programme.
+    referral_code: Mapped[str | None] = mapped_column(String(MAX_REFERRAL_CODE))
     data_realm: Mapped[str] = mapped_column(String(10))
     # The ingestion key that sent it (vault_secret), or the person who imported it.
     received_with: Mapped[UUID | None]

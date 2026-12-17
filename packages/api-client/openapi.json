@@ -7916,6 +7916,52 @@
         "title": "CmsOut",
         "type": "object"
       },
+      "CodeOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "customer_ref": {
+            "description": "The inviter's keyed reference, never an address.",
+            "title": "Customer Ref",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "programme_id": {
+            "format": "uuid",
+            "title": "Programme Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "revoked"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "programme_id",
+          "code",
+          "customer_ref",
+          "status",
+          "created_at"
+        ],
+        "title": "CodeOut",
+        "type": "object"
+      },
       "ColourSlot": {
         "additionalProperties": false,
         "properties": {
@@ -9836,7 +9882,7 @@
           "customer": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/CustomerBody"
+                "$ref": "#/components/schemas/mos__api__ingest_routes__CustomerBody"
               },
               {
                 "type": "null"
@@ -10249,56 +10295,6 @@
           "updated_by"
         ],
         "title": "CurrencyThresholdOut",
-        "type": "object"
-      },
-      "CustomerBody": {
-        "description": "Who bought: hashed with the organization's key on arrival and never stored as sent.\nThe first given of id, email and phone is used.",
-        "properties": {
-          "default_calling_code": {
-            "default": "91",
-            "pattern": "^[1-9][0-9]{0,2}$",
-            "title": "Default Calling Code",
-            "type": "string"
-          },
-          "email": {
-            "anyOf": [
-              {
-                "maxLength": 320,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Email"
-          },
-          "id": {
-            "anyOf": [
-              {
-                "maxLength": 200,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The brand's own customer id.",
-            "title": "Id"
-          },
-          "phone": {
-            "anyOf": [
-              {
-                "maxLength": 40,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Phone"
-          }
-        },
-        "title": "CustomerBody",
         "type": "object"
       },
       "CustomerGroupMemberOut": {
@@ -14496,6 +14492,24 @@
         "title": "IssuedKeyOut",
         "type": "object"
       },
+      "IssuedOut": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/CodeOut"
+          },
+          "created": {
+            "description": "False when the customer already had this code.",
+            "title": "Created",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "created"
+        ],
+        "title": "IssuedOut",
+        "type": "object"
+      },
       "ItemOut": {
         "properties": {
           "code": {
@@ -15620,6 +15634,34 @@
           "updated_at"
         ],
         "title": "MasterContentOut",
+        "type": "object"
+      },
+      "MatchedOut": {
+        "properties": {
+          "cancelled": {
+            "title": "Cancelled",
+            "type": "integer"
+          },
+          "confirmed": {
+            "title": "Confirmed",
+            "type": "integer"
+          },
+          "matched": {
+            "title": "Matched",
+            "type": "integer"
+          },
+          "refused": {
+            "title": "Refused",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "matched",
+          "refused",
+          "confirmed",
+          "cancelled"
+        ],
+        "title": "MatchedOut",
         "type": "object"
       },
       "MeOut": {
@@ -18418,7 +18460,7 @@
           "customer": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/CustomerBody"
+                "$ref": "#/components/schemas/mos__api__ingest_routes__CustomerBody"
               },
               {
                 "type": "null"
@@ -18449,6 +18491,19 @@
             "format": "date-time",
             "title": "Ordered At",
             "type": "string"
+          },
+          "referral_code": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The referral code the customer used, if any; kept the first time.",
+            "title": "Referral Code"
           },
           "refunds": {
             "items": {
@@ -20666,6 +20721,207 @@
         "title": "ProfileVersionOut",
         "type": "object"
       },
+      "ProgrammeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "ends_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends On"
+          },
+          "first_order_only": {
+            "default": true,
+            "title": "First Order Only",
+            "type": "boolean"
+          },
+          "friend_reward": {
+            "$ref": "#/components/schemas/RewardIn"
+          },
+          "hold_days": {
+            "default": 14,
+            "maximum": 90.0,
+            "minimum": 0.0,
+            "title": "Hold Days",
+            "type": "integer"
+          },
+          "inviter_reward": {
+            "$ref": "#/components/schemas/RewardIn"
+          },
+          "min_order_minor": {
+            "default": 0,
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Min Order Minor",
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "starts_on",
+          "currency",
+          "inviter_reward",
+          "friend_reward"
+        ],
+        "title": "ProgrammeIn",
+        "type": "object"
+      },
+      "ProgrammeOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "ends_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends On"
+          },
+          "first_order_only": {
+            "title": "First Order Only",
+            "type": "boolean"
+          },
+          "friend_reward": {
+            "$ref": "#/components/schemas/RewardOut"
+          },
+          "hold_days": {
+            "title": "Hold Days",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "inviter_reward": {
+            "$ref": "#/components/schemas/RewardOut"
+          },
+          "min_order_minor": {
+            "title": "Min Order Minor",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "active",
+              "ended"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "status",
+          "starts_on",
+          "ends_on",
+          "currency",
+          "inviter_reward",
+          "friend_reward",
+          "min_order_minor",
+          "first_order_only",
+          "hold_days",
+          "version",
+          "created_by",
+          "created_at"
+        ],
+        "title": "ProgrammeOut",
+        "type": "object"
+      },
+      "ProgrammeResultsOut": {
+        "properties": {
+          "cost_per_referred_order": {
+            "$ref": "#/components/schemas/MetricValue"
+          },
+          "referred_orders": {
+            "$ref": "#/components/schemas/MetricValue"
+          },
+          "revenue": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Referred orders' value after refunds."
+          },
+          "reward_cost": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Rewards earned by inviters and friends."
+          },
+          "statuses": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Statuses",
+            "type": "object"
+          }
+        },
+        "required": [
+          "referred_orders",
+          "revenue",
+          "reward_cost",
+          "cost_per_referred_order",
+          "statuses"
+        ],
+        "title": "ProgrammeResultsOut",
+        "type": "object"
+      },
       "PromotionSuggestionOut": {
         "properties": {
           "at_level_since": {
@@ -22042,6 +22298,120 @@
           "items"
         ],
         "title": "ReceivedOut",
+        "type": "object"
+      },
+      "ReferralOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "code_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code Id"
+          },
+          "confirm_after": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirm After"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "friend_reward_minor": {
+            "title": "Friend Reward Minor",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "inviter_reward_minor": {
+            "title": "Inviter Reward Minor",
+            "type": "integer"
+          },
+          "order_id": {
+            "format": "uuid",
+            "title": "Order Id",
+            "type": "string"
+          },
+          "order_net_minor": {
+            "title": "Order Net Minor",
+            "type": "integer"
+          },
+          "ordered_at": {
+            "format": "date-time",
+            "title": "Ordered At",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it earned nothing: unknown_code, code_revoked, outside_programme, other_currency, no_customer, self_referral, not_first_order, already_referred, below_minimum, refunded.",
+            "title": "Reason"
+          },
+          "settled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Settled At"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "confirmed",
+              "cancelled",
+              "refused"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "order_id",
+          "code",
+          "code_id",
+          "status",
+          "reason",
+          "ordered_at",
+          "currency",
+          "order_net_minor",
+          "inviter_reward_minor",
+          "friend_reward_minor",
+          "confirm_after",
+          "settled_at"
+        ],
+        "title": "ReferralOut",
         "type": "object"
       },
       "RefundBody": {
@@ -24691,6 +25061,80 @@
           }
         },
         "title": "RevokeIn",
+        "type": "object"
+      },
+      "RewardIn": {
+        "additionalProperties": false,
+        "properties": {
+          "cap_minor": {
+            "anyOf": [
+              {
+                "maximum": 1000000000000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap Minor"
+          },
+          "kind": {
+            "enum": [
+              "fixed",
+              "percent"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "value": {
+            "description": "fixed: minor units; percent: basis points (1000 = 10%).",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Value",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "title": "RewardIn",
+        "type": "object"
+      },
+      "RewardOut": {
+        "properties": {
+          "cap_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap Minor"
+          },
+          "kind": {
+            "enum": [
+              "fixed",
+              "percent"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "value": {
+            "description": "fixed: minor units; percent: basis points.",
+            "title": "Value",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "value",
+          "cap_minor"
+        ],
+        "title": "RewardOut",
         "type": "object"
       },
       "RowProblemOut": {
@@ -29023,6 +29467,24 @@
           "reason"
         ],
         "title": "StatusChange",
+        "type": "object"
+      },
+      "StatusIn": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "active",
+              "ended"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "StatusIn",
         "type": "object"
       },
       "StopIn": {
@@ -33422,6 +33884,56 @@
         "title": "ReasonOut",
         "type": "object"
       },
+      "mos__api__ingest_routes__CustomerBody": {
+        "description": "Who bought: hashed with the organization's key on arrival and never stored as sent.\nThe first given of id, email and phone is used.",
+        "properties": {
+          "default_calling_code": {
+            "default": "91",
+            "pattern": "^[1-9][0-9]{0,2}$",
+            "title": "Default Calling Code",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 320,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The brand's own customer id.",
+            "title": "Id"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          }
+        },
+        "title": "CustomerBody",
+        "type": "object"
+      },
       "mos__api__knowledge_routes__DecisionIn": {
         "properties": {
           "accept": {
@@ -33863,6 +34375,55 @@
           "decision"
         ],
         "title": "DecisionIn",
+        "type": "object"
+      },
+      "mos__customers__referrals__CustomerBody": {
+        "additionalProperties": false,
+        "properties": {
+          "default_calling_code": {
+            "default": "91",
+            "pattern": "^[1-9][0-9]{0,2}$",
+            "title": "Default Calling Code",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 30,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          }
+        },
+        "title": "CustomerBody",
         "type": "object"
       }
     },
@@ -52922,6 +53483,786 @@
         "summary": "Run Qa Review",
         "tags": [
           "qa"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/referral-programmes": {
+      "get": {
+        "description": "Newest first.",
+        "operationId": "list_programmes_api_v1_orgs__org_id__brands__brand_id__referral_programmes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProgrammeOut"
+                  },
+                  "title": "Response List Programmes Api V1 Orgs  Org Id  Brands  Brand Id  Referral Programmes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Programmes",
+        "tags": [
+          "referrals"
+        ]
+      },
+      "post": {
+        "description": "Draft a programme. 409 ``name_taken``.",
+        "operationId": "create_programme_api_v1_orgs__org_id__brands__brand_id__referral_programmes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgrammeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgrammeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Programme",
+        "tags": [
+          "referrals"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/referral-programmes/{programme_id}": {
+      "get": {
+        "operationId": "get_programme_api_v1_orgs__org_id__brands__brand_id__referral_programmes__programme_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "programme_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Programme Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgrammeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Programme",
+        "tags": [
+          "referrals"
+        ]
+      },
+      "put": {
+        "description": "Replace a draft's terms. 409 ``programme_not_draft`` once active.",
+        "operationId": "update_programme_api_v1_orgs__org_id__brands__brand_id__referral_programmes__programme_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "programme_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Programme Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgrammeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgrammeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Programme",
+        "tags": [
+          "referrals"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/referral-programmes/{programme_id}/codes": {
+      "get": {
+        "description": "Oldest first.",
+        "operationId": "list_codes_api_v1_orgs__org_id__brands__brand_id__referral_programmes__programme_id__codes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "programme_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Programme Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CodeOut"
+                  },
+                  "title": "Response List Codes Api V1 Orgs  Org Id  Brands  Brand Id  Referral Programmes  Programme Id  Codes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Codes",
+        "tags": [
+          "referrals"
+        ]
+      },
+      "post": {
+        "description": "The customer's code, made the first time (201) or as before (200). The address is\nused for the customer's reference only and not kept. 422 ``customer_required``,\n``invalid_customer``; 409 ``programme_ended``.",
+        "operationId": "issue_code_api_v1_orgs__org_id__brands__brand_id__referral_programmes__programme_id__codes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "programme_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Programme Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mos__customers__referrals__CustomerBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssuedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Issue Code",
+        "tags": [
+          "referrals"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/referral-programmes/{programme_id}/results": {
+      "get": {
+        "description": "Pending and confirmed referrals; cost per referred order is unavailable with none.",
+        "operationId": "programme_results_api_v1_orgs__org_id__brands__brand_id__referral_programmes__programme_id__results_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "programme_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Programme Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgrammeResultsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Programme Results",
+        "tags": [
+          "referrals"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/referral-programmes/{programme_id}/status": {
+      "post": {
+        "description": "draft \u2192 active \u2192 ended. 409 ``invalid_transition``.",
+        "operationId": "set_programme_status_api_v1_orgs__org_id__brands__brand_id__referral_programmes__programme_id__status_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "programme_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Programme Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgrammeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Programme Status",
+        "tags": [
+          "referrals"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/referrals": {
+      "get": {
+        "description": "Newest order first.",
+        "operationId": "list_referrals_api_v1_orgs__org_id__brands__brand_id__referrals_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "programme_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Programme Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "pending",
+                    "confirmed",
+                    "cancelled",
+                    "refused"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReferralOut"
+                  },
+                  "title": "Response List Referrals Api V1 Orgs  Org Id  Brands  Brand Id  Referrals Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Referrals",
+        "tags": [
+          "referrals"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/referrals/match": {
+      "post": {
+        "description": "Match orders with codes and settle pending rewards now (it also runs after every\norders batch).",
+        "operationId": "match_referrals_api_v1_orgs__org_id__brands__brand_id__referrals_match_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Match Referrals",
+        "tags": [
+          "referrals"
         ]
       }
     },

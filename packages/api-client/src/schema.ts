@@ -3846,6 +3846,158 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/referral-programmes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Programmes
+         * @description Newest first.
+         */
+        get: operations["list_programmes_api_v1_orgs__org_id__brands__brand_id__referral_programmes_get"];
+        put?: never;
+        /**
+         * Create Programme
+         * @description Draft a programme. 409 ``name_taken``.
+         */
+        post: operations["create_programme_api_v1_orgs__org_id__brands__brand_id__referral_programmes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/referral-programmes/{programme_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Programme */
+        get: operations["get_programme_api_v1_orgs__org_id__brands__brand_id__referral_programmes__programme_id__get"];
+        /**
+         * Update Programme
+         * @description Replace a draft's terms. 409 ``programme_not_draft`` once active.
+         */
+        put: operations["update_programme_api_v1_orgs__org_id__brands__brand_id__referral_programmes__programme_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/referral-programmes/{programme_id}/codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Codes
+         * @description Oldest first.
+         */
+        get: operations["list_codes_api_v1_orgs__org_id__brands__brand_id__referral_programmes__programme_id__codes_get"];
+        put?: never;
+        /**
+         * Issue Code
+         * @description The customer's code, made the first time (201) or as before (200). The address is
+         *     used for the customer's reference only and not kept. 422 ``customer_required``,
+         *     ``invalid_customer``; 409 ``programme_ended``.
+         */
+        post: operations["issue_code_api_v1_orgs__org_id__brands__brand_id__referral_programmes__programme_id__codes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/referral-programmes/{programme_id}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Programme Results
+         * @description Pending and confirmed referrals; cost per referred order is unavailable with none.
+         */
+        get: operations["programme_results_api_v1_orgs__org_id__brands__brand_id__referral_programmes__programme_id__results_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/referral-programmes/{programme_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Programme Status
+         * @description draft → active → ended. 409 ``invalid_transition``.
+         */
+        post: operations["set_programme_status_api_v1_orgs__org_id__brands__brand_id__referral_programmes__programme_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/referrals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Referrals
+         * @description Newest order first.
+         */
+        get: operations["list_referrals_api_v1_orgs__org_id__brands__brand_id__referrals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/referrals/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Match Referrals
+         * @description Match orders with codes and settle pending rewards now (it also runs after every
+         *     orders batch).
+         */
+        post: operations["match_referrals_api_v1_orgs__org_id__brands__brand_id__referrals_match_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/replies": {
         parameters: {
             query?: never;
@@ -9245,6 +9397,36 @@ export interface components {
             /** Verified By */
             verified_by: string;
         };
+        /** CodeOut */
+        CodeOut: {
+            /** Code */
+            code: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Customer Ref
+             * @description The inviter's keyed reference, never an address.
+             */
+            customer_ref: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Programme Id
+             * Format: uuid
+             */
+            programme_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "revoked";
+        };
         /** ColourSlot */
         ColourSlot: {
             /** Colour */
@@ -9999,7 +10181,7 @@ export interface components {
         ConversionBody: {
             /** Currency */
             currency?: string | null;
-            customer?: components["schemas"]["CustomerBody"] | null;
+            customer?: components["schemas"]["mos__api__ingest_routes__CustomerBody"] | null;
             /** External Id */
             external_id: string;
             /**
@@ -10195,27 +10377,6 @@ export interface components {
              * Format: uuid
              */
             updated_by: string;
-        };
-        /**
-         * CustomerBody
-         * @description Who bought: hashed with the organization's key on arrival and never stored as sent.
-         *     The first given of id, email and phone is used.
-         */
-        CustomerBody: {
-            /**
-             * Default Calling Code
-             * @default 91
-             */
-            default_calling_code: string;
-            /** Email */
-            email?: string | null;
-            /**
-             * Id
-             * @description The brand's own customer id.
-             */
-            id?: string | null;
-            /** Phone */
-            phone?: string | null;
         };
         /** CustomerGroupMemberOut */
         CustomerGroupMemberOut: {
@@ -11857,6 +12018,15 @@ export interface components {
              */
             signing: string;
         };
+        /** IssuedOut */
+        IssuedOut: {
+            code: components["schemas"]["CodeOut"];
+            /**
+             * Created
+             * @description False when the customer already had this code.
+             */
+            created: boolean;
+        };
         /** ItemOut */
         ItemOut: {
             /** Code */
@@ -12284,6 +12454,17 @@ export interface components {
             updated_at: string;
             /** Version */
             version: number;
+        };
+        /** MatchedOut */
+        MatchedOut: {
+            /** Cancelled */
+            cancelled: number;
+            /** Confirmed */
+            confirmed: number;
+            /** Matched */
+            matched: number;
+            /** Refused */
+            refused: number;
         };
         /** MeOut */
         MeOut: {
@@ -13292,7 +13473,7 @@ export interface components {
              * @description ISO 4217, e.g. INR.
              */
             currency: string;
-            customer?: components["schemas"]["CustomerBody"] | null;
+            customer?: components["schemas"]["mos__api__ingest_routes__CustomerBody"] | null;
             /**
              * External Id
              * @description The order's id in the brand's own system.
@@ -13305,6 +13486,11 @@ export interface components {
              * Format: date-time
              */
             ordered_at: string;
+            /**
+             * Referral Code
+             * @description The referral code the customer used, if any; kept the first time.
+             */
+            referral_code?: string | null;
             /** Refunds */
             refunds?: components["schemas"]["RefundBody"][];
             /**
@@ -14124,6 +14310,91 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** ProgrammeIn */
+        ProgrammeIn: {
+            /** Currency */
+            currency: string;
+            /** Ends On */
+            ends_on?: string | null;
+            /**
+             * First Order Only
+             * @default true
+             */
+            first_order_only: boolean;
+            friend_reward: components["schemas"]["RewardIn"];
+            /**
+             * Hold Days
+             * @default 14
+             */
+            hold_days: number;
+            inviter_reward: components["schemas"]["RewardIn"];
+            /**
+             * Min Order Minor
+             * @default 0
+             */
+            min_order_minor: number;
+            /** Name */
+            name: string;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+        };
+        /** ProgrammeOut */
+        ProgrammeOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+            /** Currency */
+            currency: string;
+            /** Ends On */
+            ends_on: string | null;
+            /** First Order Only */
+            first_order_only: boolean;
+            friend_reward: components["schemas"]["RewardOut"];
+            /** Hold Days */
+            hold_days: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            inviter_reward: components["schemas"]["RewardOut"];
+            /** Min Order Minor */
+            min_order_minor: number;
+            /** Name */
+            name: string;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "active" | "ended";
+            /** Version */
+            version: number;
+        };
+        /** ProgrammeResultsOut */
+        ProgrammeResultsOut: {
+            cost_per_referred_order: components["schemas"]["MetricValue"];
+            referred_orders: components["schemas"]["MetricValue"];
+            /** @description Referred orders' value after refunds. */
+            revenue: components["schemas"]["MetricValue"];
+            /** @description Rewards earned by inviters and friends. */
+            reward_cost: components["schemas"]["MetricValue"];
+            /** Statuses */
+            statuses: {
+                [key: string]: number;
+            };
+        };
         /** PromotionSuggestionOut */
         PromotionSuggestionOut: {
             /**
@@ -14680,6 +14951,50 @@ export interface components {
             rejected: number;
             /** Updated */
             updated: number;
+        };
+        /** ReferralOut */
+        ReferralOut: {
+            /** Code */
+            code: string;
+            /** Code Id */
+            code_id: string | null;
+            /** Confirm After */
+            confirm_after: string | null;
+            /** Currency */
+            currency: string;
+            /** Friend Reward Minor */
+            friend_reward_minor: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Inviter Reward Minor */
+            inviter_reward_minor: number;
+            /**
+             * Order Id
+             * Format: uuid
+             */
+            order_id: string;
+            /** Order Net Minor */
+            order_net_minor: number;
+            /**
+             * Ordered At
+             * Format: date-time
+             */
+            ordered_at: string;
+            /**
+             * Reason
+             * @description Why it earned nothing: unknown_code, code_revoked, outside_programme, other_currency, no_customer, self_referral, not_first_order, already_referred, below_minimum, refunded.
+             */
+            reason: string | null;
+            /** Settled At */
+            settled_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "confirmed" | "cancelled" | "refused";
         };
         /** RefundBody */
         RefundBody: {
@@ -15754,6 +16069,36 @@ export interface components {
         RevokeIn: {
             /** Idempotency Key */
             idempotency_key?: string | null;
+        };
+        /** RewardIn */
+        RewardIn: {
+            /** Cap Minor */
+            cap_minor?: number | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "fixed" | "percent";
+            /**
+             * Value
+             * @description fixed: minor units; percent: basis points (1000 = 10%).
+             */
+            value: number;
+        };
+        /** RewardOut */
+        RewardOut: {
+            /** Cap Minor */
+            cap_minor: number | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "fixed" | "percent";
+            /**
+             * Value
+             * @description fixed: minor units; percent: basis points.
+             */
+            value: number;
         };
         /** RowProblemOut */
         RowProblemOut: {
@@ -17535,6 +17880,14 @@ export interface components {
         StatusChange: {
             /** Reason */
             reason: string;
+        };
+        /** StatusIn */
+        StatusIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "ended";
         };
         /** StopIn */
         StopIn: {
@@ -19355,6 +19708,27 @@ export interface components {
             /** Step */
             step: string;
         };
+        /**
+         * CustomerBody
+         * @description Who bought: hashed with the organization's key on arrival and never stored as sent.
+         *     The first given of id, email and phone is used.
+         */
+        mos__api__ingest_routes__CustomerBody: {
+            /**
+             * Default Calling Code
+             * @default 91
+             */
+            default_calling_code: string;
+            /** Email */
+            email?: string | null;
+            /**
+             * Id
+             * @description The brand's own customer id.
+             */
+            id?: string | null;
+            /** Phone */
+            phone?: string | null;
+        };
         /** DecisionIn */
         mos__api__knowledge_routes__DecisionIn: {
             /** Accept */
@@ -19495,6 +19869,20 @@ export interface components {
             decision: "approved" | "rejected";
             /** Note */
             note?: string | null;
+        };
+        /** CustomerBody */
+        mos__customers__referrals__CustomerBody: {
+            /**
+             * Default Calling Code
+             * @default 91
+             */
+            default_calling_code: string;
+            /** Email */
+            email?: string | null;
+            /** Id */
+            id?: string | null;
+            /** Phone */
+            phone?: string | null;
         };
     };
     responses: never;
@@ -28321,6 +28709,356 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QaReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_programmes_api_v1_orgs__org_id__brands__brand_id__referral_programmes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgrammeOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_programme_api_v1_orgs__org_id__brands__brand_id__referral_programmes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProgrammeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgrammeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_programme_api_v1_orgs__org_id__brands__brand_id__referral_programmes__programme_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                programme_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgrammeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_programme_api_v1_orgs__org_id__brands__brand_id__referral_programmes__programme_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                programme_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProgrammeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgrammeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_codes_api_v1_orgs__org_id__brands__brand_id__referral_programmes__programme_id__codes_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                programme_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    issue_code_api_v1_orgs__org_id__brands__brand_id__referral_programmes__programme_id__codes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                programme_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["mos__customers__referrals__CustomerBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssuedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    programme_results_api_v1_orgs__org_id__brands__brand_id__referral_programmes__programme_id__results_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                programme_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgrammeResultsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_programme_status_api_v1_orgs__org_id__brands__brand_id__referral_programmes__programme_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                programme_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgrammeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_referrals_api_v1_orgs__org_id__brands__brand_id__referrals_get: {
+        parameters: {
+            query?: {
+                programme_id?: string | null;
+                status?: ("pending" | "confirmed" | "cancelled" | "refused") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferralOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    match_referrals_api_v1_orgs__org_id__brands__brand_id__referrals_match_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchedOut"];
                 };
             };
             /** @description Validation Error */

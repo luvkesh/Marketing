@@ -57,7 +57,7 @@ class _Acc:
     value_minor: int = 0
 
 
-def _zone(brand: Brand) -> ZoneInfo:
+def brand_zone(brand: Brand) -> ZoneInfo:
     try:
         return ZoneInfo(brand.timezone)
     except (ZoneInfoNotFoundError, ValueError):
@@ -76,7 +76,7 @@ async def make(
     brand = await session.get(Brand, brand_id)
     if brand is None:
         raise not_found("brand")
-    zone = _zone(brand)
+    zone = brand_zone(brand)
     as_of = body.as_of or (datetime.now(zone).date() - timedelta(days=1))
     currency = body.currency
     if currency is None:

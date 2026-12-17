@@ -61,6 +61,7 @@ from mos.orchestration.activities import (
     ReplyCheckActivities,
     ResearchQuestionActivities,
     ReviewActivities,
+    ScheduledTaskActivities,
     SeoSuggestionActivities,
     SiteAuditActivities,
     SiteChangeActivities,
@@ -102,6 +103,7 @@ from mos.orchestration.workflows import (
     PublishWorkflow,
     ReplyWorkflow,
     ResearchQuestionWorkflow,
+    ScheduledTasksWorkflow,
     SeoSuggestionWorkflow,
     SignInReleaseWorkflow,
     SiteAuditWorkflow,
@@ -180,6 +182,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         decision_checks = AdDecisionCheckActivities(deps.maker)
         outcomes = AdOutcomesActivities(deps.maker)
         spend_checks = SpendCheckActivities(deps.maker)
+        scheduled = ScheduledTaskActivities(deps.maker)
         workflows: list[type] = [
             AccountSyncWorkflow,
             IntegrationSyncWorkflow,
@@ -218,6 +221,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             SpendCheckWorkflow,
             BudgetStopWorkflow,
             CampaignPauseWorkflow,
+            ScheduledTasksWorkflow,
         ]
         return workflows, [
             review.prepare,
@@ -282,6 +286,10 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             outcomes.evaluate,
             spend_checks.run,
             spend_checks.budgets,
+            scheduled.due,
+            scheduled.claim,
+            scheduled.run,
+            scheduled.fail,
         ]
     if pool == "agents":
         if deps.agents is None:

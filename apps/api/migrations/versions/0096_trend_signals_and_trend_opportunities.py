@@ -7,8 +7,8 @@ the reason, never 0. Only its status changes afterwards (a trigger keeps the num
 A research source may cite a trend signal (kind ``trend_signal``), and an opportunity may be
 of kind ``trend``, made from one signal (at most one opportunity per signal).
 
-Revision ID: 0094
-Revises: 0093
+Revision ID: 0096
+Revises: 0095
 """
 
 import sqlalchemy as sa
@@ -17,8 +17,8 @@ from sqlalchemy.dialects import postgresql
 
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
-revision = "0094"
-down_revision = "0093"
+revision = "0096"
+down_revision = "0095"
 branch_labels = None
 depends_on = None
 

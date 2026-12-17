@@ -1,0 +1,721 @@
+"""Black-box tenant isolation suite (backlog 9.6.1, TESTING_STRATEGY.md §4).
+
+Drives the public API as a pen tester would: two organizations, A and B, each with an
+owner's valid token. Every route in the app's OpenAPI document is called with A's token
+and B's ids, so a new route is covered as soon as it is mounted:
+
+* ``foreign_org``: B's organization, brand and resource ids;
+* ``foreign_brand``: A's organization with B's brand and resource ids;
+* ``foreign_resource``: A's organization and brand with B's resource ids.
+
+Each answer must be 403, 404 or 422 (401 on the platform admin API, whose audience an
+organization token does not have), no answer may carry any of B's ids or B's marker text,
+and B's rows (every tenant table) must be byte for byte the same after the sweep. Every
+GET in A's own scope is also scanned for B's ids.
+
+B is seeded through the API as its owner would (``SEED``), with request bodies built from
+the OpenAPI schemas. A path id is resolved through ``RESOURCE_TABLES`` to a row of B in
+that table; an id kind the seed cannot create is listed in ``UNSEEDED`` with the reason
+(probed with an unknown id instead). A route whose id kind is in neither fails the suite,
+and so does a stale ``UNSEEDED`` entry.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import AsyncIterator, Iterable, Mapping
+from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
+from typing import Any
+from uuid import uuid4
+
+import pytest
+from httpx import AsyncClient, Response
+from sqlalchemy import text
+
+import mos.registry  # noqa: F401 (every model, so the tenant tables are known)
+from mos.core.config import Settings
+from mos.core.db import Base
+from mos.core.storage import S3ObjectStore
+from mos.iam.auth import TokenVerifier
+from mos.main import create_app
+from tests.conftest import DbHandles
+from tests.helpers import KEY, ScriptedScanner, SwitchableEmbedder, auth, make_client, new_sub
+from tests.test_ad_campaigns import body as ad_body
+from tests.test_ad_campaigns import draft as ad_draft
+from tests.test_ad_campaigns import ready as ad_ready
+from tests.test_api_measurement import obs, upload
+from tests.test_api_measurement import source as data_source
+from tests.test_calendar import team
+from tests.test_channel_adaptations import adapt, approved_master
+from tests.test_email_campaigns import campaign as email_campaign
+from tests.test_email_campaigns import email_adaptation
+from tests.test_publications import approved_adaptation, connect, schedule
+from tests.test_search_query_reports import synced as search_rows
+from tests.test_trends import weeks as trend_weeks
+from tests.test_whatsapp_templates import broadcast as wa_broadcast
+from tests.test_whatsapp_templates import submit as submit_template
+
+API = "/api/v1"
+MARKER = "zz-tenant-b-only"
+TENANT_TABLES = sorted(t.name for t in Base.metadata.sorted_tables if "organization_id" in t.c)
+
+# An id path parameter resolves to a row of B in this table. The key is the path text
+# just before the parameter (its last one or two segments); the longest key that matches
+# wins, so ``research/sources/`` and ``measurement/sources/`` stay apart.
+RESOURCE_TABLES: dict[str, str] = {
+    "tenants/": "organization",
+    "orgs/": "organization",
+    "brands/": "brand",
+    "ad-campaigns/": "ad_campaign",
+    "ad-decisions/": "ad_decision",
+    "adaptation-productions/": "adaptation_production",
+    "adaptations/": "channel_adaptation",
+    "executions/": "agent_execution",
+    "approvals/": "approval",
+    "asset-versions/": "asset_version",
+    "assets/": "creative_asset",
+    "audiences/": "audience_segment",
+    "briefs/": "content_brief",
+    "budgets/": "budget",
+    "calendar-entries/": "calendar_entry",
+    "calendar-proposals/": "calendar_change_proposal",
+    "campaigns/": "campaign",
+    "claims/": "approved_claim",
+    "comment-triages/": "community_triage",
+    "comments/": "community_comment",
+    "competitors/": "competitor",
+    "contacts/": "contact",
+    "content-productions/": "content_production",
+    "email-campaigns/": "email_campaign",
+    "exports/": "data_export",
+    "facts/proposals/": "verified_business_fact",
+    "guidelines/proposals/": "guideline_section_version",
+    "sign-ins/": "integration_sign_in",
+    "integrations/": "integration_account",
+    "invitations/": "invitation",
+    "documents/": "knowledge_document",
+    "markets/": "market",
+    "master-content/": "master_content",
+    "members/": "membership",
+    "calculations/": "metric_calculation",
+    "search-query-reports/": "search_query_report",
+    "search-terms/": "search_term",
+    "measurement/sources/": "data_source",
+    "sync-runs/": "sync_run",
+    "monthly-plans/": "monthly_plan",
+    "objectives/": "business_objective",
+    "opportunities/": "content_opportunity",
+    "opportunity-suggestions/": "opportunity_suggestion",
+    "pauses/": "pause_switch",
+    "products/": "product",
+    "publications/": "publication",
+    "replies/": "community_reply",
+    "captures/": "research_capture",
+    "findings/": "research_finding",
+    "profile-drafts/": "research_profile_draft",
+    "questions/": "research_question",
+    "site-reads/": "research_site_read",
+    "research/sources/": "research_source",
+    "sites/": "site",
+    "changes/": "site_change",
+    "seo-suggestions/": "seo_suggestion",
+    "zones/": "site_zone",
+    "spend-checks/": "spend_check",
+    "strategies/": "marketing_strategy",
+    "trends/": "trend_signal",
+    "whatsapp-broadcasts/": "whatsapp_broadcast",
+    "whatsapp-templates/": "whatsapp_template",
+    "workflows/": "workflow_instance",
+}
+
+# Id kinds the API seed cannot create without a running workflow engine, a connected
+# platform or an agent run. Their routes are still called with B's organization and
+# brand (``foreign_org``, ``foreign_brand``) and with an unknown id; only the
+# ``foreign_resource`` probe with a real row of B is missing. Keep this list short: the
+# suite fails when it grows past ``MAX_UNSEEDED`` or when an entry is seeded after all.
+UNSEEDED: dict[str, str] = {
+    "adaptation_production": "started by the producer agent's run (Temporal workflow)",
+    "agent_execution": "written only by an agent run",
+    "approval": "made when the Action Gateway holds an action for a person",
+    "calendar_change_proposal": "proposed by the planning agent",
+    "community_comment": "comments arrive from a platform sync",
+    "community_reply": "drafted by the community agent for a synced comment",
+    "community_triage": "the community agent sorts synced comments",
+    "integration_sign_in": "an OAuth sign-in with the provider's authorization server",
+    "research_profile_draft": "written once a site read has finished (workflow)",
+    "search_query_report": "needs Search Console query rows from a sync",
+    "seo_suggestion": "needs a site on a connected CMS account with page reads",
+    "site_change": "needs a site on a connected CMS account with page reads",
+    "spend_check": "written by the SpendCheck workflow",
+    "whatsapp_broadcast": "needs a template the platform approved (a twin sync)",
+    "workflow_instance": "started by the workflow engine",
+}
+MAX_UNSEEDED = 15
+
+# Path parameters that are not ids: a natural key inside A's own scope.
+NATURAL_KEYS: dict[str, str] = {
+    "index": "0",
+    "key": "founded_year",
+    "section": "tone_of_voice",
+    "version": "1",
+    "period": "month",
+    "currency": "INR",
+    "ref": "home",
+    "agent_id": "d10.data_analyst",
+}
+
+# Routes outside any organization: nothing in the path names a tenant.
+UNSCOPED = {
+    "GET /healthz",
+    "GET /readyz",
+    "GET /api/v1/me",
+    "POST /api/v1/orgs",
+    "POST /api/v1/invitations/accept",
+    "POST /api/v1/invitations/preview",
+    "GET /api/v1/unsubscribe/{token}",
+    "POST /api/v1/unsubscribe/{token}",
+    "GET /admin/v1/tenants",
+}
+
+OK_DENIALS = {403, 404, 422}
+
+# GETs whose id is a filter over A's own rows rather than a resource: an id A does not
+# have gives 200 and an empty list, never B's rows.
+FILTERS = {
+    "GET /api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/site-changes",
+}
+PARAM = re.compile(r"\{([a-z_]+)\}")
+UUID_TEXT = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+
+
+# --- the route table, from the OpenAPI document ------------------------------------------
+
+
+@dataclass(frozen=True)
+class Route:
+    method: str
+    path: str
+    operation: Mapping[str, Any] = field(compare=False, hash=False, repr=False)
+
+    @property
+    def key(self) -> str:
+        return f"{self.method} {self.path}"
+
+    @property
+    def params(self) -> list[str]:
+        return PARAM.findall(self.path)
+
+    def id_params(self) -> list[str]:
+        """Path parameters typed as UUIDs (org and brand included)."""
+        found = []
+        for p in self.operation.get("parameters", []):
+            if p.get("in") == "path" and _schema_format(p.get("schema", {})) == "uuid":
+                found.append(p["name"])
+        return [p for p in self.params if p in found]
+
+    def resource_params(self) -> list[str]:
+        return [p for p in self.id_params() if p not in {"org_id", "brand_id"}]
+
+
+def _schema_format(schema: Mapping[str, Any]) -> str | None:
+    if "format" in schema:
+        return str(schema["format"])
+    for alt in schema.get("anyOf", []):
+        if alt.get("format"):
+            return str(alt["format"])
+    return None
+
+
+def openapi() -> dict[str, Any]:
+    verifier = TokenVerifier(
+        issuer="https://idp.test", audience="mos-api", key_resolver=lambda _t: KEY.public_key()
+    )
+    spec: dict[str, Any] = create_app(Settings(environment="ci"), {}, verifier=verifier).openapi()
+    return spec
+
+
+def routes_of(spec: Mapping[str, Any]) -> list[Route]:
+    return sorted(
+        (
+            Route(method.upper(), path, op)
+            for path, ops in spec["paths"].items()
+            for method, op in ops.items()
+        ),
+        key=lambda r: (r.path, r.method),
+    )
+
+
+def table_for(route: Route, param: str) -> str | None:
+    before = route.path[: route.path.index("{" + param + "}")]
+    matches = [k for k in RESOURCE_TABLES if before.endswith(k)]
+    return RESOURCE_TABLES[max(matches, key=len)] if matches else None
+
+
+def unmapped(routes: Iterable[Route]) -> list[str]:
+    """Routes the suite cannot place: no tenant in the path and not ``UNSCOPED``, or an
+    id parameter with no table in ``RESOURCE_TABLES``."""
+    problems = []
+    for r in routes:
+        if r.key in UNSCOPED:
+            continue
+        if "org_id" not in r.params:
+            problems.append(f"{r.key}: no organization in the path and not in UNSCOPED")
+        for p in r.id_params():
+            if table_for(r, p) is None:
+                problems.append(f"{r.key}: id parameter {{{p}}} has no RESOURCE_TABLES entry")
+        for p in r.params:
+            if p not in r.id_params() and p not in NATURAL_KEYS:
+                problems.append(f"{r.key}: parameter {{{p}}} is neither an id nor in NATURAL_KEYS")
+    return problems
+
+
+# --- request bodies from the schemas -----------------------------------------------------
+
+
+class BodyMaker:
+    """A small, deterministic instance of a JSON schema: required properties only, the
+    first choice of every enum, union and ``oneOf``, the smallest valid size. UUID fields
+    named like a resource get one of the tenant's own ids (``ids``) so references cross
+    tenants on purpose."""
+
+    def __init__(self, spec: Mapping[str, Any], ids: Mapping[str, str]) -> None:
+        self.components = spec.get("components", {}).get("schemas", {})
+        self.ids = ids
+
+    def make(self, schema: Mapping[str, Any], name: str = "", depth: int = 0) -> Any:
+        if depth > 12:
+            return None
+        if "$ref" in schema:
+            return self.make(self.components[schema["$ref"].rsplit("/", 1)[1]], name, depth + 1)
+        if "const" in schema:
+            return schema["const"]
+        if "enum" in schema:
+            return schema["enum"][0]
+        if "default" in schema and schema["default"] is not None:
+            return schema["default"]
+        for union in ("anyOf", "oneOf"):
+            if union in schema:
+                options = [s for s in schema[union] if s.get("type") != "null"]
+                return self.make(options[0], name, depth + 1) if options else None
+        if "allOf" in schema:
+            return self.make(schema["allOf"][0], name, depth + 1)
+        kind = schema.get("type")
+        if kind == "object" or "properties" in schema:
+            props = schema.get("properties", {})
+            return {
+                k: self.make(v, k, depth + 1)
+                for k, v in props.items()
+                if k in schema.get("required", [])
+            }
+        if kind == "array":
+            item = schema.get("items", {})
+            return [
+                self.make(item, name, depth + 1) for _ in range(max(schema.get("minItems", 0), 1))
+            ]
+        if kind == "string":
+            return self._string(schema, name)
+        if kind == "integer":
+            return max(int(schema.get("minimum", 1)), int(schema.get("exclusiveMinimum", 0)) + 1)
+        if kind == "number":
+            return max(
+                float(schema.get("minimum", 1)), float(schema.get("exclusiveMinimum", 0)) + 1
+            )
+        if kind == "boolean":
+            return False
+        return None
+
+    def _string(self, schema: Mapping[str, Any], name: str) -> str:
+        fmt = schema.get("format")
+        today = datetime.now(UTC).date() + timedelta(days=7)
+        if "end" in name or name.startswith("last") or name.endswith("_to"):
+            today += timedelta(days=30)
+        if fmt == "uuid":
+            return self.ids.get(name) or self.ids.get(name.removesuffix("s")) or str(uuid4())
+        if fmt == "date-time":
+            return datetime.combine(today, datetime.min.time(), UTC).isoformat()
+        if fmt == "date":
+            return today.isoformat()
+        if fmt == "time":
+            return "09:00:00"
+        if fmt == "email" or name.endswith("email"):
+            return "b@example.test"
+        if fmt == "uri" or name.endswith("url"):
+            return "https://example.test/"
+        if name in {"currency"}:
+            return "INR"
+        if name in {"timezone"}:
+            return "Asia/Kolkata"
+        if name in {"language", "default_language"}:
+            return "en"
+        size = max(int(schema.get("minLength", 1)), 12)
+        value = f"{MARKER} {name}".ljust(size, "x")
+        value = value[: int(schema["maxLength"])] if "maxLength" in schema else value
+        if "pattern" in schema:
+            tries = [f"{MARKER}-{name}", MARKER.replace("-", "_"), "IN", "INR", "#112233", "x"]
+            return next((t for t in tries if re.fullmatch(schema["pattern"], t)), value)
+        return value
+
+
+def body_for(route: Route, maker: BodyMaker) -> tuple[str | None, Any]:
+    content = route.operation.get("requestBody", {}).get("content", {})
+    if "application/json" in content:
+        return "json", maker.make(content["application/json"].get("schema", {}))
+    if "text/csv" in content:
+        return "csv", f"name\n{MARKER}\n"
+    return None, None
+
+
+# --- the two tenants ---------------------------------------------------------------------
+
+
+@dataclass
+class Tenant:
+    sub: str
+    org_id: str
+    brand_id: str
+
+    @property
+    def headers(self) -> dict[str, str]:
+        return auth(self.sub, mfa=True)
+
+
+async def make_tenant(client: AsyncClient, name: str) -> Tenant:
+    sub = new_sub()
+    h = auth(sub, mfa=True)
+    resp = await client.post(f"{API}/orgs", json={"name": name, "brand_name": name}, headers=h)
+    assert resp.status_code == 201, resp.text
+    org_id = resp.json()["id"]
+    brands = (await client.get(f"{API}/orgs/{org_id}/brands", headers=h)).json()
+    return Tenant(sub, org_id, brands[0]["id"])
+
+
+async def rows_of(db: DbHandles, org_id: str) -> dict[str, list[str]]:
+    """Every id of the organization, per tenant table (``organization`` included)."""
+    found: dict[str, list[str]] = {}
+    async with db.owner_engine.connect() as conn:
+        found["organization"] = [org_id]
+        for table in TENANT_TABLES:
+            if "id" not in Base.metadata.tables[table].c:
+                continue
+            ids = await conn.execute(
+                text(f"SELECT id::text FROM {table} WHERE organization_id = :o ORDER BY id"),  # noqa: S608
+                {"o": org_id},
+            )
+            found[table] = list(ids.scalars())
+    return found
+
+
+async def snapshot(db: DbHandles, org_id: str) -> dict[str, str]:
+    """A digest of every row of the organization, per tenant table."""
+    digests: dict[str, str] = {}
+    async with db.owner_engine.connect() as conn:
+        for table in [*TENANT_TABLES, "organization"]:
+            column = "id" if table == "organization" else "organization_id"
+            digest = await conn.scalar(
+                text(
+                    f"SELECT count(*)::text || ':' || coalesce(md5(string_agg(t::text, '|' "  # noqa: S608
+                    f"ORDER BY t::text)), '') FROM {table} t WHERE t.{column} = :o"
+                ),
+                {"o": org_id},
+            )
+            digests[table] = str(digest)
+    return digests
+
+
+# --- seeding B through its own API ------------------------------------------------------
+
+OPPORTUNITY_FACTORS = (
+    "audience_fit",
+    "demand_signal",
+    "effort",
+    "evidence_strength",
+    "objective_alignment",
+    "risk",
+)
+
+# Fields laid over the schema-built body when B seeds itself, where the schema alone does
+# not describe a valid request (cross-field rules, registry keys, real addresses). Keyed
+# by method and the path after the brand (or organization).
+SEED: dict[str, dict[str, Any]] = {
+    "POST /calendar-entries": {
+        "kpi_key": "engaged_sessions",
+        "channel": "instagram",
+        "format": "carousel",
+        "planned_local": "2027-01-05T10:00:00",
+    },
+    "POST /contacts": {"email": "b-contact@example.test"},
+    "PUT /facts/{key}": {"value": 2006, "source_ref": "example.test"},
+    "POST /facts/{key}/proposals": {"value": 2007, "source_ref": "example.test"},
+    "POST /integrations": {"platform": "simulated_social"},
+    "POST /knowledge/documents": {"filename": "b.txt", "content_type": "text/plain"},
+    "POST /measurement/calculations": {"kpi": "engaged_sessions"},
+    "PUT /opportunity-weights": {"raw": dict.fromkeys(OPPORTUNITY_FACTORS, 1)},
+    "POST /research/findings": {"evidence_grade": "C"},
+    "POST /research/site-reads": {"domain": "example.test", "confirm": True},
+    "POST /research/sources": {
+        "publisher": "Example Research",
+        "retrieved_at": "2026-01-01T00:00:00+00:00",
+    },
+    "POST /sites/{site_id}/zones": {"kind": "path", "pattern": "/offers/**"},
+    "POST /sites": {"base_url": "https://example.test"},
+    "POST /suppressions": {"address": "b-suppressed@example.test"},
+}
+
+
+def seed_key(route: Route) -> str:
+    rest = route.path.split("{brand_id}", 1)[-1] if "{brand_id}" in route.path else ""
+    return f"{route.method} {rest or route.path.split('{org_id}', 1)[-1]}"
+
+
+def resolve(
+    route: Route, org: Tenant, brand_id: str, resources: Mapping[str, list[str]], random_ids: bool
+) -> str | None:
+    values: dict[str, str] = {}
+    for p in route.params:
+        if p == "org_id":
+            values[p] = org.org_id
+        elif p == "brand_id":
+            values[p] = brand_id
+        elif p in route.id_params():
+            table = table_for(route, p)
+            ids = resources.get(table or "", [])
+            if ids:
+                values[p] = ids[0]
+            elif random_ids:
+                values[p] = str(uuid4())
+            else:
+                return None
+        else:
+            values[p] = NATURAL_KEYS[p]
+    path = route.path
+    for p, v in values.items():
+        path = path.replace("{" + p + "}", v)
+    return path
+
+
+async def call(
+    client: AsyncClient,
+    route: Route,
+    path: str,
+    headers: dict[str, str],
+    maker: BodyMaker,
+    fields: Mapping[str, Any] | None = None,
+) -> tuple[Response, str]:
+    kind, body = body_for(route, maker)
+    if fields and isinstance(body, dict):
+        body = {**body, **fields}
+    if kind == "csv":
+        resp = await client.request(
+            route.method, path, content=body, headers={**headers, "content-type": "text/csv"}
+        )
+        return resp, str(body)
+    resp = await client.request(route.method, path, json=body, headers=headers)
+    return resp, repr(body)
+
+
+def ids_by_field(resources: Mapping[str, list[str]], brand_id: str) -> dict[str, str]:
+    """Body field name to an id of the tenant, from ``RESOURCE_TABLES``."""
+    ids = {"brand_id": brand_id}
+    for prefix, table in RESOURCE_TABLES.items():
+        if resources.get(table):
+            noun = prefix.rstrip("/").rsplit("/", 1)[-1].replace("-", "_").removesuffix("s")
+            ids.setdefault(f"{noun}_id", resources[table][0])
+            ids.setdefault(f"{table}_id", resources[table][0])
+    if resources.get("integration_account"):
+        ids.setdefault("account_id", resources["integration_account"][0])
+    if resources.get("research_source"):
+        ids["source_id"] = resources["research_source"][0]
+    return ids
+
+
+async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectStore) -> Tenant:
+    """B: an owner, a marketer, an approver and a viewer (so creator and reviewer differ),
+    with the content chain the schema cannot walk alone, reusing the module tests' own
+    helpers: approved briefs, master content and channel adaptations, a scheduled
+    publication, an email campaign, a submitted WhatsApp template, a paid campaign
+    draft with its launch decision, two weeks of Search Console query rows with the trend
+    signals found in them, and a manual sync run."""
+    t = await team(client, test_db)
+    master = await approved_master(t)
+    drafted = await adapt(t, master, channel="x", format="post", copy={"text": MARKER})
+    assert drafted.status_code == 201, drafted.text
+
+    social = await connect(t, "simulated_instagram", f"b-ig-{uuid4().hex[:8]}")
+    post = await approved_adaptation(t, test_db)
+    scheduled = await schedule(t, post, social)
+    assert scheduled.status_code == 201, scheduled.text
+
+    mail = await connect(t, "simulated_email", f"b-email-{uuid4().hex[:8]}")
+    await email_campaign(t, await email_adaptation(t, test_db), mail)
+
+    wa = await connect(t, "simulated_whatsapp", f"b-wa-{uuid4().hex[:8]}")
+    submitted = await submit_template(t, await wa_broadcast(t, test_db), wa)
+    assert submitted.status_code == 201, submitted.text
+
+    account, adaptation = await ad_ready(t, test_db)
+    drafted_ad = await ad_draft(t, ad_body(account, adaptation))
+    assert drafted_ad.status_code == 201, drafted_ad.text
+
+    # Search Console query rows exactly as a sync stores them, two weeks with rising and
+    # new searches, so B has trend signals (and a source a query report can cite).
+    await search_rows(test_db, store, {"org": t.org, "brand": t.brand}, trend_weeks())
+    found = await client.post(f"{t.base}/trends/detect", json={}, headers=auth(t.subs["owner"]))
+    assert found.status_code == 200, found.text
+    assert found.json()["created"], found.text
+
+    manual = await data_source(client, t.base, t.subs["owner"])
+    synced = await upload(client, t.base, t.subs["owner"], manual["id"], [obs("clicks", 10)])
+    assert synced.status_code == 201, synced.text
+    return Tenant(t.subs["owner"], t.org, t.brand)
+
+
+# --- the suite ---------------------------------------------------------------------------
+
+
+def test_every_route_is_placed() -> None:
+    assert unmapped(routes_of(openapi())) == []
+
+
+def test_a_new_route_without_a_mapping_fails() -> None:
+    spec = openapi()
+    widget = {
+        "parameters": [
+            {"name": "org_id", "in": "path", "schema": {"type": "string", "format": "uuid"}},
+            {"name": "widget_id", "in": "path", "schema": {"type": "string", "format": "uuid"}},
+        ]
+    }
+    spec["paths"]["/api/v1/orgs/{org_id}/widgets/{widget_id}"] = {"get": widget}
+    spec["paths"]["/api/v1/widgets"] = {"get": {}}
+    assert unmapped(routes_of(spec)) == [
+        "GET /api/v1/orgs/{org_id}/widgets/{widget_id}: id parameter {widget_id} has no "
+        "RESOURCE_TABLES entry",
+        "GET /api/v1/widgets: no organization in the path and not in UNSCOPED",
+    ]
+
+
+def test_unseeded_list_stays_small_and_current() -> None:
+    assert len(UNSEEDED) <= MAX_UNSEEDED, "seed these instead of growing the list"
+    used = {table_for(r, p) for r in routes_of(openapi()) for p in r.resource_params()}
+    assert set(UNSEEDED) <= used, f"stale UNSEEDED entries: {set(UNSEEDED) - used}"
+    assert set(UNSEEDED) <= set(RESOURCE_TABLES.values())
+
+
+@pytest.fixture
+async def client(
+    test_db: DbHandles,
+    s3_store: S3ObjectStore,
+    scanner: ScriptedScanner,
+    embedder: SwitchableEmbedder,
+) -> AsyncIterator[AsyncClient]:
+    # Live update streams end after a second, so the sweep does not wait on them.
+    settings = Settings(environment="ci", events_stream_seconds=1, events_heartbeat_seconds=1)
+    async for c in make_client(
+        test_db, store=s3_store, scanner=scanner, embedder=embedder, settings=settings
+    ):
+        yield c
+
+
+@pytest.mark.integration
+async def test_no_route_reads_or_writes_another_tenant(
+    client: AsyncClient, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    spec = openapi()
+    routes = routes_of(spec)
+    a = await make_tenant(client, "Org A")
+    b = await seeded_team(client, test_db, s3_store)
+
+    # Seed B as its owner: every create the schema can describe, until nothing new comes.
+    seed_log: list[str] = []
+    for _ in range(4):
+        before = await rows_of(test_db, b.org_id)
+        maker = BodyMaker(spec, ids_by_field(before, b.brand_id))
+        for r in routes:
+            if r.method not in {"POST", "PUT"} or r.key in UNSCOPED or not _creates(r):
+                continue
+            path = resolve(r, b, b.brand_id, before, random_ids=False)
+            if path is None:
+                continue
+            try:
+                resp, _ = await call(client, r, path, b.headers, maker, SEED.get(seed_key(r)))
+            except Exception as exc:  # a body the schema allows but the app refuses
+                seed_log.append(f"{r.key}: raised {type(exc).__name__}")
+                continue
+            if resp.status_code >= 300:
+                seed_log.append(f"{r.key}: {resp.status_code} {resp.text[:160]}")
+        after = await rows_of(test_db, b.org_id)
+        if {k for k, v in after.items() if v} == {k for k, v in before.items() if v}:
+            break
+    b_rows = await rows_of(test_db, b.org_id)
+    seeded = {k for k, v in b_rows.items() if v}
+    resource_tables = {table_for(r, p) for r in routes for p in r.resource_params()}
+    missing = sorted(t for t in resource_tables if t and t not in seeded and t not in UNSEEDED)
+    now_seeded = sorted(t for t in UNSEEDED if t in seeded)
+    b_ids = {i for ids in b_rows.values() for i in ids}
+    b_digest = await snapshot(test_db, b.org_id)
+
+    a_maker = BodyMaker(spec, ids_by_field(b_rows, b.brand_id))
+    failures: list[str] = []
+
+    def check(variant: str, r: Route, path: str, resp: Response, sent: str) -> None:
+        allowed = {401, *OK_DENIALS} if r.path.startswith("/admin/") else OK_DENIALS
+        empty_filter = r.key in FILTERS and variant == "foreign_resource" and resp.text == "[]"
+        if resp.status_code not in allowed and not (resp.status_code == 200 and empty_filter):
+            failures.append(f"{variant} {r.method} {path}: {resp.status_code} {resp.text[:200]}")
+        echoed = set(UUID_TEXT.findall(path)) | set(UUID_TEXT.findall(sent))
+        leaked = (set(UUID_TEXT.findall(resp.text)) & b_ids) - echoed
+        if leaked or (MARKER in resp.text and MARKER not in sent):
+            failures.append(f"{variant} {r.method} {path}: answer carries B's data {leaked}")
+
+    for r in routes:
+        if r.key in UNSCOPED:
+            continue
+        variants = [("foreign_org", b, b.brand_id)]
+        if "brand_id" in r.params:
+            variants.append(("foreign_brand", a, b.brand_id))
+        if r.resource_params():
+            variants.append(("foreign_resource", a, a.brand_id))
+        for variant, org, brand_id in variants:
+            path = resolve(r, org, brand_id, b_rows, random_ids=True)
+            assert path is not None
+            try:
+                resp, sent = await call(client, r, path, a.headers, a_maker, SEED.get(seed_key(r)))
+            except Exception as exc:
+                failures.append(f"{variant} {r.method} {path}: raised {exc!r:.200}")
+                continue
+            check(variant, r, path, resp, sent)
+        # A's own reads never show B's rows (lists, searches, summaries).
+        if r.method == "GET" and not r.resource_params():
+            path = resolve(r, a, a.brand_id, {}, random_ids=True)
+            assert path is not None
+            try:
+                resp = await client.get(path, headers=a.headers)
+            except Exception as exc:
+                failures.append(f"own_scope GET {path}: raised {exc!r:.200}")
+                continue
+            leaked = set(UUID_TEXT.findall(resp.text)) & b_ids
+            if leaked or MARKER in resp.text:
+                failures.append(f"own_scope GET {path}: answer carries B's data {leaked}")
+            if resp.status_code >= 500:
+                failures.append(f"own_scope GET {path}: {resp.status_code} {resp.text[:200]}")
+
+    changed = sorted(t for t, d in (await snapshot(test_db, b.org_id)).items() if b_digest[t] != d)
+    assert failures == []
+    assert changed == [], f"B's rows changed in {changed}"
+    assert missing == [], f"id kinds neither seeded nor in UNSEEDED: {missing}; seed log:\n" + (
+        "\n".join(sorted(set(seed_log)))
+    )
+    assert now_seeded == [], f"seeded now, remove from UNSEEDED: {now_seeded}"
+
+
+_NOT_CREATES = {
+    "accept", "acknowledge", "approve", "archive", "break-glass", "cancel", "complete",
+    "connect", "consent", "decision", "deletion", "download", "launch", "pause", "posted",
+    "preview", "publish", "reject", "release", "rescore", "reschedule", "restore", "resume",
+    "retire", "revoke", "rollback", "send", "status", "submit", "suspend", "sync",
+}  # fmt: skip
+
+
+def _creates(route: Route) -> bool:
+    last = route.path.rstrip("/").rsplit("/", 1)[-1]
+    return last not in _NOT_CREATES and not (route.method == "POST" and last.startswith("{"))

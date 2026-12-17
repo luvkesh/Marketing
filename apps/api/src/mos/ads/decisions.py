@@ -393,21 +393,26 @@ async def _in_flight(session: AsyncSession, c: AdCampaign) -> AdDecision | None:
     return found
 
 
-def _can(c: AdCampaign, body: "DecisionChangeIn") -> None:
-    kind, budget_minor = body.kind, body.budget_minor
+def _can(
+    c: AdCampaign,
+    kind: str,
+    budget_minor: int | None,
+    adaptation_id: UUID | None = None,
+    audience: "campaigns.AudienceIn | None" = None,
+) -> None:
     if (kind == "budget_change") != (budget_minor is not None):
         raise ProblemError(
             422,
             "validation_failed",
             "a budget change states budget_minor, and only a budget change does",
         )
-    if (kind == "creative_swap") != (body.adaptation_id is not None):
+    if (kind == "creative_swap") != (adaptation_id is not None):
         raise ProblemError(
             422,
             "validation_failed",
             "a creative swap states adaptation_id, and only a creative swap does",
         )
-    if (kind == "audience_change") != (body.audience is not None):
+    if (kind == "audience_change") != (audience is not None):
         raise ProblemError(
             422,
             "validation_failed",
@@ -553,7 +558,7 @@ async def request(
             "the campaign changed since it was read",
             {"version": c.version},
         )
-    _can(c, body)
+    _can(c, body.kind, body.budget_minor, body.adaptation_id, body.audience)
     if body.kind == "resume" and (held := await budget_stops.holding(session, c)) is not None:
         last = held.stop.window_end - timedelta(days=1)
         raise ProblemError(

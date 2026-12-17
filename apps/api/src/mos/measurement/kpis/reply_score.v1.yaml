@@ -1,0 +1,13 @@
+key: reply_score
+version: 1
+name: Reply score
+category: engagement
+unit: count
+direction: higher_is_better
+formula: reply_score
+inputs:
+  reply_score: count
+aggregation: sum
+cross_channel_sum_allowed: false
+classification: measured
+decimals: 0

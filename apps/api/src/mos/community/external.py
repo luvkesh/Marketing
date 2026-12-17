@@ -19,7 +19,7 @@ an agent's request, and any request with words an agent wrote, at every level
 """
 
 from dataclasses import dataclass
-from datetime import UTC, datetime, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 from urllib.parse import urlsplit
 from uuid import UUID
@@ -52,6 +52,7 @@ from mos.integrations import service as integrations
 from mos.integrations import worker
 from mos.integrations.models import IntegrationAccount
 from mos.integrations.service import TokenConfig
+from mos.measurement import posts as post_numbers
 
 DEPARTMENT = "community"
 ACTION = "community.external_reply"
@@ -533,3 +534,35 @@ async def attempt(
     await _set(session, ctx, row, "unknown", reason)
     final = row.attempts >= MAX_EXTERNAL_ATTEMPTS
     return Attempt(row.status, None if final else RATE_LIMIT_FLOOR, final)
+
+
+async def numbers(
+    session: AsyncSession, brand_id: UUID, reply_id: UUID, today: date
+) -> post_numbers.PostMetrics:
+    """A posted reply's numbers (backlog 6.8.5), as measurement stored them from the
+    account's ``reply_metrics`` reads: each names its data source and the platform
+    responses it came from. What the platform does not report is unavailable, never 0."""
+    kpis = post_numbers.REPLY_KPIS
+    row = await get(session, brand_id, reply_id)
+    if row.mode == "person":
+        return post_numbers.none_read(
+            "A person posted it, so no connected account reads its numbers.", kpis
+        )
+    if row.status != "posted" or row.external_id is None:
+        return post_numbers.none_read("Numbers are read once the reply is posted.", kpis)
+    account = (
+        await session.get(IntegrationAccount, row.integration_account_id)
+        if row.integration_account_id is not None
+        else None
+    )
+    if account is None or account.data_source_id is None:
+        return post_numbers.none_read("This account does not report reply numbers.", kpis)
+    return await post_numbers.post_metrics(
+        session,
+        brand_id,
+        data_source_id=account.data_source_id,
+        post_ref=row.external_id,
+        today=today,
+        entity=post_numbers.REPLY_ENTITY,
+        kpis=kpis,
+    )

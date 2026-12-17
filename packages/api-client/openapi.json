@@ -9303,6 +9303,65 @@
         "title": "CommunityQaOut",
         "type": "object"
       },
+      "CommunityReplyNumbersOut": {
+        "description": "A posted reply's numbers (backlog 6.8.5): each a ``MetricValue`` from the registry,\nwith the observations it used, the stored platform responses and the data source.",
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The day the platform's numbers are as of.",
+            "title": "As Of"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/components/schemas/ObservationOut"
+            },
+            "title": "Observations",
+            "type": "array"
+          },
+          "runs": {
+            "description": "The platform responses, stored unchanged.",
+            "items": {
+              "$ref": "#/components/schemas/SyncRunOut"
+            },
+            "title": "Runs",
+            "type": "array"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "values": {
+            "items": {
+              "$ref": "#/components/schemas/MetricValue"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "as_of",
+          "values",
+          "observations",
+          "runs",
+          "source"
+        ],
+        "title": "CommunityReplyNumbersOut",
+        "type": "object"
+      },
       "CommunityRulesIn": {
         "additionalProperties": false,
         "properties": {
@@ -47631,6 +47690,74 @@
           }
         ],
         "summary": "Get External Reply",
+        "tags": [
+          "conversations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/external-replies/{reply_id}/numbers": {
+      "get": {
+        "operationId": "external_reply_numbers_api_v1_orgs__org_id__brands__brand_id__external_replies__reply_id__numbers_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reply_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Reply Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommunityReplyNumbersOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "External Reply Numbers",
         "tags": [
           "conversations"
         ]

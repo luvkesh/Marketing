@@ -12,6 +12,11 @@ Last updated: 2026-12-17 · Current phase: **P7 Paid & commercial (planned 2026-
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P6 PR "What became of the brand's replies in other communities" (backlog 6.8.5, part 1, on twins).
+  - The Reddit and Discord posting twins read `reply_metrics` (lifetime numbers of each reply the account made: Reddit its score and the answers to it, Discord its reactions as the score); connecting one now makes its data source. Measurement stores them as observations of entity `community_reply` (only measurement writes them).
+  - KPIs `reply_score@1` and `reply_answers@1` (measured, not summed across channels). `GET /external-replies/{id}/numbers` gives each as a `MetricValue` with the observations, the stored platform responses and the data source; before a read, for what a platform does not report (Discord answers) and for replies a person posted, unavailable with the reason, never 0. `measurement.posts.post_metrics` takes the entity and KPIs.
+  - Verified: `tests/test_community_reply_numbers.py` (3), KPI registry, connector conformance and post-metrics suites.
+  - Not done: referral visits from UTM-tagged links where links are allowed (needs GA4 sessions by `utm_content`; links are not tagged yet).
 - P1 PR "Guided setup for a new business" (backlog 1.4.6, web only, no migration).
   - Creating an organization now opens `/o/{org}/b/{brand}/setup`: four short steps with a step bar, Back and "Skip for now". 1 Your business (kind of business, industry, what it sells, who it sells to, countries, where people buy, languages, optional website read, optional reasons customers pick it and rough spend); 2 Your goals (tick common goals or write one, each a goal for this calendar year); 3 Your competitors (name, website, Instagram, notes; add and remove); 4 Connect your accounts (each platform's own sign-in; the app never asks for passwords). A summary then links the rest (guidelines, knowledge, goal targets).
   - Everything is saved through the existing APIs (profile, markets, site reads, objectives, competitors, platform sign-ins), so audit events, permissions and tenant checks are the ones those already have. Whether a step is done is read from that data (`lib/onboarding.ts`), never stored separately.

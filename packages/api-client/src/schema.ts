@@ -294,9 +294,9 @@ export interface paths {
          * @description A draft campaign from approved creative, with its proposed launch decision. 404 for
          *     an account, content or planning campaign not of this brand; 409
          *     ``integration_not_connected``; 422 ``not_an_ad_account``, ``currency_mismatch``,
-         *     ``unknown_objective``, ``budget_kind_not_offered``, ``unknown_kpi``,
-         *     ``invalid_schedule``, ``unknown_data_ref``, or a launch without its rationale, data
-         *     refs or expected outcome.
+         *     ``unknown_objective``, ``budget_kind_not_offered``, ``audience_not_offered``,
+         *     ``unknown_kpi``, ``invalid_schedule``, ``unknown_data_ref``, or a launch without its
+         *     rationale, data refs or expected outcome.
          */
         post: operations["draft_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns_post"];
         delete?: never;
@@ -325,6 +325,27 @@ export interface paths {
          *     ``version_conflict``; 422 as for a draft.
          */
         patch: operations["change_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/ad-groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Ad Groups
+         * @description The campaign's ad groups and their ads, as the platform read them back after its
+         *     launch or a later change (none before it launched).
+         */
+        get: operations["list_ad_groups_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__ad_groups_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/cancel": {
@@ -499,6 +520,95 @@ export interface paths {
         };
         /** Get Ad Decision */
         get: operations["get_ad_decision_api_v1_orgs__org_id__brands__brand_id__ad_decisions__decision_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-decisions/{decision_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Ad Decision
+         * @description Approve a decision the paid media agent proposed: it is asked of the Action Gateway
+         *     at once as you, like your own decision (``requested``, or ``rejected`` with the
+         *     gateway's reason). 403 ``people_only``; 409 ``not_a_proposal``, ``already_decided``,
+         *     ``version_conflict``, ``proposal_outdated`` (the campaign changed since it was
+         *     proposed), and the refusals of a decision (``learning_period``,
+         *     ``decision_in_flight``, ``budget_reached``, ...).
+         */
+        post: operations["approve_ad_decision_api_v1_orgs__org_id__brands__brand_id__ad_decisions__decision_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-decisions/{decision_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reject Ad Decision
+         * @description Reject a decision the paid media agent proposed: nothing is asked. 403
+         *     ``people_only``; 409 ``not_a_proposal``, ``already_decided``.
+         */
+        post: operations["reject_ad_decision_api_v1_orgs__org_id__brands__brand_id__ad_decisions__decision_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Ad Reviews
+         * @description Newest first.
+         */
+        get: operations["list_ad_reviews_api_v1_orgs__org_id__brands__brand_id__ad_reviews_get"];
+        put?: never;
+        /**
+         * Ask Ad Review
+         * @description Ask the paid media agent to look at the brand's running campaigns; its proposals
+         *     follow (the AdReview workflow). 403 ``people_only``; 409 ``too_many_requests`` (one at a
+         *     time per brand); 422 ``nothing_running``, ``campaign_not_running``.
+         */
+        post: operations["ask_ad_review_api_v1_orgs__org_id__brands__brand_id__ad_reviews_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-reviews/{review_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Ad Review */
+        get: operations["get_ad_review_api_v1_orgs__org_id__brands__brand_id__ad_reviews__review_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3079,6 +3189,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/hero-posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Hero Posts
+         * @description Each verified post's newest hero score: candidates first, then by score.
+         */
+        get: operations["list_hero_posts_api_v1_orgs__org_id__brands__brand_id__hero_posts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/hero-posts/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh Hero Posts
+         * @description Scores every verified post of the last 90 days again, as of today (UTC).
+         */
+        post: operations["refresh_hero_posts_api_v1_orgs__org_id__brands__brand_id__hero_posts_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/ingestion-keys": {
         parameters: {
             query?: never;
@@ -4074,6 +4224,30 @@ export interface paths {
         get: operations["get_optimization_decision_api_v1_orgs__org_id__brands__brand_id__optimization_decisions__decision_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/optimization-decisions/{decision_id}/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request Optimization Decision
+         * @description Ask the Action Gateway for the decision's pause or budget change as the optimization
+         *     engine (an agent of paid media): the brand's autonomy level decides, with the routine
+         *     rule computed in code (L4 runs only routine changes). 409 ``already_decided``,
+         *     ``nothing_to_do``, ``gate_not_passed``, ``decision_stale``, ``decision_superseded``,
+         *     ``not_reproducible``, ``no_expected_outcome`` and every refusal of an ad decision.
+         */
+        post: operations["request_optimization_decision_api_v1_orgs__org_id__brands__brand_id__optimization_decisions__decision_id__request_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7252,6 +7426,11 @@ export interface components {
             /** Data Realm */
             data_realm: string;
             /**
+             * Destination Url
+             * @description Where its ads link to.
+             */
+            destination_url: string | null;
+            /**
              * First Day
              * Format: date
              */
@@ -7335,6 +7514,13 @@ export interface components {
              * Format: uuid
              */
             ad_campaign_id: string;
+            /**
+             * Agent Notes
+             * @description A proposal of the paid media agent: its confidence, the checks' warnings and the campaign's version when proposed; who decided, when, and their note.
+             */
+            agent_notes?: {
+                [key: string]: unknown;
+            } | null;
             /** Attempts */
             attempts: number;
             /** Change */
@@ -7381,8 +7567,166 @@ export interface components {
             requested_by: string | null;
             /** Requests */
             requests: number;
+            /**
+             * Review Id
+             * @description The paid media agent's review that proposed it.
+             */
+            review_id?: string | null;
             /** Status */
             status: string;
+        };
+        /**
+         * AdGroupOut
+         * @description An ad group (Meta: ad set) as the platform last read it back.
+         */
+        AdGroupOut: {
+            /**
+             * Ad Campaign Id
+             * Format: uuid
+             */
+            ad_campaign_id: string;
+            /**
+             * Ads
+             * @description Oldest first.
+             */
+            ads: components["schemas"]["AdvertisementOut"][];
+            /**
+             * Audience
+             * @description As the platform reads it back.
+             */
+            audience: {
+                [key: string]: unknown;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Platform Ref */
+            platform_ref: string;
+            /**
+             * Read At
+             * Format: date-time
+             */
+            read_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused" | "removed";
+            /** Version */
+            version: number;
+        };
+        /** AdMediaOut */
+        AdMediaOut: {
+            /**
+             * Asset Version Id
+             * Format: uuid
+             */
+            asset_version_id: string;
+            /**
+             * Platform Ref
+             * @description The uploaded image's id on the platform (Meta: hash; Google: asset).
+             */
+            platform_ref: string | null;
+            /** Sha256 */
+            sha256: string;
+        };
+        /** AdProposalApproveIn */
+        AdProposalApproveIn: {
+            /**
+             * Version
+             * @description The campaign's version read.
+             */
+            version: number;
+        };
+        /** AdProposalRejectIn */
+        AdProposalRejectIn: {
+            /** Note */
+            note?: string | null;
+        };
+        /** AdReviewDroppedOut */
+        AdReviewDroppedOut: {
+            /** Budget Minor */
+            budget_minor: number | null;
+            /** Campaign Ref */
+            campaign_ref: string;
+            /**
+             * Issues
+             * @description Why it was not kept as a proposal.
+             */
+            issues: string[];
+            /** Kind */
+            kind: string;
+            /** Rationale */
+            rationale: string;
+        };
+        /** AdReviewIn */
+        AdReviewIn: {
+            /**
+             * Campaign Ids
+             * @description The running campaigns to look at; by default all of them (at most 10).
+             */
+            campaign_ids?: string[] | null;
+        };
+        /** AdReviewOut */
+        AdReviewOut: {
+            /**
+             * Brand Id
+             * Format: uuid
+             */
+            brand_id: string;
+            /** Campaigns */
+            campaigns: number;
+            /** Confidence */
+            confidence: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Dropped */
+            dropped: components["schemas"]["AdReviewDroppedOut"][];
+            /** Finished At */
+            finished_at: string | null;
+            /** Gaps */
+            gaps: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Proposals
+             * @description The decisions it proposed, each waiting for a person (or decided).
+             */
+            proposals: components["schemas"]["AdDecisionOut"][];
+            /**
+             * Reason
+             * @description Why it failed.
+             */
+            reason: string | null;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "requested" | "analysing" | "answered" | "failed";
         };
         /** AdSpendOut */
         AdSpendOut: {
@@ -7606,6 +7950,63 @@ export interface components {
             updated_at: string;
             /** Workflow Instance Id */
             workflow_instance_id: string | null;
+        };
+        /** AdvertisementOut */
+        AdvertisementOut: {
+            /**
+             * Ad Group Id
+             * Format: uuid
+             */
+            ad_group_id: string;
+            /**
+             * Adaptation Id
+             * Format: uuid
+             * @description The approved creative it shows.
+             */
+            adaptation_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Creative Ref */
+            creative_ref: string | null;
+            /**
+             * Decision Id
+             * @description The decision that made it.
+             */
+            decision_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Media */
+            media: components["schemas"]["AdMediaOut"][];
+            /** Name */
+            name: string;
+            /** Platform Ref */
+            platform_ref: string;
+            /**
+             * Platform Status
+             * @description The platform's own word on it.
+             */
+            platform_status: string | null;
+            /**
+             * Read At
+             * Format: date-time
+             */
+            read_at: string;
+            /**
+             * Replaced By Id
+             * @description The ad a creative swap put in its place.
+             */
+            replaced_by_id: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused" | "removed";
         };
         /** AgentDetailOut */
         AgentDetailOut: {
@@ -8811,6 +9212,35 @@ export interface components {
              */
             topic: string;
         };
+        /**
+         * BroadcastCostOut
+         * @description What the broadcast costs (backlog 6.6.2 part 3b): the most it could cost, held when
+         *     the send was asked; what Meta charged so far by its confirmed rates; and what the
+         *     budgets count now, which settles to what was charged once no message is open.
+         */
+        BroadcastCostOut: {
+            /** @description Charged so far: delivered messages priced. */
+            charged: components["schemas"]["CostValue"];
+            /** @description What the budgets count now: charged so far, plus the most the messages still open or without a confirmed rate can cost. */
+            counted: components["schemas"]["CostValue"];
+            /**
+             * Final
+             * @description No message can still be charged.
+             */
+            final: boolean;
+            /** @description The most it can cost: every message delivered. */
+            held: components["schemas"]["CostValue"];
+            /**
+             * Open
+             * @description Messages that may still be delivered and charged.
+             */
+            open: number;
+            /**
+             * Unpriced
+             * @description Delivered without a confirmed rate: counted at most.
+             */
+            unpriced: number;
+        };
         /** BroadcastCountsOut */
         BroadcastCountsOut: {
             /** Failed */
@@ -8859,6 +9289,12 @@ export interface components {
              * @description Delivered free (inside a customer service window).
              */
             free: number;
+            /**
+             * Opted Out
+             * @description Stopped the business's marketing messages (131050), or opted out or were suppressed before their batch went.
+             * @default 0
+             */
+            opted_out: number;
             /** Read */
             read: number;
             /**
@@ -9549,6 +9985,8 @@ export interface components {
             budget_kind?: ("daily" | "lifetime") | null;
             /** Budget Minor */
             budget_minor?: number | null;
+            /** Destination Url */
+            destination_url?: string | null;
             /** First Day */
             first_day?: string | null;
             /** Hypothesis */
@@ -11400,6 +11838,29 @@ export interface components {
              */
             totals: components["schemas"]["CostLineOut"][];
         };
+        /**
+         * CostValue
+         * @description An amount of money with how it is known.
+         */
+        CostValue: {
+            /**
+             * Amount Minor
+             * @description Minor units; None when unavailable.
+             */
+            amount_minor: number | null;
+            /**
+             * Classification
+             * @enum {string}
+             */
+            classification: "measured" | "calculated" | "estimated" | "forecast" | "proxy" | "unavailable";
+            /** Currency */
+            currency: string;
+            /**
+             * Reason
+             * @description Why it is unavailable.
+             */
+            reason?: string | null;
+        };
         /** CreditOut */
         CreditOut: {
             /** Credited Minor */
@@ -11546,6 +12007,22 @@ export interface components {
              * @description The campaign's version read.
              */
             version: number;
+        };
+        /** DecisionRequestedOut */
+        DecisionRequestedOut: {
+            /**
+             * Ad Decision Id
+             * Format: uuid
+             */
+            ad_decision_id: string;
+            /**
+             * Ad Decision Status
+             * @description requested (allowed or waiting for an approval) or rejected by the gateway.
+             */
+            ad_decision_status: string;
+            decision: components["schemas"]["OptimizationDecisionOut"];
+            /** Gateway Decision */
+            gateway_decision: ("allow" | "needs_approval" | "deny") | null;
         };
         /** DeletionIn */
         DeletionIn: {
@@ -12990,6 +13467,99 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** HeroComponentOut */
+        HeroComponentOut: {
+            /** Key */
+            key: string;
+            /**
+             * Label
+             * @description Plain words for the component.
+             */
+            label: string;
+            /**
+             * Reason
+             * @description Why it has no value (missing is never zero).
+             */
+            reason: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            /**
+             * Term
+             * @description The statistics or platform term behind it.
+             */
+            term: string;
+            /**
+             * Value
+             * @description 0 to 100, a decimal string.
+             */
+            value: string | null;
+            /**
+             * Weight
+             * @description Its weight in hero_score@1, of 100.
+             */
+            weight: number;
+        };
+        /** HeroPostOut */
+        HeroPostOut: {
+            /**
+             * Adaptation Id
+             * Format: uuid
+             */
+            adaptation_id: string;
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Candidate */
+            candidate: boolean;
+            /** Channel */
+            channel: string;
+            /** Components */
+            components: components["schemas"]["HeroComponentOut"][];
+            /**
+             * Computed At
+             * Format: date-time
+             */
+            computed_at: string;
+            /**
+             * Coverage
+             * @description Share of the weights whose component had a value.
+             */
+            coverage: number;
+            /** Data Realm */
+            data_realm: string;
+            /** Format */
+            format: string;
+            /** Numbers As Of */
+            numbers_as_of: string | null;
+            percentile: components["schemas"]["MetricValue"] | null;
+            /** @description Its engagement rate by impressions. */
+            performance: components["schemas"]["MetricValue"] | null;
+            /**
+             * Publication Id
+             * Format: uuid
+             */
+            publication_id: string;
+            /** Published At */
+            published_at: string | null;
+            robust_z: components["schemas"]["MetricValue"] | null;
+            score: components["schemas"]["MetricValue"];
+            /** Url */
+            url: string | null;
+            /** Why */
+            why: components["schemas"]["HeroReasonOut"][];
+        };
+        /** HeroReasonOut */
+        HeroReasonOut: {
+            /** Term */
+            term: string;
+            /** Text */
+            text: string;
+        };
         /** HoldIn */
         HoldIn: {
             /**
@@ -13164,6 +13734,19 @@ export interface components {
             usable_until: string | null;
             /** Version */
             version: number;
+        };
+        /** InterestIn */
+        InterestIn: {
+            /**
+             * Id
+             * @description The platform's own id (Meta's).
+             */
+            id: string;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
         };
         /** InvitationCreate */
         InvitationCreate: {
@@ -20415,6 +20998,8 @@ export interface components {
             brand_id: string;
             /** Category */
             category: string;
+            /** @description Once asked to send: held, charged so far and counted. */
+            cost?: components["schemas"]["BroadcastCostOut"] | null;
             counts?: components["schemas"]["BroadcastCountsOut"] | null;
             /**
              * Created At
@@ -20750,7 +21335,12 @@ export interface components {
              */
             source: "default" | "platform" | "brand";
         };
-        /** AudienceIn */
+        /**
+         * AudienceIn
+         * @description Who the campaign's ad group reaches, in the product's own words; each platform takes
+         *     what its docs offer (Google: ages in its ranges, no languages or interests) and the
+         *     rest is refused (422 ``audience_not_offered``), never dropped.
+         */
         mos__ads__campaigns__AudienceIn: {
             /**
              * Age Max
@@ -20763,6 +21353,16 @@ export interface components {
              * @default 18
              */
             age_min: number;
+            /**
+             * Genders
+             * @description None: everyone.
+             */
+            genders?: ("female" | "male")[];
+            /**
+             * Interests
+             * @description Meta only: ids from its Targeting Search.
+             */
+            interests?: components["schemas"]["InterestIn"][];
             /**
              * Languages
              * @description ISO 639.
@@ -20799,6 +21399,11 @@ export interface components {
              * @description The ad account's currency.
              */
             currency: string;
+            /**
+             * Destination Url
+             * @description Where its ads link.
+             */
+            destination_url?: string | null;
             /**
              * First Day
              * Format: date
@@ -22064,6 +22669,39 @@ export interface operations {
             };
         };
     };
+    list_ad_groups_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__ad_groups_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdGroupOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     cancel_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__cancel_post: {
         parameters: {
             query?: never;
@@ -22363,6 +23001,181 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdDecisionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_ad_decision_api_v1_orgs__org_id__brands__brand_id__ad_decisions__decision_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                decision_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdProposalApproveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdDecisionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_ad_decision_api_v1_orgs__org_id__brands__brand_id__ad_decisions__decision_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                decision_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdProposalRejectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdDecisionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_ad_reviews_api_v1_orgs__org_id__brands__brand_id__ad_reviews_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdReviewOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_ad_review_api_v1_orgs__org_id__brands__brand_id__ad_reviews_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_ad_review_api_v1_orgs__org_id__brands__brand_id__ad_reviews__review_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                review_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdReviewOut"];
                 };
             };
             /** @description Validation Error */
@@ -28049,6 +28862,72 @@ export interface operations {
             };
         };
     };
+    list_hero_posts_api_v1_orgs__org_id__brands__brand_id__hero_posts_get: {
+        parameters: {
+            query?: {
+                candidates_only?: boolean;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HeroPostOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refresh_hero_posts_api_v1_orgs__org_id__brands__brand_id__hero_posts_refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HeroPostOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_ingestion_keys_api_v1_orgs__org_id__brands__brand_id__ingestion_keys_get: {
         parameters: {
             query?: never;
@@ -30542,6 +31421,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OptimizationDecisionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_optimization_decision_api_v1_orgs__org_id__brands__brand_id__optimization_decisions__decision_id__request_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                decision_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionRequestedOut"];
                 };
             };
             /** @description Validation Error */

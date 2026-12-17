@@ -1,16 +1,20 @@
 """Publications (backlog 5.3.1): one approved channel adaptation going out to one account."""
 
-from datetime import datetime
+from datetime import date, datetime
+from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
     Index,
     Integer,
+    Numeric,
     String,
     UniqueConstraint,
     text,
@@ -244,3 +248,54 @@ class PublicationChange(IdMixin, TimestampMixin, Base):
     reason: Mapped[str | None] = mapped_column(String(1000))
     data_realm: Mapped[str] = mapped_column(String(10))
     requested_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+
+
+HERO_STATUSES = ("ok", "unavailable")
+
+
+class HeroScore(IdMixin, Base):
+    """A verified post's hero score on one day (backlog 7.3.2), with every input it was
+    computed from, so the score is computed again from this row alone
+    (``mos.publishing.hero.score``). One per publication, scorer and day: scoring again
+    that day replaces it."""
+
+    __tablename__ = "hero_score"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "publication_id"],
+            ["publication.organization_id", "publication.brand_id", "publication.id"],
+        ),
+        UniqueConstraint("publication_id", "scorer", "as_of"),
+        CheckConstraint(_in("status", HERO_STATUSES), name="status_valid"),
+        CheckConstraint("(status = 'ok') = (score IS NOT NULL)", name="ok_has_score"),
+        CheckConstraint("status = 'ok' OR reason IS NOT NULL", name="says_why"),
+        CheckConstraint("score IS NULL OR score BETWEEN 0 AND 100", name="score_range"),
+        CheckConstraint("coverage BETWEEN 0 AND 100", name="coverage_range"),
+        CheckConstraint("NOT candidate OR status = 'ok'", name="candidate_is_scored"),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        CheckConstraint("jsonb_typeof(inputs) = 'object'", name="inputs_object"),
+        CheckConstraint("jsonb_typeof(components) = 'array'", name="components_listed"),
+        Index("ix_hero_score_brand_day", "brand_id", "as_of"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    publication_id: Mapped[UUID]
+    scorer: Mapped[str] = mapped_column(String(30))
+    as_of: Mapped[date] = mapped_column(Date)
+    status: Mapped[str] = mapped_column(String(12))
+    score: Mapped[Decimal | None] = mapped_column(Numeric(4, 1))
+    # The share of the weights whose component had a value (missing is never zero).
+    coverage: Mapped[int] = mapped_column(Integer)
+    candidate: Mapped[bool] = mapped_column(Boolean)
+    reason: Mapped[str | None] = mapped_column(String(500))
+    # What the score was computed from: the post's standings and checks (hero.score).
+    inputs: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    # Each component's key, weight, value or the reason it is missing.
+    components: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    data_realm: Mapped[str] = mapped_column(String(10))
+    computed_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+    computed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=text("now()")
+    )

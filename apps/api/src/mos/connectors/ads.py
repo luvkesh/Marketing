@@ -20,9 +20,28 @@ connector refuses a campaign whose most-it-can-spend is above it.
 counting (``mos.budget.ledger``).
 ``ads.pause`` and ``ads.resume`` (turn a paused campaign on again, within its days and
 what its launch reserved): ``{"campaign_ref"}``.
+
+Ad groups and ads (backlog 7.4.2 part 2). ``ads.create_campaign`` may carry the campaign's
+ad group (Meta: ad set; Google: ad group) and its ad::
+
+    "ad_group": {"key": "ad-0193…:g1", "name": "Monsoon fares",
+                 "audience": {"locations": ["IN"], "age_min": 25, "age_max": 44,
+                              "genders": [], "languages": [], "interests": []}},
+    "ad": {"key": "ad-0193…:g1:a1", "name": "Monsoon fares",
+           "creative": {"adaptation_id": "…", "text": "…", "link": "https://…",
+                        "images": [{"asset_version_id": "…", "sha256": "…",
+                                    "mime": "image/jpeg"}]}}
+
+The audience is the product's own (``Audience``), mapped per platform by the connector; a
+field the platform's docs do not offer is refused (``audience_refusals``), never dropped.
+Keys stay the same over every attempt, so ad groups and ads are found again by the tag in
+their names like campaigns. A connector uploads the creative's images first (Meta: ad
+images, by hash; Google: image assets), makes everything paused, reads it back and only
+then turns it on.
 """
 
 import hashlib
+import itertools
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -32,6 +51,16 @@ from typing import Any, Final
 
 from mos.connectors.sdk import AdBudget, Ads, PermanentError
 from mos.core.money import exponent
+
+GENDERS: Final = ("female", "male")
+MAX_LOCATIONS: Final = 50
+MAX_LANGUAGES: Final = 20
+MAX_INTERESTS: Final = 25
+MAX_IMAGES: Final = 10
+_COUNTRY = re.compile(r"^[A-Z]{2}$")
+_LANGUAGE = re.compile(r"^[a-z]{2,3}$")
+_INTEREST = re.compile(r"^\d{1,20}$")
+_SHA = re.compile(r"^[0-9a-f]{64}$")
 
 CREATE: Final = "ads.create_campaign"
 BUDGET: Final = "ads.budget_change"
@@ -262,3 +291,176 @@ def check_reserved(
             f"the budget could spend {most} minor units, more than the {spend.total_minor} reserved"
         )
     return spend.total_minor
+
+
+# Audiences, in the product's own shape.
+
+
+@dataclass(frozen=True)
+class Interest:
+    # The platform's own id (Meta: an ``adinterest`` from Targeting Search) and its name.
+    id: str
+    name: str
+
+
+@dataclass(frozen=True)
+class Audience:
+    """Who an ad group reaches: countries (ISO 3166-1 alpha-2), ages (``age_max`` 65 means
+    65 and over), genders (none: everyone), languages (ISO 639) and interests."""
+
+    locations: tuple[str, ...]
+    age_min: int = 18
+    age_max: int = 65
+    genders: tuple[str, ...] = ()
+    languages: tuple[str, ...] = ()
+    interests: tuple[Interest, ...] = ()
+
+    def stored(self) -> dict[str, Any]:
+        return {
+            "locations": list(self.locations),
+            "age_min": self.age_min,
+            "age_max": self.age_max,
+            "genders": list(self.genders),
+            "languages": list(self.languages),
+            "interests": [{"id": i.id, "name": i.name} for i in self.interests],
+        }
+
+
+def read_audience(raw: Any) -> Audience:
+    """An audience as stored or sent; sorted and without duplicates, so two equal audiences
+    compare equal. Raises ``PermanentError`` naming what is wrong."""
+    if not isinstance(raw, Mapping):
+        raise PermanentError("an audience is {locations, age_min, age_max, …}")
+    locations = raw.get("locations")
+    if not isinstance(locations, list) or not 1 <= len(locations) <= MAX_LOCATIONS:
+        raise PermanentError(f"an audience names 1 to {MAX_LOCATIONS} countries")
+    countries = tuple(sorted({str(x).strip().upper() for x in locations}))
+    if not all(_COUNTRY.match(x) for x in countries):
+        raise PermanentError("locations are two-letter country codes")
+    ages = (raw.get("age_min", 18), raw.get("age_max", 65))
+    if not all(isinstance(a, int) and not isinstance(a, bool) and 13 <= a <= 65 for a in ages):
+        raise PermanentError("ages are whole years from 13 to 65")
+    if ages[0] > ages[1]:
+        raise PermanentError("age_min is above age_max")
+    picked = {str(x) for x in raw.get("genders") or []}
+    if not picked <= set(GENDERS):
+        raise PermanentError("genders are female or male (none: everyone)")
+    genders = () if picked == set(GENDERS) else tuple(sorted(picked))
+    languages = tuple(sorted({str(x).strip().lower() for x in raw.get("languages") or []}))
+    if len(languages) > MAX_LANGUAGES or not all(_LANGUAGE.match(x) for x in languages):
+        raise PermanentError(f"languages are up to {MAX_LANGUAGES} two- or three-letter codes")
+    interests: dict[str, Interest] = {}
+    for item in raw.get("interests") or []:
+        if not isinstance(item, Mapping) or not _INTEREST.match(str(item.get("id", ""))):
+            raise PermanentError("an interest is the platform's id (digits) and its name")
+        name = str(item.get("name") or "").strip()[:200]
+        interests[str(item["id"])] = Interest(str(item["id"]), name)
+    if len(interests) > MAX_INTERESTS:
+        raise PermanentError(f"an audience takes at most {MAX_INTERESTS} interests")
+    return Audience(
+        countries,
+        int(ages[0]),
+        int(ages[1]),
+        genders,
+        languages,
+        tuple(interests[k] for k in sorted(interests)),
+    )
+
+
+def audience_refusals(ads: Ads, audience: Audience) -> list[str]:
+    """What of the audience the platform does not take, in words (empty: all of it)."""
+    out = []
+    asked = {
+        "genders": bool(audience.genders),
+        "languages": bool(audience.languages),
+        "interests": bool(audience.interests),
+    }
+    for field_name, used in asked.items():
+        if used and field_name not in ads.audience_fields:
+            out.append(f"{ads.name} ad groups take no {field_name} here")
+    if ads.age_steps is not None:
+        steps = ads.age_steps
+        ends = {s - 1 for s in steps[1:]} | {65}
+        if audience.age_min not in steps or audience.age_max not in ends:
+            ranges = (
+                ", ".join(f"{a}-{b - 1}" for a, b in itertools.pairwise(steps)) + f", {steps[-1]}+"
+            )
+            out.append(f"{ads.name} targets ages in ranges ({ranges}): start and end on them")
+    return out
+
+
+@dataclass(frozen=True)
+class Image:
+    asset_version_id: str
+    sha256: str
+    mime: str
+
+
+@dataclass(frozen=True)
+class Creative:
+    """Approved creative as an ad shows it: the adaptation's text, the link it opens and
+    its images (asset versions, uploaded to the platform before the ad is made)."""
+
+    adaptation_id: str
+    text: str
+    link: str
+    images: tuple[Image, ...]
+
+
+@dataclass(frozen=True)
+class AdGroupIn:
+    key: str
+    name: str
+    audience: Audience
+
+
+@dataclass(frozen=True)
+class AdIn:
+    key: str
+    name: str
+    creative: Creative
+
+
+def _creative(raw: Any) -> Creative:
+    if not isinstance(raw, Mapping):
+        raise PermanentError("an ad states its creative")
+    link = _text(raw, "link", 2000)
+    if not link.startswith("https://"):
+        raise PermanentError("an ad's link is an https:// address")
+    images = []
+    for item in raw.get("images") or []:
+        if not isinstance(item, Mapping) or not _SHA.match(str(item.get("sha256", ""))):
+            raise PermanentError("an ad's image is a stored asset version with its sha256")
+        images.append(
+            Image(str(item.get("asset_version_id", "")), str(item["sha256"]), str(item.get("mime")))
+        )
+    if not 1 <= len(images) <= MAX_IMAGES:
+        raise PermanentError(f"an ad shows 1 to {MAX_IMAGES} images")
+    return Creative(_text(raw, "adaptation_id", 64), _text(raw, "text", 5000), link, tuple(images))
+
+
+def read_ad_group(raw: Any) -> AdGroupIn:
+    if not isinstance(raw, Mapping):
+        raise PermanentError("an ad group is {key, name, audience}")
+    return AdGroupIn(
+        _text(raw, "key", 160),
+        _text(raw, "name", MAX_NAME - 20),
+        read_audience(raw.get("audience")),
+    )
+
+
+def read_ad(raw: Any) -> AdIn:
+    if not isinstance(raw, Mapping):
+        raise PermanentError("an ad is {key, name, creative}")
+    return AdIn(
+        _text(raw, "key", 160), _text(raw, "name", MAX_NAME - 20), _creative(raw.get("creative"))
+    )
+
+
+def read_groups(payload: Mapping[str, Any]) -> tuple[AdGroupIn | None, AdIn | None]:
+    """A campaign creation's ad group and ad, if it carries them (an ad needs its group)."""
+    group = read_ad_group(payload["ad_group"]) if payload.get("ad_group") is not None else None
+    ad = read_ad(payload["ad"]) if payload.get("ad") is not None else None
+    if ad is not None and group is None:
+        raise PermanentError("an ad is made in an ad group")
+    return group, ad

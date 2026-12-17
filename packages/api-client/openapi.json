@@ -547,6 +547,18 @@
             "title": "Data Realm",
             "type": "string"
           },
+          "destination_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where its ads link to.",
+            "title": "Destination Url"
+          },
           "first_day": {
             "format": "date",
             "title": "First Day",
@@ -705,6 +717,7 @@
           "hypothesis",
           "kpi_key",
           "audience",
+          "destination_url",
           "budget_kind",
           "budget_minor",
           "currency",
@@ -750,6 +763,19 @@
             "format": "uuid",
             "title": "Ad Campaign Id",
             "type": "string"
+          },
+          "agent_notes": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A proposal of the paid media agent: its confidence, the checks' warnings and the campaign's version when proposed; who decided, when, and their note.",
+            "title": "Agent Notes"
           },
           "attempts": {
             "title": "Attempts",
@@ -872,6 +898,19 @@
             "title": "Requests",
             "type": "integer"
           },
+          "review_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The paid media agent's review that proposed it.",
+            "title": "Review Id"
+          },
           "status": {
             "title": "Status",
             "type": "string"
@@ -900,6 +939,333 @@
           "created_at"
         ],
         "title": "AdDecisionOut",
+        "type": "object"
+      },
+      "AdGroupOut": {
+        "description": "An ad group (Meta: ad set) as the platform last read it back.",
+        "properties": {
+          "ad_campaign_id": {
+            "format": "uuid",
+            "title": "Ad Campaign Id",
+            "type": "string"
+          },
+          "ads": {
+            "description": "Oldest first.",
+            "items": {
+              "$ref": "#/components/schemas/AdvertisementOut"
+            },
+            "title": "Ads",
+            "type": "array"
+          },
+          "audience": {
+            "additionalProperties": true,
+            "description": "As the platform reads it back.",
+            "title": "Audience",
+            "type": "object"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "platform_ref": {
+            "title": "Platform Ref",
+            "type": "string"
+          },
+          "read_at": {
+            "format": "date-time",
+            "title": "Read At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "paused",
+              "removed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "ad_campaign_id",
+          "platform_ref",
+          "name",
+          "status",
+          "audience",
+          "data_realm",
+          "version",
+          "read_at",
+          "created_at",
+          "ads"
+        ],
+        "title": "AdGroupOut",
+        "type": "object"
+      },
+      "AdMediaOut": {
+        "properties": {
+          "asset_version_id": {
+            "format": "uuid",
+            "title": "Asset Version Id",
+            "type": "string"
+          },
+          "platform_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The uploaded image's id on the platform (Meta: hash; Google: asset).",
+            "title": "Platform Ref"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "asset_version_id",
+          "sha256",
+          "platform_ref"
+        ],
+        "title": "AdMediaOut",
+        "type": "object"
+      },
+      "AdProposalApproveIn": {
+        "properties": {
+          "version": {
+            "description": "The campaign's version read.",
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "title": "AdProposalApproveIn",
+        "type": "object"
+      },
+      "AdProposalRejectIn": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "title": "AdProposalRejectIn",
+        "type": "object"
+      },
+      "AdReviewDroppedOut": {
+        "properties": {
+          "budget_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Minor"
+          },
+          "campaign_ref": {
+            "title": "Campaign Ref",
+            "type": "string"
+          },
+          "issues": {
+            "description": "Why it was not kept as a proposal.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "rationale": {
+            "title": "Rationale",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campaign_ref",
+          "kind",
+          "budget_minor",
+          "rationale",
+          "issues"
+        ],
+        "title": "AdReviewDroppedOut",
+        "type": "object"
+      },
+      "AdReviewIn": {
+        "properties": {
+          "campaign_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "maxItems": 10,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The running campaigns to look at; by default all of them (at most 10).",
+            "title": "Campaign Ids"
+          }
+        },
+        "title": "AdReviewIn",
+        "type": "object"
+      },
+      "AdReviewOut": {
+        "properties": {
+          "brand_id": {
+            "format": "uuid",
+            "title": "Brand Id",
+            "type": "string"
+          },
+          "campaigns": {
+            "title": "Campaigns",
+            "type": "integer"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "dropped": {
+            "items": {
+              "$ref": "#/components/schemas/AdReviewDroppedOut"
+            },
+            "title": "Dropped",
+            "type": "array"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "gaps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "proposals": {
+            "description": "The decisions it proposed, each waiting for a person (or decided).",
+            "items": {
+              "$ref": "#/components/schemas/AdDecisionOut"
+            },
+            "title": "Proposals",
+            "type": "array"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it failed.",
+            "title": "Reason"
+          },
+          "requested_by": {
+            "format": "uuid",
+            "title": "Requested By",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "requested",
+              "analysing",
+              "answered",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "brand_id",
+          "status",
+          "requested_by",
+          "campaigns",
+          "confidence",
+          "gaps",
+          "reason",
+          "data_realm",
+          "created_at",
+          "finished_at",
+          "proposals",
+          "dropped"
+        ],
+        "title": "AdReviewOut",
         "type": "object"
       },
       "AdSpendOut": {
@@ -1472,6 +1838,126 @@
           "finished_at"
         ],
         "title": "AdaptationProductionOut",
+        "type": "object"
+      },
+      "AdvertisementOut": {
+        "properties": {
+          "ad_group_id": {
+            "format": "uuid",
+            "title": "Ad Group Id",
+            "type": "string"
+          },
+          "adaptation_id": {
+            "description": "The approved creative it shows.",
+            "format": "uuid",
+            "title": "Adaptation Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "creative_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Creative Ref"
+          },
+          "decision_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The decision that made it.",
+            "title": "Decision Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "media": {
+            "items": {
+              "$ref": "#/components/schemas/AdMediaOut"
+            },
+            "title": "Media",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "platform_ref": {
+            "title": "Platform Ref",
+            "type": "string"
+          },
+          "platform_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The platform's own word on it.",
+            "title": "Platform Status"
+          },
+          "read_at": {
+            "format": "date-time",
+            "title": "Read At",
+            "type": "string"
+          },
+          "replaced_by_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ad a creative swap put in its place.",
+            "title": "Replaced By Id"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "paused",
+              "removed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "ad_group_id",
+          "adaptation_id",
+          "platform_ref",
+          "name",
+          "status",
+          "platform_status",
+          "creative_ref",
+          "media",
+          "decision_id",
+          "replaced_by_id",
+          "read_at",
+          "created_at"
+        ],
+        "title": "AdvertisementOut",
         "type": "object"
       },
       "AgentDetailOut": {
@@ -4719,6 +5205,48 @@
         "title": "BriefPatch",
         "type": "object"
       },
+      "BroadcastCostOut": {
+        "description": "What the broadcast costs (backlog 6.6.2 part 3b): the most it could cost, held when\nthe send was asked; what Meta charged so far by its confirmed rates; and what the\nbudgets count now, which settles to what was charged once no message is open.",
+        "properties": {
+          "charged": {
+            "$ref": "#/components/schemas/CostValue",
+            "description": "Charged so far: delivered messages priced."
+          },
+          "counted": {
+            "$ref": "#/components/schemas/CostValue",
+            "description": "What the budgets count now: charged so far, plus the most the messages still open or without a confirmed rate can cost."
+          },
+          "final": {
+            "description": "No message can still be charged.",
+            "title": "Final",
+            "type": "boolean"
+          },
+          "held": {
+            "$ref": "#/components/schemas/CostValue",
+            "description": "The most it can cost: every message delivered."
+          },
+          "open": {
+            "description": "Messages that may still be delivered and charged.",
+            "title": "Open",
+            "type": "integer"
+          },
+          "unpriced": {
+            "description": "Delivered without a confirmed rate: counted at most.",
+            "title": "Unpriced",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "held",
+          "charged",
+          "counted",
+          "final",
+          "open",
+          "unpriced"
+        ],
+        "title": "BroadcastCostOut",
+        "type": "object"
+      },
       "BroadcastCountsOut": {
         "properties": {
           "failed": {
@@ -4791,6 +5319,12 @@
           "free": {
             "description": "Delivered free (inside a customer service window).",
             "title": "Free",
+            "type": "integer"
+          },
+          "opted_out": {
+            "default": 0,
+            "description": "Stopped the business's marketing messages (131050), or opted out or were suppressed before their batch went.",
+            "title": "Opted Out",
             "type": "integer"
           },
           "read": {
@@ -6672,6 +7206,19 @@
               }
             ],
             "title": "Budget Minor"
+          },
+          "destination_url": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "pattern": "^https://\\S+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Url"
           },
           "first_day": {
             "anyOf": [
@@ -11531,6 +12078,58 @@
         "title": "CostReportOut",
         "type": "object"
       },
+      "CostValue": {
+        "description": "An amount of money with how it is known.",
+        "properties": {
+          "amount_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Minor units; None when unavailable.",
+            "title": "Amount Minor"
+          },
+          "classification": {
+            "enum": [
+              "measured",
+              "calculated",
+              "estimated",
+              "forecast",
+              "proxy",
+              "unavailable"
+            ],
+            "title": "Classification",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it is unavailable.",
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "amount_minor",
+          "currency",
+          "classification"
+        ],
+        "title": "CostValue",
+        "type": "object"
+      },
       "CreditOut": {
         "properties": {
           "credited_minor": {
@@ -11884,6 +12483,47 @@
           "version"
         ],
         "title": "DecisionChangeIn",
+        "type": "object"
+      },
+      "DecisionRequestedOut": {
+        "properties": {
+          "ad_decision_id": {
+            "format": "uuid",
+            "title": "Ad Decision Id",
+            "type": "string"
+          },
+          "ad_decision_status": {
+            "description": "requested (allowed or waiting for an approval) or rejected by the gateway.",
+            "title": "Ad Decision Status",
+            "type": "string"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/OptimizationDecisionOut"
+          },
+          "gateway_decision": {
+            "anyOf": [
+              {
+                "enum": [
+                  "allow",
+                  "needs_approval",
+                  "deny"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gateway Decision"
+          }
+        },
+        "required": [
+          "decision",
+          "ad_decision_id",
+          "ad_decision_status",
+          "gateway_decision"
+        ],
+        "title": "DecisionRequestedOut",
         "type": "object"
       },
       "DeletionIn": {
@@ -15592,6 +16232,240 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "HeroComponentOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "description": "Plain words for the component.",
+            "title": "Label",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it has no value (missing is never zero).",
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "term": {
+            "description": "The statistics or platform term behind it.",
+            "title": "Term",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "0 to 100, a decimal string.",
+            "title": "Value"
+          },
+          "weight": {
+            "description": "Its weight in hero_score@1, of 100.",
+            "title": "Weight",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "term",
+          "weight",
+          "status",
+          "value",
+          "reason"
+        ],
+        "title": "HeroComponentOut",
+        "type": "object"
+      },
+      "HeroPostOut": {
+        "properties": {
+          "adaptation_id": {
+            "format": "uuid",
+            "title": "Adaptation Id",
+            "type": "string"
+          },
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "candidate": {
+            "title": "Candidate",
+            "type": "boolean"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/HeroComponentOut"
+            },
+            "title": "Components",
+            "type": "array"
+          },
+          "computed_at": {
+            "format": "date-time",
+            "title": "Computed At",
+            "type": "string"
+          },
+          "coverage": {
+            "description": "Share of the weights whose component had a value.",
+            "title": "Coverage",
+            "type": "integer"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "format": {
+            "title": "Format",
+            "type": "string"
+          },
+          "numbers_as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numbers As Of"
+          },
+          "percentile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MetricValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "performance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MetricValue"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its engagement rate by impressions."
+          },
+          "publication_id": {
+            "format": "uuid",
+            "title": "Publication Id",
+            "type": "string"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "robust_z": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MetricValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "score": {
+            "$ref": "#/components/schemas/MetricValue"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "why": {
+            "items": {
+              "$ref": "#/components/schemas/HeroReasonOut"
+            },
+            "title": "Why",
+            "type": "array"
+          }
+        },
+        "required": [
+          "publication_id",
+          "adaptation_id",
+          "channel",
+          "format",
+          "url",
+          "published_at",
+          "data_realm",
+          "as_of",
+          "numbers_as_of",
+          "score",
+          "coverage",
+          "candidate",
+          "components",
+          "why",
+          "performance",
+          "percentile",
+          "robust_z",
+          "computed_at"
+        ],
+        "title": "HeroPostOut",
+        "type": "object"
+      },
+      "HeroReasonOut": {
+        "properties": {
+          "term": {
+            "title": "Term",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "term"
+        ],
+        "title": "HeroReasonOut",
+        "type": "object"
+      },
       "HoldIn": {
         "additionalProperties": false,
         "properties": {
@@ -16013,6 +16887,27 @@
           "created_by"
         ],
         "title": "IngestionKeyOut",
+        "type": "object"
+      },
+      "InterestIn": {
+        "properties": {
+          "id": {
+            "description": "The platform's own id (Meta's).",
+            "pattern": "^\\d{1,20}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "InterestIn",
         "type": "object"
       },
       "InvitationCreate": {
@@ -34376,6 +35271,17 @@
             "title": "Category",
             "type": "string"
           },
+          "cost": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastCostOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Once asked to send: held, charged so far and counted."
+          },
           "counts": {
             "anyOf": [
               {
@@ -35112,6 +36018,7 @@
         "type": "object"
       },
       "mos__ads__campaigns__AudienceIn": {
+        "description": "Who the campaign's ad group reaches, in the product's own words; each platform takes\nwhat its docs offer (Google: ages in its ranges, no languages or interests) and the\nrest is refused (422 ``audience_not_offered``), never dropped.",
         "properties": {
           "age_max": {
             "default": 65,
@@ -35127,6 +36034,28 @@
             "minimum": 13.0,
             "title": "Age Min",
             "type": "integer"
+          },
+          "genders": {
+            "description": "None: everyone.",
+            "items": {
+              "enum": [
+                "female",
+                "male"
+              ],
+              "type": "string"
+            },
+            "maxItems": 2,
+            "title": "Genders",
+            "type": "array"
+          },
+          "interests": {
+            "description": "Meta only: ids from its Targeting Search.",
+            "items": {
+              "$ref": "#/components/schemas/InterestIn"
+            },
+            "maxItems": 25,
+            "title": "Interests",
+            "type": "array"
           },
           "languages": {
             "description": "ISO 639.",
@@ -35196,6 +36125,20 @@
             "pattern": "^[A-Z]{3}$",
             "title": "Currency",
             "type": "string"
+          },
+          "destination_url": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "pattern": "^https://\\S+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where its ads link.",
+            "title": "Destination Url"
           },
           "first_day": {
             "format": "date",
@@ -37919,7 +38862,7 @@
         ]
       },
       "post": {
-        "description": "A draft campaign from approved creative, with its proposed launch decision. 404 for\nan account, content or planning campaign not of this brand; 409\n``integration_not_connected``; 422 ``not_an_ad_account``, ``currency_mismatch``,\n``unknown_objective``, ``budget_kind_not_offered``, ``unknown_kpi``,\n``invalid_schedule``, ``unknown_data_ref``, or a launch without its rationale, data\nrefs or expected outcome.",
+        "description": "A draft campaign from approved creative, with its proposed launch decision. 404 for\nan account, content or planning campaign not of this brand; 409\n``integration_not_connected``; 422 ``not_an_ad_account``, ``currency_mismatch``,\n``unknown_objective``, ``budget_kind_not_offered``, ``audience_not_offered``,\n``unknown_kpi``, ``invalid_schedule``, ``unknown_data_ref``, or a launch without its\nrationale, data refs or expected outcome.",
         "operationId": "draft_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns_post",
         "parameters": [
           {
@@ -38126,6 +39069,79 @@
           }
         ],
         "summary": "Change Ad Campaign",
+        "tags": [
+          "ads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/ad-groups": {
+      "get": {
+        "description": "The campaign's ad groups and their ads, as the platform read them back after its\nlaunch or a later change (none before it launched).",
+        "operationId": "list_ad_groups_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__ad_groups_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AdGroupOut"
+                  },
+                  "title": "Response List Ad Groups Api V1 Orgs  Org Id  Brands  Brand Id  Ad Campaigns  Campaign Id  Ad Groups Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Ad Groups",
         "tags": [
           "ads"
         ]
@@ -38797,6 +39813,362 @@
           }
         ],
         "summary": "Get Ad Decision",
+        "tags": [
+          "ads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-decisions/{decision_id}/approve": {
+      "post": {
+        "description": "Approve a decision the paid media agent proposed: it is asked of the Action Gateway\nat once as you, like your own decision (``requested``, or ``rejected`` with the\ngateway's reason). 403 ``people_only``; 409 ``not_a_proposal``, ``already_decided``,\n``version_conflict``, ``proposal_outdated`` (the campaign changed since it was\nproposed), and the refusals of a decision (``learning_period``,\n``decision_in_flight``, ``budget_reached``, ...).",
+        "operationId": "approve_ad_decision_api_v1_orgs__org_id__brands__brand_id__ad_decisions__decision_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "decision_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Decision Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdProposalApproveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdDecisionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve Ad Decision",
+        "tags": [
+          "ads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-decisions/{decision_id}/reject": {
+      "post": {
+        "description": "Reject a decision the paid media agent proposed: nothing is asked. 403\n``people_only``; 409 ``not_a_proposal``, ``already_decided``.",
+        "operationId": "reject_ad_decision_api_v1_orgs__org_id__brands__brand_id__ad_decisions__decision_id__reject_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "decision_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Decision Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdProposalRejectIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdDecisionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reject Ad Decision",
+        "tags": [
+          "ads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-reviews": {
+      "get": {
+        "description": "Newest first.",
+        "operationId": "list_ad_reviews_api_v1_orgs__org_id__brands__brand_id__ad_reviews_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AdReviewOut"
+                  },
+                  "title": "Response List Ad Reviews Api V1 Orgs  Org Id  Brands  Brand Id  Ad Reviews Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Ad Reviews",
+        "tags": [
+          "ads"
+        ]
+      },
+      "post": {
+        "description": "Ask the paid media agent to look at the brand's running campaigns; its proposals\nfollow (the AdReview workflow). 403 ``people_only``; 409 ``too_many_requests`` (one at a\ntime per brand); 422 ``nothing_running``, ``campaign_not_running``.",
+        "operationId": "ask_ad_review_api_v1_orgs__org_id__brands__brand_id__ad_reviews_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ask Ad Review",
+        "tags": [
+          "ads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-reviews/{review_id}": {
+      "get": {
+        "operationId": "get_ad_review_api_v1_orgs__org_id__brands__brand_id__ad_reviews__review_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "review_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Review Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Ad Review",
         "tags": [
           "ads"
         ]
@@ -51584,6 +52956,142 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/hero-posts": {
+      "get": {
+        "description": "Each verified post's newest hero score: candidates first, then by score.",
+        "operationId": "list_hero_posts_api_v1_orgs__org_id__brands__brand_id__hero_posts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "candidates_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Candidates Only",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HeroPostOut"
+                  },
+                  "title": "Response List Hero Posts Api V1 Orgs  Org Id  Brands  Brand Id  Hero Posts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Hero Posts",
+        "tags": [
+          "publishing"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/hero-posts/refresh": {
+      "post": {
+        "description": "Scores every verified post of the last 90 days again, as of today (UTC).",
+        "operationId": "refresh_hero_posts_api_v1_orgs__org_id__brands__brand_id__hero_posts_refresh_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HeroPostOut"
+                  },
+                  "title": "Response Refresh Hero Posts Api V1 Orgs  Org Id  Brands  Brand Id  Hero Posts Refresh Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Refresh Hero Posts",
+        "tags": [
+          "publishing"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/ingestion-keys": {
       "get": {
         "description": "The brand's keys, newest first, without their secrets.",
@@ -56873,6 +58381,75 @@
           }
         ],
         "summary": "Get Optimization Decision",
+        "tags": [
+          "optimization"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/optimization-decisions/{decision_id}/request": {
+      "post": {
+        "description": "Ask the Action Gateway for the decision's pause or budget change as the optimization\nengine (an agent of paid media): the brand's autonomy level decides, with the routine\nrule computed in code (L4 runs only routine changes). 409 ``already_decided``,\n``nothing_to_do``, ``gate_not_passed``, ``decision_stale``, ``decision_superseded``,\n``not_reproducible``, ``no_expected_outcome`` and every refusal of an ad decision.",
+        "operationId": "request_optimization_decision_api_v1_orgs__org_id__brands__brand_id__optimization_decisions__decision_id__request_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "decision_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Decision Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionRequestedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Request Optimization Decision",
         "tags": [
           "optimization"
         ]

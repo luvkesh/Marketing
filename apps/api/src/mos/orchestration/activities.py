@@ -43,6 +43,7 @@ from mos.integrations.credentials import CredentialAccess
 from mos.integrations.service import TokenConfig
 from mos.measurement import service as measurement
 from mos.orchestration import (
+    ad_review,
     adaptation_production,
     agent_tasks,
     assistant_turn,
@@ -62,6 +63,8 @@ from mos.orchestration.types import (
     AdaptationProductionRunRequest,
     AdaptationProductionStep,
     AdOutcomesReport,
+    AdReviewRequest,
+    AdReviewStep,
     AgentTaskReport,
     AgentTaskRequest,
     ApprovalOutcome,
@@ -640,6 +643,40 @@ class SeoSuggestionActivities:
         ctx = _system(request.org_id)
         async with tenant_session(ctx, self.maker) as session:
             return await seo_suggestion.fail(session, ctx, request, reason)
+
+
+@dataclass
+class AdReviewActivities:
+    """The paid media review's database steps (ad_review.py), each its own transaction."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="ad_review_prepare")
+    async def prepare(self, request: AdReviewRequest) -> AdReviewStep:
+        info = activity.info()
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await ad_review.prepare(
+                    session, ctx, request, f"{info.workflow_id}/{info.workflow_run_id}"
+                )
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="ad_review_record")
+    async def record(self, request: AdReviewRequest, task_id: UUID) -> AdReviewStep:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                return await ad_review.record(session, ctx, request, task_id)
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+
+    @activity.defn(name="ad_review_fail")
+    async def fail(self, request: AdReviewRequest, reason: str) -> AdReviewStep:
+        ctx = _system(request.org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            return await ad_review.fail(session, ctx, request, reason)
 
 
 @dataclass

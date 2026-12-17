@@ -39,6 +39,7 @@ import { formatMinor } from "@/lib/money";
 
 import { cancelCampaign, decideCampaign, launchCampaign, recheckCampaign } from "../actions";
 import { DecisionFields } from "../decision-fields";
+import { AgentProposals } from "./agent-proposals";
 
 export const dynamic = "force-dynamic";
 
@@ -449,6 +450,8 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
       <Groups groups={groups} base={base} c={c} creatives={creatives} terms={terms} />
 
       <Spend spend={spend} c={c} />
+
+      <AgentProposals org={org} brand={brand} c={c} decisions={decisions} manager={manager} />
 
       <Card role="region" aria-labelledby="ad-decisions" className="mb-4 flex flex-col gap-3">
         <h2 id="ad-decisions" className="font-medium">

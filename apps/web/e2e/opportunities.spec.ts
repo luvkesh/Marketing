@@ -23,8 +23,8 @@ test("opportunities: scored in code with a breakdown, reweighted with a preview,
   await page.waitForURL(/\/audiences$/);
   await page.getByLabel("Name", { exact: true }).fill("Weekend explorers");
   await page.getByLabel("Places").fill("Mumbai, Pune");
-  await page.getByRole("button", { name: "Save audience" }).click();
-  await expect(page.getByText('Audience "Weekend explorers" saved.')).toBeVisible();
+  await page.getByRole("button", { name: "Save group" }).click();
+  await expect(page.getByText('Customer group "Weekend explorers" saved.')).toBeVisible();
 
   await openPage(page, "Research");
   const reference = page.getByRole("region", { name: "Add a reference" });

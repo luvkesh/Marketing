@@ -23140,6 +23140,18 @@
             "title": "Due At",
             "type": "string"
           },
+          "email_campaign_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email Campaign Id"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -23184,6 +23196,18 @@
           "step": {
             "title": "Step",
             "type": "integer"
+          },
+          "whatsapp_broadcast_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whatsapp Broadcast Id"
           }
         },
         "required": [
@@ -23193,7 +23217,9 @@
           "due_at",
           "status",
           "reason",
-          "sent_at"
+          "sent_at",
+          "email_campaign_id",
+          "whatsapp_broadcast_id"
         ],
         "title": "RecoveryMessageOut",
         "type": "object"
@@ -23232,6 +23258,18 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "paused_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why sending paused it: the person who turned it on lost what it needs.",
+            "title": "Paused Reason"
           },
           "quiet_end": {
             "format": "time",
@@ -23279,6 +23317,7 @@
           "version",
           "activated_by",
           "activated_at",
+          "paused_reason",
           "updated_at"
         ],
         "title": "RecoveryRuleOut",
@@ -30530,6 +30569,19 @@
       "StepIn": {
         "additionalProperties": false,
         "properties": {
+          "account_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Email: the provider account.",
+            "title": "Account Id"
+          },
           "adaptation_id": {
             "anyOf": [
               {
@@ -30557,6 +30609,32 @@
             "title": "Delay Minutes",
             "type": "integer"
           },
+          "from_local": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9](?:[a-z0-9._+-]{0,62}[a-z0-9])?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Email: the sender, before the @ of the account's sending domain.",
+            "title": "From Local"
+          },
+          "from_name": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Name"
+          },
           "template_id": {
             "anyOf": [
               {
@@ -30580,6 +30658,18 @@
       },
       "StepOut": {
         "properties": {
+          "account_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Id"
+          },
           "adaptation_id": {
             "anyOf": [
               {
@@ -30603,6 +30693,28 @@
           "delay_minutes": {
             "title": "Delay Minutes",
             "type": "integer"
+          },
+          "from_local": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Local"
+          },
+          "from_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Name"
           },
           "template_id": {
             "anyOf": [

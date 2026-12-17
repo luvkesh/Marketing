@@ -51,6 +51,7 @@ from mos.planning.models import CalendarEntry
 from mos.whatsapp import templates
 from mos.whatsapp.models import (
     BROADCAST_IN_FLIGHT,
+    MAX_CONTACT_IDS,
     MAX_RECIPIENTS,
     MAX_TAGS,
     MESSAGE_STATUSES,
@@ -76,6 +77,8 @@ class BroadcastIn:
     name: str
     template_id: UUID
     audience_tags: list[str] = field(default_factory=list)
+    # Only these contacts (a send planned for named people, mos.recovery); never from a person.
+    contact_ids: list[UUID] | None = None
 
 
 @dataclass(frozen=True)
@@ -128,6 +131,17 @@ def _tags(values: list[str]) -> list[str]:
     return tags
 
 
+def _named(ids: list[UUID] | None) -> list[UUID] | None:
+    if ids is None:
+        return None
+    unique = sorted(set(ids))
+    if not 1 <= len(unique) <= MAX_CONTACT_IDS:
+        raise ProblemError(
+            422, "validation_failed", f"a send to named contacts names 1 to {MAX_CONTACT_IDS}"
+        )
+    return unique
+
+
 def _name(value: str) -> str:
     text = " ".join(value.split())
     if not text or len(text) > MAX_NAME:
@@ -168,6 +182,7 @@ async def create(
         language=template.language,
         category=template.category,
         audience_tags=_tags(body.audience_tags),
+        contact_ids=_named(body.contact_ids),
         status="draft",
         created_by=user,
         recipient_count=0,
@@ -252,7 +267,12 @@ async def plan(
     business = await business_of(session, ctx, account, credentials)
     first = today or datetime.now(UTC).date()
     ids = await contacts.reachable_ids(
-        session, row.brand_id, CHANNEL, row.audience_tags, realm=row.data_realm
+        session,
+        row.brand_id,
+        CHANNEL,
+        row.audience_tags,
+        realm=row.data_realm,
+        only=row.contact_ids,
     )
     phones = {
         c.id: digits(c.phone or "")

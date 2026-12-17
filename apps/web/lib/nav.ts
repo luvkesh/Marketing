@@ -81,9 +81,10 @@ export const NAV: readonly NavItem[] = [
   { segment: "whatsapp", label: "WhatsApp", group: "reach", aliases: ["broadcast", "templates"] },
   { segment: "ads", label: "Ads", group: "reach", aliases: ["google ads", "meta ads", "paid"] },
   { segment: "contacts", label: "Contacts", group: "reach", aliases: ["customers", "consent", "subscribers"], roles: ["owner", "admin", "marketer"] },
+  { segment: "leads", label: "Leads", group: "reach", aliases: ["lead scoring", "hot leads", "likely buyers"], roles: ["owner", "admin", "marketer"] },
 
   { segment: "analytics", label: "Results", group: "results", aliases: ["analytics", "kpi", "reports", "numbers"] },
-  { segment: "sales", label: "Sales", group: "results", aliases: ["orders", "revenue", "leads", "attribution"] },
+  { segment: "sales", label: "Sales", group: "results", aliases: ["orders", "revenue", "attribution"] },
   { segment: "budgets", label: "Budgets", group: "results", aliases: ["spend limits", "money"] },
   { segment: "costs", label: "Costs", group: "results", aliases: ["ai costs", "spend"] },
 

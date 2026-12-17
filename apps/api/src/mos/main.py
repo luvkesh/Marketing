@@ -34,6 +34,7 @@ from mos.api.http_security import SecurityHeadersMiddleware
 from mos.api.ingest_routes import router as ingest_router
 from mos.api.integration_routes import router as integration_router
 from mos.api.knowledge_routes import router as knowledge_router
+from mos.api.lead_routes import router as lead_router
 from mos.api.master_content_routes import router as master_content_router
 from mos.api.measurement_routes import router as measurement_router
 from mos.api.mention_routes import router as mention_router
@@ -163,6 +164,7 @@ def create_app(
     app.include_router(conversation_router)
     app.include_router(mention_router)
     app.include_router(contacts_router)
+    app.include_router(lead_router)
     app.include_router(email_router)
     app.include_router(unsubscribe_router)
     app.include_router(website_router)

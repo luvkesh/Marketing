@@ -127,6 +127,9 @@ cases:
       description: 'Contacts: people''s email addresses and phone numbers, and whether they agreed to
         hear from you.'
       record: true
+    - key: leads
+      description: 'Leads: the contacts most likely to buy, from what they did, with the reasons.'
+      record: false
     - key: email
       description: 'Email: email campaigns and how they did.'
       record: true
@@ -605,6 +608,9 @@ cases:
       description: 'Contacts: people''s email addresses and phone numbers, and whether they agreed to
         hear from you.'
       record: true
+    - key: leads
+      description: 'Leads: the contacts most likely to buy, from what they did, with the reasons.'
+      record: false
     - key: email
       description: 'Email: email campaigns and how they did.'
       record: true

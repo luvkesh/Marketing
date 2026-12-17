@@ -3000,6 +3000,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Leads
+         * @description Contacts with a score, highest first. Contacts with no activity are left out.
+         */
+        get: operations["list_leads_api_v1_orgs__org_id__brands__brand_id__leads_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/leads/{contact_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Lead
+         * @description One contact's score and the facts behind it; unavailable when nothing counted.
+         */
+        get: operations["get_lead_api_v1_orgs__org_id__brands__brand_id__leads__contact_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/markets": {
         parameters: {
             query?: never;
@@ -11717,39 +11757,6 @@ export interface components {
             source_ref?: string | null;
             value: components["schemas"]["JsonValue"];
         };
-        /** FactOut */
-        FactOut: {
-            /** Confirmed At */
-            confirmed_at: string | null;
-            /** Confirmed By */
-            confirmed_by: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Created By Type */
-            created_by_type: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Is Current */
-            is_current: boolean;
-            /** Key */
-            key: string;
-            /** Rationale */
-            rationale: string | null;
-            /** Source Ref */
-            source_ref: string | null;
-            /** Status */
-            status: string;
-            /** Value */
-            value: unknown;
-            /** Version */
-            version: number;
-        };
         /** FactorOut */
         FactorOut: {
             /** Basis */
@@ -11810,9 +11817,9 @@ export interface components {
         /** FactsOverview */
         FactsOverview: {
             /** Confirmed */
-            confirmed: components["schemas"]["FactOut"][];
+            confirmed: components["schemas"]["mos__api__knowledge_routes__FactOut"][];
             /** Proposals */
-            proposals: components["schemas"]["FactOut"][];
+            proposals: components["schemas"]["mos__api__knowledge_routes__FactOut"][];
         };
         /** FindingOut */
         FindingOut: {
@@ -12458,6 +12465,35 @@ export interface components {
             slots: (components["schemas"]["TextSlot"] | components["schemas"]["ImageSlot"] | components["schemas"]["LogoSlot"] | components["schemas"]["ColourSlot"])[];
             /** Width */
             width: number;
+        };
+        /** LeadOut */
+        LeadOut: {
+            /** Band */
+            band: ("hot" | "warm" | "cool") | null;
+            /**
+             * Contact Id
+             * Format: uuid
+             */
+            contact_id: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Facts */
+            facts: components["schemas"]["mos__api__lead_routes__FactOut"][];
+            /** Last Activity */
+            last_activity: string | null;
+            /** Name */
+            name: string | null;
+            /**
+             * Not Counted
+             * @default Email opens and clicks are not tracked, and orders are not linked to contacts, so neither counts yet.
+             */
+            not_counted: string;
+            /**
+             * Rule
+             * @default lead-score@1
+             */
+            rule: string;
+            score: components["schemas"]["MetricValue"];
         };
         /** LinkDismissIn */
         LinkDismissIn: {
@@ -19861,6 +19897,39 @@ export interface components {
             /** Accept */
             accept: boolean;
         };
+        /** FactOut */
+        mos__api__knowledge_routes__FactOut: {
+            /** Confirmed At */
+            confirmed_at: string | null;
+            /** Confirmed By */
+            confirmed_by: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By Type */
+            created_by_type: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Current */
+            is_current: boolean;
+            /** Key */
+            key: string;
+            /** Rationale */
+            rationale: string | null;
+            /** Source Ref */
+            source_ref: string | null;
+            /** Status */
+            status: string;
+            /** Value */
+            value: unknown;
+            /** Version */
+            version: number;
+        };
         /** SearchOut */
         mos__api__knowledge_routes__SearchOut: {
             /** Embedding Model */
@@ -19871,6 +19940,23 @@ export interface components {
             query: string;
             /** Results */
             results: components["schemas"]["SearchHit"][];
+        };
+        /** FactOut */
+        mos__api__lead_routes__FactOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "form_signup" | "double_opt_in" | "whatsapp_message" | "broadcast_read";
+            /** Label */
+            label: string;
+            /** Points */
+            points: string;
         };
         /** TargetIn */
         mos__api__objective_routes__TargetIn: {
@@ -25573,7 +25659,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FactOut"];
+                    "application/json": components["schemas"]["mos__api__knowledge_routes__FactOut"];
                 };
             };
             /** @description Validation Error */
@@ -25610,7 +25696,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FactOut"];
+                    "application/json": components["schemas"]["mos__api__knowledge_routes__FactOut"];
                 };
             };
             /** @description Validation Error */
@@ -25643,7 +25729,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FactOut"];
+                    "application/json": components["schemas"]["mos__api__knowledge_routes__FactOut"];
                 };
             };
             /** @description Validation Error */
@@ -25676,7 +25762,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FactOut"][];
+                    "application/json": components["schemas"]["mos__api__knowledge_routes__FactOut"][];
                 };
             };
             /** @description Validation Error */
@@ -25713,7 +25799,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FactOut"];
+                    "application/json": components["schemas"]["mos__api__knowledge_routes__FactOut"];
                 };
             };
             /** @description Validation Error */
@@ -26566,6 +26652,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["KpiOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_leads_api_v1_orgs__org_id__brands__brand_id__leads_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_lead_api_v1_orgs__org_id__brands__brand_id__leads__contact_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contact_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadOut"];
                 };
             };
             /** @description Validation Error */

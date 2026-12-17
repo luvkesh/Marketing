@@ -3,6 +3,7 @@ can see the brand, never whoever asked; one approval alerts a person once; a per
 and marks only their own alerts, and other organizations see none."""
 
 from collections.abc import AsyncIterator
+from typing import Any
 from uuid import UUID, uuid4
 
 import pytest
@@ -45,7 +46,7 @@ async def org(client: AsyncClient, test_db: DbHandles) -> Org:
     return org
 
 
-async def listed(client: AsyncClient, org: Org, sub: str) -> dict[str, object]:
+async def listed(client: AsyncClient, org: Org, sub: str) -> dict[str, Any]:
     r = await client.get(f"/api/v1/orgs/{org.org_id}/alerts", headers=auth(sub))
     assert r.status_code == 200, r.text
     out: dict[str, object] = r.json()
@@ -62,7 +63,7 @@ async def test_an_approval_alerts_the_people_who_may_decide_it(
     request = await ask(test_db, org)
     mine = await listed(client, org, approver)
     assert mine["unread"] == 1
-    (alert,) = mine["alerts"]  # type: ignore[misc]
+    (alert,) = mine["alerts"]
     assert alert["kind"] == "approval_waiting"
     assert alert["link_path"] == f"/o/{org.org_id}/b/{org.brand_id}/approvals"
     assert "Content publish" in alert["body"]
@@ -103,7 +104,7 @@ async def test_other_organizations_never_see_an_alert(
 ) -> None:
     approver, _ = await add_member(test_db, org.org_id, org.owner_id, "approver")
     await ask(test_db, org)
-    (alert,) = (await listed(client, org, approver))["alerts"]  # type: ignore[misc]
+    (alert,) = (await listed(client, org, approver))["alerts"]
     stranger = new_sub()
     theirs = await new_org(client, stranger)
     r = await client.get(f"/api/v1/orgs/{theirs['id']}/alerts", headers=auth(stranger))

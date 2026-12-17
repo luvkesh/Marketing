@@ -816,10 +816,15 @@ async def test_tasks_runs_and_reports_stay_inside_their_organization(
     for b_path in (
         f"/api/v1/orgs/{a['org']}/brands/{a['brand']}/scheduled-tasks",
         f"/api/v1/orgs/{a['org']}/brands/{a['brand']}/scheduled-tasks/{task['id']}",
+        f"/api/v1/orgs/{a['org']}/brands/{a['brand']}/scheduled-tasks/{task['id']}/runs",
+        f"/api/v1/orgs/{a['org']}/brands/{a['brand']}/results-reports",
         f"/api/v1/orgs/{a['org']}/brands/{a['brand']}/results-reports/{report_id}",
+        f"/api/v1/orgs/{other['org']}/brands/{a['brand']}/scheduled-tasks",
+        f"/api/v1/orgs/{other['org']}/brands/{a['brand']}/results-reports",
         f"/api/v1/orgs/{other['org']}/brands/{a['brand']}/scheduled-tasks/{task['id']}",
         f"/api/v1/orgs/{other['org']}/brands/{a['brand']}/results-reports/{report_id}",
         f"/api/v1/orgs/{other['org']}/brands/{other['brand']}/scheduled-tasks/{task['id']}",
+        f"/api/v1/orgs/{other['org']}/brands/{other['brand']}/scheduled-tasks/{task['id']}/runs",
         f"/api/v1/orgs/{other['org']}/brands/{other['brand']}/results-reports/{report_id}",
     ):
         r = await client.get(b_path, headers=auth(other["owner"]))

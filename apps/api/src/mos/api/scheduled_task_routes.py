@@ -177,6 +177,8 @@ async def list_tasks(
 ) -> list[ScheduledTaskOut]:
     """Newest first; removed tasks are left out."""
     async with tenant_session(s.ctx, maker) as session:
+        if await session.get(Brand, s.brand_id) is None:
+            raise not_found("brand")
         return [
             task_out(t, s)
             for t in await scheduled.list_tasks(session, s.brand_id, status=status, limit=limit)

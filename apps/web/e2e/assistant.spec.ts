@@ -47,16 +47,19 @@ test("ask: the chat answers from checked data, links to pages and runs a request
   await page.getByRole("button", { name: "Ask", exact: true }).click();
   const panel = page.getByRole("dialog", { name: "Ask" });
   await expect(panel.getByRole("list", { name: "Suggested questions" })).toBeVisible();
+  // Replies are also read out by a screen-reader status line, so look inside the list.
+  const said = panel.getByRole("list", { name: "Conversation" });
 
   // An answer with a page to open and a request that waits for the person.
   await ask(page, "How is monsoon travel demand changing?");
   answer(page, "answer");
-  await expect(panel.getByText("Your content calendar shows what will be posted and when.")).toBeVisible();
+  await expect(said.getByText("Your content calendar shows what will be posted and when.")).toBeVisible();
   await expect(panel.getByRole("link", { name: "Go to Calendar" })).toBeVisible();
-  const request = panel.getByRole("region", {
+  const request = panel.getByRole("article", {
     name: "Request: Ask the research agent: “How is monsoon travel demand changing?”",
   });
   await expect(request.getByText("For you to confirm")).toBeVisible();
+  await expect(request.getByText(/^(30|29) minutes left to confirm$/)).toBeVisible();
   await request.getByRole("button", { name: "Confirm" }).click();
   await expect(request.getByText("Done", { exact: true })).toBeVisible();
   await expect(request.getByText(/The research agent has your question\./)).toBeVisible();
@@ -65,19 +68,19 @@ test("ask: the chat answers from checked data, links to pages and runs a request
   // A number the assistant did not read is held back: the person sees why, not the number.
   await ask(page, "How many visits did we get last week?");
   answer(page, "held");
-  await expect(panel.getByText(/My answer had a number I could not check against your data/)).toBeVisible();
-  await expect(panel.getByText("12,450")).toHaveCount(0);
+  await expect(said.getByText(/My answer had a number I could not check against your data/)).toBeVisible();
+  await expect(said.getByText("12,450")).toHaveCount(0);
 
   // A setting behind the second sign-in step becomes a link to its page, never a Confirm.
   await ask(page, "Pause the AI for this brand");
   answer(page, "setting");
-  await expect(panel.getByText("This change needs a second sign-in step, so you make it on its own page.")).toBeVisible();
+  await expect(said.getByText("This change needs a second sign-in step, so you make it on its own page.")).toBeVisible();
   await expect(panel.getByRole("link", { name: "Open Pause" })).toBeVisible();
 
   // When the AI cannot be reached, the person can try again.
   await ask(page, "What should we post next week?");
   answer(page, "fail");
-  await expect(panel.getByText("The AI could not be reached just now. Please try again in a few minutes.")).toBeVisible();
+  await expect(said.getByText("The AI could not be reached just now. Please try again in a few minutes.")).toBeVisible();
   await expect(panel.getByRole("button", { name: "Try again" })).toBeVisible();
 
   // Following a link closes the panel and opens the page.

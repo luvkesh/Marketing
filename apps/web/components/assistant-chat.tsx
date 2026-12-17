@@ -52,6 +52,12 @@ function subscribeClock(listener: () => void) {
     }
   };
 }
+/** Reads the time again at once, so a reply that just arrived shows its full time left. */
+function tickClock() {
+  if (ticking === undefined) return;
+  clock = Date.now();
+  for (const l of listeners) l();
+}
 const clockNow = () => (ticking === undefined ? null : clock);
 const noClock = () => null;
 
@@ -146,6 +152,7 @@ export function AssistantChat({
     if (done) setSaid(announcement(done));
     latest.current = next;
     notify.current(next);
+    tickClock();
   };
 
   // While a reply is being written, ask for the conversation again, a little later each time.

@@ -194,6 +194,11 @@ class TrendCheckScheduleArgs(ScheduleArgs):
         return {"data_source_id": str(self.data_source_id) if self.data_source_id else None}
 
 
+class WeeklyReviewScheduleArgs(ScheduleArgs):
+    def params(self) -> dict[str, Any]:
+        return {}
+
+
 class ResearchQuestionScheduleArgs(ScheduleArgs):
     question: str = Field(min_length=3, max_length=500)
 
@@ -419,6 +424,16 @@ ACTIONS: Final[dict[str, Action]] = {
             schedules.kind_of("trend_check").permission,
             lambda a: f"Look for rising searches {_when(a)}.",
             schedules="trend_check",
+        ),
+        Action(
+            "schedule.weekly_review",
+            "Set up the weekly marketing review on a schedule: last week against the week "
+            "before, and the top three things to do next.",
+            WeeklyReviewScheduleArgs,
+            dict(_SCHEDULE_TAKES),
+            schedules.kind_of("weekly_review").permission,
+            lambda a: f"Make the weekly marketing review {_when(a)}.",
+            schedules="weekly_review",
         ),
         Action(
             "schedule.research_question",

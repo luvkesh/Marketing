@@ -717,7 +717,7 @@ async def test_a_task_the_assistant_read_is_paused_resumed_and_removed(
     )
     gone = await t.made("viewer", "GET", f"/scheduled-tasks/{qid}", None)
     assert gone["removed_at"] is not None
-    listed = await t.made("viewer", "GET", "/scheduled-tasks", None)
+    listed: Any = await t.made("viewer", "GET", "/scheduled-tasks", None)
     assert [x["id"] for x in listed] == [rid]
     later = await replied(
         t, test_db, "marketer", [("schedule.resume", [("task_id", qid)])], said=said

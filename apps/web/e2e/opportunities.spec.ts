@@ -11,11 +11,11 @@ test("opportunities: scored in code with a breakdown, reweighted with a preview,
   await page.waitForURL(/\/objectives$/);
   for (const name of ["Revenue growth", "Brand awareness"]) {
     await page.getByLabel("Name", { exact: true }).fill(name);
-    await page.getByRole("button", { name: "Create objective" }).click();
-    await expect(page.getByText(`Objective "${name}" created.`)).toBeVisible();
+    await page.getByRole("button", { name: "Add goal" }).click();
+    await expect(page.getByText(`Goal "${name}" added.`)).toBeVisible();
   }
-  await page.getByLabel("Revenue growth raw importance").fill("60");
-  await page.getByLabel("Brand awareness raw importance").fill("40");
+  await page.getByLabel("Revenue growth importance").fill("60");
+  await page.getByLabel("Brand awareness importance").fill("40");
   await page.getByRole("button", { name: "Save weights" }).click();
   await expect(page.getByText("Saved as version 1.")).toBeVisible();
 
@@ -23,8 +23,8 @@ test("opportunities: scored in code with a breakdown, reweighted with a preview,
   await page.waitForURL(/\/audiences$/);
   await page.getByLabel("Name", { exact: true }).fill("Weekend explorers");
   await page.getByLabel("Places").fill("Mumbai, Pune");
-  await page.getByRole("button", { name: "Save audience" }).click();
-  await expect(page.getByText('Audience "Weekend explorers" saved.')).toBeVisible();
+  await page.getByRole("button", { name: "Save group" }).click();
+  await expect(page.getByText('Customer group "Weekend explorers" saved.')).toBeVisible();
 
   await openPage(page, "Research");
   const reference = page.getByRole("region", { name: "Add a reference" });
@@ -41,10 +41,11 @@ test("opportunities: scored in code with a breakdown, reweighted with a preview,
 
   await openPage(page, "Ideas");
   await expect(page.getByText("Prioritization, not prediction", { exact: false })).toBeVisible();
-  await expect(page.getByText("No open opportunities")).toBeVisible();
+  await expect(page.getByText("No open ideas")).toBeVisible();
 
-  const add = page.getByRole("region", { name: "New opportunity" });
+  const add = page.getByRole("region", { name: "Add an idea" });
   await add.getByLabel("Topic").fill("Monsoon hill-station guides");
+  await add.getByRole("button", { name: "Add research, risks and ratings" }).click();
   await add.getByLabel("Risks").fill("Landslide closures can make guides outdated.");
   await add.getByRole("checkbox", { name: "Revenue growth" }).check();
   await add.getByRole("checkbox", { name: "Weekend explorers" }).check();
@@ -52,19 +53,20 @@ test("opportunities: scored in code with a breakdown, reweighted with a preview,
   await add.getByLabel("Audience fit").selectOption("4");
   await add.getByLabel("Effort").selectOption("2");
   await add.getByLabel("Risk", { exact: true }).selectOption("1");
-  await add.getByRole("button", { name: "Add opportunity" }).click();
+  await add.getByRole("button", { name: "Add idea" }).click();
   // (0.3x0.6 + 0.15x0.75 + 0.2x0.5 + 0.1x0.75 + 0.1x1) / 0.85 = 66.8
   await expect(add.getByText("Added with a score of 66.8.")).toBeVisible();
 
   await add.getByLabel("Topic").fill("Visa explainers");
   await add.getByLabel("Effort").selectOption("3");
-  await add.getByRole("button", { name: "Add opportunity" }).click();
+  await add.getByRole("button", { name: "Add idea" }).click();
   await expect(add.getByText("Added. It has no score until more is known.")).toBeVisible();
 
   const guides = page.getByRole("article", { name: "Monsoon hill-station guides" });
   await expect(guides.getByRole("heading", { name: "1. Monsoon hill-station guides" })).toBeVisible();
   await expect(guides.getByLabel("Score")).toHaveText("66.8 points");
-  await expect(guides.getByText("Coverage 85%")).toBeVisible();
+  await expect(guides.getByText("85% known")).toBeVisible();
+  await guides.getByRole("button", { name: "Show details" }).click();
   await expect(guides.getByRole("row", { name: /Objective alignment 60% 30% 21\.2/ })).toBeVisible();
   await expect(guides.getByRole("row", { name: "Demand signal Unavailable: Search demand is not measured yet." })).toBeVisible();
   await expect(guides.getByText("Landslide closures can make guides outdated.")).toBeVisible();
@@ -74,23 +76,27 @@ test("opportunities: scored in code with a breakdown, reweighted with a preview,
   await expect(visas.getByLabel("Score")).toHaveText("No score");
   await expect(visas.getByText("Too little is known to score it: under half of the weight is covered.")).toBeVisible();
   // Missing is never zero.
+  await visas.getByRole("button", { name: "Show details" }).click();
   await expect(visas.getByRole("row", { name: "Audience fit Unavailable: Audience fit not rated." })).toBeVisible();
 
   // A preview ranks with other weights and saves nothing.
-  const weights = page.getByRole("region", { name: "Factor weights" });
+  const weights = page.getByRole("region", { name: "What counts in the score" });
+  await weights.getByRole("button", { name: "Change the weights" }).click();
   await expect(weights.getByText("Using the defaults")).toBeVisible();
-  await weights.getByLabel("Objective alignment raw importance").fill("100");
+  await weights.getByLabel("Objective alignment importance").fill("100");
   await weights.getByRole("button", { name: "Preview ranking" }).click();
   const preview = weights.getByRole("region", { name: "Preview" });
   await expect(preview.getByRole("row", { name: "1 Monsoon hill-station guides 66.8 63.7" })).toBeVisible();
   await expect(preview.getByRole("row", { name: "2 Visa explainers No score No score" })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("region", { name: "Factor weights" }).getByText("Using the defaults")).toBeVisible();
+  await weights.getByRole("button", { name: "Change the weights" }).click();
+  await expect(page.getByRole("region", { name: "What counts in the score" }).getByText("Using the defaults")).toBeVisible();
 
-  await weights.getByLabel("Objective alignment raw importance").fill("100");
+  await weights.getByLabel("Objective alignment importance").fill("100");
   await weights.getByRole("button", { name: "Save weights" }).click();
   await expect(weights.getByText("Saved as version 1; 2 scores changed.")).toBeVisible();
   await expect(guides.getByLabel("Score")).toHaveText("63.7 points");
+  await page.getByRole("button", { name: "How the score works" }).click();
   await expect(page.getByText("factor weights version 1", { exact: false })).toBeVisible();
 
   // Decisions: accepted, then planned; the other rejected with a reason.
@@ -100,8 +106,8 @@ test("opportunities: scored in code with a breakdown, reweighted with a preview,
   await expect(guides).toHaveCount(0);
   await visas.getByText("Reject…", { exact: true }).click();
   await visas.getByLabel("Why it is not pursued").fill("Covered well by the embassy sites.");
-  await visas.getByRole("button", { name: "Reject" }).click();
-  await expect(page.getByText("No open opportunities")).toBeVisible();
+  await visas.getByRole("button", { name: "Reject", exact: true }).click();
+  await expect(page.getByText("No open ideas")).toBeVisible();
 
   await page.getByRole("link", { name: "Planned", exact: true }).click();
   await expect(page.getByRole("article", { name: "Monsoon hill-station guides" }).getByText("Planned", { exact: true })).toBeVisible();

@@ -14,7 +14,8 @@ describe("approvals helpers", () => {
   it("names actions and requesters", () => {
     expect(actionLabel("content.publish")).toBe("Content publish");
     expect(actionLabel("ads.budget_change")).toBe("Ads budget change");
-    expect(requesterLabel("agent", "d6.channel_specialist@1")).toBe("Agent d6.channel_specialist (version 1)");
+    expect(requesterLabel("agent", "d6.channel_specialist@1")).toBe("Channel specialist (AI, version 1)");
+    expect(requesterLabel("agent", "cmo.planner")).toBe("CMO planner (AI)");
     expect(requesterLabel("user", "0193f0c2-0000-7000-8000-000000000000")).toBe("A person");
   });
 

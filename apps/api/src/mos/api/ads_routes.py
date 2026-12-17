@@ -108,6 +108,14 @@ class AdDecisionOut(BaseModel):
     attempts: int
     reason: str | None = Field(description="Why it stopped, or what it waits on.")
     executed_at: datetime | None
+    review_id: UUID | None = Field(
+        default=None, description="The paid media agent's review that proposed it."
+    )
+    agent_notes: dict[str, Any] | None = Field(
+        default=None,
+        description="A proposal of the paid media agent: its confidence, the checks' warnings"
+        " and the campaign's version when proposed; who decided, when, and their note.",
+    )
     created_at: datetime
 
 
@@ -284,6 +292,8 @@ def _decision(d: AdDecision) -> AdDecisionOut:
         attempts=d.attempts,
         reason=d.reason,
         executed_at=d.executed_at,
+        review_id=d.review_id,
+        agent_notes=d.agent_notes,
         created_at=d.created_at,
     )
 
@@ -321,6 +331,10 @@ async def list_ad_campaigns(
 async def get_ad_campaign(campaign_id: UUID, s: Read, maker: Maker) -> AdCampaignOut:
     async with tenant_session(s.ctx, maker) as session:
         return await _out(session, await campaigns.get(session, s.brand_id, campaign_id))
+
+
+# For the paid media agent's proposals (ad_review_routes.py).
+decision_out = _decision
 
 
 @router.get(

@@ -27,20 +27,29 @@ from collections.abc import AsyncIterator, Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from httpx import AsyncClient, Response
 from sqlalchemy import text
 
 import mos.registry  # noqa: F401 (every model, so the tenant tables are known)
+from mos.ads.models import AdReview
 from mos.core.config import Settings
-from mos.core.db import Base
+from mos.core.db import Base, OrgContext, tenant_session
 from mos.core.storage import S3ObjectStore
 from mos.iam.auth import TokenVerifier
 from mos.main import create_app
 from tests.conftest import DbHandles
-from tests.helpers import KEY, ScriptedScanner, SwitchableEmbedder, auth, make_client, new_sub
+from tests.helpers import (
+    KEY,
+    ScriptedScanner,
+    SwitchableEmbedder,
+    auth,
+    make_client,
+    new_sub,
+    user_id_of,
+)
 from tests.test_ad_campaigns import body as ad_body
 from tests.test_ad_campaigns import draft as ad_draft
 from tests.test_ad_campaigns import ready as ad_ready
@@ -145,6 +154,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "sites/": "site",
     "changes/": "site_change",
     "seo-suggestions/": "seo_suggestion",
+    "ad-reviews/": "ad_review",
     "zones/": "site_zone",
     "spend-checks/": "spend_check",
     "anomalies/": "metric_anomaly",
@@ -606,6 +616,24 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     account, adaptation = await ad_ready(t, test_db)
     drafted_ad = await ad_draft(t, ad_body(account, adaptation))
     assert drafted_ad.status_code == 201, drafted_ad.text
+    # A paid media review needs a running campaign and the agent's workflow: its row, as
+    # the review would keep it, for the routes that read it.
+    reviewer = await user_id_of(client, t.subs["owner"])
+    ctx = OrgContext(UUID(t.org), "system", None)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        session.add(
+            AdReview(
+                organization_id=UUID(t.org),
+                brand_id=UUID(t.brand),
+                status="requested",
+                requested_by=reviewer,
+                request={},
+                campaigns=1,
+                gaps=[],
+                dropped=[],
+                data_realm="test",
+            )
+        )
 
     await connect_community(t, "reddit")
     threads = await found_threads(t)

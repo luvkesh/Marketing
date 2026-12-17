@@ -51,17 +51,11 @@ def none_read(reason: str) -> PostMetrics:
     )
 
 
-async def post_metrics(
-    session: AsyncSession,
-    brand_id: UUID,
-    *,
-    data_source_id: UUID,
-    post_ref: str,
-    today: date,
-) -> PostMetrics:
-    source = await session.get(DataSource, data_source_id)
-    if source is None or source.brand_id != brand_id:
-        return none_read("The account's numbers are not stored here.")
+async def newest_snapshot(
+    session: AsyncSession, brand_id: UUID, source: DataSource, post_ref: str
+) -> list[MetricObservation]:
+    """The post's newest lifetime snapshot from the source (every metric read as of its
+    newest day, none superseded), ordered by id; empty when none was read."""
     newer = aliased(MetricObservation)
     rows = list(
         await session.scalars(
@@ -76,11 +70,25 @@ async def post_metrics(
             .order_by(MetricObservation.period_end.desc(), MetricObservation.id)
         )
     )
-    if not rows:
+    return [o for o in rows if o.period_end == rows[0].period_end] if rows else []
+
+
+async def post_metrics(
+    session: AsyncSession,
+    brand_id: UUID,
+    *,
+    data_source_id: UUID,
+    post_ref: str,
+    today: date,
+) -> PostMetrics:
+    source = await session.get(DataSource, data_source_id)
+    if source is None or source.brand_id != brand_id:
+        return none_read("The account's numbers are not stored here.")
+    latest = await newest_snapshot(session, brand_id, source, post_ref)
+    if not latest:
         reason = "No numbers have been read for this post yet."
         return PostMetrics(none_read(reason).values, None, [], [], source)
-    as_of = rows[0].period_end
-    latest = [o for o in rows if o.period_end == as_of]
+    as_of = latest[0].period_end
     values: list[MetricValue] = []
     used_ids: set[UUID] = set()
     for key in POST_KPIS:

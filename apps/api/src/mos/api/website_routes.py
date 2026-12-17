@@ -34,7 +34,7 @@ The calendar reads the pages of its entries (6.4.2) with ``brand.read``.
 """
 
 from datetime import UTC, date, datetime
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, cast
 from urllib.parse import urlsplit
 from uuid import UUID
 
@@ -54,6 +54,7 @@ from mos.website import (
     changes,
     from_content,
     indexing,
+    links,
     page_numbers,
     publishing,
     seo,
@@ -68,6 +69,7 @@ from mos.website.models import (
     Site,
     SiteAuditIssue,
     SiteChange,
+    SiteLinkProposal,
     SiteZone,
 )
 
@@ -640,6 +642,133 @@ async def list_site_change_follow_ups(site_id: UUID, change_id: UUID, s: Read, m
             raise not_found("site change")
         found = await indexing.follow_ups(session, [row.id])
         return [FollowUpOut.model_validate(f, from_attributes=True) for f in found.get(row.id, [])]
+
+
+class LinkSourceOut(BaseModel):
+    ref: str
+    kind: str
+    path: str
+    title: str
+    version: str = Field(description="The CMS's version of the page when it was proposed.")
+
+
+class LinkProposalOut(BaseModel):
+    number: int = Field(description="The proposal's number among the new page's proposals.")
+    status: Literal["proposed", "drafted", "dismissed", "stale"] = Field(
+        description="drafted: a person made it a site change draft (change_id). stale: a "
+        "newer run of the proposals replaced it."
+    )
+    source: LinkSourceOut = Field(description="The page that would carry the link.")
+    anchor_text: str = Field(description="The words of the source page that become the link.")
+    context: str = Field(description="The source page's text around the anchor text.")
+    href: str = Field(description="The new page's path on the site.")
+    shared_terms: list[str] = Field(
+        description="Terms both pages' titles, headings and descriptions use."
+    )
+    score: int
+    change_id: UUID | None
+    asked_by: UUID | None = Field(description="None when made as the page went live.")
+    decided_by: UUID | None
+    decided_at: datetime | None
+    note: str | None
+    data_realm: str
+    created_at: datetime
+
+
+class LinkDismissIn(BaseModel):
+    note: str | None = Field(default=None, max_length=links.MAX_NOTE)
+
+
+class LinkDraftOut(BaseModel):
+    proposal: LinkProposalOut
+    change: SiteChangeOut
+
+
+def _link_out(row: SiteLinkProposal) -> LinkProposalOut:
+    return LinkProposalOut(
+        number=row.number,
+        status=cast("Any", row.status),
+        source=LinkSourceOut(
+            ref=row.source_ref,
+            kind=row.source_kind,
+            path=row.source_path,
+            title=row.source_title,
+            version=row.source_version,
+        ),
+        anchor_text=row.anchor_text,
+        context=row.context,
+        href=row.href,
+        shared_terms=list(row.shared_terms),
+        score=row.score,
+        change_id=row.change_id,
+        asked_by=row.asked_by,
+        decided_by=row.decided_by,
+        decided_at=row.decided_at,
+        note=row.note,
+        data_realm=row.data_realm,
+        created_at=row.created_at,
+    )
+
+
+@router.get(
+    "/brands/{brand_id}/sites/{site_id}/changes/{change_id}/link-proposals",
+    response_model=list[LinkProposalOut],
+)
+async def list_link_proposals(site_id: UUID, change_id: UUID, s: Read, maker: Maker) -> Any:
+    """Links proposed to a new page from other pages of its site (backlog 6.10.1), by
+    number. They are made when the page is published and verified, and when asked."""
+    async with tenant_session(s.ctx, maker) as session:
+        site = await sites.get(session, s.brand_id, site_id)
+        row = await changes.get(session, s.brand_id, change_id)
+        if row.site_id != site.id:
+            raise not_found("site change")
+        return [_link_out(p) for p in await links.listed(session, row)]
+
+
+@router.post(
+    "/brands/{brand_id}/sites/{site_id}/changes/{change_id}/link-proposals",
+    response_model=list[LinkProposalOut],
+)
+async def propose_links(site_id: UUID, change_id: UUID, s: Write, maker: Maker) -> Any:
+    """Reads the site's pages from its CMS and proposes links to the new page again: waiting
+    proposals are replaced, drafted and dismissed ones stay. Changes nothing on the site."""
+    async with tenant_session(s.ctx, maker) as session:
+        site = await sites.get(session, s.brand_id, site_id)
+        changes.person(s.ctx)
+        row = await changes.locked(session, s.brand_id, change_id)
+        await links.live_target(session, site, row.id)
+        return [_link_out(p) for p in await links.propose(session, s.ctx, site, row)]
+
+
+@router.post(
+    "/brands/{brand_id}/sites/{site_id}/changes/{change_id}/link-proposals/{index}/draft",
+    response_model=LinkDraftOut,
+    status_code=201,
+)
+async def draft_link_proposal(
+    site_id: UUID, change_id: UUID, index: int, s: Write, maker: Maker
+) -> Any:
+    """Makes a proposal a site change draft of its source page in this person's name, with
+    the anchor text made a link to the new page; it is then checked, reviewed and published
+    like any other change. 409 ``anchor_missing``, ``already_linked``, ``change_open``,
+    ``page_changed``, ``already_decided``."""
+    async with tenant_session(s.ctx, maker) as session:
+        site = await sites.get(session, s.brand_id, site_id)
+        proposal, change = await links.draft(session, s.ctx, site, change_id, index)
+        return LinkDraftOut(proposal=_link_out(proposal), change=_change_out(change))
+
+
+@router.post(
+    "/brands/{brand_id}/sites/{site_id}/changes/{change_id}/link-proposals/{index}/dismiss",
+    response_model=LinkProposalOut,
+)
+async def dismiss_link_proposal(
+    site_id: UUID, change_id: UUID, index: int, body: LinkDismissIn, s: Write, maker: Maker
+) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        site = await sites.get(session, s.brand_id, site_id)
+        proposal = await links.dismiss(session, s.ctx, site, change_id, index, body.note)
+        return _link_out(proposal)
 
 
 @router.post(

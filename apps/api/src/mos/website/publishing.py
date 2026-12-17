@@ -52,7 +52,16 @@ from mos.integrations.models import IntegrationAccount
 from mos.integrations.service import TokenConfig
 from mos.outbox import service as outbox
 from mos.tenancy.models import Brand
-from mos.website import changes, checks, indexing, page_numbers, sites, structured_data, zones
+from mos.website import (
+    changes,
+    checks,
+    indexing,
+    links,
+    page_numbers,
+    sites,
+    structured_data,
+    zones,
+)
 from mos.website.models import IN_FLIGHT, MAX_PUBLISH_ATTEMPTS, Site, SiteChange
 
 DEPARTMENT: Final = "website_seo"
@@ -509,6 +518,8 @@ async def _published(
             limiter,
             credentials,
         )
+        # Internal links to it from related pages, proposed for a person (6.10.1).
+        await links.after_publish(session, ctx, site, row, credentials)
     if site is not None:
         # Its page is read from now on, and the days before it are asked for (6.3.2).
         await page_numbers.track_change(session, ctx, site, row)

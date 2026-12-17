@@ -98,6 +98,7 @@ layers = [
   "mos.platform_admin",
   "mos.agent_context | mos.search",
   "mos.assistant",
+  "mos.scheduled_tasks",
   "mos.community",
   "mos.optimization",
   "mos.publishing | mos.website | mos.email | mos.whatsapp | mos.ads",

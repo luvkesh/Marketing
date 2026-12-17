@@ -517,6 +517,50 @@ Planned 2026-12-15, once the P6 exit criteria passed in tests on the twins (live
 |---|---|---|---|---|
 | 7.9.1 | `tests/test_p7_exit.py` shows the five criteria end to end on the twins (relay, Temporal, connector worker); live criteria follow the owner's ad accounts | M | E7.1–E7.8 | recorded in PROJECT_STATUS.md |
 
+## Cross-phase — a simple app in plain words, with a chat (task level, 2026-12-17)
+
+Asked by the owner on 2026-12-17:
+- "ensure that the interface is simple and also has a chat-based interface available within it";
+- the chat can take a person to any part of the tool, change settings, pass instructions to agents and tools, explain and get reports, and set scheduled tasks;
+- no jargon: the app is "for business owners as much as it is for CMOs", and even Google and Meta terms are said simply;
+- a much better UI built on a good free open-source UI pack, modern, with refined movement, and progressive disclosure so nothing overwhelms while every detail can still be managed.
+
+The ground rules stay the same:
+- the chat never acts on its own: it proposes, and the person taps Confirm, which runs the request as that person with their permissions at that moment;
+- autonomy, budgets, pauses and policy rules keep their second sign-in step, so the chat only links to their pages;
+- every number in a reply is one a tool read from measured data, or the reply is held back;
+- the assistant is an agent definition with read-only tools, active only with an evaluation of at least 80%.
+
+### EX.1 UI kit
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| X.1.1 | **Built (2026-12-17, PR #236): `packages/ui` on shadcn/ui patterns (MIT) and Radix Primitives, motion, Lucide icons; refreshed tokens; Tooltip, Term, Disclosure, Sheet, Tabs, Skeleton, Kbd, FadeIn; rules for progressive disclosure and motion in UI_UX_DESIGN_SYSTEM.md.** | M | — | every story renders in light and dark with no axe violations |
+
+### EX.2 App shell and navigation
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| X.2.1 | **Built (2026-12-17, PR #257): Home and Approvals plus seven menu groups, plain-word labels with the earlier names as search aliases, a top bar (search, pause status, approvals count, account menu), the menu's state in a cookie.** | M | X.1.1 | every page opens from the menu and search finds it by its earlier name |
+
+### EX.3 Plain words
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| X.3.1 | **Built (PR #257): `lib/glossary.ts`, plain words for platform and marketing terms with the platform's own term on hover, focus or tap.** | S | X.1.1 | each KPI registry key has plain words |
+| X.3.2 | Page-by-page sweep: plan pages, reach and results pages, AI controls and settings pages say things plainly; busy pages put details behind "Show details" | L | X.2.1 | browser tests read the plain labels |
+
+### EX.4 In-app chat assistant
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| X.4.1 | **Built (2026-12-17, PR #251): `mos.assistant` conversations and messages (migration 0098), `d0.assistant` (read-only tools, evaluated 1.0), checked answers, destinations and proposals from code catalogues; a reply with a number no tool showed is held.** | L | — | another member never sees a person's conversation |
+| X.4.2 | Confirm a proposed request: run it as the person, once, within 30 minutes, with their permissions checked then (PR #256) | M | X.4.1 | an expired or used proposal is refused |
+| X.4.3 | The chat panel on every page and an Ask page (PR #265) | M | X.4.2, X.2.1 | browser test: answer, link, confirm, held, step-up link, failure |
+| X.4.4 | Scheduled tasks from the chat: set up, pause, resume and remove them as proposals (`d0.assistant` v2, needs its evaluation) | M | X.4.2, X.5.1 | a schedule is made only on Confirm |
+
+### EX.5 Scheduled tasks and saved reports
+| ID | Task | Size | → | AC |
+|---|---|---|---|---|
+| X.5.1 | **Built (2026-12-17, PR #254, migration 0102):** `mos.scheduled_tasks`: a results summary, a check for rising searches or a research question, daily, weekly or monthly at a time in a time zone, run as the person who set it up; saved results reports keep each KPI's `MetricValue` | L | — | a run happens once per due time; a person who lost access pauses the task |
+| X.5.2 | Scheduled tasks and Saved reports pages (PR #267) | M | X.5.1, X.2.1 | browser test: set up, run now, open the report, pause, resume, remove |
+
 ## Phases 3–9 (epic level)
 | Epic | Features | Depends on |
 |---|---|---|

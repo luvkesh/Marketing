@@ -44,6 +44,7 @@ from mos.api.search_query_routes import router as search_query_router
 from mos.api.search_routes import router as search_router
 from mos.api.spend_check_routes import router as spend_check_router
 from mos.api.strategy_routes import router as strategy_router
+from mos.api.trend_routes import router as trend_router
 from mos.api.unsubscribe_routes import router as unsubscribe_router
 from mos.api.website_routes import router as website_router
 from mos.api.whatsapp_broadcast_routes import router as whatsapp_broadcast_router
@@ -167,6 +168,7 @@ def create_app(
     app.include_router(monthly_plan_router)
     app.include_router(measurement_router)
     app.include_router(search_query_router)
+    app.include_router(trend_router)
     app.include_router(governance_router)
     app.include_router(integration_router)
     app.include_router(model_router)

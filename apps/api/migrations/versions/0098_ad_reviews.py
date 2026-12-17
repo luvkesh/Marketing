@@ -5,8 +5,8 @@ campaigns it was given as they were, and what came of it. ``ad_decision.review_i
 ``agent_notes``: a decision the agent proposed, for a person to approve or reject. Expand
 only (both columns are nullable; existing decisions are people's).
 
-Revision ID: 0097
-Revises: 0096
+Revision ID: 0098
+Revises: 0097
 """
 
 import sqlalchemy as sa
@@ -15,8 +15,8 @@ from sqlalchemy.dialects import postgresql
 
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
-revision = "0097"
-down_revision = "0096"
+revision = "0098"
+down_revision = "0097"
 branch_labels = None
 depends_on = None
 

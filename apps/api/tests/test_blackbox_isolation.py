@@ -27,20 +27,29 @@ from collections.abc import AsyncIterator, Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from httpx import AsyncClient, Response
 from sqlalchemy import text
 
 import mos.registry  # noqa: F401 (every model, so the tenant tables are known)
+from mos.ads.models import AdReview
 from mos.core.config import Settings
-from mos.core.db import Base
+from mos.core.db import Base, OrgContext, tenant_session
 from mos.core.storage import S3ObjectStore
 from mos.iam.auth import TokenVerifier
 from mos.main import create_app
 from tests.conftest import DbHandles
-from tests.helpers import KEY, ScriptedScanner, SwitchableEmbedder, auth, make_client, new_sub
+from tests.helpers import (
+    KEY,
+    ScriptedScanner,
+    SwitchableEmbedder,
+    auth,
+    make_client,
+    new_sub,
+    user_id_of,
+)
 from tests.test_ad_campaigns import body as ad_body
 from tests.test_ad_campaigns import draft as ad_draft
 from tests.test_ad_campaigns import ready as ad_ready
@@ -51,6 +60,8 @@ from tests.test_channel_adaptations import adapt, approved_master
 from tests.test_email_campaigns import campaign as email_campaign
 from tests.test_email_campaigns import email_adaptation
 from tests.test_publications import approved_adaptation, connect, schedule
+from tests.test_search_query_reports import synced as search_rows
+from tests.test_trends import weeks as trend_weeks
 from tests.test_whatsapp_templates import broadcast as wa_broadcast
 from tests.test_whatsapp_templates import submit as submit_template
 
@@ -118,9 +129,11 @@ RESOURCE_TABLES: dict[str, str] = {
     "sites/": "site",
     "changes/": "site_change",
     "seo-suggestions/": "seo_suggestion",
+    "ad-reviews/": "ad_review",
     "zones/": "site_zone",
     "spend-checks/": "spend_check",
     "strategies/": "marketing_strategy",
+    "trends/": "trend_signal",
     "whatsapp-broadcasts/": "whatsapp_broadcast",
     "whatsapp-templates/": "whatsapp_template",
     "workflows/": "workflow_instance",
@@ -526,12 +539,13 @@ def ids_by_field(resources: Mapping[str, list[str]], brand_id: str) -> dict[str,
     return ids
 
 
-async def seeded_team(client: AsyncClient, test_db: DbHandles) -> Tenant:
+async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectStore) -> Tenant:
     """B: an owner, a marketer, an approver and a viewer (so creator and reviewer differ),
     with the content chain the schema cannot walk alone, reusing the module tests' own
     helpers: approved briefs, master content and channel adaptations, a scheduled
     publication, an email campaign, a submitted WhatsApp template, a paid campaign
-    draft with its launch decision and a manual sync run."""
+    draft with its launch decision, two weeks of Search Console query rows with the trend
+    signals found in them, and a manual sync run."""
     t = await team(client, test_db)
     master = await approved_master(t)
     drafted = await adapt(t, master, channel="x", format="post", copy={"text": MARKER})
@@ -552,6 +566,31 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles) -> Tenant:
     account, adaptation = await ad_ready(t, test_db)
     drafted_ad = await ad_draft(t, ad_body(account, adaptation))
     assert drafted_ad.status_code == 201, drafted_ad.text
+    # A paid media review needs a running campaign and the agent's workflow: its row, as
+    # the review would keep it, for the routes that read it.
+    owner = await user_id_of(client, t.subs["owner"])
+    ctx = OrgContext(UUID(t.org), "system", None)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        session.add(
+            AdReview(
+                organization_id=UUID(t.org),
+                brand_id=UUID(t.brand),
+                status="requested",
+                requested_by=owner,
+                request={},
+                campaigns=1,
+                gaps=[],
+                dropped=[],
+                data_realm="test",
+            )
+        )
+
+    # Search Console query rows exactly as a sync stores them, two weeks with rising and
+    # new searches, so B has trend signals (and a source a query report can cite).
+    await search_rows(test_db, store, {"org": t.org, "brand": t.brand}, trend_weeks())
+    found = await client.post(f"{t.base}/trends/detect", json={}, headers=auth(t.subs["owner"]))
+    assert found.status_code == 200, found.text
+    assert found.json()["created"], found.text
 
     manual = await data_source(client, t.base, t.subs["owner"])
     synced = await upload(client, t.base, t.subs["owner"], manual["id"], [obs("clicks", 10)])
@@ -607,12 +646,12 @@ async def client(
 
 @pytest.mark.integration
 async def test_no_route_reads_or_writes_another_tenant(
-    client: AsyncClient, test_db: DbHandles
+    client: AsyncClient, test_db: DbHandles, s3_store: S3ObjectStore
 ) -> None:
     spec = openapi()
     routes = routes_of(spec)
     a = await make_tenant(client, "Org A")
-    b = await seeded_team(client, test_db)
+    b = await seeded_team(client, test_db, s3_store)
 
     # Seed B as its owner: every create the schema can describe, until nothing new comes.
     seed_log: list[str] = []

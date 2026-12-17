@@ -185,6 +185,15 @@ export default async function BrandHome({
           </InlineAlert>
         ) : null}
 
+        {profile === null ? (
+          <InlineAlert tone="info" title="Set up your business in four short steps">
+            Tell the AI what you sell, your goals and competitors, and connect your accounts.{" "}
+            <Link className="font-medium underline" href={`${base}/setup`}>
+              Start the guided setup
+            </Link>
+          </InlineAlert>
+        ) : null}
+
         <FadeIn className="grid gap-4 md:grid-cols-3">
           <Tile
             region="Waiting for you"
@@ -238,7 +247,7 @@ export default async function BrandHome({
               done === steps.length ? (
                 <More href={`${base}/objectives`}>See your goals</More>
               ) : (
-                <More href="#setup">Finish setup</More>
+                <More href={`${base}/setup`}>Finish setup</More>
               )
             }
           >

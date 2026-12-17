@@ -27,6 +27,7 @@ from mos.api.contacts_routes import router as contacts_router
 from mos.api.creative_routes import router as creative_router
 from mos.api.data_rights_routes import router as data_rights_router
 from mos.api.email_routes import router as email_router
+from mos.api.fatigue_routes import router as fatigue_router
 from mos.api.format_routes import router as format_router
 from mos.api.governance_routes import router as governance_router
 from mos.api.ingest_routes import router as ingest_router
@@ -169,6 +170,7 @@ def create_app(
     app.include_router(assistant_router)
     app.include_router(spend_check_router)
     app.include_router(anomaly_router)
+    app.include_router(fatigue_router)
     app.include_router(commerce_router)
     app.include_router(ingest_router)
     app.include_router(optimization_router)

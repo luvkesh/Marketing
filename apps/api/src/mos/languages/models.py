@@ -70,7 +70,7 @@ class BrandLanguage(IdMixin, TimestampMixin, Base):
     brand_id: Mapped[UUID]
     languages: Mapped[list[str]] = mapped_column(ARRAY(String(10)))
     main_language: Mapped[str] = mapped_column(String(10))
-    # [{"term": "Aertrip", "note": "brand name"}]: kept exactly as written.
+    # [{"term": "Skyways", "note": "brand name"}]: kept exactly as written.
     glossary: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
     updated_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
 

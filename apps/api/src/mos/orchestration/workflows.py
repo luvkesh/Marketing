@@ -45,6 +45,7 @@ with workflow.unsafe.imports_passed_through():
         ReplyCheckActivities,
         ResearchQuestionActivities,
         ReviewActivities,
+        ScheduledTaskActivities,
         SeoSuggestionActivities,
         SiteAuditActivities,
         SiteChangeActivities,
@@ -91,6 +92,7 @@ with workflow.unsafe.imports_passed_through():
         CampaignPauseRound,
         ChangeReport,
         ChangeState,
+        ClaimedRuns,
         CommunityTriageReport,
         CommunityTriageRequest,
         CommunityTriageStep,
@@ -99,6 +101,7 @@ with workflow.unsafe.imports_passed_through():
         ContentProductionStep,
         DataExportReport,
         DataExportRequest,
+        DueOrganizations,
         EmailCampaignRequest,
         FreshnessOutcome,
         GraphReport,
@@ -130,6 +133,8 @@ with workflow.unsafe.imports_passed_through():
         ReviewPlan,
         ReviewReport,
         ReviewRequest,
+        ScheduledRunReport,
+        ScheduledTasksReport,
         SeoSuggestionReport,
         SeoSuggestionRequest,
         SeoSuggestionStep,
@@ -1166,6 +1171,59 @@ class AuditRetentionWorkflow:
             heartbeat_timeout=AUDIT_VERIFY_HEARTBEAT,
             retry_policy=RetryPolicy(maximum_attempts=3, non_retryable_error_types=["purge_setup"]),
         )
+        return report
+
+
+SCHEDULED_TASKS_WORKFLOW = "ScheduledTasks"
+SCHEDULED_RUN_TIMEOUT = timedelta(minutes=5)
+
+
+@workflow.defn(name=SCHEDULED_TASKS_WORKFLOW)
+class ScheduledTasksWorkflow:
+    """Runs the scheduled tasks that are due (``mos.scheduled_tasks``). A Temporal schedule
+    starts it every ``scheduled_tasks_interval_minutes``; a run still going when the next is
+    due makes the next one skip. Per organization with tasks due it claims them (one run row
+    per task and due time, unique, so a run happens once), then runs each claimed run once as
+    the person who made the task. A run whose step keeps failing is recorded as failed and
+    the task runs again at its next time."""
+
+    @workflow.run
+    async def run(self) -> ScheduledTasksReport:
+        due: DueOrganizations = await workflow.execute_activity_method(
+            ScheduledTaskActivities.due,
+            start_to_close_timeout=DB_TIMEOUT,
+            retry_policy=DB_RETRY,
+        )
+        report = ScheduledTasksReport(organizations=len(due.org_ids))
+        for org_id in due.org_ids:
+            claimed: ClaimedRuns = await workflow.execute_activity_method(
+                ScheduledTaskActivities.claim,
+                org_id,
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            for run_id in claimed.run_ids:
+                try:
+                    done: ScheduledRunReport = await workflow.execute_activity_method(
+                        ScheduledTaskActivities.run,
+                        args=[org_id, run_id],
+                        start_to_close_timeout=SCHEDULED_RUN_TIMEOUT,
+                        retry_policy=DB_RETRY,
+                    )
+                except ActivityError:
+                    done = await workflow.execute_activity_method(
+                        ScheduledTaskActivities.fail,
+                        args=[org_id, run_id],
+                        start_to_close_timeout=DB_TIMEOUT,
+                        retry_policy=DB_RETRY,
+                    )
+                report.runs += 1
+                if done.status == "succeeded":
+                    report.succeeded += 1
+                elif done.status == "skipped":
+                    report.skipped += 1
+                else:
+                    report.failed += 1
         return report
 
 

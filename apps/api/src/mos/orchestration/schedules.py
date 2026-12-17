@@ -20,8 +20,16 @@ from temporalio.client import (
 
 from mos.core.config import Settings
 from mos.orchestration.queues import task_queue
-from mos.orchestration.types import AUDIT_RETENTION_SCHEDULE_ID, AUDIT_VERIFY_SCHEDULE_ID
-from mos.orchestration.workflows import AUDIT_RETENTION_WORKFLOW, AUDIT_VERIFY_WORKFLOW
+from mos.orchestration.types import (
+    AUDIT_RETENTION_SCHEDULE_ID,
+    AUDIT_VERIFY_SCHEDULE_ID,
+    SCHEDULED_TASKS_SCHEDULE_ID,
+)
+from mos.orchestration.workflows import (
+    AUDIT_RETENTION_WORKFLOW,
+    AUDIT_VERIFY_WORKFLOW,
+    SCHEDULED_TASKS_WORKFLOW,
+)
 
 
 def schedule_id(settings: Settings, name: str) -> str:
@@ -62,11 +70,32 @@ def audit_retention_schedule(settings: Settings) -> Schedule:
     )
 
 
+def scheduled_tasks_schedule(settings: Settings) -> Schedule:
+    return Schedule(
+        action=ScheduleActionStartWorkflow(
+            SCHEDULED_TASKS_WORKFLOW,
+            id=schedule_id(settings, SCHEDULED_TASKS_SCHEDULE_ID),
+            task_queue=task_queue(settings, "orchestration"),
+        ),
+        spec=ScheduleSpec(
+            intervals=[
+                ScheduleIntervalSpec(
+                    every=timedelta(minutes=settings.scheduled_tasks_interval_minutes)
+                )
+            ]
+        ),
+        # Still running the tasks due when the next look is due: skip the new one.
+        policy=SchedulePolicy(overlap=ScheduleOverlapPolicy.SKIP),
+        state=ScheduleState(note="Runs the scheduled tasks people set up (mos.scheduled_tasks)"),
+    )
+
+
 async def ensure_schedules(client: Client, settings: Settings) -> list[str]:
     """Creates each schedule, or replaces an existing one's definition. Returns their ids."""
     wanted = {
         schedule_id(settings, AUDIT_VERIFY_SCHEDULE_ID): audit_verify_schedule(settings),
         schedule_id(settings, AUDIT_RETENTION_SCHEDULE_ID): audit_retention_schedule(settings),
+        schedule_id(settings, SCHEDULED_TASKS_SCHEDULE_ID): scheduled_tasks_schedule(settings),
     }
     for sid, schedule in wanted.items():
         try:

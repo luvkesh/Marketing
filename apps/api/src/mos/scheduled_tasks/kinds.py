@@ -1,0 +1,355 @@
+"""The catalogue of scheduled task kinds (v1). Each calls existing services only, as the
+person the task runs as, and none has an external side effect:
+
+- ``results_report``: a saved summary of the brand's KPIs for the last whole week or month,
+  each computed by measurement (``measurement.service.calculate_kpi``, the same function as
+  ``POST .../measurement/calculations``) and kept as the envelope it returned;
+- ``trend_check``: the brand's rising and emerging Search Console searches
+  (``research.trends.detect``, as ``POST .../trends/detect``);
+- ``research_question``: the same question for the market researcher every period
+  (``research.questions.ask``, as ``POST .../questions``).
+
+Each kind names the permission that its manual route needs; creating, changing or running a
+task of that kind needs it, and the person it runs as must still have it when it runs. It
+also names the department whose pause stops it. Syncing a connected account is not a kind:
+accounts already sync on their own schedule (``AccountSync``), and syncing one on request is
+composed in the sync route rather than one service function.
+"""
+
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass, field
+from datetime import UTC, date, datetime
+from typing import Annotated, Any, Final, Literal
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from mos.audit import service as audit
+from mos.core.db import OrgContext
+from mos.core.errors import ProblemError
+from mos.measurement import service as measurement
+from mos.measurement.models import DataSource
+from mos.measurement.registry import registry
+from mos.measurement.values import MetricValue
+from mos.objectives import service as objectives
+from mos.objectives.models import BusinessObjective
+from mos.research import questions, trends
+from mos.scheduled_tasks import cadence
+from mos.scheduled_tasks.models import ResultsReport, ScheduledTask, ScheduledTaskRun
+
+KindKey = Literal["results_report", "trend_check", "research_question"]
+# The weekly review's rule (mos.orchestration.weekly_review): the KPIs the brand's
+# objectives target, else these.
+DEFAULT_KPIS: Final = ("impressions", "er_impressions", "engaged_sessions")
+MAX_KPIS: Final = 12
+REPORT_SAVED: Final = "scheduled_task.report_saved"
+
+KpiKey = Annotated[str, Field(min_length=1, max_length=64, pattern=r"^[a-z][a-z0-9_]*$")]
+
+
+@dataclass(frozen=True)
+class RunContext:
+    session: AsyncSession
+    # The person the task runs as, with their permissions now.
+    ctx: OrgContext
+    task: ScheduledTask
+    run: ScheduledTaskRun
+    # The day the run was due, in the task's time zone.
+    today: date
+
+
+@dataclass(frozen=True)
+class Outcome:
+    result: str
+    ref_type: str | None = None
+    ref_id: UUID | None = None
+    data: dict[str, Any] = field(default_factory=dict)
+
+
+# --- parameters ------------------------------------------------------------------------
+
+
+class ResultsReportParams(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kpis: list[KpiKey] = Field(
+        default_factory=list,
+        max_length=MAX_KPIS,
+        description=(
+            "KPI keys from the registry. Empty: the KPIs the brand's active objectives target "
+            "when it runs, else impressions, engagement rate and engaged sessions."
+        ),
+    )
+    period: cadence.ReportPeriod | None = Field(
+        default=None,
+        description="The whole week or month before the run. Empty: month for a monthly task, "
+        "else week.",
+    )
+
+    @field_validator("kpis")
+    @classmethod
+    def _known(cls, kpis: list[str]) -> list[str]:
+        if len(set(kpis)) != len(kpis):
+            raise ValueError("each KPI once")
+        unknown = [k for k in kpis if k not in registry()]
+        if unknown:
+            raise ValueError(f"unknown KPI: {', '.join(unknown)}")
+        return kpis
+
+
+class TrendCheckParams(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    data_source_id: UUID | None = Field(
+        default=None, description="Use one source when several report the brand's searches."
+    )
+
+
+class ResearchQuestionParams(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    question: str = Field(min_length=3, max_length=500)
+
+    @field_validator("question")
+    @classmethod
+    def _plain(cls, question: str) -> str:
+        text = " ".join(question.split())
+        if len(text) < 3:
+            raise ValueError("a question has 3 to 500 characters")
+        return text
+
+
+# --- the kinds -------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Kind:
+    key: KindKey
+    name: str
+    description: str
+    # The permission the manual route for the same work needs.
+    permission: str
+    # The governance department whose pause stops it (mos.governance.catalog).
+    department: str
+    params: type[BaseModel]
+    title: Callable[[BaseModel, str], str]
+    run: Callable[[RunContext], Awaitable[Outcome]]
+    # Checks against the brand's data when a task is created (beyond the parameter model).
+    check: Callable[[AsyncSession, UUID, BaseModel], Awaitable[None]] | None = None
+    # Refusals that mean "nothing to do this time": the run is skipped, not failed.
+    nothing_to_do: frozenset[str] = frozenset()
+
+
+def _days(start: date, end: date) -> str:
+    return f"{start.day} {start:%B %Y} to {end.day} {end:%B %Y}"
+
+
+def _sentence(text: str) -> str:
+    return text[:1].upper() + text[1:] if text else text
+
+
+async def _objective_kpis(session: AsyncSession, brand_id: UUID) -> list[str]:
+    ids = list(
+        await session.scalars(
+            select(BusinessObjective.id).where(
+                BusinessObjective.brand_id == brand_id, BusinessObjective.status == "active"
+            )
+        )
+    )
+    targets = await objectives.targets_for(session, ids)
+    return sorted({t.kpi_key for found in targets.values() for t in found})
+
+
+def _report_period(task: ScheduledTask, params: ResultsReportParams) -> cadence.ReportPeriod:
+    if params.period is not None:
+        return params.period
+    return "month" if task.cadence == "monthly" else "week"
+
+
+def _results_title(params: BaseModel, cadence_name: str) -> str:
+    assert isinstance(params, ResultsReportParams)  # noqa: S101 (the kind's own model)
+    period = params.period or ("month" if cadence_name == "monthly" else "week")
+    return f"{'Monthly' if period == 'month' else 'Weekly'} results report"
+
+
+async def _results_report(rc: RunContext) -> Outcome:
+    params = ResultsReportParams.model_validate(rc.task.params)
+    period = _report_period(rc.task, params)
+    start, end = cadence.last_full_period(period, rc.today)
+    wanted = params.kpis or await _objective_kpis(rc.session, rc.task.brand_id) or DEFAULT_KPIS
+    keys = [k for k in wanted if k in registry()]
+    left_out = [k for k in wanted if k not in registry()]
+    values: list[MetricValue] = []
+    for key in keys:
+        _, value = await measurement.calculate_kpi(
+            rc.session,
+            rc.ctx,
+            rc.task.brand_id,
+            kpi_key=key,
+            period_start=start,
+            period_end=end,
+            realm=rc.task.data_realm,
+        )
+        values.append(value)
+    available = sum(1 for v in values if v.status == "ok")
+    summary = (
+        f"Results for {_days(start, end)}: {len(values)} KPIs, {available} with a value, "
+        f"{len(values) - available} unavailable."
+    )
+    if left_out:
+        summary += f" Not in the KPI registry, so left out: {', '.join(left_out)}."
+    report = ResultsReport(
+        organization_id=rc.task.organization_id,
+        brand_id=rc.task.brand_id,
+        task_id=rc.task.id,
+        run_id=rc.run.id,
+        title=rc.task.title,
+        period=period,
+        period_start=start,
+        period_end=end,
+        timezone=rc.task.timezone,
+        kpi_keys=keys,
+        kpi_values=[v.model_dump(mode="json") for v in values],
+        provisional=any(v.provisional for v in values),
+        summary=summary[:500],
+        data_realm=rc.task.data_realm,
+        created_by=rc.run.as_user_id,
+    )
+    rc.session.add(report)
+    await rc.session.flush()
+    data = {
+        "task_id": str(rc.task.id),
+        "run_id": str(rc.run.id),
+        "period": [start.isoformat(), end.isoformat()],
+        "kpis": len(keys),
+        "unavailable": len(values) - available,
+        "realm": rc.task.data_realm,
+    }
+    await audit.record(rc.session, rc.ctx, REPORT_SAVED, "results_report", report.id, data)
+    return Outcome(
+        f"Saved the results report for {_days(start, end)} ({len(values)} KPIs, "
+        f"{len(values) - available} unavailable).",
+        "results_report",
+        report.id,
+        {"kpis": keys, "left_out": left_out, "available": available},
+    )
+
+
+async def _check_source(session: AsyncSession, brand_id: UUID, params: BaseModel) -> None:
+    assert isinstance(params, TrendCheckParams)  # noqa: S101 (the kind's own model)
+    if params.data_source_id is None:
+        return
+    source = await session.get(DataSource, params.data_source_id)
+    if source is None or source.brand_id != brand_id:
+        raise ProblemError(422, "source_not_found", "unknown data source for this brand")
+
+
+async def _trend_check(rc: RunContext) -> Outcome:
+    params = TrendCheckParams.model_validate(rc.task.params)
+    found = await trends.detect(
+        rc.session,
+        rc.ctx,
+        rc.task.brand_id,
+        today=datetime.now(UTC).date(),
+        realm=rc.task.data_realm,
+        data_source_id=params.data_source_id,
+    )
+    c = found.comparison
+    rising = sum(1 for s in found.created if s.kind == "rising")
+    emerging = len(found.created) - rising
+    return Outcome(
+        f"Checked the brand's searches from {_days(c.previous.start, c.current.end)}: "
+        f"{len(found.created)} new trends ({rising} rising, {emerging} emerging), "
+        f"{found.unchanged} found before.",
+        data={
+            "data_source_id": str(c.data_source_id),
+            "window": [c.current.start.isoformat(), c.current.end.isoformat()],
+            "trend_ids": [str(s.id) for s in found.created],
+            "unchanged": found.unchanged,
+            "considered": c.considered,
+        },
+    )
+
+
+async def _research_question(rc: RunContext) -> Outcome:
+    params = ResearchQuestionParams.model_validate(rc.task.params)
+    row = await questions.ask(rc.session, rc.ctx, rc.task.brand_id, question=params.question)
+    return Outcome(
+        f"Asked the market researcher: “{row.question}”. Its findings wait in Research for "
+        "a person to accept.",
+        "research_question",
+        row.id,
+        {"sources": len(row.source_ids)},
+    )
+
+
+def _question_title(params: BaseModel, _cadence: str) -> str:
+    assert isinstance(params, ResearchQuestionParams)  # noqa: S101 (the kind's own model)
+    return f"Research: {params.question}"[:200]
+
+
+CATALOGUE: Final[dict[str, Kind]] = {
+    k.key: k
+    for k in (
+        Kind(
+            key="results_report",
+            name="Results report",
+            description="A saved summary of the brand's KPIs for the last whole week or month.",
+            permission="analytics.read",
+            department="analytics",
+            params=ResultsReportParams,
+            title=_results_title,
+            run=_results_report,
+        ),
+        Kind(
+            key="trend_check",
+            name="Trend check",
+            description="Looks for rising and emerging searches in the brand's Search Console "
+            "numbers.",
+            permission="knowledge.write",
+            department="research",
+            params=TrendCheckParams,
+            title=lambda _p, _c: "Trend check",
+            run=_trend_check,
+            check=_check_source,
+            nothing_to_do=frozenset({"no_query_data", "not_enough_days"}),
+        ),
+        Kind(
+            key="research_question",
+            name="Research question",
+            description="Asks the market researcher the same question every period.",
+            permission="knowledge.write",
+            department="research",
+            params=ResearchQuestionParams,
+            title=_question_title,
+            run=_research_question,
+            nothing_to_do=frozenset({"too_many_questions"}),
+        ),
+    )
+}
+
+
+def kind_of(key: str) -> Kind:
+    found = CATALOGUE.get(key)
+    if found is None:
+        raise ProblemError(
+            422, "unknown_kind", f"unknown kind {key!r}", {"kinds": sorted(CATALOGUE)}
+        )
+    return found
+
+
+def parse_params(kind: Kind, params: dict[str, Any] | None) -> BaseModel:
+    try:
+        return kind.params.model_validate(params or {})
+    except ValidationError as exc:
+        errors = [
+            {"loc": list(e.get("loc", ())), "msg": str(e.get("msg", "")), "type": e["type"]}
+            for e in exc.errors()
+        ]
+        raise ProblemError(
+            422, "invalid_params", f"invalid parameters for {kind.key}", errors
+        ) from None
+
+
+def refusal(problem: ProblemError) -> str:
+    """A service's refusal as a plain sentence."""
+    return _sentence(problem.title)[:500]

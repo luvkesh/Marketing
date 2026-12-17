@@ -68,12 +68,14 @@ from mos.orchestration.types import (
     AuditVerifyReport,
     CampaignPauseRound,
     ChangeState,
+    ClaimedRuns,
     CommunityTriageRequest,
     CommunityTriageStep,
     ContentProductionRunRequest,
     ContentProductionStep,
     DataExportReport,
     DataExportRequest,
+    DueOrganizations,
     FreshnessOutcome,
     GraphRequest,
     GraphStep,
@@ -93,6 +95,7 @@ from mos.orchestration.types import (
     RetentionReport,
     ReviewPlan,
     ReviewRequest,
+    ScheduledRunReport,
     SeoSuggestionRequest,
     SeoSuggestionStep,
     SignInReleaseReport,
@@ -116,6 +119,7 @@ from mos.research import capture as captures
 from mos.research import site as sites
 from mos.research import trends
 from mos.research.fetch import FetchUnavailableError, PageFetcher
+from mos.scheduled_tasks import api as scheduled_tasks
 from mos.website import audit as site_audits
 from mos.website import publishing as site_publishing
 from mos.whatsapp import broadcasting as whatsapp_broadcasting
@@ -1463,3 +1467,41 @@ class CampaignPauseActivities:
             pending=done.pending,
             retry_after_seconds=done.retry_after_seconds,
         )
+
+
+@dataclass
+class ScheduledTaskActivities:
+    """The scheduled task runner's steps (orchestration pool: database work only; no kind
+    has an external side effect). Each run commits what it made with its finished row, so
+    running it again finds it finished."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="scheduled_tasks_due")
+    async def due(self) -> DueOrganizations:
+        async with self.maker() as session, session.begin():
+            return DueOrganizations(org_ids=await scheduled_tasks.due_orgs(session))
+
+    @activity.defn(name="scheduled_tasks_claim")
+    async def claim(self, org_id: UUID) -> ClaimedRuns:
+        async with tenant_session(_system(org_id), self.maker) as session:
+            return ClaimedRuns(run_ids=await scheduled_tasks.claim(session))
+
+    @activity.defn(name="scheduled_task_run")
+    async def run(self, org_id: UUID, run_id: UUID) -> ScheduledRunReport:
+        ctx = _system(org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            done = await scheduled_tasks.execute(session, ctx, run_id)
+            return ScheduledRunReport(
+                run_id=done.id, status=done.status, reason_code=done.reason_code
+            )
+
+    @activity.defn(name="scheduled_task_run_fail")
+    async def fail(self, org_id: UUID, run_id: UUID) -> ScheduledRunReport:
+        async with tenant_session(_system(org_id), self.maker) as session:
+            done = await scheduled_tasks.fail(session, run_id)
+            if done is None:
+                return ScheduledRunReport(run_id=run_id, status="missing")
+            return ScheduledRunReport(
+                run_id=done.id, status=done.status, reason_code=done.reason_code
+            )

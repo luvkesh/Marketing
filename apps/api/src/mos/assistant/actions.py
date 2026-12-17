@@ -12,6 +12,7 @@ link to its page with the arguments as ``prefill``, for the person to finish the
 
 ``check`` is the deterministic gate for one proposal: an unknown action, arguments that do
 not fit, or a permission the person lacks drops it, with the reason kept on the message.
+What a confirmed proposal runs is in ``executors``; the permission is checked again then.
 """
 
 from collections.abc import Callable
@@ -218,6 +219,12 @@ ACTIONS: Final[dict[str, Action]] = {
 }
 
 MAX_ARGS: Final = 6
+
+
+def parsed(action: Action, stored: dict[str, Any]) -> BaseModel:
+    """A stored proposal's arguments, as the model its action takes (checked when it was
+    proposed; checked again here, since what runs must fit)."""
+    return action.args.model_validate(stored)
 
 
 def offered(permissions: frozenset[str]) -> list[Action]:

@@ -1,5 +1,6 @@
-import { Badge, cn } from "@mos/ui";
+import { Badge, cn, Term } from "@mos/ui";
 
+import { GLOSSARY } from "@/lib/glossary";
 import { formatMetric, treatment } from "@/lib/metrics";
 
 export interface MetricValueProps {
@@ -14,9 +15,23 @@ export interface MetricValueProps {
   size?: "md" | "lg";
 }
 
+/** A chip in plain words with the platform's term and a line of explanation on demand. */
+function Chip({ id, tone }: { id: "estimated" | "forecast" | "proxy" | "provisional"; tone: "info" }) {
+  const entry = GLOSSARY[id];
+  return (
+    <Badge tone={tone}>
+      <Term term={entry.term} explanation={entry.explanation}>
+        {entry.plain}
+      </Term>
+    </Badge>
+  );
+}
+
 /**
  * One number in the MetricValue envelope (UI_UX_DESIGN_SYSTEM.md §5). Unavailable values
- * render as "—" with their reason, never as 0; demo numbers always carry the badge.
+ * render as "—" with their reason, never as 0; demo numbers always carry the badge. The
+ * estimated, forecast, stand-in (proxy) and may-still-change (provisional) chips use plain
+ * words and keep the platform's term a hover, focus or tap away.
  */
 export function MetricValue({
   value,
@@ -52,8 +67,8 @@ export function MetricValue({
           ƒ
         </span>
       ) : null}
-      {!unavailable && t.chip ? <Badge tone="info">{t.chip}</Badge> : null}
-      {provisional ? <Badge tone="info">Provisional</Badge> : null}
+      {!unavailable && t.chip ? <Chip id={t.chip} tone="info" /> : null}
+      {provisional ? <Chip id="provisional" tone="info" /> : null}
       {realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
     </span>
   );

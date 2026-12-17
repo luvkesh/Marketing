@@ -31,13 +31,13 @@ describe("monthly plans", () => {
   it("says why the Action Gateway decided as it did", () => {
     expect(planGatewayNote({ decision: null, reasons: [], autonomy_level: null })).toBe("");
     expect(planGatewayNote({ decision: "allow", reasons: [], autonomy_level: 5 })).toBe(
-      "Autonomy level 5 lets the planner put a reviewed plan on the calendar.",
+      "AI permissions level 5 lets the AI planner put a reviewed plan on the calendar.",
     );
     expect(planGatewayNote({ decision: "deny", reasons: [reason("x"), reason("advisory_only")], autonomy_level: 1 })).toBe(
-      "AI agents only advise here (autonomy level 1), so a person decides.",
+      "The AI only advises here (AI permissions level 1), so a person decides.",
     );
     expect(planGatewayNote({ decision: "needs_approval", reasons: [reason("approval_required")], autonomy_level: 3 })).toBe(
-      "At this autonomy level a person approves a month's plan.",
+      "At this AI permissions level a person approves a month's plan.",
     );
     expect(planGatewayNote({ decision: "deny", reasons: [reason("unheard_of", "Something else")], autonomy_level: 4 })).toBe(
       "Something else",

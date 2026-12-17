@@ -38,10 +38,12 @@ describe("workflow run helpers", () => {
   it("names runs, states and tabs", () => {
     expect(runLabel("weekly_review", 1)).toBe("Weekly review (version 1)");
     expect(runLabel("content.weekly", 2)).toBe("Content weekly (version 2)");
-    expect(stateLabel("awaiting_approval")).toBe("Awaiting approval");
-    expect(stateLabel("qa_review")).toBe("QA review");
-    expect(assigneeLabel("d10.data_analyst@1")).toBe("Agent d10.data_analyst (version 1)");
-    expect(assigneeLabel("d5.brand_guardian")).toBe("Agent d5.brand_guardian");
+    expect(stateLabel("awaiting_approval")).toBe("Waiting for approval");
+    expect(stateLabel("qa_review")).toBe("Being checked");
+    expect(stateLabel("qa_rework")).toBe("QA rework");
+    expect(stateLabel("schedule")).toBe("A schedule");
+    expect(assigneeLabel("d10.data_analyst@1")).toBe("Data analyst (AI, version 1)");
+    expect(assigneeLabel("d5.brand_guardian")).toBe("Brand guardian (AI)");
     expect(assigneeLabel(null)).toBe("A person");
     expect(stateTone("paused")).toBe("warning");
     expect(stateTone("failed")).toBe("danger");
@@ -60,7 +62,7 @@ describe("workflow run helpers", () => {
   });
 
   it("shows spend exactly, and says when there is none", () => {
-    expect(spendLabel({})).toBe("No agent spend");
+    expect(spendLabel({})).toBe("No AI cost");
     expect(spendLabel({ USD: 2_000_003 })).toBe("$0.002");
     expect(spendLabel({ USD: 3 })).toBe("< $0.0001");
   });
@@ -88,7 +90,7 @@ describe("workflow run helpers", () => {
           last_execution_reason: "validation_failed",
         }),
       ),
-    ).toBe("2 runs, last escalated (validation failed)");
+    ).toBe("2 runs, last handed over (validation failed)");
     expect(executionLabel(task("a", "analyse", 1, [], { executions: 1, last_execution_status: "succeeded" }))).toBe(
       "1 run, last succeeded",
     );

@@ -23,8 +23,8 @@ import { WRITER_ROLES } from "@/lib/sites";
 
 import { decideSeo } from "../../../actions";
 
-/** One request for SEO proposals: what the strategist proposed, the evidence it cites, and
- * a person's decision on each. */
+/** One request for search suggestions (SEO proposals): what the strategist suggested, the
+ * evidence it cites, and a person's decision on each. */
 export default async function SeoRequest({
   params,
 }: {
@@ -54,10 +54,10 @@ export default async function SeoRequest({
       {OPEN.includes(s.status) ? <PollRefresh seconds={5} /> : null}
       <p className="mb-2 text-sm">
         <Link href={`${siteHref}/seo`} className="text-accent hover:underline">
-          All SEO proposals
+          All search suggestions
         </Link>
       </p>
-      <PageHeader title={`SEO proposals for ${site.name}`} description={`Asked ${day(s.created_at)}. ${proposalSummary(s)}`} />
+      <PageHeader title={`Search suggestions for ${site.name}`} description={`Asked ${day(s.created_at)}. ${proposalSummary(s)}`} />
       <div className="mb-4 flex flex-wrap gap-2">
         <Badge tone={status.tone}>{status.label}</Badge>
         {s.confidence ? <Badge>{CONFIDENCE_LABEL[s.confidence]}</Badge> : null}
@@ -69,13 +69,13 @@ export default async function SeoRequest({
         <div className="flex min-w-0 flex-col gap-4">
           {s.status === "answered" && s.proposals.length === 0 ? (
             <Card>
-              <p>No proposals: nothing in the evidence called for a new title or description.</p>
+              <p>No suggestions: nothing in the evidence called for a new title or description.</p>
             </Card>
           ) : null}
           {s.proposals.length > 0 ? (
             <section aria-labelledby="proposals" className="flex flex-col gap-3">
               <h2 id="proposals" className="font-medium">
-                Proposals
+                Suggestions
               </h2>
               {s.proposals.map((p, index) => (
                 <ProposalCard
@@ -108,7 +108,9 @@ export default async function SeoRequest({
           <h2 id="given" className="font-medium">
             What it was given
           </h2>
-          <p className="text-[13px] text-fg-muted">The pages as the CMS returned them when you asked, and what was known about them.</p>
+          <p className="text-[13px] text-fg-muted">
+            The pages as your website editor had them when you asked, and what was known about them.
+          </p>
           <ul className="flex flex-col gap-3 text-[13px]" data-testid="seo-pages">
             {s.pages.map((page) => (
               <li key={page.ref}>
@@ -164,7 +166,7 @@ function ProposalCard({
 }) {
   const status = PROPOSAL_STATUS[p.status];
   return (
-    <Card role="article" aria-label={`Proposal for ${p.path ?? p.page_ref}`} className="flex flex-col gap-3" data-testid="seo-proposal">
+    <Card role="article" aria-label={`Suggestion for ${p.path ?? p.page_ref}`} className="flex flex-col gap-3" data-testid="seo-proposal">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <h3 className="font-medium">{p.path ?? p.page_ref}</h3>
         <div className="flex flex-wrap gap-2">
@@ -182,7 +184,7 @@ function ProposalCard({
                 {before(f.before)}
               </p>
               <p>
-                <span className="text-fg-muted">Proposed: </span>
+                <span className="text-fg-muted">Suggested: </span>
                 <span className="font-medium">{f.value}</span>{" "}
                 <span className="text-fg-muted">({f.value.length} characters)</span>
               </p>
@@ -229,7 +231,7 @@ function ProposalCard({
             </details>
           </div>
         ) : (
-          <p className="text-[13px] text-fg-muted">Owners, admins and marketers decide on proposals.</p>
+          <p className="text-[13px] text-fg-muted">Owners, admins and marketers decide on suggestions.</p>
         )
       ) : (
         <p className="text-[13px] text-fg-muted">

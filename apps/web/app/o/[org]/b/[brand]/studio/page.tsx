@@ -1,8 +1,11 @@
 import { Badge, Button, Card, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import { PenLine } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
+import { placement } from "@/lib/calendar";
 import { BRIEF_TONE, STATUS_LABEL, byAttention, entryWindow, wallClock } from "@/lib/studio";
 
 import { startBrief } from "./actions";
@@ -34,24 +37,33 @@ export default async function Studio({ params }: { params: Promise<{ org: string
     <>
       <PageHeader
         title="Studio"
-        description="Briefs, master content and channel adaptations. Everything passes the QA checks, and the person who wrote a version never approves it."
+        description="Write a brief, then the main version, then a version for each channel. Every version is checked, and the person who wrote it never approves it."
         actions={
-          <Button asChild variant="secondary">
-            <Link href={`${base}/publishing`}>Publishing</Link>
-          </Button>
+          <div className="flex gap-2">
+            <Button asChild variant="secondary">
+              <Link href={`/o/${org}/b/${brand}/trends`}>Trends</Link>
+            </Button>
+            <Button asChild variant="secondary">
+              <Link href={`${base}/publishing`}>Publishing</Link>
+            </Button>
+          </div>
         }
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
         <Card className="overflow-x-auto p-0">
           {briefs.length === 0 ? (
             <div className="p-5">
-              <EmptyState title="No briefs yet">Start one from a planned calendar entry.</EmptyState>
+              <EmptyState title="No briefs yet" icon={PenLine}>
+                Start one with the form from an entry on the calendar.
+              </EmptyState>
             </div>
           ) : (
             <table className="w-full text-sm">
               <thead className="border-b border-border text-left text-[13px] text-fg-muted">
                 <tr>
-                  <th className="px-4 py-2 font-medium">Brief</th>
+                  <th className="px-4 py-2 font-medium">
+                    <GlossaryTerm id="brief" />
+                  </th>
                   <th className="px-4 py-2 font-medium">Channel</th>
                   <th className="px-4 py-2 font-medium">Status</th>
                   <th className="px-4 py-2 font-medium">Due</th>
@@ -64,14 +76,12 @@ export default async function Studio({ params }: { params: Promise<{ org: string
                       <Link className="font-medium hover:underline" href={`${base}/briefs/${b.id}`}>
                         {b.topic}
                       </Link>
-                      <p className="text-[12px] text-fg-muted">
-                        v{b.version}
-                        {b.data_realm === "demo" ? " · demo" : ""}
+                      <p className="flex items-center gap-1.5 text-[12px] text-fg-muted">
+                        Version {b.version}
+                        {b.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
                       </p>
                     </td>
-                    <td className="px-4 py-2 text-fg-muted">
-                      {b.channel} {b.format}
-                    </td>
+                    <td className="px-4 py-2 text-fg-muted">{placement(b)}</td>
                     <td className="px-4 py-2">
                       <Badge tone={BRIEF_TONE[b.status] ?? "neutral"}>{STATUS_LABEL[b.status] ?? b.status}</Badge>
                     </td>
@@ -85,7 +95,7 @@ export default async function Studio({ params }: { params: Promise<{ org: string
         <Card>
           <h2 className="mb-1 font-medium">Start a brief</h2>
           <p className="mb-4 text-[13px] text-fg-muted">
-            The brief takes its topic, objective, KPI, channel and format from the calendar entry.
+            The brief takes its topic, goal, number to track, channel and format from the calendar entry.
           </p>
           {open.length === 0 ? (
             <p className="text-[13px] text-fg-muted">
@@ -104,7 +114,7 @@ export default async function Studio({ params }: { params: Promise<{ org: string
                   </option>
                   {open.map((e) => (
                     <option key={e.id} value={e.id}>
-                      {wallClock(e.planned_local)} · {e.channel} {e.format} · {e.topic}
+                      {wallClock(e.planned_local)} · {placement(e)} · {e.topic}
                     </option>
                   ))}
                 </Select>
@@ -112,7 +122,7 @@ export default async function Studio({ params }: { params: Promise<{ org: string
               <Field id="key-messages" label="Key messages (optional)" hint="One per line.">
                 <Textarea id="key-messages" name="key_messages" rows={3} maxLength={5000} />
               </Field>
-              <Field id="cta" label="Call to action (optional)">
+              <Field id="cta" label="What readers should do (optional)" hint="A call to action, such as Book now.">
                 <Input id="cta" name="cta" maxLength={200} />
               </Field>
             </ActionForm>

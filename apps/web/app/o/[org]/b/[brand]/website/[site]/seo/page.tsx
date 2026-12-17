@@ -11,9 +11,9 @@ import { WRITER_ROLES } from "@/lib/sites";
 import { askSeo } from "../../actions";
 
 /**
- * SEO proposals for one site: the requests, newest first, and asking for new ones. The SEO
- * strategist proposes titles and descriptions from the audit, Search Console and Core Web
- * Vitals; a person accepts each into a site change draft.
+ * Search suggestions (SEO proposals) for one site: the requests, newest first, and asking
+ * for new ones. The SEO strategist suggests titles and descriptions from the health check,
+ * Google search data and page speed; a person accepts each into a site change draft.
  */
 export default async function SeoProposals({ params }: { params: Promise<{ org: string; brand: string; site: string }> }) {
   const { org, brand, site: siteId } = await params;
@@ -47,8 +47,8 @@ export default async function SeoProposals({ params }: { params: Promise<{ org: 
         </Link>
       </p>
       <PageHeader
-        title="SEO proposals"
-        description="The SEO strategist reads what the technical audit, Search Console and Core Web Vitals say about the site's pages and proposes new titles and descriptions. Nothing changes on the site: a proposal a person accepts becomes a site change draft, checked, reviewed and published like any other."
+        title="Search suggestions"
+        description="The SEO strategist reads what the health check, Google search data and page speed say about the site's pages and suggests new titles and descriptions for Google. Nothing changes on the site: a suggestion a person accepts becomes a draft change, checked, reviewed and published like any other."
       />
       {working ? <PollRefresh seconds={5} /> : null}
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
@@ -57,7 +57,7 @@ export default async function SeoProposals({ params }: { params: Promise<{ org: 
             Requests
           </h2>
           {asked.length === 0 ? (
-            <EmptyState title="No proposals yet">Requests and the strategist&rsquo;s proposals appear here, newest first.</EmptyState>
+            <EmptyState title="No suggestions yet">Requests and the strategist&rsquo;s suggestions appear here, newest first.</EmptyState>
           ) : (
             <ul className="flex flex-col gap-3">
               {asked.map((s) => (
@@ -81,25 +81,25 @@ export default async function SeoProposals({ params }: { params: Promise<{ org: 
 
         <Card role="region" aria-labelledby="ask" className="self-start">
           <h2 id="ask" className="mb-3 font-medium">
-            Ask for proposals
+            Ask for suggestions
           </h2>
           {!ready ? (
             <InlineAlert title="The SEO strategist is not active yet">
-              It needs a passing evaluation on a real model before it can propose changes. Until then, change pages from the
+              It needs to pass its tests on a real AI model before it can suggest changes. Until then, change pages from the
               site&rsquo;s page by hand.{" "}
               <Link href={`${base}/workforce/${STRATEGIST}`} className="text-accent hover:underline">
                 See the SEO strategist
               </Link>
             </InlineAlert>
           ) : site.mode !== "cms" ? (
-            <InlineAlert title="This site has no CMS account">A person changes its pages, so there is nothing to propose here.</InlineAlert>
+            <InlineAlert title="This site has no website editor connected">A person changes its pages, so there is nothing to suggest here.</InlineAlert>
           ) : !canAsk ? (
-            <p className="text-[13px] text-fg-muted">Owners, admins and marketers ask for proposals.</p>
+            <p className="text-[13px] text-fg-muted">Owners, admins and marketers ask for suggestions.</p>
           ) : (
             <ActionForm action={askSeo.bind(null, org, brand, siteId)} submitLabel="Ask the SEO strategist">
               <p className="text-[13px] text-fg-muted">
-                It looks at up to 10 pages: first those the audit found title or description issues on, then those Search
-                Console reads. Read the site or link a Search Console account first, so there is evidence.
+                It looks at up to 10 pages: first those the health check found title or description problems on, then
+                those with Google search data. Read the site or connect Google Search Console first, so there is evidence.
               </p>
             </ActionForm>
           )}

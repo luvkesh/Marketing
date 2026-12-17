@@ -76,7 +76,7 @@ describe("adaptation editor helpers", () => {
       "0 to 4 images; images as JPEG, GIF or PNG.",
     );
     expect(mediaRule(youtube)).toBe("1 video.");
-    expect(mediaRule({ channel: "email", format: "newsletter" } as Limits)).toBe("No media.");
+    expect(mediaRule({ channel: "email", format: "newsletter" } as Limits)).toBe("No pictures.");
   });
 });
 

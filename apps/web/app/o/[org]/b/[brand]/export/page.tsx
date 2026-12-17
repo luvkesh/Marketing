@@ -1,4 +1,4 @@
-import { Badge, Card, EmptyState, Field, InlineAlert, Input, PageHeader, Textarea } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader, Textarea } from "@mos/ui";
 
 import { ActionForm } from "@/components/action-form";
 import { PollRefresh } from "@/components/poll-refresh";
@@ -54,16 +54,18 @@ export default async function DataExportPage({
         <Card role="region" aria-label="New export" className="flex flex-col gap-3">
           <h2 className="font-medium">New export</h2>
           <p className="text-sm">
-            One ZIP file covering every brand: a <code>manifest.json</code> listing what is inside, and one JSON Lines file
-            per kind of record (brands, objectives, approvals, metrics, the audit log and so on), plus the members&apos;
-            names and email addresses.
+            One ZIP file with everything for every brand: goals, approvals, numbers, the activity history and so on, plus the
+            team&apos;s names and email addresses. You confirm it&apos;s you first, and the file can be downloaded for 7
+            days.
           </p>
-          <p className="text-[13px] text-fg-muted">
-            Not included: stored platform sign-ins and other secrets, which only work inside Marketing OS; search
-            indexes, which are rebuilt from your documents; and uploaded files themselves (their records and storage
-            names are included). Asking for an export needs a recent sign-in with a second factor. The file can be
-            downloaded for 7 days, and each download is recorded in the audit log.
-          </p>
+          <Disclosure label="What is in the file, and what is not" openLabel="Hide what is in the file">
+            <p className="mt-2 text-[13px] text-fg-muted">
+              Inside: a <code>manifest.json</code> listing the contents, and one JSON Lines file per kind of record. Not
+              included: saved platform sign-ins and other secrets, which only work inside the app; search indexes, which
+              are rebuilt from your documents; and the uploaded files themselves (their records and storage names are
+              included). Each download is recorded in the activity history.
+            </p>
+          </Disclosure>
           {busy ? (
             <p className="text-sm">An export is being made. You can ask for another once it is finished.</p>
           ) : (

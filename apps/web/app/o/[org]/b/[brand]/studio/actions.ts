@@ -128,13 +128,13 @@ export async function askCopywriter(org: string, brand: string, brief: string): 
   });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand), "layout");
-  return { ok: "The copywriter is writing. Its version appears here once it passes the checks." };
+  return { ok: "The AI copywriter is writing. Its version appears here once it passes the checks." };
 }
 
 type Move = "draft" | "in_qa" | "approved" | "rejected";
 const MOVED: Record<Move, string> = {
   draft: "Back to draft.",
-  in_qa: "Sent to QA.",
+  in_qa: "Sent for checking. The results show below.",
   approved: "Approved.",
   rejected: "Rejected.",
 };
@@ -316,5 +316,5 @@ export async function changePost(
   });
   if (result.error) return problemState(result.error);
   revalidatePublishing(org, brand, adaptation);
-  return { ok: "Asked. It goes through the Action Gateway now; this page shows when the platform confirms it." };
+  return { ok: "Asked. The app's safety checks look at it now; this page shows when the platform confirms it." };
 }

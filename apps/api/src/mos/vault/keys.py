@@ -186,3 +186,10 @@ def build_sealer(settings: "Settings") -> Sealer:
 def build_opener(settings: "Settings") -> Opener:
     """For the connector worker only (Semgrep rule ``mos-vault-open-only-in-worker``)."""
     return _keyring(settings)
+
+
+def build_secret_keyring(settings: "Settings") -> KmsKeyring | LocalKeyring:
+    """For the API: seals and opens the keys we make ourselves (``mos.vault.secrets``,
+    ADR-023). KMS lets the API unwrap only data keys whose encryption context names one of
+    those purposes, never a platform sign-in's."""
+    return _keyring(settings)

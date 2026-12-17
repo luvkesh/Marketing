@@ -62,10 +62,18 @@ def _nav() -> dict[str, list[str] | None]:
     return found
 
 
+# Brand pages that are not destinations: Ask is the chat itself, which the person is in.
+NOT_DESTINATIONS = frozenset({"ask"})
+
+
 def test_every_brand_page_is_a_destination_with_its_roles() -> None:
     nav = _nav()
     assert len(nav) >= 30
+    assert set(nav) >= NOT_DESTINATIONS
+    assert not NOT_DESTINATIONS & set(destinations.DESTINATIONS)
     for segment, roles in nav.items():
+        if segment in NOT_DESTINATIONS:
+            continue
         found = destinations.DESTINATIONS[segment]
         assert found.roles == (tuple(roles) if roles else None), segment
     pages = WEB / "app" / "o" / "[org]" / "b" / "[brand]"
@@ -151,8 +159,16 @@ def test_proposals_are_checked_against_the_catalogue() -> None:
     assert (link.proposal, link.link) == (None, ("budgets", budget, {"action": "budget.change"}))
     level = actions.check("autonomy.change", [("level", "5")], permissions_for("owner"))
     assert level.link == ("autonomy", None, {"action": "autonomy.change", "level": 5})
-    # The chat offers only what the person may confirm, never a step-up setting.
-    assert [a.key for a in actions.offered(viewer)] == []
+    # The chat offers only what the person may confirm, never a step-up setting: a viewer
+    # may read results, so may set up results reports and manage those (their kind's
+    # permission, ``analytics.read``), and nothing else.
+    assert [a.key for a in actions.offered(viewer)] == [
+        "schedule.results_report",
+        "schedule.pause",
+        "schedule.resume",
+        "schedule.remove",
+    ]
+    assert [a.key for a in actions.offered(frozenset({"brand.read"}))] == []
     offered = {a.key for a in actions.offered(permissions_for("owner"))}
     assert offered == {k for k, a in actions.ACTIONS.items() if not a.step_up}
 
@@ -635,7 +651,7 @@ async def test_a_reply_keeps_only_what_passes_the_catalogues(
 
 
 @pytest.mark.integration
-async def test_settings_are_links_and_a_viewer_is_offered_nothing(
+async def test_settings_are_links_and_a_viewer_is_offered_only_results_reports(
     client: AsyncClient, test_db: DbHandles
 ) -> None:
     t = await team(client, test_db)
@@ -654,7 +670,10 @@ async def test_settings_are_links_and_a_viewer_is_offered_nothing(
         }
     )
     row = await turn(test_db, t, reply_id, provider)
-    assert provider.inputs[0]["actions"] == []
+    assert [a["key"] for a in provider.inputs[0]["actions"]] == [
+        a.key for a in actions.offered(permissions_for("viewer"))
+    ]
+    assert all(a["key"].startswith("schedule.") for a in provider.inputs[0]["actions"])
     assert row["destination"] == {
         "key": "budgets",
         "record_id": None,

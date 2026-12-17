@@ -9493,6 +9493,144 @@
         "title": "DependencyStatus",
         "type": "object"
       },
+      "DetectIn": {
+        "additionalProperties": false,
+        "properties": {
+          "data_source_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Use one source when several report the brand's queries.",
+            "title": "Data Source Id"
+          },
+          "realm": {
+            "default": "live",
+            "enum": [
+              "live",
+              "demo",
+              "test"
+            ],
+            "title": "Realm",
+            "type": "string"
+          }
+        },
+        "title": "DetectIn",
+        "type": "object"
+      },
+      "DetectOut": {
+        "properties": {
+          "considered": {
+            "description": "Queries listed every day of the newer window with enough impressions.",
+            "title": "Considered",
+            "type": "integer"
+          },
+          "created": {
+            "items": {
+              "$ref": "#/components/schemas/TrendOut"
+            },
+            "title": "Created",
+            "type": "array"
+          },
+          "current_end": {
+            "format": "date",
+            "title": "Current End",
+            "type": "string"
+          },
+          "current_start": {
+            "format": "date",
+            "title": "Current Start",
+            "type": "string"
+          },
+          "data_source_id": {
+            "format": "uuid",
+            "title": "Data Source Id",
+            "type": "string"
+          },
+          "methodology": {
+            "title": "Methodology",
+            "type": "string"
+          },
+          "min_growth": {
+            "title": "Min Growth",
+            "type": "string"
+          },
+          "min_impressions": {
+            "title": "Min Impressions",
+            "type": "integer"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "partial": {
+            "description": "Of those, listed on only some days of the week before.",
+            "title": "Partial",
+            "type": "integer"
+          },
+          "previous_end": {
+            "format": "date",
+            "title": "Previous End",
+            "type": "string"
+          },
+          "previous_start": {
+            "format": "date",
+            "title": "Previous Start",
+            "type": "string"
+          },
+          "provisional": {
+            "title": "Provisional",
+            "type": "boolean"
+          },
+          "unchanged": {
+            "description": "Trends of this window already kept.",
+            "title": "Unchanged",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "data_source_id",
+          "current_start",
+          "current_end",
+          "previous_start",
+          "previous_end",
+          "provisional",
+          "considered",
+          "partial",
+          "created",
+          "unchanged",
+          "min_impressions",
+          "min_growth",
+          "methodology",
+          "notes"
+        ],
+        "title": "DetectOut",
+        "type": "object"
+      },
+      "DismissIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "DismissIn",
+        "type": "object"
+      },
       "DocumentLimits": {
         "properties": {
           "max_bytes": {
@@ -14655,6 +14793,14 @@
             "title": "Id",
             "type": "string"
           },
+          "kind": {
+            "enum": [
+              "topic",
+              "trend"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
           "objective_ids": {
             "items": {
               "format": "uuid",
@@ -14722,6 +14868,19 @@
             "title": "Topic",
             "type": "string"
           },
+          "trend_signal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The trend it was made from (kind trend).",
+            "title": "Trend Signal Id"
+          },
           "updated_at": {
             "format": "date-time",
             "title": "Updated At",
@@ -14730,6 +14889,8 @@
         },
         "required": [
           "id",
+          "kind",
+          "trend_signal_id",
           "topic",
           "description",
           "risks",
@@ -25554,6 +25715,287 @@
           "truncated"
         ],
         "title": "TranscriptOut",
+        "type": "object"
+      },
+      "TrendOpportunityIn": {
+        "additionalProperties": false,
+        "properties": {
+          "audience_fit": {
+            "anyOf": [
+              {
+                "maximum": 5.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audience Fit"
+          },
+          "audience_segment_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Audience Segment Ids",
+            "type": "array"
+          },
+          "effort": {
+            "anyOf": [
+              {
+                "maximum": 5.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effort"
+          },
+          "objective_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Objective Ids",
+            "type": "array"
+          },
+          "relevance": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "A person's judgment of how relevant the trend is to the brand, 0 to 1.",
+            "title": "Relevance"
+          },
+          "risk_level": {
+            "anyOf": [
+              {
+                "maximum": 5.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Level"
+          }
+        },
+        "required": [
+          "relevance"
+        ],
+        "title": "TrendOpportunityIn",
+        "type": "object"
+      },
+      "TrendOut": {
+        "properties": {
+          "clicks": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Clicks in the newer window.",
+            "title": "Clicks"
+          },
+          "computed_at": {
+            "format": "date-time",
+            "title": "Computed At",
+            "type": "string"
+          },
+          "current_days": {
+            "description": "Days of the newer window the source listed it.",
+            "title": "Current Days",
+            "type": "integer"
+          },
+          "current_end": {
+            "format": "date",
+            "title": "Current End",
+            "type": "string"
+          },
+          "current_start": {
+            "format": "date",
+            "title": "Current Start",
+            "type": "string"
+          },
+          "current_value": {
+            "title": "Current Value",
+            "type": "integer"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "data_source_id": {
+            "format": "uuid",
+            "title": "Data Source Id",
+            "type": "string"
+          },
+          "evidence": {
+            "description": "The numbers it rests on, in words.",
+            "title": "Evidence",
+            "type": "string"
+          },
+          "growth": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "(current - previous) / previous; 1.25 is +125%.",
+            "title": "Growth"
+          },
+          "growth_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why growth is unavailable.",
+            "title": "Growth Reason"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "rising",
+              "emerging"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "measure": {
+            "const": "impressions",
+            "title": "Measure",
+            "type": "string"
+          },
+          "methodology": {
+            "title": "Methodology",
+            "type": "string"
+          },
+          "previous_clicks": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Clicks"
+          },
+          "previous_days": {
+            "title": "Previous Days",
+            "type": "integer"
+          },
+          "previous_end": {
+            "format": "date",
+            "title": "Previous End",
+            "type": "string"
+          },
+          "previous_start": {
+            "format": "date",
+            "title": "Previous Start",
+            "type": "string"
+          },
+          "previous_value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null: not listed in the previous window, which is not zero.",
+            "title": "Previous Value"
+          },
+          "provisional": {
+            "description": "The source may still revise these numbers.",
+            "title": "Provisional",
+            "type": "boolean"
+          },
+          "source": {
+            "const": "search_console",
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "new",
+              "dismissed",
+              "used"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "status_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status Reason"
+          },
+          "term": {
+            "title": "Term",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "data_source_id",
+          "term",
+          "kind",
+          "measure",
+          "current_start",
+          "current_end",
+          "previous_start",
+          "previous_end",
+          "current_value",
+          "current_days",
+          "previous_value",
+          "previous_days",
+          "growth",
+          "growth_reason",
+          "clicks",
+          "previous_clicks",
+          "provisional",
+          "methodology",
+          "status",
+          "status_reason",
+          "data_realm",
+          "computed_at",
+          "evidence"
+        ],
+        "title": "TrendOut",
         "type": "object"
       },
       "TriageOut": {
@@ -49446,6 +49888,396 @@
         "summary": "Suppress",
         "tags": [
           "contacts"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/trends": {
+      "get": {
+        "description": "Newest window first, then by the newer window's impressions.",
+        "operationId": "list_trends_api_v1_orgs__org_id__brands__brand_id__trends_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "new",
+                    "dismissed",
+                    "used"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TrendOut"
+                  },
+                  "title": "Response List Trends Api V1 Orgs  Org Id  Brands  Brand Id  Trends Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Trends",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/trends/detect": {
+      "post": {
+        "description": "Compares the newest two weeks of the brand's Search Console queries (409\n``not_enough_days`` without rows on each of the 14 days). Kept once per window.",
+        "operationId": "detect_trends_api_v1_orgs__org_id__brands__brand_id__trends_detect_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DetectIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Detect Trends",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/trends/{trend_id}": {
+      "get": {
+        "operationId": "get_trend_api_v1_orgs__org_id__brands__brand_id__trends__trend_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trend_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trend Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Trend",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/trends/{trend_id}/dismiss": {
+      "post": {
+        "operationId": "dismiss_trend_api_v1_orgs__org_id__brands__brand_id__trends__trend_id__dismiss_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trend_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trend Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DismissIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dismiss Trend",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/trends/{trend_id}/opportunity": {
+      "post": {
+        "description": "Cites the trend as research (a source and a finding) and makes a ``trend``\nopportunity linked to that finding; the trend becomes ``used``.",
+        "operationId": "opportunity_from_trend_api_v1_orgs__org_id__brands__brand_id__trends__trend_id__opportunity_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trend_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trend Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrendOpportunityIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpportunityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Opportunity From Trend",
+        "tags": [
+          "opportunities"
         ]
       }
     },

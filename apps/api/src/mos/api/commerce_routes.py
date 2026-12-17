@@ -12,17 +12,22 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.api.deps import BrandScope, Maker, RecentSignIn, brand_scope
+from mos.audit import service as audit
 from mos.commerce import api as commerce
-from mos.commerce import keys
+from mos.commerce import demo, imports, keys
 from mos.core.db import tenant_session
 from mos.core.errors import ProblemError, not_found
+from mos.tenancy.models import Brand
 from mos.vault.secrets import Keyring, SecretStatus
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["commerce"])
 ManageKeys = Annotated[BrandScope, Depends(brand_scope("ingestion_keys.manage"))]
 SeeKeys = Annotated[BrandScope, Depends(brand_scope("data.manage"))]
+Manage = Annotated[BrandScope, Depends(brand_scope("data.manage"))]
 Read = Annotated[BrandScope, Depends(brand_scope("analytics.read"))]
 Realm = Literal["live", "demo"]
 MAX_WINDOW = timedelta(days=400)
@@ -259,4 +264,123 @@ async def first_party_revenue(
         "classification": "measured" if rows else "unavailable",
         "reason": None if rows else "no first-party orders in this window",
         "by_currency": [r.__dict__ for r in rows],
+    }
+
+
+class SalesImportIn(BaseModel):
+    kind: Literal["orders", "conversions"]
+    csv: str = Field(min_length=1, max_length=imports.MAX_BYTES)
+    time_zone: str | None = Field(
+        default=None,
+        max_length=64,
+        description="For times without a zone; the brand's time zone when not given.",
+    )
+    default_calling_code: str = Field(default="91", pattern=r"^[1-9][0-9]{0,2}$")
+
+
+class SalesRowProblemOut(BaseModel):
+    line: int
+    reason: str
+
+
+class SalesImportOut(BaseModel):
+    kind: Literal["orders", "conversions"]
+    rows: int
+    created: int
+    duplicate: int = Field(description="Already received: nothing changed.")
+    updated: int = Field(description="Orders that gained refunds.")
+    refunds_added: int
+    invalid: list[SalesRowProblemOut] = Field(description="The first 100 rows refused, by line.")
+    invalid_count: int
+    ignored_columns: list[str]
+
+
+class SampleOrdersIn(BaseModel):
+    days: int = Field(default=90, ge=1, le=demo.MAX_DAYS)
+
+
+class SampleOrdersOut(BaseModel):
+    data_realm: Literal["demo"] = "demo"
+    orders_created: int
+    conversions_created: int
+    already_there: int
+
+
+async def _time_zone(session: AsyncSession, brand_id: UUID) -> str:
+    zone = await session.scalar(select(Brand.timezone).where(Brand.id == brand_id))
+    return zone or "UTC"
+
+
+@router.post("/orders/import", response_model=SalesImportOut)
+async def import_orders(body: SalesImportIn, scope: Manage, request: Request, maker: Maker) -> Any:
+    """Orders or conversions from a CSV file, each once by its id: the same file twice
+    changes nothing. Rows that cannot be read are listed by line."""
+    keyring: Keyring = request.app.state.secret_keyring
+    async with tenant_session(scope.ctx, maker) as session:
+        zone = body.time_zone or await _time_zone(session, scope.brand_id)
+        result = await imports.run(
+            session,
+            scope.ctx,
+            keyring,
+            scope.brand_id,
+            body.kind,
+            body.csv,
+            time_zone=zone,
+            default_calling_code=body.default_calling_code,
+            now=datetime.now(UTC),
+        )
+        await audit.record(
+            session,
+            scope.ctx,
+            "commerce.imported",
+            "brand",
+            scope.brand_id,
+            {
+                "kind": body.kind,
+                "rows": result.rows,
+                "created": result.created,
+                "duplicate": result.duplicate,
+                "updated": result.updated,
+                "refunds_added": result.refunds_added,
+                "invalid": result.invalid_count,
+                "ids": [str(i) for i in result.ids[:200]],
+            },
+        )
+    return {
+        **{k: v for k, v in result.__dict__.items() if k not in ("ids", "invalid")},
+        "invalid": [{"line": p.line, "reason": p.reason} for p in result.invalid],
+    }
+
+
+@router.post("/orders/demo", response_model=SampleOrdersOut)
+async def seed_demo_orders(
+    body: SampleOrdersIn, scope: Manage, request: Request, maker: Maker
+) -> Any:
+    """Sample orders and leads for the days before today, in the demo realm only (badged,
+    never added to live numbers). Seeding again makes the same ones and changes nothing."""
+    keyring: Keyring = request.app.state.secret_keyring
+    async with tenant_session(scope.ctx, maker) as session:
+        zone = await _time_zone(session, scope.brand_id)
+        seeded = await demo.seed(
+            session,
+            scope.ctx,
+            keyring,
+            scope.brand_id,
+            days=body.days,
+            time_zone=zone,
+            now=datetime.now(UTC),
+        )
+        orders, leads = seeded.orders.summary(), seeded.conversions.summary()
+        await audit.record(
+            session,
+            scope.ctx,
+            "commerce.demo_seeded",
+            "brand",
+            scope.brand_id,
+            {"days": body.days, "orders": orders, "conversions": leads},
+        )
+    return {
+        "orders_created": orders["created"],
+        "conversions_created": leads["created"],
+        "already_there": orders["duplicate"] + leads["duplicate"],
     }

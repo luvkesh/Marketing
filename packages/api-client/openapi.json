@@ -279,7 +279,7 @@
           "policy_dry_run": {
             "description": "What dry-run policy rules would have done; never applied.",
             "items": {
-              "$ref": "#/components/schemas/ReasonOut"
+              "$ref": "#/components/schemas/mos__api__governance_routes__ReasonOut"
             },
             "title": "Policy Dry Run",
             "type": "array"
@@ -290,7 +290,7 @@
           },
           "reasons": {
             "items": {
-              "$ref": "#/components/schemas/ReasonOut"
+              "$ref": "#/components/schemas/mos__api__governance_routes__ReasonOut"
             },
             "title": "Reasons",
             "type": "array"
@@ -1897,7 +1897,7 @@
           },
           "reasons": {
             "items": {
-              "$ref": "#/components/schemas/ReasonOut"
+              "$ref": "#/components/schemas/mos__api__governance_routes__ReasonOut"
             },
             "title": "Reasons",
             "type": "array"
@@ -6828,6 +6828,123 @@
           "last_read_at"
         ],
         "title": "CampaignSpendOut",
+        "type": "object"
+      },
+      "CandidateOut": {
+        "properties": {
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "floors": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/FloorOut"
+            },
+            "title": "Floors",
+            "type": "array"
+          },
+          "kpis": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/KpiScoreOut"
+            },
+            "title": "Kpis",
+            "type": "array"
+          },
+          "multiplier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Multiplier"
+          },
+          "name": {
+            "enum": [
+              "keep",
+              "scale_down",
+              "scale_up",
+              "pause",
+              "swap"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Weighted standard errors; keep is 0.",
+            "title": "Score"
+          },
+          "spend_per_day_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spend Per Day Minor"
+          },
+          "status": {
+            "description": "excluded: past a floor; skipped: not possible (a swap without ad sets).",
+            "enum": [
+              "scored",
+              "excluded",
+              "skipped"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "weight_covered": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The share of the objective weights it could be scored on.",
+            "title": "Weight Covered"
+          }
+        },
+        "required": [
+          "name",
+          "status",
+          "score",
+          "reason"
+        ],
+        "title": "CandidateOut",
         "type": "object"
       },
       "ChainReportOut": {
@@ -12328,6 +12445,71 @@
         "title": "FindingOut",
         "type": "object"
       },
+      "FloorOut": {
+        "properties": {
+          "expected": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected"
+          },
+          "floor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floor"
+          },
+          "kpi_key": {
+            "title": "Kpi Key",
+            "type": "string"
+          },
+          "objective_id": {
+            "title": "Objective Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "kept",
+              "breached",
+              "not_applicable",
+              "not_checked"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "objective_id",
+          "kpi_key",
+          "floor",
+          "expected",
+          "status",
+          "reason"
+        ],
+        "title": "FloorOut",
+        "type": "object"
+      },
       "FollowUpOut": {
         "properties": {
           "action_request_id": {
@@ -13711,6 +13893,89 @@
           "notes"
         ],
         "title": "KpiOut",
+        "type": "object"
+      },
+      "KpiScoreOut": {
+        "properties": {
+          "change": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Expected change from keeping it as it is.",
+            "title": "Change"
+          },
+          "expected": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Per day: calculated for keep (the campaign's own average), forecast for the others; money in minor units."
+          },
+          "kpi_key": {
+            "title": "Kpi Key",
+            "type": "string"
+          },
+          "objective_id": {
+            "title": "Objective Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "relative_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relative Error"
+          },
+          "status": {
+            "description": "not_applicable: a rate when nothing would be delivered (a pause).",
+            "enum": [
+              "scored",
+              "unavailable",
+              "not_applicable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "z": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The change in standard errors, better positive.",
+            "title": "Z"
+          }
+        },
+        "required": [
+          "objective_id",
+          "kpi_key",
+          "status",
+          "expected",
+          "change",
+          "z",
+          "reason"
+        ],
+        "title": "KpiScoreOut",
         "type": "object"
       },
       "LabRunIn": {
@@ -17171,6 +17436,200 @@
           "rescored"
         ],
         "title": "OpportunityWeightsSaved",
+        "type": "object"
+      },
+      "OptimizationDecisionOut": {
+        "properties": {
+          "action_request_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action Request Id"
+          },
+          "ad_campaign_id": {
+            "format": "uuid",
+            "title": "Ad Campaign Id",
+            "type": "string"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateOut"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "challenger": {
+            "anyOf": [
+              {
+                "enum": [
+                  "keep",
+                  "scale_down",
+                  "scale_up",
+                  "pause",
+                  "swap"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The candidate that beat keep by the margin this time.",
+            "title": "Challenger"
+          },
+          "chosen": {
+            "anyOf": [
+              {
+                "enum": [
+                  "keep",
+                  "scale_down",
+                  "scale_up",
+                  "pause",
+                  "swap"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chosen"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "data_refs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Data Refs",
+            "type": "array"
+          },
+          "evaluated_at": {
+            "format": "date-time",
+            "title": "Evaluated At",
+            "type": "string"
+          },
+          "evaluated_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evaluated By"
+          },
+          "expected_outcome": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Outcome"
+          },
+          "gate": {
+            "$ref": "#/components/schemas/GateOut"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "insufficient_data",
+              "hold",
+              "change"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "method_versions": {
+            "additionalProperties": true,
+            "title": "Method Versions",
+            "type": "object"
+          },
+          "observed_outcome": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed Outcome"
+          },
+          "rationale": {
+            "title": "Rationale",
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/mos__api__optimization_routes__ReasonOut"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "streak": {
+            "description": "Evaluations in a row the challenger has won.",
+            "title": "Streak",
+            "type": "integer"
+          },
+          "weights_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weights Version"
+          }
+        },
+        "required": [
+          "id",
+          "ad_campaign_id",
+          "kind",
+          "status",
+          "candidates",
+          "chosen",
+          "challenger",
+          "streak",
+          "rationale",
+          "reasons",
+          "data_refs",
+          "weights_version",
+          "gate",
+          "method_versions",
+          "expected_outcome",
+          "observed_outcome",
+          "action_request_id",
+          "data_realm",
+          "evaluated_at",
+          "evaluated_by"
+        ],
+        "title": "OptimizationDecisionOut",
         "type": "object"
       },
       "OrderBody": {
@@ -20691,29 +21150,6 @@
         "title": "ReadinessReport",
         "type": "object"
       },
-      "ReasonOut": {
-        "properties": {
-          "code": {
-            "title": "Code",
-            "type": "string"
-          },
-          "message": {
-            "title": "Message",
-            "type": "string"
-          },
-          "step": {
-            "title": "Step",
-            "type": "string"
-          }
-        },
-        "required": [
-          "step",
-          "code",
-          "message"
-        ],
-        "title": "ReasonOut",
-        "type": "object"
-      },
       "ReceivedOut": {
         "properties": {
           "created": {
@@ -23799,6 +24235,175 @@
           "tasks"
         ],
         "title": "RunSummaryOut",
+        "type": "object"
+      },
+      "SalesImportIn": {
+        "properties": {
+          "csv": {
+            "maxLength": 2000000,
+            "minLength": 1,
+            "title": "Csv",
+            "type": "string"
+          },
+          "default_calling_code": {
+            "default": "91",
+            "pattern": "^[1-9][0-9]{0,2}$",
+            "title": "Default Calling Code",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "orders",
+              "conversions"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "time_zone": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For times without a zone; the brand's time zone when not given.",
+            "title": "Time Zone"
+          }
+        },
+        "required": [
+          "kind",
+          "csv"
+        ],
+        "title": "SalesImportIn",
+        "type": "object"
+      },
+      "SalesImportOut": {
+        "properties": {
+          "created": {
+            "title": "Created",
+            "type": "integer"
+          },
+          "duplicate": {
+            "description": "Already received: nothing changed.",
+            "title": "Duplicate",
+            "type": "integer"
+          },
+          "ignored_columns": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Ignored Columns",
+            "type": "array"
+          },
+          "invalid": {
+            "description": "The first 100 rows refused, by line.",
+            "items": {
+              "$ref": "#/components/schemas/SalesRowProblemOut"
+            },
+            "title": "Invalid",
+            "type": "array"
+          },
+          "invalid_count": {
+            "title": "Invalid Count",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "orders",
+              "conversions"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "refunds_added": {
+            "title": "Refunds Added",
+            "type": "integer"
+          },
+          "rows": {
+            "title": "Rows",
+            "type": "integer"
+          },
+          "updated": {
+            "description": "Orders that gained refunds.",
+            "title": "Updated",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "rows",
+          "created",
+          "duplicate",
+          "updated",
+          "refunds_added",
+          "invalid",
+          "invalid_count",
+          "ignored_columns"
+        ],
+        "title": "SalesImportOut",
+        "type": "object"
+      },
+      "SalesRowProblemOut": {
+        "properties": {
+          "line": {
+            "title": "Line",
+            "type": "integer"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line",
+          "reason"
+        ],
+        "title": "SalesRowProblemOut",
+        "type": "object"
+      },
+      "SampleOrdersIn": {
+        "properties": {
+          "days": {
+            "default": 90,
+            "maximum": 180.0,
+            "minimum": 1.0,
+            "title": "Days",
+            "type": "integer"
+          }
+        },
+        "title": "SampleOrdersIn",
+        "type": "object"
+      },
+      "SampleOrdersOut": {
+        "properties": {
+          "already_there": {
+            "title": "Already There",
+            "type": "integer"
+          },
+          "conversions_created": {
+            "title": "Conversions Created",
+            "type": "integer"
+          },
+          "data_realm": {
+            "const": "demo",
+            "default": "demo",
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "orders_created": {
+            "title": "Orders Created",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "orders_created",
+          "conversions_created",
+          "already_there"
+        ],
+        "title": "SampleOrdersOut",
         "type": "object"
       },
       "ScheduledTaskDetailOut": {
@@ -31639,6 +32244,29 @@
         "title": "DecisionIn",
         "type": "object"
       },
+      "mos__api__governance_routes__ReasonOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step",
+          "code",
+          "message"
+        ],
+        "title": "ReasonOut",
+        "type": "object"
+      },
       "mos__api__knowledge_routes__DecisionIn": {
         "properties": {
           "accept": {
@@ -31891,6 +32519,24 @@
           "kpi_version"
         ],
         "title": "TargetOut",
+        "type": "object"
+      },
+      "mos__api__optimization_routes__ReasonOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ReasonOut",
         "type": "object"
       },
       "mos__api__optimization_routes__ThresholdsOut": {
@@ -33795,6 +34441,75 @@
         "summary": "Launch Ad Campaign",
         "tags": [
           "ads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/optimization-decisions": {
+      "post": {
+        "description": "Evaluate the campaign now and store the decision. It only proposes (nothing is\nasked of the gateway): ``insufficient_data`` when the gate fails, otherwise ``hold`` or\n``change`` with the candidates' scores. 409 ``campaign_not_running``.",
+        "operationId": "evaluate_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__optimization_decisions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptimizationDecisionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Evaluate Ad Campaign",
+        "tags": [
+          "optimization"
         ]
       }
     },
@@ -48150,6 +48865,166 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/optimization-decisions": {
+      "get": {
+        "description": "The brand's optimization decisions, newest first.",
+        "operationId": "list_optimization_decisions_api_v1_orgs__org_id__brands__brand_id__optimization_decisions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ad_campaign_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ad Campaign Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OptimizationDecisionOut"
+                  },
+                  "title": "Response List Optimization Decisions Api V1 Orgs  Org Id  Brands  Brand Id  Optimization Decisions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Optimization Decisions",
+        "tags": [
+          "optimization"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/optimization-decisions/{decision_id}": {
+      "get": {
+        "operationId": "get_optimization_decision_api_v1_orgs__org_id__brands__brand_id__optimization_decisions__decision_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "decision_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Decision Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptimizationDecisionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Optimization Decision",
+        "tags": [
+          "optimization"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/orders": {
       "get": {
         "description": "Orders in the window, newest first.",
@@ -48272,6 +49147,144 @@
           }
         ],
         "summary": "List Orders",
+        "tags": [
+          "commerce"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/orders/demo": {
+      "post": {
+        "description": "Sample orders and leads for the days before today, in the demo realm only (badged,\nnever added to live numbers). Seeding again makes the same ones and changes nothing.",
+        "operationId": "seed_demo_orders_api_v1_orgs__org_id__brands__brand_id__orders_demo_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SampleOrdersIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SampleOrdersOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Seed Demo Orders",
+        "tags": [
+          "commerce"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/orders/import": {
+      "post": {
+        "description": "Orders or conversions from a CSV file, each once by its id: the same file twice\nchanges nothing. Rows that cannot be read are listed by line.",
+        "operationId": "import_orders_api_v1_orgs__org_id__brands__brand_id__orders_import_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SalesImportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesImportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Import Orders",
         "tags": [
           "commerce"
         ]

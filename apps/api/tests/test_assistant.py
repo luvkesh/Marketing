@@ -61,10 +61,18 @@ def _nav() -> dict[str, list[str] | None]:
     return found
 
 
+# Brand pages that are not destinations: Ask is the chat itself, which the person is in.
+NOT_DESTINATIONS = frozenset({"ask"})
+
+
 def test_every_brand_page_is_a_destination_with_its_roles() -> None:
     nav = _nav()
     assert len(nav) >= 30
+    assert set(nav) >= NOT_DESTINATIONS
+    assert not NOT_DESTINATIONS & set(destinations.DESTINATIONS)
     for segment, roles in nav.items():
+        if segment in NOT_DESTINATIONS:
+            continue
         found = destinations.DESTINATIONS[segment]
         assert found.roles == (tuple(roles) if roles else None), segment
     pages = WEB / "app" / "o" / "[org]" / "b" / "[brand]"

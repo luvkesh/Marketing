@@ -1,0 +1,154 @@
+"use client";
+
+import { Badge, Button, Kbd, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@mos/ui";
+import { MessagesSquare, Plus, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+
+import { AssistantChat } from "@/components/assistant-chat";
+import { assistantShortcut, type ConversationDetail, pagePath } from "@/lib/assistant";
+
+const noSubscription = () => () => {};
+
+function stored(key: string): string | null {
+  try {
+    return window.sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function store(key: string, id: string | null) {
+  try {
+    if (id) window.sessionStorage.setItem(key, id);
+    else window.sessionStorage.removeItem(key);
+  } catch {
+    // Private windows may refuse storage; the chat still works until the tab closes.
+  }
+}
+
+/**
+ * The assistant on every brand page (docs/UI_UX_DESIGN_SYSTEM.md §3): "Ask" in the top bar,
+ * or ⌘J / Ctrl J, opens a panel from the right with the chat. The conversation stays while
+ * the person moves between pages and in this browser tab; "New conversation" starts afresh.
+ */
+export function AssistantDrawer({ base, demo }: { base: string; demo: boolean }) {
+  const [, , org = "", , brand = ""] = base.split("/");
+  const key = `mos.assistant.${brand}`;
+  const pathname = usePathname();
+  const inputId = useId();
+  const [open, setOpen] = useState(false);
+  const [conversation, setConversation] = useState<ConversationDetail | null>(null);
+  const shortcut = useSyncExternalStore(
+    noSubscription,
+    () => assistantShortcut(navigator.platform),
+    () => "Ctrl J",
+  );
+
+  const remember = (next: ConversationDetail | null) => {
+    setConversation(next);
+    store(key, next?.id ?? null);
+  };
+
+  /** The conversation this tab had open, read again when the panel opens after a reload. */
+  const restore = async () => {
+    const id = conversation ? null : stored(key);
+    if (!id) return;
+    try {
+      const response = await fetch(`${base}/ask/conversations/${id}`, { cache: "no-store" });
+      if (response.ok) {
+        const found = (await response.json()) as ConversationDetail;
+        setConversation((current) => current ?? found);
+      } else if (response.status === 404) {
+        store(key, null);
+      }
+    } catch {
+      // Starts empty; the person can open Ask for earlier conversations.
+    }
+  };
+
+  const change = (next: boolean) => {
+    setOpen(next);
+    if (next) void restore();
+  };
+
+  const toggle = useRef(() => {});
+  useEffect(() => {
+    toggle.current = () => change(!open);
+  });
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "j") {
+        event.preventDefault();
+        toggle.current();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const focusInput = () => document.getElementById(inputId)?.focus();
+
+  return (
+    <Sheet open={open} onOpenChange={change}>
+      <SheetTrigger asChild>
+        <Button type="button" variant="ghost" size="sm" className="gap-1.5" aria-keyshortcuts="Control+J Meta+J">
+          <Sparkles aria-hidden="true" />
+          Ask
+          <Kbd aria-hidden="true" className="hidden md:inline-flex">
+            {shortcut}
+          </Kbd>
+        </Button>
+      </SheetTrigger>
+      <SheetContent
+        side="right"
+        closeLabel="Close Ask"
+        className="gap-0 overflow-hidden p-0 sm:w-[30rem]"
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          focusInput();
+        }}
+      >
+        <SheetHeader className="gap-2 border-b border-border pb-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <SheetTitle>Ask</SheetTitle>
+            {demo ? <Badge tone="warning">Demo data</Badge> : null}
+          </div>
+          <SheetDescription>Ask about your marketing in plain words, or say what you need.</SheetDescription>
+          <div className="mt-1 flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              disabled={!conversation}
+              onClick={() => {
+                remember(null);
+                focusInput();
+              }}
+            >
+              <Plus aria-hidden="true" />
+              New conversation
+            </Button>
+            <Button asChild variant="ghost" size="sm">
+              <Link href={`${base}/ask`} onClick={() => setOpen(false)}>
+                <MessagesSquare aria-hidden="true" />
+                All conversations
+              </Link>
+            </Button>
+          </div>
+        </SheetHeader>
+        <AssistantChat
+          base={base}
+          org={org}
+          brand={brand}
+          page={pagePath(pathname, base)}
+          conversation={conversation?.brand_id === brand ? conversation : null}
+          onConversation={remember}
+          onNavigate={() => setOpen(false)}
+          inputId={inputId}
+        />
+      </SheetContent>
+    </Sheet>
+  );
+}

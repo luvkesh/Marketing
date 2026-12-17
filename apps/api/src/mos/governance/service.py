@@ -20,7 +20,7 @@ from mos.budget import exposure as spend
 from mos.budget import ledger
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
-from mos.governance import approvals, autonomy, policy, policy_store
+from mos.governance import approvals, autonomy, demotion, policy, policy_store
 from mos.governance.catalog import ACTION_TYPES, DEPARTMENTS
 from mos.governance.gateway import (
     Facts,
@@ -654,6 +654,25 @@ async def submit(
             ),
         },
     )
+    if (
+        requester.type == "agent"
+        and verdict.decision == "deny"
+        and verdict.reasons[-1].step == "policy"
+    ):
+        # A policy incident (AUTONOMY_POLICY.md §7): the agent asked for what a deny rule
+        # forbids. Autonomy there drops one level, once for this request.
+        rules_hit = ", ".join(r.code for r in verdict.reasons if r.step == "policy")
+        await demotion.demote(
+            session,
+            ctx.org_id,
+            req.brand_id,
+            demotion.Trigger(
+                "policy_incident",
+                f"action_request:{row.id}",
+                f"{requester.ref} asked for {req.action_type}, which policy denies ({rules_hit})",
+            ),
+            [demotion.Place(req.department, req.channel, req.action_type)],
+        )
     return Submitted(row, replayed=False)
 
 

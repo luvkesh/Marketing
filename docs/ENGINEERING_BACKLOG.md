@@ -558,7 +558,7 @@ The ground rules stay the same:
 ### EX.5 Scheduled tasks and saved reports
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| X.5.1 | `mos.scheduled_tasks`: a results summary, a check for rising searches or a research question, daily, weekly or monthly at a time in a time zone, run as the person who set it up; saved results reports keep each KPI's `MetricValue` (PR #254) | L | — | a run happens once per due time; a person who lost access pauses the task |
+| X.5.1 | **Built (2026-12-17, PR #254, migration 0102):** `mos.scheduled_tasks`: a results summary, a check for rising searches or a research question, daily, weekly or monthly at a time in a time zone, run as the person who set it up; saved results reports keep each KPI's `MetricValue` | L | — | a run happens once per due time; a person who lost access pauses the task |
 | X.5.2 | Scheduled tasks and Saved reports pages (PR #267) | M | X.5.1, X.2.1 | browser test: set up, run now, open the report, pause, resume, remove |
 
 ## Phases 3–9 (epic level)

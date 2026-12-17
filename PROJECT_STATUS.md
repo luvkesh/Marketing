@@ -1197,6 +1197,13 @@ Last updated: 2026-12-17 · Current phase: **P7 Paid & commercial (planned 2026-
   - Still to do for 1.1.3: SAST (Semgrep), container image build and scan. 1.1.4 (staging IaC), 1.1.5 (observability) come next.
 - Decisions recorded 2026-12-12: OD-01, OD-05, OD-09, OD-10, OD-15 decided. OD-06 (login provider) awaiting choice.
 - Aertrip review of Phase 0 documents and the open decisions below.
+- P6 PR "Amazon SES connector" (backlog 6.5.5, OD-12): `mos.connectors.amazon_ses`, built from the AWS pages and botocore's SES v2 service model (README lists them, read 2026-12-17).
+  - Account ID `<region>:<sending domain>:<configuration set>`; calls use the process's own AWS role (nothing in the vault, nothing for agents); the domain identity and the configuration set must carry the tag `mos-organization=<organization id>`, checked before every read and send.
+  - Sending: one `SendEmail` per recipient with our own one-click unsubscribe headers (`ListManagementOptions` not used: it needs SES contact lists), the configuration set and message tags (key, campaign, organization); the client never retries; a lost answer is `unknown`, never resent, settled by its events; the 24-hour quota and send rate read before each batch.
+  - Sending domain ready when SES has it verified with Easy DKIM and a custom MAIL FROM domain (SPF) and DNS has a DMARC record (dnspython).
+  - Events: the configuration set's SNS destination into an SQS queue named like it; the sync reads delivery, bounce and complaint records as `EmailEvent` (other kinds counted only, never an address kept) and deletes them only once stored (new `SyncResult.acknowledge`).
+  - Verified: `tests/test_amazon_ses.py` (15: the kit's `check_email`; exact SendEmail request; quota, throttling, lost answers, refusals; another organization's domain refused; domain records; the queue read, kept and deleted once acknowledged, on a local fake SQS). Stubber checks every SES request and answer against botocore's model.
+  - Not done: connecting an account (next PR: connect without a sign-in, calling `acknowledge` after the sync is stored), numbers per campaign for live SES, a run against a real AWS account. Owner must supply: the AWS account and IAM permissions, the sending domain's DNS (DKIM, MAIL FROM, DMARC), production access, the configuration set with its SNS topic and SQS queue (README "What the owner sets up").
 
 ## Outstanding
 - P1 still to build: applying the staging stack (needs AWS access, domain, login provider, and the provider's admin audience for operators; it also wires the relay, purge, platform and auditor role logins and runs `schedules-bootstrap`).

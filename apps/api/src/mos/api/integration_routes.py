@@ -71,10 +71,16 @@ class ConnectorOut(BaseModel):
     actions: list[str]
     unavailable_markets: list[str]
     sign_in: str | None = Field(
-        description="The provider a person signs in with to connect it (None: simulated)."
+        description=(
+            "The provider a person signs in with to connect it (None: simulated, or reached "
+            "with the deployment's own cloud role)."
+        )
     )
     connectable: bool = Field(
-        description="True when it can be connected here: simulated, or its sign-in is set up."
+        description=(
+            "True when it can be connected here: simulated, reached with the deployment's "
+            "own cloud role, or its sign-in is set up."
+        )
     )
     web_vitals: bool = Field(
         False, description="It reads a site's Core Web Vitals (connected from the site)."
@@ -97,7 +103,7 @@ async def list_connectors(ctx: OrgRead, deps: SignIns) -> list[ConnectorOut]:
             actions=list(p.actions),
             unavailable_markets=list(p.unavailable_markets),
             sign_in=p.oauth_provider,
-            connectable=p.simulated or p.oauth_provider in deps.apps,
+            connectable=p.simulated or p.deployment_access or p.oauth_provider in deps.apps,
             web_vitals=p.web_vitals is not None,
             page_numbers=p.page_numbers is not None,
         )
@@ -256,6 +262,8 @@ async def sync(
             await email_events.ingest(session, s.ctx, row, outcome.email_events)
         if outcome.ingest is not None and outcome.whatsapp_templates is not None:
             await whatsapp_templates.mirror(session, s.ctx, row, outcome.whatsapp_templates)
+    # Committed: the platform may drop what it handed over.
+    await service.acknowledged(outcome)
     if outcome.problem is not None:
         raise outcome.problem
     assert outcome.ingest is not None  # noqa: S101 (set when there is no problem)

@@ -5,8 +5,8 @@ usage as ``usage_meter@1`` computed it from the ledgers, with each ledger's row 
 digest and the sha256 of the canonical inputs. Append-only for the app (SELECT, INSERT).
 Expand only.
 
-Revision ID: 0117
-Revises: 0116
+Revision ID: 0125
+Revises: 0117
 """
 
 import sqlalchemy as sa
@@ -15,8 +15,8 @@ from sqlalchemy.dialects import postgresql
 
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
-revision = "0117"
-down_revision = "0116"
+revision = "0125"
+down_revision = "0117"
 branch_labels = None
 depends_on = None
 

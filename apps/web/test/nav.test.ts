@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { waitingLabel } from "@/components/app-shell";
 import { groupOf, NAV, NAV_GROUPS, segmentOf, visibleNav } from "@/lib/nav";
-import { isOpen, parseChoices } from "@/lib/nav-state";
+import { cookieValue, isOpen, parseChoices } from "@/lib/nav-state";
 
 const pages = fileURLToPath(new URL("../app/o/[org]/b/[brand]/", import.meta.url));
 
@@ -64,6 +64,16 @@ describe("navigation", () => {
     expect(parseChoices('{"plan":true,"create":false,"bad":"x"}')).toEqual({ plan: true, create: false });
     expect(parseChoices("not json")).toEqual({});
     expect(parseChoices("[1]")).toEqual({});
+  });
+
+  it("reads the menu's preferences cookie, decoded, and nothing else", () => {
+    const stored = encodeURIComponent('{"plan":true}');
+    const cookies = `other=1; mos.nav.groups=${stored}; mos.nav.compact=1`;
+    expect(cookieValue(cookies, "mos.nav.groups")).toBe('{"plan":true}');
+    expect(cookieValue(cookies, "mos.nav.compact")).toBe("1");
+    expect(cookieValue(cookies, "mos.nav")).toBe("");
+    expect(cookieValue("", "mos.nav.groups")).toBe("");
+    expect(cookieValue("mos.nav.groups=%E0%A4%A", "mos.nav.groups")).toBe("");
     expect(parseChoices("")).toEqual({});
   });
 

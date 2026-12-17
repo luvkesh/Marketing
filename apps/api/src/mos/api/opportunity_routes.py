@@ -18,6 +18,7 @@ from mos.core.db import tenant_session
 from mos.core.errors import not_found
 from mos.opportunities import scoring, suggestions
 from mos.opportunities import service as svc
+from mos.opportunities import trends as from_trends
 from mos.opportunities.models import (
     MAX_SUGGESTION_FINDINGS,
     OPEN_STATUSES,
@@ -112,6 +113,8 @@ class OpportunityScoreOut(BaseModel):
 
 class OpportunityOut(BaseModel):
     id: UUID
+    kind: Literal["topic", "trend"]
+    trend_signal_id: UUID | None = Field(description="The trend it was made from (kind trend).")
     topic: str
     description: str | None
     risks: list[str]
@@ -218,6 +221,8 @@ def _out(d: svc.Detail) -> OpportunityOut:
     o = d.opportunity
     return OpportunityOut(
         id=o.id,
+        kind=cast(Literal["topic", "trend"], o.kind),
+        trend_signal_id=o.trend_signal_id,
         topic=o.topic,
         description=o.description,
         risks=o.risks,
@@ -315,6 +320,45 @@ async def create_opportunity(body: OpportunityIn, s: Write, maker: Maker) -> Opp
             now=datetime.now(UTC),
         )
         return await _one(session, s, opportunity)
+
+
+class TrendOpportunityIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    relevance: Decimal = Field(
+        ge=0,
+        le=1,
+        max_digits=3,
+        decimal_places=2,
+        description="A person's judgment of how relevant the trend is to the brand, 0 to 1.",
+    )
+    objective_ids: list[UUID] = Field(default_factory=list, max_length=svc.MAX_OBJECTIVES)
+    audience_segment_ids: list[UUID] = Field(default_factory=list, max_length=svc.MAX_SEGMENTS)
+    audience_fit: Rating | None = None
+    effort: Rating | None = None
+    risk_level: Rating | None = None
+
+
+@router.post("/trends/{trend_id}/opportunity", response_model=OpportunityOut, status_code=201)
+async def opportunity_from_trend(
+    trend_id: UUID, body: TrendOpportunityIn, s: Write, maker: Maker
+) -> OpportunityOut:
+    """Cites the trend as research (a source and a finding) and makes a ``trend``
+    opportunity linked to that finding; the trend becomes ``used``."""
+    async with tenant_session(s.ctx, maker) as session:
+        made = await from_trends.make(
+            session,
+            s.ctx,
+            s.brand_id,
+            trend_id,
+            relevance=body.relevance,
+            objective_ids=body.objective_ids,
+            segment_ids=body.audience_segment_ids,
+            audience_fit=body.audience_fit,
+            effort=body.effort,
+            risk_level=body.risk_level,
+            now=datetime.now(UTC),
+        )
+        return await _one(session, s, made.opportunity)
 
 
 @router.get("/opportunities/{opportunity_id}", response_model=OpportunityOut)

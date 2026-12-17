@@ -2,6 +2,7 @@
 
 from mos.ads import models as ads_models
 from mos.agents import models as agents_models
+from mos.assistant import models as assistant_models
 from mos.audience import models as audience_models
 from mos.audit import models as audit_models
 from mos.brand import models as brand_models
@@ -20,6 +21,7 @@ from mos.measurement import models as measurement_models
 from mos.model_gateway import models as model_gateway_models
 from mos.objectives import models as objectives_models
 from mos.opportunities import models as opportunities_models
+from mos.optimization import models as optimization_models
 from mos.outbox import models as outbox_models
 from mos.planning import models as planning_models
 from mos.publishing import models as publishing_models
@@ -33,6 +35,7 @@ from mos.workflow import models as workflow_models
 __all__ = [
     "ads_models",
     "agents_models",
+    "assistant_models",
     "audience_models",
     "audit_models",
     "brand_models",
@@ -51,6 +54,7 @@ __all__ = [
     "model_gateway_models",
     "objectives_models",
     "opportunities_models",
+    "optimization_models",
     "outbox_models",
     "planning_models",
     "publishing_models",

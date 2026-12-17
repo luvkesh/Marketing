@@ -12,7 +12,8 @@ Templates:
   execution's tool log). Arguments are validated before a handler runs, and handlers run in
   a savepoint. The cost limit covers every step together. What the tools showed the model
   (their refs, e.g. "source:<id>") is logged and handed to the output checks, so a check can
-  refuse a citation of something the agent never read.
+  refuse a citation of something the agent never read; so is what they answered, so a check
+  can refuse a figure no tool gave (the assistant's numbers guard).
 - ``hybrid``: deterministic checks registered for the contracts (``hybrid.RULES``) run first;
   the model gets their findings and makes one structured call, and the findings are merged
   into its output (the model cannot drop them). The findings are recorded in ``checks`` even
@@ -128,8 +129,10 @@ class _Run:
     offered: dict[str, AgentTool]
     generations: list[Generation] = field(default_factory=list)
     tool_log: list[dict[str, Any]] = field(default_factory=list)
-    # Refs of everything the tools showed the model.
+    # Refs of everything the tools showed the model, and what they said (as the model got
+    # it), for output checks that look for figures in it.
     read: set[str] = field(default_factory=set)
+    said: list[str] = field(default_factory=list)
 
     @property
     def cost(self) -> int:
@@ -238,7 +241,13 @@ async def run(
     if checks is not None and output is not None:
         output, changes = checks.merge(output, findings)
     issues = (
-        validate(definition.output_contract, output, data, read=frozenset(state.read))
+        validate(
+            definition.output_contract,
+            output,
+            data,
+            read=frozenset(state.read),
+            said=state.said,
+        )
         if output is not None
         else []
     )
@@ -393,6 +402,7 @@ async def _call_tool(state: _Run, call: ToolCall) -> ToolResult:
     if refs:
         entry["refs"] = refs
     state.tool_log.append(entry)
+    state.said.append(content[:MAX_RESULT_CHARS])
     return ToolResult(call.id, content[:MAX_RESULT_CHARS])
 
 

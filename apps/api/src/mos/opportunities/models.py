@@ -37,6 +37,9 @@ from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
 STATUSES = ("new", "accepted", "rejected", "planned")
 OPEN_STATUSES = ("new", "accepted")
 REALMS = ("live", "demo", "test")
+# topic: an idea a person or the analyst put forward. trend: made from a trend signal
+# (backlog 6.9.1), which it names.
+KINDS = ("topic", "trend")
 CREATORS = ("user", "agent")
 SCORE_STATUSES = ("ok", "unavailable")
 # A person's request for the opportunity analyst (backlog 3.3.3).
@@ -77,10 +80,22 @@ class ContentOpportunity(IdMixin, TimestampMixin, Base):
             ["organization_id", "proposed_by_execution_id"],
             ["agent_execution.organization_id", "agent_execution.id"],
         ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "trend_signal_id"],
+            ["trend_signal.organization_id", "trend_signal.brand_id", "trend_signal.id"],
+        ),
+        Index(
+            "uq_content_opportunity_trend",
+            "trend_signal_id",
+            unique=True,
+            postgresql_where="trend_signal_id IS NOT NULL",
+        ),
     )
 
     organization_id: Mapped[UUID] = mapped_column(index=True)
     brand_id: Mapped[UUID]
+    kind: Mapped[str] = mapped_column(String(10), default="topic", server_default="topic")
+    trend_signal_id: Mapped[UUID | None]
     topic: Mapped[str] = mapped_column(String(200))
     description: Mapped[str | None] = mapped_column(Text)
     risks: Mapped[list[str]] = mapped_column(JSONB, default=list)

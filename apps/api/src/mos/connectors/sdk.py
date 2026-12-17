@@ -6,7 +6,7 @@ reach (``SignInConnector``; the OAuth flow itself is in ``mos.connectors.oauth``
 Webhooks and reconciliation are added with the first platform connector that needs them.
 """
 
-from collections.abc import Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
@@ -98,6 +98,19 @@ class Website:
     # The page fields it writes (of title, body, excerpt, meta_title, meta_description,
     # canonical): a draft that sets another is refused.
     fields: tuple[str, ...] = ("title", "body")
+    # Where the CMS serves the sitemap it keeps itself (backlog 6.9.4). The product never
+    # writes a sitemap (``*.xml`` is a protected zone): a new page counts as published only
+    # once the sitemap read back lists it with its ``lastmod``.
+    sitemap_path: str = "/sitemap.xml"
+    # The CMS can serve ``/llms.txt`` and adds a new page to it when the publish asks
+    # (``llms_txt`` in the payload) within the same execution.
+    llms_txt: bool = False
+    # The CMS can serve an IndexNow key file at the site's root (``/<key>.txt``), so it can
+    # tell IndexNow about a new page (``website.indexnow_notify``).
+    key_files: bool = False
+    # The CMS serves a new page's JSON-LD (``structured_data`` in the payload, one JSON array
+    # of blocks) in a ``<script type="application/ld+json">`` element of its head (6.10.4).
+    structured_data: bool = False
 
 
 @dataclass(frozen=True)
@@ -458,6 +471,12 @@ class SyncResult:
     # An ad account's spend per campaign and day (resource ``campaign_spend``), for the
     # budget ledger; the same numbers go to measurement as observations.
     ad_spend: AdSpendRead | None = None
+    # Called once what the sync returned is committed, for sources that hand each item over
+    # once (Amazon SES events from an SQS queue are deleted here). Not called when storing
+    # failed, so the source gives the items again; their ids make the second time a no-op.
+    acknowledge: Callable[[], Awaitable[None]] | None = field(
+        default=None, repr=False, compare=False
+    )
 
 
 @dataclass(frozen=True)
@@ -609,6 +628,24 @@ class PublicPage:
     body: str
 
 
+@dataclass(frozen=True)
+class SitemapEntry:
+    """One ``<url>`` of a sitemap: its ``<loc>`` and ``<lastmod>``, when it has one."""
+
+    loc: str
+    lastmod: datetime | None
+
+
+@dataclass(frozen=True)
+class SitemapRead:
+    """The CMS's sitemap as read back: its address, the pages it lists and the raw XML.
+    A sitemap index is followed by the connector, so ``entries`` holds pages only."""
+
+    url: str
+    entries: tuple[SitemapEntry, ...]
+    raw: bytes
+
+
 class SiteConnector(Connector, Protocol):
     """A CMS connector (``profile.website`` is set). Before a retry of an ``unknown``
     outcome the engine asks ``find_made`` whether the first send made or changed the page,
@@ -625,6 +662,8 @@ class SiteConnector(Connector, Protocol):
     ) -> ExecutionResult | None: ...
 
     async def fetch_public(self, account: Account, path: str) -> PublicPage: ...
+
+    async def read_sitemap(self, account: Account) -> SitemapRead: ...
 
 
 @dataclass(frozen=True)

@@ -384,6 +384,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/optimization-gate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Check Ad Campaign Gate
+         * @description Whether there is enough data for the change: passed, or ``insufficient_data`` with
+         *     each requirement not met, what it has and what it needs.
+         */
+        get: operations["check_ad_campaign_gate_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__optimization_gate_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/ad-campaigns/{campaign_id}/spend": {
         parameters: {
             query?: never;
@@ -5393,6 +5414,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/optimization/thresholds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Optimization Thresholds
+         * @description The sufficiency thresholds every optimization step's gate uses.
+         */
+        get: operations["get_optimization_thresholds_api_v1_orgs__org_id__optimization_thresholds_get"];
+        /**
+         * Set Optimization Thresholds
+         * @description Set the organization's thresholds. 422 ``below_platform_minimum`` or
+         *     ``above_platform_maximum`` names the field and its bound; 403 ``people_only``.
+         */
+        put: operations["set_optimization_thresholds_api_v1_orgs__org_id__optimization_thresholds_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/publishing/placements": {
         parameters: {
             query?: never;
@@ -9925,6 +9971,43 @@ export interface components {
              */
             slug?: string | null;
         };
+        /** GateOut */
+        GateOut: {
+            /**
+             * Change
+             * @enum {string}
+             */
+            change: "budget_change" | "pause" | "resume" | "creative_swap" | "audience_change";
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+            /** Data Realm */
+            data_realm: string | null;
+            /** Method */
+            method: string;
+            /**
+             * Missing
+             * @description The requirements not met.
+             */
+            missing: components["schemas"]["RequirementOut"][];
+            /** Passed */
+            passed: boolean;
+            /** Requirements */
+            requirements: components["schemas"]["RequirementOut"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "passed" | "insufficient_data";
+            thresholds: components["schemas"]["ThresholdValues"];
+            /**
+             * Traffic
+             * @description True: judged by clicks rather than conversions.
+             */
+            traffic: boolean;
+        };
         /** GatewayReasonOut */
         GatewayReasonOut: {
             /** Code */
@@ -12895,6 +12978,51 @@ export interface components {
             /** Verified At */
             verified_at: string | null;
         };
+        /** RequirementOut */
+        RequirementOut: {
+            /**
+             * Arm
+             * @description The arm a count is for (a campaign's platform id).
+             */
+            arm: string | null;
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "impressions" | "conversions" | "clicks" | "learning_period" | "cooling_off";
+            /**
+             * Have
+             * @description What there is; None when it is not known.
+             */
+            have: number | null;
+            /**
+             * More Needed
+             * @description How much more is needed, when short.
+             */
+            more_needed: number | null;
+            /** Need */
+            need: number | null;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Ref
+             * @description The earlier decision that started a cooling-off.
+             */
+            ref: string | null;
+            /**
+             * Status
+             * @description Unavailable: an input is missing (never counted as zero).
+             * @enum {string}
+             */
+            status: "met" | "short" | "unavailable";
+            /** Unit */
+            unit: ("impressions" | "conversions" | "clicks" | "hours") | null;
+            /**
+             * Until
+             * @description When a learning period or cooling-off ends.
+             */
+            until: string | null;
+        };
         /** RescheduleIn */
         RescheduleIn: {
             /**
@@ -15475,15 +15603,39 @@ export interface components {
             /** Percent */
             percent: number;
         };
-        /** ThresholdsOut */
-        ThresholdsOut: {
+        /** ThresholdValues */
+        ThresholdValues: {
             /**
-             * Default
-             * @description What a currency without one uses: one unit of it and 1 percent.
+             * Cooling Off Hours
+             * @description No change to the same thing within this many hours, unless a pause.
              */
-            default: string;
-            /** Thresholds */
-            thresholds: components["schemas"]["CurrencyThresholdOut"][];
+            cooling_off_hours: number;
+            /**
+             * Min Clicks
+             * @description Clicks each arm needs, for a traffic objective.
+             */
+            min_clicks: number;
+            /**
+             * Min Conversions
+             * @description Conversions each arm needs.
+             */
+            min_conversions: number;
+            /**
+             * Min Impressions
+             * @description Impressions each arm needs.
+             */
+            min_impressions: number;
+        };
+        /** ThresholdsIn */
+        ThresholdsIn: {
+            /** Cooling Off Hours */
+            cooling_off_hours: number;
+            /** Min Clicks */
+            min_clicks: number;
+            /** Min Conversions */
+            min_conversions: number;
+            /** Min Impressions */
+            min_impressions: number;
         };
         /** TrackIn */
         TrackIn: {
@@ -15618,6 +15770,11 @@ export interface components {
             measure: "impressions";
             /** Methodology */
             methodology: string;
+            /**
+             * Position
+             * @description The site's average position in the newer window, impression-weighted.
+             */
+            position: string | null;
             /** Previous Clicks */
             previous_clicks: number | null;
             /** Previous Days */
@@ -15627,6 +15784,8 @@ export interface components {
              * Format: date
              */
             previous_end: string;
+            /** Previous Position */
+            previous_position: string | null;
             /**
              * Previous Start
              * Format: date
@@ -16665,12 +16824,39 @@ export interface components {
             /** Target Value */
             target_value: string;
         };
+        /** ThresholdsOut */
+        mos__api__optimization_routes__ThresholdsOut: {
+            /**
+             * Default
+             * @description True: the organization uses the platform minimums.
+             */
+            default: boolean;
+            platform_maximums: components["schemas"]["ThresholdValues"];
+            /** @description Nothing may be set below these. */
+            platform_minimums: components["schemas"]["ThresholdValues"];
+            /** @description What the gate uses for the organization. */
+            thresholds: components["schemas"]["ThresholdValues"];
+            /** Updated At */
+            updated_at: string | null;
+            /** Updated By */
+            updated_by: string | null;
+        };
         /** SearchOut */
         mos__api__search_routes__SearchOut: {
             /** Query */
             query: string;
             /** Results */
             results: components["schemas"]["SearchHitOut"][];
+        };
+        /** ThresholdsOut */
+        mos__api__spend_check_routes__ThresholdsOut: {
+            /**
+             * Default
+             * @description What a currency without one uses: one unit of it and 1 percent.
+             */
+            default: string;
+            /** Thresholds */
+            thresholds: components["schemas"]["CurrencyThresholdOut"][];
         };
         /** CheckOut */
         mos__api__website_routes__CheckOut: {
@@ -17489,6 +17675,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdCampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_ad_campaign_gate_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__optimization_gate_get: {
+        parameters: {
+            query?: {
+                /** @description The change being considered. */
+                change?: "budget_change" | "pause" | "resume" | "creative_swap" | "audience_change";
+            };
+            header?: never;
+            path: {
+                campaign_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GateOut"];
                 };
             };
             /** @description Validation Error */
@@ -28819,6 +29041,72 @@ export interface operations {
             };
         };
     };
+    get_optimization_thresholds_api_v1_orgs__org_id__optimization_thresholds_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__optimization_routes__ThresholdsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_optimization_thresholds_api_v1_orgs__org_id__optimization_thresholds_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ThresholdsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__optimization_routes__ThresholdsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_placements_api_v1_orgs__org_id__publishing_placements_get: {
         parameters: {
             query?: never;
@@ -28898,7 +29186,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ThresholdsOut"];
+                    "application/json": components["schemas"]["mos__api__spend_check_routes__ThresholdsOut"];
                 };
             };
             /** @description Validation Error */

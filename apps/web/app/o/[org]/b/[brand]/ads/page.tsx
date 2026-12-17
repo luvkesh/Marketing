@@ -1,8 +1,19 @@
-import { Badge, Card, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
-import { adAccounts, budgetLine, CAMPAIGN_STATUS, creativeLabel, MANAGER_ROLES, overCampaigns, spendCheckLine } from "@/lib/ads";
+import { KpiName } from "@/components/kpi-name";
+import { MoreFields } from "@/components/more-fields";
+import {
+  adAccounts,
+  budgetLine,
+  CAMPAIGN_STATUS,
+  creativeLabel,
+  MANAGER_ROLES,
+  overCampaigns,
+  spendCheckLine,
+  spendKind,
+} from "@/lib/ads";
 import { api, data } from "@/lib/api";
 import { formatDay } from "@/lib/budgets";
 import { platformLabel } from "@/lib/integrations";
@@ -68,13 +79,13 @@ export default async function Ads({
     <>
       <PageHeader
         title="Ads"
-        description="Paid campaigns from approved creative on the brand's ad accounts. A launch, a pause, a resume and a new budget are each a decision: why, on what data and what it expects of a KPI by when. The Action Gateway decides each one and holds the most a campaign can cost in every budget around it; what happened is judged from the numbers once the days have passed."
+        description="Paid ads on Google and Meta, made from posts you approved. Each launch, pause, restart or budget change says why and what it should achieve by when. Your rules and budgets are checked before anything changes, and the result is judged from the numbers afterwards."
       />
       {campaigns.length === 0 ? (
         <Card className="mb-4">
           <EmptyState title="No paid campaigns yet">
-            Approve creative in the Studio, connect an ad account under Integrations and make a budget, then draft the
-            campaign here.
+            Approve a post in the Studio, connect an ad account under Connected accounts and make a budget; then draft
+            the campaign here.
           </EmptyState>
         </Card>
       ) : (
@@ -88,9 +99,10 @@ export default async function Ads({
                     {c.name}
                   </Link>
                   <Badge tone={s.tone}>{s.label}</Badge>
-                  {c.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+                  {c.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
                   <span className="text-[13px] text-fg-muted">
-                    {budgetLine(c)} · {formatDay(c.first_day)} to {formatDay(c.last_day)} · {c.kpi_key.toUpperCase()}
+                    {budgetLine(c)} · {formatDay(c.first_day)} to {formatDay(c.last_day)} · judged by{" "}
+                    <KpiName id={c.kpi_key} registryName={c.kpi_key.toUpperCase()} />
                   </span>
                 </Card>
               </li>
@@ -102,11 +114,13 @@ export default async function Ads({
         <h2 id="spend-checks-title" className="font-medium">
           Spend checks
         </h2>
-        <p className="text-[13px] text-fg-muted">
-          After every read of an ad account&apos;s spend, each day is checked against the most the reservations allowed its
-          campaigns. A day past the organization&apos;s threshold alerts once; a campaign made on the platform itself is
-          allowed nothing.
-        </p>
+        <Disclosure label="How spend checks work" openLabel="Hide how spend checks work">
+          <p className="text-[13px] text-fg-muted">
+            Each time an ad account&apos;s spending is read, every day is compared with the most its campaigns were allowed
+            to spend, as set aside in your budgets at launch. A day over your organization&apos;s limit raises one alert. A
+            campaign made on Google or Meta directly, outside this app, is allowed nothing.
+          </p>
+        </Disclosure>
         {alerts.length === 0 ? (
           <p className="text-sm" data-testid="spend-checks-quiet">
             No day has spent past what was reserved.
@@ -120,8 +134,8 @@ export default async function Ads({
                     {accountName(a.integration_account_id)}, {formatDay(a.day)}
                   </span>
                   <Badge tone={a.acknowledged_at ? "neutral" : "danger"}>{a.acknowledged_at ? "Acknowledged" : "Overspent"}</Badge>
-                  <Badge tone={a.kind === "confirmed" ? "success" : "neutral"}>{a.kind}</Badge>
-                  {a.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+                  <Badge tone={spendKind(a.kind).tone}>{spendKind(a.kind).label}</Badge>
+                  {a.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
                 </div>
                 <p className="text-sm">{spendCheckLine(a)}</p>
                 <ul className="text-[13px] text-fg-muted">
@@ -154,10 +168,10 @@ export default async function Ads({
             </p>
           ) : null}
           {adaptations.length === 0 || usable.length === 0 ? (
-            <EmptyState title={adaptations.length === 0 ? "No approved creative yet" : "No ad account connected"}>
+            <EmptyState title={adaptations.length === 0 ? "No approved ad content yet" : "No ad account connected"}>
               {adaptations.length === 0
-                ? "Adapt approved content for a channel in the Studio and approve it."
-                : "Connect the brand's Meta Ads or Google Ads account under Integrations."}
+                ? "Adapt an approved post for a channel in the Studio and approve it."
+                : "Connect your Meta Ads or Google Ads account under Connected accounts."}
             </EmptyState>
           ) : (
             <ActionForm action={draftCampaign.bind(null, org, brand)} submitLabel="Draft campaign">
@@ -174,7 +188,7 @@ export default async function Ads({
                     ))}
                   </Select>
                 </Field>
-                <Field id="adaptation_id" label="Creative">
+                <Field id="adaptation_id" label="Ad content" hint="An approved post, adapted for this channel in the Studio.">
                   <Select id="adaptation_id" name="adaptation_id" defaultValue={heroAdaptation ?? adaptations[0]?.id}>
                     {adaptations.map((a) => (
                       <option key={a.id} value={a.id}>
@@ -183,14 +197,8 @@ export default async function Ads({
                     ))}
                   </Select>
                 </Field>
-                <Field id="objective" label="Objective (optional)" hint="The platform's own, such as OUTCOME_TRAFFIC or SEARCH; its first by default.">
-                  <Input id="objective" name="objective" maxLength={60} />
-                </Field>
-                <Field id="kpi_key" label="KPI that judges it" hint="A key of the KPI registry, such as cpc or ctr.">
-                  <Input id="kpi_key" name="kpi_key" required maxLength={80} defaultValue="cpc" />
-                </Field>
               </div>
-              <Field id="hypothesis" label="Hypothesis">
+              <Field id="hypothesis" label="The idea behind it" hint="What you expect these ads to do, in a sentence or two.">
                 <Textarea
                   id="hypothesis"
                   name="hypothesis"
@@ -204,20 +212,38 @@ export default async function Ads({
                   }
                 />
               </Field>
-              <div className="grid gap-3 sm:grid-cols-4">
-                <Field id="locations" label="Countries" hint="Two-letter codes, comma separated.">
-                  <Input id="locations" name="locations" required maxLength={200} defaultValue="IN" />
-                </Field>
-                <Field id="languages" label="Languages (optional)" hint="Two-letter codes.">
-                  <Input id="languages" name="languages" maxLength={100} defaultValue="en" />
-                </Field>
-                <Field id="age_min" label="Youngest">
-                  <Input id="age_min" name="age_min" type="number" min={13} max={65} defaultValue="18" />
-                </Field>
-                <Field id="age_max" label="Oldest" hint="65 means 65 and over.">
-                  <Input id="age_max" name="age_max" type="number" min={13} max={65} defaultValue="65" />
-                </Field>
-              </div>
+              <MoreFields label="Who sees the ads and what they aim for">
+                <div className="grid gap-3 sm:grid-cols-4">
+                  <Field id="locations" label="Countries" hint="Two-letter codes, comma separated, such as IN, AE.">
+                    <Input id="locations" name="locations" required maxLength={200} defaultValue="IN" />
+                  </Field>
+                  <Field id="languages" label="Languages (optional)" hint="Two-letter codes, such as en, hi.">
+                    <Input id="languages" name="languages" maxLength={100} defaultValue="en" />
+                  </Field>
+                  <Field id="age_min" label="Youngest age">
+                    <Input id="age_min" name="age_min" type="number" min={13} max={65} defaultValue="18" />
+                  </Field>
+                  <Field id="age_max" label="Oldest age" hint="65 means 65 and over.">
+                    <Input id="age_max" name="age_max" type="number" min={13} max={65} defaultValue="65" />
+                  </Field>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field
+                    id="objective"
+                    label="What the ads should achieve (optional)"
+                    hint="The campaign objective in the platform's own words, such as OUTCOME_TRAFFIC (Meta) or SEARCH (Google). Empty means the platform's first."
+                  >
+                    <Input id="objective" name="objective" maxLength={60} />
+                  </Field>
+                  <Field
+                    id="kpi_key"
+                    label="Number that judges it"
+                    hint="Its short name, such as cpc (cost per click) or ctr (click rate)."
+                  >
+                    <Input id="kpi_key" name="kpi_key" required maxLength={80} defaultValue="cpc" />
+                  </Field>
+                </div>
+              </MoreFields>
               <div className="grid gap-3 sm:grid-cols-5">
                 <Field id="budget_kind" label="Budget">
                   <Select id="budget_kind" name="budget_kind" defaultValue="daily">
@@ -228,7 +254,7 @@ export default async function Ads({
                 <Field id="budget" label="Amount">
                   <Input id="budget" name="budget" required inputMode="decimal" maxLength={20} placeholder="2000" />
                 </Field>
-                <Field id="currency" label="Currency" hint="The ad account's.">
+                <Field id="currency" label="Currency" hint="The ad account's own.">
                   <Input id="currency" name="currency" required pattern="[A-Za-z]{3}" maxLength={3} defaultValue="INR" />
                 </Field>
                 <Field id="first_day" label="First day">

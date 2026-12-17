@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 import { approvedAdaptation, dayFromNow, marketer, planEntry } from "./studio-helpers";
 
 /**
@@ -24,9 +24,9 @@ function submitQueued(page: Page): Record<string, string> {
 test("whatsapp: an approved broadcast becomes a template, submitted once and approved by Meta", async ({ browser }) => {
   const stamp = Date.now();
   const owner = await onboard(browser, `wa-${stamp}@example.test`, "Chat Co", "Main");
-  await owner.getByRole("link", { name: "WhatsApp", exact: true }).click();
+  await openPage(owner, "WhatsApp");
   await expect(owner.getByText("No WhatsApp account connected").first()).toBeVisible();
-  await owner.getByRole("link", { name: "Integrations" }).click();
+  await openPage(owner, "Connected accounts");
   await owner.getByLabel("Platform").selectOption({ label: "Simulated WhatsApp" });
   await owner.getByLabel("Display name").fill("Fares line");
   await owner.getByLabel("Account ID").fill(`waba-${stamp}`);
@@ -64,7 +64,7 @@ test("whatsapp: an approved broadcast becomes a template, submitted once and app
   expect(statuses).toEqual({ monsoon_fares: "approved", hello_world: "approved" });
 
   // Meta's review and the sample made in WhatsApp Manager, as the account's read brought them.
-  await owner.getByRole("link", { name: "WhatsApp", exact: true }).click();
+  await openPage(owner, "WhatsApp");
   const account = owner.getByRole("region", { name: "Simulated WhatsApp: Fares line" });
   const ours = account.getByRole("listitem").filter({ hasText: "monsoon_fares" });
   await expect(ours).toContainText("Approved by Meta");

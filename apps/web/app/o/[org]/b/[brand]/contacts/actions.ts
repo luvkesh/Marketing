@@ -65,7 +65,7 @@ export async function importContacts(org: string, brand: string, _prev: FormStat
   const details = [
     `${r.created} added, ${r.updated} updated, ${r.unchanged} unchanged.`,
     ...(r.without_evidence ? [`${r.without_evidence} rows had an opt-in without evidence or a notice: not reachable.`] : []),
-    ...(r.suppressed ? [`${r.suppressed} rows are on the suppression list and stay there.`] : []),
+    ...(r.suppressed ? [`${r.suppressed} rows are on the do-not-contact list and stay there.`] : []),
     ...(r.ignored_columns.length ? [`Columns not read: ${r.ignored_columns.join(", ")}.`] : []),
     ...r.invalid.map((p) => `Line ${p.line} skipped: ${p.reason}.`),
   ];
@@ -82,7 +82,7 @@ export async function suppressAddress(org: string, brand: string, _prev: FormSta
   });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand));
-  return { ok: result.data.added ? "Suppressed. Nothing will be sent to it again." : "It was suppressed already." };
+  return { ok: result.data.added ? "Added. Nothing will be sent to it again." : "It was on the list already." };
 }
 
 /** Records a consent event: an opt-in with how we know, or an opt-out (which also suppresses). */
@@ -108,5 +108,5 @@ export async function recordConsent(
   });
   if (result.error) return problemState(result.error);
   revalidatePath(`${root(org, brand)}/${contact}`);
-  return { ok: status === "opted_out" ? "Opt-out recorded. The address is suppressed." : "Opt-in recorded." };
+  return { ok: status === "opted_out" ? "Recorded that they asked to stop. The address is on the do-not-contact list." : "Recorded that they agreed." };
 }

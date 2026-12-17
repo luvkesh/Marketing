@@ -24,19 +24,19 @@ describe("pause switches", () => {
   it("names what each pause covers", () => {
     expect(scopeLabel(pause("org"), names)).toBe("Whole organization");
     expect(scopeLabel(pause("brand", "b-1"), names)).toBe("Brand Main");
-    expect(scopeLabel(pause("department", null, "organic_social"), names)).toBe("Organic social department in every brand");
+    expect(scopeLabel(pause("department", null, "organic_social"), names)).toBe("Social posts department in every brand");
     expect(scopeLabel(pause("channel", "b-2", "instagram"), names)).toBe("instagram channel in Second");
     expect(scopeLabel(pause("campaign", "b-9", "c-1"), names)).toBe("Campaign c-1 in another brand");
   });
 
   it("says on every page whether agents can act in this brand", () => {
-    expect(pauseStatus({ global_pause: false, pauses: [] }, "b-1")).toEqual({ tone: "neutral", label: "Agents can act" });
+    expect(pauseStatus({ global_pause: false, pauses: [] }, "b-1")).toEqual({ tone: "neutral", label: "AI is on" });
     const other = pause("brand", "b-2");
-    expect(pauseStatus({ global_pause: false, pauses: [other] }, "b-1").label).toBe("Agents can act");
+    expect(pauseStatus({ global_pause: false, pauses: [other] }, "b-1").label).toBe("AI is on");
     const channel = pause("channel", null, "instagram");
     expect(pauseStatus({ global_pause: false, pauses: [other, channel] }, "b-1")).toEqual({
       tone: "warning",
-      label: "Partly paused: 1 switch",
+      label: "Partly paused: 1 pause",
     });
     expect(pauseStatus({ global_pause: false, pauses: [channel, pause("brand", "b-1")] }, "b-1").label).toBe(
       "Paused: this brand",
@@ -49,8 +49,8 @@ describe("pause switches", () => {
   });
 
   it("confirms only known outcomes", () => {
-    expect(pauseMessage("paused")).toMatch(/refused from now on/);
-    expect(pauseMessage(["released"])).toMatch(/Agents can act/);
+    expect(pauseMessage("paused")).toMatch(/Nothing new starts there/);
+    expect(pauseMessage(["released"])).toMatch(/The AI can act there again/);
     expect(pauseMessage("x")).toBeNull();
   });
 });

@@ -48,9 +48,20 @@ from tests.test_api_measurement import obs, upload
 from tests.test_api_measurement import source as data_source
 from tests.test_calendar import team
 from tests.test_channel_adaptations import adapt, approved_master
+from tests.test_community_external import approve as approve_reply
+from tests.test_community_external import connect as connect_community
+from tests.test_community_external import drafted as community_draft
+from tests.test_community_external import found as found_threads
+from tests.test_creative_fatigue import TIRING, snapshots
+from tests.test_creative_fatigue import send as send_snapshots
 from tests.test_email_campaigns import campaign as email_campaign
 from tests.test_email_campaigns import email_adaptation
+from tests.test_metric_anomalies import SPIKE as ANOMALY_DAY
+from tests.test_metric_anomalies import history as anomaly_history
 from tests.test_publications import approved_adaptation, connect, schedule
+from tests.test_scheduled_tasks import WEEKLY_REPORT
+from tests.test_search_query_reports import synced as search_rows
+from tests.test_trends import weeks as trend_weeks
 from tests.test_whatsapp_templates import broadcast as wa_broadcast
 from tests.test_whatsapp_templates import submit as submit_template
 
@@ -67,6 +78,10 @@ RESOURCE_TABLES: dict[str, str] = {
     "brands/": "brand",
     "ad-campaigns/": "ad_campaign",
     "ad-decisions/": "ad_decision",
+    "assistant/conversations/": "assistant_conversation",
+    "results-reports/": "results_report",
+    "scheduled-tasks/": "scheduled_task",
+    "assistant/messages/": "assistant_message",
     "adaptation-productions/": "adaptation_production",
     "adaptations/": "channel_adaptation",
     "executions/": "agent_execution",
@@ -80,17 +95,26 @@ RESOURCE_TABLES: dict[str, str] = {
     "calendar-proposals/": "calendar_change_proposal",
     "campaigns/": "campaign",
     "claims/": "approved_claim",
+    "brand-mentions/": "brand_mention",
     "comment-triages/": "community_triage",
     "comments/": "community_comment",
+    "community-sources/": "community_source",
+    "competitor-watches/": "competitor_watch",
+    "competitor-changes/": "competitor_change",
+    "community-drafts/": "community_draft",
+    "community-threads/": "community_thread",
+    "external-replies/": "community_external_reply",
     "competitors/": "competitor",
     "contacts/": "contact",
     "content-productions/": "content_production",
     "email-campaigns/": "email_campaign",
     "exports/": "data_export",
+    "experiments/": "experiment",
     "facts/proposals/": "verified_business_fact",
     "guidelines/proposals/": "guideline_section_version",
     "sign-ins/": "integration_sign_in",
     "integrations/": "integration_account",
+    "ingestion-keys/": "vault_secret",
     "invitations/": "invitation",
     "documents/": "knowledge_document",
     "markets/": "market",
@@ -103,6 +127,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "sync-runs/": "sync_run",
     "monthly-plans/": "monthly_plan",
     "objectives/": "business_objective",
+    "optimization-decisions/": "optimization_decision",
     "opportunities/": "content_opportunity",
     "opportunity-suggestions/": "opportunity_suggestion",
     "pauses/": "pause_switch",
@@ -120,7 +145,10 @@ RESOURCE_TABLES: dict[str, str] = {
     "seo-suggestions/": "seo_suggestion",
     "zones/": "site_zone",
     "spend-checks/": "spend_check",
+    "anomalies/": "metric_anomaly",
+    "fatigue/": "creative_fatigue",
     "strategies/": "marketing_strategy",
+    "trends/": "trend_signal",
     "whatsapp-broadcasts/": "whatsapp_broadcast",
     "whatsapp-templates/": "whatsapp_template",
     "workflows/": "workflow_instance",
@@ -176,6 +204,9 @@ UNSCOPED = {
 }
 
 OK_DENIALS = {403, 404, 422}
+# The signed orders API (backlog 7.6.1) takes no sign-in token, only a brand's signature:
+# any token alone, A's included, is a 401.
+SIGNED_ONLY = "/api/v1/ingest/"
 
 # GETs whose id is a filter over A's own rows rather than a resource: an id A does not
 # have gives 200 and an empty list, never B's rows.
@@ -441,6 +472,24 @@ SEED: dict[str, dict[str, Any]] = {
         "format": "carousel",
         "planned_local": "2027-01-05T10:00:00",
     },
+    "POST /community-sources": {"platform": "reddit", "realm": "demo", "place": "travel"},
+    "POST /competitor-watches": {
+        "kind": "ad_link",
+        "target": "https://www.facebook.com/ads/library/?id=1",
+        "realm": "demo",
+    },
+    "POST /experiments": {
+        "kpi_key": "ctr",
+        "baseline": "5",
+        "minimum_detectable_effect": "1",
+        "evidence_refs": ["kpi:ctr"],
+    },
+    "PUT /experiments/{experiment_id}": {
+        "kpi_key": "ctr",
+        "baseline": "5",
+        "minimum_detectable_effect": "1",
+        "evidence_refs": ["kpi:ctr"],
+    },
     "POST /contacts": {"email": "b-contact@example.test"},
     "PUT /facts/{key}": {"value": 2006, "source_ref": "example.test"},
     "POST /facts/{key}/proposals": {"value": 2007, "source_ref": "example.test"},
@@ -526,13 +575,16 @@ def ids_by_field(resources: Mapping[str, list[str]], brand_id: str) -> dict[str,
     return ids
 
 
-async def seeded_team(client: AsyncClient, test_db: DbHandles) -> Tenant:
+async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectStore) -> Tenant:
     """B: an owner, a marketer, an approver and a viewer (so creator and reviewer differ),
     with the content chain the schema cannot walk alone, reusing the module tests' own
     helpers: approved briefs, master content and channel adaptations, a scheduled
     publication, an email campaign, a submitted WhatsApp template, a paid campaign
-    draft with its launch decision and a manual sync run."""
+    draft with its launch decision, a reply approved for a thread in a watched community,
+    two weeks of Search Console query rows with the trend signals found in them, a manual
+    sync run and a saved results report."""
     t = await team(client, test_db)
+    owner_sub = t.subs["owner"]
     master = await approved_master(t)
     drafted = await adapt(t, master, channel="x", format="post", copy={"text": MARKER})
     assert drafted.status_code == 201, drafted.text
@@ -553,9 +605,55 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles) -> Tenant:
     drafted_ad = await ad_draft(t, ad_body(account, adaptation))
     assert drafted_ad.status_code == 201, drafted_ad.text
 
+    await connect_community(t, "reddit")
+    threads = await found_threads(t)
+    approved_reply = await approve_reply(t, await community_draft(t, threads[0]))
+    assert approved_reply.status_code == 201, approved_reply.text
+    # Search Console query rows exactly as a sync stores them, two weeks with rising and
+    # new searches, so B has trend signals (and a source a query report can cite).
+    await search_rows(test_db, store, {"org": t.org, "brand": t.brand}, trend_weeks())
+    found = await client.post(f"{t.base}/trends/detect", json={}, headers=auth(t.subs["owner"]))
+    assert found.status_code == 200, found.text
+    assert found.json()["created"], found.text
+
+    # A community thread that names the brand, read on a twin, and its unlinked mention.
+    brand = await client.get(f"/api/v1/orgs/{t.org}/brands/{t.brand}", headers=auth(owner_sub))
+    assert brand.status_code == 200, brand.text
+    watched = await t.made(
+        "owner",
+        "POST",
+        "/community-sources",
+        {
+            "name": "b-mentions",
+            "platform": "reddit",
+            "realm": "demo",
+            "place": "travel",
+            "terms": [brand.json()["name"]],
+            "rules": {"links_allowed": False, "replies_welcome": True, "ai_replies_allowed": True},
+        },
+    )
+    await t.made("owner", "POST", f"/community-sources/{watched['id']}/discover", {"days": 10})
+    mentioned = await t.made("owner", "POST", "/brand-mentions/find", {})
+    assert mentioned["new"], mentioned
+
     manual = await data_source(client, t.base, t.subs["owner"])
     synced = await upload(client, t.base, t.subs["owner"], manual["id"], [obs("clicks", 10)])
     assert synced.status_code == 201, synced.text
+    # Six weeks of steady sessions, then a spike: one metric_anomaly (backlog 8.3.1).
+    spike = [*anomaly_history(), obs("sessions", 400, ANOMALY_DAY)]
+    unusual = await upload(client, t.base, t.subs["owner"], manual["id"], spike)
+    assert unusual.status_code == 201, unusual.text
+    # A post built to tire: one creative_fatigue note (backlog 8.3.2).
+    tiring = snapshots("blackbox-post", TIRING)
+    await send_snapshots(client, t.base, t.subs["owner"], manual["id"], tiring)
+
+    # A results report, saved by running a scheduled report task once now.
+    owner = auth(t.subs["owner"])
+    task = await client.post(f"{t.base}/scheduled-tasks", json=WEEKLY_REPORT, headers=owner)
+    assert task.status_code == 201, task.text
+    ran = await client.post(f"{t.base}/scheduled-tasks/{task.json()['id']}/run", headers=owner)
+    assert ran.status_code == 201, ran.text
+    assert ran.json()["result_ref_type"] == "results_report", ran.text
     return Tenant(t.subs["owner"], t.org, t.brand)
 
 
@@ -598,7 +696,14 @@ async def client(
     embedder: SwitchableEmbedder,
 ) -> AsyncIterator[AsyncClient]:
     # Live update streams end after a second, so the sweep does not wait on them.
-    settings = Settings(environment="ci", events_stream_seconds=1, events_heartbeat_seconds=1)
+    # One subject calls every route several times in a few seconds; the request limit per
+    # subject (tested in test_http_security.py) is off here so it never hides a route.
+    settings = Settings(
+        environment="ci",
+        events_stream_seconds=1,
+        events_heartbeat_seconds=1,
+        api_rate_limit_per_minute=0,
+    )
     async for c in make_client(
         test_db, store=s3_store, scanner=scanner, embedder=embedder, settings=settings
     ):
@@ -607,12 +712,12 @@ async def client(
 
 @pytest.mark.integration
 async def test_no_route_reads_or_writes_another_tenant(
-    client: AsyncClient, test_db: DbHandles
+    client: AsyncClient, test_db: DbHandles, s3_store: S3ObjectStore
 ) -> None:
     spec = openapi()
     routes = routes_of(spec)
     a = await make_tenant(client, "Org A")
-    b = await seeded_team(client, test_db)
+    b = await seeded_team(client, test_db, s3_store)
 
     # Seed B as its owner: every create the schema can describe, until nothing new comes.
     seed_log: list[str] = []
@@ -647,7 +752,8 @@ async def test_no_route_reads_or_writes_another_tenant(
     failures: list[str] = []
 
     def check(variant: str, r: Route, path: str, resp: Response, sent: str) -> None:
-        allowed = {401, *OK_DENIALS} if r.path.startswith("/admin/") else OK_DENIALS
+        signed_only = r.path.startswith(("/admin/", SIGNED_ONLY))
+        allowed = {401, *OK_DENIALS} if signed_only else OK_DENIALS
         empty_filter = r.key in FILTERS and variant == "foreign_resource" and resp.text == "[]"
         if resp.status_code not in allowed and not (resp.status_code == 200 and empty_filter):
             failures.append(f"{variant} {r.method} {path}: {resp.status_code} {resp.text[:200]}")
@@ -701,7 +807,8 @@ _NOT_CREATES = {
     "accept", "acknowledge", "approve", "archive", "break-glass", "cancel", "complete",
     "connect", "consent", "decision", "deletion", "download", "launch", "pause", "posted",
     "preview", "publish", "reject", "release", "rescore", "reschedule", "restore", "resume",
-    "retire", "revoke", "rollback", "send", "status", "submit", "suspend", "sync",
+    "retire", "revoke", "rollback", "send", "start", "status", "stop", "submit", "suspend",
+    "sync",
 }  # fmt: skip
 
 

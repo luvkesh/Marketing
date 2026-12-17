@@ -36,13 +36,15 @@ notes: Impressions definition differs by platform; compare within channel+format
 | cpl | spend / leads | |
 | cpql | spend / qualified_leads | qualified per org definition (OD-11) |
 | cpa | spend / acquisition_actions | action defined per objective |
-| cac | acquisition_costs / new_customers | cost scope documented per org (media only vs fully loaded) |
+| cac | acquisition_costs / new_customers | cost scope documented per org (media only vs fully loaded); as built (7.7.1) media only, ad spend over customers whose first order we have is in the period, until OD-11 is decided |
 | roas | attributed_revenue / spend | attribution model + window mandatory in output |
 | conversion_rate | conversions / eligible_visits_or_interactions × 100 | denominator declared |
 | mer | total_revenue / total_marketing_spend | |
 | repeat_purchase_rate | customers_with_repeat / eligible_customers × 100 | |
 | net_sentiment | (positive − negative) / classified_mentions × 100 | classifier version recorded; classification is `estimated` |
 | publishing_success_rate | verified_publications / attempted_publications × 100 | |
+| reply_score | reply_score | P6 6.8.5: a brand reply's score in another community as its platform reports it (Reddit votes, Discord reactions), lifetime snapshot, measured; not summed across channels |
+| reply_answers | reply_answers | P6 6.8.5: answers to a brand reply where the platform reports them (Reddit; not Discord, so unavailable there) |
 | qa_first_pass_rate | first_review_approved / initially_reviewed × 100 | |
 | cost_per_approved_asset | production_costs / approved_assets | |
 | marketing_roi | (incremental_contribution_before_marketing − marketing_cost) / marketing_cost | only when incrementality measured; else not shown, or shown as `estimated` with method |
@@ -59,6 +61,10 @@ notes: Impressions definition differs by platform; compare within channel+format
 | field_lcp_p75_phone, field_inp_p75_phone, field_cls_p75_phone (and `_desktop`) | the metric itself (`measured`, not additive) | Core Web Vitals field data (6.3.1): the Chrome UX Report's 75th percentile of real Chrome users over the 28 days ending on the observation's day, per origin or page; LCP and INP in milliseconds, CLS a unitless score |
 | lab_lcp_phone, lab_cls_phone, lab_tbt_phone (and `_desktop`) | the metric itself (`measured`, not additive) | one PageSpeed Insights (Lighthouse) run of one page on one day; a lab load has no INP, and total blocking time is the lab's own measure. Field and lab, and phones and desktops, are separate metric keys, so no value mixes them (P6 exit 3) |
 | page_clicks, page_impressions, page_ctr, page_search_position | sum (clicks, impressions; `measured`) and ratio of sums (`calculated`) | one page's Search Console numbers (6.3.2), one row per page (entity `page`, its HTTPS URL) and day. Google counts by page differently from the property's totals, so they have their own metric keys, are never added to clicks or impressions, and never combine across channels |
+| platform_conversions, platform_attributed_revenue | Σ conversions, Σ attributed_revenue (`measured`, `cross_channel_sum_allowed: false`) | each ad platform's own count of the conversions and revenue its ads led to (7.6.2), by its own attribution rules; shown per platform labelled `platform_reported` (`mos.measurement.platform_reported`, account rows only), never a total across platforms (P7 exit 4) |
+| ad_spend | Σ ad_spend (`measured`) | what the brand's ad accounts reported spending (`spend_record`), confirmed or still estimated (provisional); adds across platforms in one currency, never across currencies (7.7.1) |
+| first_party_roas | first_party_attributed_revenue / ad_spend | the brand's own orders (net of refunds) credited by one attribution model to the ad channels that spent; model and window required in the context; not the platforms' own counts (`roas@1`), not incremental (7.7.1) |
+| contribution_after_ad_spend | order_margin − ad_spend | only when every order in the period has a margin; marketing cost is ad spend only while OD-11 is open (7.7.1) |
 | landing_sessions, landing_key_events, landing_key_event_rate | sum (`measured`) and ratio of sums (`calculated`) | Google Analytics sessions that began on one page (its landing page) and their key events (formerly conversions; platform-reported, never added to first-party conversions), one row per page and day (6.3.2) |
 
 Full list of PRD §12 metrics is loaded as metric keys (observations) even where no derived KPI exists; brand-survey metrics (aided/unaided awareness, consideration, NPS) are `measured` only when from a configured survey source with sample size stored.
@@ -78,7 +84,7 @@ A query report (`mos.measurement.search_queries`) sums the per-query observation
 3. **Refunds**: revenue KPIs net of refunds when refund data source connected; otherwise flagged `limitation: gross revenue`.
 4. **Late data**: calculations for a period are `provisional` until the source's settlement window passes (e.g. ads 3 days, GA4 2 days, configurable); dashboards show provisional badge.
 5. **Reach**: never summed across platforms as "unique". Cross-platform reach is shown as "sum of platform reach (not deduplicated)".
-6. **Conversions**: canonical conversions come from first-party sources (orders/CRM/site events) with `dedup_key`; platform-reported conversions are kept per platform and never added together as a total.
+6. **Conversions**: canonical conversions come from first-party sources (orders/CRM/site events) with `dedup_key`; platform-reported conversions are kept per platform and never added together as a total. As built (7.6.2): the registry lists the platform-reported metric keys (`conversions`, `attributed_revenue`, `landing_key_events`; `registry.PLATFORM_REPORTED`), and the engine makes any KPI of any version that reads one of them `unavailable` over more than one channel, whatever its `cross_channel_sum_allowed` says ("compare per platform"); a test checks every shipped KPI. So `roas@1` and `conversion_rate@1` across channels are unavailable; per channel they are unchanged.
 7. **Missing data**: `value_status=missing` → KPI `unavailable` with reason; never coerced to zero.
 8. **Discrepancies**: when two sources measure the same thing (e.g. spend in platform vs invoice) both shown with delta; alert if > threshold.
 9. **Freshness** (built in P2, 2.6.7): each source has a freshness SLA in hours (connected accounts take their connector's, 36 hours so far; upload sources set their own or none). A source is `fresh` while its last successful sync (`data_source.last_synced_at`) is within the SLA and `stale` after; `never_synced` and `no_sla` say why there is no verdict. A connector sync that finds nothing new still counts, a retried upload does not. Freshness is computed when read, so it is never stored out of date. A value fed by a stale source is shown with a "Stale data" warning; the numbers themselves are unchanged. For connected accounts, the scheduled syncs send one `measurement.source.stale` alert per stale spell (a never-synced source counts from its creation) and `measurement.source.resolved` when it ends (`data_source.stale_alerted_at`). Stale sources will be excluded by the decision engine's data sufficiency gate (ORCHESTRATION_DESIGN.md §5).
@@ -91,6 +97,8 @@ Every `metric_calculation.inputs` lists observation ids; every observation point
 
 ## 6. Attribution models
 first_touch, last_touch, linear/position-based (only when ≥ configured touchpoint coverage), platform_reported (labelled), experiment_incrementality (geo/holdout/conversion-lift where platform supports), MMM (P8+, only when ≥ 2 years weekly data or equivalent). Attributed revenue and incremental revenue are separate KPIs.
+
+**As built (7.6.2, `mos.commerce.attribution`, method `attribution@1`):** touchpoints come with each first-party order (up to 20: time, landing URL, UTM values, `gclid`/`fbclid`); the ones in the 30 days before the order are eligible. `attribution_record` stores per order and model the share (numerator/denominator) of each touchpoint: first touch (oldest gets 1/1), last touch (newest gets 1/1), linear (1/n each). Reports split each order's net value (after refunds) by the shares in whole minor units, the remainder to the largest fractions first, so an order's credits add up to it exactly; per currency, never across currencies; orders without an eligible touchpoint are listed as unattributed. Linear is `unavailable` with its reason while fewer than the brand's configured share of orders have a touchpoint (`attribution_setting.linear_min_coverage_percent`, 60 unless set). Every report names its model, method, lookback and limitations. Position-based, incrementality and MMM are not built.
 
 ## 7. Objective → KPI mapping defaults (editable)
 | Objective | Primary KPI | Secondary |

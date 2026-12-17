@@ -11,12 +11,13 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict, Field
 
 from mos.api.brief_routes import BriefClaimOut
-from mos.api.deps import BrandScope, Maker, brand_scope
+from mos.api.deps import BrandScope, Maker, Store, brand_scope
 from mos.brand.models import ApprovedClaim
 from mos.core.db import tenant_session
 from mos.creative import claims
 from mos.creative import master as svc
 from mos.creative.models import MAX_MASTER_CLAIMS, MasterContent
+from mos.website import trend_flow
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["master content"])
 Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
@@ -150,7 +151,7 @@ async def get_master_content(master_id: UUID, s: Read, maker: Maker) -> MasterCo
 
 @router.post("/master-content/{master_id}/status", response_model=MasterContentOut)
 async def move_master_content(
-    master_id: UUID, body: MasterContentMoveIn, s: Read, maker: Maker
+    master_id: UUID, body: MasterContentMoveIn, s: Read, maker: Maker, store: Store
 ) -> MasterContentOut:
     """Send to QA or take back (``creative.write``); approve or reject (``content.approve``,
     a person who neither wrote the version nor sent it to QA; approving needs a passing QA
@@ -165,5 +166,8 @@ async def move_master_content(
             note=body.note,
             now=datetime.now(UTC),
         )
+        if master.status == "approved":
+            # A trend page goes on by itself after each approval (backlog 6.9.3).
+            await trend_flow.after_approval(session, store, s.brand_id, master.calendar_entry_id)
         await session.refresh(master)
         return _out(master, await claims.by_id(session, set(master.claim_ids)))

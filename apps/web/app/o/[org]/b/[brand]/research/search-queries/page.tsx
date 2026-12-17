@@ -33,7 +33,7 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
       </p>
       <PageHeader
         title="Search queries"
-        description="What people typed into Google before they found the brand's site, from Search Console. Measurement adds up the queries Google lists for a period in code; a report can be cited in research and given to the keyword analyst. Only the queries Google lists are counted, so totals are lower than the site's clicks and impressions."
+        description="What people typed into Google before they found your site, from Google's search data. A report adds up the searches Google lists for a period; you can use it in research or give it to the AI keyword analyst. Google does not list every search, so totals are lower than the site's own clicks and views."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
         <section aria-labelledby="reports" className="flex min-w-0 flex-col gap-3">
@@ -53,8 +53,8 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
                 <thead className="text-left text-fg-muted">
                   <tr>
                     <th className="px-4 py-2 font-medium">Period</th>
-                    <th className="px-4 py-2 font-medium">All listed queries</th>
-                    <th className="px-4 py-2 font-medium">Branded clicks</th>
+                    <th className="px-4 py-2 font-medium">All listed searches</th>
+                    <th className="px-4 py-2 font-medium">Clicks from searches for your name</th>
                     <th className="px-4 py-2 font-medium">Made</th>
                   </tr>
                 </thead>
@@ -66,7 +66,7 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
                           <Link href={`${returnTo}/${r.id}`} className="text-accent hover:underline">
                             {periodOf(r)}
                           </Link>
-                          {r.provisional ? <Badge tone="warning">Provisional</Badge> : null}
+                          {r.provisional ? <Badge tone="warning">Not final yet</Badge> : null}
                           {r.data_realm !== "live" ? <Badge tone="warning">Demo data</Badge> : null}
                         </span>
                       </td>
@@ -102,9 +102,9 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
                 </Select>
               </Field>
               {consoles.length > 1 ? (
-                <Field id="data_source_id" label="Property" hint="Pick one when two properties report the same queries.">
+                <Field id="data_source_id" label="Google account" hint="Pick one when two connected Google accounts report the same searches.">
                   <Select id="data_source_id" name="data_source_id" defaultValue="">
-                    <option value="">All properties</option>
+                    <option value="">All accounts</option>
                     {consoles.map((s) => (
                       <option key={s.id} value={s.id}>
                         {s.account_ref ?? s.name}
@@ -125,7 +125,7 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
               &ldquo;Skyline hotels&rdquo; but not &ldquo;skylines&rdquo;. Reports keep the terms they used.
             </p>
             {terms.length === 0 ? (
-              <p className="mb-3 text-[13px]">No search terms yet, so reports cannot split branded from non-branded queries.</p>
+              <p className="mb-3 text-[13px]">No names added yet, so reports cannot tell searches for your name from other searches.</p>
             ) : (
               <ul aria-label="Search terms" className="mb-3 flex flex-col gap-2">
                 {terms.map((t) => (
@@ -136,8 +136,8 @@ export default async function SearchQueries({ params }: { params: Promise<{ org:
                 ))}
               </ul>
             )}
-            <ActionForm action={addTerm.bind(null, org, brand)} submitLabel="Add search term" resetOnSuccess>
-              <Field id="term" label="Search term" hint="The brand's name, a product or a common misspelling.">
+            <ActionForm action={addTerm.bind(null, org, brand)} submitLabel="Add name" resetOnSuccess>
+              <Field id="term" label="Your name as people search it" hint="The brand's name, a product or a common misspelling.">
                 <Input id="term" name="term" minLength={2} maxLength={100} required />
               </Field>
             </ActionForm>

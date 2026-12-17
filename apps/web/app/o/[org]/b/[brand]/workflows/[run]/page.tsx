@@ -50,12 +50,12 @@ export default async function WorkflowRun({
     <>
       <p className="mb-2 text-[13px]">
         <Link className="text-fg-muted underline-offset-2 hover:underline" href={list}>
-          Workflows
+          ← Review steps
         </Link>
       </p>
       <PageHeader
         title={runLabel(run.definition_key, run.definition_version)}
-        description="The tasks of this run and the order they run in. A task starts once every task it waits for has finished."
+        description="The steps of this work and their order. A task starts once every task it waits for is finished."
       />
       <LiveRefresh url={eventsUrl(org, brand, run.id)} />
       <div className="flex max-w-5xl flex-col gap-4">
@@ -83,7 +83,7 @@ export default async function WorkflowRun({
             <dd>{when(run.created_at)}</dd>
             <dt className="text-fg-muted">Last change</dt>
             <dd>{when(run.updated_at)}</dd>
-            <dt className="text-fg-muted">Agent spend</dt>
+            <dt className="text-fg-muted">AI cost</dt>
             <dd>{spendLabel(run.cost_nanos)}</dd>
           </dl>
           {canHold && run.can_pause ? (
@@ -112,8 +112,8 @@ export default async function WorkflowRun({
             </ActionForm>
           ) : null}
         </Card>
-        <section aria-label="Task graph" className="flex flex-col gap-2">
-          <h2 className="text-sm font-medium">Task graph</h2>
+        <section aria-label="Tasks in order" className="flex flex-col gap-2">
+          <h2 className="text-sm font-medium">Tasks in order</h2>
           {columns.length === 0 ? (
             <Card>
               <p className="text-sm text-fg-muted">This run has no tasks yet.</p>
@@ -137,25 +137,25 @@ export default async function WorkflowRun({
                               <Badge tone={stateTone(task.state)}>{stateLabel(task.state)}</Badge>
                             </div>
                             <dl className="grid grid-cols-[6rem_1fr] gap-x-2 gap-y-0.5 text-[13px]">
-                              <dt className="text-fg-muted">Worked by</dt>
+                              <dt className="text-fg-muted">Done by</dt>
                               <dd>{assigneeLabel(task.agent_key)}</dd>
                               <dt className="text-fg-muted">Waits for</dt>
                               <dd>{waits.length ? waits.join(", ") : "Nothing"}</dd>
                               {ran ? (
                                 <>
-                                  <dt className="text-fg-muted">Agent runs</dt>
+                                  <dt className="text-fg-muted">AI runs</dt>
                                   <dd>{ran}</dd>
                                 </>
                               ) : null}
                               {task.executions > 0 ? (
                                 <>
-                                  <dt className="text-fg-muted">Spend</dt>
+                                  <dt className="text-fg-muted">AI cost</dt>
                                   <dd>{spendLabel(task.cost_nanos)}</dd>
                                 </>
                               ) : null}
                               {task.revisions > 0 ? (
                                 <>
-                                  <dt className="text-fg-muted">Revisions</dt>
+                                  <dt className="text-fg-muted">Rewrites</dt>
                                   <dd>{task.revisions}</dd>
                                 </>
                               ) : null}

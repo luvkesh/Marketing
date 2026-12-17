@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 import { dayFromNow, marketer, planEntry } from "./studio-helpers";
 
 test("studio: a marketer starts and submits a brief, and someone else approves it", async ({ browser }) => {
@@ -9,11 +9,11 @@ test("studio: a marketer starts and submits a brief, and someone else approves i
   await planEntry(owner, "Monsoon hill stations", "Instagram post", dayFromNow(30));
   const writer = await marketer(browser, owner, `studio-writer-${stamp}@example.test`);
 
-  await writer.getByRole("link", { name: "Studio", exact: true }).click();
+  await openPage(writer, "Studio");
   await expect(writer.getByText("No briefs yet")).toBeVisible();
   await writer.getByLabel("Calendar entry").selectOption({ index: 1 });
   await writer.getByLabel("Key messages (optional)").fill("Hill stations are a short flight away\nCool weather all season");
-  await writer.getByLabel("Call to action (optional)").fill("Plan your trip");
+  await writer.getByLabel("What readers should do (optional)").fill("Plan your trip");
   await writer.getByRole("button", { name: "Start brief" }).click();
   await writer.waitForURL(/\/studio\/briefs\//);
   await expect(writer.getByRole("heading", { name: "Monsoon hill stations" })).toBeVisible();
@@ -21,6 +21,7 @@ test("studio: a marketer starts and submits a brief, and someone else approves i
   await expect(detail.getByText("Cool weather all season")).toBeVisible();
   await expect(detail.getByText("Plan your trip")).toBeVisible();
 
+  await writer.getByRole("button", { name: "Due date and notes" }).click();
   await writer.getByLabel("Notes").fill("Lead with Munnar.");
   await writer.getByRole("button", { name: "Save brief" }).click();
   await expect(writer.getByText("Brief saved.")).toBeVisible();
@@ -32,13 +33,13 @@ test("studio: a marketer starts and submits a brief, and someone else approves i
   await writer.getByRole("button", { name: "Approve brief" }).click();
   await expect(writer.getByText("Your role does not allow this.")).toBeVisible();
 
-  await owner.getByRole("link", { name: "Studio", exact: true }).click();
+  await openPage(owner, "Studio");
   const row = owner.getByTestId("brief").filter({ hasText: "Monsoon hill stations" });
   await expect(row.getByText("in review")).toBeVisible();
   await row.getByRole("link", { name: "Monsoon hill stations" }).click();
   await owner.getByLabel("Note (optional)").fill("Good to go.");
   await owner.getByRole("button", { name: "Approve brief" }).click();
-  await expect(owner.getByText("Approved. Master content can be written for it.")).toBeVisible();
-  await expect(owner.getByText("Decision note:")).toBeVisible();
+  await expect(owner.getByText("Approved. The main version can be written now.")).toBeVisible();
+  await expect(owner.getByText("Reviewer's note:")).toBeVisible();
   await expect(owner.getByText("Good to go.")).toBeVisible();
 });

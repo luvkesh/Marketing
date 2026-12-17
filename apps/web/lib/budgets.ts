@@ -38,8 +38,8 @@ const PERIOD_LABEL = Object.fromEntries(PERIODS.map((p) => [p.value, p.label])) 
 
 export const RESERVATION_STATUS: Record<Reservation["status"], { label: string; tone: Tone }> = {
   held: { label: "Held", tone: "info" },
-  committed: { label: "Committed", tone: "success" },
-  released: { label: "Released", tone: "neutral" },
+  committed: { label: "Used", tone: "success" },
+  released: { label: "Given back", tone: "neutral" },
   expired: { label: "Expired", tone: "neutral" },
 };
 
@@ -130,11 +130,11 @@ export function adChannelLabel(channel: string | null | undefined): string {
 /** Why a campaign counts what it does against the budget. */
 export function countedLine(c: CampaignSpend, currency: string): string {
   const spent = c.estimated_minor + c.confirmed_minor;
-  if (c.reserved_minor === 0) return `Nothing reserved for it: all ${formatMinor(spent, currency)} it spent counts`;
+  if (c.reserved_minor === 0) return `Nothing set aside for it: all ${formatMinor(spent, currency)} it spent counts`;
   if (spent > c.reserved_minor) {
-    return `Spent ${formatMinor(spent, currency)}, more than the ${formatMinor(c.reserved_minor, currency)} reserved: what it spent counts`;
+    return `Spent ${formatMinor(spent, currency)}, more than the ${formatMinor(c.reserved_minor, currency)} set aside: what it spent counts`;
   }
-  return `${formatMinor(c.reserved_minor, currency)} reserved counts until it spends more`;
+  return `${formatMinor(c.reserved_minor, currency)} set aside counts until it spends more`;
 }
 
 /** How full the window is, 0 to 100, for a meter. */

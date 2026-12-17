@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 import { dayFromNow, marketer, planEntry } from "./studio-helpers";
 
 test("studio: master content fails QA, is revised and approved, then adapted for LinkedIn", async ({ browser }) => {
@@ -11,7 +11,7 @@ test("studio: master content fails QA, is revised and approved, then adapted for
   const writer = await marketer(browser, owner, `content-writer-${stamp}@example.test`);
 
   // The brief: the writer starts it, the owner approves it.
-  await writer.getByRole("link", { name: "Studio", exact: true }).click();
+  await openPage(writer, "Studio");
   await writer.getByLabel("Calendar entry").selectOption({ index: 1 });
   await writer.getByLabel("Key messages (optional)").fill("Hill stations are a short flight away");
   await writer.getByRole("button", { name: "Start brief" }).click();

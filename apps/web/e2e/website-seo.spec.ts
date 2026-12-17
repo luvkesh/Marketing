@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 const DESCRIPTION = "Who we are, where we started and the team that plans your trips.";
 const TITLE = "Flights, hotels and holidays across India since 2012";
@@ -31,13 +31,13 @@ test("website: the SEO strategist's proposals cite their evidence, and a person 
   test.setTimeout(150_000);
   const stamp = Date.now();
   const owner = await onboard(browser, `seo-${stamp}@example.test`, "Seo Co", "Main");
-  await owner.getByRole("link", { name: "Integrations" }).click();
+  await openPage(owner, "Connected accounts");
   await owner.getByLabel("Platform").selectOption({ label: "Simulated WordPress" });
   await owner.getByLabel("Display name").fill("Main site");
   await owner.getByLabel("Account ID").fill(`wp-${stamp}`);
   await owner.getByRole("button", { name: "Connect", exact: true }).click();
   await expect(owner.getByText('Simulated WordPress account "Main site" connected.')).toBeVisible();
-  await owner.getByRole("link", { name: "Website", exact: true }).click();
+  await openPage(owner, "Website");
   await owner.getByLabel("Name", { exact: true }).fill("Main site");
   await expect(owner.getByLabel("CMS account", { exact: true })).toHaveValue(/.+/);
   await owner.getByRole("button", { name: "Add site" }).click();

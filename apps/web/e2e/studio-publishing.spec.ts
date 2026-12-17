@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 import { approvedAdaptation, dayFromNow, marketer, planEntry } from "./studio-helpers";
 
 /** Browser tests run no worker: publish the brand's scheduled posts as the workflow would. */
@@ -23,7 +23,7 @@ test("studio publishing: schedule to a simulated account, post one by hand, move
   const owner = await onboard(browser, `pub-owner-${stamp}@example.test`, "Publish Co", "Main");
   await planEntry(owner, "Monsoon getaways", "LinkedIn post", dayFromNow(30));
 
-  await owner.getByRole("link", { name: "Integrations" }).click();
+  await openPage(owner, "Connected accounts");
   await owner.getByLabel("Platform").selectOption({ label: "Simulated LinkedIn" });
   await owner.getByLabel("Display name").fill("Company page");
   await owner.getByLabel("Account ID").fill(`li-${stamp}`);
@@ -79,7 +79,7 @@ test("studio publishing: schedule to a simulated account, post one by hand, move
   await expect(auto.getByText("cancelled", { exact: true })).toBeVisible();
 
   // The Studio's publishing list shows both.
-  await writer.getByRole("link", { name: "Studio", exact: true }).click();
+  await openPage(writer, "Studio");
   await writer.getByRole("link", { name: "Publishing" }).click();
   await writer.waitForURL(/\/studio\/publishing$/);
   const rows = writer.getByTestId("publication-row");

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 import { dayFromNow, marketer, planEntry } from "./studio-helpers";
 
 test("studio: a marketer starts and submits a brief, and someone else approves it", async ({ browser }) => {
@@ -9,7 +9,7 @@ test("studio: a marketer starts and submits a brief, and someone else approves i
   await planEntry(owner, "Monsoon hill stations", "Instagram post", dayFromNow(30));
   const writer = await marketer(browser, owner, `studio-writer-${stamp}@example.test`);
 
-  await writer.getByRole("link", { name: "Studio", exact: true }).click();
+  await openPage(writer, "Studio");
   await expect(writer.getByText("No briefs yet")).toBeVisible();
   await writer.getByLabel("Calendar entry").selectOption({ index: 1 });
   await writer.getByLabel("Key messages (optional)").fill("Hill stations are a short flight away\nCool weather all season");
@@ -32,7 +32,7 @@ test("studio: a marketer starts and submits a brief, and someone else approves i
   await writer.getByRole("button", { name: "Approve brief" }).click();
   await expect(writer.getByText("Your role does not allow this.")).toBeVisible();
 
-  await owner.getByRole("link", { name: "Studio", exact: true }).click();
+  await openPage(owner, "Studio");
   const row = owner.getByTestId("brief").filter({ hasText: "Monsoon hill stations" });
   await expect(row.getByText("in review")).toBeVisible();
   await row.getByRole("link", { name: "Monsoon hill stations" }).click();

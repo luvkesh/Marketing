@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 const API_DIR = path.join(__dirname, "..", "..", "api");
 
@@ -28,8 +28,8 @@ function moveTask(org: string, run: string, key: string, target: string): void {
 
 test("workflows: a run shows its task graph and can be paused and resumed", async ({ browser }) => {
   const page = await onboard(browser, `workflows-${Date.now()}@example.test`, "Steady Co", "Main");
-  await page.getByRole("link", { name: "Workflows" }).click();
-  await expect(page.getByRole("heading", { name: "Workflows", exact: true })).toBeVisible();
+  await openPage(page, "Review steps");
+  await expect(page.getByRole("heading", { name: "Review steps", exact: true })).toBeVisible();
   await expect(page.getByText("No workflow runs yet")).toBeVisible();
 
   seedRun(page);
@@ -67,14 +67,14 @@ test("workflows: a run shows its task graph and can be paused and resumed", asyn
   await expect(run.getByText("In progress", { exact: true })).toBeVisible();
   await expect(run.getByRole("button", { name: "Pause run" })).toBeVisible();
 
-  await page.getByRole("link", { name: "Workflows", exact: true }).first().click();
+  await openPage(page, "Review steps");
   await page.getByRole("link", { name: "Paused or blocked" }).click();
   await expect(page.getByText("No paused or blocked runs")).toBeVisible();
 });
 
 test("workflows: the pages update without a reload when a task moves", async ({ browser }) => {
   const page = await onboard(browser, `workflows-live-${Date.now()}@example.test`, "Lively Co", "Main");
-  await page.getByRole("link", { name: "Workflows" }).click();
+  await openPage(page, "Review steps");
   const { org, run } = seedRun(page);
   await page.reload();
   await page.getByRole("link", { name: "Weekly review (version 1)" }).click();
@@ -86,7 +86,7 @@ test("workflows: the pages update without a reload when a task moves", async ({ 
   moveTask(org, run, "brand-review", "planned");
   await expect(review.getByText("Planned", { exact: true })).toBeVisible({ timeout: 10_000 });
 
-  await page.getByRole("link", { name: "Workflows", exact: true }).first().click();
+  await openPage(page, "Review steps");
   const row = page.getByRole("row", { name: /Weekly review \(version 1\)/ });
   await expect(row).toContainText("3 tasks: 1 draft, 1 planned, 1 qa review");
   await expect(page.getByRole("status").filter({ hasText: "Live: this page updates as work moves." })).toBeVisible();

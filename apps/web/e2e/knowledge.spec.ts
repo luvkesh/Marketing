@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 const POLICY = `# Cancellation and refunds
 
@@ -15,7 +15,7 @@ airline's cancellation fee.
 
 test("knowledge: upload, scan, search and download a document", async ({ browser }) => {
   const page = await onboard(browser, `kn-${Date.now()}@example.test`, "Knowledge Co", "Main");
-  await page.getByRole("link", { name: "Knowledge", exact: true }).click();
+  await openPage(page, "Knowledge");
   await expect(page.getByText("No documents yet")).toBeVisible();
 
   await page.getByLabel("Title (optional)").fill("Refund policy");
@@ -56,7 +56,7 @@ test("knowledge: upload, scan, search and download a document", async ({ browser
 
 test("knowledge: confirm and retract a verified fact", async ({ browser }) => {
   const page = await onboard(browser, `facts-${Date.now()}@example.test`, "Facts Co", "Main");
-  await page.getByRole("link", { name: "Knowledge", exact: true }).click();
+  await openPage(page, "Knowledge");
   await page.getByRole("link", { name: "Facts", exact: true }).click();
   await expect(page.getByText("No confirmed facts yet")).toBeVisible();
 

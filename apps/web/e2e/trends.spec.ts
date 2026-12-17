@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 import { marketer } from "./studio-helpers";
 
 const API = path.join(__dirname, "..", "..", "api");
@@ -27,17 +27,18 @@ test("trends: a rising search becomes a live, verified page on the WordPress twi
   test.setTimeout(180_000);
   const stamp = Date.now();
   const owner = await onboard(browser, `trends-${stamp}@example.test`, "Trends Co", "Main");
-  await owner.getByRole("link", { name: "Objectives", exact: true }).click();
+  await openPage(owner, "Goals");
+  await owner.waitForURL(/\/objectives$/);
   await owner.getByLabel("Name", { exact: true }).fill("More visitors");
   await owner.getByRole("button", { name: "Create objective" }).click();
   await expect(owner.getByText('Objective "More visitors" created.')).toBeVisible();
-  await owner.getByRole("link", { name: "Integrations" }).click();
+  await openPage(owner, "Connected accounts");
   await owner.getByLabel("Platform").selectOption({ label: "Simulated WordPress" });
   await owner.getByLabel("Display name").fill("Main site");
   await owner.getByLabel("Account ID").fill(`wp-${stamp}`);
   await owner.getByRole("button", { name: "Connect", exact: true }).click();
   await expect(owner.getByText('Simulated WordPress account "Main site" connected.')).toBeVisible();
-  await owner.getByRole("link", { name: "Website", exact: true }).click();
+  await openPage(owner, "Website");
   await owner.getByLabel("Name", { exact: true }).fill("Main site");
   await owner.getByRole("button", { name: "Add site" }).click();
   await owner.waitForURL(/\/website\/[0-9a-f-]+$/);
@@ -48,7 +49,7 @@ test("trends: a rising search becomes a live, verified page on the WordPress twi
   const writer = await marketer(browser, owner, `trends-writer-${stamp}@example.test`);
 
   // The trend shows what it rests on; a person rates it and makes it an opportunity.
-  await writer.getByRole("link", { name: "Trends", exact: true }).click();
+  await openPage(writer, "Trends");
   await writer.waitForURL(/\/trends$/);
   const trend = writer.getByTestId("trend").filter({ hasText: "kedarnath helicopter booking" });
   await expect(trend.getByText("New this week")).toBeVisible();

@@ -1,4 +1,4 @@
-import { Badge, Card, Field, InlineAlert, Input, PageHeader } from "@mos/ui";
+import { Badge, Card, Disclosure, Field, InlineAlert, Input, PageHeader, type Tone } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
@@ -71,7 +71,7 @@ export default async function ChangePage({
       <Card className="mb-4 flex flex-col gap-2" data-testid="change-status">
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone={status.tone}>{status.label}</Badge>
-          {change.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+          {change.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
           <span className="text-[13px] text-fg-muted">Drafted {inZone(change.created_at, zone)}</span>
         </div>
         <p className="text-[13px]">{changeStatusText(change)}</p>
@@ -119,7 +119,7 @@ export default async function ChangePage({
           {can.publish ? (
             <ActionForm action={step("publish")} submitLabel="Publish">
               <p className="text-[13px] text-fg-muted">
-                It goes out through the Action Gateway as you: a pause or a policy rule can stop or hold it.
+                It goes out as you: a pause or one of your rules can stop it, or hold it for an approval.
               </p>
             </ActionForm>
           ) : null}
@@ -127,8 +127,8 @@ export default async function ChangePage({
             <ActionForm action={step("rollback")} submitLabel="Roll back" variant="danger">
               <p className="text-[13px] text-fg-muted">
                 {change.kind === "new"
-                  ? "Takes the page off the site; the CMS keeps it as a draft."
-                  : "Writes back the page as it was before this change."}{" "}
+                  ? "Takes the page off the site; your website editor keeps it as a draft."
+                  : "Puts the page back as it was before this change."}{" "}
                 Refused if the page was edited since it was published.
               </p>
             </ActionForm>
@@ -141,7 +141,7 @@ export default async function ChangePage({
       <Card className="mb-4 flex flex-col gap-3" data-testid="diff">
         <h2 className="font-medium">{change.kind === "new" ? "The new page" : "As it was, and as changed"}</h2>
         {takenDown ? (
-          <p className="text-[13px]">Takes the page off the site; the CMS keeps it as a draft.</p>
+          <p className="text-[13px]">Takes the page off the site; your website editor keeps it as a draft.</p>
         ) : diff.length === 0 ? (
           <p className="text-[13px] text-fg-muted">No field differs from the page as it was.</p>
         ) : (
@@ -194,7 +194,7 @@ function Timeline({ change, zone }: { change: SiteChange; zone: string }) {
     rows.push(`${what} ${inZone(change.decided_at, zone)}${change.decision_note ? `: ${change.decision_note}` : ""}`);
   }
   if (change.requested_at) rows.push(`Publishing asked ${inZone(change.requested_at, zone)}`);
-  if (change.attempts) rows.push(`${change.attempts} attempt${change.attempts === 1 ? "" : "s"} at the CMS`);
+  if (change.attempts) rows.push(`${change.attempts} attempt${change.attempts === 1 ? "" : "s"} at your website editor`);
   if (change.verified_at) rows.push(`Verified ${inZone(change.verified_at, zone)}`);
   if (!rows.length) return null;
   return (
@@ -206,12 +206,20 @@ function Timeline({ change, zone }: { change: SiteChange; zone: string }) {
   );
 }
 
+const OUTCOME: Record<string, { label: string; tone: Tone }> = {
+  passed: { label: "Passed", tone: "success" },
+  warned: { label: "Warning", tone: "warning" },
+  failed: { label: "Failed", tone: "danger" },
+};
+const outcome = (o: string) => OUTCOME[o] ?? { label: o, tone: "danger" as const };
+
+/** The checks: the overall result first, each check behind a disclosure (open when one failed). */
 function Checks({ qa, zone }: { qa: NonNullable<SiteChange["qa"]>; zone: string }) {
   return (
     <Card className="flex flex-col gap-2" data-testid="checks">
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-medium">Checks</h2>
-        <Badge tone={qa.outcome === "passed" ? "success" : "danger"}>{qa.outcome}</Badge>
+        <Badge tone={outcome(qa.outcome).tone}>{outcome(qa.outcome).label}</Badge>
       </div>
       <p className="text-[12px] text-fg-muted">
         {qa.stage === "pre_publish" ? "Run again before publishing" : "Run when sent for review"}, {inZone(qa.at, zone)}
@@ -219,14 +227,13 @@ function Checks({ qa, zone }: { qa: NonNullable<SiteChange["qa"]>; zone: string 
       {qa.outcome === "failed" ? (
         <InlineAlert tone="danger" title="A check failed, so it cannot be approved or published. Draft the page again." />
       ) : null}
+      <Disclosure label="Show each check" openLabel="Hide each check" defaultOpen={qa.outcome !== "passed"}>
       <ul className="flex flex-col gap-2 text-[13px]">
         {qa.checks.map((c) => (
           <li key={c.check} className="flex flex-col gap-1" data-testid="check">
             <div className="flex items-center justify-between gap-2">
-              <span>{c.check.replaceAll("_", " ")}</span>
-              <Badge tone={c.outcome === "passed" ? "success" : c.outcome === "warned" ? "warning" : "danger"}>
-                {c.outcome}
-              </Badge>
+              <span>{sentenceCase(c.check.replaceAll("_", " "))}</span>
+              <Badge tone={outcome(c.outcome).tone}>{outcome(c.outcome).label}</Badge>
             </div>
             {c.findings.length ? (
               <ul className="flex flex-col gap-1 border-l-2 border-border pl-3">
@@ -241,6 +248,9 @@ function Checks({ qa, zone }: { qa: NonNullable<SiteChange["qa"]>; zone: string 
           </li>
         ))}
       </ul>
+      </Disclosure>
     </Card>
   );
 }
+
+const sentenceCase = (t: string) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);

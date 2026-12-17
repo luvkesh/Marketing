@@ -22,6 +22,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 
+import { AssistantDrawer } from "@/components/assistant-drawer";
 import { CommandPalette } from "@/components/command-palette";
 import { SidebarNav } from "@/components/sidebar-nav";
 import type { NavGroup, NavItem } from "@/lib/nav";
@@ -41,8 +42,8 @@ export function waitingLabel(count: number | null): string | null {
 /**
  * The app's frame (docs/UI_UX_DESIGN_SYSTEM.md §3): a sidebar with the brand and its
  * pages, which narrows to icons on request and becomes a slide-in panel on small
- * screens, and a top bar with search, the pause status, what waits for approval and the
- * person's account menu. Pause status and approvals stay visible on every page.
+ * screens, and a top bar with search, the assistant ("Ask"), the pause status, what waits for
+ * approval and the person's account menu. Pause status and approvals stay visible on every page.
  */
 export function AppShell({
   base,
@@ -177,6 +178,7 @@ export function AppShell({
               <CommandPalette base={base} items={items} />
             </div>
             <div className="ml-auto flex items-center gap-1.5">
+              <AssistantDrawer base={base} demo={demo} />
               <Link
                 href={`${base}/pauses`}
                 aria-label={`Pause status: ${pause.label}`}

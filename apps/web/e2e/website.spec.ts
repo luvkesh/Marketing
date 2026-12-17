@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 /**
  * The worker's read needs the network and the brand profiler a live model: the test helper
@@ -23,7 +23,7 @@ function helper(page: Page, command: "read" | "draft"): string {
 
 test("our website: an owner has it read, and the profiler's proposals wait for a person", async ({ browser }) => {
   const page = await onboard(browser, `website-${Date.now()}@example.test`, "Site Works", "Main");
-  await page.getByRole("link", { name: "Research", exact: true }).click();
+  await openPage(page, "Research");
   await page.waitForURL(/\/research$/);
   await page.getByRole("link", { name: "Our website", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Our website", level: 1 })).toBeVisible();

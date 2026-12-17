@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 const QUESTION = "Which searches should we write for?";
 
@@ -28,7 +28,7 @@ test("search queries: branded split by the brand's terms, cited in research, clu
   browser,
 }) => {
   const page = await onboard(browser, `queries-${Date.now()}@example.test`, "Query Works", "Main");
-  await page.getByRole("link", { name: "Research", exact: true }).click();
+  await openPage(page, "Research");
   await page.waitForURL(/\/research$/);
   expect(helper(page, "seed")).toMatch(/^[0-9a-f-]{36}$/);
 

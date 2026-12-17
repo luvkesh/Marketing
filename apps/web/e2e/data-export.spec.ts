@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 /** No worker runs here: build the queued export as the worker would. */
 function buildExport(page: Page): void {
@@ -19,7 +19,7 @@ function buildExport(page: Page): void {
 test("data export: an owner confirms a second factor, the export is made, and downloads it", async ({ browser }) => {
   const email = `export-${Date.now()}@example.test`;
   const page = await onboard(browser, email, "Archive Co", "Main");
-  await page.getByRole("link", { name: "Export & delete" }).click();
+  await openPage(page, "Export & delete");
   await expect(page.getByRole("heading", { name: "Export and deletion", exact: true })).toBeVisible();
   await expect(page.getByText("No exports yet.")).toBeVisible();
 
@@ -56,7 +56,7 @@ test("data export: an owner confirms a second factor, the export is made, and do
   expect(file.includes(Buffer.from("manifest.json"))).toBe(true);
 
   // Asked, made and downloaded are all in the audit log.
-  await page.getByRole("link", { name: "Audit log" }).click();
+  await openPage(page, "Activity history");
   for (const action of ["data_export.requested", "data_export.ready", "data_export.downloaded"]) {
     await expect(page.getByText(action, { exact: true })).toBeVisible();
   }
@@ -66,7 +66,7 @@ test("deletion: an owner schedules it after a second factor, everyone is told, a
   browser,
 }) => {
   const page = await onboard(browser, `delete-${Date.now()}@example.test`, "Sunset Co", "Main");
-  await page.getByRole("link", { name: "Export & delete" }).click();
+  await openPage(page, "Export & delete");
   const card = page.getByRole("region", { name: "Delete this organization" });
   const banner = page.getByRole("region", { name: "Scheduled deletion" });
   await expect(page.getByLabel("Pause status: Agents can act")).toBeVisible();
@@ -95,7 +95,7 @@ test("deletion: an owner schedules it after a second factor, everyone is told, a
   await expect(page.getByLabel("Pause status: Paused: whole organization")).toBeVisible();
 
   // Every page says so.
-  await page.getByRole("link", { name: "Home" }).click();
+  await openPage(page, "Home");
   await expect(banner.getByText("This organization will be deleted in 30 days.", { exact: false })).toBeVisible();
   await banner.getByRole("link", { name: "Review or cancel the deletion" }).click();
 

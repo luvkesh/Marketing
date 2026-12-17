@@ -27,7 +27,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
   return (
     <>
       <PageHeader
-        title="Integrations"
+        title="Connected accounts"
         description="Platform accounts this brand has connected. Connecting and disconnecting go through the Action Gateway, so a pause or a missing permission stops them and the decision is kept. Simulated accounts produce demo data, which is badged and never counted in live figures."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">

@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 import { approvedAdaptation, dayFromNow, marketer, planEntry } from "./studio-helpers";
 
 /**
@@ -22,7 +22,7 @@ function sendQueued(page: Page): Record<string, { status: string; unsubscribe: s
 }
 
 async function addContact(page: Page, email: string, agreed: boolean): Promise<void> {
-  await page.getByRole("link", { name: "Contacts", exact: true }).click();
+  await openPage(page, "Contacts");
   const add = page.getByRole("region", { name: "Add a contact" });
   await add.getByLabel("Email", { exact: true }).fill(email);
   if (agreed) {
@@ -41,7 +41,7 @@ test("email: consented contacts get a campaign in batches, and an unsubscribe li
 }) => {
   const stamp = Date.now();
   const owner = await onboard(browser, `mail-${stamp}@example.test`, "Mail Co", "Main");
-  await owner.getByRole("link", { name: "Integrations" }).click();
+  await openPage(owner, "Connected accounts");
   await owner.getByLabel("Platform").selectOption({ label: "Simulated email" });
   await owner.getByLabel("Display name").fill("Newsletter");
   await owner.getByLabel("Account ID").fill(`news-${stamp}`);
@@ -49,12 +49,12 @@ test("email: consented contacts get a campaign in batches, and an unsubscribe li
   await expect(owner.getByText(/"Newsletter" connected\./)).toBeVisible();
 
   // Contacts: two agreed to email, one did not; one more comes from a file.
-  await owner.getByRole("link", { name: "Contacts", exact: true }).click();
+  await openPage(owner, "Contacts");
   await expect(owner.getByText("No contacts yet")).toBeVisible();
   await addContact(owner, "asha@example.test", true);
   await addContact(owner, "ravi@example.test", true);
   await addContact(owner, "meera@example.test", false);
-  await owner.getByRole("link", { name: "Contacts", exact: true }).click();
+  await openPage(owner, "Contacts");
   const file = owner.getByRole("region", { name: "Import a CSV file" });
   await file.getByLabel("CSV file", { exact: true }).setInputFiles({
     name: "contacts.csv",
@@ -74,7 +74,7 @@ test("email: consented contacts get a campaign in batches, and an unsubscribe li
   const writer = await marketer(browser, owner, `writer-${stamp}@example.test`);
   await approvedAdaptation(owner, writer, "Five hill stations within two hours of the city, from 2,499 rupees.");
 
-  await writer.getByRole("link", { name: "Email", exact: true }).click();
+  await openPage(writer, "Email");
   await expect(writer.getByTestId("email-senders")).toContainText("SPF, DKIM and DMARC in place");
   const form = writer.getByRole("region", { name: "Write a campaign" });
   await form.getByLabel("Name", { exact: true }).fill("Monsoon newsletter");
@@ -107,7 +107,7 @@ test("email: consented contacts get a campaign in batches, and an unsubscribe li
   await expect(reader.getByRole("heading", { name: "You are unsubscribed" })).toBeVisible();
 
   // Their address is suppressed for the organization, and the next campaign leaves them out.
-  await owner.getByRole("link", { name: "Contacts", exact: true }).click();
+  await openPage(owner, "Contacts");
   await expect(owner.getByTestId("suppressions")).toContainText("Unsubscribed");
   await expect(owner.getByTestId("suppressions")).toContainText("asha@example.test");
   await expect(owner.getByTestId("contacts-summary")).toHaveText("4 contacts, 2 can be emailed, 0 on WhatsApp");

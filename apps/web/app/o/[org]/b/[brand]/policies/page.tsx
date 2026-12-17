@@ -95,7 +95,7 @@ export default async function PolicyRules({
   return (
     <>
       <PageHeader
-        title="Policy rules"
+        title="Rules"
         description="Rules every action must pass at the Action Gateway, after pauses, permissions and autonomy, whether an agent or a person asks. A matching rule blocks the action or asks a person to approve it. Rules apply to every brand of the organization unless a rule names brands."
       />
       {saved ? (

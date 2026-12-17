@@ -1,6 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { Button } from "./button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "./dropdown-menu";
 import { Kbd } from "./kbd";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "./sheet";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
@@ -45,5 +53,24 @@ export const ASheet: Story = {
         <p className="px-5 text-sm">The panel slides in from the side; Escape or the backdrop closes it.</p>
       </SheetContent>
     </Sheet>
+  ),
+};
+
+export const AMenu: Story = {
+  name: "Menu",
+  render: () => (
+    <div className="h-56">
+      <DropdownMenu defaultOpen modal={false}>
+        <DropdownMenuTrigger asChild>
+          <Button variant="secondary">Your account</Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start">
+          <DropdownMenuLabel>owner@example.test · Owner</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem>Team</DropdownMenuItem>
+          <DropdownMenuItem>Sign out</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
   ),
 };

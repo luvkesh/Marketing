@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 const monthName = (iso: string) =>
   new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", month: "long", year: "numeric" }).format(new Date(`${iso}T00:00:00Z`));
@@ -27,14 +27,14 @@ function planDrafted(page: Page, kind: "proposed" | "escalated"): { status: stri
 test("monthly plans: a person approves the planner's month or rejects an escalated one", async ({ browser }) => {
   const page = await onboard(browser, `plans-${Date.now()}@example.test`, "Plan Works", "Main");
 
-  await page.getByRole("link", { name: "Objectives", exact: true }).click();
+  await openPage(page, "Goals");
   await page.waitForURL(/\/objectives$/);
   await page.getByLabel("Name", { exact: true }).fill("Bookings");
   await page.getByRole("button", { name: "Create objective" }).click();
   await expect(page.getByText('Objective "Bookings" created.')).toBeVisible();
 
   // The planner is active (live evaluation of 2026-12-14), so a person may ask it for a month.
-  await page.getByRole("link", { name: "Calendar", exact: true }).click();
+  await openPage(page, "Calendar");
   await page.waitForURL(/\/calendar$/);
   const plans = page.getByRole("region", { name: "Monthly plans" });
   await expect(plans).toContainText("The AI planner drafts a month of entries for a person to approve.");

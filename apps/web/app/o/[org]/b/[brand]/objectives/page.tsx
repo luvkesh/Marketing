@@ -35,7 +35,7 @@ export default async function Objectives({
   return (
     <>
       <PageHeader
-        title="Objectives"
+        title="Goals"
         description="What the business wants, how success is measured, and how much each objective matters."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">

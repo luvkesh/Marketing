@@ -30,6 +30,8 @@ Domain logic ≥ 90% line coverage for `measurement`, `action_gateway`, `budget`
 ## 4. Tenant isolation suite
 Two orgs with overlapping names/data. For every list/get/search endpoint and every repository method: as org A attempt to read/write B by id, by search, by vector similarity, by signed URL guessing, by webhook payload spoofing. Expected: 404/403 and zero rows. Also run raw SQL as app role without `app.org_id` set → zero rows (RLS default deny). Required to pass on every PR touching data access.
 
+**Black-box mode** (`apps/api/tests/test_blackbox_isolation.py`, backlog 9.6.1): every route in the OpenAPI document is called with org A's owner token and org B's ids (B's organization; A's organization with B's brand; A's organization and brand with B's resource ids), with request bodies built from the schemas. Answers must be 403, 404 or 422, carry none of B's ids, and leave every B row byte for byte unchanged; A's own GETs are scanned for B's ids. B is seeded through its API. A route whose id parameter has no table mapping fails the suite, and so does a stale or growing list of id kinds the seed cannot create (`UNSEEDED`).
+
 ## 5. PRD scenario tests (§24) → owner phase
 | Scenario | Test type | Phase |
 |---|---|---|

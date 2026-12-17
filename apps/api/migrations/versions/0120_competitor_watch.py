@@ -5,7 +5,7 @@ what is watched about the brand's competitors, each reading and what changed bet
 readings. Also joins main's two heads (0109 and 0114).
 
 Revision ID: 0120
-Revises: 0118
+Revises: 0122
 """
 
 import sqlalchemy as sa
@@ -15,7 +15,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0120"
-down_revision = "0118"
+down_revision = "0122"
 branch_labels = None
 depends_on = None
 

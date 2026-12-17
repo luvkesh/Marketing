@@ -688,6 +688,88 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/anomalies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Anomalies
+         * @description Newest day first. Demo anomalies carry ``data_realm='demo'``.
+         */
+        get: operations["list_anomalies_api_v1_orgs__org_id__brands__brand_id__anomalies_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/anomalies/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Check Anomaly
+         * @description Score one day of one series without storing anything; ``unavailable`` with the
+         *     reason when the day has no value or the history is too thin.
+         */
+        get: operations["check_anomaly_api_v1_orgs__org_id__brands__brand_id__anomalies_check_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/anomalies/{anomaly_id}/acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Acknowledge Anomaly
+         * @description A person saw it and it is real. 403 ``people_only``; 409 ``already_acknowledged``,
+         *     ``already_dismissed``.
+         */
+        post: operations["acknowledge_anomaly_api_v1_orgs__org_id__brands__brand_id__anomalies__anomaly_id__acknowledge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/anomalies/{anomaly_id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Dismiss Anomaly
+         * @description A person saw it and it needs no attention, with why. Same errors as acknowledge.
+         */
+        post: operations["dismiss_anomaly_api_v1_orgs__org_id__brands__brand_id__anomalies__anomaly_id__dismiss_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/approvals": {
         parameters: {
             query?: never;
@@ -7403,6 +7485,82 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** AnomalyOut */
+        AnomalyOut: {
+            /** Acted At */
+            acted_at: string | null;
+            /** Acted By */
+            acted_by: string | null;
+            /**
+             * Baseline
+             * @description mode (weekday or trailing), days, values, median, spread, threshold.
+             */
+            baseline: {
+                [key: string]: unknown;
+            };
+            /**
+             * Brand Id
+             * Format: uuid
+             */
+            brand_id: string;
+            /** Channel */
+            channel: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /**
+             * Detected At
+             * Format: date-time
+             */
+            detected_at: string;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "up" | "down";
+            /**
+             * Evidence
+             * @default observational
+             * @constant
+             */
+            evidence: "observational";
+            /** @description Classified estimated. */
+            expected_high: components["schemas"]["MetricValue"];
+            /** @description Classified estimated. */
+            expected_low: components["schemas"]["MetricValue"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kpi */
+            kpi: string;
+            /** Kpi Version */
+            kpi_version: number;
+            /** Method */
+            method: string;
+            /** Note */
+            note: string | null;
+            /**
+             * Score
+             * @description Robust z-score, a decimal string.
+             */
+            score: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "acknowledged" | "dismissed";
+            /** Summary */
+            summary: string;
+            /** Sync Run Id */
+            sync_run_id: string | null;
+            value: components["schemas"]["MetricValue"];
+        };
         /** ApprovalOut */
         ApprovalOut: {
             action_request: components["schemas"]["ApprovedActionOut"];
@@ -11210,11 +11368,6 @@ export interface components {
              * @description Trends of this window already kept.
              */
             unchanged: number;
-        };
-        /** DismissIn */
-        DismissIn: {
-            /** Reason */
-            reason: string;
         };
         /** DocumentLimits */
         DocumentLimits: {
@@ -19960,6 +20113,66 @@ export interface components {
             /** Passed */
             passed: boolean;
         };
+        /** CheckOut */
+        mos__api__anomaly_routes__CheckOut: {
+            /** Anomaly */
+            anomaly: boolean;
+            /** Baseline Days */
+            baseline_days: number;
+            /** Baseline Mode */
+            baseline_mode: ("weekday" | "trailing") | null;
+            /** Channel */
+            channel: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Direction */
+            direction: ("up" | "down") | null;
+            /**
+             * Evidence
+             * @default observational
+             * @constant
+             */
+            evidence: "observational";
+            expected_high: components["schemas"]["MetricValue"] | null;
+            expected_low: components["schemas"]["MetricValue"] | null;
+            /** Kpi */
+            kpi: string;
+            /** Kpi Version */
+            kpi_version: number;
+            /** Method */
+            method: string;
+            /**
+             * Reason
+             * @description Why no score exists (thin history, no value).
+             */
+            reason: string | null;
+            /** Score */
+            score: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            value: components["schemas"]["MetricValue"] | null;
+        };
+        /** DecisionIn */
+        mos__api__anomaly_routes__DecisionIn: {
+            /** Note */
+            note?: string | null;
+        };
+        /** DismissIn */
+        mos__api__anomaly_routes__DismissIn: {
+            /**
+             * Note
+             * @description Why it needs no attention.
+             */
+            note: string;
+        };
         /** AudienceIn */
         mos__api__bi_schemas__AudienceIn: {
             /**
@@ -20275,6 +20488,11 @@ export interface components {
             default: string;
             /** Thresholds */
             thresholds: components["schemas"]["CurrencyThresholdOut"][];
+        };
+        /** DismissIn */
+        mos__api__trend_routes__DismissIn: {
+            /** Reason */
+            reason: string;
         };
         /** CheckOut */
         mos__api__website_routes__CheckOut: {
@@ -21696,6 +21914,156 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExecutionDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_anomalies_api_v1_orgs__org_id__brands__brand_id__anomalies_get: {
+        parameters: {
+            query?: {
+                status?: ("new" | "acknowledged" | "dismissed") | null;
+                realm?: ("live" | "demo" | "test") | null;
+                kpi?: string | null;
+                channel?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnomalyOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_anomaly_api_v1_orgs__org_id__brands__brand_id__anomalies_check_get: {
+        parameters: {
+            query: {
+                kpi: string;
+                channel: string;
+                day: string;
+                realm?: "live" | "demo" | "test";
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__anomaly_routes__CheckOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    acknowledge_anomaly_api_v1_orgs__org_id__brands__brand_id__anomalies__anomaly_id__acknowledge_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                anomaly_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["mos__api__anomaly_routes__DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnomalyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dismiss_anomaly_api_v1_orgs__org_id__brands__brand_id__anomalies__anomaly_id__dismiss_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                anomaly_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["mos__api__anomaly_routes__DismissIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnomalyOut"];
                 };
             };
             /** @description Validation Error */
@@ -32973,7 +33341,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DismissIn"];
+                "application/json": components["schemas"]["mos__api__trend_routes__DismissIn"];
             };
         };
         responses: {

@@ -175,6 +175,10 @@ DESTINATIONS: Final[dict[str, Destination]] = {
         _d("studio/publishing", "Publishing: posts scheduled or published, and their status."),
         _d("trends", "Trends: searches rising on your site and the pages made from them."),
         _d(
+            "competitors",
+            "Competitors: their prices, pages, posts and ads you watch, and what changed.",
+        ),
+        _d(
             "community",
             "Community: comments people left on your posts, with suggested replies.",
         ),

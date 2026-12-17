@@ -8,7 +8,7 @@ changes afterwards (a trigger keeps the numbers).
 A research source may cite a page refresh proposal (kind ``page_refresh_signal``), and an
 opportunity may be of kind ``refresh``, made from one proposal (at most one per proposal).
 
-Revision ID: 0124
+Revision ID: 0126
 Revises: 0123
 """
 
@@ -18,7 +18,7 @@ from sqlalchemy.dialects import postgresql
 
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
-revision = "0124"
+revision = "0126"
 down_revision = "0123"
 branch_labels = None
 depends_on = None

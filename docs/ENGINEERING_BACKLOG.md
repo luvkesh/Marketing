@@ -505,7 +505,7 @@ Planned 2026-12-15, once the P6 exit criteria passed in tests on the twins (live
 ### E7.7 Commercial dashboards
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| 7.7.1 | Registry KPIs and a Studio "Commercial" page: confirmed spend, first-party revenue, MER, ROAS (attributed revenue over spend, model and window always in the output), CAC (cost scope per organization, OD-11), contribution where margins are known; each with its model, window, limitations and classification | M | 7.6.2, 7.5.1 | every number names its model and window |
+| 7.7.1 | **Built (2026-12-17, ads twins and sample orders): `mos.commerce.commercial` computes when read, per brand, realm and window (7, 30 or 90 days), ad spend (confirmed and estimated, `ad_spend@1`), sales after refunds, MER, CAC (cost scope ad spend only, the proposed OD-11 default), ROAS per model (`first_party_roas@1`, overall and per ad channel) and what is left after ad spend (`contribution_after_ad_spend@1`); every MetricValue names its model and window; per currency with no FX. `GET /commercial`, Studio "Money". Tests: `tests/test_commercial.py`, `apps/web/test/commercial.test.ts`, `e2e/money.spec.ts`.** Registry KPIs and a Studio "Commercial" page: confirmed spend, first-party revenue, MER, ROAS (attributed revenue over spend, model and window always in the output), CAC (cost scope per organization, OD-11), contribution where margins are known; each with its model, window, limitations and classification | M | 7.6.2, 7.5.1 | every number names its model and window |
 
 ### E7.8 Emergency pause
 | ID | Task | Size | → | AC |

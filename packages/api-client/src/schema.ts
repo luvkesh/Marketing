@@ -3193,6 +3193,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/hero-posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Hero Posts
+         * @description Each verified post's newest hero score: candidates first, then by score.
+         */
+        get: operations["list_hero_posts_api_v1_orgs__org_id__brands__brand_id__hero_posts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/hero-posts/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh Hero Posts
+         * @description Scores every verified post of the last 90 days again, as of today (UTC).
+         */
+        post: operations["refresh_hero_posts_api_v1_orgs__org_id__brands__brand_id__hero_posts_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/ingestion-keys": {
         parameters: {
             query?: never;
@@ -13437,6 +13477,99 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HeroComponentOut */
+        HeroComponentOut: {
+            /** Key */
+            key: string;
+            /**
+             * Label
+             * @description Plain words for the component.
+             */
+            label: string;
+            /**
+             * Reason
+             * @description Why it has no value (missing is never zero).
+             */
+            reason: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            /**
+             * Term
+             * @description The statistics or platform term behind it.
+             */
+            term: string;
+            /**
+             * Value
+             * @description 0 to 100, a decimal string.
+             */
+            value: string | null;
+            /**
+             * Weight
+             * @description Its weight in hero_score@1, of 100.
+             */
+            weight: number;
+        };
+        /** HeroPostOut */
+        HeroPostOut: {
+            /**
+             * Adaptation Id
+             * Format: uuid
+             */
+            adaptation_id: string;
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Candidate */
+            candidate: boolean;
+            /** Channel */
+            channel: string;
+            /** Components */
+            components: components["schemas"]["HeroComponentOut"][];
+            /**
+             * Computed At
+             * Format: date-time
+             */
+            computed_at: string;
+            /**
+             * Coverage
+             * @description Share of the weights whose component had a value.
+             */
+            coverage: number;
+            /** Data Realm */
+            data_realm: string;
+            /** Format */
+            format: string;
+            /** Numbers As Of */
+            numbers_as_of: string | null;
+            percentile: components["schemas"]["MetricValue"] | null;
+            /** @description Its engagement rate by impressions. */
+            performance: components["schemas"]["MetricValue"] | null;
+            /**
+             * Publication Id
+             * Format: uuid
+             */
+            publication_id: string;
+            /** Published At */
+            published_at: string | null;
+            robust_z: components["schemas"]["MetricValue"] | null;
+            score: components["schemas"]["MetricValue"];
+            /** Url */
+            url: string | null;
+            /** Why */
+            why: components["schemas"]["HeroReasonOut"][];
+        };
+        /** HeroReasonOut */
+        HeroReasonOut: {
+            /** Term */
+            term: string;
+            /** Text */
+            text: string;
         };
         /** HoldIn */
         HoldIn: {
@@ -28727,6 +28860,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GuidelineOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_hero_posts_api_v1_orgs__org_id__brands__brand_id__hero_posts_get: {
+        parameters: {
+            query?: {
+                candidates_only?: boolean;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HeroPostOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refresh_hero_posts_api_v1_orgs__org_id__brands__brand_id__hero_posts_refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HeroPostOut"][];
                 };
             };
             /** @description Validation Error */

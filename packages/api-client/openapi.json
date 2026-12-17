@@ -16258,6 +16258,240 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "HeroComponentOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "description": "Plain words for the component.",
+            "title": "Label",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it has no value (missing is never zero).",
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "term": {
+            "description": "The statistics or platform term behind it.",
+            "title": "Term",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "0 to 100, a decimal string.",
+            "title": "Value"
+          },
+          "weight": {
+            "description": "Its weight in hero_score@1, of 100.",
+            "title": "Weight",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "term",
+          "weight",
+          "status",
+          "value",
+          "reason"
+        ],
+        "title": "HeroComponentOut",
+        "type": "object"
+      },
+      "HeroPostOut": {
+        "properties": {
+          "adaptation_id": {
+            "format": "uuid",
+            "title": "Adaptation Id",
+            "type": "string"
+          },
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "candidate": {
+            "title": "Candidate",
+            "type": "boolean"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/HeroComponentOut"
+            },
+            "title": "Components",
+            "type": "array"
+          },
+          "computed_at": {
+            "format": "date-time",
+            "title": "Computed At",
+            "type": "string"
+          },
+          "coverage": {
+            "description": "Share of the weights whose component had a value.",
+            "title": "Coverage",
+            "type": "integer"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "format": {
+            "title": "Format",
+            "type": "string"
+          },
+          "numbers_as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numbers As Of"
+          },
+          "percentile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MetricValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "performance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MetricValue"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its engagement rate by impressions."
+          },
+          "publication_id": {
+            "format": "uuid",
+            "title": "Publication Id",
+            "type": "string"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "robust_z": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MetricValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "score": {
+            "$ref": "#/components/schemas/MetricValue"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "why": {
+            "items": {
+              "$ref": "#/components/schemas/HeroReasonOut"
+            },
+            "title": "Why",
+            "type": "array"
+          }
+        },
+        "required": [
+          "publication_id",
+          "adaptation_id",
+          "channel",
+          "format",
+          "url",
+          "published_at",
+          "data_realm",
+          "as_of",
+          "numbers_as_of",
+          "score",
+          "coverage",
+          "candidate",
+          "components",
+          "why",
+          "performance",
+          "percentile",
+          "robust_z",
+          "computed_at"
+        ],
+        "title": "HeroPostOut",
+        "type": "object"
+      },
+      "HeroReasonOut": {
+        "properties": {
+          "term": {
+            "title": "Term",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "term"
+        ],
+        "title": "HeroReasonOut",
+        "type": "object"
+      },
       "HoldIn": {
         "additionalProperties": false,
         "properties": {
@@ -52745,6 +52979,142 @@
         "summary": "Guideline History",
         "tags": [
           "guidelines"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/hero-posts": {
+      "get": {
+        "description": "Each verified post's newest hero score: candidates first, then by score.",
+        "operationId": "list_hero_posts_api_v1_orgs__org_id__brands__brand_id__hero_posts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "candidates_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Candidates Only",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HeroPostOut"
+                  },
+                  "title": "Response List Hero Posts Api V1 Orgs  Org Id  Brands  Brand Id  Hero Posts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Hero Posts",
+        "tags": [
+          "publishing"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/hero-posts/refresh": {
+      "post": {
+        "description": "Scores every verified post of the last 90 days again, as of today (UTC).",
+        "operationId": "refresh_hero_posts_api_v1_orgs__org_id__brands__brand_id__hero_posts_refresh_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HeroPostOut"
+                  },
+                  "title": "Response Refresh Hero Posts Api V1 Orgs  Org Id  Brands  Brand Id  Hero Posts Refresh Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Refresh Hero Posts",
+        "tags": [
+          "publishing"
         ]
       }
     },

@@ -51,7 +51,8 @@ from mos.integrations.credentials import CredentialAccess
 from mos.integrations.models import IntegrationAccount
 from mos.integrations.service import TokenConfig
 from mos.outbox import service as outbox
-from mos.website import changes, checks, page_numbers, sites, zones
+from mos.tenancy.models import Brand
+from mos.website import changes, checks, indexing, page_numbers, sites, structured_data, zones
 from mos.website.models import IN_FLIGHT, MAX_PUBLISH_ATTEMPTS, Site, SiteChange
 
 DEPARTMENT: Final = "website_seo"
@@ -65,9 +66,6 @@ ACTIONS: Final = {
 RATE_LIMIT_FLOOR: Final = 30.0
 # Links to the site's own pages fetched before the first send, at most.
 MAX_LINKS: Final = 20
-# The llms.txt a CMS may serve (llmstxt.org), checked against the zones as a site file.
-LLMS_TXT: Final = "/llms.txt"
-SITE_FILE: Final = "site_file"
 
 
 @dataclass(frozen=True)
@@ -321,15 +319,36 @@ async def _approval(session: AsyncSession, asked: ActionRequest) -> tuple[str, A
     return status, None
 
 
-async def llms_txt_writable(session: AsyncSession, site: Site, account: IntegrationAccount) -> bool:
-    """The CMS serves ``/llms.txt`` and no protected zone covers it (6.9.4)."""
+async def structured_data_for(
+    session: AsyncSession, site: Site, row: SiteChange, account: IntegrationAccount
+) -> str | None:
+    """A new page's JSON-LD (6.10.4), built from the page and the brand and checked, where
+    the CMS serves it; ``StructuredDataError`` blocks the page. The same change always
+    gives the same block: it is dated when a person asked to publish it."""
     website = integrations.connector_for(account.platform).profile.website
-    if website is None or not website.llms_txt:
-        return False
-    return zones.protecting(await sites.zones_of(session, site), SITE_FILE, LLMS_TXT) is None
+    if row.kind != "new" or website is None or not website.structured_data:
+        return None
+    brand = await session.get(Brand, row.brand_id)
+    assert brand is not None  # noqa: S101 (composite FK)
+    assert row.requested_at is not None  # noqa: S101 (queued)
+    site_url = site.base_url.rstrip("/") + "/"
+    facts = structured_data.PageFacts(
+        kind=row.page_kind,
+        url=site.base_url.rstrip("/") + row.path,
+        title=row.fields.get("title", ""),
+        description=row.fields.get("meta_description") or row.fields.get("excerpt", ""),
+        published_at=row.requested_at,
+        site_url=site_url,
+        brand_name=brand.name,
+    )
+    blocks = structured_data.build(facts)
+    structured_data.validate(blocks, site_url)
+    return structured_data.serialize(blocks)
 
 
-def _payload(row: SiteChange, original: SiteChange | None, llms_txt: bool) -> dict[str, Any]:
+def _payload(
+    row: SiteChange, original: SiteChange | None, llms_txt: bool, structured: str | None
+) -> dict[str, Any]:
     if row.kind == "new":
         payload: dict[str, Any] = {
             "change_id": str(row.id),
@@ -340,6 +359,8 @@ def _payload(row: SiteChange, original: SiteChange | None, llms_txt: bool) -> di
         if llms_txt:
             # The CMS adds the page to its llms.txt in the same execution.
             payload["llms_txt"] = True
+        if structured is not None:
+            payload["structured_data"] = structured
         return payload
     payload = {
         "change_id": str(row.id),
@@ -378,6 +399,12 @@ async def _gateway_request(
         return ProblemError(
             409, "requester_gone", "the person who asked to publish it is no longer a member"
         )
+    try:
+        structured = await structured_data_for(session, site, row, account)
+    except structured_data.StructuredDataError as exc:
+        return ProblemError(
+            422, "invalid_structured_data", f"Its structured data is not valid: {exc}."
+        )
     submitted = await gateway.submit(
         session,
         person,
@@ -389,7 +416,8 @@ async def _gateway_request(
             payload=_payload(
                 row,
                 original,
-                row.kind == "new" and await llms_txt_writable(session, site, account),
+                row.kind == "new" and await indexing.llms_txt_writable(session, site, account),
+                structured,
             ),
             channel=CHANNEL,
             target_ref={
@@ -420,6 +448,11 @@ async def _before_first_send(
     if result["outcome"] == "failed":
         failed = ", ".join(c["check"] for c in result["checks"] if c["outcome"] == "failed")
         return f"Its checks failed before publishing ({failed}): draft it again."
+    try:
+        await structured_data_for(session, site, row, account)
+    except structured_data.StructuredDataError as exc:
+        # Invalid structured data blocks the page (6.10.4).
+        return f"Its structured data is not valid ({exc}): draft it again."
     own = row.path
     for path in checks.site_links(row.fields.get("body", ""), site.domain)[:MAX_LINKS]:
         if path == own:
@@ -439,11 +472,14 @@ async def _before_first_send(
 async def _published(
     session: AsyncSession,
     ctx: OrgContext,
+    store: ObjectStore,
+    tokens: TokenConfig,
     row: SiteChange,
     original: SiteChange | None,
     account: IntegrationAccount,
     executed: ActionExecution,
     url: str | None,
+    limiter: RateLimiter | None,
     credentials: CredentialAccess | None,
 ) -> None:
     row.published_ref = executed.platform_ref
@@ -456,14 +492,22 @@ async def _published(
             page = None  # verified already; the version marker is only kept for reference
     row.published_version = page.version if page is not None else None
     row.url = url or (page.url if page is not None and page.status == "live" else None)
+    await _set(session, ctx, row, "published", None)
     site = await session.get(Site, row.site_id)
-    found: dict[str, object] = {}
-    if row.kind == "new":
-        found = {
-            "sitemap": executed.verification_detail,
-            "llms_txt": await _llms_listed(session, ctx, site, row, account, credentials),
-        }
-    await _set(session, ctx, row, "published", None, **found)
+    if site is not None and row.kind == "new":
+        # Found at once (6.9.4): its sitemap listing, llms.txt, Search Console, IndexNow.
+        await indexing.after_publish(
+            session,
+            ctx,
+            store,
+            tokens,
+            site,
+            row,
+            account,
+            executed.verification_detail,
+            limiter,
+            credentials,
+        )
     if site is not None:
         # Its page is read from now on, and the days before it are asked for (6.3.2).
         await page_numbers.track_change(session, ctx, site, row)
@@ -473,29 +517,6 @@ async def _published(
             original.reason = f"Rolled back by site change {row.id}."
         await session.flush()
         await _event(session, ctx, original, "website.change.rolled_back", rollback=str(row.id))
-
-
-async def _llms_listed(
-    session: AsyncSession,
-    ctx: OrgContext,
-    site: Site | None,
-    row: SiteChange,
-    account: IntegrationAccount,
-    credentials: CredentialAccess | None,
-) -> str:
-    """Whether the site's llms.txt lists the new page now. It is kept because it costs
-    little, not counted on, so a page it does not list is still published."""
-    if site is None or not await llms_txt_writable(session, site, account):
-        return "not served: the CMS cannot serve llms.txt, or a protected zone covers it"
-    try:
-        served = await _fetch(session, ctx, account, LLMS_TXT, credentials)
-    except ProblemError as problem:
-        return f"not read: {problem.title}"
-    if served.status_code != 200:
-        return f"not listed: {LLMS_TXT} answered {served.status_code}"
-    if row.url is not None and f"]({row.url})" in served.body:
-        return "listed"
-    return "not listed"
 
 
 async def _not_verified(
@@ -650,7 +671,19 @@ async def attempt(
     executed = done.execution
     row.attempts += 1
     if executed.status == "succeeded" and executed.verified:
-        await _published(session, ctx, row, original, account, executed, done.url, credentials)
+        await _published(
+            session,
+            ctx,
+            store,
+            tokens,
+            row,
+            original,
+            account,
+            executed,
+            done.url,
+            limiter,
+            credentials,
+        )
         return _final(row)
     if executed.status == "succeeded":
         await _not_verified(session, ctx, site, row, executed, credentials)

@@ -3189,6 +3189,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/orders/demo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Seed Demo Orders
+         * @description Sample orders and leads for the days before today, in the demo realm only (badged,
+         *     never added to live numbers). Seeding again makes the same ones and changes nothing.
+         */
+        post: operations["seed_demo_orders_api_v1_orgs__org_id__brands__brand_id__orders_demo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/orders/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Orders
+         * @description Orders or conversions from a CSV file, each once by its id: the same file twice
+         *     changes nothing. Rows that cannot be read are listed by line.
+         */
+        post: operations["import_orders_api_v1_orgs__org_id__brands__brand_id__orders_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/products": {
         parameters: {
             query?: never;
@@ -15003,6 +15045,89 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** SalesImportIn */
+        SalesImportIn: {
+            /** Csv */
+            csv: string;
+            /**
+             * Default Calling Code
+             * @default 91
+             */
+            default_calling_code: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "orders" | "conversions";
+            /**
+             * Time Zone
+             * @description For times without a zone; the brand's time zone when not given.
+             */
+            time_zone?: string | null;
+        };
+        /** SalesImportOut */
+        SalesImportOut: {
+            /** Created */
+            created: number;
+            /**
+             * Duplicate
+             * @description Already received: nothing changed.
+             */
+            duplicate: number;
+            /** Ignored Columns */
+            ignored_columns: string[];
+            /**
+             * Invalid
+             * @description The first 100 rows refused, by line.
+             */
+            invalid: components["schemas"]["SalesRowProblemOut"][];
+            /** Invalid Count */
+            invalid_count: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "orders" | "conversions";
+            /** Refunds Added */
+            refunds_added: number;
+            /** Rows */
+            rows: number;
+            /**
+             * Updated
+             * @description Orders that gained refunds.
+             */
+            updated: number;
+        };
+        /** SalesRowProblemOut */
+        SalesRowProblemOut: {
+            /** Line */
+            line: number;
+            /** Reason */
+            reason: string;
+        };
+        /** SampleOrdersIn */
+        SampleOrdersIn: {
+            /**
+             * Days
+             * @default 90
+             */
+            days: number;
+        };
+        /** SampleOrdersOut */
+        SampleOrdersOut: {
+            /** Already There */
+            already_there: number;
+            /** Conversions Created */
+            conversions_created: number;
+            /**
+             * Data Realm
+             * @default demo
+             * @constant
+             */
+            data_realm: "demo";
+            /** Orders Created */
+            orders_created: number;
+        };
         /** ScheduledTaskDetailOut */
         ScheduledTaskDetailOut: {
             /**
@@ -25699,6 +25824,78 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    seed_demo_orders_api_v1_orgs__org_id__brands__brand_id__orders_demo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SampleOrdersIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SampleOrdersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_orders_api_v1_orgs__org_id__brands__brand_id__orders_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SalesImportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesImportOut"];
                 };
             };
             /** @description Validation Error */

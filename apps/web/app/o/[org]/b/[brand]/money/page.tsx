@@ -1,0 +1,213 @@
+import { Badge, Card, PageHeader } from "@mos/ui";
+import Link from "next/link";
+
+import { GlossaryTerm } from "@/components/glossary-term";
+import { MetricValue } from "@/components/metric-value";
+import { api, data } from "@/lib/api";
+import { WINDOWS, customersLine, labels, modelName, provenance, spendSplit, windowLine, windowOf, type Value } from "@/lib/commercial";
+import { formatMinor } from "@/lib/money";
+import { MODELS, realmOf, sourceLabel } from "@/lib/sales";
+
+/** A number with its model and window right under it, never one without the other. */
+function Figure({
+  label,
+  value,
+  term,
+  testId,
+  hide = "",
+}: {
+  label: string;
+  value: Value;
+  term?: string;
+  testId: string;
+  /** A note said once for the whole page instead. */
+  hide?: string;
+}) {
+  return (
+    <div className="flex flex-col gap-1" data-testid={testId}>
+      <span className="text-sm text-fg-muted">{term ? <GlossaryTerm id={term}>{label}</GlossaryTerm> : label}</span>
+      <MetricValue
+        value={value.value}
+        status={value.status}
+        unit={value.unit}
+        currency={value.currency ?? null}
+        classification={value.classification}
+        reason={value.reason}
+        provisional={value.provisional}
+        realm={value.data_realm}
+        size="lg"
+      />
+      {value.status !== "ok" ? <span className="text-[13px]">{value.reason}</span> : null}
+      <span className="text-[13px] text-fg-muted" data-testid="provenance">
+        {provenance(value)}
+      </span>
+      {value.status === "ok"
+        ? (value.notes ?? []).filter((n) => n !== hide).map((n) => (
+            <span key={n} className="text-[13px] text-fg-muted">
+              {n}
+            </span>
+          ))
+        : null}
+    </div>
+  );
+}
+
+/** Ad spend, the brand's own sales and what each ₹1 brought back (7.7.1). */
+export default async function Money({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ org: string; brand: string }>;
+  searchParams: Promise<{ data?: string | string[]; days?: string | string[] }>;
+}) {
+  const { org, brand } = await params;
+  const query = await searchParams;
+  const realm = realmOf(query.data);
+  const days = windowOf(query.days);
+  const demo = realm === "demo";
+  const base = `/o/${org}/b/${brand}/money`;
+  const client = await api(base);
+  const found = await client
+    .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/commercial", {
+      params: { path: { org_id: org, brand_id: brand }, query: { days, data_realm: realm } },
+    })
+    .then((r) => data(r, base));
+  const words = labels(found);
+  const here = (over: { days?: number; demo?: boolean }) => {
+    const q = new URLSearchParams();
+    if (over.demo ?? demo) q.set("data", "demo");
+    q.set("days", String(over.days ?? days));
+    return `${base}?${q.toString()}`;
+  };
+  return (
+    <>
+      <PageHeader
+        title="Money"
+        description="What your ads cost, what you sold, and what each rupee of marketing brought back. Sales come from your own orders, after refunds; ad platforms' own counts are never used or added together."
+      />
+      <Card role="region" aria-labelledby="money-window" className="mb-4 flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 id="money-window" className="font-medium">
+            Last {days} days
+          </h2>
+          {demo ? <Badge tone="warning">demo</Badge> : null}
+          <nav aria-label="Period" className="flex gap-3 text-sm">
+            {WINDOWS.map((d) =>
+              d === days ? (
+                <span key={d} className="font-medium" aria-current="page">
+                  {d} days
+                </span>
+              ) : (
+                <Link key={d} className="underline" href={here({ days: d })}>
+                  {d} days
+                </Link>
+              ),
+            )}
+          </nav>
+          <Link className="text-sm underline" href={here({ demo: !demo })}>
+            {demo ? "Show real numbers" : "Show sample numbers"}
+          </Link>
+        </div>
+        <p className="text-[13px] text-fg-muted">{windowLine(found)}. Full days only: today is not counted yet.</p>
+
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {found.spend.length === 0 ? (
+            <div className="flex flex-col gap-1" data-testid="money-spend">
+              <span className="text-sm text-fg-muted">Ad spend</span>
+              <span className="text-3xl font-semibold text-fg-muted">—</span>
+              <span className="text-[13px]">No ad spend was recorded for these days.</span>
+            </div>
+          ) : (
+            found.spend.map((s) => (
+              <div key={s.currency} className="flex flex-col gap-1">
+                <Figure label={`Ad spend (${s.currency})`} value={s.value} testId="money-spend" />
+                <span className="text-[13px] text-fg-muted">{spendSplit(s)}</span>
+              </div>
+            ))
+          )}
+          {found.revenue.length === 0 ? (
+            <div className="flex flex-col gap-1" data-testid="money-sales">
+              <span className="text-sm text-fg-muted">Sales after refunds</span>
+              <span className="text-3xl font-semibold text-fg-muted">—</span>
+              <span className="text-[13px]">No orders in these days.</span>
+            </div>
+          ) : (
+            found.revenue.map((r) => (
+              <div key={r.currency} className="flex flex-col gap-1">
+                <Figure label={`Sales after refunds (${r.currency})`} value={r.value} testId="money-sales" />
+                <span className="text-[13px] text-fg-muted">
+                  {r.orders.toLocaleString("en-IN")} orders
+                  {r.refunded_minor ? `, ${formatMinor(r.refunded_minor, r.currency)} refunded` : ""}
+                </span>
+              </div>
+            ))
+          )}
+          <Figure label={words.mer} term="mer" value={found.mer} testId="money-mer" hide={found.cost_scope_note} />
+          <div className="flex flex-col gap-1">
+            <Figure label={words.cac} term="cac" value={found.cac} testId="money-cac" hide={found.cost_scope_note} />
+            <span className="text-[13px] text-fg-muted">Customers: {customersLine(found.customers)}</span>
+          </div>
+          <Figure label={words.contribution} term="contribution" value={found.contribution} testId="money-contribution" hide={found.cost_scope_note} />
+        </div>
+        <p className="text-[13px] text-fg-muted">{found.cost_scope_note}</p>
+      </Card>
+
+      <Card role="region" aria-labelledby="money-roas" className="mb-4 flex flex-col gap-3">
+        <h2 id="money-roas" className="font-medium">
+          <GlossaryTerm id="roas">{words.roas}</GlossaryTerm>
+        </h2>
+        <p className="text-[13px] text-fg-muted">
+          Your own sales credited to the ad channels that spent, divided by what they spent. How an order is credited
+          changes the answer, so each way is shown.
+        </p>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm" data-testid="money-roas-table">
+            <thead className="border-b border-border text-left text-[13px] text-fg-muted">
+              <tr>
+                <th className="px-3 py-2 font-medium">Credited to</th>
+                <th className="px-3 py-2 font-medium">All ads</th>
+                <th className="px-3 py-2 font-medium">By channel</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {found.roas.map((r) => (
+                <tr key={r.model} data-testid={`roas-${r.model}`}>
+                  <td className="px-3 py-2 align-top">
+                    <span title={MODELS.find((m) => m.key === r.model)?.title}>{modelName(r.model)}</span>
+                  </td>
+                  <td className="px-3 py-2 align-top">
+                    <Figure label="All ad channels" value={r.value} testId={`roas-${r.model}-all`} />
+                  </td>
+                  <td className="px-3 py-2 align-top">
+                    {r.by_channel.length === 0 ? (
+                      <span className="text-fg-muted">–</span>
+                    ) : (
+                      <ul className="flex flex-col gap-2">
+                        {r.by_channel.map((c) => (
+                          <li key={c.channel}>
+                            <Figure label={sourceLabel(c.channel)} value={c.value} testId={`roas-${r.model}-${c.channel}`} />
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+
+      <Card role="region" aria-labelledby="money-limits" className="flex flex-col gap-2">
+        <h2 id="money-limits" className="font-medium">
+          What these numbers leave out
+        </h2>
+        <ul className="list-disc pl-5 text-[13px] text-fg-muted">
+          {found.limitations.map((l) => (
+            <li key={l}>{l}</li>
+          ))}
+        </ul>
+      </Card>
+    </>
+  );
+}

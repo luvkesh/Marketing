@@ -7,7 +7,8 @@
   refused until an FX snapshot has converted them.
 - Platform rules: values a KPI may not add across channels are refused (or, for reach,
   shown as a non-deduplicated sum classified as proxy); not-additive values are never
-  summed across periods.
+  summed across periods; platform-reported conversions and their value are never added
+  across channels by any KPI or version (``registry.PLATFORM_REPORTED``, P7 exit 4).
 """
 
 from collections.abc import Mapping
@@ -17,7 +18,7 @@ from decimal import ROUND_HALF_EVEN, Decimal
 
 from mos.core.money import exponent
 from mos.measurement.formula import Unavailable
-from mos.measurement.registry import KpiDefinition
+from mos.measurement.registry import PLATFORM_REPORTED, KpiDefinition
 from mos.measurement.values import Classification, MetricValue
 
 Number = int | Decimal
@@ -82,6 +83,12 @@ def _prepare(kpi: KpiDefinition, rows: list[InputRow], context: dict[str, str]) 
     channels = {r.channel for r in rows}
     periods = {r.period for r in rows}
     multi_channel = len(channels) > 1
+    platform_inputs = sorted(set(kpi.inputs) & PLATFORM_REPORTED)
+    if multi_channel and platform_inputs:
+        raise Unavailable(
+            f"{', '.join(platform_inputs)} are platform-reported: each platform counts by its "
+            "own rules, so they are never added across platforms; compare per platform"
+        )
     if kpi.aggregation == "not_additive" and len(rows) > 1:
         if len(periods) > 1 or not multi_channel or len(channels) != len(rows):
             raise Unavailable(

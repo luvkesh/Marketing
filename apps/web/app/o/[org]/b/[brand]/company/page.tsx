@@ -4,19 +4,10 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
 import { human } from "@/lib/objectives";
+import { BUSINESS_MODEL_LABEL, BUSINESS_MODELS } from "@/lib/onboarding";
 
 import { restoreVersion, saveProfile } from "./actions";
 
-const MODELS = ["b2b", "b2c", "d2c", "saas", "marketplace", "services", "other"] as const;
-const MODEL_LABEL: Record<(typeof MODELS)[number], string> = {
-  b2b: "To businesses (B2B)",
-  b2c: "To consumers (B2C)",
-  d2c: "Own brand, direct to buyers (D2C)",
-  saas: "Software subscription (SaaS)",
-  marketplace: "Marketplace",
-  services: "Services",
-  other: "Other",
-};
 
 function show(value: unknown): string {
   if (value === null || value === undefined || value === "") return "—";
@@ -80,10 +71,10 @@ export default async function CompanyProfile({
             <fieldset>
               <legend className="mb-1.5 text-[13px] font-medium">Who you sell to and how</legend>
               <div className="flex flex-wrap gap-4">
-                {MODELS.map((m) => (
+                {BUSINESS_MODELS.map((m) => (
                   <label key={m} className="flex items-center gap-1.5 text-sm">
                     <input type="checkbox" name="business_models" value={m} defaultChecked={p?.business_models?.includes(m)} />
-                    {MODEL_LABEL[m]}
+                    {BUSINESS_MODEL_LABEL[m]}
                   </label>
                 ))}
               </div>

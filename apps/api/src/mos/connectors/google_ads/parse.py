@@ -21,6 +21,7 @@ from mos.connectors.sdk import (
     AdBudget,
     AdCampaignRead,
     AdCampaignStatus,
+    AdGroupRead,
     AuthExpiredError,
     ConnectorError,
     PermanentError,
@@ -132,6 +133,15 @@ def rows(raw: bytes) -> Iterator[Mapping[str, Any]]:
         yield from results
 
 
+def mutated(raw: bytes) -> tuple[str, ...]:
+    """The resource names a ``…:mutate`` answer made (``results[].resourceName``)."""
+    body = _json(raw)
+    try:
+        return tuple(str(r["resourceName"]) for r in body["results"])
+    except (KeyError, TypeError):
+        raise PermanentError("Google Ads returned a mutate answer without results") from None
+
+
 def customer(raw: bytes) -> AdAccountRead:
     found = list(rows(raw))
     try:
@@ -214,3 +224,105 @@ def spend(raw: bytes, currency: str) -> tuple[SpendDay, ...]:
         except (KeyError, TypeError, ValueError):
             raise PermanentError("Google Ads returned a cost row that is not one day") from None
     return tuple(out)
+
+
+# Ad groups and their audience (backlog 7.4.2 part 2). Ages are criteria of the ad group
+# (``AgeRangeInfo``), the ranges left out being negative criteria as Google's
+# demographic sample writes them; genders are positive ``GenderInfo`` criteria (none: all);
+# countries are campaign criteria (``LocationInfo.geo_target_constant``), each country's
+# geo target constant found by the connector (``GeoTargetConstantService``).
+AD_GROUP_QUERY: Final = (
+    "SELECT ad_group.resource_name, ad_group.id, ad_group.name, ad_group.status, "
+    "ad_group.type, ad_group.campaign FROM ad_group WHERE ad_group.campaign = '{campaign}'"
+)
+AD_GROUP_CRITERIA_QUERY: Final = (
+    "SELECT ad_group_criterion.resource_name, ad_group_criterion.ad_group, "
+    "ad_group_criterion.negative, ad_group_criterion.age_range.type, "
+    "ad_group_criterion.gender.type FROM ad_group_criterion "
+    "WHERE campaign.resource_name = '{campaign}'"
+)
+LOCATION_QUERY: Final = (
+    "SELECT campaign_criterion.resource_name, campaign_criterion.location.geo_target_constant "
+    "FROM campaign_criterion WHERE campaign.resource_name = '{campaign}' "
+    "AND campaign_criterion.type = 'LOCATION'"
+)
+AD_GROUP_TYPE: Final = "SEARCH_STANDARD"
+AGE_RANGES: Final[tuple[tuple[int, str], ...]] = (
+    (18, "AGE_RANGE_18_24"),
+    (25, "AGE_RANGE_25_34"),
+    (35, "AGE_RANGE_35_44"),
+    (45, "AGE_RANGE_45_54"),
+    (55, "AGE_RANGE_55_64"),
+    (65, "AGE_RANGE_65_UP"),
+)
+AGE_STEPS: Final = tuple(a for a, _ in AGE_RANGES)
+GENDERS: Final[Mapping[str, str]] = {"female": "FEMALE", "male": "MALE"}
+AD_GROUP_STATUSES: Final = CAMPAIGN_STATUSES
+
+
+def excluded_ages(age_min: int, age_max: int) -> tuple[str, ...]:
+    """The age ranges outside ``age_min``..``age_max`` (both on Google's ranges)."""
+    return tuple(t for start, t in AGE_RANGES if start < age_min or start > age_max)
+
+
+def _ages(excluded: set[str]) -> tuple[int, int]:
+    kept = [i for i, (_, t) in enumerate(AGE_RANGES) if t not in excluded]
+    if not kept or kept != list(range(kept[0], kept[-1] + 1)):
+        raise PermanentError("the ad group's ages are not one range")
+    last = kept[-1] + 1
+    return AGE_STEPS[kept[0]], (AGE_STEPS[last] - 1 if last < len(AGE_STEPS) else 65)
+
+
+def ad_groups(
+    groups_raw: bytes,
+    criteria_raw: bytes,
+    locations_raw: bytes,
+    countries: Mapping[str, str],
+) -> tuple[AdGroupRead, ...]:
+    """A campaign's ad groups, their criteria and the campaign's locations read together.
+    ``countries`` maps a geo target constant's resource name to its country code."""
+    try:
+        located = []
+        for r in rows(locations_raw):
+            constant = str(r["campaignCriterion"]["location"]["geoTargetConstant"])
+            if constant not in countries:
+                raise PermanentError("the campaign targets a place the product does not read")
+            located.append(countries[constant])
+        excluded: dict[str, set[str]] = {}
+        genders: dict[str, set[str]] = {}
+        names = {v: k for k, v in GENDERS.items()}
+        for r in rows(criteria_raw):
+            c = r["adGroupCriterion"]
+            group = str(c["adGroup"])
+            if c.get("ageRange") and c.get("negative"):
+                excluded.setdefault(group, set()).add(str(c["ageRange"]["type"]))
+            elif c.get("gender") and not c.get("negative"):
+                genders.setdefault(group, set()).add(names[str(c["gender"]["type"])])
+            else:
+                raise PermanentError("the ad group has criteria the product does not read")
+        out = []
+        for r in rows(groups_raw):
+            g = r["adGroup"]
+            ref, name = str(g["resourceName"]), str(g["name"])
+            age_min, age_max = _ages(excluded.get(ref, set()))
+            audience = ads.read_audience(
+                {
+                    "locations": located,
+                    "age_min": age_min,
+                    "age_max": age_max,
+                    "genders": sorted(genders.get(ref, set())),
+                }
+            )
+            out.append(
+                AdGroupRead(
+                    ref=ref,
+                    campaign_ref=str(g["campaign"]),
+                    name=ads.untagged(name),
+                    status=AD_GROUP_STATUSES.get(str(g["status"]), "paused"),
+                    audience=audience.stored(),
+                    tag=ads.tag_of(name),
+                )
+            )
+        return tuple(out)
+    except (KeyError, TypeError, ValueError):
+        raise PermanentError("Google Ads returned an ad group without its fields") from None

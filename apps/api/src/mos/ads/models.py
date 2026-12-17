@@ -10,6 +10,11 @@
   rationale, the data it rests on (``data_refs``) and the outcome it expects; the outcome
   observed after its window is filled in later (7.4.3, P7 exit criterion 3). Decisions are
   never deleted.
+- ``ad_group`` and ``advertisement`` (backlog 7.4.2 part 2): a launched campaign's ad
+  groups (Meta: ad sets; Google: ad groups) with the audience the platform reads back for
+  each, and their ads with the approved creative they show and the platform's ids of its
+  uploaded images. Rows are written from what the platform reads back, never from what was
+  asked alone; an ad that a creative swap replaced stays, paused, naming its successor.
 - ``spend_check`` (backlog 7.5.1): per ad account and day, what the platform reported its
   campaigns spent against what the product's reservations allowed them that day, with the
   campaigns behind it. A day spending more than allowed by more than the organization's
@@ -76,6 +81,8 @@ DECISION_STATUSES = (
 MAX_BUDGET_MINOR = 10**15
 MAX_DATA_REFS = 20
 SPEND_KINDS = ("estimated", "confirmed")
+# As the platform reads them back.
+PART_STATUSES = ("active", "paused", "removed")
 MAX_THRESHOLD_PERCENT = 1000
 
 
@@ -192,6 +199,96 @@ class AdCampaign(IdMixin, TimestampMixin, Base):
     reason: Mapped[str | None] = mapped_column(String(1000))
     launched_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     learning_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Where its ads link to (an https address); an ad needs one (7.4.2 part 2).
+    destination_url: Mapped[str | None] = mapped_column(String(2000))
+
+
+class AdGroup(IdMixin, TimestampMixin, Base):
+    __tablename__ = "ad_group"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "ad_campaign_id"],
+            ["ad_campaign.organization_id", "ad_campaign.brand_id", "ad_campaign.id"],
+        ),
+        UniqueConstraint("group_key"),
+        UniqueConstraint("ad_campaign_id", "platform_ref"),
+        CheckConstraint(_in("status", PART_STATUSES), name="status_valid"),
+        CheckConstraint("jsonb_typeof(audience) = 'object'", name="audience_object"),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        CheckConstraint("version >= 1", name="version_positive"),
+        Index("ix_ad_group_campaign", "organization_id", "ad_campaign_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    ad_campaign_id: Mapped[UUID]
+    # What the platform's ad group is found by (``mos.connectors.ads.tag``), and its id.
+    group_key: Mapped[str] = mapped_column(String(160))
+    platform_ref: Mapped[str] = mapped_column(String(300))
+    name: Mapped[str] = mapped_column(String(200))
+    status: Mapped[str] = mapped_column(String(10))
+    # Who it reaches, as the platform reads it back (``mos.connectors.ads.Audience``).
+    audience: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    data_realm: Mapped[str] = mapped_column(String(10))
+    read_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    version: Mapped[int] = mapped_column(Integer, default=1)
+
+
+class Advertisement(IdMixin, TimestampMixin, Base):
+    __tablename__ = "advertisement"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "ad_campaign_id"],
+            ["ad_campaign.organization_id", "ad_campaign.brand_id", "ad_campaign.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "ad_group_id"],
+            ["ad_group.organization_id", "ad_group.brand_id", "ad_group.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "adaptation_id"],
+            [
+                "channel_adaptation.organization_id",
+                "channel_adaptation.brand_id",
+                "channel_adaptation.id",
+            ],
+        ),
+        UniqueConstraint("ad_key"),
+        UniqueConstraint("ad_group_id", "platform_ref"),
+        CheckConstraint(_in("status", PART_STATUSES), name="status_valid"),
+        CheckConstraint(
+            "jsonb_typeof(media) = 'array' AND jsonb_array_length(media) >= 1",
+            name="media_given",
+        ),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        CheckConstraint("replaced_by_id IS NULL OR replaced_by_id <> id", name="not_itself"),
+        Index("ix_advertisement_group", "organization_id", "ad_group_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    ad_campaign_id: Mapped[UUID]
+    ad_group_id: Mapped[UUID]
+    # The approved creative it shows.
+    adaptation_id: Mapped[UUID]
+    ad_key: Mapped[str] = mapped_column(String(160))
+    platform_ref: Mapped[str] = mapped_column(String(300))
+    name: Mapped[str] = mapped_column(String(200))
+    status: Mapped[str] = mapped_column(String(10))
+    # The platform's creative (Meta: an ad creative id) and the images it shows:
+    # [{"asset_version_id", "sha256", "platform_ref"}] (Meta: image hash; Google: asset).
+    creative_ref: Mapped[str | None] = mapped_column(String(300))
+    media: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    # The platform's own word on it (Meta's effective_status: PENDING_REVIEW, say).
+    platform_status: Mapped[str | None] = mapped_column(String(40))
+    # The decision that made it (its launch or a creative swap) and the ad that replaced it.
+    decision_id: Mapped[UUID | None]
+    replaced_by_id: Mapped[UUID | None]
+    data_realm: Mapped[str] = mapped_column(String(10))
+    read_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class AdDecision(IdMixin, TimestampMixin, Base):

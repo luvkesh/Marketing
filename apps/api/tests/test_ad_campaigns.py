@@ -73,6 +73,7 @@ def body(account: dict[str, Any], adaptation: dict[str, Any], **fields: Any) -> 
         "hypothesis": "Saved hill-station posts bring cheap clicks from Mumbai and Pune.",
         "kpi_key": "cpc",
         "audience": {"locations": ["in"], "age_min": 21, "age_max": 45, "languages": ["en"]},
+        "destination_url": "https://example.com/monsoon",
         "budget_kind": "daily",
         "budget_minor": 200_000,
         "currency": "INR",
@@ -120,13 +121,22 @@ async def test_a_draft_comes_with_its_launch_decision_and_its_checks(
         ZONE,
         "demo",
     )
-    assert c["audience"] == {"locations": ["IN"], "age_min": 21, "age_max": 45, "languages": ["en"]}
+    assert c["audience"] == {
+        "locations": ["IN"],
+        "age_min": 21,
+        "age_max": 45,
+        "genders": [],
+        "languages": ["en"],
+        "interests": [],
+    }
+    assert c["destination_url"] == "https://example.com/monsoon"
     # Meta may spend 25% over a daily budget on a day: 14 days at ₹2,000 could cost ₹35,000.
     assert c["most_minor"] == 200_000 * 14 * 5 // 4
     assert [(x["code"], x["passed"]) for x in c["checks"]] == [
         ("account_active", True),
         ("creative_approved", True),
         ("creative_qa_passed", True),
+        ("ad_ready", True),
         ("starts_ahead", True),
     ]
     assert c["checks_passed"] is True
@@ -245,6 +255,70 @@ async def test_a_draft_is_refused_when_the_platform_would_refuse_it(
     for audience in bad_audiences:
         r = await draft(t, body(account, adaptation, audience=audience))
         assert r.status_code == 422, (audience, r.text)
+
+
+async def test_an_audience_is_refused_where_the_platform_does_not_take_it(
+    t: Team, test_db: DbHandles
+) -> None:
+    """Google targets ages in its ranges and takes no languages or interests here; Meta
+    takes genders, languages and its own interest ids. Nothing is dropped silently."""
+    meta, adaptation = await ready(t, test_db)
+    google = await connect(t, "simulated_google_ads", f"ads-{uuid7()}")
+    on_google = {"objective": "SEARCH"}
+    refused = [
+        {"locations": ["IN"], "age_min": 21, "age_max": 45},
+        {"locations": ["IN"], "age_min": 25, "age_max": 44, "languages": ["hi"]},
+        {"locations": ["IN"], "interests": [{"id": "6003139266461", "name": "Travel"}]},
+    ]
+    for audience in refused:
+        r = await draft(t, body(google, adaptation, audience=audience, **on_google))
+        assert problem(r) == (422, "audience_not_offered"), audience
+    r = await draft(t, body(google, adaptation, audience=refused[0], **on_google))
+    assert (
+        "targets ages in ranges (18-24, 25-34, 35-44, 45-54, 55-64, 65+)"
+        in r.json()["detail"]["refused"][0]
+    )
+    fits = {"locations": ["IN"], "age_min": 25, "age_max": 44, "genders": ["female"]}
+    r = await draft(t, body(google, adaptation, audience=fits, **on_google))
+    assert r.status_code == 201, r.text
+    everyone = {
+        "locations": ["IN", "ae"],
+        "age_min": 18,
+        "age_max": 65,
+        "genders": ["male", "female"],
+        "languages": ["hi", "en"],
+        "interests": [{"id": "6003139266461", "name": "Travel"}],
+    }
+    r = await draft(t, body(meta, adaptation, audience=everyone))
+    assert r.status_code == 201, r.text
+    assert r.json()["campaign"]["audience"] == {
+        "locations": ["AE", "IN"],
+        "age_min": 18,
+        "age_max": 65,
+        "genders": [],
+        "languages": ["en", "hi"],
+        "interests": [{"id": "6003139266461", "name": "Travel"}],
+    }
+
+
+async def test_an_ad_needs_a_destination_and_stored_images(t: Team, test_db: DbHandles) -> None:
+    account, adaptation = await ready(t, test_db)
+    r = await draft(t, body(account, adaptation, destination_url=None))
+    failing = {x["code"]: x["message"] for x in r.json()["campaign"]["checks"] if not x["passed"]}
+    assert failing == {"ad_ready": "the ad needs a destination: where it links to"}
+    c = r.json()["campaign"]
+    change = {"version": c["version"], "destination_url": "https://example.com/hills"}
+    changed = await t.made("marketer", "PATCH", f"/ad-campaigns/{c['id']}", change)
+    assert changed["checks_passed"] is True
+    # Objectives the product makes no ads for yet say so, and pass.
+    r = await draft(t, body(account, adaptation, objective="OUTCOME_SALES", destination_url=None))
+    [ready_check] = [x for x in r.json()["campaign"]["checks"] if x["code"] == "ad_ready"]
+    assert ready_check["passed"] is True
+    assert "not built for this objective" in ready_check["message"]
+    assert problem(await draft(t, body(account, adaptation, destination_url="http://x.in"))) == (
+        422,
+        "validation_failed",
+    )
 
 
 async def test_checks_say_what_is_missing_and_run_again_on_changes(

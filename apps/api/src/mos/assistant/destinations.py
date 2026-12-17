@@ -184,6 +184,10 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             record_path="website/{id}",
         ),
         _d(
+            "page-tests",
+            "Page tests: a page of your site against new versions, and which gets more enquiries.",
+        ),
+        _d(
             "website/seo",
             "Search suggestions for one site: better page titles and descriptions for Google "
             "(SEO, search engine optimisation).",

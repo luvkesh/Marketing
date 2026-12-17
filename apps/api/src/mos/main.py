@@ -41,6 +41,7 @@ from mos.api.monthly_plan_routes import router as monthly_plan_router
 from mos.api.objective_routes import router as objective_router
 from mos.api.opportunity_routes import router as opportunity_router
 from mos.api.optimization_routes import router as optimization_router
+from mos.api.page_test_routes import router as page_test_router
 from mos.api.production_routes import router as production_router
 from mos.api.publishing_routes import router as publishing_router
 from mos.api.qa_routes import router as qa_router
@@ -176,6 +177,7 @@ def create_app(
     app.include_router(ingest_router)
     app.include_router(optimization_router)
     app.include_router(experiment_router)
+    app.include_router(page_test_router)
     app.include_router(format_router)
     app.include_router(adaptation_router)
     app.include_router(research_router)

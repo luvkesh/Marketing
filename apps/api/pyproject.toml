@@ -101,6 +101,7 @@ layers = [
   "mos.scheduled_tasks",
   "mos.community",
   "mos.optimization",
+  "mos.page_tests",
   "mos.publishing | mos.website | mos.email | mos.whatsapp | mos.ads | mos.experiments",
   "mos.creative",
   "mos.planning",

@@ -53,6 +53,8 @@ from tests.test_email_campaigns import email_adaptation
 from tests.test_publications import approved_adaptation, connect, schedule
 from tests.test_scheduled_tasks import WEEKLY_REPORT
 from tests.test_search_query_reports import synced as search_rows
+from tests.test_site_changes import page_at
+from tests.test_site_publishing import site_at
 from tests.test_trends import weeks as trend_weeks
 from tests.test_whatsapp_templates import broadcast as wa_broadcast
 from tests.test_whatsapp_templates import submit as submit_template
@@ -118,6 +120,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "optimization-decisions/": "optimization_decision",
     "opportunities/": "content_opportunity",
     "opportunity-suggestions/": "opportunity_suggestion",
+    "page-tests/": "page_test",
     "pauses/": "pause_switch",
     "products/": "product",
     "publications/": "publication",
@@ -611,6 +614,24 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     await t.made("owner", "POST", f"/community-sources/{watched['id']}/discover", {"days": 10})
     mentioned = await t.made("owner", "POST", "/brand-mentions/find", {})
     assert mentioned["new"], mentioned
+
+    # A landing page test of the /about page of a simulated WordPress site.
+    cms_site = await site_at(t, f"b-wp-{uuid4().hex[:8]}")
+    about = await page_at(t, cms_site, "/about")
+    await t.made(
+        "marketer",
+        "POST",
+        "/page-tests",
+        {
+            "name": "b-test",
+            "hypothesis": MARKER,
+            "site_id": cms_site["id"],
+            "page_ref": about["ref"],
+            "kpi_key": "landing_key_event_rate",
+            "baseline": "5",
+            "minimum_detectable_effect": "2",
+        },
+    )
 
     manual = await data_source(client, t.base, t.subs["owner"])
     synced = await upload(client, t.base, t.subs["owner"], manual["id"], [obs("clicks", 10)])

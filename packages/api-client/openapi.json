@@ -11906,6 +11906,25 @@
         "title": "EmailSenderOut",
         "type": "object"
       },
+      "EndIn": {
+        "properties": {
+          "accept_variant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The variant the results name as better, to copy it.",
+            "title": "Accept Variant Id"
+          }
+        },
+        "title": "EndIn",
+        "type": "object"
+      },
       "EscalationOut": {
         "properties": {
           "on_invalid_output": {
@@ -19329,6 +19348,300 @@
         "title": "PageOut",
         "type": "object"
       },
+      "PageResultOut": {
+        "properties": {
+          "adjusted_p_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Holm-adjusted over the variants.",
+            "title": "Adjusted P Value"
+          },
+          "difference": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Percentage points against the original.",
+            "title": "Difference"
+          },
+          "key_events": {
+            "$ref": "#/components/schemas/MetricValue"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "p_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Value"
+          },
+          "rate": {
+            "$ref": "#/components/schemas/MetricValue"
+          },
+          "sessions": {
+            "$ref": "#/components/schemas/MetricValue"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "variant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None for the original.",
+            "title": "Variant Id"
+          }
+        },
+        "required": [
+          "variant_id",
+          "name",
+          "url",
+          "sessions",
+          "key_events",
+          "rate",
+          "p_value",
+          "adjusted_p_value",
+          "difference"
+        ],
+        "title": "PageResultOut",
+        "type": "object"
+      },
+      "PageTestOut": {
+        "properties": {
+          "alpha": {
+            "title": "Alpha",
+            "type": "string"
+          },
+          "baseline": {
+            "title": "Baseline",
+            "type": "string"
+          },
+          "conclusion": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conclusion"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "format": "uuid",
+            "title": "Created By",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "hypothesis": {
+            "title": "Hypothesis",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kpi_key": {
+            "title": "Kpi Key",
+            "type": "string"
+          },
+          "kpi_version": {
+            "title": "Kpi Version",
+            "type": "integer"
+          },
+          "max_days": {
+            "title": "Max Days",
+            "type": "integer"
+          },
+          "minimum_detectable_effect": {
+            "title": "Minimum Detectable Effect",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "original_path": {
+            "title": "Original Path",
+            "type": "string"
+          },
+          "original_ref": {
+            "title": "Original Ref",
+            "type": "string"
+          },
+          "original_url": {
+            "title": "Original Url",
+            "type": "string"
+          },
+          "power": {
+            "title": "Power",
+            "type": "string"
+          },
+          "required_sessions": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sessions each page needs; set at start.",
+            "title": "Required Sessions"
+          },
+          "sample_size_method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample Size Method"
+          },
+          "site_id": {
+            "format": "uuid",
+            "title": "Site Id",
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "running",
+              "ended"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "variants": {
+            "items": {
+              "$ref": "#/components/schemas/VariantOut"
+            },
+            "title": "Variants",
+            "type": "array"
+          },
+          "winner_change_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Winner Change Id"
+          },
+          "winner_variant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Winner Variant Id"
+          }
+        },
+        "required": [
+          "id",
+          "site_id",
+          "name",
+          "hypothesis",
+          "original_ref",
+          "original_path",
+          "original_url",
+          "kpi_key",
+          "kpi_version",
+          "baseline",
+          "minimum_detectable_effect",
+          "alpha",
+          "power",
+          "max_days",
+          "required_sessions",
+          "sample_size_method",
+          "status",
+          "started_at",
+          "ended_at",
+          "conclusion",
+          "winner_variant_id",
+          "winner_change_id",
+          "created_by",
+          "data_realm",
+          "created_at",
+          "variants"
+        ],
+        "title": "PageTestOut",
+        "type": "object"
+      },
       "PageWindowOut": {
         "properties": {
           "end": {
@@ -24485,6 +24798,115 @@
           "path"
         ],
         "title": "ResultOut",
+        "type": "object"
+      },
+      "ResultsOut": {
+        "properties": {
+          "account_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Id"
+          },
+          "conclusion": {
+            "enum": [
+              "not_started",
+              "unavailable",
+              "inconclusive",
+              "variant_better",
+              "no_difference"
+            ],
+            "title": "Conclusion",
+            "type": "string"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/PageResultOut"
+            },
+            "title": "Pages",
+            "type": "array"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "required_sessions": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Required Sessions"
+          },
+          "window_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window End"
+          },
+          "window_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window Start"
+          },
+          "winner_variant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Winner Variant Id"
+          }
+        },
+        "required": [
+          "method",
+          "window_start",
+          "window_end",
+          "required_sessions",
+          "conclusion",
+          "reason",
+          "winner_variant_id",
+          "account_id",
+          "pages"
+        ],
+        "title": "ResultsOut",
         "type": "object"
       },
       "ResultsReportOut": {
@@ -30132,6 +30554,111 @@
         "title": "TenantOut",
         "type": "object"
       },
+      "TestIn": {
+        "properties": {
+          "alpha": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": "0.05",
+            "title": "Alpha"
+          },
+          "baseline": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Key events per 100 sessions now, in percent.",
+            "title": "Baseline"
+          },
+          "hypothesis": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Hypothesis",
+            "type": "string"
+          },
+          "kpi_key": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kpi Key"
+          },
+          "max_days": {
+            "default": 28,
+            "maximum": 90.0,
+            "minimum": 7.0,
+            "title": "Max Days",
+            "type": "integer"
+          },
+          "minimum_detectable_effect": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "In percentage points.",
+            "title": "Minimum Detectable Effect"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "page_ref": {
+            "description": "The CMS's page to test.",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Page Ref",
+            "type": "string"
+          },
+          "power": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": "0.8",
+            "title": "Power"
+          },
+          "site_id": {
+            "format": "uuid",
+            "title": "Site Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "hypothesis",
+          "site_id",
+          "page_ref",
+          "baseline",
+          "minimum_detectable_effect"
+        ],
+        "title": "TestIn",
+        "type": "object"
+      },
       "TextLimit": {
         "description": "A text field's limit. ``each`` limits every item of a list field (a thread's posts,\na template's buttons); ``max_items`` caps how many items it holds.",
         "properties": {
@@ -31574,6 +32101,112 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "VariantIn": {
+        "properties": {
+          "fields": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Fields",
+            "type": "object"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "slug": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "slug"
+        ],
+        "title": "VariantIn",
+        "type": "object"
+      },
+      "VariantOut": {
+        "properties": {
+          "canonical": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Canonical"
+          },
+          "change_status": {
+            "title": "Change Status",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "removal_change_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Removal Change Id"
+          },
+          "site_change_id": {
+            "format": "uuid",
+            "title": "Site Change Id",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "id",
+          "position",
+          "name",
+          "site_change_id",
+          "change_status",
+          "path",
+          "url",
+          "canonical",
+          "removal_change_id"
+        ],
+        "title": "VariantOut",
         "type": "object"
       },
       "VersionIn": {
@@ -51725,6 +52358,498 @@
         "summary": "Import Orders",
         "tags": [
           "commerce"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/page-tests": {
+      "get": {
+        "operationId": "list_page_tests_api_v1_orgs__org_id__brands__brand_id__page_tests_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PageTestOut"
+                  },
+                  "title": "Response List Page Tests Api V1 Orgs  Org Id  Brands  Brand Id  Page Tests Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Page Tests",
+        "tags": [
+          "page tests"
+        ]
+      },
+      "post": {
+        "description": "A test of one live page of the site. 422 ``kpi_required`` without a KPI,\n``not_a_conversion_kpi`` for one that is not a share of a page's sessions.",
+        "operationId": "create_page_test_api_v1_orgs__org_id__brands__brand_id__page_tests_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageTestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Page Test",
+        "tags": [
+          "page tests"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/page-tests/{test_id}": {
+      "get": {
+        "operationId": "get_page_test_api_v1_orgs__org_id__brands__brand_id__page_tests__test_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "test_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Test Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageTestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Page Test",
+        "tags": [
+          "page tests"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/page-tests/{test_id}/end": {
+      "post": {
+        "description": "Ends a running test: its variants are taken off the site through the gateway. A\nwinner is accepted only when the results name it, by a person who did not create the\ntest (403 ``creator_cannot_accept``, 409 ``not_the_winner``).",
+        "operationId": "end_page_test_api_v1_orgs__org_id__brands__brand_id__page_tests__test_id__end_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "test_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Test Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EndIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageTestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "End Page Test",
+        "tags": [
+          "page tests"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/page-tests/{test_id}/results": {
+      "get": {
+        "operationId": "page_test_results_api_v1_orgs__org_id__brands__brand_id__page_tests__test_id__results_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "test_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Test Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Page Test Results",
+        "tags": [
+          "page tests"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/page-tests/{test_id}/start": {
+      "post": {
+        "description": "409 ``variant_not_live`` until every variant is published, ``variant_not_canonical``\nfor a variant whose canonical address is not the original.",
+        "operationId": "start_page_test_api_v1_orgs__org_id__brands__brand_id__page_tests__test_id__start_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "test_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Test Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageTestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Page Test",
+        "tags": [
+          "page tests"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/page-tests/{test_id}/variants": {
+      "post": {
+        "description": "Drafts a variant as a new page with the original as its canonical address; review\nand publish it on the Website page as any change.",
+        "operationId": "add_page_test_variant_api_v1_orgs__org_id__brands__brand_id__page_tests__test_id__variants_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "test_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Test Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VariantIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageTestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Page Test Variant",
+        "tags": [
+          "page tests"
         ]
       }
     },

@@ -104,3 +104,8 @@ descriptions, which no approved creative format holds (the creative formats of b
 (https://developers.google.com/google-ads/api/reference/rpc/v26/ResponsiveDisplayAdInfo) did
 not show its fields. Ad groups are made only for SEARCH campaigns (`SEARCH_STANDARD`); other
 campaign types launch as before, without one.
+
+Audience changes (backlog 7.4.3): the ad group's age and gender criteria and the campaign's
+location criteria are replaced (AdGroupCriterionService and CampaignCriterionService
+mutates: remove the old, create the new) and read back. Creative swaps are refused on Google
+until its ads are built.

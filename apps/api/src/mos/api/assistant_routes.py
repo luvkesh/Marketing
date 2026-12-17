@@ -2,13 +2,14 @@
 brand may use it (``brand.read``); each conversation is the caller's own, and nobody else
 reads it (404). Posting a message answers ``202``: the reply is pending until the
 ``AssistantTurn`` workflow records it; poll the conversation. The assistant never acts: its
-destination is a page to open and its proposals wait for the person to confirm them."""
+destination is a page to open and its proposals wait for the person to confirm them, which
+runs one as that person, once, with the permission it needs checked then."""
 
 from datetime import UTC, datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Path, Query
 from pydantic import BaseModel, ConfigDict, Field
 
 from mos.api.deps import BrandScope, Maker, brand_scope
@@ -50,13 +51,31 @@ class DestinationOut(BaseModel):
     )
 
 
+class ResultOut(BaseModel):
+    kind: str = Field(description="What the request made, such as research_question.")
+    id: str | None
+    path: str | None = Field(
+        description="The page that shows it, under /o/{org}/b/{brand}/; None when no page "
+        "shows it yet (a scheduled task: ask the assistant about it)."
+    )
+
+
 class ProposalOut(BaseModel):
     index: int
     action: str
     args: dict[str, Any]
     permission: str = Field(description="What the person needs to confirm it.")
     summary: str = Field(description="What will happen, written in code from the args.")
-    status: Literal["proposed"]
+    status: Literal["proposed", "confirmed", "failed"] = Field(
+        description="proposed: waits for the person; confirmed: it ran; failed: it was refused."
+    )
+    expires_at: datetime | None = Field(
+        default=None, description="While proposed: confirm it before this time."
+    )
+    result: ResultOut | None = None
+    failure: str | None = Field(default=None, description="Why it failed, as a code.")
+    result_text: str | None = Field(default=None, description="What happened, in a sentence.")
+    decided_at: datetime | None = None
 
 
 class DroppedOut(BaseModel):
@@ -106,11 +125,15 @@ def _conversation(row: AssistantConversation) -> ConversationOut:
 
 
 def _message(row: AssistantMessage) -> MessageOut:
+    ends = assistant.expires_at(row)
     return MessageOut.model_validate(
         {
             **{k: getattr(row, k) for k in MessageOut.model_fields if hasattr(row, k)},
             "destination": row.destination,
-            "proposals": row.proposals,
+            "proposals": [
+                {**p, "expires_at": ends if p["status"] == "proposed" else None}
+                for p in row.proposals
+            ],
             "dropped": row.dropped,
             "source_refs": row.source_refs,
         }
@@ -168,3 +191,25 @@ async def post_message(
         await session.refresh(posted.message)
         await session.refresh(posted.reply)
         return PostedOut(message=_message(posted.message), reply=_message(posted.reply))
+
+
+@router.post(
+    "/messages/{message_id}/proposals/{index}/confirm",
+    response_model=MessageOut,
+    responses={403: {"description": "The person lacks the request's permission now."}},
+)
+async def confirm_proposal(
+    message_id: UUID,
+    index: Annotated[int, Path(ge=0, le=10)],
+    s: Member,
+    maker: Maker,
+) -> MessageOut:
+    """Runs one proposed request of the caller's reply as the caller, once. The reply comes
+    back with the result on the proposal (``confirmed`` with where to see it, or ``failed``
+    saying why). 409 ``proposal_used``, 409 ``proposal_expired`` (ask again)."""
+    async with tenant_session(s.ctx, maker) as session:
+        row = await assistant.confirm(
+            session, s.ctx, s.brand_id, message_id, index, now=datetime.now(UTC)
+        )
+        await session.refresh(row)
+        return _message(row)

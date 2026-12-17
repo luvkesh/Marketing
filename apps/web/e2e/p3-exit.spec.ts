@@ -49,8 +49,8 @@ test("phase 3 exit: research, an opportunity and an approved strategy feed a mon
   await page.waitForURL(/\/audiences$/);
   await page.getByLabel("Name", { exact: true }).fill("Weekend explorers");
   await page.getByLabel("Places").fill("Mumbai, Pune");
-  await page.getByRole("button", { name: "Save audience" }).click();
-  await expect(page.getByText('Audience "Weekend explorers" saved.')).toBeVisible();
+  await page.getByRole("button", { name: "Save group" }).click();
+  await expect(page.getByText('Customer group "Weekend explorers" saved.')).toBeVisible();
 
   // 1. Research: a finding needs a dated source.
   await openPage(page, "Research");

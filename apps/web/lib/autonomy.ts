@@ -3,31 +3,47 @@
  * agents do, and reading a proposed change from the page's search parameters.
  */
 
-export const LEVELS: Record<number, { name: string; description: string }> = {
-  1: { name: "Advisory", description: "Agents recommend only. Nothing is prepared or executed." },
-  2: { name: "Assisted", description: "Agents prepare complete actions; a person must trigger each one." },
-  3: { name: "Approval-based", description: "Agents' actions run after a named person approves them." },
-  4: { name: "Routine autonomous", description: "Routine actions within policy run alone; the rest need approval." },
-  5: { name: "Strategic autonomous", description: "Actions run within policy and budget ceilings; the always-human list still applies." },
+import { actionName, departmentName, words } from "./names";
+
+export { words };
+
+/**
+ * The levels in plain words (owner, 2026-12-17: business owners as much as CMOs). `term`
+ * is the level's name in AUTONOMY_POLICY.md, shown as the platform word behind `Term`.
+ */
+export const LEVELS: Record<number, { name: string; term: string; description: string }> = {
+  1: { name: "Suggest only", term: "L1 Advisory", description: "The AI suggests. Nothing is prepared or done." },
+  2: {
+    name: "Prepare for you",
+    term: "L2 Assisted",
+    description: "The AI prepares the whole action; a person starts each one.",
+  },
+  3: { name: "Ask first", term: "L3 Approval-based", description: "The AI acts only after a named person approves." },
+  4: {
+    name: "Routine work alone",
+    term: "L4 Routine autonomous",
+    description: "Routine actions within your rules run alone; anything else asks first.",
+  },
+  5: {
+    name: "Act within limits",
+    term: "L5 Strategic autonomous",
+    description: "Actions run alone within your rules and budgets; the always-a-person list still applies.",
+  },
 };
 
 export type Behaviour = "advisory" | "prepare" | "approval" | "routine" | "autonomous";
 
 export const BEHAVIOUR_LABEL: Record<Behaviour, string> = {
-  advisory: "Recommend only",
+  advisory: "Suggest only",
   prepare: "Prepare for a person",
-  approval: "Run after approval",
-  routine: "Run routine actions alone",
-  autonomous: "Run alone within policy",
+  approval: "Do it after approval",
+  routine: "Do routine ones alone",
+  autonomous: "Do it alone within the rules",
 };
 
-export const levelLabel = (level: number): string => `L${level} ${LEVELS[level]?.name ?? ""}`.trim();
-
-/** organic_social → "Organic social". */
-export function words(key: string): string {
-  const text = key.replaceAll("_", " ").replaceAll(".", " · ");
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
+/** "Ask first (L3)": the plain name, then the level number people may know it by. */
+export const levelLabel = (level: number): string =>
+  LEVELS[level] ? `${LEVELS[level].name} (L${level})` : `Level ${level}`;
 
 export interface Scope {
   brand_id: string | null;
@@ -36,13 +52,13 @@ export interface Scope {
   action_type: string | null;
 }
 
-/** "Main · Organic social · instagram · content.publish", with "every" where unset. */
+/** "Main · Social posts · instagram · Publish content", with "every" where unset. */
 export function scopeLabel(scope: Scope, brandName: (id: string) => string | undefined): string {
   return [
     scope.brand_id ? (brandName(scope.brand_id) ?? scope.brand_id) : "All brands",
-    scope.department ? words(scope.department) : "every department",
+    scope.department ? departmentName(scope.department) : "every department",
     scope.channel ?? "every channel",
-    scope.action_type ?? "every action",
+    scope.action_type ? actionName(scope.action_type) : "every action",
   ].join(" · ");
 }
 
@@ -60,7 +76,7 @@ export function whereLabel(
   const ownChannels = settings.some((s) => s.channel !== null);
   return [
     change.brand_id ? (brandName(change.brand_id) ?? change.brand_id) : ownBrands ? "Other brands" : "All brands",
-    words(change.department),
+    departmentName(change.department),
     change.channel ?? (ownChannels ? "other channels" : "every channel"),
   ].join(" · ");
 }

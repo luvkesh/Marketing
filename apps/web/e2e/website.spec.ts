@@ -68,9 +68,9 @@ test("our website: an owner has it read, and the profiler's proposals wait for a
   await page.getByRole("link", { name: "Confirm or reject them on the Guidelines page" }).click();
   await expect(page.getByRole("heading", { name: "Brand guidelines", level: 1 })).toBeVisible();
   const positioning = page.locator("details", { hasText: "Positioning" }).first();
-  await expect(positioning).toContainText("1 AI proposal(s)");
+  await expect(positioning).toContainText("1 AI suggestion(s)");
   await positioning.locator("summary").click();
   await expect(positioning).toContainText("Example Travel: flights and holidays across India.");
   await positioning.getByRole("button", { name: "Accept" }).click();
-  await expect(positioning).toContainText("Confirmed v1");
+  await expect(positioning).toContainText("Confirmed, version 1");
 });

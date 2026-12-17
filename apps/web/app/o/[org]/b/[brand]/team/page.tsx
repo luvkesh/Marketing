@@ -47,7 +47,7 @@ export default async function Team({
 
   return (
     <>
-      <PageHeader title="Team" description="Who can access this organization, and with which role." />
+      <PageHeader title="Team" description="Who can use this organization's account, and what each person may do." />
       <div className="flex max-w-5xl flex-col gap-4">
         {done ? <InlineAlert tone="success" title={done} /> : null}
         <Card className="overflow-x-auto p-0" role="region" aria-label="Members">
@@ -174,7 +174,7 @@ export default async function Team({
                   .filter((r) => PRIVILEGED_ROLES.includes(r.value))
                   .map((r) => r.label)
                   .join(", ")
-                  .concat(" need your second factor.")}
+                  .concat(" need you to confirm it's you first.")}
               >
                 <Select id="invite-role" name="role" defaultValue="marketer">
                   {roles.map((r) => (

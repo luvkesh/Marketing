@@ -6,7 +6,7 @@ the score and the baseline it was computed from. One per series and day; a perso
 acknowledges or dismisses it. Expand only.
 
 Revision ID: 0115
-Revises: 0113
+Revises: 0109, 0113 (joins the two heads main had after both were merged)
 """
 
 import sqlalchemy as sa
@@ -16,7 +16,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0115"
-down_revision = "0113"
+down_revision = ("0109", "0113")
 branch_labels = None
 depends_on = None
 

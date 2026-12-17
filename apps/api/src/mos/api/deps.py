@@ -9,6 +9,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from mos.api.http_security import enforce_request_limit, subject_key
 from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session, user_session
 from mos.core.errors import ProblemError, forbidden, not_found
@@ -64,6 +65,13 @@ async def get_principal(
     if creds is None or verifier is None:
         raise ProblemError(401, "unauthenticated", "bearer token required")
     claims = verifier.verify(creds.credentials)
+    settings: Settings = request.app.state.settings
+    await enforce_request_limit(
+        request.app.state.rate_limiter,
+        subject_key(claims.issuer, claims.subject),
+        per_minute=settings.api_rate_limit_per_minute,
+        burst=settings.api_rate_limit_burst,
+    )
     async with maker() as session, session.begin():
         user = await iam.upsert_user(session, claims)
     return Principal(user_id=user.id, email=user.email, authentication=claims.authentication)

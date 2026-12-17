@@ -665,6 +665,41 @@ class SeoProposals(_Contract):
     confidence: Confidence
 
 
+# --- d5.community_writer (backlog 6.8.3) -------------------------------------------------------
+
+
+class WriterClaim(_Contract):
+    ref: str = Field(min_length=1, max_length=64)
+    text: str = Field(min_length=1, max_length=2_000)
+
+
+class ExternalThread(_Contract):
+    platform: str = Field(max_length=20)
+    title: str = Field(max_length=500)
+    text: str = Field(min_length=1, max_length=20_000)
+
+
+class ExternalReplyRequest(_Contract):
+    brand_name: str = Field(min_length=1, max_length=200)
+    language: str = Field(min_length=2, max_length=35)
+    thread: ExternalThread
+    # The community's rules as a person entered them.
+    links_allowed: bool
+    rules_note: str | None = Field(default=None, max_length=2_000)
+    reply_limit: int = Field(ge=1, le=40_000)
+    # The brand's approved claims the reply may use, and only those.
+    claims: list[WriterClaim] = Field(default_factory=list, max_length=30)
+
+
+class ExternalReplyDraft(_Contract):
+    # None when the brand has nothing helpful to add; ``skip_reason`` says why.
+    reply: str | None = Field(default=None, max_length=40_000)
+    skip_reason: str | None = Field(default=None, max_length=500)
+    claim_refs: list[str] = Field(default_factory=list, max_length=30)
+    confidence: Confidence
+    rationale: str = Field(min_length=3, max_length=500)
+
+
 # --- d0.assistant (the in-app assistant) -----------------------------------------------------
 
 
@@ -764,6 +799,8 @@ CONTRACTS: dict[str, type[BaseModel]] = {
     "community.triage@1": CommunityTriage,
     "website.seo_request@1": SeoRequest,
     "website.seo_proposals@1": SeoProposals,
+    "community.external_reply_request@1": ExternalReplyRequest,
+    "community.external_reply@1": ExternalReplyDraft,
     "assistant.turn_request@1": AssistantTurnRequest,
     "assistant.reply@1": AssistantReply,
 }

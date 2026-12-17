@@ -30,6 +30,8 @@ Key = (organization, brand?, department, channel?, action_type). Most-specific m
 | whatsapp.template_submit | | | submits approved creative (QA passed) as a message template for Meta's review; no customer sees it, and only a template Meta approves is ever sent |
 | website.content_update | ✔ | | non-protected page, staged diff validated |
 | website.publish_new_page | ✔ | | blog posts only |
+| website.sitemap_submit | | | resubmits the site's sitemap to Search Console after a new page went live (backlog 6.9.4); asked as the person who asked to publish the page |
+| website.indexnow_notify | | | tells IndexNow a new page's address, the site's key file put on the site first (backlog 6.9.4); asked as the person who asked to publish the page |
 | ads.create_campaign | ✔ | ✔ | never routine (always approval below L5) |
 | ads.pause | | ✔ | a safety action: no pause or suspension refuses it; asked by a pause itself it needs no approval (§ emergency pause as built); otherwise pausing is always allowed at ≥ L2 when triggered by a policy rule |
 | ads.resume | ✔ | ✔ | turns a paused campaign on again within its days and what its launch reserved (it states no new spend); a pause refuses it |
@@ -52,6 +54,8 @@ WhatsApp replies as built (P6, backlog 6.6.3) are `whatsapp.reply` (departments 
 
 Site changes as built (P6, backlog 6.1.4) go out as `website.content_update` or `website.publish_new_page`, requested as the person who asked to publish an approved change (the change was approved by someone other than its writer first), so the gateway applies that person's permissions, pauses and policy rules, and a rule can still ask for an approval. A rollback is a `website.content_update` of its own through the same gateway, requested as the person who asked for it, or, when a change does not verify, as the person who asked to publish that change. The zones are checked again before every attempt.
 
+Found at once as built (P6, backlog 6.9.4): a new page counts as published only once the CMS's own sitemap, read back in the same execution, lists it with its `lastmod`; the product never writes a sitemap or `robots.txt` (both stay protected zones). Then, within the same attempt, it asks the gateway as the person who asked to publish for a `website.sitemap_submit` per linked Search Console account (key `site-change:<id>:sitemap:<account>`) and a `website.indexnow_notify` on the CMS account (key `site-change:<id>:indexnow`), so a pause or a policy rule stops them like any other action. They open no approval: a refused or held one is recorded as `held` with the reason, and one that fails as `failed`; neither undoes the page, and neither is tried again (Google reads sitemaps on its own, IndexNow is a hint). Each outcome is a `site_change_follow_up` with an audit event.
+
 ## 5. Thresholds (defaults, per org editable within platform bounds)
 - Budget change auto-limit: ±20% per campaign per 24h; ±10% of channel monthly budget per week.
 - Min data for optimization: ≥ 1,000 impressions and ≥ 30 conversions (or clicks for traffic objectives) per arm, and past platform learning phase.
@@ -71,7 +75,7 @@ The catalogue above is code in `apps/api/src/mos/governance/catalog.py`; the dec
 |---|---|---|
 | content.publish, content.edit_published, content.delete | organic_social, website_seo | actions.execute |
 | community.reply, community.hide_comment | community | actions.execute |
-| email.send (batched: one decision per campaign, one execution per batch), website.content_update, website.publish_new_page | website_seo | actions.execute |
+| email.send (batched: one decision per campaign, one execution per batch), website.content_update, website.publish_new_page, website.sitemap_submit, website.indexnow_notify | website_seo | actions.execute |
 | whatsapp.broadcast | organic_social | actions.execute |
 | whatsapp.template_submit (asked again as the same person for each attempt after one whose answer was lost) | organic_social | actions.execute |
 | whatsapp.reply | community, organic_social | actions.execute |

@@ -34,7 +34,7 @@ describe("command palette", () => {
     expect(matchPages(NAV, "competitors").map((i) => i.label)).toEqual(["Research", "Products"]);
     // A page named by its label comes before one that only has the word in another name,
     // though Approvals is higher in the menu.
-    expect(matchPages(NAV, "review").map((i) => i.label)).toEqual(["Review steps", "Approvals"]);
+    expect(matchPages(NAV, "review").map((i) => i.label)).toEqual(["Reviews", "Review steps", "Approvals"]);
     expect(matchPages(NAV, "team").map((i) => i.label)).toEqual(["AI team", "Team"]);
   });
 

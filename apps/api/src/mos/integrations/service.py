@@ -36,6 +36,7 @@ from mos.connectors.sdk import (
     PermanentError,
     RateLimitedError,
     Realm,
+    ReviewRead,
     SyncResult,
     SyncWindow,
     TemplateRead,
@@ -557,6 +558,8 @@ class SyncOutcome:
     whatsapp_messages: tuple[InboundMessage, ...] = ()
     # What became of the messages the number sent (resource ``messages``), for mos.whatsapp.
     whatsapp_statuses: tuple[MessageStatus, ...] = ()
+    # Reviews of the brand's listing or app (resource ``reviews``), for mos.reputation.
+    reviews: tuple[ReviewRead, ...] = ()
 
 
 async def acknowledged(outcome: SyncOutcome) -> None:
@@ -663,6 +666,7 @@ async def sync(
         whatsapp_templates=result.whatsapp_templates,
         whatsapp_messages=result.whatsapp_messages,
         whatsapp_statuses=result.whatsapp_statuses,
+        reviews=result.reviews,
     )
 
 

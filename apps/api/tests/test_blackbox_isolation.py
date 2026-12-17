@@ -90,6 +90,8 @@ RESOURCE_TABLES: dict[str, str] = {
     "comment-triages/": "community_triage",
     "comments/": "community_comment",
     "community-sources/": "community_source",
+    "reviews/": "review",
+    "review-replies/": "review_reply",
     "competitors/": "competitor",
     "contacts/": "contact",
     "content-productions/": "content_production",
@@ -577,6 +579,24 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     wa = await connect(t, "simulated_whatsapp", f"b-wa-{uuid4().hex[:8]}")
     submitted = await submit_template(t, await wa_broadcast(t, test_db), wa)
     assert submitted.status_code == 201, submitted.text
+
+    # Reviews of an app, read by a sync, with a reply queued to one of them.
+    play = await connect(t, "simulated_google_play", f"b-play-{uuid4().hex[:8]}")
+    today = datetime.now(UTC).date()
+    window = {"resource": "reviews", "window_start": str(today - timedelta(days=7)),
+              "window_end": str(today)}  # fmt: skip
+    read = await client.post(
+        f"{t.base}/integrations/{play['id']}/sync", json=window, headers=auth(t.subs["owner"])
+    )
+    assert read.status_code == 201, read.text
+    assert read.json()["reviews_new"], read.text
+    review = (await client.get(f"{t.base}/reviews", headers=auth(t.subs["owner"]))).json()[0]
+    replied = await client.post(
+        f"{t.base}/reviews/{review['id']}/replies",
+        json={"text": MARKER, "idempotency_key": f"b-reply-{uuid4()}"},
+        headers=auth(t.subs["owner"]),
+    )
+    assert replied.status_code == 201, replied.text
 
     account, adaptation = await ad_ready(t, test_db)
     drafted_ad = await ad_draft(t, ad_body(account, adaptation))

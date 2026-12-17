@@ -24,6 +24,7 @@ from mos.integrations import sign_in as sign_ins
 from mos.integrations.models import IntegrationSignIn
 from mos.integrations.service import Outcome, TokenConfig
 from mos.integrations.sign_in import SignInDeps
+from mos.reputation import service as reputation
 from mos.research import trends
 from mos.whatsapp import statuses as whatsapp_statuses
 from mos.whatsapp import templates as whatsapp_templates
@@ -213,6 +214,7 @@ class SyncOut(BaseModel):
     written: int = Field(description="New or changed observations stored by this run.")
     unchanged: int = Field(description="Numbers the platform reported again unchanged.")
     comments_new: int = Field(0, description="Comments read for the first time (post_comments).")
+    reviews_new: int = Field(0, description="Reviews read for the first time (reviews).")
 
 
 @router.post(
@@ -249,6 +251,11 @@ async def sync(
             )
         if outcome.ingest is not None and outcome.whatsapp_statuses:
             await whatsapp_statuses.ingest(session, s.ctx, row, outcome.whatsapp_statuses)
+        reviews_new = 0
+        if outcome.ingest is not None and outcome.reviews:
+            reviews_new = (
+                await reputation.ingest(session, s.ctx, row, outcome.ingest.run.id, outcome.reviews)
+            ).new
         if outcome.ingest is not None and body.resource == SEARCH_QUERIES:
             await trends.detect_after_sync(
                 session, s.ctx, row.brand_id, outcome.ingest.run.data_source_id
@@ -275,6 +282,7 @@ async def sync(
         written=outcome.ingest.written,
         unchanged=outcome.ingest.unchanged,
         comments_new=comments.new if comments is not None else 0,
+        reviews_new=reviews_new,
     )
 
 

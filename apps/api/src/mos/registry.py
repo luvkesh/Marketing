@@ -27,6 +27,7 @@ from mos.optimization import models as optimization_models
 from mos.outbox import models as outbox_models
 from mos.planning import models as planning_models
 from mos.publishing import models as publishing_models
+from mos.reputation import models as reputation_models
 from mos.research import models as research_models
 from mos.scheduled_tasks import models as scheduled_tasks_models
 from mos.tenancy import models as tenancy_models
@@ -63,6 +64,7 @@ __all__ = [
     "outbox_models",
     "planning_models",
     "publishing_models",
+    "reputation_models",
     "research_models",
     "scheduled_tasks_models",
     "tenancy_models",

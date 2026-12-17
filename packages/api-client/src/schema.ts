@@ -1575,6 +1575,62 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-platforms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Community Platforms
+         * @description Where a community can be watched, in each realm, or what is missing first.
+         */
+        get: operations["community_platforms_api_v1_orgs__org_id__brands__brand_id__community_platforms_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Sources */
+        get: operations["list_sources_api_v1_orgs__org_id__brands__brand_id__community_sources_get"];
+        put?: never;
+        /** Add Source */
+        post: operations["add_source_api_v1_orgs__org_id__brands__brand_id__community_sources_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/community-sources/{source_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Source */
+        get: operations["get_source_api_v1_orgs__org_id__brands__brand_id__community_sources__source_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change Source */
+        patch: operations["change_source_api_v1_orgs__org_id__brands__brand_id__community_sources__source_id__patch"];
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/competitors": {
         parameters: {
             query?: never;
@@ -8987,6 +9043,168 @@ export interface components {
             escalated: number;
             /** New */
             new: number;
+        };
+        /** CommunityPlaceOut */
+        CommunityPlaceOut: {
+            /** Example */
+            example: string;
+            /** Label */
+            label: string;
+            /** Pattern */
+            pattern: string;
+            /** Required */
+            required: boolean;
+        };
+        /** CommunityPlatformOut */
+        CommunityPlatformOut: {
+            /**
+             * Ai Replies
+             * @description False where AI-written answers are banned.
+             */
+            ai_replies: boolean | null;
+            /** Available */
+            available: boolean;
+            /**
+             * Missing
+             * @description What the owner must supply first, if anything.
+             */
+            missing: string | null;
+            /** Name */
+            name: string | null;
+            place: components["schemas"]["CommunityPlaceOut"] | null;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "reddit" | "discord" | "stackexchange" | "hackernews" | "web";
+            /**
+             * Posting
+             * @description api: replies go through the platform's API once approved; person: a person posts the draft and pastes the link.
+             */
+            posting: ("api" | "person") | null;
+            /**
+             * Realm
+             * @enum {string}
+             */
+            realm: "live" | "demo";
+        };
+        /** CommunityRulesIn */
+        CommunityRulesIn: {
+            /**
+             * Ai Replies Allowed
+             * @description The community allows AI-written replies.
+             */
+            ai_replies_allowed: boolean;
+            /**
+             * Daily Reply Cap
+             * @default 3
+             */
+            daily_reply_cap: number;
+            /**
+             * Links Allowed
+             * @description The community allows links in replies.
+             */
+            links_allowed: boolean;
+            /**
+             * Note
+             * @description The rules as written there.
+             */
+            note?: string | null;
+            /**
+             * Replies Welcome
+             * @description The community welcomes replies from brands.
+             */
+            replies_welcome: boolean;
+        };
+        /** CommunitySourceChangeIn */
+        CommunitySourceChangeIn: {
+            rules?: components["schemas"]["CommunityRulesIn"] | null;
+            /** Status */
+            status?: ("active" | "paused") | null;
+            /** Terms */
+            terms?: string[] | null;
+        };
+        /** CommunitySourceIn */
+        CommunitySourceIn: {
+            /** Name */
+            name: string;
+            /** Place */
+            place?: string | null;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "reddit" | "discord" | "stackexchange" | "hackernews" | "web";
+            /**
+             * Realm
+             * @default live
+             * @enum {string}
+             */
+            realm: "live" | "demo";
+            rules: components["schemas"]["CommunityRulesIn"];
+            /** Terms */
+            terms?: string[];
+        };
+        /** CommunitySourceOut */
+        CommunitySourceOut: {
+            /** Ai Replies Allowed */
+            ai_replies_allowed: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /** Daily Reply Cap */
+            daily_reply_cap: number;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Links Allowed */
+            links_allowed: boolean;
+            /** Name */
+            name: string;
+            /** Place */
+            place: string | null;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "reddit" | "discord" | "stackexchange" | "hackernews" | "web";
+            /**
+             * Reader
+             * @description The read connector it is read with.
+             */
+            reader: string;
+            /** Replies Welcome */
+            replies_welcome: boolean;
+            /** Rules Note */
+            rules_note: string | null;
+            /**
+             * Rules Set At
+             * Format: date-time
+             */
+            rules_set_at: string;
+            /**
+             * Rules Set By
+             * Format: uuid
+             */
+            rules_set_by: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused";
+            /** Terms */
+            terms: string[];
         };
         /**
          * CompanyProfileContent
@@ -21945,6 +22163,176 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReplyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    community_platforms_api_v1_orgs__org_id__brands__brand_id__community_platforms_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityPlatformOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_sources_api_v1_orgs__org_id__brands__brand_id__community_sources_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunitySourceOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_source_api_v1_orgs__org_id__brands__brand_id__community_sources_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommunitySourceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunitySourceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_source_api_v1_orgs__org_id__brands__brand_id__community_sources__source_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunitySourceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_source_api_v1_orgs__org_id__brands__brand_id__community_sources__source_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommunitySourceChangeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunitySourceOut"];
                 };
             };
             /** @description Validation Error */

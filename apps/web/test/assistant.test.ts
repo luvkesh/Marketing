@@ -204,7 +204,7 @@ describe("assistant: requests to confirm", () => {
       failureSentence(
         proposal({ status: "failed", failure: "no_sources", result_text: "This could not be done: Record a source." }),
       ),
-    ).toBe("Add or capture a source first: the research agent reads only the brand's sources.");
+    ).toBe("Add or capture a source first: the AI researcher reads only your sources.");
     expect(
       failureSentence(proposal({ status: "failed", failure: "something_new", result_text: "This could not be done: X." })),
     ).toBe("This could not be done: X.");

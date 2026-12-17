@@ -89,6 +89,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "claims/": "approved_claim",
     "comment-triages/": "community_triage",
     "comments/": "community_comment",
+    "community-sources/": "community_source",
     "competitors/": "competitor",
     "contacts/": "contact",
     "content-productions/": "content_production",
@@ -454,6 +455,7 @@ SEED: dict[str, dict[str, Any]] = {
         "format": "carousel",
         "planned_local": "2027-01-05T10:00:00",
     },
+    "POST /community-sources": {"platform": "reddit", "realm": "demo", "place": "travel"},
     "POST /experiments": {
         "kpi_key": "ctr",
         "baseline": "5",

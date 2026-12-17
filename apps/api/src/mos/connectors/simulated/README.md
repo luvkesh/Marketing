@@ -93,6 +93,16 @@ protected kinds and paths, staging, how a change is verified).
 - Failure injection as for the publishing twins, plus `stale_public`: the change is made
   but the public address keeps serving the page as it was before (a cache), so
   verification fails, until the page reads as that again (a rollback verifies).
+- Found at once (backlog 6.9.4): each twin serves its own sitemap at `/sitemap.xml` (a
+  sitemaps.org `<urlset>` of its live pages, each with a `lastmod`), read back with
+  `read_sitemap`, as WordPress core, Shopify and Webflow list new pages themselves; the
+  product never writes a sitemap. Each twin also serves `/llms.txt` (llmstxt.org: an H1, a
+  summary, `## Pages` with `- [title](url): summary`); a new page sent with `llms_txt: true`
+  is added to it in the same execution and taken out when unpublished. `sitemap_stale`: the
+  sitemap leaves out the pages the product made (a cached sitemap), so a new page does not
+  verify. Real CMSs: WordPress serves no `llms.txt` without a plugin, and Shopify and
+  Webflow serve no root files beyond their own `robots.txt` and sitemap, so a real
+  connector sets `llms_txt` only once its CMS can serve the file (to be read in its docs).
 - `edit_on_site()` changes a page as a person in the CMS would; `made()` and `sent()` count
   pages and sends for tests.
 

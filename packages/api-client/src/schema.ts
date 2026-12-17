@@ -5280,6 +5280,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Roles */
+        get: operations["list_roles_api_v1_orgs__org_id__roles_get"];
+        put?: never;
+        /** Create Role */
+        post: operations["create_role_api_v1_orgs__org_id__roles_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/roles/{role_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Role */
+        get: operations["get_role_api_v1_orgs__org_id__roles__role_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Role */
+        patch: operations["update_role_api_v1_orgs__org_id__roles__role_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/roles/{role_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive Role */
+        post: operations["archive_role_api_v1_orgs__org_id__roles__role_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/spend-alert-thresholds": {
         parameters: {
             query?: never;
@@ -7272,6 +7325,18 @@ export interface components {
              */
             window_start: string;
         };
+        /** BuiltInRoleOut */
+        BuiltInRoleOut: {
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "owner" | "admin" | "marketer" | "approver" | "analyst" | "viewer";
+            /** Permissions */
+            permissions: string[];
+            /** Privileged */
+            privileged: boolean;
+        };
         /** CalculationIn */
         CalculationIn: {
             /** Channel */
@@ -8762,6 +8827,113 @@ export interface components {
              * Format: uuid
              */
             updated_by: string;
+        };
+        /** CustomRoleCreate */
+        CustomRoleCreate: {
+            /** Name */
+            name: string;
+            /** Permissions */
+            permissions: string[];
+        };
+        /** CustomRoleDetail */
+        CustomRoleDetail: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Permissions */
+            permissions: string[];
+            /** Privileged */
+            privileged: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "archived";
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version */
+            version: number;
+            /** Versions */
+            versions: components["schemas"]["CustomRoleVersionOut"][];
+        };
+        /** CustomRoleOut */
+        CustomRoleOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Permissions */
+            permissions: string[];
+            /** Privileged */
+            privileged: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "archived";
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version */
+            version: number;
+        };
+        /** CustomRoleUpdate */
+        CustomRoleUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Permissions */
+            permissions?: string[] | null;
+        };
+        /** CustomRoleVersionOut */
+        CustomRoleVersionOut: {
+            /**
+             * Change
+             * @enum {string}
+             */
+            change: "created" | "updated" | "archived";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /** Name */
+            name: string;
+            /** Permissions */
+            permissions: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "archived";
+            /** Version */
+            version: number;
         };
         /** DataExportOut */
         DataExportOut: {
@@ -10276,6 +10448,10 @@ export interface components {
         MemberOut: {
             /** Brand Ids */
             brand_ids: string[] | null;
+            /** Custom Role Id */
+            custom_role_id?: string | null;
+            /** Custom Role Name */
+            custom_role_name?: string | null;
             /** Email */
             email: string;
             /**
@@ -10289,7 +10465,7 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "owner" | "admin" | "marketer" | "approver" | "analyst" | "viewer";
+            role: "owner" | "admin" | "marketer" | "approver" | "analyst" | "viewer" | "custom";
             /** Status */
             status: string;
             /**
@@ -10302,6 +10478,8 @@ export interface components {
         MemberUpdate: {
             /** Brand Ids */
             brand_ids?: string[] | null;
+            /** Custom Role Id */
+            custom_role_id?: string | null;
             /** Role */
             role?: ("owner" | "admin" | "marketer" | "approver" | "analyst" | "viewer") | null;
             /** Status */
@@ -10320,7 +10498,7 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "owner" | "admin" | "marketer" | "approver" | "analyst" | "viewer";
+            role: "owner" | "admin" | "marketer" | "approver" | "analyst" | "viewer" | "custom";
         };
         /** MetricValue */
         MetricValue: {
@@ -10546,7 +10724,7 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "owner" | "admin" | "marketer" | "approver" | "analyst" | "viewer";
+            role: "owner" | "admin" | "marketer" | "approver" | "analyst" | "viewer" | "custom";
         };
         /**
          * NumberAbove
@@ -13209,6 +13387,15 @@ export interface components {
         RevokeIn: {
             /** Idempotency Key */
             idempotency_key?: string | null;
+        };
+        /** RolesOut */
+        RolesOut: {
+            /** Built In */
+            built_in: components["schemas"]["BuiltInRoleOut"][];
+            /** Custom */
+            custom: components["schemas"]["CustomRoleOut"][];
+            /** Grantable Permissions */
+            grantable_permissions: string[];
         };
         /** RowProblemOut */
         RowProblemOut: {
@@ -28088,6 +28275,172 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlatformPublishingOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_roles_api_v1_orgs__org_id__roles_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RolesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_role_api_v1_orgs__org_id__roles_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomRoleCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomRoleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_role_api_v1_orgs__org_id__roles__role_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                role_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomRoleDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_role_api_v1_orgs__org_id__roles__role_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                role_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomRoleUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomRoleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_role_api_v1_orgs__org_id__roles__role_id__archive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                role_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomRoleOut"];
                 };
             };
             /** @description Validation Error */

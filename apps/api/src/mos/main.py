@@ -38,6 +38,7 @@ from mos.api.production_routes import router as production_router
 from mos.api.publishing_routes import router as publishing_router
 from mos.api.qa_routes import router as qa_router
 from mos.api.research_routes import router as research_router
+from mos.api.role_routes import router as role_router
 from mos.api.routes import router as api_router
 from mos.api.search_query_routes import router as search_query_router
 from mos.api.search_routes import router as search_router
@@ -136,6 +137,7 @@ def create_app(
     install_handlers(app)
     app.include_router(build_router(settings, checks))
     app.include_router(api_router)
+    app.include_router(role_router)
     app.include_router(bi_router)
     app.include_router(objective_router)
     app.include_router(knowledge_router)

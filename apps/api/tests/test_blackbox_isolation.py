@@ -111,6 +111,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "products/": "product",
     "publications/": "publication",
     "replies/": "community_reply",
+    "roles/": "custom_role",
     "captures/": "research_capture",
     "findings/": "research_finding",
     "profile-drafts/": "research_profile_draft",
@@ -452,6 +453,7 @@ SEED: dict[str, dict[str, Any]] = {
     "POST /measurement/calculations": {"kpi": "engaged_sessions"},
     "PUT /opportunity-weights": {"raw": dict.fromkeys(OPPORTUNITY_FACTORS, 1)},
     "POST /research/findings": {"evidence_grade": "C"},
+    "POST /roles": {"name": "B reviewers", "permissions": ["org.read", "brand.read"]},
     "POST /research/site-reads": {"domain": "example.test", "confirm": True},
     "POST /research/sources": {
         "publisher": "Example Research",

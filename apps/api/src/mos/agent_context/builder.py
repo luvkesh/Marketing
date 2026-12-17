@@ -8,11 +8,13 @@ Sources so far:
 - brand_guidelines: current confirmed guideline sections (CONFIRMED).
 - approved_claims: approved claims valid today (CONFIRMED), cited by claim id.
 - audience_insights: confirmed segments (CONFIRMED) and AI-proposed ones (AI OBSERVATION).
+- experiment_results: promoted learning records (CONFIRMED: a person accepted each one),
+  each with its classification in plain words (backlog 8.5.1). An observational learning
+  says it was seen together, not proven to cause.
 
-strategy_history, experiment_results and performance_history have no source yet (P3 and P5
-add strategies, experiments and learning records; KPI values reach agents as calculations in
-their input, never as free text). Every read runs under row-level security and is limited to
-one brand.
+strategy_history and performance_history have no source here (KPI values reach agents as
+calculations in their input or through read-only tools, never as free text). Every read
+runs under row-level security and is limited to one brand.
 """
 
 import json
@@ -32,6 +34,7 @@ from mos.brand.models import ApprovedClaim
 from mos.core.db import OrgContext
 from mos.core.errors import not_found
 from mos.knowledge import facts
+from mos.learnings import service as learnings
 
 MAX_ITEM_CHARS: Final = 4_000
 MAX_ITEMS_PER_SCOPE: Final = 50
@@ -166,10 +169,29 @@ async def audiences(session: AsyncSession, brand_id: UUID, day: date) -> list[Co
     return items
 
 
+async def promoted_learnings(session: AsyncSession, brand_id: UUID, day: date) -> list[ContextItem]:
+    items = []
+    for row in await learnings.promoted(session, brand_id):
+        value = learnings.fact_value(row)
+        body = {k: value[k] for k in ("statement", "classification", "meaning", "kpi_key")}
+        body["scope"] = {k: v for k, v in value["scope"].items() if v}
+        items.append(
+            ContextItem(
+                "experiment_results",
+                "confirmed",
+                f"{row.classification} learning: {row.kpi_key}",
+                _text(body),
+                f"learning:{row.id}",
+            )
+        )
+    return items
+
+
 SOURCES: Final[dict[str, Source]] = {
     "confirmed_knowledge": confirmed_facts,
     "proposed_knowledge": proposals,
     "brand_guidelines": guidelines,
     "approved_claims": approved_claims,
     "audience_insights": audiences,
+    "experiment_results": promoted_learnings,
 }

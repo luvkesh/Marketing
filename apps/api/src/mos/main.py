@@ -14,6 +14,7 @@ from mos.api.adaptation_routes import router as adaptation_router
 from mos.api.admin_routes import router as admin_router
 from mos.api.ads_routes import router as ads_router
 from mos.api.agent_routes import router as agent_router
+from mos.api.assistant_routes import router as assistant_router
 from mos.api.bi_routes import router as bi_router
 from mos.api.brief_routes import router as brief_router
 from mos.api.budget_routes import router as budget_router
@@ -160,6 +161,7 @@ def create_app(
     app.include_router(whatsapp_broadcast_router)
     app.include_router(ads_router)
     app.include_router(budget_router)
+    app.include_router(assistant_router)
     app.include_router(spend_check_router)
     app.include_router(commerce_router)
     app.include_router(ingest_router)

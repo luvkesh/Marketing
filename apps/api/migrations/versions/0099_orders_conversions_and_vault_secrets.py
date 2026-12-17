@@ -6,8 +6,8 @@ SQL keyword), ``order_refund`` and ``conversion``, each unique per organization 
 ingestion key and the organization's customer reference key. The app role may change only
 what is meant to change: an order's refunded total, a key's retirement. Expand only.
 
-Revision ID: 0098
-Revises: 0097
+Revision ID: 0099
+Revises: 0098
 """
 
 import sqlalchemy as sa
@@ -15,8 +15,8 @@ from alembic import op
 
 from mos.core.rls import APP_ROLE, enable_tenant_rls, grant_dml, grant_purge
 
-revision = "0098"
-down_revision = "0097"
+revision = "0099"
+down_revision = "0098"
 branch_labels = None
 depends_on = None
 

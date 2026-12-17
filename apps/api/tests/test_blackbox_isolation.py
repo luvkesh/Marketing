@@ -98,6 +98,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "guidelines/proposals/": "guideline_section_version",
     "sign-ins/": "integration_sign_in",
     "integrations/": "integration_account",
+    "ingestion-keys/": "vault_secret",
     "invitations/": "invitation",
     "documents/": "knowledge_document",
     "markets/": "market",
@@ -185,6 +186,9 @@ UNSCOPED = {
 }
 
 OK_DENIALS = {403, 404, 422}
+# The signed orders API (backlog 7.6.1) takes no sign-in token, only a brand's signature:
+# any token alone, A's included, is a 401.
+SIGNED_ONLY = "/api/v1/ingest/"
 
 # GETs whose id is a filter over A's own rows rather than a resource: an id A does not
 # have gives 200 and an empty list, never B's rows.
@@ -673,7 +677,8 @@ async def test_no_route_reads_or_writes_another_tenant(
     failures: list[str] = []
 
     def check(variant: str, r: Route, path: str, resp: Response, sent: str) -> None:
-        allowed = {401, *OK_DENIALS} if r.path.startswith("/admin/") else OK_DENIALS
+        signed_only = r.path.startswith(("/admin/", SIGNED_ONLY))
+        allowed = {401, *OK_DENIALS} if signed_only else OK_DENIALS
         empty_filter = r.key in FILTERS and variant == "foreign_resource" and resp.text == "[]"
         if resp.status_code not in allowed and not (resp.status_code == 200 and empty_filter):
             failures.append(f"{variant} {r.method} {path}: {resp.status_code} {resp.text[:200]}")

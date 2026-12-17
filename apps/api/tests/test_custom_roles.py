@@ -43,6 +43,7 @@ def test_owner_only_permissions_are_the_owners_alone() -> None:
         "org.export",
         "budget.manage",
         "brand.site_read",
+        "ingestion_keys.manage",
     } == OWNER_ONLY_PERMISSIONS
     for role, perms in ROLE_PERMISSIONS.items():
         if role != "owner":
@@ -110,6 +111,20 @@ async def _create(
     assert resp.status_code == 201, resp.text
     body: dict[str, object] = resp.json()
     return body
+
+
+@pytest.mark.integration
+async def test_the_database_refuses_every_owner_only_permission(test_db: DbHandles) -> None:
+    async with test_db.owner_engine.connect() as conn:
+        definition = await conn.scalar(
+            text(
+                "SELECT pg_get_constraintdef(oid) FROM pg_constraint "
+                "WHERE conname = 'ck_custom_role_no_owner_only'"
+            )
+        )
+    assert definition is not None
+    for permission in sorted(OWNER_ONLY_PERMISSIONS):
+        assert f"'{permission}'" in definition, permission
 
 
 @pytest.mark.integration

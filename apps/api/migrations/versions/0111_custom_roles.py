@@ -9,8 +9,8 @@ chosen (``member_read``, like ``organization``), so their permissions resolve at
 Expand only: existing memberships keep their built-in roles. The downgrade moves members
 with a custom role to ``viewer`` (lower, never higher) before the column goes.
 
-Revision ID: 0107
-Revises: 0106
+Revision ID: 0111
+Revises: 0107
 """
 
 import sqlalchemy as sa
@@ -19,13 +19,17 @@ from sqlalchemy.dialects import postgresql
 
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge, ident
 
-revision = "0107"
-down_revision = "0106"
+revision = "0111"
+down_revision = "0107"
 branch_labels = None
 depends_on = None
 
 BUILT_IN = "'owner', 'admin', 'marketer', 'approver', 'analyst', 'viewer'"
-OWNER_ONLY = "'brand.site_read', 'budget.manage', 'org.delete', 'org.export'"
+# A new owner-only permission needs a migration widening this constraint too
+# (tests/test_custom_roles.py checks they match); the code refuses them regardless.
+OWNER_ONLY = (
+    "'brand.site_read', 'budget.manage', 'ingestion_keys.manage', 'org.delete', 'org.export'"
+)
 
 
 def _member_read(table: str) -> None:

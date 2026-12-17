@@ -83,7 +83,11 @@ export async function approvedAdaptation(owner: Page, writer: Page, text: string
   await writer.reload();
   await writer.getByRole("link", { name: "Make a channel version" }).click();
   await writer.getByRole("button", { name: "Continue" }).click();
-  await writer.getByLabel("Text", { exact: true }).fill(text);
+  // Wait for the editor to finish loading: typing before then can leave the old text in the field.
+  await writer.waitForLoadState("networkidle");
+  const copy = writer.getByLabel("Text", { exact: true });
+  await copy.fill(text);
+  await expect(copy).toHaveValue(text);
   await writer.getByRole("button", { name: "Save channel version" }).click();
   await writer.waitForURL(/\/studio\/adaptations\//);
   await writer.getByRole("button", { name: "Send for checks" }).click();

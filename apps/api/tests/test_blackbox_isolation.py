@@ -112,6 +112,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "sync-runs/": "sync_run",
     "monthly-plans/": "monthly_plan",
     "objectives/": "business_objective",
+    "optimization-decisions/": "optimization_decision",
     "opportunities/": "content_opportunity",
     "opportunity-suggestions/": "opportunity_suggestion",
     "pauses/": "pause_switch",

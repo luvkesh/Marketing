@@ -31,6 +31,7 @@ from mos.api.email_routes import router as email_router
 from mos.api.experiment_routes import router as experiment_router
 from mos.api.format_routes import router as format_router
 from mos.api.governance_routes import router as governance_router
+from mos.api.http_security import SecurityHeadersMiddleware
 from mos.api.ingest_routes import router as ingest_router
 from mos.api.integration_routes import router as integration_router
 from mos.api.knowledge_routes import router as knowledge_router
@@ -204,6 +205,9 @@ def create_app(
     app.include_router(admin_router)
     app.include_router(search_router)
     app.include_router(agent_router)
+    app.add_middleware(
+        SecurityHeadersMiddleware, hosted=settings.environment in {"staging", "production"}
+    )
     app.add_middleware(RequestContextMiddleware, quiet_paths=QUIET_PATHS)
     FastAPIInstrumentor.instrument_app(
         app,

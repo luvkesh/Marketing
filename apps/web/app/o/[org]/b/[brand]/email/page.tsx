@@ -2,6 +2,7 @@ import { Badge, Card, EmptyState, Field, Input, PageHeader, Select } from "@mos/
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { MoreFields } from "@/components/more-fields";
 import { api, data } from "@/lib/api";
 import { platformLabel } from "@/lib/integrations";
 import { adaptationLabel, campaignStatus, countsLine, domainLine, usableSender, WRITER_ROLES } from "@/lib/email";
@@ -38,13 +39,13 @@ export default async function Email({ params }: { params: Promise<{ org: string;
     <>
       <PageHeader
         title="Email"
-        description="Campaigns send an approved email from the brand's email provider to the contacts who agreed to email. The Action Gateway decides once per campaign; each batch reads consent and the suppression list again, and every message carries its own unsubscribe link."
+        description="Send an approved email to the contacts who agreed to get email. Your rules are checked once per campaign; each batch checks permission and the do-not-email list again, and every email carries its own unsubscribe link."
       />
       {campaigns.length === 0 ? (
         <Card className="mb-4">
           <EmptyState title="No campaigns yet">
-            Approve an email (a newsletter or a campaign email) in the Studio, connect the email provider under
-            Integrations and add contacts, then write the campaign here.
+            Approve an email (a newsletter or a campaign email) in the Studio, connect your email provider under
+            Connected accounts and add contacts; then write the campaign here.
           </EmptyState>
         </Card>
       ) : (
@@ -58,7 +59,7 @@ export default async function Email({ params }: { params: Promise<{ org: string;
                     {c.name}
                   </Link>
                   <Badge tone={s.tone}>{s.label}</Badge>
-                  {c.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+                  {c.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
                   <span className="text-[13px] text-fg-muted">
                     {c.recipient_count ? `${countsLine(c.counts)} · ` : ""}
                     {c.requested_at ? `asked ${when(c.requested_at)}` : `written ${when(c.created_at)}`}
@@ -92,15 +93,15 @@ export default async function Email({ params }: { params: Promise<{ org: string;
           {emails.length === 0 || usable.length === 0 ? (
             <EmptyState title={emails.length === 0 ? "No approved email yet" : "No email provider connected"}>
               {emails.length === 0
-                ? "Adapt approved content for Email (newsletter or campaign email) in the Studio and approve it."
-                : "Connect the brand's email provider under Integrations."}
+                ? "Adapt an approved post for Email (newsletter or campaign email) in the Studio and approve it."
+                : "Connect your email provider under Connected accounts."}
             </EmptyState>
           ) : (
             <ActionForm action={createCampaign.bind(null, org, brand)} submitLabel="Write campaign">
               <Field id="name" label="Name">
                 <Input id="name" name="name" required maxLength={120} placeholder="Monsoon newsletter" />
               </Field>
-              <Field id="adaptation_id" label="Email">
+              <Field id="adaptation_id" label="Email to send">
                 <Select id="adaptation_id" name="adaptation_id" defaultValue={emails[0]?.id}>
                   {emails.map((a) => (
                     <option key={a.id} value={a.id}>
@@ -118,24 +119,29 @@ export default async function Email({ params }: { params: Promise<{ org: string;
                   ))}
                 </Select>
               </Field>
-              <Field id="from_local" label="Sender" hint="The part before the @; the domain is the account's sending domain.">
-                <Input id="from_local" name="from_local" required maxLength={64} defaultValue="news" />
-              </Field>
-              <Field id="from_name" label="Sender name (optional)" hint="The brand's name unless you write another.">
-                <Input id="from_name" name="from_name" maxLength={100} />
-              </Field>
-              <Field id="reply_to" label="Reply-to address (optional)">
-                <Input id="reply_to" name="reply_to" type="email" maxLength={320} />
-              </Field>
-              <Field
-                id="audience_tags"
-                label="Audience tags (optional)"
-                hint={`Contacts with any of these tags; none means everyone who agreed to email${
-                  summary ? ` (${summary.reachable.email ?? 0} now)` : ""
-                }.`}
-              >
-                <Input id="audience_tags" name="audience_tags" maxLength={400} placeholder="monsoon, delhi" />
-              </Field>
+              <p className="text-[13px] text-fg-muted">
+                It goes to everyone who agreed to get email
+                {summary ? ` (${(summary.reachable.email ?? 0).toLocaleString("en-IN")} now)` : ""}, from news@ your
+                sending domain, unless you choose otherwise below.
+              </p>
+              <MoreFields label="Sender and who gets it">
+                <Field id="from_local" label="Sender" hint="The part before the @, such as news; the rest is your sending domain.">
+                  <Input id="from_local" name="from_local" required maxLength={64} defaultValue="news" />
+                </Field>
+                <Field id="from_name" label="Sender name (optional)" hint="Your brand's name unless you write another.">
+                  <Input id="from_name" name="from_name" maxLength={100} />
+                </Field>
+                <Field id="reply_to" label="Reply-to address (optional)" hint="Where replies go; the sender's address if empty.">
+                  <Input id="reply_to" name="reply_to" type="email" maxLength={320} />
+                </Field>
+                <Field
+                  id="audience_tags"
+                  label="Only contacts tagged (optional)"
+                  hint="Contacts with any of these tags, comma separated; empty means everyone who agreed to email."
+                >
+                  <Input id="audience_tags" name="audience_tags" maxLength={400} placeholder="monsoon, delhi" />
+                </Field>
+              </MoreFields>
             </ActionForm>
           )}
         </Card>

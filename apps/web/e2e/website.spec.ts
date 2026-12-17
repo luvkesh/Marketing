@@ -3,10 +3,10 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 /**
- * The worker's read needs the network and the brand profiler a live model: the test helper
+ * The worker's read needs the network and the AI brand profiler a live model: the test helper
  * reads the waiting read from a stand-in brand.example, and asks
  * the profiler as the brand's owner, doing what the workflow does. Returns the helper's last
  * output line (the modules it borrows from may log first).
@@ -23,7 +23,7 @@ function helper(page: Page, command: "read" | "draft"): string {
 
 test("our website: an owner has it read, and the profiler's proposals wait for a person", async ({ browser }) => {
   const page = await onboard(browser, `website-${Date.now()}@example.test`, "Site Works", "Main");
-  await page.getByRole("link", { name: "Research", exact: true }).click();
+  await openPage(page, "Research");
   await page.waitForURL(/\/research$/);
   await page.getByRole("link", { name: "Our website", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Our website", level: 1 })).toBeVisible();
@@ -68,9 +68,9 @@ test("our website: an owner has it read, and the profiler's proposals wait for a
   await page.getByRole("link", { name: "Confirm or reject them on the Guidelines page" }).click();
   await expect(page.getByRole("heading", { name: "Brand guidelines", level: 1 })).toBeVisible();
   const positioning = page.locator("details", { hasText: "Positioning" }).first();
-  await expect(positioning).toContainText("1 AI proposal(s)");
+  await expect(positioning).toContainText("1 AI suggestion(s)");
   await positioning.locator("summary").click();
   await expect(positioning).toContainText("Example Travel: flights and holidays across India.");
   await positioning.getByRole("button", { name: "Accept" }).click();
-  await expect(positioning).toContainText("Confirmed v1");
+  await expect(positioning).toContainText("Confirmed, version 1");
 });

@@ -59,6 +59,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ingest/orgs/{org_id}/brands/{brand_id}/conversions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Receive Conversions
+         * @description Conversions that are not orders (leads, sign-ups), each once by its external id.
+         */
+        post: operations["receive_conversions_api_v1_ingest_orgs__org_id__brands__brand_id__conversions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ingest/orgs/{org_id}/brands/{brand_id}/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Receive Orders
+         * @description Orders from the brand's systems, each once by its external id. Refunds sent with an
+         *     order that we do not have yet are added to it.
+         */
+        post: operations["receive_orders_api_v1_ingest_orgs__org_id__brands__brand_id__orders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/invitations/accept": {
         parameters: {
             query?: never;
@@ -1927,6 +1968,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/conversions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Conversions
+         * @description First-party conversions in the window, newest first.
+         */
+        get: operations["list_conversions_api_v1_orgs__org_id__brands__brand_id__conversions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns": {
         parameters: {
             query?: never;
@@ -2268,6 +2329,51 @@ export interface paths {
         get: operations["guideline_history_api_v1_orgs__org_id__brands__brand_id__guidelines__section__history_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ingestion-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Ingestion Keys
+         * @description The brand's keys, newest first, without their secrets.
+         */
+        get: operations["list_ingestion_keys_api_v1_orgs__org_id__brands__brand_id__ingestion_keys_get"];
+        put?: never;
+        /**
+         * Issue Ingestion Key
+         * @description A new key for the brand's systems to sign orders and conversions with. When the brand
+         *     has one, it is rotated: the old key keeps working for a day.
+         */
+        post: operations["issue_ingestion_key_api_v1_orgs__org_id__brands__brand_id__ingestion_keys_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/ingestion-keys/{key_id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revoke Ingestion Key
+         * @description Stops a key at once, also one still in its rotation's grace period.
+         */
+        post: operations["revoke_ingestion_key_api_v1_orgs__org_id__brands__brand_id__ingestion_keys__key_id__revoke_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3193,6 +3299,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Orders
+         * @description Orders in the window, newest first.
+         */
+        get: operations["list_orders_api_v1_orgs__org_id__brands__brand_id__orders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/products": {
         parameters: {
             query?: never;
@@ -3880,6 +4006,27 @@ export interface paths {
         };
         /** Get Report */
         get: operations["get_report_api_v1_orgs__org_id__brands__brand_id__results_reports__report_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/revenue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * First Party Revenue
+         * @description First-party revenue in the window per currency, net of the refunds received (never
+         *     added across currencies). No orders: unavailable, not zero.
+         */
+        get: operations["first_party_revenue_api_v1_orgs__org_id__brands__brand_id__revenue_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5596,6 +5743,30 @@ export interface paths {
          *     (AUTONOMY_POLICY.md §1). Changes nothing.
          */
         post: operations["preview_autonomy_api_v1_orgs__org_id__governance_autonomy_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/governance/autonomy/promotion-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Promotion Suggestions
+         * @description For each department and channel where the brand's agents asked for something or
+         *     wrote content in the last 30 days: the four §6 figures, the criteria and whether a
+         *     level higher is suggested (AUTONOMY_POLICY.md §6). Readable by whoever can read the
+         *     autonomy settings. Never applied and nothing is written: a person raises a level with
+         *     the preview.
+         */
+        get: operations["promotion_suggestions_api_v1_orgs__org_id__governance_autonomy_promotion_suggestions_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -9695,6 +9866,58 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** ConversionBody */
+        ConversionBody: {
+            /** Currency */
+            currency?: string | null;
+            customer?: components["schemas"]["CustomerBody"] | null;
+            /** External Id */
+            external_id: string;
+            /**
+             * Name
+             * @description lead, signup, booking_request…
+             */
+            name: string;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /** Value Minor */
+            value_minor?: number | null;
+        };
+        /** ConversionOut */
+        ConversionOut: {
+            /** Currency */
+            currency: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /** External Id */
+            external_id: string;
+            /** Has Customer */
+            has_customer: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /** Source */
+            source: string;
+            /** Value Minor */
+            value_minor: number | null;
+        };
+        /** ConversionsIn */
+        ConversionsIn: {
+            /** Conversions */
+            conversions: components["schemas"]["ConversionBody"][];
+        };
         /**
          * CostAbove
          * @description The estimated cost is above an amount. A cost in another currency matches, and so
@@ -9787,6 +10010,27 @@ export interface components {
              */
             totals: components["schemas"]["CostLineOut"][];
         };
+        /** CriterionOut */
+        CriterionOut: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "days_at_level" | "override_rate" | "qa_first_pass_rate" | "policy_incidents" | "publishing_success_rate";
+            /** Met */
+            met: boolean;
+            /**
+             * Status
+             * @description unavailable: its figure is missing, which is never a pass.
+             * @enum {string}
+             */
+            status: "met" | "not_met" | "unavailable";
+            /**
+             * Threshold
+             * @description AUTONOMY_POLICY.md §6, e.g. '< 5%'.
+             */
+            threshold: string;
+        };
         /** CurrencyThresholdOut */
         CurrencyThresholdOut: {
             /** Amount Minor */
@@ -9805,6 +10049,27 @@ export interface components {
              * Format: uuid
              */
             updated_by: string;
+        };
+        /**
+         * CustomerBody
+         * @description Who bought: hashed with the organization's key on arrival and never stored as sent.
+         *     The first given of id, email and phone is used.
+         */
+        CustomerBody: {
+            /**
+             * Default Calling Code
+             * @default 91
+             */
+            default_calling_code: string;
+            /** Email */
+            email?: string | null;
+            /**
+             * Id
+             * @description The brand's own customer id.
+             */
+            id?: string | null;
+            /** Phone */
+            phone?: string | null;
         };
         /** DataExportOut */
         DataExportOut: {
@@ -11004,6 +11269,39 @@ export interface components {
              */
             tags?: string[];
         };
+        /** IngestionKeyOut */
+        IngestionKeyOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+            /**
+             * Id
+             * Format: uuid
+             * @description Sent as X-MOS-Key-Id.
+             */
+            id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "retired";
+            /**
+             * Usable
+             * @description Whether a request signed with it is accepted now.
+             */
+            usable: boolean;
+            /**
+             * Usable Until
+             * @description A rotated key keeps working until then; null for an active key, or a retired one that no longer works.
+             */
+            usable_until: string | null;
+            /** Version */
+            version: number;
+        };
         /** InvitationCreate */
         InvitationCreate: {
             /** Brand Ids */
@@ -11098,6 +11396,42 @@ export interface components {
             organization_id: string;
             /** Token */
             token: string;
+        };
+        /** IssuedKeyOut */
+        IssuedKeyOut: {
+            key: components["schemas"]["IngestionKeyOut"];
+            replaced: components["schemas"]["IngestionKeyOut"] | null;
+            /**
+             * Secret
+             * @description Shown once. Key the HMAC-SHA256 signature with it.
+             */
+            secret: string;
+            /**
+             * Signing
+             * @description How to sign a request.
+             */
+            signing: string;
+        };
+        /** ItemOut */
+        ItemOut: {
+            /** Code */
+            code?: string | null;
+            /** Detail */
+            detail?: string | null;
+            /** External Id */
+            external_id: string;
+            /** Id */
+            id?: string | null;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "created" | "duplicate" | "updated" | "rejected";
+            /**
+             * Refunds Added
+             * @default 0
+             */
+            refunds_added: number;
         };
         JsonValue: unknown;
         /** KpiOut */
@@ -12392,6 +12726,70 @@ export interface components {
              */
             version: number;
         };
+        /** OrderBody */
+        OrderBody: {
+            /**
+             * Currency
+             * @description ISO 4217, e.g. INR.
+             */
+            currency: string;
+            customer?: components["schemas"]["CustomerBody"] | null;
+            /**
+             * External Id
+             * @description The order's id in the brand's own system.
+             */
+            external_id: string;
+            /** Margin Minor */
+            margin_minor?: number | null;
+            /**
+             * Ordered At
+             * Format: date-time
+             */
+            ordered_at: string;
+            /** Refunds */
+            refunds?: components["schemas"]["RefundBody"][];
+            /**
+             * Value Minor
+             * @description What the customer paid, in minor units (paise).
+             */
+            value_minor: number;
+        };
+        /** OrderOut */
+        OrderOut: {
+            /** Currency */
+            currency: string;
+            /** Data Realm */
+            data_realm: string;
+            /** External Id */
+            external_id: string;
+            /** Has Customer */
+            has_customer: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Margin Minor */
+            margin_minor: number | null;
+            /** Net Minor */
+            net_minor: number;
+            /**
+             * Ordered At
+             * Format: date-time
+             */
+            ordered_at: string;
+            /** Refunded Minor */
+            refunded_minor: number;
+            /** Source */
+            source: string;
+            /** Value Minor */
+            value_minor: number;
+        };
+        /** OrdersIn */
+        OrdersIn: {
+            /** Orders */
+            orders: components["schemas"]["OrderBody"][];
+        };
         /** OrgDeletionOut */
         OrgDeletionOut: {
             /**
@@ -13129,6 +13527,46 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** PromotionSuggestionOut */
+        PromotionSuggestionOut: {
+            /**
+             * At Level Since
+             * Format: date-time
+             */
+            at_level_since: string;
+            /** Channel */
+            channel: string | null;
+            /** Criteria */
+            criteria: components["schemas"]["CriterionOut"][];
+            /** Days At Level */
+            days_at_level: number;
+            /** Department */
+            department: string;
+            /**
+             * Eligible
+             * @description A suggestion only: nothing is raised automatically.
+             */
+            eligible: boolean;
+            /**
+             * Figures
+             * @description override_rate, qa_first_pass_rate, policy_incidents and publishing_success_rate over the last 30 days, computed in code (method promotion@1; the two rates of the KPI registry by its formulas).
+             */
+            figures: {
+                [key: string]: components["schemas"]["MetricValue"];
+            };
+            /**
+             * Level
+             * @description The lowest level over the department's action types here.
+             */
+            level: number;
+            /**
+             * Reasons
+             * @description Why it is not eligible, in words.
+             */
+            reasons: string[];
+            /** Suggested Level */
+            suggested_level: number | null;
+        };
         /** ProposalDecision */
         ProposalDecision: {
             /** Accept */
@@ -13639,6 +14077,33 @@ export interface components {
             message: string;
             /** Step */
             step: string;
+        };
+        /** ReceivedOut */
+        ReceivedOut: {
+            /** Created */
+            created: number;
+            /** Duplicate */
+            duplicate: number;
+            /** Items */
+            items: components["schemas"]["ItemOut"][];
+            /** Refunds Added */
+            refunds_added: number;
+            /** Rejected */
+            rejected: number;
+            /** Updated */
+            updated: number;
+        };
+        /** RefundBody */
+        RefundBody: {
+            /** Amount Minor */
+            amount_minor: number;
+            /** External Id */
+            external_id: string;
+            /**
+             * Refunded At
+             * Format: date-time
+             */
+            refunded_at: string;
         };
         /** ReleaseIn */
         ReleaseIn: {
@@ -14610,6 +15075,63 @@ export interface components {
             note?: string | null;
             /** Version */
             version: number;
+        };
+        /** RevenueOut */
+        RevenueOut: {
+            /** Currency */
+            currency: string;
+            /**
+             * Customers
+             * @description Distinct customer references (orders without one not counted).
+             */
+            customers: number;
+            /** Gross Minor */
+            gross_minor: number;
+            /**
+             * Margin Minor
+             * @description Null unless every order has a margin.
+             */
+            margin_minor: number | null;
+            /** Net Minor */
+            net_minor: number;
+            /** Orders */
+            orders: number;
+            /** Orders With Margin */
+            orders_with_margin: number;
+            /** Refunded Minor */
+            refunded_minor: number;
+        };
+        /** RevenueReport */
+        RevenueReport: {
+            /** By Currency */
+            by_currency: components["schemas"]["RevenueOut"][];
+            /**
+             * Classification
+             * @enum {string}
+             */
+            classification: "measured" | "unavailable";
+            /**
+             * Data Realm
+             * @enum {string}
+             */
+            data_realm: "live" | "demo";
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Source
+             * @default first_party_orders
+             */
+            source: string;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
         };
         /** RevisionOut */
         RevisionOut: {
@@ -17066,7 +17588,7 @@ export interface components {
              * Stage
              * @enum {string}
              */
-            stage: "brief_draft" | "brief_review" | "brief_rejected" | "content_to_write" | "content_writing" | "content_review" | "post_to_write" | "post_writing" | "post_review" | "page_to_draft" | "page_draft" | "page_review" | "page_checks_failed" | "over_quota" | "page_rejected" | "page_approved" | "going_live" | "live" | "page_failed" | "taken_down" | "cancelled";
+            stage: "brief_draft" | "brief_review" | "brief_rejected" | "content_to_write" | "content_writing" | "content_review" | "post_to_write" | "post_writing" | "post_review" | "page_to_draft" | "page_draft" | "page_review" | "page_checks_failed" | "over_quota" | "page_rejected" | "page_approved" | "going_live" | "live" | "page_failed" | "taken_down" | "faded" | "cancelled";
             /**
              * Started At
              * Format: date-time
@@ -18249,6 +18771,86 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TenantOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    receive_conversions_api_v1_ingest_orgs__org_id__brands__brand_id__conversions_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-mos-key-id"?: string | null;
+                "x-mos-timestamp"?: string | null;
+                "x-mos-signature"?: string | null;
+            };
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversionsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceivedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    receive_orders_api_v1_ingest_orgs__org_id__brands__brand_id__orders_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-mos-key-id"?: string | null;
+                "x-mos-timestamp"?: string | null;
+                "x-mos-signature"?: string | null;
+            };
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrdersIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceivedOut"];
                 };
             };
             /** @description Validation Error */
@@ -22518,6 +23120,46 @@ export interface operations {
             };
         };
     };
+    list_conversions_api_v1_orgs__org_id__brands__brand_id__conversions_get: {
+        parameters: {
+            query?: {
+                /** @description Inclusive; 30 days before end by default. */
+                start?: string | null;
+                /** @description Exclusive; now by default. */
+                end?: string | null;
+                data_realm?: "live" | "demo";
+                name?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_email_campaigns_api_v1_orgs__org_id__brands__brand_id__email_campaigns_get: {
         parameters: {
             query?: {
@@ -23195,6 +23837,103 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GuidelineOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_ingestion_keys_api_v1_orgs__org_id__brands__brand_id__ingestion_keys_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngestionKeyOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    issue_ingestion_key_api_v1_orgs__org_id__brands__brand_id__ingestion_keys_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssuedKeyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_ingestion_key_api_v1_orgs__org_id__brands__brand_id__ingestion_keys__key_id__revoke_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngestionKeyOut"];
                 };
             };
             /** @description Validation Error */
@@ -25549,6 +26288,45 @@ export interface operations {
             };
         };
     };
+    list_orders_api_v1_orgs__org_id__brands__brand_id__orders_get: {
+        parameters: {
+            query?: {
+                /** @description Inclusive; 30 days before end by default. */
+                start?: string | null;
+                /** @description Exclusive; now by default. */
+                end?: string | null;
+                data_realm?: "live" | "demo";
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_products_api_v1_orgs__org_id__brands__brand_id__products_get: {
         parameters: {
             query?: never;
@@ -27216,6 +27994,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResultsReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    first_party_revenue_api_v1_orgs__org_id__brands__brand_id__revenue_get: {
+        parameters: {
+            query?: {
+                /** @description Inclusive; 30 days before end by default. */
+                start?: string | null;
+                /** @description Exclusive; now by default. */
+                end?: string | null;
+                data_realm?: "live" | "demo";
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevenueReport"];
                 };
             };
             /** @description Validation Error */
@@ -30729,6 +31545,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AutonomyPreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    promotion_suggestions_api_v1_orgs__org_id__governance_autonomy_promotion_suggestions_get: {
+        parameters: {
+            query: {
+                brand_id: string;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromotionSuggestionOut"][];
                 };
             };
             /** @description Validation Error */

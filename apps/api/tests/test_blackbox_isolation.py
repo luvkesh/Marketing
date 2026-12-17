@@ -87,14 +87,18 @@ RESOURCE_TABLES: dict[str, str] = {
     "calendar-proposals/": "calendar_change_proposal",
     "campaigns/": "campaign",
     "claims/": "approved_claim",
+    "brand-mentions/": "brand_mention",
     "comment-triages/": "community_triage",
     "comments/": "community_comment",
     "community-sources/": "community_source",
+    "community-drafts/": "community_draft",
+    "community-threads/": "community_thread",
     "competitors/": "competitor",
     "contacts/": "contact",
     "content-productions/": "content_production",
     "email-campaigns/": "email_campaign",
     "exports/": "data_export",
+    "experiments/": "experiment",
     "facts/proposals/": "verified_business_fact",
     "guidelines/proposals/": "guideline_section_version",
     "sign-ins/": "integration_sign_in",
@@ -458,6 +462,18 @@ SEED: dict[str, dict[str, Any]] = {
         "planned_local": "2027-01-05T10:00:00",
     },
     "POST /community-sources": {"platform": "reddit", "realm": "demo", "place": "travel"},
+    "POST /experiments": {
+        "kpi_key": "ctr",
+        "baseline": "5",
+        "minimum_detectable_effect": "1",
+        "evidence_refs": ["kpi:ctr"],
+    },
+    "PUT /experiments/{experiment_id}": {
+        "kpi_key": "ctr",
+        "baseline": "5",
+        "minimum_detectable_effect": "1",
+        "evidence_refs": ["kpi:ctr"],
+    },
     "POST /contacts": {"email": "b-contact@example.test"},
     "PUT /facts/{key}": {"value": 2006, "source_ref": "example.test"},
     "POST /facts/{key}/proposals": {"value": 2007, "source_ref": "example.test"},
@@ -551,6 +567,7 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     draft with its launch decision, two weeks of Search Console query rows with the trend
     signals found in them, a manual sync run and a saved results report."""
     t = await team(client, test_db)
+    owner_sub = t.subs["owner"]
     master = await approved_master(t)
     drafted = await adapt(t, master, channel="x", format="post", copy={"text": MARKER})
     assert drafted.status_code == 201, drafted.text
@@ -577,6 +594,26 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     found = await client.post(f"{t.base}/trends/detect", json={}, headers=auth(t.subs["owner"]))
     assert found.status_code == 200, found.text
     assert found.json()["created"], found.text
+
+    # A community thread that names the brand, read on a twin, and its unlinked mention.
+    brand = await client.get(f"/api/v1/orgs/{t.org}/brands/{t.brand}", headers=auth(owner_sub))
+    assert brand.status_code == 200, brand.text
+    watched = await t.made(
+        "owner",
+        "POST",
+        "/community-sources",
+        {
+            "name": "b-mentions",
+            "platform": "reddit",
+            "realm": "demo",
+            "place": "travel",
+            "terms": [brand.json()["name"]],
+            "rules": {"links_allowed": False, "replies_welcome": True, "ai_replies_allowed": True},
+        },
+    )
+    await t.made("owner", "POST", f"/community-sources/{watched['id']}/discover", {"days": 10})
+    mentioned = await t.made("owner", "POST", "/brand-mentions/find", {})
+    assert mentioned["new"], mentioned
 
     manual = await data_source(client, t.base, t.subs["owner"])
     synced = await upload(client, t.base, t.subs["owner"], manual["id"], [obs("clicks", 10)])
@@ -631,7 +668,14 @@ async def client(
     embedder: SwitchableEmbedder,
 ) -> AsyncIterator[AsyncClient]:
     # Live update streams end after a second, so the sweep does not wait on them.
-    settings = Settings(environment="ci", events_stream_seconds=1, events_heartbeat_seconds=1)
+    # One subject calls every route several times in a few seconds; the request limit per
+    # subject (tested in test_http_security.py) is off here so it never hides a route.
+    settings = Settings(
+        environment="ci",
+        events_stream_seconds=1,
+        events_heartbeat_seconds=1,
+        api_rate_limit_per_minute=0,
+    )
     async for c in make_client(
         test_db, store=s3_store, scanner=scanner, embedder=embedder, settings=settings
     ):
@@ -735,7 +779,8 @@ _NOT_CREATES = {
     "accept", "acknowledge", "approve", "archive", "break-glass", "cancel", "complete",
     "connect", "consent", "decision", "deletion", "download", "launch", "pause", "posted",
     "preview", "publish", "reject", "release", "rescore", "reschedule", "restore", "resume",
-    "retire", "revoke", "rollback", "send", "status", "submit", "suspend", "sync",
+    "retire", "revoke", "rollback", "send", "start", "status", "stop", "submit", "suspend",
+    "sync",
 }  # fmt: skip
 
 

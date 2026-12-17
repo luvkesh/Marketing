@@ -9,8 +9,8 @@ for organizations until an operator assigns a plan.
 ``organization_plan``: append-only assignments (newest wins), tenant RLS; the app reads
 them, the platform role adds them within one organization's scope. Expand only.
 
-Revision ID: 0122
-Revises: 0115
+Revision ID: 0141
+Revises: 0125
 """
 
 import sqlalchemy as sa
@@ -18,8 +18,8 @@ from alembic import op
 
 from mos.core.rls import enable_tenant_rls, grant_purge, grant_read
 
-revision = "0122"
-down_revision = "0115"
+revision = "0141"
+down_revision = "0125"
 branch_labels = None
 depends_on = None
 
@@ -58,7 +58,7 @@ def upgrade() -> None:
     )
     op.execute(
         "INSERT INTO plan (key, name, ai_currency, created_by) "
-        "VALUES ('unlimited', 'Unlimited', 'USD', 'migration 0122')"
+        "VALUES ('unlimited', 'Unlimited', 'USD', 'migration 0141')"
     )
     grant_read("plan")
     op.execute(f"GRANT SELECT, INSERT ON plan TO {PLATFORM_ROLE}")

@@ -6,8 +6,8 @@ version, ready or unavailable with the reason, counts per group) and
 ``customer_group_member`` (each customer reference's measures, scores and group). Expand
 only; the app role may only read and insert (a snapshot is never changed).
 
-Revision ID: 0116
-Revises: 0115
+Revision ID: 0130
+Revises: 0116
 """
 
 import sqlalchemy as sa
@@ -16,8 +16,8 @@ from sqlalchemy.dialects import postgresql
 
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
-revision = "0116"
-down_revision = "0115"
+revision = "0130"
+down_revision = "0116"
 branch_labels = None
 depends_on = None
 

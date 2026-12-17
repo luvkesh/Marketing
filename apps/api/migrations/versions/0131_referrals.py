@@ -6,8 +6,8 @@ programme) and ``referral`` (one per order that came with a code: refused with t
 or pending, confirmed or cancelled with the rewards it earned). ``customer_order`` gains
 ``referral_code``, kept as first received. Expand only; no DELETE grants.
 
-Revision ID: 0130
-Revises: 0116
+Revision ID: 0131
+Revises: 0130
 """
 
 import sqlalchemy as sa
@@ -15,8 +15,8 @@ from alembic import op
 
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
-revision = "0130"
-down_revision = "0116"
+revision = "0131"
+down_revision = "0130"
 branch_labels = None
 depends_on = None
 

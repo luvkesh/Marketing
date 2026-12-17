@@ -232,7 +232,7 @@ export function describePoint(point: TrendPoint, unit: string, by: Granularity):
   if (point.value === null) return `${when}: unavailable (${point.reason ?? "no reason given"})`;
   const value = formatMetric(point.value, unit, point.currency);
   const partial = partialNote(point);
-  return `${when}: ${value}${point.provisional ? ", provisional" : ""}${partial ? `, ${partial.toLowerCase()}` : ""}`;
+  return `${when}: ${value}${point.provisional ? ", may still change" : ""}${partial ? `, ${partial.toLowerCase()}` : ""}`;
 }
 
 export function summary(name: string, points: TrendPoint[], by: Granularity): string {

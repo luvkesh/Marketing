@@ -4,12 +4,12 @@ import path from "node:path";
 
 import { expect, test } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 test("research: every finding cites dated sources, and its grade is capped by them", async ({ browser }) => {
   const stamp = Date.now();
   const page = await onboard(browser, `research-${stamp}@example.test`, "Research Works", "Main");
-  await page.getByRole("link", { name: "Research", exact: true }).click();
+  await openPage(page, "Research");
   await expect(page.getByText("No findings yet")).toBeVisible();
   const record = page.getByRole("region", { name: "Record a finding" });
   await expect(record.getByText("Add a source first")).toBeVisible();
@@ -27,7 +27,7 @@ test("research: every finding cites dated sources, and its grade is capped by th
   // Unsourced cannot be saved.
   await record.getByLabel("Topic").fill("Demand");
   await record.getByLabel("Finding").fill("Domestic leisure trips grow fastest in the first quarter.");
-  await record.getByLabel("Evidence grade").selectOption({ value: "A" });
+  await record.getByLabel("How strong the evidence is").selectOption({ value: "A" });
   await record.getByRole("button", { name: "Record finding" }).click();
   await expect(record.getByText("Choose at least one source. A finding cannot be saved without one.")).toBeVisible();
 
@@ -37,8 +37,8 @@ test("research: every finding cites dated sources, and its grade is capped by th
   await expect(record.getByText("The grade is stronger than the chosen sources support.")).toBeVisible();
   await expect(record.getByText("These sources allow grade C at best.")).toBeVisible();
 
-  await record.getByLabel("Evidence grade").selectOption({ value: "C" });
-  await record.getByLabel("Relevance (%)").fill("80");
+  await record.getByLabel("How strong the evidence is").selectOption({ value: "C" });
+  await record.getByLabel("How much it matters (%)").fill("80");
   await record.getByText("Page or quote").first().click();
   await record.getByLabel("Page or section in India travel outlook 2026").fill("p. 4");
   await record.getByRole("button", { name: "Record finding" }).click();
@@ -68,7 +68,7 @@ test("research: every finding cites dated sources, and its grade is capped by th
 test("research: a demo KPI cited from Analytics supports grade A and stays badged as demo", async ({ browser }) => {
   const stamp = Date.now();
   const page = await onboard(browser, `research-kpi-${stamp}@example.test`, "Research Metrics", "Main");
-  await page.getByRole("link", { name: "Integrations", exact: true }).click();
+  await openPage(page, "Connected accounts");
   await page.getByLabel("Display name").fill("Demo page");
   await page.getByLabel("Account ID").fill(`research-${stamp}`);
   await page.getByRole("button", { name: "Connect", exact: true }).click();
@@ -79,21 +79,21 @@ test("research: a demo KPI cited from Analytics supports grade A and stays badge
   await account.getByRole("button", { name: "Sync now" }).click();
   await expect(account.getByText(/^Synced:/)).toBeVisible();
 
-  await page.getByRole("link", { name: "Analytics", exact: true }).click();
-  const form = page.getByRole("region", { name: "Calculate a KPI" });
-  await form.getByLabel("KPI", { exact: true }).selectOption({ value: "ctr" });
+  await openPage(page, "Results");
+  const form = page.getByRole("region", { name: "Check a number" });
+  await form.getByLabel("Number", { exact: true }).selectOption({ value: "ctr" });
   await form.getByLabel("From").fill("2026-11-01");
   await form.getByLabel("To").fill("2026-11-30");
   await form.getByLabel("Data", { exact: true }).selectOption({ value: "demo" });
   await form.getByRole("button", { name: "Calculate" }).click();
   await page.waitForURL(/calculation=/);
-  await page.getByRole("region", { name: "KPI result" }).getByRole("button", { name: "Cite in research" }).click();
+  await page.getByRole("region", { name: "Your result" }).getByRole("button", { name: "Cite in research" }).click();
   await page.waitForURL(/\/research\?cite=/);
 
   const record = page.getByRole("region", { name: "Record a finding" });
   const kpi = record.getByRole("checkbox", { name: /Click-through rate, 2026-11-01 to 2026-11-30/ });
   await expect(kpi).toBeChecked();
-  await expect(record.getByLabel("Evidence grade")).toHaveValue("A");
+  await expect(record.getByLabel("How strong the evidence is")).toHaveValue("A");
   await record.getByLabel("Topic").fill("Engagement");
   await record.getByLabel("Finding").fill("November click-through held steady across the month.");
   await record.getByRole("button", { name: "Record finding" }).click();
@@ -102,16 +102,16 @@ test("research: a demo KPI cited from Analytics supports grade A and stays badge
   const finding = page.getByRole("article", { name: "November click-through held steady across the month." });
   await expect(finding.getByText("Grade A")).toBeVisible();
   await expect(finding.getByText("Demo data").first()).toBeVisible();
-  await expect(finding.getByText(/KPI calculation · Measurement · retrieved/)).toBeVisible();
+  await expect(finding.getByText(/Calculated result · Measurement · retrieved/)).toBeVisible();
   await finding.getByRole("link", { name: /Click-through rate, 2026-11-01 to 2026-11-30/ }).click();
   await page.waitForURL(/\/analytics\?calculation=/);
-  await expect(page.getByRole("region", { name: "KPI result" }).getByText(/Calculated · demo realm/)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Your result" }).getByText(/Calculated · demo numbers/)).toBeVisible();
 });
 
 test("research: a captured web page is read once, refused where robots.txt says no, and cited", async ({ browser }) => {
   const stamp = Date.now();
   const page = await onboard(browser, `research-web-${stamp}@example.test`, "Research Pages", "Main");
-  await page.getByRole("link", { name: "Research", exact: true }).click();
+  await openPage(page, "Research");
   const capture = page.getByRole("region", { name: "Capture a web page" });
 
   // Only public http(s) pages on the standard ports are taken.
@@ -135,7 +135,7 @@ test("research: a captured web page is read once, refused where robots.txt says 
     encoding: "utf8",
   });
   await expect(recent.getByText('Saved as "Monsoon travel outlook"', { exact: false })).toBeVisible({ timeout: 15_000 });
-  await expect(recent.getByText("The site's robots.txt does not allow this page to be read.")).toBeVisible();
+  await expect(recent.getByText("The site's reading rules (robots.txt) do not allow this page to be read.")).toBeVisible();
   await expect(recent.getByText("Refused")).toBeVisible();
 
   const sources = page.getByRole("region", { name: "Sources" });

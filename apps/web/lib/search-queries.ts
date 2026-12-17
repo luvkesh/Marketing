@@ -13,16 +13,16 @@ export type QueryRow = Schemas["SearchQueryRowOut"];
 
 const count = new Intl.NumberFormat("en-IN");
 
-/** "12 queries · 340 clicks · 4,500 impressions · CTR 7.56% · position 5.3". */
+/** "12 searches · 340 clicks · 4,500 times shown · 7.56% clicked · place 5.3 in results". */
 export function totalsLine(t: Totals | null | undefined): string {
-  if (!t) return "Unavailable: the brand has no search terms.";
+  if (!t) return "Not available: add your name as people search it first.";
   const parts = [
-    `${count.format(t.queries)} quer${t.queries === 1 ? "y" : "ies"}`,
+    `${count.format(t.queries)} search${t.queries === 1 ? "" : "es"}`,
     `${count.format(t.clicks)} clicks`,
-    `${count.format(t.impressions)} impressions`,
+    `${count.format(t.impressions)} times shown`,
   ];
-  if (t.ctr !== null) parts.push(`CTR ${t.ctr}%`);
-  if (t.position !== null) parts.push(`position ${t.position}`);
+  if (t.ctr !== null) parts.push(`${t.ctr}% clicked`);
+  if (t.position !== null) parts.push(`place ${t.position} in results`);
   return parts.join(" · ");
 }
 
@@ -32,8 +32,8 @@ export function formatCount(n: number): string {
 }
 
 export function brandedLabel(branded: boolean | null): string {
-  if (branded === null) return "Not classified";
-  return branded ? "Branded" : "Non-branded";
+  if (branded === null) return "Not sorted";
+  return branded ? "Your name" : "Other";
 }
 
 /** The report's period as research titles it ("2026-10-01 to 2026-10-03"). */

@@ -39,6 +39,7 @@ export const NAV: readonly NavItem[] = [
   { segment: "whatsapp", label: "WhatsApp" },
   { segment: "ads", label: "Ads" },
   { segment: "analytics", label: "Analytics" },
+  { segment: "sales", label: "Sales" },
   { segment: "costs", label: "Costs" },
   { segment: "integrations", label: "Integrations" },
   { segment: "team", label: "Team" },

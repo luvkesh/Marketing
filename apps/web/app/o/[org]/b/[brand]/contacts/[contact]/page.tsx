@@ -30,7 +30,7 @@ export default async function ContactPage({ params }: { params: Promise<{ org: s
     <>
       <PageHeader
         title={found.name || found.email || found.phone || "Contact"}
-        description="Consent is recorded, never edited: the newest event for a channel decides. An opt-out also puts the address on the organization's suppression list, which nothing lifts."
+        description="Agreements are added, never edited: the newest one for a channel decides. Asking to stop also puts the address on the do-not-contact list for good."
       />
       <Link className="mb-4 inline-block text-sm text-accent hover:underline" href={`${base}/contacts`}>
         All contacts
@@ -66,14 +66,14 @@ export default async function ContactPage({ params }: { params: Promise<{ org: s
           Consent history
         </h2>
         {found.history.length === 0 ? (
-          <p className="text-sm">No consent recorded: this contact cannot be emailed or messaged.</p>
+          <p className="text-sm">No agreement recorded: this contact cannot be emailed or messaged.</p>
         ) : (
           <ul className="divide-y divide-border text-sm" data-testid="consent-history">
             {found.history.map((h) => (
               <li key={h.id} className="flex flex-col gap-0.5 py-2">
                 <span>
                   <Badge tone={h.status === "opted_in" ? "success" : "danger"}>
-                    {h.status === "opted_in" ? "Opted in" : "Opted out"}
+                    {h.status === "opted_in" ? "Agreed" : "Asked to stop"}
                   </Badge>{" "}
                   {CHANNEL_LABEL[h.channel]} · {methodLabel(h.method)} · {when(h.occurred_at)}
                 </span>

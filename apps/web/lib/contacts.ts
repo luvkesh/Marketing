@@ -22,7 +22,7 @@ export const SUPPRESSION_REASON: Record<string, string> = {
   unsubscribe: "Unsubscribed",
   hard_bounce: "Bounced for good",
   complaint: "Marked as spam",
-  whatsapp_opt_out: "Opted out on WhatsApp",
+  whatsapp_opt_out: "Asked to stop on WhatsApp",
   manual: "Added by a person",
 };
 
@@ -30,9 +30,9 @@ export const suppressionLabel = (reason: string): string => SUPPRESSION_REASON[r
 
 const WHY: Record<NonNullable<ChannelState["why"]>, string> = {
   no_address: "No address",
-  no_consent: "No opt-in",
-  opted_out: "Opted out",
-  suppressed: "Suppressed",
+  no_consent: "Has not agreed",
+  opted_out: "Asked to stop",
+  suppressed: "On do-not-contact list",
 };
 
 /** Whether the contact can be reached on a channel now, and if not why. */

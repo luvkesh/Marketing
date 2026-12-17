@@ -61,5 +61,5 @@ test("whatsapp inbox: messages come in, STOP opts out, a reply goes inside the 2
   await page.getByTestId("comment").filter({ hasText: "STOP" }).getByRole("link", { name: "WhatsApp message: the contact" }).click();
   await expect(page.getByText("wrote to the brand on WhatsApp")).toBeVisible();
   await expect(page.getByText("WhatsApp STOP").first()).toBeVisible();
-  await expect(page.getByText(/^Opted out/).first()).toBeVisible();
+  await expect(page.getByText(/^Asked to stop/).first()).toBeVisible();
 });

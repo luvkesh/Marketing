@@ -33,7 +33,7 @@ async function addContact(page: Page, email: string, agreed: boolean): Promise<v
   await add.getByLabel("Sample contact, for trying the simulated email provider").check();
   await add.getByRole("button", { name: "Add contact" }).click();
   await page.waitForURL(/\/contacts\/[0-9a-f-]+$/);
-  await expect(page.getByTestId("reach-email")).toHaveText(agreed ? "Can be reached" : "No opt-in");
+  await expect(page.getByTestId("reach-email")).toHaveText(agreed ? "Can be reached" : "Has not agreed");
 }
 
 test("email: consented contacts get a campaign in batches, and an unsubscribe link keeps the person out", async ({

@@ -51,7 +51,7 @@ test("budgets: an owner makes one with a second factor, spends are held against 
   await page.reload();
   await expect(budget.getByText("₹1,200.00 used of ₹5,000.00. ₹3,800.00 left.")).toBeVisible();
   await expect(page.getByRole("meter", { name: "Paid media used" })).toHaveAttribute("aria-valuenow", "24");
-  const held = page.getByRole("region", { name: "Reservations" }).getByRole("listitem");
+  const held = page.getByRole("region", { name: "Money set aside" }).getByRole("listitem");
   await expect(held).toHaveCount(1);
   await expect(held.first()).toContainText("₹1,200.00");
   await expect(held.first()).toContainText("Held");
@@ -128,8 +128,8 @@ test("budgets: what an ad account reports it spent counts, even with nothing res
   await expect(campaigns).toHaveCount(1);
   await expect(campaigns.first()).toContainText(/Meta Ads campaign \d+/);
   await expect(campaigns.first()).toContainText("Meta account");
-  await expect(campaigns.first()).toContainText("Not reserved");
-  await expect(campaigns.first()).toContainText("Nothing reserved for it");
+  await expect(campaigns.first()).toContainText("Nothing set aside");
+  await expect(campaigns.first()).toContainText("Nothing set aside for it");
   await expect(page.getByRole("region", { name: "By period" }).getByText("not all confirmed")).toBeVisible();
 
   // Nothing more fits: the gateway counts the same spend.

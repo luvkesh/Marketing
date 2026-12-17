@@ -14,7 +14,7 @@ const state = (over: Partial<ChannelState>): ChannelState => ({
 describe("contacts", () => {
   it("says why a contact cannot be reached", () => {
     expect(reach(state({ reachable: true }))).toEqual({ label: "Can be reached", tone: "success" });
-    expect(reach(state({ why: "no_consent" })).label).toBe("No opt-in");
+    expect(reach(state({ why: "no_consent" })).label).toBe("Has not agreed");
     expect(reach(state({ why: "no_address" })).tone).toBe("neutral");
     expect(reach(state({ why: "opted_out" })).tone).toBe("danger");
     expect(reach(state({ why: "suppressed", suppressed: "hard_bounce" })).label).toBe("Bounced for good");

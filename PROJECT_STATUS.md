@@ -13,7 +13,7 @@ Last updated: 2026-12-17 · Current phase: **P7 Paid & commercial (planned 2026-
 
 ## Current
 - P6 PR "Reply drafts for community threads, checked before anything is posted" (backlog 6.8.3, on twins).
-  - `community_draft` (migration 0116): a person with `actions.execute` writes or edits a draft for a found thread; every save runs the QA checks in `mos.community.reply_qa` and keeps the versions run and their findings. Audit `community.draft.written` / `edited` / `discarded`.
+  - `community_draft` (migration 0117): a person with `actions.execute` writes or edits a draft for a found thread; every save runs the QA checks in `mos.community.reply_qa` and keeps the versions run and their findings. Audit `community.draft.written` / `edited` / `discarded`.
   - Checks: `disclosure_present@1` (one sentence names the brand and says the writer is with it, `mos.core.disclosure`), `not_near_identical@1` (85% or more like another of the brand's drafts in another thread), `claims_usable@1`, `figures_from_claims@1`, `no_link@1` (where links are not allowed), `fits_platform@1`, `prohibited_terms@1`, `ai_allowed@1`.
   - `d5.community_writer@1` (status draft): definition, contracts `community.external_reply_request@1` / `community.external_reply@1`, output validation with the same disclosure, link and figure rules, and a 5-case eval set. It is not run until a live eval scores at least 80% (needs a model key and the owner's run); no workflow runs it yet.
   - Verified: `tests/test_community_drafts.py` (5: disclosure and link rules, the agent's output validation, a draft without the disclosure fails QA and passes once fixed, a near-copy fails, links/figures/claims, isolation); agent registry and eval suites pass.

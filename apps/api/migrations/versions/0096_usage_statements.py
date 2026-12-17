@@ -6,7 +6,7 @@ digest and the sha256 of the canonical inputs. Append-only for the app (SELECT, 
 Expand only.
 
 Revision ID: 0096
-Revises: 0093
+Revises: 0095
 """
 
 import sqlalchemy as sa
@@ -16,7 +16,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0096"
-down_revision = "0093"
+down_revision = "0095"
 branch_labels = None
 depends_on = None
 

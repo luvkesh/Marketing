@@ -56,6 +56,7 @@ from mos.core.errors import ProblemError
 from mos.core.storage import ObjectStore
 from mos.governance import execution
 from mos.governance.models import ActionExecution, ActionRequest
+from mos.integrations.credentials import CredentialAccess, access_token, call_prover
 from mos.integrations.models import IntegrationAccount
 from mos.integrations.service import TokenConfig, _changed, account_for, connector_for
 
@@ -132,7 +133,11 @@ async def execute(
     account_id: UUID | None = None,
     reconcile: bool = False,
     recipient: str | None = None,
+    credentials: CredentialAccess | None = None,
 ) -> Executed:
+    """Redeem one execution token and send it once through the account. A platform reached
+    with a person's sign-in (Search Console) is sent only with ``credentials``, which open
+    the access token for this one call."""
     request_id = _request_id(token)
     request = await session.get(ActionRequest, request_id) if request_id else None
     if request is None:
@@ -147,6 +152,11 @@ async def execute(
     if row is None:
         raise ProblemError(409, "integration_not_connected", "no connected account can do this")
     connector = connector_for(row.platform)
+    provider = connector.profile.oauth_provider
+    if provider is not None and credentials is None:
+        raise ProblemError(
+            409, "execute_in_worker", f"{row.platform} is reached with a sign-in, in the worker"
+        )
     if limiter is not None:
         wait = await limiter.try_acquire(
             row.platform, row.account_ref, connector.profile.rate_limit
@@ -163,6 +173,11 @@ async def execute(
     account = account_for(row)
     started = datetime.now(UTC)
     try:
+        if provider is not None and credentials is not None:
+            opened = await access_token(session, ctx, credentials, row, provider, started)
+            account = replace(
+                account, access_token=opened, prove=call_prover(credentials, provider)
+            )
         found = None
         if reconcile and connector.profile.publishing is not None:
             # Read before sending again: platforms take no idempotency key.

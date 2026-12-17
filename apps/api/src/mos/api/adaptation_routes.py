@@ -11,10 +11,11 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict, Field
 
-from mos.api.deps import BrandScope, Maker, brand_scope
+from mos.api.deps import BrandScope, Maker, Store, brand_scope
 from mos.core.db import tenant_session
 from mos.creative import adaptations as svc
 from mos.creative.models import MAX_ADAPTATION_ASSETS, ChannelAdaptation
+from mos.website import trend_flow
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["adaptations"])
 Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
@@ -148,7 +149,7 @@ async def get_adaptation(adaptation_id: UUID, s: Read, maker: Maker) -> Adaptati
     response_model_by_alias=True,
 )
 async def move_adaptation(
-    adaptation_id: UUID, body: AdaptationMoveIn, s: Read, maker: Maker
+    adaptation_id: UUID, body: AdaptationMoveIn, s: Read, maker: Maker, store: Store
 ) -> AdaptationOut:
     """Send to QA or take back (``creative.write``); approve or reject (``content.approve``,
     a person who neither wrote the version nor sent it to QA; approving needs a passing QA
@@ -163,5 +164,8 @@ async def move_adaptation(
             note=body.note,
             now=datetime.now(UTC),
         )
+        if row.status == "approved":
+            # A trend page goes on by itself after each approval (backlog 6.9.3).
+            await trend_flow.after_approval(session, store, s.brand_id, row.calendar_entry_id)
         await session.refresh(row)
         return _out(row)

@@ -102,6 +102,7 @@ class Site(IdMixin, TimestampMixin, Base):
         CheckConstraint("status IN ('active', 'archived')", name="status_valid"),
         CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
         CheckConstraint("base_url LIKE 'https://%'", name="https_only"),
+        CheckConstraint("indexnow_key ~ '^[A-Za-z0-9-]{8,128}$'", name="indexnow_key_valid"),
         CheckConstraint(
             "(mode = 'cms') = (integration_account_id IS NOT NULL AND platform IS NOT NULL"
             " AND domain_verified_at IS NOT NULL)",
@@ -150,6 +151,10 @@ class Site(IdMixin, TimestampMixin, Base):
     page_account_ids: Mapped[list[str]] = mapped_column(
         JSONB, default=list, server_default=text("'[]'::jsonb")
     )
+    # The site's IndexNow key (backlog 6.9.4), made when a new page is first notified. It is
+    # public by design (the site serves it at /<key>.txt), so it is kept here, not in the
+    # vault.
+    indexnow_key: Mapped[str | None] = mapped_column(String(128))
 
 
 class SiteZone(IdMixin, TimestampMixin, Base):
@@ -345,6 +350,137 @@ class SiteChange(IdMixin, TimestampMixin, Base):
     reason: Mapped[str | None] = mapped_column(String(1000))
     # A new page drafted from an approved website adaptation (6.4.1), or None.
     adaptation_id: Mapped[UUID | None]
+
+
+# What became of each step that makes a new page found at once (backlog 6.9.4).
+FOLLOW_UP_STEPS = ("sitemap", "llms_txt", "search_console", "indexnow")
+# done: the step happened and was verified. failed: tried, not done (the reason says why).
+# skipped: not tried (nothing to do it with, or a zone covers it). held: the gateway did not
+# allow it to run now (refused, or a policy rule asked for an approval).
+FOLLOW_UP_OUTCOMES = ("done", "failed", "skipped", "held")
+
+
+class SiteChangeFollowUp(IdMixin, Base):
+    """One step after a new page was published and verified: its sitemap listing, its line
+    in llms.txt, the Search Console sitemap resubmission (one per linked account) and the
+    IndexNow notification. A step that fails never undoes the page. Written once."""
+
+    __tablename__ = "site_change_follow_up"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "site_change_id"],
+            ["site_change.organization_id", "site_change.brand_id", "site_change.id"],
+            ondelete="CASCADE",
+        ),
+        CheckConstraint(
+            "step IN ('sitemap', 'llms_txt', 'search_console', 'indexnow')", name="step_valid"
+        ),
+        CheckConstraint("outcome IN ('done', 'failed', 'skipped', 'held')", name="outcome_valid"),
+        Index(
+            "uq_site_change_follow_up_step",
+            "site_change_id",
+            "step",
+            text("coalesce(integration_account_id, '00000000-0000-0000-0000-000000000000')"),
+            unique=True,
+        ),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    site_change_id: Mapped[UUID]
+    step: Mapped[str] = mapped_column(String(20))
+    # The account it went through (Search Console per linked account; the CMS for IndexNow).
+    integration_account_id: Mapped[UUID | None] = mapped_column(Uuid)
+    outcome: Mapped[str] = mapped_column(String(10))
+    detail: Mapped[str] = mapped_column(String(1000))
+    action_request_id: Mapped[UUID | None] = mapped_column(Uuid)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+# A proposed internal link to a new page (backlog 6.10.1). proposed: waiting for a person.
+# drafted: a person made it a site change draft (change_id). dismissed: a person said no.
+# stale: a newer run of the proposals replaced it.
+LINK_STATUSES = ("proposed", "drafted", "dismissed", "stale")
+LINK_OPEN = ("proposed", "drafted")
+# Links proposed to one new page at most, open at once.
+MAX_LINKS_PER_PAGE = 5
+
+
+class SiteLinkProposal(IdMixin, TimestampMixin, Base):
+    """A link to a new page, published and verified, from another page of the same site
+    (backlog 6.10.1): the source page as the CMS returned it when proposed, the anchor text
+    found verbatim in its text and the terms the two pages share. Code finds it from the
+    pages' titles, headings and descriptions; a person makes it a site change draft (an
+    update of the source page), which is checked, reviewed and published like any other."""
+
+    __tablename__ = "site_link_proposal"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "site_id"],
+            ["site.organization_id", "site.brand_id", "site.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "site_change_id"],
+            ["site_change.organization_id", "site_change.brand_id", "site_change.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "change_id"],
+            ["site_change.organization_id", "site_change.brand_id", "site_change.id"],
+        ),
+        CheckConstraint(_in("status", LINK_STATUSES), name="status_valid"),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        CheckConstraint("number >= 0 AND score >= 0", name="counts_valid"),
+        CheckConstraint(
+            "(status = 'drafted') = (change_id IS NOT NULL)", name="drafted_has_change"
+        ),
+        CheckConstraint(
+            "status NOT IN ('drafted', 'dismissed')"
+            " OR (decided_by IS NOT NULL AND decided_at IS NOT NULL)",
+            name="decided_has_person",
+        ),
+        UniqueConstraint("site_change_id", "number"),
+        # One open proposal per new page and source page.
+        Index(
+            "uq_site_link_proposal_open",
+            "site_change_id",
+            "source_path",
+            unique=True,
+            postgresql_where=text(_in("status", LINK_OPEN)),
+        ),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    site_id: Mapped[UUID]
+    # The new page the link points to (a published change of kind new), and the proposal's
+    # number among that page's proposals (0, 1, ...; never reused).
+    site_change_id: Mapped[UUID]
+    number: Mapped[int] = mapped_column(Integer)
+    # The page that would carry the link, as the CMS returned it when proposed.
+    source_ref: Mapped[str] = mapped_column(String(200))
+    source_kind: Mapped[str] = mapped_column(String(40))
+    source_path: Mapped[str] = mapped_column(String(2000))
+    source_title: Mapped[str] = mapped_column(String(300))
+    source_version: Mapped[str] = mapped_column(String(200))
+    # The words of the source page's text that become the link, exactly as written there,
+    # and the text around them.
+    anchor_text: Mapped[str] = mapped_column(String(200))
+    context: Mapped[str] = mapped_column(String(400))
+    # The link's address: the new page's path on the site.
+    href: Mapped[str] = mapped_column(String(2000))
+    # Terms the two pages' titles, headings and descriptions share; the score counts them.
+    shared_terms: Mapped[list[str]] = mapped_column(ARRAY(String(60)), default=list)
+    score: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(10), default="proposed")
+    # Who asked for this run of proposals; none when they were made as the page went live.
+    asked_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+    change_id: Mapped[UUID | None]
+    decided_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    note: Mapped[str | None] = mapped_column(String(500))
+    data_realm: Mapped[str] = mapped_column(String(10))
 
 
 class SiteAudit(IdMixin, Base):

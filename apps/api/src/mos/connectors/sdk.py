@@ -108,6 +108,9 @@ class Website:
     # The CMS can serve an IndexNow key file at the site's root (``/<key>.txt``), so it can
     # tell IndexNow about a new page (``website.indexnow_notify``).
     key_files: bool = False
+    # The CMS serves a new page's JSON-LD (``structured_data`` in the payload, one JSON array
+    # of blocks) in a ``<script type="application/ld+json">`` element of its head (6.10.4).
+    structured_data: bool = False
 
 
 @dataclass(frozen=True)

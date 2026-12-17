@@ -299,3 +299,67 @@ class SearchQueryReport(IdMixin, Base):
     computed_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+ANOMALY_STATUSES = ("new", "acknowledged", "dismissed")
+ANOMALY_DIRECTIONS = ("up", "down")
+
+
+class MetricAnomaly(IdMixin, TimestampMixin, Base):
+    """One unusual day of a brand's daily KPI series per channel (backlog 8.3.1), found by a
+    versioned method (``robust_z@1``). At most one per series and day; a person acknowledges
+    or dismisses it. Observational: it says what was seen, never why."""
+
+    __tablename__ = "metric_anomaly"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint(
+            "organization_id",
+            "brand_id",
+            "channel",
+            "kpi_key",
+            "kpi_version",
+            "data_realm",
+            "day",
+            name="uq_metric_anomaly_series_day",
+        ),
+        CheckConstraint(_in("status", ANOMALY_STATUSES), name="status_valid"),
+        CheckConstraint(_in("direction", ANOMALY_DIRECTIONS), name="direction_valid"),
+        CheckConstraint(_in("data_realm", REALMS), name="realm_valid"),
+        CheckConstraint(_in("classification", CLASSIFICATIONS), name="classification_valid"),
+        CheckConstraint("expected_low <= expected_high", name="expected_range_order"),
+        CheckConstraint(
+            "(status = 'new') = (acted_by IS NULL) AND (acted_by IS NULL) = (acted_at IS NULL)",
+            name="acted_complete",
+        ),
+        Index("ix_metric_anomaly_brand_day", "organization_id", "brand_id", "day"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    channel: Mapped[str] = mapped_column(String(40))
+    kpi_key: Mapped[str] = mapped_column(String(64))
+    kpi_version: Mapped[int] = mapped_column(Integer)
+    day: Mapped[date] = mapped_column(Date)
+    value: Mapped[Decimal] = mapped_column(Numeric(30, 6))
+    unit: Mapped[str] = mapped_column(String(15))
+    currency: Mapped[str | None] = mapped_column(String(3))
+    # The day's value classification (measured, calculated, proxy) from the engine.
+    classification: Mapped[str] = mapped_column(String(15))
+    expected_low: Mapped[Decimal] = mapped_column(Numeric(30, 6))
+    expected_high: Mapped[Decimal] = mapped_column(Numeric(30, 6))
+    score: Mapped[Decimal] = mapped_column(Numeric(14, 4))
+    direction: Mapped[str] = mapped_column(String(4))
+    method: Mapped[str] = mapped_column(String(30))
+    # What the score was computed from, so it can be recomputed: the mode (weekday or
+    # trailing), the baseline days and values, median, spread and threshold.
+    baseline: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    data_realm: Mapped[str] = mapped_column(String(10))
+    sync_run_id: Mapped[UUID | None]
+    status: Mapped[str] = mapped_column(String(15), default="new")
+    acted_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+    acted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    note: Mapped[str | None] = mapped_column(String(500))
+    detected_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )

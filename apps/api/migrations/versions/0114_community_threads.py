@@ -4,7 +4,7 @@
 kept once per source and platform id, with its relevance and intent scored in code.
 
 Revision ID: 0114
-Revises: 0113
+Revises: 0109, 0113
 """
 
 import sqlalchemy as sa
@@ -14,7 +14,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0114"
-down_revision = "0113"
+down_revision = ("0109", "0113")
 branch_labels = None
 depends_on = None
 

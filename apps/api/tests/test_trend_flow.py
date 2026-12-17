@@ -7,7 +7,7 @@ in the SEO agent's name: at L4 it goes out, at L3 it waits for an approval, at L
 in review; a page over the daily quota waits."""
 
 from collections.abc import AsyncIterator
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 from uuid import UUID, uuid4
@@ -15,7 +15,7 @@ from uuid import UUID, uuid4
 import pytest
 import yaml
 from httpx import AsyncClient
-from sqlalchemy import select
+from sqlalchemy import select, text, update
 
 from mos.agents import registry
 from mos.agents.definition import AgentDefinition
@@ -24,16 +24,20 @@ from mos.core.storage import S3ObjectStore
 from mos.creative.models import AdaptationProduction, ContentProduction
 from mos.governance.models import ActionRequest
 from mos.iam.permissions import permissions_for
+from mos.measurement.models import MetricObservation
+from mos.research.models import TrendSignal
 from mos.website import checks, publishing, trend_flow
 from mos.website.models import SiteChange
 from tests.conftest import DbHandles
 from tests.helpers import make_client, set_level, user_id_of
 from tests.test_calendar import Team, problem, team
+from tests.test_change_numbers import went_live
 from tests.test_channel_adaptations import adapt
 from tests.test_channel_adaptations import move as move_post
 from tests.test_content_briefs import move as move_brief
 from tests.test_master_content import move as move_master
 from tests.test_master_content import written
+from tests.test_publications import connect
 from tests.test_search_query_reports import synced
 from tests.test_site_publishing import send, site_at
 from tests.test_trend_pages import outcomes, site_read, trend_opportunities
@@ -352,6 +356,69 @@ async def test_below_l4_a_trend_page_waits_for_a_person(
     assert await send(t, test_db, s3_store, page["site_change_id"]) == "awaiting_approval"
     asked = await requests_of(t, test_db, page["site_change_id"])
     assert [(r.requester_type, r.decision) for r in asked] == [("agent", "needs_approval")]
+
+
+async def test_a_faded_trend_page_with_no_clicks_is_proposed_for_an_update(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore, seo_agent: str
+) -> None:
+    site = await site_at(t, f"wp-{uuid4().hex[:8]}")
+    await read_site(t, test_db, s3_store, site)
+    found = await trend_opportunities(t, test_db, s3_store)
+    await level(t, test_db, 4)
+    opportunity = found["kedarnath"]["opportunity"]
+    page = await flow(t, test_db, opportunity, site)
+    assert await send(t, test_db, s3_store, page["site_change_id"]) == "published"
+    search = await connect(t, "simulated_search_console", site["domain"])
+    linked = {"account_ids": [search["id"]]}
+    await t.made("owner", "PUT", f"/sites/{site['id']}/page-accounts", linked)
+
+    # Live 40 days ago, the days after not read yet: unknown is not zero.
+    day = datetime.now(UTC).date() - timedelta(days=40)
+    await went_live(test_db, page["site_change_id"], day)
+    assert (await shown(t, opportunity))["stage"] == "live"
+
+    # Read, and no clicks in the 28 days after it went live.
+    window = {
+        "resource": "page_search",
+        "window_start": (day + timedelta(days=1)).isoformat(),
+        "window_end": (day + timedelta(days=28)).isoformat(),
+    }
+    await t.made("owner", "POST", f"/integrations/{search['id']}/sync", window)
+    url = (await shown(t, opportunity))["url"]
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(text("SET LOCAL session_replication_role = replica"))
+        await conn.execute(
+            update(MetricObservation)
+            .where(
+                MetricObservation.metric_key == "page_clicks", MetricObservation.entity_id == url
+            )
+            .values(value=0)
+        )
+    faded = await shown(t, opportunity)
+    assert faded["stage"] == "faded"
+    assert faded["next_step"] is None
+    assert faded["waiting"] == (
+        "The trend for “kedarnath helicopter booking” faded (not found again since the page "
+        f"went live on {day}) and the page got no clicks from {day + timedelta(days=1)} to "
+        f"{day + timedelta(days=28)}. Rewrite it for what people search for now, or mark it "
+        "noindex in the CMS."
+    )
+
+    # The same search found trending again since: not faded.
+    async with tenant_session(system(t), test_db.app_maker) as s:
+        old = await s.get(TrendSignal, UUID(found["kedarnath"]["trend"]["id"]))
+        assert old is not None
+        shift = datetime.now(UTC).date() - old.current_end
+        fields = {
+            c.key: getattr(old, c.key)
+            for c in TrendSignal.__table__.columns
+            if c.key
+            not in ("id", "computed_at", "status", "status_changed_by", "status_changed_at")
+        }
+        for name in ("current_start", "current_end", "previous_start", "previous_end"):
+            fields[name] = fields[name] + shift
+        s.add(TrendSignal(**fields))
+    assert (await shown(t, opportunity))["stage"] == "live"
 
 
 def test_the_routine_rule_and_the_quota_stage() -> None:

@@ -11,12 +11,12 @@ import { draftChange } from "../../actions";
 const LONG: ReadonlySet<FieldName> = new Set(["body", "excerpt", "meta_description"]);
 const HINT: Partial<Record<FieldName, string>> = {
   body: "HTML: paragraphs, headings, lists, links and images with alt text. No scripts, frames, forms or styles.",
-  meta_title: "Search engines show about 60 characters.",
-  meta_description: "Search engines show 50 to 160 characters.",
-  canonical: "An HTTPS address on this site.",
+  meta_title: "The headline Google shows in search results (the title tag); about 60 characters show.",
+  meta_description: "The text Google may show under the headline in search results; 50 to 160 characters show.",
+  canonical: "The page's main address, for when it can be reached at several: an HTTPS address on this site.",
 };
 
-/** Drafts a change: an update of a page (`?ref=`), read from the CMS now, or a new page. */
+/** Drafts a change: an update of a page (`?ref=`), read from the website editor (CMS) now, or a new page. */
 export default async function DraftChange({
   params,
   searchParams,
@@ -44,7 +44,7 @@ export default async function DraftChange({
     <>
       <PageHeader
         title={title}
-        description="A draft changes nothing on the site. Sending it for review runs its checks; someone who did not write it approves it, and publishing it goes through the Action Gateway."
+        description="A draft changes nothing on the site. Sending it for review runs its checks; someone who did not write it approves it, and only then can it be published."
       />
       <p className="mb-4 text-[13px]">
         <Link className="text-accent hover:underline" href={back}>
@@ -55,7 +55,7 @@ export default async function DraftChange({
         <InlineAlert tone="danger" title={problemState(page.error).error ?? "The page could not be read."} />
       ) : page?.data?.protected && page.data.zone ? (
         <InlineAlert tone="warning" title="This page is protected and never changed here.">
-          {page.data.zone.reason} ({zoneText(page.data.zone)}). Change it in the CMS itself.
+          {page.data.zone.reason} ({zoneText(page.data.zone)}). Change it in your website editor itself.
         </InlineAlert>
       ) : (
         <Card>
@@ -64,13 +64,13 @@ export default async function DraftChange({
               <>
                 <input type="hidden" name="page_ref" value={page.data.ref} />
                 <p className="text-[13px] text-fg-muted">
-                  As the CMS returns it now (version {page.data.version}). Publishing later is refused if someone edits
-                  the page in the CMS meanwhile.
+                  As your website editor has it now (version {page.data.version}). If someone edits the page there in the
+                  meantime, publishing is refused, so nothing is overwritten.
                 </p>
               </>
             ) : (
               <div className="flex flex-wrap gap-3">
-                <Field id="page_kind" label="Kind">
+                <Field id="page_kind" label="Type of page">
                   <Select id="page_kind" name="page_kind" defaultValue={kinds.includes("post") ? "post" : kinds[0]}>
                     {kinds.map((k) => (
                       <option key={k} value={k}>
@@ -79,7 +79,11 @@ export default async function DraftChange({
                     ))}
                   </Select>
                 </Field>
-                <Field id="slug" label="Slug" hint="Lower-case letters and digits joined by -.">
+                <Field
+                  id="slug"
+                  label="End of the address"
+                  hint="The last part of the page's address (its slug), such as monsoon-guide: lower-case letters and digits joined by -."
+                >
                   <Input id="slug" name="slug" required maxLength={100} pattern="[a-z0-9]+(-[a-z0-9]+)*" />
                 </Field>
               </div>

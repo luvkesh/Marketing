@@ -65,11 +65,11 @@ export function AdaptationEditor({
   const count = chosen.length;
   const mediaOver = (max != null && count > max) || count < (limits.min_media ?? 0);
   return (
-    <ActionForm action={action} submitLabel="Save adaptation">
+    <ActionForm action={action} submitLabel="Save channel version">
       <Field
         id="mode"
         label="How it was adapted"
-        hint="QA checks it: reuse keeps the master's words as written, minor edits change at most a quarter of them."
+        hint="The checks confirm it: reuse keeps the main version's words as written, small edits change at most a quarter of them."
       >
         <Select id="mode" name="mode" defaultValue={mode}>
           {MODES.map((m) => (
@@ -112,7 +112,7 @@ export function AdaptationEditor({
         </p>
       ) : null}
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-[13px] font-medium">Media</legend>
+        <legend className="mb-1 text-[13px] font-medium">Pictures</legend>
         <p className="text-[12px]" data-testid="count-media">
           <Counter label={`${count} chosen. ${mediaRule(limits)}`} over={mediaOver} />
         </p>
@@ -120,7 +120,7 @@ export function AdaptationEditor({
           <input key={id} type="hidden" name="asset_version_ids" value={id} />
         ))}
         {assets.length === 0 ? (
-          <p className="text-[13px] text-fg-muted">The brand has no stored images yet. Add them under Assets.</p>
+          <p className="text-[13px] text-fg-muted">The brand has no pictures yet. Add them in the Media library.</p>
         ) : (
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
             {assets.map((a) => {

@@ -50,14 +50,14 @@ export function providerLabel(provider: string): string {
 const SIGN_IN_MESSAGES: Record<string, string> = {
   sign_in_declined: "You did not allow access, so nothing was connected.",
   access_denied: "You did not allow access, so nothing was connected.",
-  state_mismatch: "This sign-in link was not valid, so it was stopped. Start again from Integrations.",
-  sign_in_expired: "The sign-in took too long. Start again from Integrations.",
+  state_mismatch: "This sign-in link was not valid, so it was stopped. Start again from Connected accounts.",
+  sign_in_expired: "The sign-in took too long. Start again from Connected accounts.",
   scope_missing: "Some permissions were not allowed. Sign in again and allow all of them.",
   no_accounts: "This sign-in cannot read any accounts on the platform. Sign in with another account.",
   platform_unavailable: "The platform did not respond. Try again in a few minutes.",
   sign_in_not_configured: "Sign-in for this platform is not set up here.",
   not_configured: "Sign-in for this platform is not set up here.",
-  sign_in_lost: "We could not tell which sign-in this was. Start again from Integrations.",
+  sign_in_lost: "We could not tell which sign-in this was. Start again from Connected accounts.",
 };
 
 /** Whether accounts can still be connected from a sign-in. */
@@ -67,8 +67,18 @@ export function signInOpen(signIn: { status: string; expires_at: string }, now: 
 
 export function signInMessage(reason: string | null | undefined): string | null {
   if (!reason) return null;
-  return SIGN_IN_MESSAGES[reason] ?? "The sign-in did not work. Start again from Integrations.";
+  return SIGN_IN_MESSAGES[reason] ?? "The sign-in did not work. Start again from Connected accounts.";
 }
+
+/** An account's status in words. */
+const STATUS_LABEL: Record<string, string> = {
+  connected: "Connected",
+  expired: "Sign-in expired",
+  error: "Problem",
+  revoked: "Disconnected",
+};
+
+export const statusLabel = (status: string): string => STATUS_LABEL[status] ?? status.replaceAll("_", " ");
 
 export function statusTone(status: string): Tone {
   if (status === "connected") return "success";

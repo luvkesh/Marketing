@@ -100,3 +100,20 @@ rules:
         - "**/mos/vault/**"
         - "**/mos/integrations/worker.py"
         - "**/mos/integrations/credentials.py"
+
+  - id: mos-vault-secret-open-only-for-ingestion
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Keys we make ourselves (ingestion keys, customer reference keys; ADR-023) are opened
+      by the API only to check a signed request and to hash a customer. Platform sign-ins
+      never go through this path.
+    pattern-either:
+      - pattern: mos.vault.keys.build_secret_keyring(...)
+      - pattern: mos.vault.secrets.open_usable(...)
+      - pattern: mos.vault.secrets.ensure(...)
+    paths:
+      exclude:
+        - "**/mos/vault/**"
+        - "**/mos/main.py"
+        - "**/mos/commerce/**"

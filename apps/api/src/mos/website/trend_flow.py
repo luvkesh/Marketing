@@ -38,10 +38,15 @@ approvals queue; at L1, or without the agent, it waits in review for a person as
 The site's daily quota of trend pages is one of the page's checks (``trend_quota@1``): a
 page over it fails them, waits (stage ``over_quota``), and is drafted again by ``proceed``
 once the quota allows.
+
+A live trend page whose trend faded and that got no clicks in the 28 days after it went
+live (``faded``) is proposed for an update or ``noindex`` (stage ``faded``), for a person:
+the product never changes a page's robots rules, and an update is a new site change.
 """
 
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
+from decimal import Decimal
 from typing import Final
 from uuid import UUID
 
@@ -71,12 +76,13 @@ from mos.planning.models import CalendarEntry
 from mos.research.models import TrendSignal
 from mos.research.trends import sentence
 from mos.tenancy.models import Brand
-from mos.website import changes, from_content, publishing, sites
+from mos.website import changes, from_content, page_numbers, publishing, sites
 from mos.website.models import IN_FLIGHT, Site, SiteChange, TrendPage
 
 CHANNEL: Final = "website"
 FORMAT: Final = "blog_post"
 DEFAULT_KPI: Final = "page_clicks"
+CLICKS: Final = "page_clicks"
 # The agent a trend page goes live in the name of, under the brand's autonomy setting.
 AGENT: Final = "d7.seo_strategist"
 LIVE_ACTION: Final = "website.publish_new_page"
@@ -108,6 +114,7 @@ STAGES: Final = (
     "live",
     "page_failed",
     "taken_down",
+    "faded",
     "cancelled",
 )
 # Stages ``proceed`` moves on, each with what it does.
@@ -493,7 +500,58 @@ async def progress(session: AsyncSession, page: TrendPage) -> Progress:
     change = await _newest_change(session, page, post.id)
     found["change"] = change
     stage = _change_stage(change)
+    if stage == "live" and change is not None:
+        why = await faded(session, page, opportunity, change, datetime.now(UTC).date())
+        if why is not None:
+            return at("faded", why)
     return at(stage, change.reason if change is not None and stage == "going_live" else None)
+
+
+async def faded(
+    session: AsyncSession,
+    page: TrendPage,
+    opportunity: ContentOpportunity,
+    change: SiteChange,
+    today: date,
+) -> str | None:
+    """Why a live trend page is proposed for an update or ``noindex``, if it is (backlog
+    6.9.3): its trend faded (no trend for the same search was found for a window ending
+    after the page went live) and every Search Console account that reads the page counted
+    no clicks in the 28 days after it went live. Clicks not read yet, or no account reading
+    the page, are unknown, not zero: no proposal then."""
+    site = await sites.get(session, page.brand_id, page.site_id)
+    numbers = await page_numbers.numbers(session, site, change, today)
+    if numbers.went_live_on is None or numbers.after is None:
+        return None
+    clicks = [
+        value.value
+        for account in numbers.accounts
+        for kpi, value in zip(account.kpis, account.after, strict=True)
+        if kpi.key == CLICKS
+    ]
+    if not clicks or any(c.status != "ok" or c.value is None for c in clicks):
+        return None
+    if any(Decimal(c.value) > 0 for c in clicks if c.value is not None):
+        return None
+    signal = await session.get(TrendSignal, opportunity.trend_signal_id)
+    term = signal.term if signal is not None else opportunity.topic
+    renewed = await session.scalar(
+        select(TrendSignal.id)
+        .where(
+            TrendSignal.brand_id == page.brand_id,
+            TrendSignal.term == term,
+            TrendSignal.current_end > numbers.went_live_on,
+        )
+        .limit(1)
+    )
+    if renewed is not None:
+        return None
+    start, end = numbers.after
+    return (
+        f"The trend for “{term}” faded (not found again since the page went live on "
+        f"{numbers.went_live_on}) and the page got no clicks from {start} to {end}. "
+        "Rewrite it for what people search for now, or mark it noindex in the CMS."
+    )
 
 
 async def proceed(

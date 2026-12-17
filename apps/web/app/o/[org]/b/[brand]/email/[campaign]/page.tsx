@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { Badge, Card, InlineAlert, PageHeader } from "@mos/ui";
+import { Badge, Card, Disclosure, InlineAlert, PageHeader } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
@@ -35,7 +35,7 @@ function Numbers({ found }: { found: CampaignNumbers }) {
           {found.as_of ? `Numbers as of ${found.as_of}` : "Numbers"}
         </h2>
         {freshness ? <Badge tone={FRESHNESS_TONE[freshness]}>{FRESHNESS_LABEL[freshness]}</Badge> : null}
-        {found.source?.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+        {found.source?.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
       </div>
       <dl className="grid max-w-xl grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
         {found.values.map((v) => (
@@ -60,11 +60,13 @@ function Numbers({ found }: { found: CampaignNumbers }) {
           </div>
         ))}
       </dl>
-      <p className="text-[12px] text-fg-muted">
-        Rates over the messages the provider took (spam complaints over those delivered). Opens and clicks are not
-        measured: the emails carry no tracking pixel or tracked links.
-        {run ? ` From the provider's report read ${when(run.started_at)}, stored unchanged.` : ""}
-      </p>
+      <Disclosure label="How these are worked out" openLabel="Hide how these are worked out">
+        <p className="text-[12px] text-fg-muted">
+          Shares of the emails the provider accepted (marked as spam: of those delivered). Opens and clicks are not
+          measured: the emails carry no hidden tracking image or tracked links.
+          {run ? ` From the provider's report read ${when(run.started_at)}, stored unchanged.` : ""}
+        </p>
+      </Disclosure>
     </Card>
   );
 }
@@ -112,19 +114,19 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
           <span data-testid="campaign-status">
             <Badge tone={status.tone}>{status.label}</Badge>
           </span>
-          {row.data_realm === "demo" ? <Badge tone="warning">demo: simulated provider, sample contacts</Badge> : null}
+          {row.data_realm === "demo" ? <Badge tone="warning">Demo data: simulated provider, sample contacts</Badge> : null}
         </div>
         {row.reason ? <InlineAlert tone={row.status === "failed" ? "danger" : "warning"} title={row.reason} /> : null}
         <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[9rem_1fr]">
           <dt className="text-fg-muted">Email</dt>
           <dd>
             <Link className="text-accent hover:underline" href={`${base}/studio/adaptations/${row.adaptation_id}`}>
-              The approved adaptation
+              The approved email
             </Link>
           </dd>
-          <dt className="text-fg-muted">Reply-to</dt>
+          <dt className="text-fg-muted">Replies go to</dt>
           <dd>{row.reply_to ?? "The sender"}</dd>
-          <dt className="text-fg-muted">Audience</dt>
+          <dt className="text-fg-muted">Who gets it</dt>
           <dd>{row.audience_tags.length ? `Contacts tagged ${row.audience_tags.join(" or ")}` : "Everyone who agreed to email"}</dd>
           {row.requested_at ? (
             <>
@@ -134,7 +136,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
               <dd data-testid="campaign-counts">
                 {row.recipient_count.toLocaleString("en-IN")}: {countsLine(row.counts)}
               </dd>
-              <dt className="text-fg-muted">Batches</dt>
+              <dt className="text-fg-muted">Sent in batches</dt>
               <dd>{row.batches}</dd>
             </>
           ) : null}
@@ -170,8 +172,8 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
               pendingLabel="Asking…"
             >
               <p className="text-[13px] text-fg-muted">
-                The recipients are chosen now and the Action Gateway decides once; a policy rule can ask for an approval
-                first. Anyone who opts out or is suppressed before their batch goes is skipped.
+                The recipients are chosen now and your rules are checked once; a rule can ask for an approval first.
+                Anyone who unsubscribes or joins the do-not-email list before their batch goes is skipped.
               </p>
             </ActionForm>
           ) : null}
@@ -196,6 +198,8 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
           <h2 id="recipients" className="font-medium">
             Recipients
           </h2>
+          <p className="text-sm">{countsLine(row.counts)}</p>
+          <Disclosure label="Show each recipient" openLabel="Hide each recipient">
           <div className="overflow-x-auto">
             <table className="w-full text-sm" data-testid="recipients">
               <thead className="border-b border-border text-left text-[13px] text-fg-muted">
@@ -231,6 +235,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
               </tbody>
             </table>
           </div>
+          </Disclosure>
         </Card>
       ) : null}
     </>

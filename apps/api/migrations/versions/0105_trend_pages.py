@@ -6,7 +6,7 @@ started it. One per opportunity and per entry; the stage is read from the brief,
 adaptation and site change it leads to. Rows never change and are never deleted.
 
 Revision ID: 0105
-Revises: 0099
+Revises: 0101
 """
 
 import sqlalchemy as sa
@@ -15,7 +15,7 @@ from alembic import op
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0105"
-down_revision = "0099"
+down_revision = "0101"
 branch_labels = None
 depends_on = None
 

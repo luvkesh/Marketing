@@ -68,3 +68,17 @@ def credentials(settings, session, ctx, account_id):
     # ok: mos-vault-open-only-in-worker
     status = vault.status(session, account_id)
     return also, tokens, sealer, status
+
+
+def ingestion_keys(settings, session, ctx, key_id, now):
+    from mos.vault import keys, secrets
+
+    # ruleid: mos-vault-secret-open-only-for-ingestion
+    keyring = keys.build_secret_keyring(settings)
+    # ruleid: mos-vault-secret-open-only-for-ingestion
+    opened = secrets.open_usable(session, keyring, key_id, "ingestion_key", now=now)
+    # ruleid: mos-vault-secret-open-only-for-ingestion
+    made = secrets.ensure(session, ctx, keyring, "customer_ref_key")
+    # ok: mos-vault-secret-open-only-for-ingestion
+    found = secrets.status(session, key_id)
+    return opened, made, found

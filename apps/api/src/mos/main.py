@@ -20,6 +20,7 @@ from mos.api.brief_routes import router as brief_router
 from mos.api.budget_routes import router as budget_router
 from mos.api.calendar_routes import router as calendar_router
 from mos.api.campaign_routes import router as campaign_router
+from mos.api.commerce_routes import router as commerce_router
 from mos.api.community_routes import router as community_router
 from mos.api.contacts_routes import router as contacts_router
 from mos.api.creative_routes import router as creative_router
@@ -27,6 +28,7 @@ from mos.api.data_rights_routes import router as data_rights_router
 from mos.api.email_routes import router as email_router
 from mos.api.format_routes import router as format_router
 from mos.api.governance_routes import router as governance_router
+from mos.api.ingest_routes import router as ingest_router
 from mos.api.integration_routes import router as integration_router
 from mos.api.knowledge_routes import router as knowledge_router
 from mos.api.master_content_routes import router as master_content_router
@@ -72,7 +74,7 @@ from mos.iam.auth import TokenVerifier, verifier_from_settings
 from mos.knowledge.embeddings import Embedder, embedder_from_settings
 from mos.model_gateway.media import MediaGateway, build_media_gateway
 from mos.outbox.stream import EventStream
-from mos.vault.keys import Sealer, build_sealer
+from mos.vault.keys import Sealer, build_sealer, build_secret_keyring
 
 VERSION = "0.1.0"
 QUIET_PATHS = frozenset({"/healthz", "/readyz"})
@@ -132,6 +134,9 @@ def create_app(
     app.state.events = events or EventStream(Redis.from_url(str(settings.redis_url)))
     # Platform sign-in: the API seals new sign-ins and never opens them (mos.vault).
     app.state.sealer = sealer or build_sealer(settings)
+    # Keys we make ourselves (ingestion keys, customer reference keys; ADR-023): the API
+    # seals and opens these, and KMS lets it unwrap nothing else.
+    app.state.secret_keyring = build_secret_keyring(settings)
     app.state.oauth_apps = configured_apps(settings)
     app.state.sign_in_subject_key = settings.sign_in_subject_key
     app.state.oauth_http = oauth_http or httpx.AsyncClient(
@@ -162,6 +167,8 @@ def create_app(
     app.include_router(scheduled_task_router)
     app.include_router(assistant_router)
     app.include_router(spend_check_router)
+    app.include_router(commerce_router)
+    app.include_router(ingest_router)
     app.include_router(optimization_router)
     app.include_router(format_router)
     app.include_router(adaptation_router)

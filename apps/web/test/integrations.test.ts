@@ -7,6 +7,7 @@ import {
   providerLabel,
   signInMessage,
   signInOpen,
+  statusLabel,
   statusTone,
   syncSummary,
 } from "@/lib/integrations";
@@ -28,6 +29,9 @@ describe("integrations helpers", () => {
     expect(statusTone("expired")).toBe("warning");
     expect(statusTone("error")).toBe("danger");
     expect(statusTone("revoked")).toBe("neutral");
+    expect(statusLabel("revoked")).toBe("Disconnected");
+    expect(statusLabel("expired")).toBe("Sign-in expired");
+    expect(statusLabel("paused_by_platform")).toBe("paused by platform");
   });
 
   it("defaults to the last 30 complete days", () => {
@@ -87,7 +91,7 @@ describe("platform sign-ins", () => {
     expect(signInMessage("access_denied")).toBe("You did not allow access, so nothing was connected.");
     expect(signInMessage("sign_in_declined")).toBe(signInMessage("access_denied"));
     expect(signInMessage("scope_missing")).toMatch(/allow all of them/);
-    expect(signInMessage("TransientError: <script>")).toBe("The sign-in did not work. Start again from Integrations.");
+    expect(signInMessage("TransientError: <script>")).toBe("The sign-in did not work. Start again from Connected accounts.");
     expect(signInMessage(null)).toBeNull();
   });
 

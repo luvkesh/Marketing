@@ -6,7 +6,7 @@ test("two organizations onboard through the UI and stay isolated", async ({ brow
   const run = Date.now();
   const a = await onboard(browser, `owner-a-${run}@example.test`, `Acme ${run}`, "Acme Flights");
   await expect(a.getByRole("heading", { name: "Home" })).toBeVisible();
-  await expect(a.getByText("5 setup steps remain")).toBeVisible();
+  await expect(a.getByText("5 setup steps left")).toBeVisible();
   await expect(a.getByText("Acme Flights")).toBeVisible();
 
   await openPage(a, "Team");

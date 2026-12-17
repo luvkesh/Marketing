@@ -14,6 +14,7 @@ from mos.community import whatsapp as whatsapp_inbox
 from mos.connectors import registry as connectors
 from mos.connectors.ratelimit import RateLimiter
 from mos.connectors.sdk import SyncWindow
+from mos.connectors.search_console import QUERIES as SEARCH_QUERIES
 from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError
@@ -23,6 +24,7 @@ from mos.integrations import sign_in as sign_ins
 from mos.integrations.models import IntegrationSignIn
 from mos.integrations.service import Outcome, TokenConfig
 from mos.integrations.sign_in import SignInDeps
+from mos.research import trends
 from mos.whatsapp import statuses as whatsapp_statuses
 from mos.whatsapp import templates as whatsapp_templates
 
@@ -241,6 +243,10 @@ async def sync(
             )
         if outcome.ingest is not None and outcome.whatsapp_statuses:
             await whatsapp_statuses.ingest(session, s.ctx, row, outcome.whatsapp_statuses)
+        if outcome.ingest is not None and body.resource == SEARCH_QUERIES:
+            await trends.detect_after_sync(
+                session, s.ctx, row.brand_id, outcome.ingest.run.data_source_id
+            )
         if outcome.ingest is not None and outcome.email_events:
             await email_events.ingest(session, s.ctx, row, outcome.email_events)
         if outcome.ingest is not None and outcome.whatsapp_templates is not None:

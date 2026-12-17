@@ -55,6 +55,8 @@ from tests.test_community_external import found as found_threads
 from tests.test_email_campaigns import campaign as email_campaign
 from tests.test_email_campaigns import email_adaptation
 from tests.test_publications import approved_adaptation, connect, schedule
+from tests.test_search_query_reports import synced as search_rows
+from tests.test_trends import weeks as trend_weeks
 from tests.test_whatsapp_templates import broadcast as wa_broadcast
 from tests.test_whatsapp_templates import submit as submit_template
 
@@ -71,6 +73,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "brands/": "brand",
     "ad-campaigns/": "ad_campaign",
     "ad-decisions/": "ad_decision",
+    "assistant/conversations/": "assistant_conversation",
     "adaptation-productions/": "adaptation_production",
     "adaptations/": "channel_adaptation",
     "executions/": "agent_execution",
@@ -129,6 +132,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "zones/": "site_zone",
     "spend-checks/": "spend_check",
     "strategies/": "marketing_strategy",
+    "trends/": "trend_signal",
     "whatsapp-broadcasts/": "whatsapp_broadcast",
     "whatsapp-templates/": "whatsapp_template",
     "workflows/": "workflow_instance",
@@ -535,13 +539,15 @@ def ids_by_field(resources: Mapping[str, list[str]], brand_id: str) -> dict[str,
     return ids
 
 
-async def seeded_team(client: AsyncClient, test_db: DbHandles) -> Tenant:
+async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectStore) -> Tenant:
     """B: an owner, a marketer, an approver and a viewer (so creator and reviewer differ),
     with the content chain the schema cannot walk alone, reusing the module tests' own
     helpers: approved briefs, master content and channel adaptations, a scheduled
     publication, an email campaign, a submitted WhatsApp template, a paid campaign
     draft with its launch decision, a reply approved for a thread in a watched community
     and a manual sync run."""
+    draft with its launch decision, two weeks of Search Console query rows with the trend
+    signals found in them, and a manual sync run."""
     t = await team(client, test_db)
     master = await approved_master(t)
     drafted = await adapt(t, master, channel="x", format="post", copy={"text": MARKER})
@@ -567,6 +573,12 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles) -> Tenant:
     threads = await found_threads(t)
     approved_reply = await approve_reply(t, await community_draft(t, threads[0]))
     assert approved_reply.status_code == 201, approved_reply.text
+    # Search Console query rows exactly as a sync stores them, two weeks with rising and
+    # new searches, so B has trend signals (and a source a query report can cite).
+    await search_rows(test_db, store, {"org": t.org, "brand": t.brand}, trend_weeks())
+    found = await client.post(f"{t.base}/trends/detect", json={}, headers=auth(t.subs["owner"]))
+    assert found.status_code == 200, found.text
+    assert found.json()["created"], found.text
 
     manual = await data_source(client, t.base, t.subs["owner"])
     synced = await upload(client, t.base, t.subs["owner"], manual["id"], [obs("clicks", 10)])
@@ -622,12 +634,12 @@ async def client(
 
 @pytest.mark.integration
 async def test_no_route_reads_or_writes_another_tenant(
-    client: AsyncClient, test_db: DbHandles
+    client: AsyncClient, test_db: DbHandles, s3_store: S3ObjectStore
 ) -> None:
     spec = openapi()
     routes = routes_of(spec)
     a = await make_tenant(client, "Org A")
-    b = await seeded_team(client, test_db)
+    b = await seeded_team(client, test_db, s3_store)
 
     # Seed B as its owner: every create the schema can describe, until nothing new comes.
     seed_log: list[str] = []

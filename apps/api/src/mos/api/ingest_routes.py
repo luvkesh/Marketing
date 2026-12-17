@@ -53,6 +53,25 @@ class RefundBody(BaseModel):
     refunded_at: AwareDatetime
 
 
+class TouchpointBody(BaseModel):
+    """Where the customer came from before the order: the landing page's address (its UTM
+    values and click ids are read from it) or the values themselves."""
+
+    occurred_at: AwareDatetime
+    url: str | None = Field(default=None, max_length=2000)
+    utm_source: str | None = Field(default=None, max_length=200)
+    utm_medium: str | None = Field(default=None, max_length=200)
+    utm_campaign: str | None = Field(default=None, max_length=200)
+    utm_content: str | None = Field(default=None, max_length=200)
+    utm_term: str | None = Field(default=None, max_length=200)
+    gclid: str | None = Field(default=None, max_length=200, description="Google Ads click id.")
+    fbclid: str | None = Field(default=None, max_length=200, description="Meta click id.")
+
+    def to_service(self) -> ingest.TouchpointRaw:
+        params = self.model_dump(exclude={"occurred_at", "url"})
+        return ingest.TouchpointRaw(self.occurred_at, params, self.url)
+
+
 class OrderBody(BaseModel):
     external_id: ExternalId = Field(description="The order's id in the brand's own system.")
     ordered_at: AwareDatetime
@@ -61,6 +80,11 @@ class OrderBody(BaseModel):
     margin_minor: int | None = Field(default=None, ge=-(10**15), le=10**15)
     customer: CustomerBody | None = None
     refunds: list[RefundBody] = Field(default_factory=list, max_length=ingest.MAX_REFUNDS)
+    touchpoints: list[TouchpointBody] = Field(
+        default_factory=list,
+        max_length=20,
+        description="Kept with the order the first time it is received.",
+    )
 
     def to_service(self) -> ingest.OrderIn:
         return ingest.OrderIn(
@@ -71,6 +95,7 @@ class OrderBody(BaseModel):
             self.margin_minor,
             self.customer.to_service() if self.customer else None,
             [ingest.RefundIn(r.external_id, r.amount_minor, r.refunded_at) for r in self.refunds],
+            [t.to_service() for t in self.touchpoints],
         )
 
 

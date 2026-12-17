@@ -12,16 +12,20 @@ margin; otherwise it is None with how many had one (missing is never zero).
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 from uuid import UUID
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from mos.commerce import attribution
 from mos.commerce.models import Conversion, CustomerOrder
+from mos.measurement import platform_reported
 
 Realm = Literal["live", "demo", "test"]
+AttributionReport = attribution.Report
+PlatformFigures = platform_reported.PlatformFigures
 MAX_ROWS = 5_000
 
 
@@ -235,3 +239,31 @@ async def conversion_counts(
         .order_by(Conversion.name)
     )
     return [ConversionCount(n, int(c)) for n, c in rows]
+
+
+async def attribution_report(
+    session: AsyncSession,
+    brand_id: UUID,
+    start: datetime,
+    end: datetime,
+    model: attribution.Model,
+    *,
+    realm: Realm = "live",
+) -> attribution.Report:
+    """First-party revenue per channel and per our campaign under one attribution model
+    (first_touch, last_touch, linear), with its method, window, coverage and limitations;
+    ``unavailable`` with the reason when it cannot be said."""
+    return await attribution.report(session, brand_id, start, end, model, realm=realm)
+
+
+async def platform_reported_figures(
+    session: AsyncSession,
+    brand_id: UUID,
+    start: date,
+    end: date,
+    *,
+    realm: Realm = "live",
+) -> list[platform_reported.PlatformFigures]:
+    """What each platform says it converted, per platform, labelled ``platform_reported``.
+    Never add these up across platforms or to first-party numbers (P7 exit 4)."""
+    return await platform_reported.by_platform(session, brand_id, start, end, realm=realm)

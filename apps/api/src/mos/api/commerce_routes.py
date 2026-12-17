@@ -6,7 +6,7 @@ exist needs ``data.manage``. Orders and conversions are read with ``analytics.re
 carry no one's address, only a keyed hash.
 """
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
@@ -18,9 +18,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.api.deps import BrandScope, Maker, RecentSignIn, brand_scope
 from mos.audit import service as audit
 from mos.commerce import api as commerce
-from mos.commerce import demo, imports, keys
+from mos.commerce import attribution, demo, imports, keys
 from mos.core.db import tenant_session
 from mos.core.errors import ProblemError, not_found
+from mos.measurement.values import MetricValue
 from mos.tenancy.models import Brand
 from mos.vault.secrets import Keyring, SecretStatus
 
@@ -384,3 +385,152 @@ async def seed_demo_orders(
         "conversions_created": leads["created"],
         "already_there": orders["duplicate"] + leads["duplicate"],
     }
+
+
+class CreditOut(BaseModel):
+    key: str | None = Field(description="The channel, or our campaign's id.")
+    currency: str
+    credited_minor: int
+    orders: int = Field(description="Orders this channel or campaign had a share of.")
+
+
+class AttributionOut(BaseModel):
+    model: Literal["first_touch", "last_touch", "linear"]
+    method: str
+    lookback_days: int
+    start: datetime
+    end: datetime
+    data_realm: str
+    status: Literal["ok", "unavailable"]
+    reason: str | None
+    classification: Literal["calculated", "unavailable"]
+    orders: int
+    orders_with_touchpoints: int
+    coverage_percent: str | None = Field(description="Share of orders with a touchpoint.")
+    linear_min_coverage_percent: int
+    by_channel: list[CreditOut]
+    by_campaign: list[CreditOut]
+    unattributed: list[CreditOut]
+    limitations: list[str]
+
+
+class PlatformFiguresOut(BaseModel):
+    channel: str
+    label: Literal["platform_reported"]
+    conversions: MetricValue
+    revenue: MetricValue
+    provisional: bool
+
+
+class PlatformReportedOut(BaseModel):
+    start: date
+    end: date
+    data_realm: str
+    note: str
+    platforms: list[PlatformFiguresOut]
+
+
+class AttributionSettingIn(BaseModel):
+    linear_min_coverage_percent: int = Field(ge=0, le=100)
+
+
+class AttributionSettingOut(BaseModel):
+    linear_min_coverage_percent: int
+
+
+def _credits(rows: list[attribution.Credit]) -> list[dict[str, Any]]:
+    return [r.__dict__ for r in rows]
+
+
+@router.get("/attribution", response_model=AttributionOut)
+async def attribution_report(
+    scope: Read,
+    maker: Maker,
+    model: Literal["first_touch", "last_touch", "linear"] = "last_touch",
+    start: Start = None,
+    end: End = None,
+    data_realm: Realm = "live",
+) -> Any:
+    """First-party revenue in the window per channel and per our campaign under one model,
+    with its window, coverage and limitations. Never adds platform-reported conversions."""
+    window = _window(start, end)
+    async with tenant_session(scope.ctx, maker) as session:
+        found = await commerce.attribution_report(
+            session, scope.brand_id, *window, model, realm=data_realm
+        )
+    return {
+        **{
+            k: v
+            for k, v in found.__dict__.items()
+            if k
+            not in (
+                "by_channel",
+                "by_campaign",
+                "unattributed",
+                "realm",
+                "coverage_percent",
+                "limitations",
+            )
+        },
+        "data_realm": found.realm,
+        "coverage_percent": None if found.coverage_percent is None else str(found.coverage_percent),
+        "by_channel": _credits(found.by_channel),
+        "by_campaign": _credits(found.by_campaign),
+        "unattributed": _credits(found.unattributed),
+        "limitations": list(found.limitations),
+    }
+
+
+@router.get("/attribution/platform-reported", response_model=PlatformReportedOut)
+async def platform_reported(
+    scope: Read,
+    maker: Maker,
+    start: Annotated[
+        date | None, Query(description="First day; 30 days before end by default.")
+    ] = None,
+    end: Annotated[date | None, Query(description="Last day, included; today by default.")] = None,
+    data_realm: Realm = "live",
+) -> Any:
+    """Each platform's own count of the conversions it claims, per platform. There is no
+    total: platforms count the same order by their own rules, so they are never added up."""
+    last = end or datetime.now(UTC).date()
+    first = start or last - timedelta(days=29)
+    if first > last or (last - first).days > 400:
+        raise ProblemError(
+            422, "invalid_period", "the first day is before the last, at most 400 days"
+        )
+    async with tenant_session(scope.ctx, maker) as session:
+        figures = await commerce.platform_reported_figures(
+            session, scope.brand_id, first, last, realm=data_realm
+        )
+    return {
+        "start": first,
+        "end": last,
+        "data_realm": data_realm,
+        "note": (
+            "Each platform's own count by its own rules; never added together or to your own sales."
+        ),
+        "platforms": [f.__dict__ for f in figures],
+    }
+
+
+@router.get("/attribution-settings", response_model=AttributionSettingOut)
+async def read_attribution_settings(scope: Read, maker: Maker) -> Any:
+    async with tenant_session(scope.ctx, maker) as session:
+        return {
+            "linear_min_coverage_percent": await attribution.linear_min_coverage(
+                session, scope.brand_id
+            )
+        }
+
+
+@router.put("/attribution-settings", response_model=AttributionSettingOut)
+async def change_attribution_settings(
+    body: AttributionSettingIn, scope: Manage, maker: Maker
+) -> Any:
+    """The share of orders that must come with a touchpoint before an even split is shown."""
+    async with tenant_session(scope.ctx, maker) as session:
+        value = await attribution.set_linear_min_coverage(
+            session, scope.ctx, scope.brand_id, body.linear_min_coverage_percent
+        )
+    return {"linear_min_coverage_percent": value}

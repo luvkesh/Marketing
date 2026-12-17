@@ -1917,6 +1917,171 @@
         "title": "AllocationIn",
         "type": "object"
       },
+      "AnomalyOut": {
+        "properties": {
+          "acted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acted At"
+          },
+          "acted_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acted By"
+          },
+          "baseline": {
+            "additionalProperties": true,
+            "description": "mode (weekday or trailing), days, values, median, spread, threshold.",
+            "title": "Baseline",
+            "type": "object"
+          },
+          "brand_id": {
+            "format": "uuid",
+            "title": "Brand Id",
+            "type": "string"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "detected_at": {
+            "format": "date-time",
+            "title": "Detected At",
+            "type": "string"
+          },
+          "direction": {
+            "enum": [
+              "up",
+              "down"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "evidence": {
+            "const": "observational",
+            "default": "observational",
+            "title": "Evidence",
+            "type": "string"
+          },
+          "expected_high": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Classified estimated."
+          },
+          "expected_low": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Classified estimated."
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kpi": {
+            "title": "Kpi",
+            "type": "string"
+          },
+          "kpi_version": {
+            "title": "Kpi Version",
+            "type": "integer"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "score": {
+            "description": "Robust z-score, a decimal string.",
+            "title": "Score",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "new",
+              "acknowledged",
+              "dismissed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "sync_run_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sync Run Id"
+          },
+          "value": {
+            "$ref": "#/components/schemas/MetricValue"
+          }
+        },
+        "required": [
+          "id",
+          "brand_id",
+          "channel",
+          "kpi",
+          "kpi_version",
+          "day",
+          "value",
+          "expected_low",
+          "expected_high",
+          "score",
+          "direction",
+          "method",
+          "baseline",
+          "summary",
+          "data_realm",
+          "sync_run_id",
+          "status",
+          "acted_by",
+          "acted_at",
+          "note",
+          "detected_at"
+        ],
+        "title": "AnomalyOut",
+        "type": "object"
+      },
       "ApprovalOut": {
         "properties": {
           "action_request": {
@@ -7837,6 +8002,123 @@
         "title": "ChangeNumbersOut",
         "type": "object"
       },
+      "ChangeOut": {
+        "properties": {
+          "after_snapshot_id": {
+            "format": "uuid",
+            "title": "After Snapshot Id",
+            "type": "string"
+          },
+          "before_snapshot_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before Snapshot Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "detail": {
+            "additionalProperties": true,
+            "title": "Detail",
+            "type": "object"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "price_up",
+              "price_down",
+              "price_new",
+              "price_gone",
+              "text_changed",
+              "new_ad",
+              "followers_moved",
+              "new_posts"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "new",
+              "kept",
+              "dismissed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "watch_id": {
+            "format": "uuid",
+            "title": "Watch Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "watch_id",
+          "kind",
+          "key",
+          "before_snapshot_id",
+          "after_snapshot_id",
+          "detail",
+          "summary",
+          "status",
+          "decided_by",
+          "decided_at",
+          "data_realm",
+          "created_at"
+        ],
+        "title": "ChangeOut",
+        "type": "object"
+      },
       "ChangeableOut": {
         "description": "What can be done to a published post now; each ``*_reason`` says why not.",
         "properties": {
@@ -7968,6 +8250,30 @@
           "suppressed"
         ],
         "title": "ChannelStateOut",
+        "type": "object"
+      },
+      "CheckDay": {
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "frequency": {
+            "title": "Frequency",
+            "type": "string"
+          },
+          "rate": {
+            "title": "Rate",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "rate",
+          "frequency"
+        ],
+        "title": "CheckDay",
         "type": "object"
       },
       "CheckoutBody": {
@@ -9702,6 +10008,65 @@
           "findings"
         ],
         "title": "CommunityQaOut",
+        "type": "object"
+      },
+      "CommunityReplyNumbersOut": {
+        "description": "A posted reply's numbers (backlog 6.8.5): each a ``MetricValue`` from the registry,\nwith the observations it used, the stored platform responses and the data source.",
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The day the platform's numbers are as of.",
+            "title": "As Of"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/components/schemas/ObservationOut"
+            },
+            "title": "Observations",
+            "type": "array"
+          },
+          "runs": {
+            "description": "The platform responses, stored unchanged.",
+            "items": {
+              "$ref": "#/components/schemas/SyncRunOut"
+            },
+            "title": "Runs",
+            "type": "array"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "values": {
+            "items": {
+              "$ref": "#/components/schemas/MetricValue"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "as_of",
+          "values",
+          "observations",
+          "runs",
+          "source"
+        ],
+        "title": "CommunityReplyNumbersOut",
         "type": "object"
       },
       "CommunityRulesIn": {
@@ -12652,22 +13017,6 @@
         "title": "DetectOut",
         "type": "object"
       },
-      "DismissIn": {
-        "additionalProperties": false,
-        "properties": {
-          "reason": {
-            "maxLength": 500,
-            "minLength": 1,
-            "title": "Reason",
-            "type": "string"
-          }
-        },
-        "required": [
-          "reason"
-        ],
-        "title": "DismissIn",
-        "type": "object"
-      },
       "DocumentLimits": {
         "properties": {
           "max_bytes": {
@@ -14712,6 +15061,217 @@
           "proposals"
         ],
         "title": "FactsOverview",
+        "type": "object"
+      },
+      "FatigueOut": {
+        "properties": {
+          "acted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acted At"
+          },
+          "acted_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acted By"
+          },
+          "brand_id": {
+            "format": "uuid",
+            "title": "Brand Id",
+            "type": "string"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "data_source_id": {
+            "format": "uuid",
+            "title": "Data Source Id",
+            "type": "string"
+          },
+          "days_used": {
+            "title": "Days Used",
+            "type": "integer"
+          },
+          "detected_at": {
+            "format": "date-time",
+            "title": "Detected At",
+            "type": "string"
+          },
+          "entity_id": {
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "entity_type": {
+            "title": "Entity Type",
+            "type": "string"
+          },
+          "evidence": {
+            "const": "observational",
+            "default": "observational",
+            "title": "Evidence",
+            "type": "string"
+          },
+          "first_day": {
+            "format": "date",
+            "title": "First Day",
+            "type": "string"
+          },
+          "frequency_end": {
+            "$ref": "#/components/schemas/MetricValue"
+          },
+          "frequency_p_value": {
+            "title": "Frequency P Value",
+            "type": "string"
+          },
+          "frequency_slope": {
+            "title": "Frequency Slope",
+            "type": "string"
+          },
+          "frequency_start": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Impressions per person reached, first day."
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kpi": {
+            "title": "Kpi",
+            "type": "string"
+          },
+          "kpi_version": {
+            "title": "Kpi Version",
+            "type": "integer"
+          },
+          "last_day": {
+            "format": "date",
+            "title": "Last Day",
+            "type": "string"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "rate_end": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Fitted rate on the last day judged."
+          },
+          "rate_p_value": {
+            "description": "Mann-Kendall two-sided p-value.",
+            "title": "Rate P Value",
+            "type": "string"
+          },
+          "rate_slope": {
+            "description": "Theil-Sen slope per day, a decimal string.",
+            "title": "Rate Slope",
+            "type": "string"
+          },
+          "rate_start": {
+            "$ref": "#/components/schemas/MetricValue",
+            "description": "Fitted rate on the first day judged."
+          },
+          "series": {
+            "additionalProperties": true,
+            "description": "days, daily rates, frequencies, observation ids, S statistics.",
+            "title": "Series",
+            "type": "object"
+          },
+          "status": {
+            "enum": [
+              "new",
+              "acknowledged",
+              "dismissed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "sync_run_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sync Run Id"
+          }
+        },
+        "required": [
+          "id",
+          "brand_id",
+          "data_source_id",
+          "channel",
+          "entity_type",
+          "entity_id",
+          "kpi",
+          "kpi_version",
+          "first_day",
+          "last_day",
+          "days_used",
+          "rate_start",
+          "rate_end",
+          "frequency_start",
+          "frequency_end",
+          "rate_slope",
+          "rate_p_value",
+          "frequency_slope",
+          "frequency_p_value",
+          "method",
+          "series",
+          "summary",
+          "data_realm",
+          "sync_run_id",
+          "status",
+          "acted_by",
+          "acted_at",
+          "note",
+          "detected_at"
+        ],
+        "title": "FatigueOut",
         "type": "object"
       },
       "FindingOut": {
@@ -22124,6 +22684,31 @@
           "reply"
         ],
         "title": "PostedOut",
+        "type": "object"
+      },
+      "PriceOut": {
+        "properties": {
+          "amount_minor": {
+            "description": "Integer minor units (paise, cents).",
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "context": {
+            "description": "The words before the price on the page.",
+            "title": "Context",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency",
+          "amount_minor",
+          "context"
+        ],
+        "title": "PriceOut",
         "type": "object"
       },
       "ProductIn": {
@@ -31527,19 +32112,6 @@
         "title": "SnapshotIn",
         "type": "object"
       },
-      "SnapshotOut": {
-        "properties": {
-          "url": {
-            "title": "Url",
-            "type": "string"
-          }
-        },
-        "required": [
-          "url"
-        ],
-        "title": "SnapshotOut",
-        "type": "object"
-      },
       "SourceIn": {
         "additionalProperties": false,
         "properties": {
@@ -35430,6 +36002,165 @@
         "title": "VitalsReadingOut",
         "type": "object"
       },
+      "WatchChangeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "active",
+              "paused"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "WatchChangeIn",
+        "type": "object"
+      },
+      "WatchIn": {
+        "additionalProperties": false,
+        "properties": {
+          "competitor_id": {
+            "format": "uuid",
+            "title": "Competitor Id",
+            "type": "string"
+          },
+          "kind": {
+            "description": "page: a public page on the competitor's site; instagram: its Instagram professional account; ad_link: an ad from Meta's Ad Library or Google's Ads Transparency Center, pasted by a person.",
+            "enum": [
+              "page",
+              "instagram",
+              "ad_link"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "realm": {
+            "default": "live",
+            "enum": [
+              "live",
+              "demo"
+            ],
+            "title": "Realm",
+            "type": "string"
+          },
+          "target": {
+            "description": "The URL or username.",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "competitor_id",
+          "kind",
+          "target"
+        ],
+        "title": "WatchIn",
+        "type": "object"
+      },
+      "WatchOut": {
+        "properties": {
+          "competitor_id": {
+            "format": "uuid",
+            "title": "Competitor Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "format": "uuid",
+            "title": "Created By",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "page",
+              "instagram",
+              "ad_link"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "last_read_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Read At"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "paused"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "competitor_id",
+          "kind",
+          "target",
+          "label",
+          "status",
+          "data_realm",
+          "created_by",
+          "created_at",
+          "last_read_at"
+        ],
+        "title": "WatchOut",
+        "type": "object"
+      },
       "WeeklyReviewOut": {
         "properties": {
           "actions": {
@@ -36707,6 +37438,197 @@
         "title": "CheckOut",
         "type": "object"
       },
+      "mos__api__anomaly_routes__CheckOut": {
+        "properties": {
+          "anomaly": {
+            "title": "Anomaly",
+            "type": "boolean"
+          },
+          "baseline_days": {
+            "title": "Baseline Days",
+            "type": "integer"
+          },
+          "baseline_mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "weekday",
+                  "trailing"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Mode"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "enum": [
+                  "up",
+                  "down"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction"
+          },
+          "evidence": {
+            "const": "observational",
+            "default": "observational",
+            "title": "Evidence",
+            "type": "string"
+          },
+          "expected_high": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MetricValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expected_low": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MetricValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kpi": {
+            "title": "Kpi",
+            "type": "string"
+          },
+          "kpi_version": {
+            "title": "Kpi Version",
+            "type": "integer"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why no score exists (thin history, no value).",
+            "title": "Reason"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MetricValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kpi",
+          "kpi_version",
+          "channel",
+          "day",
+          "data_realm",
+          "method",
+          "status",
+          "reason",
+          "value",
+          "expected_low",
+          "expected_high",
+          "score",
+          "baseline_mode",
+          "baseline_days",
+          "anomaly",
+          "direction"
+        ],
+        "title": "CheckOut",
+        "type": "object"
+      },
+      "mos__api__anomaly_routes__DecisionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "title": "DecisionIn",
+        "type": "object"
+      },
+      "mos__api__anomaly_routes__DismissIn": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "description": "Why it needs no attention.",
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "note"
+        ],
+        "title": "DismissIn",
+        "type": "object"
+      },
       "mos__api__bi_schemas__AudienceIn": {
         "properties": {
           "definition": {
@@ -36891,6 +37813,176 @@
         "title": "CampaignIn",
         "type": "object"
       },
+      "mos__api__competitor_routes__CheckOut": {
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/ChangeOut"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/mos__api__competitor_routes__SnapshotOut"
+          }
+        },
+        "required": [
+          "snapshot",
+          "changes"
+        ],
+        "title": "CheckOut",
+        "type": "object"
+      },
+      "mos__api__competitor_routes__DecisionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "kept",
+              "dismissed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "DecisionIn",
+        "type": "object"
+      },
+      "mos__api__competitor_routes__SnapshotOut": {
+        "properties": {
+          "capture_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capture Id"
+          },
+          "content_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Hash"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Counts the platform gave; missing ones left out.",
+            "title": "Counts",
+            "type": "object"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "excerpt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excerpt"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "prices": {
+            "items": {
+              "$ref": "#/components/schemas/PriceOut"
+            },
+            "title": "Prices",
+            "type": "array"
+          },
+          "read_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read At"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "reading",
+              "read",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "watch_id": {
+            "format": "uuid",
+            "title": "Watch Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "watch_id",
+          "status",
+          "capture_id",
+          "read_at",
+          "content_hash",
+          "title",
+          "prices",
+          "counts",
+          "excerpt",
+          "reason",
+          "data_realm",
+          "created_at"
+        ],
+        "title": "SnapshotOut",
+        "type": "object"
+      },
       "mos__api__contacts_routes__ImportOut": {
         "properties": {
           "consented": {
@@ -36989,6 +38081,188 @@
           "message"
         ],
         "title": "ReasonOut",
+        "type": "object"
+      },
+      "mos__api__fatigue_routes__CheckOut": {
+        "properties": {
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "data_source_id": {
+            "format": "uuid",
+            "title": "Data Source Id",
+            "type": "string"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/CheckDay"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "entity_id": {
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "entity_type": {
+            "title": "Entity Type",
+            "type": "string"
+          },
+          "evidence": {
+            "const": "observational",
+            "default": "observational",
+            "title": "Evidence",
+            "type": "string"
+          },
+          "fatigued": {
+            "title": "Fatigued",
+            "type": "boolean"
+          },
+          "frequency_p_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frequency P Value"
+          },
+          "frequency_slope": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frequency Slope"
+          },
+          "kpi": {
+            "title": "Kpi",
+            "type": "string"
+          },
+          "kpi_version": {
+            "title": "Kpi Version",
+            "type": "integer"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "rate_p_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate P Value"
+          },
+          "rate_slope": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Slope"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it cannot be judged (thin history, no reach).",
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          }
+        },
+        "required": [
+          "data_source_id",
+          "entity_type",
+          "entity_id",
+          "kpi",
+          "kpi_version",
+          "method",
+          "data_realm",
+          "status",
+          "reason",
+          "days",
+          "fatigued",
+          "rate_p_value",
+          "frequency_p_value",
+          "rate_slope",
+          "frequency_slope",
+          "summary"
+        ],
+        "title": "CheckOut",
+        "type": "object"
+      },
+      "mos__api__fatigue_routes__DecisionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "title": "DecisionIn",
+        "type": "object"
+      },
+      "mos__api__fatigue_routes__DismissIn": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "description": "Why it needs no attention.",
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "note"
+        ],
+        "title": "DismissIn",
         "type": "object"
       },
       "mos__api__governance_routes__DecisionIn": {
@@ -37421,6 +38695,19 @@
         "title": "ThresholdsOut",
         "type": "object"
       },
+      "mos__api__research_routes__SnapshotOut": {
+        "properties": {
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "SnapshotOut",
+        "type": "object"
+      },
       "mos__api__search_routes__SearchOut": {
         "properties": {
           "query": {
@@ -37462,6 +38749,22 @@
           "default"
         ],
         "title": "ThresholdsOut",
+        "type": "object"
+      },
+      "mos__api__trend_routes__DismissIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "DismissIn",
         "type": "object"
       },
       "mos__api__website_routes__CheckOut": {
@@ -40869,6 +42172,438 @@
         "summary": "Execution",
         "tags": [
           "workforce"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/anomalies": {
+      "get": {
+        "description": "Newest day first. Demo anomalies carry ``data_realm='demo'``.",
+        "operationId": "list_anomalies_api_v1_orgs__org_id__brands__brand_id__anomalies_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "new",
+                    "acknowledged",
+                    "dismissed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "realm",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "live",
+                    "demo",
+                    "test"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Realm"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kpi",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "minLength": 1,
+                  "pattern": "^[a-z][a-z0-9_]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kpi"
+            }
+          },
+          {
+            "in": "query",
+            "name": "channel",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "minLength": 1,
+                  "pattern": "^[a-z0-9_.:-]+$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Channel"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AnomalyOut"
+                  },
+                  "title": "Response List Anomalies Api V1 Orgs  Org Id  Brands  Brand Id  Anomalies Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Anomalies",
+        "tags": [
+          "measurement"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/anomalies/check": {
+      "get": {
+        "description": "Score one day of one series without storing anything; ``unavailable`` with the\nreason when the day has no value or the history is too thin.",
+        "operationId": "check_anomaly_api_v1_orgs__org_id__brands__brand_id__anomalies_check_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kpi",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "title": "Kpi",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "channel",
+            "required": true,
+            "schema": {
+              "maxLength": 40,
+              "minLength": 1,
+              "pattern": "^[a-z0-9_.:-]+$",
+              "title": "Channel",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "day",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Day",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "realm",
+            "required": false,
+            "schema": {
+              "default": "live",
+              "enum": [
+                "live",
+                "demo",
+                "test"
+              ],
+              "title": "Realm",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mos__api__anomaly_routes__CheckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Check Anomaly",
+        "tags": [
+          "measurement"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/anomalies/{anomaly_id}/acknowledge": {
+      "post": {
+        "description": "A person saw it and it is real. 403 ``people_only``; 409 ``already_acknowledged``,\n``already_dismissed``.",
+        "operationId": "acknowledge_anomaly_api_v1_orgs__org_id__brands__brand_id__anomalies__anomaly_id__acknowledge_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "anomaly_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Anomaly Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mos__api__anomaly_routes__DecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnomalyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Acknowledge Anomaly",
+        "tags": [
+          "measurement"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/anomalies/{anomaly_id}/dismiss": {
+      "post": {
+        "description": "A person saw it and it needs no attention, with why. Same errors as acknowledge.",
+        "operationId": "dismiss_anomaly_api_v1_orgs__org_id__brands__brand_id__anomalies__anomaly_id__dismiss_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "anomaly_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Anomaly Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mos__api__anomaly_routes__DismissIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnomalyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dismiss Anomaly",
+        "tags": [
+          "measurement"
         ]
       }
     },
@@ -47918,6 +49653,638 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/competitor-changes": {
+      "get": {
+        "operationId": "list_changes_api_v1_orgs__org_id__brands__brand_id__competitor_changes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "new",
+                    "kept",
+                    "dismissed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "watch_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Watch Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ChangeOut"
+                  },
+                  "title": "Response List Changes Api V1 Orgs  Org Id  Brands  Brand Id  Competitor Changes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Changes",
+        "tags": [
+          "competitors"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/competitor-changes/{change_id}/decision": {
+      "post": {
+        "operationId": "decide_change_api_v1_orgs__org_id__brands__brand_id__competitor_changes__change_id__decision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "change_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Change Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mos__api__competitor_routes__DecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decide Change",
+        "tags": [
+          "competitors"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/competitor-watches": {
+      "get": {
+        "operationId": "list_watches_api_v1_orgs__org_id__brands__brand_id__competitor_watches_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "competitor_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Competitor Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WatchOut"
+                  },
+                  "title": "Response List Watches Api V1 Orgs  Org Id  Brands  Brand Id  Competitor Watches Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Watches",
+        "tags": [
+          "competitors"
+        ]
+      },
+      "post": {
+        "operationId": "add_watch_api_v1_orgs__org_id__brands__brand_id__competitor_watches_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WatchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Watch",
+        "tags": [
+          "competitors"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/competitor-watches/{watch_id}": {
+      "get": {
+        "operationId": "get_watch_api_v1_orgs__org_id__brands__brand_id__competitor_watches__watch_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "watch_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Watch Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Watch",
+        "tags": [
+          "competitors"
+        ]
+      },
+      "patch": {
+        "operationId": "change_watch_api_v1_orgs__org_id__brands__brand_id__competitor_watches__watch_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "watch_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Watch Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WatchChangeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Watch",
+        "tags": [
+          "competitors"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/competitor-watches/{watch_id}/check": {
+      "post": {
+        "description": "Reads it now: a twin at once; a live page is asked for and finished by the next\ncheck once it was read (robots.txt first).",
+        "operationId": "check_watch_api_v1_orgs__org_id__brands__brand_id__competitor_watches__watch_id__check_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "watch_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Watch Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mos__api__competitor_routes__CheckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Check Watch",
+        "tags": [
+          "competitors"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/competitor-watches/{watch_id}/snapshots": {
+      "get": {
+        "operationId": "list_snapshots_api_v1_orgs__org_id__brands__brand_id__competitor_watches__watch_id__snapshots_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "watch_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Watch Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/mos__api__competitor_routes__SnapshotOut"
+                  },
+                  "title": "Response List Snapshots Api V1 Orgs  Org Id  Brands  Brand Id  Competitor Watches  Watch Id  Snapshots Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Snapshots",
+        "tags": [
+          "competitors"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/competitors": {
       "get": {
         "operationId": "list_competitors_api_v1_orgs__org_id__brands__brand_id__competitors_get",
@@ -50893,6 +53260,74 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/external-replies/{reply_id}/numbers": {
+      "get": {
+        "operationId": "external_reply_numbers_api_v1_orgs__org_id__brands__brand_id__external_replies__reply_id__numbers_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reply_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Reply Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommunityReplyNumbersOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "External Reply Numbers",
+        "tags": [
+          "conversations"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/external-replies/{reply_id}/post": {
       "post": {
         "description": "Post an approved reply now through the Action Gateway (where the platform's API\nallows it), or say why it waits.",
@@ -51464,6 +53899,398 @@
         "summary": "Propose Fact",
         "tags": [
           "knowledge"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fatigue": {
+      "get": {
+        "description": "Newest last day first. Demo notes carry ``data_realm='demo'``.",
+        "operationId": "list_fatigue_api_v1_orgs__org_id__brands__brand_id__fatigue_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "new",
+                    "acknowledged",
+                    "dismissed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "realm",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "live",
+                    "demo",
+                    "test"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Realm"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FatigueOut"
+                  },
+                  "title": "Response List Fatigue Api V1 Orgs  Org Id  Brands  Brand Id  Fatigue Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Fatigue",
+        "tags": [
+          "measurement"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fatigue/check": {
+      "get": {
+        "description": "Judge one post without storing anything; ``unavailable`` with the reason when it\ncannot be judged.",
+        "operationId": "check_fatigue_api_v1_orgs__org_id__brands__brand_id__fatigue_check_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "data_source_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Data Source Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Entity Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kpi",
+            "required": false,
+            "schema": {
+              "default": "ctr",
+              "enum": [
+                "ctr",
+                "er_impressions"
+              ],
+              "title": "Kpi",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "entity_type",
+            "required": false,
+            "schema": {
+              "default": "post",
+              "maxLength": 40,
+              "minLength": 1,
+              "title": "Entity Type",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mos__api__fatigue_routes__CheckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Check Fatigue",
+        "tags": [
+          "measurement"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fatigue/{fatigue_id}/acknowledge": {
+      "post": {
+        "description": "A person saw it and it is real. 403 ``people_only``; 409 ``already_acknowledged``,\n``already_dismissed``.",
+        "operationId": "acknowledge_fatigue_api_v1_orgs__org_id__brands__brand_id__fatigue__fatigue_id__acknowledge_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fatigue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fatigue Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mos__api__fatigue_routes__DecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FatigueOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Acknowledge Fatigue",
+        "tags": [
+          "measurement"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fatigue/{fatigue_id}/dismiss": {
+      "post": {
+        "description": "A person saw it and it needs no attention, with why. Same errors as acknowledge.",
+        "operationId": "dismiss_fatigue_api_v1_orgs__org_id__brands__brand_id__fatigue__fatigue_id__dismiss_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fatigue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fatigue Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mos__api__fatigue_routes__DismissIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FatigueOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dismiss Fatigue",
+        "tags": [
+          "measurement"
         ]
       }
     },
@@ -62375,7 +65202,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SnapshotOut"
+                  "$ref": "#/components/schemas/mos__api__research_routes__SnapshotOut"
                 }
               }
             },
@@ -67953,7 +70780,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/DismissIn"
+                "$ref": "#/components/schemas/mos__api__trend_routes__DismissIn"
               }
             }
           },

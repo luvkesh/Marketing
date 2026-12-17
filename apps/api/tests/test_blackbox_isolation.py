@@ -55,8 +55,12 @@ from tests.test_community_external import connect as connect_community
 from tests.test_community_external import drafted as community_draft
 from tests.test_community_external import found as found_threads
 from tests.test_community_mentions import watched as watch_source
+from tests.test_creative_fatigue import TIRING, snapshots
+from tests.test_creative_fatigue import send as send_snapshots
 from tests.test_email_campaigns import campaign as email_campaign
 from tests.test_email_campaigns import email_adaptation
+from tests.test_metric_anomalies import SPIKE as ANOMALY_DAY
+from tests.test_metric_anomalies import history as anomaly_history
 from tests.test_publications import approved_adaptation, connect, schedule
 from tests.test_scheduled_tasks import WEEKLY_REPORT
 from tests.test_search_query_reports import synced as search_rows
@@ -99,6 +103,8 @@ RESOURCE_TABLES: dict[str, str] = {
     "comment-triages/": "community_triage",
     "comments/": "community_comment",
     "community-sources/": "community_source",
+    "competitor-watches/": "competitor_watch",
+    "competitor-changes/": "competitor_change",
     "community-drafts/": "community_draft",
     "community-threads/": "community_thread",
     "external-replies/": "community_external_reply",
@@ -151,6 +157,8 @@ RESOURCE_TABLES: dict[str, str] = {
     "seo-suggestions/": "seo_suggestion",
     "zones/": "site_zone",
     "spend-checks/": "spend_check",
+    "anomalies/": "metric_anomaly",
+    "fatigue/": "creative_fatigue",
     "strategies/": "marketing_strategy",
     "trends/": "trend_signal",
     "whatsapp-broadcasts/": "whatsapp_broadcast",
@@ -477,6 +485,11 @@ SEED: dict[str, dict[str, Any]] = {
         "planned_local": "2027-01-05T10:00:00",
     },
     "POST /community-sources": {"platform": "reddit", "realm": "demo", "place": "travel"},
+    "POST /competitor-watches": {
+        "kind": "ad_link",
+        "target": "https://www.facebook.com/ads/library/?id=1",
+        "realm": "demo",
+    },
     "POST /experiments": {
         "kpi_key": "ctr",
         "baseline": "5",
@@ -649,6 +662,13 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     manual = await data_source(client, t.base, t.subs["owner"])
     synced = await upload(client, t.base, t.subs["owner"], manual["id"], [obs("clicks", 10)])
     assert synced.status_code == 201, synced.text
+    # Six weeks of steady sessions, then a spike: one metric_anomaly (backlog 8.3.1).
+    spike = [*anomaly_history(), obs("sessions", 400, ANOMALY_DAY)]
+    unusual = await upload(client, t.base, t.subs["owner"], manual["id"], spike)
+    assert unusual.status_code == 201, unusual.text
+    # A post built to tire: one creative_fatigue note (backlog 8.3.2).
+    tiring = snapshots("blackbox-post", TIRING)
+    await send_snapshots(client, t.base, t.subs["owner"], manual["id"], tiring)
 
     # A results report, saved by running a scheduled report task once now.
     owner = auth(t.subs["owner"])

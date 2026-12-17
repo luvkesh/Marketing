@@ -56,7 +56,7 @@ def _nav() -> dict[str, list[str] | None]:
     """Segments and roles of the web app's brand navigation (lib/nav.ts)."""
     source = (WEB / "lib" / "nav.ts").read_text()
     found: dict[str, list[str] | None] = {}
-    for match in re.finditer(r'\{ segment: "([a-z-]+)"([^}]*)\}', source):
+    for match in re.finditer(r'\{\s*segment: "([a-z-]+)"([^}]*)\}', source):
         roles = re.search(r"roles: \[([^\]]*)\]", match[2])
         found[match[1]] = re.findall(r'"([a-z]+)"', roles[1]) if roles else None
     return found

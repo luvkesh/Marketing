@@ -4,7 +4,7 @@ watches and their rules (6.8.1), and the threads found there (6.8.2). Reading ne
 thread need ``actions.execute``, the permission the brand's replies there need. A person
 enters the rules; an agent never does."""
 
-from datetime import datetime
+from datetime import UTC, date, datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from mos.api.deps import BrandScope, Maker, Store, brand_scope
 from mos.api.integration_routes import Tokens
+from mos.api.measurement_routes import ObservationOut, SourceOut, SyncRunOut, source_out
 from mos.community import discovery, drafts, external, sources
 from mos.community.models import (
     DRAFT_STATUSES,
@@ -29,11 +30,13 @@ from mos.community.models import (
 )
 from mos.core.config import get_settings
 from mos.core.db import tenant_session
+from mos.measurement.values import MetricValue
 from mos.research.fetch import PageFetcher
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["conversations"])
 Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
 Manage = Annotated[BrandScope, Depends(brand_scope("actions.execute"))]
+Analytics = Annotated[BrandScope, Depends(brand_scope("analytics.read"))]
 SourcePlatform = Literal[SOURCE_PLATFORMS]  # type: ignore[valid-type]
 SourceStatus = Literal[SOURCE_STATUSES]  # type: ignore[valid-type]
 SourceRealm = Literal["live", "demo"]
@@ -463,3 +466,31 @@ async def record_posted(reply_id: UUID, body: CommunityPostedIn, s: Manage, make
     """A person posted it themselves: the link they paste is recorded."""
     async with tenant_session(s.ctx, maker) as session:
         return await external.record_posted(session, s.ctx, s.brand_id, reply_id, body.url)
+
+
+class CommunityReplyNumbersOut(BaseModel):
+    """A posted reply's numbers (backlog 6.8.5): each a ``MetricValue`` from the registry,
+    with the observations it used, the stored platform responses and the data source."""
+
+    as_of: date | None = Field(description="The day the platform's numbers are as of.")
+    values: list[MetricValue]
+    observations: list[ObservationOut]
+    runs: list[SyncRunOut] = Field(description="The platform responses, stored unchanged.")
+    source: SourceOut | None
+
+
+@router.get(
+    "/brands/{brand_id}/external-replies/{reply_id}/numbers",
+    response_model=CommunityReplyNumbersOut,
+)
+async def external_reply_numbers(reply_id: UUID, s: Analytics, maker: Maker) -> Any:
+    now = datetime.now(UTC)
+    async with tenant_session(s.ctx, maker) as session:
+        found = await external.numbers(session, s.brand_id, reply_id, now.date())
+        return CommunityReplyNumbersOut(
+            as_of=found.as_of,
+            values=found.values,
+            observations=[ObservationOut.model_validate(o) for o in found.observations],
+            runs=[SyncRunOut.model_validate(r) for r in found.runs],
+            source=source_out(found.source, now) if found.source is not None else None,
+        )

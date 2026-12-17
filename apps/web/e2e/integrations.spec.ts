@@ -29,6 +29,7 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
   await expect(facebook.getByText("Connecting it needs the Facebook OAuth client in the API settings.")).toBeVisible();
   await expect(page.getByLabel("Platform").locator("option")).toHaveText([
     "Simulated social",
+    "Amazon SES",
     "Simulated Instagram",
     "Simulated Facebook",
     "Simulated LinkedIn",

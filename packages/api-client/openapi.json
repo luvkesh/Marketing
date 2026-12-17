@@ -21677,9 +21677,16 @@
             "type": "string"
           },
           "path": {
-            "description": "The page that shows it, under /o/{org}/b/{brand}/.",
-            "title": "Path",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The page that shows it, under /o/{org}/b/{brand}/; None when no page shows it yet (a scheduled task: ask the assistant about it).",
+            "title": "Path"
           }
         },
         "required": [

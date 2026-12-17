@@ -24,8 +24,8 @@ from mos.integrations import sign_in as sign_ins
 from mos.integrations.models import IntegrationSignIn
 from mos.integrations.service import Outcome, TokenConfig
 from mos.integrations.sign_in import SignInDeps
-from mos.whatsapp import costs as whatsapp_costs
 from mos.research import trends
+from mos.whatsapp import costs as whatsapp_costs
 from mos.whatsapp import statuses as whatsapp_statuses
 from mos.whatsapp import templates as whatsapp_templates
 

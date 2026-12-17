@@ -12,8 +12,8 @@ owner (the role running migrations) and returns organization ids only; the app r
 sees no other organization's rows. Row security binds the owner too (FORCE), so the owner gets
 a read policy of its own on the two tables, as in migration 0036.
 
-Revision ID: 0099
-Revises: 0098
+Revision ID: 0100
+Revises: 0099
 """
 
 import sqlalchemy as sa
@@ -22,8 +22,8 @@ from sqlalchemy.dialects import postgresql
 
 from mos.core.rls import APP_ROLE, enable_tenant_rls, grant_dml, grant_purge
 
-revision = "0099"
-down_revision = "0098"
+revision = "0100"
+down_revision = "0099"
 branch_labels = None
 depends_on = None
 

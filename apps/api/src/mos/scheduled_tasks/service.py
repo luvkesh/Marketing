@@ -427,7 +427,7 @@ class Refusal:
 
 async def due_orgs(session: AsyncSession, limit: int = MAX_ORGS) -> list[UUID]:
     """Organizations with tasks due or runs left pending. Their ids only, from a function
-    that runs as its owner (migration 0099): the app role sees no other organization's rows."""
+    that runs as its owner (migration 0100): the app role sees no other organization's rows."""
     found = await session.scalars(
         text("SELECT mos_scheduled_task_due_orgs(:limit)"), {"limit": limit}
     )

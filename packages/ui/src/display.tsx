@@ -1,3 +1,4 @@
+import { CircleAlert, CircleCheck, Info, TriangleAlert, type LucideIcon } from "lucide-react";
 import type { HTMLAttributes, ReactNode } from "react";
 
 import { cn } from "./cn";
@@ -5,7 +6,11 @@ import { cn } from "./cn";
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("rounded-lg border border-border bg-surface-raised p-5 shadow-xs", className)}
+      data-slot="card"
+      className={cn(
+        "rounded-lg border border-border bg-surface-raised p-5 shadow-xs transition-shadow duration-200 ease-soft",
+        className,
+      )}
       {...props}
     />
   );
@@ -21,23 +26,25 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        {description ? <p className="mt-1 text-sm text-fg-muted">{description}</p> : null}
+    <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
+      <div className="min-w-0">
+        <h1 className="text-2xl font-semibold tracking-tight text-balance">{title}</h1>
+        {description ? (
+          <p className="mt-1.5 max-w-2xl text-sm text-pretty text-fg-muted">{description}</p>
+        ) : null}
       </div>
-      {actions ? <div className="flex gap-2">{actions}</div> : null}
+      {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
     </div>
   );
 }
 
 const tones = {
-  neutral: "bg-surface-muted text-fg-muted border-border",
-  info: "text-info border-info/40",
-  accent: "text-accent border-accent/40",
-  success: "text-success border-success/40",
-  warning: "text-warning border-warning/40",
-  danger: "text-danger border-danger/40",
+  neutral: "border-border bg-surface-muted text-fg-muted",
+  info: "border-info/25 bg-info/10 text-info",
+  accent: "border-accent/25 bg-accent/10 text-accent",
+  success: "border-success/25 bg-success/10 text-success",
+  warning: "border-warning/25 bg-warning/10 text-warning",
+  danger: "border-danger/25 bg-danger/10 text-danger",
 } as const;
 
 export type Tone = keyof typeof tones;
@@ -46,8 +53,9 @@ export type Tone = keyof typeof tones;
 export function Badge({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
   return (
     <span
+      data-slot="badge"
       className={cn(
-        "inline-flex items-center rounded-sm border px-1.5 py-0.5 text-[12px] font-medium",
+        "inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-[12px] font-medium whitespace-nowrap",
         tones[tone],
       )}
     >
@@ -55,6 +63,13 @@ export function Badge({ tone = "neutral", children }: { tone?: Tone; children: R
     </span>
   );
 }
+
+const ALERT_ICON: Record<Exclude<Tone, "neutral" | "accent">, LucideIcon> = {
+  info: Info,
+  success: CircleCheck,
+  warning: TriangleAlert,
+  danger: CircleAlert,
+};
 
 export function InlineAlert({
   tone = "info",
@@ -65,19 +80,47 @@ export function InlineAlert({
   title: string;
   children?: ReactNode;
 }) {
+  const Icon = ALERT_ICON[tone];
   return (
-    <div role={tone === "danger" ? "alert" : "status"} className={cn("rounded-md border p-3", tones[tone])}>
-      <p className="text-sm font-medium">{title}</p>
-      {children ? <div className="mt-1 text-sm text-fg">{children}</div> : null}
+    <div
+      data-slot="alert"
+      role={tone === "danger" ? "alert" : "status"}
+      className={cn(
+        "flex gap-3 rounded-md border p-3.5 animate-in fade-in-0 slide-in-from-top-1 duration-200",
+        tones[tone],
+      )}
+    >
+      <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+      <div className="min-w-0">
+        <p className="text-sm font-medium">{title}</p>
+        {children ? <div className="mt-1 text-sm text-fg">{children}</div> : null}
+      </div>
     </div>
   );
 }
 
-export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
+export function EmptyState({
+  title,
+  icon: Icon,
+  children,
+}: {
+  title: string;
+  /** An optional lucide icon shown above the title. */
+  icon?: LucideIcon;
+  children?: ReactNode;
+}) {
   return (
-    <div className="rounded-lg border border-dashed border-border p-8 text-center">
+    <div
+      data-slot="empty-state"
+      className="flex flex-col items-center rounded-lg border border-dashed border-border bg-surface/60 px-6 py-10 text-center"
+    >
+      {Icon ? (
+        <span className="mb-3 flex size-10 items-center justify-center rounded-full bg-accent-soft text-accent-strong">
+          <Icon aria-hidden="true" className="size-5" />
+        </span>
+      ) : null}
       <p className="font-medium">{title}</p>
-      {children ? <div className="mt-2 text-sm text-fg-muted">{children}</div> : null}
+      {children ? <div className="mt-2 max-w-md text-sm text-fg-muted">{children}</div> : null}
     </div>
   );
 }

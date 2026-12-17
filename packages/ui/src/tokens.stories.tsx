@@ -16,6 +16,7 @@ const SURFACES = [
   ["surface", "Page background"],
   ["surface-muted", "Muted areas, table stripes"],
   ["surface-raised", "Cards and menus"],
+  ["accent-soft", "The selected menu item, chosen options"],
   ["border", "Hairlines and gridlines"],
 ] as const;
 
@@ -48,7 +49,7 @@ export const Surfaces: Story = {
 export const Inks: Story = {
   render: () => (
     <div className="grid gap-3 md:grid-cols-2">
-      {(["surface", "surface-raised"] as const).map((surface) => (
+      {(["surface", "surface-raised", "accent-soft"] as const).map((surface) => (
         <div key={surface} className="rounded-md border border-border p-4" style={{ background: `var(--color-${surface})` }}>
           <p className="mb-2 font-mono text-[13px] text-fg-muted">on --color-{surface}</p>
           <ul className="flex flex-col gap-1">
@@ -61,5 +62,18 @@ export const Inks: Story = {
         </div>
       ))}
     </div>
+  ),
+};
+
+/** Three soft levels: cards (xs/sm), menus and popovers (md), panels (lg). */
+export const Elevation: Story = {
+  render: () => (
+    <ul className="grid grid-cols-2 gap-6 md:grid-cols-4">
+      {(["shadow-xs", "shadow-sm", "shadow-md", "shadow-lg"] as const).map((name) => (
+        <li key={name} className={`rounded-lg border border-border bg-surface-raised p-4 ${name}`}>
+          <p className="font-mono text-[13px]">{name}</p>
+        </li>
+      ))}
+    </ul>
   ),
 };

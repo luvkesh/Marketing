@@ -2,6 +2,8 @@
 
 Status: Phase 0 draft v0.1. Implemented in `packages/ui` (React + Tailwind + Radix primitives). Figma library optional (OD-14).
 
+Kit (2026-12-17, asked by the owner: "a good free open-source UI pack", modern, with movement, refined and functional): **shadcn/ui** (MIT) component patterns on **Radix Primitives** (`radix-ui`), copied into `packages/ui` and restyled with our tokens rather than installed, so they stay ours to change; **motion** (MIT) for movement; **Lucide** (ISC) icons; **tw-animate-css** (MIT) for enter and exit animations; `class-variance-authority` for variants. Notices in `packages/ui/THIRD_PARTY_NOTICES.md`.
+
 Storybook (built in P1, 1.3.1): `pnpm --filter @mos/ui storybook` (port 6006); `pnpm --filter @mos/ui build` writes the static site. Stories cover the colour tokens and every exported component. Each story is also a test (`pnpm --filter @mos/ui test`, Storybook's Vitest addon): it renders in Chromium in the light and the dark colour scheme and fails on any axe accessibility violation (`a11y.test = "error"`), in CI too. A new component needs a story. The first run found the destructive button's white text at 2.5:1 on the dark danger fill; it now uses `--color-danger-fg` (white in light, the dark surface colour in dark).
 
 ## 1. Principles
@@ -15,7 +17,9 @@ Storybook (built in P1, 1.3.1): `pnpm --filter @mos/ui storybook` (port 6006); `
 - Color: neutral scale (12 steps), brand accent (configurable per tenant within contrast rules), semantic: success, warning, danger, info; **data viz palette** separate from UI semantics (8 categorical, validated for color-blindness and both modes).
 - Status colors: Draft (neutral), Planned/Scheduled (info), In progress (accent), QA/Awaiting approval (warning), Approved/Completed/Published-verified (success), Failed/Rejected (danger), Paused (neutral + stripe pattern).
 - Type: Inter (UI), JetBrains Mono (ids, formulas). Scale 12/13/14/16/20/24/30/36. Tabular numerals for all metrics.
-- Spacing 4px base; radius 6/8/12; elevation 3 levels; motion 150–250 ms, reduced-motion respected.
+- Spacing 4px base; radius 6/10/14/20 (`sm`/`md`/`lg`/`xl`); elevation: soft shadows `shadow-xs` and `shadow-sm` (cards, inputs), `shadow-md` (menus, tooltips), `shadow-lg` (panels), each with its own dark value.
+- As built (2026-12-17): a calm neutral scale (page `#f5f6f8`, cards white, text `#15161c`; dark page `#131419`, cards `#1a1b22`) and an indigo accent (`#4f46e5`, dark `#8d95ff`) with a quiet wash, `accent-soft`, for the selected menu item and chosen options. Every text colour keeps 4.5:1 on the page, card and accent-wash surfaces, and each status colour on its own 10% tint (badges, alerts) on the page and card, in both modes; the Storybook tests check it. Chart tokens are unchanged.
+- Motion: 150 ms for colour, border and shadow changes, 200–250 ms for things that move or appear (tooltips, panels, opening sections), with the `ease-soft` curve (quick start, soft landing). Movement explains a change (where a panel came from, which item is selected); nothing loops or moves on its own except a loading placeholder. `prefers-reduced-motion` turns all of it off: CSS transitions and animations through the base layer, and motion components through `MotionProvider` (`reducedMotion="user"`). Accessibility checks look at the settled state.
 - Modes: light and dark from day one (tokens as CSS variables).
 
 ## 3. Layout
@@ -27,6 +31,15 @@ Data: DataTable (virtualized, column config, saved views), **MetricCard**, **Met
 As built (P2), TimeSeriesChart for one KPI (`components/trend-chart.tsx`): one series in `--color-chart-1` (#2f5bea light, #6b8cff dark, both checked for contrast and lightness on their surfaces), so no legend; 2px line, dots of 8px with a 2px surface ring; hairline gridlines in the border color with "nice" ticks that include zero; text in text tokens, the latest value labelled at the end of the line. Unavailable points are gaps, never zero. A bucket with data for only some of its days (an edge week or month) is drawn as a hollow dot on a dashed segment and says "Partial: data for N of M days". Crosshair and tooltip on hover and on keyboard focus (arrow keys, Home, End), announced to screen readers; the chart's accessible name summarises it, and a table view lists every point.
 Inputs: Form primitives, **WeightAllocator** (see §6), BudgetInput (currency-aware), DateRange with timezone, PolicyRuleBuilder, AudienceBuilder (with blocked-attribute guard).
 Feedback: Toast, InlineAlert, EmptyState, Skeleton, ErrorState with retry + trace id.
+Built in the kit (2026-12-17): Button (primary, secondary, ghost, danger, link; sm, md, lg, icon), Badge, Card, PageHeader, InlineAlert (with an icon per tone), EmptyState (optional icon), Field and form controls, Tooltip, Term, Disclosure, Sheet, Tabs, Skeleton, Kbd, FadeIn and MotionProvider. Each has a story checked by axe in light and dark.
+
+### Progressive disclosure
+Nothing on a page should overwhelm a first-time business owner, and nothing a marketer needs should be more than a click away:
+- **Lead with the answer.** A page opens with what matters now (the goal's progress, what is waiting, the next step) in plain words; tables, formulas, history and settings come after it or behind it.
+- **One level at a time.** Details sit behind a `Disclosure` ("Show details") or in a `Sheet` opened from the item, never in a second layer of nested toggles. Tabs split a detail page's sections (Overview first).
+- **Plain words first, the platform's term on demand.** Labels use everyday words; `Term` keeps the platform's own name (CTR, ROAS, ad set) and a one-line explanation in a tooltip that opens on hover, keyboard focus or a tap.
+- **Never hide state.** Pause status, demo data, stale or unavailable numbers and anything waiting for the person stay visible; only explanation and fine control are folded away.
+- **Remember the person's choice.** An opened section or menu group stays open on the next visit where that helps.
 AI: **DecisionCard** (proposal, rationale, evidence list, expected outcome, approve/reject/modify), **ActivityFeedItem** (agent, action, why, result), AgentAvatar by department, AssistantDrawer (contextual, cites sources).
 Governance: **PauseControl** (scope picker, confirmation), ApprovalQueue, AuditTrail, SimulatedBadge, ProvisionalBadge.
 

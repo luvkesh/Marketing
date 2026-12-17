@@ -12,6 +12,13 @@ Last updated: 2026-12-15 · Current phase: **P7 Paid & commercial (planned 2026-
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- UI PR "A modern UI kit": asked by the owner on 2026-12-17 ("Use a good free open-source UI pack to make sure things look ultra-modern, there is good movement animation and things are highly refined and functional"; progressive disclosure so nothing overwhelms).
+  - `packages/ui` adopts shadcn/ui's component patterns (MIT, copied and restyled, notices in `packages/ui/THIRD_PARTY_NOTICES.md`) on Radix Primitives (the `radix-ui` package replaces the two single Radix packages), motion for movement, Lucide icons and tw-animate-css for enter and exit animations.
+  - Tokens refreshed: a calm neutral scale, an indigo accent with a quiet `accent-soft` wash, soft shadows in three levels with dark values of their own, radii 6/10/14/20, the `ease-soft` curve. Chart tokens unchanged.
+  - Existing components keep their props (no page changes) and gain transitions, focus rings, soft status tints and alert icons; new: Tooltip, Term (plain word, platform term on hover, focus or tap), Disclosure (animated "Show details"), Sheet, Tabs, Skeleton, Kbd, FadeIn and MotionProvider (reduced motion respected).
+  - Rules for progressive disclosure and motion are in `docs/UI_UX_DESIGN_SYSTEM.md`.
+  - Verified: Storybook tests (54: every story rendered in light and dark, no axe violations; the fade story is checked once settled), web unit tests (278), lint, typecheck, web build, Storybook build, `pnpm audit --prod` clean.
+  - Not done: the app shell and grouped navigation that use the kit (next PR), the page-by-page plain-words sweep.
 - P6 PR "Plan: community conversations, trending-topic pages and more growth tools": backlog Phase 6 additions (E6.8, E6.9, E6.10), asked by the owner on 2026-12-15.
   - E6.8 finds discussions of the brand's topics where a platform allows reading (Reddit once it approves the app, Discord servers that install the brand's app, Stack Exchange, Hacker News, a web search API for Quora and blogs), drafts disclosed replies, and posts them through a new `community.external_reply` action only where the platform's API allows; elsewhere a person posts the draft.
   - E6.9 turns trend signals (rising Search Console queries, Wikipedia page views, Google Trends when granted, the brand's own searches) into blog pages that go live through `website.publish_new_page`, routine at L4 within a daily quota; each is read back in the CMS's sitemap, the sitemap resubmitted to Search Console, IndexNow told, `llms.txt` updated where the CMS can serve it.

@@ -52,7 +52,8 @@ export async function marketer(browser: Browser, owner: Page, email: string): Pr
  * The short path to an approved adaptation: the writer starts the brief and the master
  * content and adapts it; the owner approves each step. Leaves both pages on the adaptation.
  */
-export async function approvedAdaptation(owner: Page, writer: Page, text: string): Promise<string> {
+/** ``media``: the titles of stored, licensed image assets the adaptation shows. */
+export async function approvedAdaptation(owner: Page, writer: Page, text: string, media: string[] = []): Promise<string> {
   await writer.getByRole("link", { name: "Studio", exact: true }).click();
   await writer.getByLabel("Calendar entry").selectOption({ index: 1 });
   await writer.getByLabel("Key messages (optional)").fill("Hill stations are a short flight away");
@@ -82,6 +83,7 @@ export async function approvedAdaptation(owner: Page, writer: Page, text: string
   await writer.getByRole("link", { name: "Adapt for a channel" }).click();
   await writer.getByRole("button", { name: "Continue" }).click();
   await writer.getByLabel("Text", { exact: true }).fill(text);
+  for (const title of media) await writer.getByLabel(`Use ${title}`).check();
   await writer.getByRole("button", { name: "Save adaptation" }).click();
   await writer.waitForURL(/\/studio\/adaptations\//);
   await writer.getByRole("button", { name: "Send to QA" }).click();

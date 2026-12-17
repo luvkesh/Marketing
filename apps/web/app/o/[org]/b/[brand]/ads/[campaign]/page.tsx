@@ -1,4 +1,6 @@
+import type { Schemas } from "@mos/api-client";
 import { Badge, Card, EmptyState, Field, InlineAlert, Input, PageHeader, Select } from "@mos/ui";
+import Image from "next/image";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
@@ -8,10 +10,12 @@ import {
   type AdDecision,
   type AdGroup,
   type AdSpend,
+  type Advertisement,
   type Audience,
   audienceLine,
   budgetLine,
   CAMPAIGN_STATUS,
+  changeLine,
   creativeLabel,
   DECISION_KIND,
   decisionKinds,
@@ -19,8 +23,11 @@ import {
   expectedLine,
   LAUNCH_STATE,
   learning,
+  interestsValue,
   MANAGER_ROLES,
+  notOffered,
   observedLine,
+  platformTerms,
 } from "@/lib/ads";
 import { api, data } from "@/lib/api";
 import { formatDay } from "@/lib/budgets";
@@ -90,22 +97,8 @@ function Spend({ spend, c }: { spend: AdSpend; c: AdCampaign }) {
   );
 }
 
-function budgetChange(d: AdDecision, currency: string): string | null {
-  const ch = d.change as { previous_minor?: number; budget_minor?: number; budget_kind?: string };
-  if (d.kind !== "budget_change" || typeof ch.budget_minor !== "number") return null;
-  const unit = ch.budget_kind === "daily" ? " a day" : " in total";
-  const from = typeof ch.previous_minor === "number" ? `${formatMinor(ch.previous_minor, currency)} to ` : "";
-  return `${from}${formatMinor(ch.budget_minor, currency)}${unit}`;
-}
-
-function changeLine(d: AdDecision, currency: string): string | null {
-  if (d.kind === "creative_swap") return "A new ad with other approved creative replaces the ad";
-  if (d.kind === "audience_change") {
-    const ch = d.change as { audience?: Audience };
-    return ch.audience ? `New audience: ${audienceLine(ch.audience)}` : null;
-  }
-  return budgetChange(d, currency);
-}
+type Creative = Schemas["AdaptationOut"];
+type Terms = ReturnType<typeof platformTerms>;
 
 const PART_STATUS: Record<string, { label: string; tone: "success" | "warning" | "neutral" }> = {
   active: { label: "On", tone: "success" },
@@ -113,12 +106,69 @@ const PART_STATUS: Record<string, { label: string; tone: "success" | "warning" |
   removed: { label: "Removed", tone: "neutral" },
 };
 
+/** One ad: its creative's images and words, its status and what replaced it. */
+function Ad({ a, creative, base }: { a: Advertisement; creative: Creative | undefined; base: string }) {
+  const status = PART_STATUS[a.status];
+  const images = a.media.length ? a.media.map((m) => m.asset_version_id) : (creative?.asset_version_ids ?? []);
+  return (
+    <li className="flex flex-wrap items-start gap-3" data-testid="ad">
+      {images.length ? (
+        <span className="flex gap-1">
+          {images.slice(0, 3).map((id, i) => (
+            <span key={id} className="relative block size-16 overflow-hidden rounded bg-surface-muted">
+              <Image
+                src={`${base}/assets/versions/${id}/file`}
+                alt={`The ad's image ${i + 1}`}
+                fill
+                unoptimized
+                sizes="64px"
+                className="object-cover"
+              />
+            </span>
+          ))}
+        </span>
+      ) : null}
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="flex flex-wrap items-center gap-2">
+          <span data-testid="ad-status">
+            <Badge tone={status?.tone ?? "neutral"}>{status?.label ?? a.status}</Badge>
+          </span>
+          <Link
+            className="text-sm text-accent hover:underline"
+            href={`${base}/studio/adaptations/${a.adaptation_id}`}
+            title="The platform calls this the ad's creative."
+          >
+            {creative ? creativeLabel(creative) : "Its creative"}
+          </Link>
+        </span>
+        <span className="text-[13px] text-fg-muted">
+          {a.media.length} image{a.media.length === 1 ? "" : "s"} uploaded
+          {a.platform_status ? ` · the platform says ${a.platform_status.toLowerCase().replaceAll("_", " ")}` : ""}
+          {a.replaced_by_id ? " · replaced by a newer ad" : ""}
+        </span>
+      </span>
+    </li>
+  );
+}
+
 /** The campaign's ad groups (Meta: ad sets) with whom they reach, and their ads. */
-function Groups({ groups, base, c }: { groups: AdGroup[]; base: string; c: AdCampaign }) {
+function Groups({
+  groups,
+  base,
+  c,
+  creatives,
+  terms,
+}: {
+  groups: AdGroup[];
+  base: string;
+  c: AdCampaign;
+  creatives: Map<string, Creative>;
+  terms: Terms;
+}) {
   if (!c.platform_ref) return null;
   return (
     <Card role="region" aria-labelledby="ad-groups" className="mb-4 flex flex-col gap-3">
-      <h2 id="ad-groups" className="font-medium" title="Meta calls these ad sets; Google calls them ad groups.">
+      <h2 id="ad-groups" className="font-medium">
         Who sees it and what they see
       </h2>
       {groups.length === 0 ? (
@@ -127,31 +177,30 @@ function Groups({ groups, base, c }: { groups: AdGroup[]; base: string; c: AdCam
           Google Search campaigns.
         </p>
       ) : (
-        <ul className="flex flex-col gap-3">
-          {groups.map((g) => (
+        <ul className="flex flex-col gap-4">
+          {groups.map((g, i) => (
             <li key={g.id} className="flex flex-col gap-2" data-testid="ad-group">
               <div className="flex flex-wrap items-center gap-2">
-                <Badge tone={PART_STATUS[g.status]?.tone ?? "neutral"}>{PART_STATUS[g.status]?.label ?? g.status}</Badge>
-                <span className="text-sm" data-testid="ad-group-audience" title="As the platform reads the audience back">
-                  {audienceLine(g.audience as Audience)}
+                <span className="text-sm font-medium" title={terms.group}>
+                  Ad group {i + 1}
                 </span>
+                <span data-testid="ad-group-status">
+                  <Badge tone={PART_STATUS[g.status]?.tone ?? "neutral"}>{PART_STATUS[g.status]?.label ?? g.status}</Badge>
+                </span>
+                {g.data_realm === "demo" ? <Badge tone="warning">demo: simulated platform</Badge> : null}
               </div>
+              <p className="text-sm">
+                <span className="text-fg-muted" title={terms.audience}>
+                  Who sees it:{" "}
+                </span>
+                <span data-testid="ad-group-audience">{audienceLine(g.audience as Audience)}</span>
+              </p>
               {g.ads.length === 0 ? (
-                <p className="text-[13px] text-fg-muted">No ad made here (Google ads are not built yet).</p>
+                <p className="text-[13px] text-fg-muted">No ad made here: Google ads are not made by the product yet.</p>
               ) : (
-                <ul className="flex flex-col gap-1 pl-3 text-sm">
+                <ul className="flex flex-col gap-2 pl-3">
                   {g.ads.map((a) => (
-                    <li key={a.id} className="flex flex-wrap items-center gap-2" data-testid="ad">
-                      <Badge tone={PART_STATUS[a.status]?.tone ?? "neutral"}>{PART_STATUS[a.status]?.label ?? a.status}</Badge>
-                      <Link className="text-accent hover:underline" href={`${base}/studio/adaptations/${a.adaptation_id}`}>
-                        Its creative
-                      </Link>
-                      <span className="text-[13px] text-fg-muted">
-                        {a.media.length} image{a.media.length === 1 ? "" : "s"} uploaded
-                        {a.platform_status ? ` · the platform says ${a.platform_status.toLowerCase().replaceAll("_", " ")}` : ""}
-                        {a.replaced_by_id ? " · replaced by a newer ad" : ""}
-                      </span>
-                    </li>
+                    <Ad key={a.id} a={a} creative={creatives.get(a.adaptation_id)} base={base} />
                   ))}
                 </ul>
               )}
@@ -164,16 +213,20 @@ function Groups({ groups, base, c }: { groups: AdGroup[]; base: string; c: AdCam
   );
 }
 
-function Decision({ d, currency }: { d: AdDecision; currency: string }) {
+function Decision({ d, currency, creatives }: { d: AdDecision; currency: string; creatives: Map<string, Creative> }) {
   const s = decisionStatus(d.status);
   const observed = observedLine(d.observed_outcome);
-  const change = changeLine(d, currency);
+  const change = changeLine(d, currency, creatives);
   return (
     <li className="flex flex-col gap-1 border-b border-border pb-3 last:border-0 last:pb-0" data-testid="ad-decision">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-medium">{DECISION_KIND[d.kind] ?? d.kind}</span>
         <Badge tone={s.tone}>{s.label}</Badge>
-        {change ? <span className="text-sm">{change}</span> : null}
+        {change ? (
+          <span className="text-sm" data-testid="ad-decision-change">
+            {change}
+          </span>
+        ) : null}
         <span className="text-[12px] text-fg-muted">
           {d.proposed_by_type === "user" ? "by a person" : `by ${d.proposed_by_ref}`} · {when(d.created_at)}
         </span>
@@ -218,7 +271,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
   const group = groups.find((g) => g.status !== "removed");
   const shownAd = group?.ads.filter((a) => a.replaced_by_id === null).at(-1);
   const kinds = decisionKinds(c.status, stillLearning, { group: group !== undefined, ad: shownAd !== undefined });
-  const creatives =
+  const offered =
     manager && kinds.includes("creative_swap")
       ? (
           await client
@@ -228,6 +281,31 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
             .then(data)
         ).filter((a) => a.id !== shownAd?.adaptation_id)
       : [];
+  // The creative each ad shows and each creative change names, by id.
+  const shown = new Set<string>(groups.flatMap((g) => g.ads.map((a) => a.adaptation_id)));
+  for (const d of decisions) {
+    const ch = d.change as { adaptation_id?: string; previous_adaptation_id?: string };
+    if (d.kind !== "creative_swap") continue;
+    for (const id of [ch.adaptation_id, ch.previous_adaptation_id]) if (id) shown.add(id);
+  }
+  const creatives = new Map<string, Creative>(offered.map((a) => [a.id, a]));
+  const missing = [...shown].filter((id) => !creatives.has(id));
+  for (const a of await Promise.all(
+    missing.map((id) =>
+      client
+        .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}", {
+          params: { path: { org_id: org, brand_id: brand, adaptation_id: id } },
+        })
+        .then((r) => r.data),
+    ),
+  )) {
+    if (a) creatives.set(a.id, a);
+  }
+  const terms = platformTerms(account?.platform);
+  const notes = notOffered(c.status, stillLearning && c.learning_until ? when(c.learning_until) : null, {
+    group: group !== undefined,
+    ad: shownAd !== undefined,
+  });
   const current = (group?.audience ?? c.audience) as Audience;
   return (
     <>
@@ -335,7 +413,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
         </Card>
       ) : null}
 
-      <Groups groups={groups} base={base} c={c} />
+      <Groups groups={groups} base={base} c={c} creatives={creatives} terms={terms} />
 
       <Spend spend={spend} c={c} />
 
@@ -348,7 +426,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
         ) : (
           <ul className="flex flex-col gap-3">
             {decisions.map((d) => (
-              <Decision key={d.id} d={d} currency={c.currency} />
+              <Decision key={d.id} d={d} currency={c.currency} creatives={creatives} />
             ))}
           </ul>
         )}
@@ -365,6 +443,11 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
               budget, creative or audience until then.
             </p>
           ) : null}
+          {notes.map((n) => (
+            <p key={n} className="text-[13px] text-fg-muted" data-testid="ad-decide-note">
+              {n}
+            </p>
+          ))}
           <ActionForm action={decideCampaign.bind(null, org, brand, campaign, c.currency)} submitLabel="Decide" pendingLabel="Asking…">
             <Version c={c} />
             <div className="grid gap-3 sm:grid-cols-2">
@@ -387,10 +470,14 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
                 </Field>
               ) : null}
               {kinds.includes("creative_swap") ? (
-                <Field id="adaptation_id" label="New creative for the ad" hint="Only for a creative change. Approved creative only; the old ad is paused.">
+                <Field
+                  id="adaptation_id"
+                  label="New creative for the ad"
+                  hint="Only to change the creative: approved creative only. A new ad shows it and the old ad is paused."
+                >
                   <Select id="adaptation_id" name="adaptation_id" defaultValue="">
                     <option value="">Choose…</option>
-                    {creatives.map((a) => (
+                    {offered.map((a) => (
                       <option key={a.id} value={a.id}>
                         {creativeLabel(a)}
                       </option>
@@ -401,11 +488,12 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
             </div>
             {kinds.includes("audience_change") ? (
               <fieldset className="flex flex-col gap-3 rounded border border-border p-3">
-                <legend className="px-1 text-sm font-medium" title="Meta: the ad set's targeting; Google: the ad group's criteria">
-                  New audience (only for an audience change)
+                <legend className="px-1 text-sm font-medium" title={terms.audience}>
+                  Who sees it (only to change who sees it)
                 </legend>
+                <input type="hidden" name="aud_interests" value={interestsValue(current)} />
                 <div className="grid gap-3 sm:grid-cols-5">
-                  <Field id="aud_locations" label="Countries" hint="Two-letter codes, comma separated.">
+                  <Field id="aud_locations" label="Places" hint="Country codes, comma separated, such as IN, AE.">
                     <Input id="aud_locations" name="aud_locations" maxLength={200} defaultValue={(current.locations ?? []).join(", ")} />
                   </Field>
                   <Field id="aud_age_min" label="Youngest">
@@ -425,6 +513,11 @@ export default async function CampaignPage({ params }: { params: Promise<{ org: 
                     <Input id="aud_languages" name="aud_languages" maxLength={100} defaultValue={(current.languages ?? []).join(", ")} />
                   </Field>
                 </div>
+                {current.interests?.length ? (
+                  <p className="text-[12px] text-fg-muted">
+                    Interests stay as they are: {current.interests.map((i) => i.name || i.id).join(", ")}.
+                  </p>
+                ) : null}
                 <p className="text-[12px] text-fg-muted">
                   Google reaches ages in its ranges (18–24, 25–34, 35–44, 45–54, 55–64, 65+) and takes no languages; what a
                   platform does not take is refused, never dropped.

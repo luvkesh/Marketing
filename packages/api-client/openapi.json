@@ -19087,6 +19087,43 @@
             "title": "Args",
             "type": "object"
           },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "While proposed: confirm it before this time.",
+            "title": "Expires At"
+          },
+          "failure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it failed, as a code.",
+            "title": "Failure"
+          },
           "index": {
             "title": "Index",
             "type": "integer"
@@ -19096,8 +19133,35 @@
             "title": "Permission",
             "type": "string"
           },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResultOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "result_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What happened, in a sentence.",
+            "title": "Result Text"
+          },
           "status": {
-            "const": "proposed",
+            "description": "proposed: waits for the person; confirmed: it ran; failed: it was refused.",
+            "enum": [
+              "proposed",
+              "confirmed",
+              "failed"
+            ],
             "title": "Status",
             "type": "string"
           },
@@ -22462,6 +22526,45 @@
           "expected_version"
         ],
         "title": "RestoreIn",
+        "type": "object"
+      },
+      "ResultOut": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "kind": {
+            "description": "What the request made, such as research_question.",
+            "title": "Kind",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The page that shows it, under /o/{org}/b/{brand}/; None when no page shows it yet (a scheduled task: ask the assistant about it).",
+            "title": "Path"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "path"
+        ],
+        "title": "ResultOut",
         "type": "object"
       },
       "ResultsReportOut": {
@@ -28616,6 +28719,7 @@
               "page_draft",
               "page_review",
               "page_checks_failed",
+              "over_quota",
               "page_rejected",
               "page_approved",
               "going_live",
@@ -35655,6 +35759,89 @@
           }
         ],
         "summary": "Post Message",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/assistant/messages/{message_id}/proposals/{index}/confirm": {
+      "post": {
+        "description": "Runs one proposed request of the caller's reply as the caller, once. The reply comes\nback with the result on the proposal (``confirmed`` with where to see it, or ``failed``\nsaying why). 409 ``proposal_used``, 409 ``proposal_expired`` (ask again).",
+        "operationId": "confirm_proposal_api_v1_orgs__org_id__brands__brand_id__assistant_messages__message_id__proposals__index__confirm_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Message Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "index",
+            "required": true,
+            "schema": {
+              "maximum": 10,
+              "minimum": 0,
+              "title": "Index",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "The person lacks the request's permission now."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Confirm Proposal",
         "tags": [
           "assistant"
         ]

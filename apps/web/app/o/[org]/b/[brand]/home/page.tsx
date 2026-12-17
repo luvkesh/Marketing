@@ -1,13 +1,60 @@
-import { Badge, Card, PageHeader } from "@mos/ui";
+import { Badge, Button, Card, Disclosure, EmptyState, FadeIn, InlineAlert, PageHeader, Term } from "@mos/ui";
+import { ArrowRight, Bot, CircleCheck, Goal, Inbox, Power } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
+import { GlossaryTerm } from "@/components/glossary-term";
+import { MetricValue } from "@/components/metric-value";
 import { api, data } from "@/lib/api";
 import { attentionItems } from "@/lib/attention";
+import { coverage, decisionOf, monthOf, type SetupStep, setupSteps, setupSummary } from "@/lib/home";
+import { withDecimals } from "@/lib/metrics";
+import { actionName } from "@/lib/names";
+import { pauseStatus } from "@/lib/pauses";
+import { dayLabel } from "@/lib/periods";
+import { requesterLabel } from "@/lib/workforce";
 
-interface Step {
+/** Approvals counted here; more reads "99+". */
+const WAITING_LIMIT = 100;
+/** Goals shown on the home page; the rest are one click away. */
+const GOALS_SHOWN = 4;
+const RECENT_SHOWN = 5;
+
+const when = (iso: string) =>
+  new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
+
+function Tile({
+  label,
+  icon: Icon,
+  children,
+  footer,
+  region,
+}: {
   label: string;
-  done: boolean;
-  detail: string;
+  icon: typeof Inbox;
+  children: ReactNode;
+  footer: ReactNode;
+  region: string;
+}) {
+  return (
+    <Card role="region" aria-label={region} className="flex flex-col gap-3 hover:shadow-sm">
+      <p className="flex items-center gap-2 text-[13px] font-medium text-fg-muted">
+        <Icon aria-hidden="true" className="size-4" />
+        {label}
+      </p>
+      <div className="flex-1">{children}</div>
+      <div className="text-sm">{footer}</div>
+    </Card>
+  );
+}
+
+function More({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link className="group inline-flex items-center gap-1 font-medium text-accent hover:text-accent-strong" href={href}>
+      {children}
+      <ArrowRight aria-hidden="true" className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+    </Link>
+  );
 }
 
 export default async function BrandHome({
@@ -16,110 +63,432 @@ export default async function BrandHome({
   params: Promise<{ org: string; brand: string }>;
 }) {
   const { org, brand } = await params;
-  const client = await api(`/o/${org}/b/${brand}/home`);
+  const base = `/o/${org}/b/${brand}`;
+  const client = await api(`${base}/home`);
   const path = { params: { path: { org_id: org, brand_id: brand } } };
-  const [profile, guidelines, objectives, weights, documents, facts, publications, accounts, comments, spend, stops] =
-    await Promise.all([
+  const orgPath = { params: { path: { org_id: org } } };
+  const [
+    organization,
+    profile,
+    guidelines,
+    objectives,
+    weights,
+    documents,
+    facts,
+    publications,
+    accounts,
+    comments,
+    spend,
+    stops,
+    pauses,
+    kpis,
+  ] = await Promise.all([
+    client.GET("/api/v1/orgs/{org_id}", orgPath).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/guidelines", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", path).then((r) => data(r)),
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objective-weights", path)
-      .then((r) => data(r)),
-    client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/knowledge/documents", path)
-      .then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objective-weights", path).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/knowledge/documents", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/facts", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/comments/waiting", path).then((r) => data(r)),
     client
-      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/spend-checks", { params: { ...path.params, query: { alerts: "open", limit: 20 } } })
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/spend-checks", {
+        params: { ...path.params, query: { alerts: "open", limit: 20 } },
+      })
       .then((r) => data(r)),
     client
       .GET("/api/v1/orgs/{org_id}/budget-stops", {
         params: { path: { org_id: org }, query: { brand_id: brand, open: true, limit: 20 } },
       })
       .then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/governance/pauses", orgPath).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/kpis", path).then((r) => data(r)),
   ]);
-  const attention = attentionItems(publications, accounts, `/o/${org}/b/${brand}`, comments, spend, stops);
-  const ready = documents.filter((d) => d.status === "ready").length;
-  const incomplete = objectives.filter((o) => o.missing.length > 0).length;
-  const steps: Step[] = [
-    {
-      label: "Company profile",
-      done: profile !== null,
-      detail: profile ? `Version ${profile.version}` : "Not started",
-    },
-    {
-      label: "Brand guidelines",
-      done: guidelines.missing_sections.length === 0,
-      detail: `${guidelines.confirmed.length} of ${
-        guidelines.confirmed.length + guidelines.missing_sections.length
-      } sections confirmed, ${guidelines.pending_proposals.length} proposals waiting`,
-    },
-    {
-      label: "Objectives and KPI targets",
-      done: objectives.length > 0 && incomplete === 0,
-      detail:
-        objectives.length === 0
-          ? "No objectives yet"
-          : `${objectives.length} objectives, ${incomplete} still missing targets or constraints`,
-    },
-    {
-      label: "Objective weights",
-      done: weights.version !== null,
-      detail: weights.version ? `Version ${weights.version}` : "Not set",
-    },
-    {
-      label: "Knowledge base",
-      done: ready > 0,
-      detail: `${ready} searchable documents, ${facts.confirmed.length} confirmed facts`,
-    },
-  ];
-  const remaining = steps.filter((s) => !s.done).length;
+  // Summaries that point elsewhere: a failure shows "could not be read" rather than failing the page.
+  const [waiting, recent, team] = await Promise.all([
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/approvals", {
+        params: { ...path.params, query: { status: "pending", limit: WAITING_LIMIT } },
+      })
+      .then((r) => r.data ?? null)
+      .catch(() => null),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/action-requests", {
+        params: { ...path.params, query: { limit: 20 } },
+      })
+      .then((r) => (r.data ? r.data.filter((a) => a.requester_type === "agent").slice(0, RECENT_SHOWN) : null))
+      .catch(() => null),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/agents", { params: { ...path.params, query: { days: 7 } } })
+      .then((r) => r.data ?? null)
+      .catch(() => null),
+  ]);
+
+  const attention = attentionItems(publications, accounts, base, comments, spend, stops);
+  const steps = setupSteps({
+    profile,
+    guidelines,
+    objectives,
+    weights,
+    readyDocuments: documents.filter((d) => d.status === "ready").length,
+    confirmedFacts: facts.confirmed.length,
+  });
+  const done = steps.filter((s) => s.done).length;
+  const status = pauseStatus(pauses, brand);
+  const running = status.tone === "neutral";
+  const realm = organization.data_realm === "demo" ? "demo" : "live";
+  const month = monthOf(new Date());
+  const kpiByKey = new Map(kpis.map((k) => [k.key, k]));
+
+  // Each active goal's main target, with the number so far this month (never computed here).
+  const goals = objectives.filter((o) => o.status === "active");
+  const shownGoals = await Promise.all(
+    goals.slice(0, GOALS_SHOWN).map(async (o) => {
+      const target = (o.targets ?? []).find((t) => t.is_primary) ?? o.targets?.[0];
+      const point = target
+        ? await client
+            .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/measurement/series", {
+              params: {
+                ...path.params,
+                query: {
+                  kpi: target.kpi_key,
+                  granularity: "month",
+                  period_start: month.start,
+                  period_end: month.end,
+                  realm,
+                },
+              },
+            })
+            .then((r) => r.data?.points[0] ?? null)
+            .catch(() => null)
+        : undefined;
+      return { goal: o, target, point };
+    }),
+  );
+  const agents = team ? [...team.cmo, ...team.departments.flatMap((d) => d.agents)] : [];
+  const runs = agents.reduce((n, a) => n + a.activity.executions, 0);
+  const lastRun = agents
+    .map((a) => a.activity.last_run_at)
+    .filter((t): t is string => t !== null)
+    .sort()
+    .at(-1);
+
   return (
     <>
-      <PageHeader
-        title="Home"
-        description={
-          remaining === 0
-            ? "Setup is complete for this brand."
-            : `${remaining} setup steps remain before agents can plan for this brand.`
-        }
-      />
-      {attention.length ? (
-        <Card className="mb-6" role="region" aria-label="Needs attention">
-          <h2 className="mb-3 font-medium">Needs attention</h2>
-          <ul className="flex flex-col gap-2 text-[13px]">
-            {attention.map((item) => (
-              <li key={item.key} className="flex flex-wrap items-center justify-between gap-2">
-                <span className="flex flex-wrap items-center gap-2">
-                  <Badge tone={item.tone}>{item.label}</Badge>
-                  {item.text}
-                </span>
-                <Link className="text-accent hover:underline" href={item.href}>
-                  Open
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      ) : null}
-      <Card>
-        <h2 className="mb-4 font-medium">Brand setup</h2>
-        <ol className="flex flex-col divide-y divide-border">
-          {steps.map((step) => (
-            <li key={step.label} className="flex items-center justify-between gap-4 py-3">
-              <div>
-                <p className="text-sm font-medium">{step.label}</p>
-                <p className="text-[13px] text-fg-muted">{step.detail}</p>
-              </div>
-              <Badge tone={step.done ? "success" : "neutral"}>{step.done ? "Done" : "To do"}</Badge>
-            </li>
-          ))}
-        </ol>
-      </Card>
+      <PageHeader title="Home" description={setupSummary(steps)} />
+      <div className="flex flex-col gap-6">
+        {pauses.global_pause ? (
+          <InlineAlert tone="danger" title="The platform operator has paused every organization.">
+            Nothing new starts until they resume it.
+          </InlineAlert>
+        ) : null}
+
+        {profile === null ? (
+          <InlineAlert tone="info" title="Set up your business in four short steps">
+            Tell the AI what you sell, your goals and competitors, and connect your accounts.{" "}
+            <Link className="font-medium underline" href={`${base}/setup`}>
+              Start the guided setup
+            </Link>
+          </InlineAlert>
+        ) : null}
+
+        <FadeIn className="grid gap-4 md:grid-cols-3">
+          <Tile
+            region="Waiting for you"
+            label="Waiting for you"
+            icon={Inbox}
+            footer={<More href={`${base}/approvals`}>{waiting?.length ? "Review approvals" : "Open approvals"}</More>}
+          >
+            {waiting === null ? (
+              <p className="text-sm text-fg-muted">The approvals could not be read just now.</p>
+            ) : waiting.length === 0 ? (
+              <p className="flex items-center gap-2 text-sm">
+                <CircleCheck aria-hidden="true" className="size-4 text-success" />
+                Nothing needs your approval.
+              </p>
+            ) : (
+              <>
+                <p className="text-3xl font-semibold tabular-nums">
+                  {waiting.length >= WAITING_LIMIT ? `${WAITING_LIMIT - 1}+` : waiting.length}
+                </p>
+                <p className="text-[13px] text-fg-muted">
+                  {waiting.length === 1 ? "approval waits" : "approvals wait"} for a person
+                </p>
+                <ul className="mt-2 flex flex-col gap-1 text-[13px]">
+                  {waiting.slice(0, 3).map((a) => (
+                    <li key={a.id} className="truncate">
+                      {actionName(a.action_request.action_type)}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </Tile>
+          <Tile
+            region="AI status"
+            label="AI status"
+            icon={Power}
+            footer={<More href={`${base}/pauses`}>{running ? "Pause the AI" : "See what is paused"}</More>}
+          >
+            <Badge tone={status.tone === "neutral" ? "success" : status.tone}>{status.label}</Badge>
+            <p className="mt-2 text-[13px] text-fg-muted">
+              {running
+                ? "The AI works within its permissions and your rules."
+                : "Nothing new starts where it is paused, whether the AI or a person asks."}
+            </p>
+          </Tile>
+          <Tile
+            region="Setup"
+            label="Setup"
+            icon={Goal}
+            footer={
+              done === steps.length ? (
+                <More href={`${base}/objectives`}>See your goals</More>
+              ) : (
+                <More href={`${base}/setup`}>Finish setup</More>
+              )
+            }
+          >
+            <p className="text-3xl font-semibold tabular-nums">
+              {done}
+              <span className="text-lg text-fg-muted"> of {steps.length}</span>
+            </p>
+            <p className="text-[13px] text-fg-muted">steps done</p>
+            <div
+              className="mt-3 h-1.5 overflow-hidden rounded-full bg-fg/8"
+              role="progressbar"
+              aria-label="Setup steps done"
+              aria-valuemin={0}
+              aria-valuemax={steps.length}
+              aria-valuenow={done}
+            >
+              <div
+                className="h-full rounded-full bg-accent transition-[width] duration-200 ease-soft"
+                style={{ width: `${(done / steps.length) * 100}%` }}
+              />
+            </div>
+          </Tile>
+        </FadeIn>
+
+        {attention.length ? (
+          <FadeIn delay={0.05}>
+            <Card role="region" aria-label="Needs attention" className="border-warning/30">
+              <h2 className="mb-3 font-medium">Needs attention</h2>
+              <ul className="flex flex-col divide-y divide-border text-[13px]">
+                {attention.map((item) => (
+                  <li key={item.key} className="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <Badge tone={item.tone}>{item.label}</Badge>
+                      {item.text}
+                    </span>
+                    <Link className="font-medium text-accent hover:underline" href={item.href}>
+                      Open
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          </FadeIn>
+        ) : null}
+
+        <div className="grid items-start gap-6 xl:grid-cols-[1fr_24rem]">
+          <div className="flex flex-col gap-6">
+            <FadeIn delay={0.1}>
+              <Card role="region" aria-label="Goals" className="flex flex-col gap-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 className="font-medium">Goals</h2>
+                  <span className="text-[13px] text-fg-muted">
+                    {month.label} so far{realm === "demo" ? " · demo data" : ""}
+                  </span>
+                </div>
+                {goals.length === 0 ? (
+                  <EmptyState icon={Goal} title="No goals yet">
+                    Tell the AI what the business wants, such as more bookings or lower ad costs.{" "}
+                    <Link className="font-medium text-accent underline" href={`${base}/objectives`}>
+                      Add a goal
+                    </Link>
+                  </EmptyState>
+                ) : (
+                  <ul className="flex flex-col divide-y divide-border">
+                    {shownGoals.map(({ goal, target, point }) => {
+                      const kpi = target ? kpiByKey.get(target.kpi_key) : undefined;
+                      const partial = point ? coverage(point) : null;
+                      return (
+                        <li key={goal.id} className="flex flex-wrap items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                          <div className="min-w-0">
+                            <Link
+                              className="font-medium underline-offset-2 hover:underline"
+                              href={`${base}/objectives/${goal.id}`}
+                            >
+                              {goal.name}
+                            </Link>
+                            <p className="text-[13px] text-fg-muted">
+                              {target ? (
+                                <>
+                                  <GlossaryTerm id={target.kpi_key}>{kpi?.name ?? target.kpi_key}</GlossaryTerm>: aim for{" "}
+                                  <span className="tabular-nums">
+                                    {target.target_value}
+                                    {target.currency ? ` ${target.currency}` : ""}
+                                  </span>{" "}
+                                  by {dayLabel(goal.timeframe_end)}
+                                </>
+                              ) : (
+                                "No target yet"
+                              )}
+                            </p>
+                          </div>
+                          <div className="text-right text-sm">
+                            {!target ? (
+                              <Link className="text-[13px] font-medium text-accent underline" href={`${base}/objectives/${goal.id}`}>
+                                Add a target
+                              </Link>
+                            ) : point ? (
+                              <>
+                                <MetricValue
+                                  value={withDecimals(point.value.value, kpi?.decimals)}
+                                  status={point.value.status}
+                                  unit={point.value.unit}
+                                  currency={point.value.currency ?? null}
+                                  classification={point.value.classification}
+                                  reason={point.value.reason}
+                                  provisional={point.value.provisional}
+                                  realm={realm}
+                                />
+                                <p className="text-[12px] text-fg-muted">
+                                  {point.value.status !== "ok"
+                                    ? `Not available: ${point.value.reason ?? "no data yet"}`
+                                    : (partial ?? "This month")}
+                                </p>
+                              </>
+                            ) : (
+                              <MetricValue
+                                value={null}
+                                status="unavailable"
+                                unit={kpi?.unit ?? ""}
+                                currency={null}
+                                classification="unavailable"
+                                reason="The number could not be read just now"
+                              />
+                            )}
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+                {goals.length > 0 ? (
+                  <p className="text-[13px] text-fg-muted">
+                    {goals.length > GOALS_SHOWN ? `${goals.length - GOALS_SHOWN} more active. ` : ""}
+                    <More href={`${base}/objectives`}>All goals</More>
+                    <span className="mx-2" aria-hidden="true">
+                      ·
+                    </span>
+                    <More href={`${base}/analytics`}>Results</More>
+                  </p>
+                ) : null}
+              </Card>
+            </FadeIn>
+
+            <FadeIn delay={0.15}>
+              <Card role="region" aria-label="What the AI did lately" className="flex flex-col gap-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 className="font-medium">What the AI did lately</h2>
+                  {team ? (
+                    <span className="text-[13px] text-fg-muted">
+                      {runs === 0
+                        ? "No tasks in the last 7 days"
+                        : `${runs} task${runs === 1 ? "" : "s"} in the last 7 days${lastRun ? `, last ${when(lastRun)}` : ""}`}
+                    </span>
+                  ) : null}
+                </div>
+                {recent === null ? (
+                  <p className="text-sm text-fg-muted">The AI&apos;s recent requests could not be read just now.</p>
+                ) : recent.length === 0 ? (
+                  <EmptyState icon={Bot} title="The AI has not asked to do anything yet">
+                    When it wants to post, reply, send or change ads, you see it here with what your controls decided.
+                  </EmptyState>
+                ) : (
+                  <ul className="flex flex-col divide-y divide-border text-sm">
+                    {recent.map((r) => {
+                      const decided = decisionOf(r.decision);
+                      return (
+                        <li key={r.id} className="flex flex-wrap items-start justify-between gap-2 py-2.5 first:pt-0 last:pb-0">
+                          <div className="min-w-0">
+                            <p className="font-medium">{actionName(r.action_type)}</p>
+                            <p className="text-[13px] text-fg-muted">
+                              {requesterLabel(r.requester_type, r.requester_ref)}
+                              {r.channel ? ` · ${r.channel}` : ""} · {when(r.created_at)}
+                            </p>
+                            {r.decision === "deny" && r.reasons[0] ? (
+                              <p className="text-[13px] text-fg-muted">{r.reasons[0].message}</p>
+                            ) : null}
+                          </div>
+                          <Badge tone={decided.tone}>{decided.label}</Badge>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+                <p className="text-[13px]">
+                  <More href={`${base}/workforce`}>Your AI team</More>
+                </p>
+              </Card>
+            </FadeIn>
+          </div>
+
+          <FadeIn delay={0.2}>
+            <Card role="region" aria-label="Brand setup" id="setup" className="scroll-mt-24">
+              <h2 className="mb-1 font-medium">Brand setup</h2>
+              <p className="mb-3 text-[13px] text-fg-muted">
+                {done === steps.length
+                  ? "All done. Keep these up to date as the business changes."
+                  : "The AI plans only from what you confirm here."}
+              </p>
+              {done === steps.length ? (
+                <Disclosure label="Show setup steps" openLabel="Hide setup steps">
+                  <SetupList steps={steps} base={base} />
+                </Disclosure>
+              ) : (
+                <SetupList steps={steps} base={base} />
+              )}
+            </Card>
+          </FadeIn>
+        </div>
+      </div>
     </>
+  );
+}
+
+function SetupList({ steps, base }: { steps: readonly SetupStep[]; base: string }) {
+  return (
+    <ol className="flex flex-col divide-y divide-border">
+      {steps.map((step) => (
+        <li key={step.key} className="flex items-center justify-between gap-4 py-3">
+          <div className="min-w-0">
+            <p className="text-sm font-medium">
+              {step.term ? (
+                <Term term={step.term.term} explanation={step.term.explanation}>
+                  {step.label}
+                </Term>
+              ) : (
+                step.label
+              )}
+            </p>
+            <p className="text-[13px] text-fg-muted">{step.detail}</p>
+          </div>
+          {step.done ? (
+            <Badge tone="success">Done</Badge>
+          ) : (
+            <Button asChild size="sm" variant="secondary">
+              <Link href={`${base}/${step.segment}`} className="whitespace-nowrap">
+                Start<span className="sr-only">: {step.label}</span>
+              </Link>
+            </Button>
+          )}
+        </li>
+      ))}
+    </ol>
   );
 }

@@ -50,7 +50,7 @@ export default async function AdaptPage({
   const back = (
     <p className="mb-4 text-[13px]">
       <Link className="text-accent hover:underline" href={`${base}/content/${master.id}`}>
-        ← Master content
+        ← Main version
       </Link>
     </p>
   );
@@ -59,7 +59,7 @@ export default async function AdaptPage({
     const channels = [...new Set(formats.map((f) => f.channel))];
     return (
       <>
-        <PageHeader title={`Adapt "${master.headline}"`} description="Choose the channel format to write for." />
+        <PageHeader title={`Channel version of "${master.headline}"`} description="Choose the channel and format to write for." />
         {back}
         <Card className="max-w-xl">
           <form method="get" className="flex flex-col gap-4">
@@ -121,8 +121,8 @@ export default async function AdaptPage({
         title={placement(limits)}
         description={
           from
-            ? `New version of adaptation v${from.version}. Saving keeps the earlier version.`
-            : `Adapting "${master.headline}". Counts follow the platform's own rules; QA checks them again.`
+            ? `New version of channel version ${from.version}. Saving keeps the earlier one.`
+            : `Writing "${master.headline}" for this channel. Lengths follow the platform's own rules, and the checks count them again.`
         }
       />
       {back}
@@ -130,9 +130,8 @@ export default async function AdaptPage({
         <Card>
           {dropped > 0 ? (
             <div className="mb-4">
-              <InlineAlert tone="warning" title="Some media changed">
-                {dropped} of the earlier version&apos;s media are no longer the current, stored version of their asset.
-                Choose them again.
+              <InlineAlert tone="warning" title="Some pictures changed">
+                {dropped} of the earlier version&apos;s pictures have since been replaced in the media library. Choose them again.
               </InlineAlert>
             </div>
           ) : null}
@@ -147,7 +146,7 @@ export default async function AdaptPage({
           />
         </Card>
         <Card className="flex flex-col gap-2 text-[13px]">
-          <h2 className="font-medium">Format notes</h2>
+          <h2 className="font-medium">About this format</h2>
           {limits.no_limits ? <p>{limits.no_limits}</p> : null}
           {(limits.notes ?? []).map((n, i) => (
             <p key={i}>{n}</p>

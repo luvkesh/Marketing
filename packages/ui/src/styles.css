@@ -1,46 +1,61 @@
 /*
  * Design tokens (docs/UI_UX_DESIGN_SYSTEM.md §2) as CSS variables, light and dark.
  * Apps import this after `@import "tailwindcss"` and add `@source` for this package.
+ * Enter/exit animations come from tw-animate-css (MIT), as shadcn/ui uses them.
  */
+@import "tw-animate-css";
+
 :root {
   --mos-surface: #ffffff;
-  --mos-surface-muted: #f6f7f9;
+  --mos-surface-muted: #f5f6f8;
   --mos-surface-raised: #ffffff;
-  --mos-border: #e2e5ea;
-  --mos-text: #111318;
-  --mos-text-muted: #5b6270;
-  --mos-accent: #2f5bea;
-  --mos-accent-strong: #2448c4;
+  --mos-border: #e4e5ea;
+  --mos-text: #15161c;
+  --mos-text-muted: #5b5d6b;
+  --mos-accent: #4f46e5;
+  --mos-accent-strong: #4338ca;
   --mos-accent-fg: #ffffff;
-  --mos-success: #1a7f4b;
-  --mos-warning: #9a6200;
-  --mos-danger: #c42b2b;
+  /* A quiet accent wash: the selected menu item, hovered rows, chosen options. */
+  --mos-accent-soft: #eeedfc;
+  --mos-success: #11703a;
+  --mos-warning: #9c5500;
+  --mos-danger: #c42828;
   /* Text on a danger fill (destructive buttons). */
   --mos-danger-fg: #ffffff;
-  --mos-info: #2463a6;
-  --mos-focus: #2f5bea;
+  --mos-info: #1d64ad;
+  --mos-focus: #4f46e5;
   /* The single-series chart line; checked for contrast and CVD in light and dark. */
   --mos-chart-1: #2f5bea;
+  /* Elevation: three soft levels (cards, popovers, panels). */
+  --mos-shadow-xs: 0 1px 2px rgb(16 17 26 / 0.05);
+  --mos-shadow-sm: 0 1px 2px rgb(16 17 26 / 0.06), 0 1px 3px rgb(16 17 26 / 0.08);
+  --mos-shadow-md: 0 4px 12px -2px rgb(16 17 26 / 0.08), 0 2px 4px -2px rgb(16 17 26 / 0.06);
+  --mos-shadow-lg: 0 16px 40px -8px rgb(16 17 26 / 0.18), 0 6px 12px -6px rgb(16 17 26 / 0.1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --mos-surface: #0f1115;
-    --mos-surface-muted: #171a20;
-    --mos-surface-raised: #1c2027;
-    --mos-border: #2b303a;
-    --mos-text: #eceef2;
-    --mos-text-muted: #a2a9b6;
-    --mos-accent: #7d9bff;
-    --mos-accent-strong: #a3b8ff;
-    --mos-accent-fg: #0f1115;
-    --mos-success: #4cc38a;
-    --mos-warning: #e0a339;
-    --mos-danger: #ff7a7a;
-    --mos-danger-fg: #0f1115;
-    --mos-info: #6fb1f2;
-    --mos-focus: #a3b8ff;
+    --mos-surface: #0d0e12;
+    --mos-surface-muted: #131419;
+    --mos-surface-raised: #1a1b22;
+    --mos-border: #2a2c35;
+    --mos-text: #ececf1;
+    --mos-text-muted: #a1a3b1;
+    --mos-accent: #8d95ff;
+    --mos-accent-strong: #b0b5ff;
+    --mos-accent-fg: #0d0e12;
+    --mos-accent-soft: #1f2040;
+    --mos-success: #4cc88a;
+    --mos-warning: #e6a23c;
+    --mos-danger: #ff7c7c;
+    --mos-danger-fg: #0d0e12;
+    --mos-info: #6eb2f4;
+    --mos-focus: #a5abff;
     --mos-chart-1: #6b8cff;
+    --mos-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
+    --mos-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.45), 0 1px 3px rgb(0 0 0 / 0.3);
+    --mos-shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.4);
+    --mos-shadow-lg: 0 16px 40px -8px rgb(0 0 0 / 0.65), 0 6px 12px -6px rgb(0 0 0 / 0.5);
   }
 }
 
@@ -54,6 +69,7 @@
   --color-accent: var(--mos-accent);
   --color-accent-strong: var(--mos-accent-strong);
   --color-accent-fg: var(--mos-accent-fg);
+  --color-accent-soft: var(--mos-accent-soft);
   --color-success: var(--mos-success);
   --color-warning: var(--mos-warning);
   --color-danger: var(--mos-danger);
@@ -64,8 +80,15 @@
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "JetBrains Mono", monospace;
   --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --shadow-xs: var(--mos-shadow-xs);
+  --shadow-sm: var(--mos-shadow-sm);
+  --shadow-md: var(--mos-shadow-md);
+  --shadow-lg: var(--mos-shadow-lg);
+  /* Motion (150–250 ms): a quick start that settles softly. */
+  --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @layer base {

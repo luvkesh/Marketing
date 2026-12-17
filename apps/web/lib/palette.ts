@@ -52,10 +52,17 @@ export function toResults(base: string, hits: readonly SearchHit[]): PaletteResu
   return hits.map((h) => ({ ...h, href: hrefFor(base, h.kind) }));
 }
 
-/** Pages whose label contains every word typed, in navigation order; all of them when empty. */
+/**
+ * Pages whose label, or one of its other names (an earlier label, a platform's term),
+ * contains every word typed, in navigation order; all of them when empty. Pages named
+ * by their label come before pages found only by another name.
+ */
 export function matchPages(items: readonly NavItem[], query: string): NavItem[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  return items.filter((item) => words.every((w) => item.label.toLowerCase().includes(w)));
+  const has = (text: string) => words.every((w) => text.toLowerCase().includes(w));
+  const byLabel = items.filter((item) => has(item.label));
+  const byAlias = items.filter((item) => !has(item.label) && (item.aliases ?? []).some(has));
+  return [...byLabel, ...byAlias];
 }
 
 /** "⌘K" on Apple devices, "Ctrl K" elsewhere. */

@@ -5,7 +5,7 @@
 import type { components } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 
-import { words } from "./autonomy";
+import { actionName, departmentName, departmentTerm, DEPARTMENTS, words } from "./names";
 
 export type Workforce = components["schemas"]["WorkforceOut"];
 export type AgentSummary = components["schemas"]["AgentSummaryOut"];
@@ -17,23 +17,12 @@ export type Standing = components["schemas"]["EvaluationOut"]["standing"];
 export type ExecutionDetail = components["schemas"]["ExecutionDetailOut"];
 export type ModelCall = components["schemas"]["ModelCallOut"];
 
-export const DEPARTMENT_NAME: Record<string, string> = {
-  executive_strategy: "Executive strategy",
-  research: "Research and intelligence",
-  content_strategy: "Content strategy",
-  creative_production: "Creative production",
-  qa_governance: "QA and brand governance",
-  organic_social: "Organic social",
-  website_seo: "Website, SEO and owned media",
-  paid_media: "Paid media",
-  community: "Community and reputation",
-  analytics: "Analytics",
-  experimentation: "Experimentation",
-  governance: "Governance",
-};
+/** Department names in plain words; `departmentTerm` gives the marketing name. */
+export const DEPARTMENT_NAME: Record<string, string> = Object.fromEntries(
+  Object.entries(DEPARTMENTS).map(([key, d]) => [key, d.name]),
+);
 
-export const departmentName = (key: string): string =>
-  DEPARTMENT_NAME[key] ?? words(key);
+export { departmentName, departmentTerm };
 
 /** "d10.data_analyst" → "Data analyst"; "cmo.planner" → "CMO planner". */
 export function agentName(id: string): string {
@@ -53,10 +42,10 @@ export const VERSION_STATUS: Record<
 };
 
 export const RUNTIME_LABEL: Record<string, string> = {
-  llm_structured: "Model with a structured answer",
-  llm_tool_loop: "Model with read-only tools",
-  deterministic: "Code only, no model",
-  hybrid: "Code checks around a model",
+  llm_structured: "AI model that answers in a fixed format",
+  llm_tool_loop: "AI model that may look things up (read-only)",
+  deterministic: "Fixed rules in code, no AI model",
+  hybrid: "Fixed checks in code around an AI model",
 };
 
 export const STANDING: Record<
@@ -64,34 +53,34 @@ export const STANDING: Record<
   { label: string; tone: Tone; hint: string }
 > = {
   passed: {
-    label: "Passed evals",
+    label: "Passed its tests",
     tone: "success",
-    hint: "Scored at least 80% on its eval set.",
+    hint: "Scored at least 80% on its test questions.",
   },
   failed: {
-    label: "Failed evals",
+    label: "Failed its tests",
     tone: "danger",
-    hint: "Scored below 80% on its eval set.",
+    hint: "Scored below 80% on its test questions.",
   },
   outdated: {
-    label: "Evals out of date",
+    label: "Tests out of date",
     tone: "warning",
     hint: "The recorded results are for an earlier wording of this version.",
   },
   exempt: {
     label: "Not evaluated yet",
     tone: "warning",
-    hint: "Activated before evaluations could run. They run once a model provider key is set up.",
+    hint: "Switched on before its tests could run. They run once an AI model key is set up.",
   },
   missing: {
-    label: "No eval results",
+    label: "No test results",
     tone: "danger",
-    hint: "An active version needs eval results.",
+    hint: "A version in use needs test results.",
   },
   not_required: {
     label: "Not required",
     tone: "neutral",
-    hint: "Drafts and retired versions need no eval results.",
+    hint: "Drafts and retired versions need no test results.",
   },
 };
 
@@ -105,7 +94,7 @@ export type ExecutionStatus = (typeof EXECUTION_STATUSES)[number];
 
 const STATUS: Record<ExecutionStatus, { label: string; tone: Tone }> = {
   succeeded: { label: "Succeeded", tone: "success" },
-  escalated: { label: "Escalated", tone: "warning" },
+  escalated: { label: "Handed over", tone: "warning" },
   failed: { label: "Failed", tone: "danger" },
   blocked: { label: "Blocked", tone: "danger" },
 };
@@ -151,16 +140,23 @@ export function escalationLabel(target: string): string {
     : agentName(target);
 }
 
+/** An action or a pattern of them: "ads.*" reads "Every ads action". */
+const actionPattern = (pattern: string): string =>
+  pattern.endsWith(".*") ? `Every ${words(pattern.slice(0, -2)).toLowerCase()} action` : actionName(pattern);
+
 /** What agents may never ask for: ["*"] reads "Every action". */
 export const prohibitedLabel = (patterns: readonly string[]): string =>
-  patterns.includes("*") ? "Every action" : patterns.join(", ");
+  patterns.includes("*") ? "Every action" : patterns.map(actionPattern).join(", ");
 
 /** Actions a workflow may submit to the gateway for the agent; the gateway still decides. */
 export const requestedLabel = (keys: readonly string[]): string =>
-  keys.length ? keys.join(", ") : "Nothing";
+  keys.length ? keys.map(actionName).join(", ") : "Nothing";
 
-/** "Workflow", "Weekly review (workflow)" and the like, from who asked for an execution. */
+/** Who asked for an execution, in words: a person, the review steps, another agent. */
 export function requesterLabel(type: string, ref: string | null): string {
+  if (type === "user") return "A person";
+  if (type === "workflow") return "Review steps";
+  if (type === "agent" && ref) return agentName(ref.split("@")[0]!);
   const kind = words(type);
   return ref ? `${kind}: ${ref}` : kind;
 }
@@ -186,7 +182,7 @@ export function handovers(escalation: AgentVersion["escalation"]): [string, stri
   const found: [string, string | null][] = [
     ["Invalid answer", escalation.on_invalid_output],
     ["Unsure", escalation.on_low_confidence],
-    ["Policy flag", escalation.on_policy_flag],
+    ["A rule flags it", escalation.on_policy_flag],
   ];
   return found.flatMap(([when, target]) => (target ? [[when, escalationLabel(target)] as [string, string]] : []));
 }

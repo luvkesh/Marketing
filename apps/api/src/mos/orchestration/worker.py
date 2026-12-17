@@ -33,8 +33,11 @@ from mos.orchestration.activities import (
     AdDecisionActivities,
     AdDecisionCheckActivities,
     AdOutcomesActivities,
+    AdReviewActivities,
     AgentActivities,
     ApprovalActivities,
+    AssistantActivities,
+    AssistantTurnActivities,
     AuditActivities,
     BudgetStopActivities,
     CampaignPauseActivities,
@@ -58,6 +61,7 @@ from mos.orchestration.activities import (
     ReplyCheckActivities,
     ResearchQuestionActivities,
     ReviewActivities,
+    ScheduledTaskActivities,
     SeoSuggestionActivities,
     SiteAuditActivities,
     SiteChangeActivities,
@@ -78,8 +82,10 @@ from mos.orchestration.workflows import (
     AdCampaignWorkflow,
     AdDecisionWorkflow,
     AdOutcomesWorkflow,
+    AdReviewWorkflow,
     AgentTaskWorkflow,
     ApprovalWaitWorkflow,
+    AssistantTurnWorkflow,
     AuditChainVerifyWorkflow,
     AuditRetentionWorkflow,
     BudgetStopWorkflow,
@@ -97,6 +103,7 @@ from mos.orchestration.workflows import (
     PublishWorkflow,
     ReplyWorkflow,
     ResearchQuestionWorkflow,
+    ScheduledTasksWorkflow,
     SeoSuggestionWorkflow,
     SignInReleaseWorkflow,
     SiteAuditWorkflow,
@@ -158,6 +165,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         productions = ContentProductionActivities(deps.maker)
         adapting = AdaptationProductionActivities(deps.maker)
         questions = ResearchQuestionActivities(deps.maker)
+        turns = AssistantTurnActivities(deps.maker)
         suggestions = OpportunitySuggestionActivities(deps.maker)
         drafts = ProfileDraftActivities(deps.maker)
         publish_checks = PublishCheckActivities(deps.maker)
@@ -167,12 +175,14 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         campaign_checks = EmailCampaignCheckActivities(deps.maker)
         triages = CommunityTriageActivities(deps.maker)
         seo_runs = SeoSuggestionActivities(deps.maker)
+        ad_reviews = AdReviewActivities(deps.maker)
         template_checks = WhatsAppTemplateCheckActivities(deps.maker)
         broadcast_checks = WhatsAppBroadcastCheckActivities(deps.maker)
         launch_checks = AdCampaignCheckActivities(deps.maker)
         decision_checks = AdDecisionCheckActivities(deps.maker)
         outcomes = AdOutcomesActivities(deps.maker)
         spend_checks = SpendCheckActivities(deps.maker)
+        scheduled = ScheduledTaskActivities(deps.maker)
         workflows: list[type] = [
             AccountSyncWorkflow,
             IntegrationSyncWorkflow,
@@ -192,6 +202,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             ContentProductionWorkflow,
             AdaptationProductionWorkflow,
             ResearchQuestionWorkflow,
+            AssistantTurnWorkflow,
             OpportunitySuggestionWorkflow,
             ProfileDraftWorkflow,
             PublishWorkflow,
@@ -201,6 +212,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             EmailCampaignWorkflow,
             CommunityTriageWorkflow,
             SeoSuggestionWorkflow,
+            AdReviewWorkflow,
             WhatsAppTemplateWorkflow,
             WhatsAppBroadcastWorkflow,
             AdCampaignWorkflow,
@@ -209,6 +221,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             SpendCheckWorkflow,
             BudgetStopWorkflow,
             CampaignPauseWorkflow,
+            ScheduledTasksWorkflow,
         ]
         return workflows, [
             review.prepare,
@@ -245,6 +258,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             questions.prepare,
             questions.record,
             questions.fail,
+            turns.fail,
             suggestions.prepare,
             suggestions.record,
             suggestions.fail,
@@ -254,6 +268,9 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             seo_runs.prepare,
             seo_runs.record,
             seo_runs.fail,
+            ad_reviews.prepare,
+            ad_reviews.record,
+            ad_reviews.fail,
             drafts.prepare,
             drafts.record,
             drafts.fail,
@@ -269,14 +286,20 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             outcomes.evaluate,
             spend_checks.run,
             spend_checks.budgets,
+            scheduled.due,
+            scheduled.claim,
+            scheduled.run,
+            scheduled.fail,
         ]
     if pool == "agents":
         if deps.agents is None:
             raise ValueError("the agents pool needs the model gateway and an embedder")
         agents = AgentActivities(deps.maker, deps.agents)
+        assistant = AssistantActivities(deps.maker, deps.agents)
         if deps.agent_backoff is not None:
             agents.backoff = deps.agent_backoff
-        return [], [agents.run_task]
+            assistant.backoff = deps.agent_backoff(1)
+        return [], [agents.run_task, assistant.run_turn]
     sync = SyncActivities(deps.maker, deps.store, deps.limiter, deps.credentials)
     release = ReleaseActivities(deps.maker, deps.credentials)
     pages = CaptureActivities(deps.maker, deps.store, deps.fetcher)

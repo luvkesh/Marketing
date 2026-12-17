@@ -43,7 +43,7 @@ describe("policy rules", () => {
         { action_types: ["content.publish"], departments: ["organic_social"], channels: ["instagram"], brand_ids: ["b-1", "b-9"] },
         names,
       ),
-    ).toBe("content.publish · Organic social · instagram · Main, another brand");
+    ).toBe("Publish content · Social posts · instagram · Main, another brand");
     expect(daysLabel([7, 1, 2, 3, 4, 5, 6])).toBe("every day");
     expect(daysLabel([1, 3, 6])).toBe("Mon, Wed, Sat");
     expect(daysLabel([6, 7])).toBe("Sat, Sun");

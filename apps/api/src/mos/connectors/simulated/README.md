@@ -230,3 +230,40 @@ the ad account's, in Asia/Kolkata; the account's currency is the integration acc
   RESOURCE_EXHAUSTED); `:lost` makes the campaign and loses the answer, so `find_made`
   must find it (by its tag) before another is made; `discrepancy()` adds to what the
   platform reports for a day, for reconciliation tests (7.5.1).
+
+## Discovery twins (`simulated_reddit`, `simulated_discord`, `simulated_stackexchange`, `simulated_hackernews`, `simulated_web`; backlog 6.8)
+
+`discovery.py` adds one read-only twin per platform a brand's community can be on
+(`mos.connectors.discovery`). They serve only `demo` sources and make no network calls.
+`find` returns, for each search term and day since the time asked, none to two threads
+drawn from the source's place, the term and the day (so a second read returns the same
+threads): questions about the term, threads that only mention it, and one unrelated thread a
+day. Ids are `sim…`, authors `simu_…`, links `https://simulated.invalid/<platform>/…`.
+Engagement is a score and a comment count. What a live reader needs from the owner is in
+each twin's `needs`: Reddit's approval of the brand's app; the brand's Discord app with the
+Message Content intent, installed by each server; an optional Stack Exchange key; a web
+search API (OD-04).
+
+Hacker News stays a twin for now: its search API's documentation page
+(https://hn.algolia.com/api, tried 2026-12-17) renders only with JavaScript and the host is
+not reachable from the build environment, so no live reader was written from second-hand
+summaries. To build it, read that page and record the endpoints and fields here.
+
+## Community posting twins (`simulated_reddit`, `simulated_discord`; backlog 6.8.4)
+
+`community_posting.py`: the brand's Reddit account (of an approved app) and its Discord app
+in a server that installed it, under the channel keys `reddit` and `discord`. Demo accounts
+only, no network. Action `community.external_reply` with payload `{reply_id, thread_ref,
+place, text}` posts one reply; a second send with the same `reply_id` returns the same
+reply (the twin finds it by id, as the real connectors will have to by reading the thread),
+so an attempt after a lost answer posts nothing new. Refused: empty text, longer than the
+platform takes (Reddit 10,000, Discord 2,000 characters), `"simulate": "fail"`;
+`"simulate": "unknown"` posts and loses the answer. `verify_execution` reads the reply back
+and gives its address (`https://simulated.invalid/reddit/r/<sub>/comments/<thread>/_/<id>`).
+`replies()` and `reply_text()` let tests count and read them.
+
+Reply numbers (backlog 6.8.5): resource `reply_metrics` on the posting twins reports each
+reply the account made up to the window's end with its lifetime numbers as of that day
+(grain `lifetime`, entity `community_reply`, the twin's reply id): Reddit `reply_score` and
+`reply_answers`, Discord `reply_score` (reactions) only. Numbers grow with the reply's age
+for a week and come from its id, so a window reads the same numbers again.

@@ -1,0 +1,103 @@
+import { Badge, Button, cn, PageHeader } from "@mos/ui";
+import { Plus } from "lucide-react";
+import Link from "next/link";
+
+import { AskConversation } from "@/components/assistant-chat";
+import { api, data } from "@/lib/api";
+import { conversationDay } from "@/lib/assistant";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Ask: the person's own conversations with the assistant about this brand (nobody else sees
+ * them), with the chat that the top bar's panel also shows.
+ */
+export default async function AskPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ org: string; brand: string }>;
+  searchParams: Promise<{ c?: string | string[] }>;
+}) {
+  const { org, brand } = await params;
+  const { c } = await searchParams;
+  const base = `/o/${org}/b/${brand}`;
+  const here = `${base}/ask`;
+  const client = await api(here);
+  const chosen = typeof c === "string" && UUID.test(c) ? c : null;
+  const scope = { org_id: org, brand_id: brand };
+  const [organization, conversations, conversation] = await Promise.all([
+    client.GET("/api/v1/orgs/{org_id}", { params: { path: { org_id: org } } }).then((r) => data(r, here)),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assistant/conversations", {
+        params: { path: scope, query: { limit: 50 } },
+      })
+      .then((r) => data(r, here)),
+    chosen
+      ? client
+          .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assistant/conversations/{conversation_id}", {
+            params: { path: { ...scope, conversation_id: chosen } },
+          })
+          .then((r) => data(r, here))
+      : Promise.resolve(null),
+  ]);
+
+  return (
+    <>
+      <PageHeader
+        title="Ask"
+        description="Ask about your results, find any page, or pass a request to the AI team. Nothing is done until you confirm it. Only you see your conversations."
+        actions={
+          <>
+            {organization.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
+            {conversation ? (
+              <Button asChild variant="secondary" size="sm">
+                <Link href={here}>
+                  <Plus aria-hidden="true" />
+                  New conversation
+                </Link>
+              </Button>
+            ) : null}
+          </>
+        }
+      />
+      <div className="grid gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
+        <nav aria-label="Your conversations" className="min-w-0">
+          <h2 className="mb-2 text-[13px] font-medium text-fg-muted">Your conversations</h2>
+          {conversations.length ? (
+            <ul className="flex flex-col gap-1">
+              {conversations.map((item) => {
+                const current = item.id === conversation?.id;
+                return (
+                  <li key={item.id}>
+                    <Link
+                      href={`${here}?c=${item.id}`}
+                      aria-current={current ? "page" : undefined}
+                      className={cn(
+                        "block rounded-md px-3 py-2 text-sm transition-colors duration-150 ease-soft",
+                        current ? "bg-accent-soft text-fg" : "hover:bg-surface-muted",
+                      )}
+                    >
+                      <span className="block truncate font-medium">{item.title}</span>
+                      <span className="block text-[12px] text-fg-muted">
+                        {conversationDay(item.last_message_at ?? item.created_at)}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="text-sm text-fg-muted">No conversations yet. Your first question starts one.</p>
+          )}
+        </nav>
+        <section
+          aria-label={conversation ? conversation.title : "New conversation"}
+          className="flex h-[calc(100dvh-15rem)] min-h-[28rem] flex-col overflow-hidden rounded-lg border border-border bg-surface-raised shadow-xs"
+        >
+          <AskConversation base={base} org={org} brand={brand} initial={conversation} />
+        </section>
+      </div>
+    </>
+  );
+}

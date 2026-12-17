@@ -1,4 +1,4 @@
-import { Badge, Card, cn, EmptyState, PageHeader } from "@mos/ui";
+import { Badge, Card, cn, Disclosure, EmptyState, PageHeader, Tabs, TabsContent, TabsList, TabsTrigger } from "@mos/ui";
 import Link from "next/link";
 
 import { api, data } from "@/lib/api";
@@ -29,6 +29,14 @@ const when = (iso: string) =>
   new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 const list = (items: readonly string[]) =>
   items.length ? items.join(", ") : "None";
+
+/** When a filter finds no runs, in words. */
+const NONE_WITH: Record<string, string> = {
+  succeeded: "No runs succeeded",
+  escalated: "No runs were handed over",
+  failed: "No runs failed",
+  blocked: "No runs were blocked",
+};
 
 export default async function Agent({
   params,
@@ -62,13 +70,19 @@ export default async function Agent({
     <>
       <p className="mb-2 text-sm">
         <Link className="underline" href={`${brandBase}/workforce`}>
-          AI workforce
+          AI team
         </Link>{" "}
-        / {detail.department_code} {departmentName(detail.department)}
+        / {departmentName(detail.department)}
       </p>
       <PageHeader title={name} description={shown?.role ?? ""} />
-      <div className="grid gap-6 xl:grid-cols-[1fr_26rem]">
-        <div className="flex flex-col gap-4">
+      <Tabs defaultValue="overview">
+        <TabsList aria-label="About this AI helper">
+          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="what">What it does</TabsTrigger>
+          <TabsTrigger value="versions">Versions and tests</TabsTrigger>
+          {shown ? <TabsTrigger value="instructions">Instructions</TabsTrigger> : null}
+        </TabsList>
+        <TabsContent value="overview" className="flex flex-col gap-4">
           <Card
             role="region"
             aria-label="Activity"
@@ -81,7 +95,7 @@ export default async function Agent({
               <p className="font-medium">{activityLabel(detail.activity)}</p>
             </div>
             <div>
-              <p className="text-[13px] text-fg-muted">Model spend</p>
+              <p className="text-[13px] text-fg-muted">AI cost</p>
               <p className="font-medium">
                 {spendLabel(detail.activity.cost_nanos)}
               </p>
@@ -97,12 +111,12 @@ export default async function Agent({
           </Card>
           <Card
             role="region"
-            aria-label="Executions"
+            aria-label="Recent runs"
             className="flex flex-col gap-3 overflow-x-auto"
           >
-            <h2 className="font-medium">Executions</h2>
+            <h2 className="font-medium">Recent runs</h2>
             <nav
-              aria-label="Filter executions"
+              aria-label="Filter runs"
               className="flex flex-wrap gap-2 text-sm"
             >
               {[null, ...EXECUTION_STATUSES].map((s) => (
@@ -111,10 +125,10 @@ export default async function Agent({
                   href={s ? `${base}?status=${s}` : base}
                   aria-current={s === status ? "page" : undefined}
                   className={cn(
-                    "rounded-md border border-border px-3 py-1",
+                    "rounded-md border border-border px-3 py-1 transition-colors duration-150",
                     s === status
                       ? "bg-surface-muted font-medium"
-                      : "text-fg-muted",
+                      : "text-fg-muted hover:text-fg",
                   )}
                 >
                   {s ? statusLabel(s) : "All"}
@@ -125,11 +139,11 @@ export default async function Agent({
               <EmptyState
                 title={
                   status
-                    ? `No ${statusLabel(status).toLowerCase()} executions`
-                    : "No executions for this brand yet"
+                    ? (NONE_WITH[status] ?? `No ${statusLabel(status).toLowerCase()} runs`)
+                    : "No runs for this brand yet"
                 }
               >
-                Agents run when a workflow gives them a task.
+                It runs when a review step gives it a task.
               </EmptyState>
             ) : (
               <table className="w-full text-sm">
@@ -137,7 +151,7 @@ export default async function Agent({
                   <tr>
                     <th className="py-2 pr-3 font-medium">When</th>
                     <th className="py-2 pr-3 font-medium">Outcome</th>
-                    <th className="py-2 pr-3 font-medium">Cost</th>
+                    <th className="py-2 pr-3 font-medium">AI cost</th>
                     <th className="py-2 pr-3 font-medium">Took</th>
                     <th className="py-2 pr-3 font-medium">For</th>
                   </tr>
@@ -149,7 +163,7 @@ export default async function Agent({
                         <Link className="underline" href={`${base}/runs/${e.id}`}>
                           {when(e.created_at)}
                         </Link>
-                        <span className="block font-mono text-[12px] text-fg-muted">
+                        <span className="block text-[12px] text-fg-muted">
                           version {e.agent_version}
                         </span>
                       </td>
@@ -179,7 +193,7 @@ export default async function Agent({
                         {durationLabel(e.latency_ms)}
                         <span className="block text-[12px] text-fg-muted">
                           {e.steps} step{e.steps === 1 ? "" : "s"},{" "}
-                          {e.tool_calls} tool call
+                          {e.tool_calls} look-up
                           {e.tool_calls === 1 ? "" : "s"}
                         </span>
                       </td>
@@ -207,41 +221,21 @@ export default async function Agent({
               The latest 50, newest first, whatever their age.
             </p>
           </Card>
-          {shown ? (
-            <Card
-              role="region"
-              aria-label="Instructions"
-              className="flex flex-col gap-2"
-            >
-              <h2 className="font-medium">
-                Instructions (version {shown.version})
-              </h2>
-              <p className="text-[13px] text-fg-muted">
-                What the agent is told on every run. Changing them makes a new
-                version, which must pass its evals first.
-              </p>
-              <div className="flex max-h-96 flex-col gap-2 overflow-auto rounded-md border border-border bg-surface-muted p-3 text-[13px]">
-                {paragraphs(shown.instructions).map((p) => (
-                  <p key={p}>{p}</p>
-                ))}
-              </div>
-            </Card>
-          ) : null}
-        </div>
-        <div className="flex flex-col gap-4">
+        </TabsContent>
+        <TabsContent value="what">
           {shown ? (
             <Card
               role="region"
               aria-label="Definition"
-              className="flex flex-col gap-3"
+              className="flex max-w-3xl flex-col gap-3"
             >
               <h2 className="font-medium">
-                Definition{" "}
+                What it does{" "}
                 <span className="font-mono text-[12px] text-fg-muted">
                   {detail.id}@{shown.version}
                 </span>
               </h2>
-              <dl className="grid gap-x-3 gap-y-2 text-[13px] sm:grid-cols-[8rem_1fr]">
+              <dl className="grid gap-x-3 gap-y-2 text-[13px] sm:grid-cols-[9rem_1fr]">
                 <dt className="text-fg-muted">Responsibilities</dt>
                 <dd>
                   <ul className="list-disc pl-4">
@@ -249,21 +243,6 @@ export default async function Agent({
                       <li key={r}>{r}</li>
                     ))}
                   </ul>
-                </dd>
-                <dt className="text-fg-muted">Works as</dt>
-                <dd>
-                  {RUNTIME_LABEL[shown.runtime_template] ??
-                    shown.runtime_template}
-                </dd>
-                <dt className="text-fg-muted">Model route</dt>
-                <dd className="font-mono text-[12px]">{shown.task_type}</dd>
-                <dt className="text-fg-muted">Reads</dt>
-                <dd>
-                  {list(shown.memory_scopes.map((s) => s.replaceAll("_", " ")))}
-                </dd>
-                <dt className="text-fg-muted">Tools</dt>
-                <dd className="font-mono text-[12px]">
-                  {list(shown.tools_allowed)}
                 </dd>
                 <dt className="text-fg-muted">May ask for</dt>
                 <dd>{requestedLabel(shown.actions_requested)}</dd>
@@ -292,23 +271,46 @@ export default async function Agent({
                     ),
                   )}
                 </dd>
-                <dt className="text-fg-muted">Contracts</dt>
-                <dd className="font-mono text-[12px]">
-                  {shown.input_contract} → {shown.output_contract}
-                </dd>
               </dl>
+              <Disclosure label="Show technical details" openLabel="Hide technical details">
+                <dl className="grid gap-x-3 gap-y-2 text-[13px] sm:grid-cols-[9rem_1fr]">
+                  <dt className="text-fg-muted">Works as</dt>
+                  <dd>
+                    {RUNTIME_LABEL[shown.runtime_template] ??
+                      shown.runtime_template}
+                  </dd>
+                  <dt className="text-fg-muted">Model route</dt>
+                  <dd className="font-mono text-[12px]">{shown.task_type}</dd>
+                  <dt className="text-fg-muted">Reads</dt>
+                  <dd>
+                    {list(shown.memory_scopes.map((s) => s.replaceAll("_", " ")))}
+                  </dd>
+                  <dt className="text-fg-muted">Read-only tools</dt>
+                  <dd className="font-mono text-[12px]">
+                    {list(shown.tools_allowed)}
+                  </dd>
+                  <dt className="text-fg-muted">Contracts</dt>
+                  <dd className="font-mono text-[12px]">
+                    {shown.input_contract} → {shown.output_contract}
+                  </dd>
+                </dl>
+              </Disclosure>
             </Card>
-          ) : null}
+          ) : (
+            <EmptyState title="No version to describe yet" />
+          )}
+        </TabsContent>
+        <TabsContent value="versions">
           <Card
             role="region"
             aria-label="Versions"
-            className="flex flex-col gap-3"
+            className="flex max-w-3xl flex-col gap-3"
           >
-            <h2 className="font-medium">Versions and evals</h2>
+            <h2 className="font-medium">Versions and tests</h2>
             <p className="text-[13px] text-fg-muted">
               {detail.eval_set
-                ? `Eval set: ${detail.eval_set.cases} cases, ${detail.eval_set.adversarial} adversarial. A version goes live only after scoring at least 80% and no lower than the one before.`
-                : "No eval set yet."}
+                ? `Test set: ${detail.eval_set.cases} questions, ${detail.eval_set.adversarial} of them tricky on purpose. A version is used only after scoring at least 80% and no lower than the one before.`
+                : "No test set yet."}
             </p>
             <ul className="flex flex-col gap-2">
               {detail.versions.map((v) => {
@@ -328,7 +330,7 @@ export default async function Agent({
                     </div>
                     <p className="text-fg-muted">
                       {v.evaluation.score !== null
-                        ? `Scored ${Math.round(v.evaluation.score * 100)}% on ${v.evaluation.cases ?? 0} cases${v.evaluation.run_on ? ` on ${v.evaluation.run_on}` : ""}${v.evaluation.baseline && v.evaluation.baseline_score !== null ? `; ${v.evaluation.baseline} scored ${Math.round(v.evaluation.baseline_score * 100)}%` : ""}.`
+                        ? `Scored ${Math.round(v.evaluation.score * 100)}% on ${v.evaluation.cases ?? 0} questions${v.evaluation.run_on ? ` on ${v.evaluation.run_on}` : ""}${v.evaluation.baseline && v.evaluation.baseline_score !== null ? `; ${v.evaluation.baseline} scored ${Math.round(v.evaluation.baseline_score * 100)}%` : ""}.`
                         : standing.hint}
                     </p>
                     <p className="font-mono text-[11px] text-fg-muted">
@@ -339,8 +341,30 @@ export default async function Agent({
               })}
             </ul>
           </Card>
-        </div>
-      </div>
+        </TabsContent>
+        {shown ? (
+          <TabsContent value="instructions">
+            <Card
+              role="region"
+              aria-label="Instructions"
+              className="flex max-w-3xl flex-col gap-2"
+            >
+              <h2 className="font-medium">
+                Instructions (version {shown.version})
+              </h2>
+              <p className="text-[13px] text-fg-muted">
+                What it is told on every run. Changing them makes a new
+                version, which must pass its tests first.
+              </p>
+              <div className="flex max-h-[32rem] flex-col gap-2 overflow-auto rounded-md border border-border bg-surface-muted p-3 text-[13px]">
+                {paragraphs(shown.instructions).map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </div>
+            </Card>
+          </TabsContent>
+        ) : null}
+      </Tabs>
     </>
   );
 }

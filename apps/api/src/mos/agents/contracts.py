@@ -2,10 +2,10 @@
 agent version uses it; a new shape is a new contract version."""
 
 from datetime import date, datetime
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Confidence = Literal["low", "medium", "high"]
 
@@ -665,6 +665,189 @@ class SeoProposals(_Contract):
     confidence: Confidence
 
 
+# --- d8.media_buyer (backlog 7.4.4) ---------------------------------------------------------
+
+MediaKind = Literal["pause", "resume", "budget_change"]
+
+
+class MediaCampaign(_Contract):
+    """A running campaign as it was when a person asked; spend, KPIs, earlier decisions and
+    budgets are read with the agent's tools."""
+
+    ref: str = Field(pattern=r"^ad_campaign:[0-9a-f-]{36}$")
+    name: str = Field(min_length=1, max_length=200)
+    channel: str = Field(max_length=40)
+    objective: str = Field(max_length=60)
+    hypothesis: str = Field(max_length=2_000)
+    status: Literal["active", "paused"]
+    # While the platform learns, only a pause or a resume is allowed.
+    learning: bool
+    budget_kind: Literal["daily", "lifetime"]
+    budget_minor: int = Field(gt=0)
+    currency: str = Field(pattern=r"^[A-Z]{3}$")
+    first_day: date
+    last_day: date
+    # The ad account's today, in its time zone.
+    today: date
+    kpi_key: str = Field(max_length=80)
+    # KPIs the product can judge an outcome on from the platform's numbers.
+    kpis: list[str] = Field(min_length=1, max_length=20)
+
+
+class MediaReviewRequest(_Contract):
+    brand_name: str = Field(min_length=1, max_length=200)
+    campaigns: list[MediaCampaign] = Field(min_length=1, max_length=10)
+    # The routine limit on a budget change, in percent of the current budget; a larger
+    # proposal is flagged for the person who decides.
+    max_change_percent: int = Field(ge=1, le=100)
+
+
+class ProposedOutcome(_Contract):
+    kpi_key: str = Field(min_length=1, max_length=80)
+    direction: Literal["increase", "decrease", "at_most", "at_least"]
+    change_percent: int | None = Field(default=None, ge=1, le=1000)
+    target: str | None = Field(default=None, pattern=r"^-?[0-9]{1,15}(\.[0-9]{1,6})?$")
+    within_days: int = Field(ge=1, le=90)
+
+    @model_validator(mode="after")
+    def _measure(self) -> Self:
+        relative = self.direction in ("increase", "decrease")
+        if relative and (self.change_percent is None or self.target is not None):
+            raise ValueError("an increase or decrease gives change_percent, not a target")
+        if not relative and (self.target is None or self.change_percent is not None):
+            raise ValueError("at_most and at_least give a target, not change_percent")
+        return self
+
+
+class ProposedDecision(_Contract):
+    """A decision for a person to approve or reject; the agent never asks for it itself."""
+
+    campaign_ref: str = Field(min_length=1, max_length=60)
+    kind: MediaKind
+    # A budget change only: the new budget, of the campaign's kind, in minor units.
+    budget_minor: int | None = Field(default=None, gt=0, le=10**15)
+    rationale: str = Field(min_length=10, max_length=600)
+    # What it rests on, as the tools showed it (spend:, observation:, ad_campaign:, kpi:).
+    data_refs: list[str] = Field(min_length=1, max_length=10)
+    expected_outcome: ProposedOutcome
+    confidence: Confidence
+
+
+class MediaDecisionProposals(_Contract):
+    proposals: list[ProposedDecision] = Field(default_factory=list, max_length=10)
+    gaps: list[str] = Field(default_factory=list, max_length=5)
+    confidence: Confidence
+
+
+# --- d5.community_writer (backlog 6.8.3) -------------------------------------------------------
+
+
+class WriterClaim(_Contract):
+    ref: str = Field(min_length=1, max_length=64)
+    text: str = Field(min_length=1, max_length=2_000)
+
+
+class ExternalThread(_Contract):
+    platform: str = Field(max_length=20)
+    title: str = Field(max_length=500)
+    text: str = Field(min_length=1, max_length=20_000)
+
+
+class ExternalReplyRequest(_Contract):
+    brand_name: str = Field(min_length=1, max_length=200)
+    language: str = Field(min_length=2, max_length=35)
+    thread: ExternalThread
+    # The community's rules as a person entered them.
+    links_allowed: bool
+    rules_note: str | None = Field(default=None, max_length=2_000)
+    reply_limit: int = Field(ge=1, le=40_000)
+    # The brand's approved claims the reply may use, and only those.
+    claims: list[WriterClaim] = Field(default_factory=list, max_length=30)
+
+
+class ExternalReplyDraft(_Contract):
+    # None when the brand has nothing helpful to add; ``skip_reason`` says why.
+    reply: str | None = Field(default=None, max_length=40_000)
+    skip_reason: str | None = Field(default=None, max_length=500)
+    claim_refs: list[str] = Field(default_factory=list, max_length=30)
+    confidence: Confidence
+    rationale: str = Field(min_length=3, max_length=500)
+
+
+# --- d0.assistant (the in-app assistant) -----------------------------------------------------
+
+
+class AssistantTurn(_Contract):
+    """An earlier message of the conversation, oldest first."""
+
+    role: Literal["person", "assistant"]
+    text: str = Field(min_length=1, max_length=4_000)
+
+
+class AssistantPage(_Contract):
+    """A page of the app the person's role can open (``mos.assistant.destinations``)."""
+
+    key: str = Field(min_length=1, max_length=80)
+    description: str = Field(min_length=1, max_length=400)
+    # It can show one record (a budget, a campaign) by id.
+    record: bool = False
+
+
+class AssistantArgument(_Contract):
+    name: str = Field(min_length=1, max_length=40)
+    takes: str = Field(min_length=1, max_length=200)
+
+
+class AssistantOffer(_Contract):
+    """Something the person may confirm in the chat (``mos.assistant.actions``)."""
+
+    key: str = Field(min_length=1, max_length=60)
+    description: str = Field(min_length=1, max_length=400)
+    arguments: list[AssistantArgument] = Field(default_factory=list, max_length=6)
+
+
+class AssistantTurnRequest(_Contract):
+    message: str = Field(min_length=1, max_length=2_000)
+    # The page path the person is on, such as "budgets" or "website/<site id>/seo".
+    page: str | None = Field(default=None, max_length=200)
+    history: list[AssistantTurn] = Field(default_factory=list, max_length=10)
+    role: str = Field(min_length=1, max_length=20)
+    brand_name: str = Field(min_length=1, max_length=200)
+    today: date
+    pages: list[AssistantPage] = Field(min_length=1, max_length=80)
+    actions: list[AssistantOffer] = Field(default_factory=list, max_length=20)
+
+
+class AssistantDestination(_Contract):
+    key: str = Field(min_length=1, max_length=80)
+    record_id: str | None = Field(default=None, max_length=100)
+
+
+class AssistantArg(_Contract):
+    name: str = Field(min_length=1, max_length=40)
+    value: str = Field(max_length=500)
+
+
+class AssistantProposal(_Contract):
+    """An offer from the request's actions, with its arguments as text. Code checks them and
+    writes the summary the person confirms."""
+
+    action: str = Field(min_length=1, max_length=60)
+    args: list[AssistantArg] = Field(default_factory=list, max_length=6)
+    summary: str = Field(min_length=3, max_length=200)
+
+
+class AssistantReply(_Contract):
+    """Plain words for a business owner; at most one page to open and three offers. Every
+    figure in ``text`` must be in what the tools showed (the reply's numbers guard)."""
+
+    text: str = Field(min_length=1, max_length=2_000)
+    destination: AssistantDestination | None = None
+    proposals: list[AssistantProposal] = Field(default_factory=list, max_length=3)
+    # What the reply rests on, as the tools named it ("finding:<id>", "kpi:ctr@1").
+    source_refs: list[str] = Field(default_factory=list, max_length=20)
+
+
 CONTRACTS: dict[str, type[BaseModel]] = {
     "data_analyst.request@1": AnalysisRequest,
     "data_analyst.narrative@1": AnalysisNarrative,
@@ -690,4 +873,10 @@ CONTRACTS: dict[str, type[BaseModel]] = {
     "community.triage@1": CommunityTriage,
     "website.seo_request@1": SeoRequest,
     "website.seo_proposals@1": SeoProposals,
+    "paid_media.review_request@1": MediaReviewRequest,
+    "paid_media.decision_proposals@1": MediaDecisionProposals,
+    "community.external_reply_request@1": ExternalReplyRequest,
+    "community.external_reply@1": ExternalReplyDraft,
+    "assistant.turn_request@1": AssistantTurnRequest,
+    "assistant.reply@1": AssistantReply,
 }

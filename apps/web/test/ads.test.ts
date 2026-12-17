@@ -55,9 +55,11 @@ describe("ads", () => {
     expect(budgetLine({ budget_kind: "daily", budget_minor: 200_000, currency: "INR" })).toBe("₹2,000.00 a day");
     expect(budgetLine({ budget_kind: "lifetime", budget_minor: 2_000_000, currency: "INR" })).toBe("₹20,000.00 in total");
     expect(expectedLine({ kpi_key: "cpc", direction: "decrease", change_percent: 20, within_days: 7 })).toBe(
-      "CPC goes down by 20% within 7 days",
+      "Cost per click goes down by 20% within 7 days",
     );
-    expect(expectedLine({ kpi_key: "ctr", direction: "at_least", target: "1.5", within_days: 1 })).toBe("CTR is at least 1.5 within 1 day");
+    expect(expectedLine({ kpi_key: "ctr", direction: "at_least", target: "1.5", within_days: 1 })).toBe("Click rate is at least 1.5 within 1 day");
+    // A key with no plain name keeps the registry key, as before.
+    expect(expectedLine({ kpi_key: "xyz", direction: "at_most", target: "2", within_days: 3 })).toBe("XYZ is at most 2 within 3 days");
   });
 
   it("shows what happened, or why it is unavailable", () => {
@@ -70,9 +72,9 @@ describe("ads", () => {
         met: true,
         classification: "calculated",
       }),
-    ).toEqual({ text: "0.95 (was 1.20, -20.83%): met, calculated", tone: "success" });
+    ).toEqual({ text: "0.95 (was 1.20, -20.83%): achieved, calculated", tone: "success" });
     expect(observedLine({ after: { value: "14.00" }, met: false, classification: "calculated" })).toEqual({
-      text: "14.00: not met, calculated",
+      text: "14.00: not achieved, calculated",
       tone: "danger",
     });
     expect(observedLine({ after: { value: null, reason: "no spend read" }, met: null, reason: null })?.text).toBe(
@@ -267,7 +269,7 @@ describe("spend checks", () => {
 
   it("says what a day reported, was allowed and spent past it, by campaign", () => {
     expect(spendCheckLine(day)).toBe("₹4,100.00 reported, ₹2,500.00 allowed: ₹1,600.00 over");
-    expect(overCampaigns(day)).toEqual(["120: ₹1,600.00 over", "122: ₹70.00 over (never reserved here: made on the platform)"]);
+    expect(overCampaigns(day)).toEqual(["120: ₹1,600.00 over", "122: ₹70.00 over (made on the platform itself, so nothing was set aside for it here)"]);
   });
 
   it("puts open alerts first on the home page, three at most", () => {

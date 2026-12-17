@@ -48,10 +48,19 @@ and fits the field's limit, and cites only evidence it was given (the page's or 
 site's). A percentage, multiplier or price in a new value that the page does not already
 state blocks the proposal (the page would make a claim nobody checked); any other number in
 a value or the rationale that neither the page nor the evidence contains is flagged.
+
+The assistant's numbers guard (``assistant.reply@1``): every number in the reply's text must
+be one the tools showed the agent in the same execution (the runtime passes what they said
+as ``said``; formatting aside, "1,250" equals "1250.00"), one in the catalogue text of the
+request (pages and actions, written in code), or a part of today's date. Anything else
+blocks the reply: the person is told an answer had a number that could not be checked,
+never shown the model's text. A record id in the destination, and an id in a proposal's
+arguments, that the tools never showed (nor the person's page or messages) is flagged; the
+assistant drops it. Numbers written as words are not caught.
 """
 
 import re
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import asdict, dataclass
 from datetime import date
 from decimal import Decimal, InvalidOperation
@@ -67,15 +76,21 @@ from mos.agents.contracts import (
     AdaptText,
     AnalysisNarrative,
     AnalysisRequest,
+    AssistantReply,
+    AssistantTurnRequest,
     BrandProfileProposals,
     BrandProfileRequest,
     BrandReview,
     CalculationSummary,
     CommunityTriage,
     CopyRequest,
+    ExternalReplyDraft,
+    ExternalReplyRequest,
     KeywordClusters,
     KeywordRequest,
     MasterCopy,
+    MediaDecisionProposals,
+    MediaReviewRequest,
     MonthlyPlan,
     MonthlyPlanRequest,
     OpportunityCandidates,
@@ -89,6 +104,7 @@ from mos.agents.contracts import (
 )
 from mos.agents.hybrid import figure_spans, normal, unapproved_figures
 from mos.agents.registry import registry
+from mos.core.disclosure import has_disclosure, links
 from mos.core.text_length import hashtags, length, mentions, youtube_tags_length
 
 VERSION: Final = 1
@@ -112,14 +128,24 @@ class Issue:
 
 # (output, input, refs of what the agent's tools showed it) -> issues
 Check = Callable[[BaseModel, BaseModel, frozenset[str]], list[Issue]]
+# The same, with the text the tools answered (checks that look for figures in it).
+SaidCheck = Callable[[BaseModel, BaseModel, frozenset[str], tuple[str, ...]], list[Issue]]
 GRADES: Final = ("A", "B", "C", "D")
 
 
 def validate(
-    contract: str, output: BaseModel, given: BaseModel, *, read: frozenset[str] = frozenset()
+    contract: str,
+    output: BaseModel,
+    given: BaseModel,
+    *,
+    read: frozenset[str] = frozenset(),
+    said: Sequence[str] = (),
 ) -> list[Issue]:
     """The issues of ``output`` (of contract ``contract``) for the input ``given``, when the
-    agent's tools showed it ``read`` (refs such as "source:<id>")."""
+    agent's tools showed it ``read`` (refs such as "source:<id>") and answered ``said``."""
+    with_text = SAID_CHECKS.get(contract)
+    if with_text is not None:
+        return with_text(output, given, read, tuple(said))
     check = CHECKS.get(contract)
     return check(output, given, read) if check is not None else []
 
@@ -705,6 +731,89 @@ def _seo(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issu
     return issues
 
 
+def _media(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
+    """Proposals for campaigns given, of kinds their state allows, resting only on what was
+    given or read; budget changes past the routine limit are flagged."""
+    assert isinstance(output, MediaDecisionProposals)  # noqa: S101 (registered for this contract)
+    assert isinstance(given, MediaReviewRequest)  # noqa: S101
+    campaigns = {c.ref: c for c in given.campaigns}
+    issues = _links(
+        [p.campaign_ref for p in output.proposals],
+        set(campaigns),
+        "proposals",
+        "unknown_campaign",
+        "duplicate_campaign",
+    )
+    known = set(campaigns) | {f"kpi:{k}" for c in given.campaigns for k in c.kpis} | read
+    answered: set[str] = set()
+    for i, proposal in enumerate(output.proposals):
+        at = f"proposals[{i}]"
+        c = campaigns.get(proposal.campaign_ref)
+        if c is None or proposal.campaign_ref in answered:
+            continue  # reported above
+        answered.add(proposal.campaign_ref)
+        kind = proposal.kind
+        if kind == "pause" and c.status != "active":
+            issues.append(Issue("kind_not_allowed", "block", f"{at}.kind", "not active"))
+        elif kind == "resume" and c.status != "paused":
+            issues.append(Issue("kind_not_allowed", "block", f"{at}.kind", "not paused"))
+        elif kind == "budget_change" and c.learning:
+            issues.append(Issue("learning_period", "block", f"{at}.kind", "the platform learns"))
+        if kind != "pause" and c.last_day < c.today:
+            issues.append(Issue("campaign_ended", "block", f"{at}.kind", c.last_day.isoformat()))
+        new = proposal.budget_minor
+        if kind == "budget_change":
+            if new is None:
+                issues.append(Issue("budget_missing", "block", f"{at}.budget_minor", kind))
+            elif new == c.budget_minor:
+                issues.append(Issue("budget_unchanged", "block", f"{at}.budget_minor", str(new)))
+            else:
+                size = -(-abs(new - c.budget_minor) * 100 // c.budget_minor)
+                if size > given.max_change_percent:
+                    detail = f"{size}% > {given.max_change_percent}%"
+                    issues.append(Issue("over_change_limit", "flag", f"{at}.budget_minor", detail))
+        elif new is not None:
+            issues.append(Issue("budget_not_allowed", "block", f"{at}.budget_minor", kind))
+        for j, ref in enumerate(proposal.data_refs):
+            if ref not in known:
+                issues.append(Issue("ref_not_read", "block", f"{at}.data_refs[{j}]", ref))
+        kpi = proposal.expected_outcome.kpi_key
+        if kpi not in c.kpis:
+            where = f"{at}.expected_outcome.kpi_key"
+            issues.append(Issue("kpi_not_measurable", "block", where, kpi))
+    return issues
+
+
+def _external_reply(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
+    """A reply says it is the brand, fits the platform, has no link where the community
+    allows none, cites only the claims given, and has a figure only from a claim it cites.
+    No reply needs a reason."""
+    del read
+    assert isinstance(output, ExternalReplyDraft)  # noqa: S101 (registered for this contract)
+    assert isinstance(given, ExternalReplyRequest)  # noqa: S101
+    issues: list[Issue] = []
+    if output.reply is None or not output.reply.strip():
+        if not (output.skip_reason or "").strip():
+            issues.append(Issue("skip_without_reason", "block", "skip_reason", "no reply"))
+        return issues
+    reply = output.reply
+    known = {c.ref: c for c in given.claims}
+    issues += _links(
+        output.claim_refs, set(known), "claim_refs", "unknown_claim", "duplicate_claim"
+    )
+    if not has_disclosure(reply, given.brand_name):
+        issues.append(Issue("no_disclosure", "block", "reply", given.brand_name))
+    if len(reply) > given.reply_limit:
+        issues.append(Issue("too_long", "block", "reply", f"{len(reply)} > {given.reply_limit}"))
+    if not given.links_allowed and links(reply):
+        issues.append(Issue("link_not_allowed", "block", "reply", ", ".join(links(reply))))
+    cited = [known[r].text for r in output.claim_refs if r in known]
+    for kind, start, end in unapproved_figures(normal(reply), cited):
+        del kind
+        issues.append(Issue("unsupported_figure", "block", "reply", normal(reply)[start:end]))
+    return issues
+
+
 CHECKS: Final[dict[str, Check]] = {
     "data_analyst.narrative@1": _narrative,
     "cmo.task_graph@1": _task_graph,
@@ -718,7 +827,56 @@ CHECKS: Final[dict[str, Check]] = {
     "creative.adaptations@1": _adaptations,
     "community.triage@1": _triage,
     "website.seo_proposals@1": _seo,
+    "paid_media.decision_proposals@1": _media,
+    "community.external_reply@1": _external_reply,
 }
+
+
+def _assistant(
+    output: BaseModel, given: BaseModel, read: frozenset[str], said: tuple[str, ...]
+) -> list[Issue]:
+    """Figures only from what the tools said (or the catalogue text, or today's date); ids
+    only from what the tools, the page or the person's messages showed."""
+    del read
+    assert isinstance(output, AssistantReply)  # noqa: S101 (registered for this contract)
+    assert isinstance(given, AssistantTurnRequest)  # noqa: S101
+    shown = normal(" ".join(said))
+    catalogue = " ".join(
+        [p.description for p in given.pages]
+        + [a.description for a in given.actions]
+        + [arg.takes for a in given.actions for arg in a.arguments]
+    )
+    known = {_decimal(n.rstrip("%")) for n in numbers(f"{shown} {normal(catalogue)}")}
+    today = set(_date_parts(given.today))
+    issues: list[Issue] = []
+    for token in numbers(_LIST_MARKER.sub(" ", normal(output.text))):
+        if token.isdigit() and int(token) in today:
+            continue
+        value = _decimal(token.rstrip("%"))
+        if value is None or value not in known:
+            issues.append(Issue("unchecked_number", "block", "text", token))
+    seen = " ".join(
+        [shown, given.page or "", given.message, *(t.text for t in given.history)]
+    ).casefold()
+    record = output.destination.record_id if output.destination is not None else None
+    if record is not None and record.strip().casefold() not in seen:
+        issues.append(Issue("record_not_read", "flag", "destination.record_id", record))
+    for i, proposal in enumerate(output.proposals):
+        for arg in proposal.args:
+            if _is_uuid(arg.value) and arg.value.strip().casefold() not in seen:
+                issues.append(Issue("id_not_read", "flag", f"proposals[{i}]", arg.name))
+    return issues
+
+
+def _is_uuid(value: str) -> bool:
+    try:
+        UUID(value.strip())
+    except ValueError:
+        return False
+    return True
+
+
+SAID_CHECKS: Final[dict[str, SaidCheck]] = {"assistant.reply@1": _assistant}
 
 
 def as_record(issues: list[Issue]) -> dict[str, Any]:

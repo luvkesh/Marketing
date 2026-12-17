@@ -533,6 +533,36 @@ class ResearchQuestionReport(BaseModel):
     reason: str | None = None
 
 
+class AssistantTurnRunRequest(BaseModel):
+    """Answer one person's message in the assistant (``AssistantTurn``): ids only, the
+    message and its conversation are in Postgres."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    # The pending reply.
+    message_id: UUID
+    heartbeat_seconds: int = Field(default=60, ge=2, le=600)
+
+    @property
+    def workflow_id(self) -> str:
+        return f"assistant-turn:{self.message_id}"
+
+
+class AssistantTurnStep(BaseModel):
+    """Where the reply stands after a step; ``retry``: the model was unavailable and an
+    attempt is left."""
+
+    status: str
+    reason: str | None = None
+    retry: bool = False
+
+
+class AssistantTurnReport(BaseModel):
+    message_id: UUID
+    status: str
+    reason: str | None = None
+
+
 class OpportunitySuggestionRunRequest(BaseModel):
     """Suggest opportunities for one person's request (``OpportunitySuggestion``, 3.3.3)."""
 
@@ -610,6 +640,33 @@ class SeoSuggestionStep(BaseModel):
 
 class SeoSuggestionReport(BaseModel):
     suggestion_id: UUID
+    status: str
+    reason: str | None = None
+
+
+class AdReviewRequest(BaseModel):
+    """Propose decisions about a brand's running campaigns (``AdReview``, 7.4.4)."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    review_id: UUID
+
+    @property
+    def workflow_id(self) -> str:
+        return f"ad-review:{self.review_id}"
+
+
+class AdReviewStep(BaseModel):
+    """What runs next: the paid media agent's task, or nothing."""
+
+    next: Literal["propose", "done"]
+    task_id: UUID | None = None
+    status: str
+    reason: str | None = None
+
+
+class AdReviewReport(BaseModel):
+    review_id: UUID
     status: str
     reason: str | None = None
 
@@ -923,3 +980,30 @@ class CampaignPauseReport(BaseModel):
     paused: int
     failed: int
     rounds: int
+
+
+# --- scheduled tasks (mos.scheduled_tasks) ----------------------------------------------------
+
+SCHEDULED_TASKS_SCHEDULE_ID = "scheduled-tasks"
+
+
+class DueOrganizations(BaseModel):
+    org_ids: list[UUID] = []
+
+
+class ClaimedRuns(BaseModel):
+    run_ids: list[UUID] = []
+
+
+class ScheduledRunReport(BaseModel):
+    run_id: UUID
+    status: str
+    reason_code: str | None = None
+
+
+class ScheduledTasksReport(BaseModel):
+    organizations: int = 0
+    runs: int = 0
+    succeeded: int = 0
+    failed: int = 0
+    skipped: int = 0

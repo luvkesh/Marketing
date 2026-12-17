@@ -14,6 +14,7 @@ from mos.community import whatsapp as whatsapp_inbox
 from mos.connectors import registry as connectors
 from mos.connectors.ratelimit import RateLimiter
 from mos.connectors.sdk import SyncWindow
+from mos.connectors.search_console import QUERIES as SEARCH_QUERIES
 from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError
@@ -23,6 +24,8 @@ from mos.integrations import sign_in as sign_ins
 from mos.integrations.models import IntegrationSignIn
 from mos.integrations.service import Outcome, TokenConfig
 from mos.integrations.sign_in import SignInDeps
+from mos.research import trends
+from mos.whatsapp import costs as whatsapp_costs
 from mos.whatsapp import statuses as whatsapp_statuses
 from mos.whatsapp import templates as whatsapp_templates
 
@@ -68,10 +71,16 @@ class ConnectorOut(BaseModel):
     actions: list[str]
     unavailable_markets: list[str]
     sign_in: str | None = Field(
-        description="The provider a person signs in with to connect it (None: simulated)."
+        description=(
+            "The provider a person signs in with to connect it (None: simulated, or reached "
+            "with the deployment's own cloud role)."
+        )
     )
     connectable: bool = Field(
-        description="True when it can be connected here: simulated, or its sign-in is set up."
+        description=(
+            "True when it can be connected here: simulated, reached with the deployment's "
+            "own cloud role, or its sign-in is set up."
+        )
     )
     web_vitals: bool = Field(
         False, description="It reads a site's Core Web Vitals (connected from the site)."
@@ -94,7 +103,7 @@ async def list_connectors(ctx: OrgRead, deps: SignIns) -> list[ConnectorOut]:
             actions=list(p.actions),
             unavailable_markets=list(p.unavailable_markets),
             sign_in=p.oauth_provider,
-            connectable=p.simulated or p.oauth_provider in deps.apps,
+            connectable=p.simulated or p.deployment_access or p.oauth_provider in deps.apps,
             web_vitals=p.web_vitals is not None,
             page_numbers=p.page_numbers is not None,
         )
@@ -241,10 +250,19 @@ async def sync(
             )
         if outcome.ingest is not None and outcome.whatsapp_statuses:
             await whatsapp_statuses.ingest(session, s.ctx, row, outcome.whatsapp_statuses)
+        if outcome.ingest is not None and body.resource == whatsapp_costs.MESSAGES:
+            # Broadcasts whose last reserved day passed settle to what was charged.
+            await whatsapp_costs.sweep(session, s.ctx, row.id)
+        if outcome.ingest is not None and body.resource == SEARCH_QUERIES:
+            await trends.detect_after_sync(
+                session, s.ctx, row.brand_id, outcome.ingest.run.data_source_id
+            )
         if outcome.ingest is not None and outcome.email_events:
             await email_events.ingest(session, s.ctx, row, outcome.email_events)
         if outcome.ingest is not None and outcome.whatsapp_templates is not None:
             await whatsapp_templates.mirror(session, s.ctx, row, outcome.whatsapp_templates)
+    # Committed: the platform may drop what it handed over.
+    await service.acknowledged(outcome)
     if outcome.problem is not None:
         raise outcome.problem
     assert outcome.ingest is not None  # noqa: S101 (set when there is no problem)

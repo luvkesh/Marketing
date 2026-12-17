@@ -98,8 +98,9 @@ async def test_the_hierarchy_has_the_cmo_and_every_department(
         (f"D{i}", key) for i, key in enumerate(DEPARTMENTS, start=1)
     ]
     by_key = {d["key"]: [a["id"] for a in d["agents"]] for d in body["departments"]}
-    # The CMO sits above the departments, not inside Executive Strategy.
-    assert by_key["executive_strategy"] == []
+    # The CMO sits above the departments, not inside Executive Strategy (only the chat
+    # assistant is there).
+    assert by_key["executive_strategy"] == ["d0.assistant"]
     assert by_key["analytics"] == ["d10.data_analyst"]
     assert by_key["qa_governance"] == ["d5.brand_guardian"]
     analyst = body["departments"][DEPARTMENTS.index("analytics")]["agents"][0]

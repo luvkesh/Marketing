@@ -55,7 +55,7 @@ export async function replyToComment(
   });
   if (result.error) return problemState(result.error);
   revalidatePath(root);
-  return { ok: "Queued: it goes out through the Action Gateway as you, and shows Sent once the platform returns it." };
+  return { ok: "Queued: it goes out as you once your rules allow it, and shows Sent once the platform confirms it." };
 }
 
 /** Ask the community manager to sort the new comments and suggest replies; nothing is sent. */
@@ -72,5 +72,5 @@ export async function askForTriage(
   });
   if (result.error) return problemState(result.error);
   revalidatePath(root);
-  return { ok: "Asked: the suggestions appear on the comments when the agent has read them." };
+  return { ok: "Asked: the suggestions appear on the comments once the AI has read them." };
 }

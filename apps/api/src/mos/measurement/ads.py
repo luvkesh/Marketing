@@ -10,6 +10,7 @@ least one day and says how many it had.
 
 from dataclasses import dataclass
 from datetime import date, timedelta
+from decimal import Decimal
 from uuid import UUID
 
 from sqlalchemy import exists, select
@@ -100,3 +101,82 @@ async def campaign_kpi(
         # Settled only once every day of the run is past the source's settlement window.
         value.provisional = last + timedelta(days=source.settlement_days) >= today
     return CampaignValue(value, reported, days, sorted(used))
+
+
+# What an ad account's sync stores per campaign and day (the twins and connectors).
+CAMPAIGN_METRICS = frozenset({"spend", "impressions", "clicks"})
+
+
+def campaign_kpis() -> list[str]:
+    """Registry KPIs that a campaign's own numbers give, so a decision about it can be
+    judged on them (``campaign_kpi``)."""
+    return sorted(
+        k.key for k in registry().latest() if k.inputs and set(k.inputs) <= CAMPAIGN_METRICS
+    )
+
+
+@dataclass(frozen=True)
+class CampaignTotal:
+    """A count the platform reported for a campaign, summed over the days it reported.
+
+    ``value`` is None (never 0) when no day of the run reported it; ``days_reported`` of
+    ``days`` says how complete the sum is (a sum over fewer days is a lower bound)."""
+
+    metric_key: str
+    value: int | None
+    reason: str | None
+    days_reported: int
+    days: int
+    observation_ids: list[UUID]
+
+
+async def campaign_totals(
+    session: AsyncSession,
+    brand_id: UUID,
+    *,
+    data_source_id: UUID,
+    campaign_ref: str,
+    metric_keys: tuple[str, ...],
+    first: date,
+    last: date,
+) -> dict[str, CampaignTotal]:
+    """Each count over the campaign's days ``first``..``last`` (inclusive), as reported."""
+    days = max((last - first).days + 1, 0)
+    source = await session.get(DataSource, data_source_id)
+    if source is None or source.brand_id != brand_id or days < 1:
+        reason = (
+            "No full day of the campaign has passed yet."
+            if source is not None and days < 1
+            else "The ad account's numbers are not stored here."
+        )
+        return {k: CampaignTotal(k, None, reason, 0, days, []) for k in metric_keys}
+    newer = aliased(MetricObservation)
+    rows = list(
+        await session.scalars(
+            select(MetricObservation)
+            .where(
+                MetricObservation.brand_id == brand_id,
+                MetricObservation.data_source_id == source.id,
+                MetricObservation.entity_type == CAMPAIGN_ENTITY,
+                MetricObservation.entity_id == campaign_ref,
+                MetricObservation.metric_key.in_(list(metric_keys)),
+                MetricObservation.value_status == "present",
+                MetricObservation.period_start >= first,
+                MetricObservation.period_end <= last,
+                ~exists().where(newer.supersedes_id == MetricObservation.id),
+            )
+            .order_by(MetricObservation.period_start, MetricObservation.metric_key)
+        )
+    )
+    out: dict[str, CampaignTotal] = {}
+    for key in metric_keys:
+        mine = [o for o in rows if o.metric_key == key and o.value is not None]
+        if not mine:
+            why = f"The platform reported no {key} for this campaign's {days} days."
+            out[key] = CampaignTotal(key, None, why, 0, days, [])
+            continue
+        total = sum((o.value for o in mine if o.value is not None), Decimal(0))
+        reported = len({o.period_start for o in mine})
+        note = None if reported == days else f"Reported for {reported} of the {days} days."
+        out[key] = CampaignTotal(key, int(total), note, reported, days, sorted(o.id for o in mine))
+    return out

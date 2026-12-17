@@ -25,6 +25,11 @@
   one of its windows, once per window and version of the budget. It pauses the campaigns
   under it (``mos.ads.budget_stops``) and, while the budget stays as it was, keeps them
   from being resumed in that window. Rows are kept.
+- ``ad_review`` (backlog 7.4.4): a person's request for the paid media agent to look at the
+  brand's running campaigns, the input it was given and what came of it. Each proposal it
+  makes is an ``ad_decision`` ``proposed`` by the agent (``review_id``), which a person
+  approves (it is then asked of the Action Gateway as that person) or rejects; the agent
+  never asks for anything itself. Rows are kept.
 """
 
 from datetime import date, datetime
@@ -333,6 +338,11 @@ class AdDecision(IdMixin, TimestampMixin, Base):
             "attempts >= 0 AND requests >= 0 AND attempts <= requests * 5",
             name="attempts_range",
         ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "review_id"],
+            ["ad_review.organization_id", "ad_review.brand_id", "ad_review.id"],
+        ),
+        CheckConstraint("review_id IS NULL OR proposed_by_type = 'agent'", name="review_by_agent"),
     )
 
     organization_id: Mapped[UUID] = mapped_column(index=True)
@@ -364,6 +374,11 @@ class AdDecision(IdMixin, TimestampMixin, Base):
     attempts: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     reason: Mapped[str | None] = mapped_column(String(1000))
     executed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Proposed by the paid media agent (7.4.4): the review it answered, and its notes for the
+    # person who decides ({"confidence", "warnings", "campaign_version"}, then "decided_by",
+    # "decided_at" and "note" once a person decided).
+    review_id: Mapped[UUID | None]
+    agent_notes: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
 
 
 class SpendCheck(IdMixin, TimestampMixin, Base):
@@ -502,3 +517,54 @@ class BudgetStop(IdMixin, TimestampMixin, Base):
     paused: Mapped[int] = mapped_column(Integer, default=0)
     failed: Mapped[int] = mapped_column(Integer, default=0)
     settled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+REVIEW_STATUSES = ("requested", "analysing", "answered", "failed")
+OPEN_REVIEW = ("requested", "analysing")
+MAX_REVIEW_CAMPAIGNS = 10
+
+
+class AdReview(IdMixin, TimestampMixin, Base):
+    """A person's request for the paid media agent (backlog 7.4.4). What the agent is given
+    is kept as asked (``request``: the running campaigns as they were); its proposals become
+    ``ad_decision`` rows ``proposed`` by the agent, and those its checks refused are kept in
+    ``dropped`` with why, for the person to read."""
+
+    __tablename__ = "ad_review"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "agent_execution_id"],
+            ["agent_execution.organization_id", "agent_execution.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "workflow_instance_id"],
+            ["workflow_instance.organization_id", "workflow_instance.id"],
+        ),
+        CheckConstraint(_in("status", REVIEW_STATUSES), name="status_valid"),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        CheckConstraint(
+            "status <> 'answered' OR agent_execution_id IS NOT NULL", name="answered_has_run"
+        ),
+        CheckConstraint("status <> 'failed' OR reason IS NOT NULL", name="failed_has_reason"),
+        CheckConstraint(f"campaigns BETWEEN 1 AND {MAX_REVIEW_CAMPAIGNS}", name="campaigns_range"),
+        Index("ix_ad_review_brand", "brand_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    status: Mapped[str] = mapped_column(String(10), default="requested")
+    requested_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    # The agent's input (agents.contracts.MediaReviewRequest) as it was when asked.
+    request: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    campaigns: Mapped[int] = mapped_column(Integer)
+    workflow_instance_id: Mapped[UUID | None]
+    agent_execution_id: Mapped[UUID | None]
+    gaps: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    confidence: Mapped[str | None] = mapped_column(String(6))
+    # Proposals its checks refused: {"campaign_ref", "kind", "rationale", "issues"}.
+    dropped: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    reason: Mapped[str | None] = mapped_column(String(1000))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    data_realm: Mapped[str] = mapped_column(String(10))

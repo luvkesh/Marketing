@@ -1,6 +1,7 @@
 "use client";
 
-import { Badge, cn } from "@mos/ui";
+import { Badge, cn, Kbd } from "@mos/ui";
+import { Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 
@@ -132,7 +133,7 @@ export function CommandPalette({ base, items }: { base: string; items: readonly 
       aria-selected={index === active}
       className={cn(
         "flex cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-2 text-sm",
-        index === active ? "bg-surface-muted" : "hover:bg-surface-muted",
+        index === active ? "bg-accent-soft" : "hover:bg-surface-muted",
       )}
       onMouseDown={(event) => event.preventDefault()}
       onClick={() => choose(option)}
@@ -151,15 +152,16 @@ export function CommandPalette({ base, items }: { base: string; items: readonly 
       <button
         type="button"
         onClick={open}
-        className="flex w-full items-center justify-between rounded-md border border-border px-3 py-1.5 text-sm text-fg-muted hover:text-fg"
+        className="flex h-9 w-full items-center gap-2 rounded-md border border-border bg-surface px-3 text-sm text-fg-muted shadow-xs transition-[color,border-color] duration-150 ease-soft hover:border-fg-muted/40 hover:text-fg"
       >
-        <span>Search…</span>
-        <kbd className="text-[12px]">{shortcut}</kbd>
+        <Search aria-hidden="true" className="size-4 shrink-0" />
+        <span className="flex-1 text-left">Search…</span>
+        <Kbd>{shortcut}</Kbd>
       </button>
       <dialog
         ref={dialog}
         aria-label="Search this brand"
-        className="mx-auto mt-[12vh] w-full max-w-xl rounded-lg border border-border bg-surface p-0 text-fg backdrop:bg-black/30"
+        className="mx-auto mt-[12vh] w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-xl border border-border bg-surface-raised p-0 text-fg shadow-lg backdrop:bg-black/40 backdrop:backdrop-blur-[2px] open:animate-in open:fade-in-0 open:zoom-in-95 open:duration-150"
         onClick={(event) => {
           if (event.target === dialog.current) dialog.current.close();
         }}

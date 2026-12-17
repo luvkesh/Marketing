@@ -2,6 +2,7 @@ import { Badge, Card, EmptyState, Field, Input, PageHeader, Select } from "@mos/
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
 import { platformLabel } from "@/lib/integrations";
 import {
@@ -58,13 +59,16 @@ export default async function WhatsApp({
     <>
       <PageHeader
         title="WhatsApp"
-        description="Message templates of the brand's WhatsApp Business accounts. Approved broadcasts are submitted as templates for Meta's review through the Action Gateway; Meta's answer comes with the account's next read, which also brings templates made in WhatsApp Manager. Only a template Meta approved is ever sent."
+        description="WhatsApp only lets businesses start a conversation with a message Meta has approved first. Send an approved broadcast to Meta for review here; the answer arrives with the next hourly check, along with any templates made in WhatsApp Manager. Only a template Meta approved is ever sent."
       />
+      <Link className="mb-4 inline-block text-sm text-accent hover:underline" href={`${base}/whatsapp/broadcasts`}>
+        Broadcasts
+      </Link>
       {shown.length === 0 ? (
         <Card className="mb-4">
           <EmptyState title="No WhatsApp account connected">
-            Connect the brand&apos;s WhatsApp Business account under Integrations (a simulated one until the owner connects the
-            real account).
+            Connect the brand&apos;s WhatsApp Business account under Connected accounts (a practice one until the owner connects
+            the real account).
           </EmptyState>
         </Card>
       ) : (
@@ -77,11 +81,11 @@ export default async function WhatsApp({
                 <h2 id={heading} className="font-medium">
                   {platformLabel(account.platform)}: {account.display_name}
                 </h2>
-                {account.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
-                {account.status !== "connected" ? <Badge tone="danger">{account.status}</Badge> : null}
+                {account.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
+                {account.status !== "connected" ? <Badge tone="danger">{account.status.replaceAll("_", " ")}</Badge> : null}
               </div>
               {own.length === 0 ? (
-                <p className="text-[13px] text-fg-muted">No templates read yet.</p>
+                <p className="text-[13px] text-fg-muted">No <GlossaryTerm id="whatsapp_template">pre-approved messages</GlossaryTerm> yet.</p>
               ) : (
                 <ul className="flex flex-col gap-2" data-testid="whatsapp-templates">
                   {own.map((t) => {
@@ -121,8 +125,8 @@ export default async function WhatsApp({
           {broadcasts.length === 0 || usable.length === 0 ? (
             <EmptyState title={broadcasts.length === 0 ? "No approved broadcast yet" : "No WhatsApp account connected"}>
               {broadcasts.length === 0
-                ? "Adapt approved content for a WhatsApp broadcast in the Studio and approve it. A text header, the text, a footer and quick-reply buttons become the template."
-                : "Connect the brand's WhatsApp Business account under Integrations."}
+                ? "Make a WhatsApp broadcast version of approved content in the Studio and approve it. Its heading, text, footer and quick-reply buttons become the template."
+                : "Connect the brand's WhatsApp Business account under Connected accounts."}
             </EmptyState>
           ) : (
             <ActionForm action={submitTemplate.bind(null, org, brand)} submitLabel="Submit for Meta's review">
@@ -147,7 +151,7 @@ export default async function WhatsApp({
               <Field
                 id="name"
                 label="Template name"
-                hint="Lower-case letters, digits and _. One template per name and language in an account, and Meta keeps a name once used."
+                hint="Lowercase letters, numbers and _. Each name can be used once per language, and Meta keeps a name even after it is deleted."
               >
                 <Input id="name" name="name" required maxLength={512} pattern={NAME_PATTERN} defaultValue={suggested} />
               </Field>
@@ -160,7 +164,7 @@ export default async function WhatsApp({
                   ))}
                 </Select>
               </Field>
-              <Field id="category" label="Category">
+              <Field id="category" label="Message type" hint="Marketing for offers and news. The type sets what Meta charges.">
                 <Select id="category" name="category" defaultValue="MARKETING">
                   {CATEGORIES.map((c) => (
                     <option key={c.code} value={c.code}>

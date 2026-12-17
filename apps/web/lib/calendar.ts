@@ -243,13 +243,13 @@ export function entryFields(form: FormData) {
 const FIELD_LABEL: Record<string, string> = {
   topic: "topic",
   brief: "brief",
-  objective_id: "objective",
-  kpi_key: "KPI",
+  objective_id: "goal",
+  kpi_key: "number to track",
   campaign_id: "campaign",
   strategy_id: "strategy",
-  pillar_key: "pillar",
-  audience_segment_id: "audience",
-  opportunity_id: "opportunity",
+  pillar_key: "theme",
+  audience_segment_id: "customer group",
+  opportunity_id: "idea",
   channel: "channel",
   format: "format",
   planned_at: "time",
@@ -275,13 +275,13 @@ export function revisionSummary(r: Revision): string {
 }
 
 export function actorLabel(r: Revision): string {
-  if (r.actor_type === "agent") return r.proposal_id ? "an AI agent run, on its own" : "an AI agent run";
-  return r.proposal_id ? "a person, accepting an AI agent's proposal" : "a person";
+  if (r.actor_type === "agent") return r.proposal_id ? "the AI, on its own" : "the AI";
+  return r.proposal_id ? "a person, accepting the AI's suggestion" : "a person";
 }
 
 export const PROPOSAL_STATUS: Record<Proposal["status"], { label: string; tone: Tone }> = {
   pending: { label: "Waiting for a person", tone: "warning" },
-  applied: { label: "Made by the agent", tone: "info" },
+  applied: { label: "Made by the AI", tone: "info" },
   accepted: { label: "Accepted", tone: "success" },
   rejected: { label: "Rejected", tone: "neutral" },
   refused: { label: "Refused", tone: "danger" },
@@ -294,14 +294,14 @@ export function proposalAgent(ref: string): string {
 }
 
 const GATEWAY_NOTE: Record<string, string> = {
-  advisory_only: "AI agents only advise here (autonomy level 1), so a person decides.",
-  prepare_only: "At this autonomy level a person decides.",
-  approval_required: "At this autonomy level a person decides.",
+  advisory_only: "The AI only advises here (AI permissions level 1), so a person decides.",
+  prepare_only: "At this AI permissions level a person decides.",
+  approval_required: "At this AI permissions level a person decides.",
   not_routine:
     "The entry is within 48 hours, or the change would bring it there, so a person decides.",
-  level_too_low: "At this autonomy level a person decides.",
-  not_delegated: "This agent may not change the calendar.",
-  department_not_allowed: "This agent's department may not change the calendar.",
+  level_too_low: "At this AI permissions level a person decides.",
+  not_delegated: "This AI team member may not change the calendar.",
+  department_not_allowed: "This part of the AI team may not change the calendar.",
   paused: "Actions are paused here.",
   organization_suspended: "The organization is suspended.",
 };
@@ -309,7 +309,7 @@ const GATEWAY_NOTE: Record<string, string> = {
 /** Why the Action Gateway decided as it did, in words. */
 export function gatewayNote(p: Proposal): string {
   if (p.decision === "allow") {
-    return `More than 48 hours ahead at autonomy level ${p.autonomy_level ?? "?"}, so the agent could make it.`;
+    return `More than 48 hours ahead at AI permissions level ${p.autonomy_level ?? "?"}, so the AI could make it.`;
   }
   const last = p.reasons.at(-1);
   if (!last) return "";
@@ -339,5 +339,5 @@ export function proposedFields(p: Proposal): [string, unknown][] {
 /** "Topic", "Time" and so on, for one line of a proposal or a revision. */
 export const fieldName = (key: string): string => {
   const label = key === "planned_local" ? "time" : (FIELD_LABEL[key] ?? key);
-  return label === "KPI" ? label : label[0]!.toUpperCase() + label.slice(1);
+  return label[0]!.toUpperCase() + label.slice(1);
 };

@@ -33,6 +33,8 @@ turned into Temporal calls:
   each adaptation once (it ends ready or escalated for people, or failed);
 - ``research.question_asked`` starts ``ResearchQuestion``, which has the research agent
   answer the question once (its findings then wait for people, or the question fails);
+- ``assistant.turn_requested`` starts ``AssistantTurn``, which has the assistant answer one
+  person's message once (answered, held or failed, for that person to read);
 - ``opportunities.suggestions_requested`` starts ``OpportunitySuggestion``, which has the
   opportunity analyst answer once (its candidates then wait for people, or the request
   fails);
@@ -74,6 +76,8 @@ turned into Temporal calls:
   sort the new comments and suggest replies once (people then send them, or it fails);
 - ``website.seo_suggestions_requested`` starts ``SeoSuggestion``, which has the SEO
   strategist propose titles and descriptions once (people accept them as site change drafts);
+- ``ads.review_requested`` starts ``AdReview``, which has the paid media agent propose
+  decisions about the brand's running campaigns once (people approve or reject them);
 - ``org.deletion_scheduled`` starts ``OrgDeletion``, which purges the organization when the
   deletion is due, and ``org.deletion_cancelled`` signals it to read the deletion again;
 - events about a workflow run that a ``TaskGraph`` drives (the event names it as the run's
@@ -118,7 +122,9 @@ from mos.orchestration.types import (
     AdCampaignRequest,
     AdDecisionRequest,
     AdOutcomesRequest,
+    AdReviewRequest,
     ApprovalWaitRequest,
+    AssistantTurnRunRequest,
     BudgetStopRequest,
     CampaignPauseRequest,
     CommunityTriageRequest,
@@ -151,7 +157,9 @@ from mos.orchestration.workflows import (
     AdCampaignWorkflow,
     AdDecisionWorkflow,
     AdOutcomesWorkflow,
+    AdReviewWorkflow,
     ApprovalWaitWorkflow,
+    AssistantTurnWorkflow,
     BudgetStopWorkflow,
     CampaignPauseWorkflow,
     CommunityTriageWorkflow,
@@ -219,6 +227,7 @@ class Relay:
             "creative.production_requested": self._start_content_production,
             "creative.adaptation_production_requested": self._start_adaptation_production,
             "research.question_asked": self._start_research_question,
+            "assistant.turn_requested": self._start_assistant_turn,
             "opportunities.suggestions_requested": self._start_opportunity_suggestion,
             "publishing.publication.scheduled": self._start_publish,
             "publishing.publication.rescheduled": self._start_publish,
@@ -230,6 +239,7 @@ class Relay:
             "email.campaign.cancelled": self._signal_email_campaign,
             "community.triage_requested": self._start_community_triage,
             "website.seo_suggestions_requested": self._start_seo_suggestion,
+            "ads.review_requested": self._start_ad_review,
             "whatsapp.template.queued": self._start_whatsapp_template,
             "whatsapp.broadcast.queued": self._start_whatsapp_broadcast,
             "whatsapp.broadcast.cancelled": self._signal_whatsapp_broadcast,
@@ -402,6 +412,18 @@ class Relay:
                 id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
             )
 
+    async def _start_assistant_turn(self, event: OutboxEvent) -> None:
+        request = AssistantTurnRunRequest(org_id=event.organization_id, message_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # answered once already
+            await self._client.start_workflow(
+                AssistantTurnWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
     async def _start_opportunity_suggestion(self, event: OutboxEvent) -> None:
         request = OpportunitySuggestionRunRequest(
             org_id=event.organization_id, suggestion_id=event.entity_id
@@ -433,6 +455,18 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # proposed once already
             await self._client.start_workflow(
                 SeoSuggestionWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_ad_review(self, event: OutboxEvent) -> None:
+        request = AdReviewRequest(org_id=event.organization_id, review_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # reviewed once already
+            await self._client.start_workflow(
+                AdReviewWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

@@ -1,0 +1,54 @@
+"use client";
+
+import { Button, FadeIn } from "@mos/ui";
+import { useState } from "react";
+
+import type { FormState } from "@/lib/form";
+
+import { ActionForm } from "./action-form";
+
+/**
+ * A button that asks before it acts: the first press shows what will happen and a second,
+ * clearly worded button to go ahead; "Keep it" steps back. For removals and other changes
+ * a person should not make by a slip.
+ */
+export function ConfirmAction({
+  action,
+  label,
+  question,
+  confirmLabel,
+  cancelLabel = "Keep it",
+  pendingLabel = "Working…",
+}: {
+  action: (state: FormState, formData: FormData) => Promise<FormState>;
+  /** The first button, e.g. "Remove". */
+  label: string;
+  /** What will happen, in a sentence or two. */
+  question: string;
+  /** The second button, e.g. "Yes, remove it". */
+  confirmLabel: string;
+  cancelLabel?: string;
+  pendingLabel?: string;
+}) {
+  const [asking, setAsking] = useState(false);
+  if (!asking) {
+    return (
+      <Button type="button" variant="ghost" className="text-danger" onClick={() => setAsking(true)}>
+        {label}
+      </Button>
+    );
+  }
+  return (
+    <FadeIn className="basis-full">
+      <div role="group" aria-label={label} className="flex flex-col gap-2 rounded-md border border-danger/25 bg-danger/5 p-3">
+        <p className="text-[13px]">{question}</p>
+        <div className="flex flex-wrap items-start gap-2">
+          <ActionForm action={action} submitLabel={confirmLabel} pendingLabel={pendingLabel} variant="danger" className="flex flex-col gap-2" />
+          <Button type="button" variant="secondary" onClick={() => setAsking(false)}>
+            {cancelLabel}
+          </Button>
+        </div>
+      </div>
+    </FadeIn>
+  );
+}

@@ -1,0 +1,59 @@
+import { expect, test } from "@playwright/test";
+
+test("a new business is walked through setup and its answers are saved", async ({ browser }) => {
+  const run = Date.now();
+  const page = await (await browser.newContext()).newPage();
+  await page.goto("/");
+  await page.getByRole("link", { name: "Sign in" }).click();
+  await page.getByLabel("Email").fill(`owner-setup-${run}@example.test`);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL("**/o");
+  await page.getByLabel("Company name").fill(`Setup ${run}`);
+  await page.getByLabel("First brand").fill("Setup Travels");
+  await page.getByRole("button", { name: "Create organization" }).click();
+  await page.waitForURL("**/setup");
+  await expect(page.getByRole("heading", { name: "Set up your business" })).toBeVisible();
+  await expect(page.getByText("4 of 4 short steps left")).toBeVisible();
+
+  // 1. The business.
+  await page.getByLabel("What kind of business is it?").fill("Online travel agency");
+  await page.getByLabel("What do you sell?").fill("Flights, hotels and holiday packages.");
+  await page.getByLabel("To consumers (B2C)").check();
+  await page.getByLabel("United Arab Emirates").check();
+  await page.getByRole("button", { name: "Save and continue" }).click();
+  await page.waitForURL("**/setup?step=goals");
+
+  // 2. Goals.
+  await page.getByLabel(/More sales/).check();
+  await page.getByLabel("Or write your own (optional)").fill("Fill the Goa tours");
+  await page.getByRole("button", { name: "Save and continue" }).click();
+  await page.waitForURL("**/setup?step=competitors");
+
+  // 3. Competitors.
+  await page.getByLabel("Name", { exact: true }).fill("Rival Trips");
+  await page.getByLabel("Website (optional)").fill("https://www.rival-trips.example/deals");
+  await page.getByLabel("Instagram (optional)").fill("@RivalTrips");
+  await page.getByRole("button", { name: "Add competitor" }).click();
+  const list = page.getByRole("list", { name: "Your competitors" });
+  await expect(list.getByText("Rival Trips")).toBeVisible();
+  await expect(list.getByText("rival-trips.example · Instagram @rivaltrips")).toBeVisible();
+  await page.getByRole("link", { name: "Continue" }).click();
+  await page.waitForURL("**/setup?step=accounts");
+
+  // 4. Accounts: skipped here; signing in happens on each platform's own page.
+  await expect(page.getByText("this app never asks for your passwords")).toBeVisible();
+  await page.getByRole("link", { name: "Continue" }).click();
+  await page.waitForURL("**/setup?step=done");
+  const summary = page.getByRole("region", { name: "Setup summary" });
+  await expect(summary.getByText("Done")).toHaveCount(3);
+  await expect(summary.getByRole("link", { name: "Finish this step" })).toHaveCount(1);
+
+  // The answers are on the full pages too.
+  await page.getByRole("link", { name: "Go to Home" }).click();
+  await page.waitForURL("**/home");
+  await page.goto(page.url().replace(/\/home$/, "/objectives"));
+  await expect(page.getByRole("link", { name: "More sales" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Fill the Goa tours" })).toBeVisible();
+  await page.goto(page.url().replace(/\/objectives$/, "/company"));
+  await expect(page.getByLabel("Kind of business")).toHaveValue("Online travel agency");
+});

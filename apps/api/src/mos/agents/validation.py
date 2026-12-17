@@ -84,6 +84,8 @@ from mos.agents.contracts import (
     CalculationSummary,
     CommunityTriage,
     CopyRequest,
+    ExternalReplyDraft,
+    ExternalReplyRequest,
     KeywordClusters,
     KeywordRequest,
     MasterCopy,
@@ -102,6 +104,7 @@ from mos.agents.contracts import (
 )
 from mos.agents.hybrid import figure_spans, normal, unapproved_figures
 from mos.agents.registry import registry
+from mos.core.disclosure import has_disclosure, links
 from mos.core.text_length import hashtags, length, mentions, youtube_tags_length
 
 VERSION: Final = 1
@@ -778,6 +781,33 @@ def _media(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Is
         if kpi not in c.kpis:
             where = f"{at}.expected_outcome.kpi_key"
             issues.append(Issue("kpi_not_measurable", "block", where, kpi))
+def _external_reply(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
+    """A reply says it is the brand, fits the platform, has no link where the community
+    allows none, cites only the claims given, and has a figure only from a claim it cites.
+    No reply needs a reason."""
+    del read
+    assert isinstance(output, ExternalReplyDraft)  # noqa: S101 (registered for this contract)
+    assert isinstance(given, ExternalReplyRequest)  # noqa: S101
+    issues: list[Issue] = []
+    if output.reply is None or not output.reply.strip():
+        if not (output.skip_reason or "").strip():
+            issues.append(Issue("skip_without_reason", "block", "skip_reason", "no reply"))
+        return issues
+    reply = output.reply
+    known = {c.ref: c for c in given.claims}
+    issues += _links(
+        output.claim_refs, set(known), "claim_refs", "unknown_claim", "duplicate_claim"
+    )
+    if not has_disclosure(reply, given.brand_name):
+        issues.append(Issue("no_disclosure", "block", "reply", given.brand_name))
+    if len(reply) > given.reply_limit:
+        issues.append(Issue("too_long", "block", "reply", f"{len(reply)} > {given.reply_limit}"))
+    if not given.links_allowed and links(reply):
+        issues.append(Issue("link_not_allowed", "block", "reply", ", ".join(links(reply))))
+    cited = [known[r].text for r in output.claim_refs if r in known]
+    for kind, start, end in unapproved_figures(normal(reply), cited):
+        del kind
+        issues.append(Issue("unsupported_figure", "block", "reply", normal(reply)[start:end]))
     return issues
 
 
@@ -795,6 +825,7 @@ CHECKS: Final[dict[str, Check]] = {
     "community.triage@1": _triage,
     "website.seo_proposals@1": _seo,
     "paid_media.decision_proposals@1": _media,
+    "community.external_reply@1": _external_reply,
 }
 
 

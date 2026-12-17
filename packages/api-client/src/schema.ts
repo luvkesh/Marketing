@@ -13917,9 +13917,9 @@ export interface components {
             kind: string;
             /**
              * Path
-             * @description The page that shows it, under /o/{org}/b/{brand}/.
+             * @description The page that shows it, under /o/{org}/b/{brand}/; None when no page shows it yet (a scheduled task: ask the assistant about it).
              */
-            path: string;
+            path: string | null;
         };
         /** ResultsReportOut */
         ResultsReportOut: {

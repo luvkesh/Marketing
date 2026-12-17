@@ -92,6 +92,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "comment-triages/": "community_triage",
     "comments/": "community_comment",
     "community-sources/": "community_source",
+    "community-drafts/": "community_draft",
     "community-threads/": "community_thread",
     "competitors/": "competitor",
     "contacts/": "contact",
@@ -688,7 +689,14 @@ async def client(
     embedder: SwitchableEmbedder,
 ) -> AsyncIterator[AsyncClient]:
     # Live update streams end after a second, so the sweep does not wait on them.
-    settings = Settings(environment="ci", events_stream_seconds=1, events_heartbeat_seconds=1)
+    # One subject calls every route several times in a few seconds; the request limit per
+    # subject (tested in test_http_security.py) is off here so it never hides a route.
+    settings = Settings(
+        environment="ci",
+        events_stream_seconds=1,
+        events_heartbeat_seconds=1,
+        api_rate_limit_per_minute=0,
+    )
     async for c in make_client(
         test_db, store=s3_store, scanner=scanner, embedder=embedder, settings=settings
     ):

@@ -50,6 +50,7 @@ from mos.api.routes import router as api_router
 from mos.api.scheduled_task_routes import router as scheduled_task_router
 from mos.api.search_query_routes import router as search_query_router
 from mos.api.search_routes import router as search_router
+from mos.api.season_routes import router as season_router
 from mos.api.spend_check_routes import router as spend_check_router
 from mos.api.strategy_routes import router as strategy_router
 from mos.api.trend_page_routes import router as trend_page_router
@@ -163,6 +164,7 @@ def create_app(
     app.include_router(conversation_router)
     app.include_router(mention_router)
     app.include_router(contacts_router)
+    app.include_router(season_router)
     app.include_router(email_router)
     app.include_router(unsubscribe_router)
     app.include_router(website_router)

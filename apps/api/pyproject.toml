@@ -102,7 +102,7 @@ layers = [
   "mos.community",
   "mos.optimization",
   "mos.publishing | mos.website | mos.email | mos.whatsapp | mos.ads | mos.experiments",
-  "mos.creative",
+  "mos.creative | mos.seasons",
   "mos.planning",
   "mos.opportunities",
   "mos.research | mos.commerce",

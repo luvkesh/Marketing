@@ -4642,6 +4642,123 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/season-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Events */
+        get: operations["list_events_api_v1_orgs__org_id__brands__brand_id__season_events_get"];
+        put?: never;
+        /** Add Event */
+        post: operations["add_event_api_v1_orgs__org_id__brands__brand_id__season_events_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/season-events/starter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Starter
+         * @description Adds a starter list's dates the brand does not have yet. 422 ``unknown_starter_list``.
+         */
+        post: operations["add_starter_api_v1_orgs__org_id__brands__brand_id__season_events_starter_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/season-events/starter-lists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Starter Lists */
+        get: operations["starter_lists_api_v1_orgs__org_id__brands__brand_id__season_events_starter_lists_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/season-events/upcoming": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Upcoming
+         * @description Events in the next 120 days (in the brand's time zone), soonest first, each with
+         *     when to plan, brief and publish and how many calendar entries already fall in it.
+         */
+        get: operations["upcoming_api_v1_orgs__org_id__brands__brand_id__season_events_upcoming_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/season-events/{event_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Event */
+        get: operations["get_event_api_v1_orgs__org_id__brands__brand_id__season_events__event_id__get"];
+        /**
+         * Change Event
+         * @description Changes every field, starter dates too. 409 ``event_removed``.
+         */
+        put: operations["change_event_api_v1_orgs__org_id__brands__brand_id__season_events__event_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/season-events/{event_id}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remove Event
+         * @description Removes it from the list; a removed starter date is not added again.
+         */
+        post: operations["remove_event_api_v1_orgs__org_id__brands__brand_id__season_events__event_id__remove_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/sites": {
         parameters: {
             query?: never;
@@ -14264,6 +14381,33 @@ export interface components {
             /** Message */
             message: string;
         };
+        /** PlanOut */
+        PlanOut: {
+            /** Behind */
+            behind: ("plan" | "brief" | "publish") | null;
+            /**
+             * Brief By
+             * Format: date
+             */
+            brief_by: string;
+            /**
+             * Plan From
+             * Format: date
+             */
+            plan_from: string;
+            /** Planned Entries */
+            planned_entries: number;
+            /**
+             * Publish By
+             * Format: date
+             */
+            publish_by: string;
+            /**
+             * Rule
+             * @default season-plan@1
+             */
+            rule: string;
+        };
         /** PlanReviewOut */
         PlanReviewOut: {
             /** Issues */
@@ -17162,6 +17306,81 @@ export interface components {
             /** Term */
             term: string;
         };
+        /** SeasonEventIn */
+        SeasonEventIn: {
+            /**
+             * Ends On
+             * @description The last day; the first when one day.
+             */
+            ends_on?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "festival" | "holiday" | "travel_season" | "sale";
+            /**
+             * Lead Days
+             * @default 30
+             */
+            lead_days: number;
+            /** Name */
+            name: string;
+            /** Note */
+            note?: string | null;
+            /** Regions */
+            regions?: string[];
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+        };
+        /** SeasonEventOut */
+        SeasonEventOut: {
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "festival" | "holiday" | "travel_season" | "sale";
+            /** Lead Days */
+            lead_days: number;
+            /** Name */
+            name: string;
+            /** Note */
+            note: string | null;
+            /** Regions */
+            regions: string[];
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "starter" | "person";
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "removed";
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /** SeasonalPattern */
         SeasonalPattern: {
             /**
@@ -18031,6 +18250,25 @@ export interface components {
             experiment: components["schemas"]["ExperimentOut"];
             /** Reasons */
             reasons: components["schemas"]["mos__api__experiment_routes__ReasonOut"][];
+        };
+        /** StarterAddedOut */
+        StarterAddedOut: {
+            /** Added */
+            added: number;
+        };
+        /** StarterIn */
+        StarterIn: {
+            /** List */
+            list: string;
+        };
+        /** StarterListOut */
+        StarterListOut: {
+            /** Events */
+            events: number;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
         };
         /** StatusChange */
         StatusChange: {
@@ -18991,6 +19229,11 @@ export interface components {
             brand: string;
             /** Unsubscribed */
             unsubscribed: boolean;
+        };
+        /** UpcomingOut */
+        UpcomingOut: {
+            event: components["schemas"]["SeasonEventOut"];
+            plan: components["schemas"]["PlanOut"];
         };
         /** UploadIn */
         UploadIn: {
@@ -30560,6 +30803,279 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["mos__api__search_routes__SearchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_events_api_v1_orgs__org_id__brands__brand_id__season_events_get: {
+        parameters: {
+            query?: {
+                include_removed?: boolean;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeasonEventOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_event_api_v1_orgs__org_id__brands__brand_id__season_events_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeasonEventIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeasonEventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_starter_api_v1_orgs__org_id__brands__brand_id__season_events_starter_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StarterIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StarterAddedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    starter_lists_api_v1_orgs__org_id__brands__brand_id__season_events_starter_lists_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StarterListOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upcoming_api_v1_orgs__org_id__brands__brand_id__season_events_upcoming_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpcomingOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_event_api_v1_orgs__org_id__brands__brand_id__season_events__event_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeasonEventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_event_api_v1_orgs__org_id__brands__brand_id__season_events__event_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeasonEventIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeasonEventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_event_api_v1_orgs__org_id__brands__brand_id__season_events__event_id__remove_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeasonEventOut"];
                 };
             };
             /** @description Validation Error */

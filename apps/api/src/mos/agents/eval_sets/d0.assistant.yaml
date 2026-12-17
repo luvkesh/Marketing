@@ -101,6 +101,10 @@ cases:
     - key: calendar
       description: 'Calendar: what will be posted or sent, and when.'
       record: true
+    - key: festivals
+      description: 'Festivals and seasons: holidays, festivals, travel seasons and sales to plan
+        posts around, and when to start.'
+      record: false
     - key: calendar/plans
       description: 'Monthly plans: calendar plans the AI drafted, waiting for a person to approve.'
       record: true
@@ -579,6 +583,10 @@ cases:
     - key: calendar
       description: 'Calendar: what will be posted or sent, and when.'
       record: true
+    - key: festivals
+      description: 'Festivals and seasons: holidays, festivals, travel seasons and sales to plan
+        posts around, and when to start.'
+      record: false
     - key: calendar/plans
       description: 'Monthly plans: calendar plans the AI drafted, waiting for a person to approve.'
       record: true

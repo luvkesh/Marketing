@@ -56,7 +56,7 @@ Sizes: S ≤ 2 days · M 3–5 days · L 1–2 weeks · XL 2–4 weeks (single e
 | 1.4.3 | Approved claims with evidence attachments | M | 1.4.2, 1.5.1 | claim requires evidence or explicit "no evidence" flag |
 | 1.4.4 | Products (pricing, margin, availability), markets, competitors | M | 1.2.3 | CSV import |
 | 1.4.5 | Audience segments with blocked-attribute guard | M | 1.2.3 | special-category attributes rejected |
-| 1.4.6 | Onboarding wizard (company → brand → markets → objectives) | L | 1.4.1–1.4.5, 1.6.1 | new org completes onboarding in UI |
+| 1.4.6 | Onboarding wizard (company → brand → markets → objectives) | L | 1.4.1–1.4.5, 1.6.1 | new org completes onboarding in UI. **Built 2026-12-17**: guided setup at `setup` (business and markets, goals, competitors, connect accounts), e2e `setup-wizard.spec.ts` |
 
 ### E1.5 Knowledge base
 | ID | Task | Size | → | AC |

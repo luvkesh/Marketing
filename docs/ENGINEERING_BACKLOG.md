@@ -648,7 +648,7 @@ Other threads own P6 trends, SES and community (E6.8–E6.10), P7, P8, P9 and th
 ### EG.7 Mobile app with alerts
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| G.7.1 | Installable web app: manifest (`display: standalone`, icons), a service worker that caches no brand data, and layouts that fit a phone for Home, Approvals and the alerts page | M | X.2.1 | Lighthouse "installable" passes |
+| G.7.1 | Installable web app (supported on iPhone and iPad from iOS 17, the owner's minimum; Android and desktop browsers as they are): manifest (`display: standalone`, icons), a service worker that caches no brand data, and layouts that fit a phone for Home, Approvals and the alerts page | M | X.2.1 | Lighthouse "installable" passes |
 | G.7.2 | Alerts: `notification` per person (approvals waiting, a budget reaching its limit, a competitor change, a complaint review, the daily summary), read and unread; every one links to its page | M | — | a person sees only their own |
 | G.7.3 | Push: `push_subscription` per person and device (Web Push, VAPID keys sealed in the vault); sending is action `notify.push` through the gateway to the person's own devices; a gone endpoint (404, 410) is removed | M | G.7.2 | a push to another person's device is impossible |
 | G.7.4 | Daily summary at a time the person picks (scheduled tasks, X.5.1), with numbers from `measurement` only | S | G.7.2, X.5.1 | missing numbers say "not available" |
@@ -670,7 +670,7 @@ Other threads own P6 trends, SES and community (E6.8–E6.10), P7, P8, P9 and th
 | Influencer finder | Meta app review for `instagram_creator_marketplace_discovery`, brand onboarding to the Creator Marketplace; a YouTube Data API key |
 | Lead scoring and CRM | A HubSpot private app token or Zoho CRM OAuth client, and the field mapping |
 | Festival planner | Nothing; a person checks the starter dates |
-| Mobile alerts | Nothing for Android and desktop; iPhone users add the app to the Home Screen (iOS 16.4+) |
+| Mobile alerts | Nothing for Android and desktop; iPhone users add the app to the Home Screen (iOS 17 or later: the owner chose 17 as the minimum on 2026-12-17, though Web Push works from 16.4) |
 | Voice of customer | Nothing more than the sources above |
 
 ## Phases 3–9 (epic level)

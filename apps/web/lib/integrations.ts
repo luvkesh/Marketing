@@ -19,6 +19,8 @@ const NAMES: Record<string, string> = {
   simulated_whatsapp: "Simulated WhatsApp",
   simulated_meta_ads: "Simulated Meta Ads",
   simulated_google_ads: "Simulated Google Ads",
+  simulated_reddit: "Simulated Reddit",
+  simulated_discord: "Simulated Discord",
 };
 
 /** "ga4" → "Google Analytics 4"; otherwise "simulated_social" → "Simulated social". */

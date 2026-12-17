@@ -15874,6 +15874,11 @@ export interface components {
             measure: "impressions";
             /** Methodology */
             methodology: string;
+            /**
+             * Position
+             * @description The site's average position in the newer window, impression-weighted.
+             */
+            position: string | null;
             /** Previous Clicks */
             previous_clicks: number | null;
             /** Previous Days */
@@ -15883,6 +15888,8 @@ export interface components {
              * Format: date
              */
             previous_end: string;
+            /** Previous Position */
+            previous_position: string | null;
             /**
              * Previous Start
              * Format: date

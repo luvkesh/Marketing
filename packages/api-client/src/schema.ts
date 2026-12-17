@@ -364,15 +364,19 @@ export interface paths {
         /**
          * Decide Ad Campaign
          * @description Decide to pause an active campaign, resume a paused one or change a running one's
-         *     budget (``budget_minor``, of the campaign's kind; not while the platform learns), with
+         *     budget (``budget_minor``, of the campaign's kind), its ad's creative (``adaptation_id``,
+         *     approved: a new ad replaces the old) or its ad group's audience (``audience``); none but
+         *     a pause or a resume while the platform learns. With
          *     why, what it rests on and what you expect of a KPI by when. The Action Gateway decides
          *     now, as you, and a budget change holds the most the new budget can spend in place of
          *     what the launch held for the days left; the platform's campaign is then changed and read
          *     back (``requested`` until then, or ``rejected`` with the gateway's reason). 403
          *     ``people_only``; 409 ``version_conflict``, ``not_active``, ``not_paused``,
          *     ``not_running``, ``campaign_ended``, ``learning_period``, ``decision_in_flight``,
-         *     ``integration_not_connected``; 422 ``unknown_kpi``, ``unknown_data_ref``,
-         *     ``budget_unchanged``.
+         *     ``integration_not_connected``, ``no_ad_group``, ``no_ad``, ``ads_not_built``,
+         *     ``creative_not_approved``, ``creative_not_usable``; 422 ``unknown_kpi``,
+         *     ``unknown_data_ref``, ``budget_unchanged``, ``creative_unchanged``,
+         *     ``audience_unchanged``, ``audience_not_offered``.
          */
         post: operations["decide_ad_campaign_api_v1_orgs__org_id__brands__brand_id__ad_campaigns__campaign_id__decisions_post"];
         delete?: never;
@@ -8807,6 +8811,13 @@ export interface components {
         /** DecisionChangeIn */
         DecisionChangeIn: {
             /**
+             * Adaptation Id
+             * @description A creative swap: the approved creative its new ad shows.
+             */
+            adaptation_id?: string | null;
+            /** @description An audience change: the ad group's whole new audience. */
+            audience?: components["schemas"]["mos__ads__campaigns__AudienceIn"] | null;
+            /**
              * Budget Minor
              * @description A budget change: the new budget, of the campaign's kind (daily or total).
              */
@@ -8818,7 +8829,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "pause" | "resume" | "budget_change";
+            kind: "pause" | "resume" | "budget_change" | "creative_swap" | "audience_change";
             /** Rationale */
             rationale: string;
             /**

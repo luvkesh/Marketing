@@ -90,12 +90,21 @@ async def ad_readiness(session: AsyncSession, c: AdCampaign, rules: Ads) -> Read
     if not c.destination_url:
         return Readiness(False, "the ad needs a destination: where it links to")
     adaptation = await session.get(ChannelAdaptation, c.adaptation_id)
-    if adaptation is None or not str(adaptation.copy.get("text") or "").strip():
-        return Readiness(False, "the creative has no text for the ad")
+    problem = "the creative is missing" if adaptation is None else None
+    problem = problem or await creative_problem(session, cast("ChannelAdaptation", adaptation))
+    if problem is not None:
+        return Readiness(False, problem)
+    return Readiness(True, "the ad is made from the approved creative")
+
+
+async def creative_problem(session: AsyncSession, adaptation: ChannelAdaptation) -> str | None:
+    """What keeps an ad from being made from the creative, in words (None: nothing)."""
+    if not str(adaptation.copy.get("text") or "").strip():
+        return "the creative has no text for the ad"
     versions = await images_of(session, adaptation)
     if not versions or not all(_usable(v) for v in versions):
-        return Readiness(False, "the ad shows stored JPEG or PNG images only, and needs one")
-    return Readiness(True, "the ad is made from the approved creative")
+        return "the ad shows stored JPEG or PNG images only, and needs one"
+    return None
 
 
 async def creative_of(

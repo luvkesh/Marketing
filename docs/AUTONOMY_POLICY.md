@@ -34,8 +34,8 @@ Key = (organization, brand?, department, channel?, action_type). Most-specific m
 | ads.pause | | ✔ | a safety action: no pause or suspension refuses it; asked by a pause itself it needs no approval (§ emergency pause as built); otherwise pausing is always allowed at ≥ L2 when triggered by a policy rule |
 | ads.resume | ✔ | ✔ | turns a paused campaign on again within its days and what its launch reserved (it states no new spend); a pause refuses it |
 | ads.budget_change | | ✔ | change ≤ 20% and within campaign/channel/day budgets; as built (7.4.3) a person decides it, its request states `budget.change_percent` (the size of the change, rounded up) for policy rules, and its reservation replaces what the launch held for the days left |
-| ads.creative_swap | ✔ | ✔ | creative already approved |
-| ads.audience_change | ✔ | ✔ | within approved audience library |
+| ads.creative_swap | ✔ | ✔ | creative already approved; as built (7.4.3) a person decides it: a new ad with other approved creative (its QA passed) replaces the ad in the campaign's ad group, which is paused; not while the platform learns; it states no new spend (the launch's reservation still holds the campaign's days and its cap); a pause refuses it |
+| ads.audience_change | ✔ | ✔ | within approved audience library (not built yet); as built (7.4.3) a person decides it: the ad group's whole audience is replaced, refused where the platform does not take it; not while the platform learns; it states no new spend; a pause refuses it |
 | experiment.start | | ✔ | uses experimentation budget only |
 | strategy.revise | | | L5 only; produces new strategy version, notifies owners |
 | calendar.revise_future | | | entries > 48h ahead, before and after the change; at L5 too, a change within 48h needs a person |

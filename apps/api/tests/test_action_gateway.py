@@ -285,6 +285,24 @@ def test_pausing_ads_needs_no_budget() -> None:
     assert verdict.decision == "allow"
 
 
+@pytest.mark.parametrize("key", ["ads.resume", "ads.creative_swap", "ads.audience_change"])
+def test_ad_changes_that_spend_nothing_new_need_no_budget_but_are_never_safety(key: str) -> None:
+    """A resume, a creative swap and an audience change state no spend: the launch's
+    reservation still holds the campaign's days. They are public-facing and financial, so a
+    pause refuses them (only ads.pause is a safety action)."""
+    action = ACTION_TYPES[key]
+    assert (action.spends, action.safety, action.public_facing, action.financial) == (
+        False,
+        False,
+        True,
+        True,
+    )
+    no_hold = replace(CLEAR, budget_reserved=False)
+    assert evaluate(request(action, person("ads.manage")), no_hold).decision == "allow"
+    paused = replace(no_hold, paused_at="brand")
+    assert evaluate(request(action, person("ads.manage")), paused).decision == "deny"
+
+
 # --- properties ----------------------------------------------------------------------------
 
 facts_strategy = st.builds(

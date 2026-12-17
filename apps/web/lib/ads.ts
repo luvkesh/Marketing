@@ -164,6 +164,7 @@ export function draftBody(form: FormData): DraftBody | { error: string } {
   const launch = decisionOf(form, "launch_");
   if ("error" in launch) return launch;
   const objective = text(form, "objective").trim();
+  const destination = text(form, "destination_url").trim();
   return {
     integration_account_id: text(form, "integration_account_id"),
     adaptation_id: text(form, "adaptation_id"),
@@ -177,6 +178,7 @@ export function draftBody(form: FormData): DraftBody | { error: string } {
       age_max: Number(text(form, "age_max") || 65),
       languages: refsOf(text(form, "languages")),
     },
+    ...(destination ? { destination_url: destination } : {}),
     budget_kind: text(form, "budget_kind") === "lifetime" ? "lifetime" : "daily",
     budget_minor: minor,
     currency,

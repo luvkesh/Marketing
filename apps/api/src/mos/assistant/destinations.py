@@ -173,6 +173,7 @@ DESTINATIONS: Final[dict[str, Destination]] = {
         ),
         _d("studio", "Studio: briefs, writing and checking content, and getting it ready."),
         _d("studio/publishing", "Publishing: posts scheduled or published, and their status."),
+        _d("trends", "Trends: searches rising on your site and the pages made from them."),
         _d(
             "community",
             "Community: comments people left on your posts, with suggested replies.",

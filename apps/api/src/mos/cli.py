@@ -299,6 +299,10 @@ def main() -> None:
     )
     check.add_argument("--snapshot", required=True)
     check.add_argument("--restore-started-at", help="ISO time the restore began, for the RTO")
+    new_connector = sub.add_parser(
+        "connector-new", help="copy the connector template for a new platform (dev only)"
+    )
+    new_connector.add_argument("platform", help="platform key, e.g. acme_ads")
     for name, help_text in (
         ("pause-global", "pause every organization's actions (operator emergency stop)"),
         ("resume-global", "release the global pause"),
@@ -379,6 +383,14 @@ def main() -> None:
             sys.stdout.write(f"snapshot of {len(out['rows'])} organizations: {args.out}\n")
         if not ok:
             sys.exit(1)
+    if args.command == "connector-new":
+        from mos.connectors.scaffold import scaffold
+
+        try:
+            made = scaffold(args.platform, Path.cwd())
+        except ValueError as exc:
+            raise SystemExit(str(exc)) from exc
+        sys.stdout.write(f"wrote {made.package} and {made.test}; see docs/CONNECTOR_SDK.md\n")
     if args.command == "storage-bootstrap":
         settings = get_settings()
         if settings.environment not in ("local", "ci"):

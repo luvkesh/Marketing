@@ -39,3 +39,6 @@ table in PROJECT_STATUS.md under the P9 exit.
   scripted.
 - The harness does not create sign-in tokens. On staging they come from the login
   provider.
+- The API limits requests per signed-in subject (`MOS_API_RATE_LIMIT_PER_MINUTE`, 600 by
+  default). The harness drives every organization with one token, so for the full profile
+  start the API with `MOS_API_RATE_LIMIT_PER_MINUTE=0`, or the run measures 429s.

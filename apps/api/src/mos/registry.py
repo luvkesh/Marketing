@@ -12,6 +12,7 @@ from mos.commerce import models as commerce_models
 from mos.community import models as community_models
 from mos.contacts import models as contacts_models
 from mos.creative import models as creative_models
+from mos.customers import models as customers_models
 from mos.data_rights import models as data_rights_models
 from mos.email import models as email_models
 from mos.experiments import models as experiments_models
@@ -48,6 +49,7 @@ __all__ = [
     "community_models",
     "contacts_models",
     "creative_models",
+    "customers_models",
     "data_rights_models",
     "email_models",
     "experiments_models",

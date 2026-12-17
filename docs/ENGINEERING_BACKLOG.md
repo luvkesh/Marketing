@@ -590,8 +590,8 @@ Reuse, not rebuild: orders, customer references and the signed order API (E7.6) 
 ### EH.1 Customer groups (recency, frequency, value)
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| H.1.1 | `mos.customer_groups`: recency, frequency and value scores (1–5, `rfm@1`) per customer reference from the brand's orders net of refunds over a window, in code; named groups (Champions, Loyal, New, At risk, Can't lose, Hibernating, Others) from score rules kept as versioned data; a brand with no orders has no groups (`unavailable`) | M | 7.6.1 | the same orders give the same groups; refunds lower value |
-| H.1.2 | Snapshots: `customer_group_snapshot` per brand, window and rule version with counts and value per group, and each customer's group; recomputed on request or by a scheduled task; contacts linked by the same customer reference | M | H.1.1 | a snapshot names its rule version and window |
+| H.1.1 | **Built (2026-12-17, migration 0116):** `mos.customers.rfm`: recency, frequency and value scores (1–5, `rfm@1`) per customer reference from the brand's orders net of refunds over a window, in code; named groups (Champions, Loyal, New, At risk, Can't lose, Hibernating, Others) from score rules kept as versioned data; a brand with no orders has no groups (`unavailable`) | M | 7.6.1 | the same orders give the same groups; refunds lower value |
+| H.1.2 | **Built (2026-12-17), except the scheduled recompute and contact links:** snapshots: `customer_group_snapshot` per brand, window and rule version with counts and value per group, and each customer's group; recomputed on request or by a scheduled task; contacts linked by the same customer reference | M | H.1.1 | a snapshot names its rule version and window |
 | H.1.3 | Targeting: a group becomes an audience segment (`audience_segment.definition` `{kind: customer_group}`) that email campaigns and WhatsApp broadcasts can pick; only contacts whose consent allows the channel are sent to | S | H.1.2, 6.5.x, 6.6.2 | a group member without consent is left out and counted |
 | H.1.4 | Page "Customer groups" (Results): groups, how many, value, and "use for a message" | M | H.1.2 | browser test |
 

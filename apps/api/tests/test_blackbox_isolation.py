@@ -92,6 +92,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "community-sources/": "community_source",
     "competitors/": "competitor",
     "contacts/": "contact",
+    "customer-groups/snapshots/": "customer_group_snapshot",
     "content-productions/": "content_production",
     "email-campaigns/": "email_campaign",
     "exports/": "data_export",

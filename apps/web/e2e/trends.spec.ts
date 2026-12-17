@@ -30,8 +30,8 @@ test("trends: a rising search becomes a live, verified page on the WordPress twi
   await openPage(owner, "Goals");
   await owner.waitForURL(/\/objectives$/);
   await owner.getByLabel("Name", { exact: true }).fill("More visitors");
-  await owner.getByRole("button", { name: "Create objective" }).click();
-  await expect(owner.getByText('Objective "More visitors" created.')).toBeVisible();
+  await owner.getByRole("button", { name: "Add goal" }).click();
+  await expect(owner.getByText('Goal "More visitors" added.')).toBeVisible();
   await openPage(owner, "Connected accounts");
   await owner.getByLabel("Platform").selectOption({ label: "Simulated WordPress" });
   await owner.getByLabel("Display name").fill("Main site");

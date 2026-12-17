@@ -257,6 +257,9 @@ class CapabilityProfile:
     # the scopes it must grant. None for simulated platforms.
     oauth_provider: str | None = None
     oauth_scopes: tuple[str, ...] = ()
+    # Reached with the deployment's own cloud role, not a person's sign-in (Amazon SES):
+    # such an account connects without a sign-in, checked by ``verify_connection``.
+    deployment_access: bool = False
     # The measurement source kind its accounts fill (data_source.kind), when it is not the
     # platform key: several Meta platforms fill "meta_insights" sources.
     source_kind: str | None = None

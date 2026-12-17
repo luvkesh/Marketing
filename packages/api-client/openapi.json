@@ -8270,7 +8270,7 @@
             "type": "string"
           },
           "connectable": {
-            "description": "True when it can be connected here: simulated, or its sign-in is set up.",
+            "description": "True when it can be connected here: simulated, reached with the deployment's own cloud role, or its sign-in is set up.",
             "title": "Connectable",
             "type": "boolean"
           },
@@ -8300,7 +8300,7 @@
                 "type": "null"
               }
             ],
-            "description": "The provider a person signs in with to connect it (None: simulated).",
+            "description": "The provider a person signs in with to connect it (None: simulated, or reached with the deployment's own cloud role).",
             "title": "Sign In"
           },
           "simulated": {
@@ -18217,6 +18217,43 @@
             "title": "Args",
             "type": "object"
           },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "While proposed: confirm it before this time.",
+            "title": "Expires At"
+          },
+          "failure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it failed, as a code.",
+            "title": "Failure"
+          },
           "index": {
             "title": "Index",
             "type": "integer"
@@ -18226,8 +18263,35 @@
             "title": "Permission",
             "type": "string"
           },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResultOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "result_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What happened, in a sentence.",
+            "title": "Result Text"
+          },
           "status": {
-            "const": "proposed",
+            "description": "proposed: waits for the person; confirmed: it ran; failed: it was refused.",
+            "enum": [
+              "proposed",
+              "confirmed",
+              "failed"
+            ],
             "title": "Status",
             "type": "string"
           },
@@ -21592,6 +21656,38 @@
           "expected_version"
         ],
         "title": "RestoreIn",
+        "type": "object"
+      },
+      "ResultOut": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "kind": {
+            "description": "What the request made, such as research_question.",
+            "title": "Kind",
+            "type": "string"
+          },
+          "path": {
+            "description": "The page that shows it, under /o/{org}/b/{brand}/.",
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "path"
+        ],
+        "title": "ResultOut",
         "type": "object"
       },
       "ResultsReportOut": {
@@ -27493,6 +27589,349 @@
           "evidence"
         ],
         "title": "TrendOut",
+        "type": "object"
+      },
+      "TrendPageIn": {
+        "properties": {
+          "audience_segment_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audience Segment Id"
+          },
+          "kpi_key": {
+            "default": "page_clicks",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Kpi Key",
+            "type": "string"
+          },
+          "objective_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Default: the first objective the opportunity names.",
+            "title": "Objective Id"
+          },
+          "planned_local": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Wall-clock time in the brand's time zone. Default: the next full hour.",
+            "title": "Planned Local"
+          },
+          "site_id": {
+            "format": "uuid",
+            "title": "Site Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "site_id"
+        ],
+        "title": "TrendPageIn",
+        "type": "object"
+      },
+      "TrendPageOut": {
+        "properties": {
+          "adaptation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adaptation Id"
+          },
+          "adaptation_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adaptation Status"
+          },
+          "brief_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brief Id"
+          },
+          "brief_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brief Status"
+          },
+          "calendar_entry_id": {
+            "format": "uuid",
+            "title": "Calendar Entry Id",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The trend's numbers in words.",
+            "title": "Evidence"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "master_content_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Master Content Id"
+          },
+          "master_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Master Status"
+          },
+          "next_step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What going on does now; null while it waits.",
+            "title": "Next Step"
+          },
+          "opportunity_id": {
+            "format": "uuid",
+            "title": "Opportunity Id",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path"
+          },
+          "post_production_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Production Id"
+          },
+          "production_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Production Id"
+          },
+          "site_change_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site Change Id"
+          },
+          "site_change_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site Change Status"
+          },
+          "site_id": {
+            "format": "uuid",
+            "title": "Site Id",
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "brief_draft",
+              "brief_review",
+              "brief_rejected",
+              "content_to_write",
+              "content_writing",
+              "content_review",
+              "post_to_write",
+              "post_writing",
+              "post_review",
+              "page_to_draft",
+              "page_draft",
+              "page_review",
+              "page_checks_failed",
+              "page_rejected",
+              "page_approved",
+              "going_live",
+              "live",
+              "page_failed",
+              "taken_down",
+              "cancelled"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "started_by": {
+            "format": "uuid",
+            "title": "Started By",
+            "type": "string"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The page's public address once verified.",
+            "title": "Url"
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified At"
+          },
+          "waiting": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it waits for, in words.",
+            "title": "Waiting"
+          }
+        },
+        "required": [
+          "id",
+          "opportunity_id",
+          "topic",
+          "evidence",
+          "site_id",
+          "calendar_entry_id",
+          "started_by",
+          "started_at",
+          "stage",
+          "next_step",
+          "waiting",
+          "brief_id",
+          "brief_status",
+          "production_id",
+          "master_content_id",
+          "master_status",
+          "post_production_id",
+          "adaptation_id",
+          "adaptation_status",
+          "site_change_id",
+          "site_change_status",
+          "path",
+          "url",
+          "verified_at",
+          "data_realm"
+        ],
+        "title": "TrendPageOut",
         "type": "object"
       },
       "TriageOut": {
@@ -34442,6 +34881,89 @@
           }
         ],
         "summary": "Post Message",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/assistant/messages/{message_id}/proposals/{index}/confirm": {
+      "post": {
+        "description": "Runs one proposed request of the caller's reply as the caller, once. The reply comes\nback with the result on the proposal (``confirmed`` with where to see it, or ``failed``\nsaying why). 409 ``proposal_used``, 409 ``proposal_expired`` (ask again).",
+        "operationId": "confirm_proposal_api_v1_orgs__org_id__brands__brand_id__assistant_messages__message_id__proposals__index__confirm_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Message Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "index",
+            "required": true,
+            "schema": {
+              "maximum": 10,
+              "minimum": 0,
+              "title": "Index",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "The person lacks the request's permission now."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Confirm Proposal",
         "tags": [
           "assistant"
         ]
@@ -44108,6 +44630,220 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/opportunities/{opportunity_id}/trend-page": {
+      "get": {
+        "operationId": "get_trend_page_api_v1_orgs__org_id__brands__brand_id__opportunities__opportunity_id__trend_page_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "opportunity_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Opportunity Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendPageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Trend Page",
+        "tags": [
+          "website"
+        ]
+      },
+      "post": {
+        "description": "Plans a blog post on the site for a trend opportunity (new or accepted; it becomes\nplanned) and drafts its brief from the trend. One per opportunity (409\n``page_exists``).",
+        "operationId": "start_trend_page_api_v1_orgs__org_id__brands__brand_id__opportunities__opportunity_id__trend_page_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "opportunity_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Opportunity Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrendPageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendPageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Trend Page",
+        "tags": [
+          "website"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/opportunities/{opportunity_id}/trend-page/proceed": {
+      "post": {
+        "description": "Does the next step that needs no decision, as the person asking (409 ``waiting``\nwhile a person has to decide or a writer is at work).",
+        "operationId": "proceed_trend_page_api_v1_orgs__org_id__brands__brand_id__opportunities__opportunity_id__trend_page_proceed_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "opportunity_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Opportunity Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendPageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Proceed Trend Page",
+        "tags": [
+          "website"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/opportunity-suggestions": {
       "get": {
         "operationId": "list_suggestions_api_v1_orgs__org_id__brands__brand_id__opportunity_suggestions_get",
@@ -52855,6 +53591,69 @@
         "summary": "Suppress",
         "tags": [
           "contacts"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/trend-pages": {
+      "get": {
+        "description": "Newest first, each with its stage.",
+        "operationId": "list_trend_pages_api_v1_orgs__org_id__brands__brand_id__trend_pages_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TrendPageOut"
+                  },
+                  "title": "Response List Trend Pages Api V1 Orgs  Org Id  Brands  Brand Id  Trend Pages Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Trend Pages",
+        "tags": [
+          "website"
         ]
       }
     },

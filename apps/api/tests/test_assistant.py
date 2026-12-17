@@ -14,6 +14,7 @@ import pytest
 import yaml
 from httpx import AsyncClient, Response
 from sqlalchemy import func, select
+from sqlalchemy import text as sql
 
 from mos.agent_context import workspace
 from mos.agents import evaluation, registry
@@ -373,6 +374,21 @@ async def test_a_person_writes_and_the_reply_waits_for_the_turn(
     shown = await t.ok("marketer", "GET", f"/conversations/{made['id']}")
     assert shown["title"] == "Where do I see the comments on our posts?"
     assert [m["id"] for m in shown["messages"]] == [message["id"], pending["id"]]
+    # Written at the same moment, the reply still comes after its message when its id is
+    # the smaller one (two ids of one millisecond are in no particular order).
+    low = "00000000-0000-7000-8000-000000000001"
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            sql("UPDATE assistant_message SET id = :low WHERE id = :id"),
+            {"low": low, "id": pending["id"]},
+        )
+    swapped = await t.ok("marketer", "GET", f"/conversations/{made['id']}")
+    assert [m["id"] for m in swapped["messages"]] == [message["id"], low]
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            sql("UPDATE assistant_message SET id = :id WHERE id = :low"),
+            {"low": low, "id": pending["id"]},
+        )
     listed = await t.ok("marketer", "GET", "/conversations")
     assert [c["id"] for c in listed] == [made["id"]]
 

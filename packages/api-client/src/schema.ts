@@ -2189,6 +2189,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/crm-syncs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Crm Syncs */
+        get: operations["list_crm_syncs_api_v1_orgs__org_id__brands__brand_id__crm_syncs_get"];
+        put?: never;
+        /**
+         * Create Crm Sync
+         * @description Send the highest-scored leads (at most 100) who agreed to email to the brand's CRM,
+         *     as ``integration.crm_sync`` through the Action Gateway. 409 ``no_leads_to_sync``,
+         *     ``sync_in_progress``, ``integration_not_connected``, ``idempotency_conflict``; 422
+         *     ``not_a_crm``. The same key again returns the first sync (200).
+         */
+        post: operations["create_crm_sync_api_v1_orgs__org_id__brands__brand_id__crm_syncs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/crm-syncs/{sync_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Crm Sync */
+        get: operations["get_crm_sync_api_v1_orgs__org_id__brands__brand_id__crm_syncs__sync_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/email-campaigns": {
         parameters: {
             query?: never;
@@ -10819,6 +10860,141 @@ export interface components {
              * @description AUTONOMY_POLICY.md §6, e.g. '< 5%'.
              */
             threshold: string;
+        };
+        /** CrmRecordOut */
+        CrmRecordOut: {
+            /** Band */
+            band: string;
+            /**
+             * Contact Id
+             * Format: uuid
+             */
+            contact_id: string;
+            /** Crm Ref */
+            crm_ref: string | null;
+            /** Error */
+            error: string | null;
+            /** Score */
+            score: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "synced" | "failed" | "unknown";
+        };
+        /** CrmSyncDetailOut */
+        CrmSyncDetailOut: {
+            /** Attempts */
+            attempts: number;
+            /** Contacts */
+            contacts: components["schemas"]["CrmRecordOut"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Failed */
+            failed: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Integration Account Id
+             * Format: uuid
+             */
+            integration_account_id: string;
+            /** Min Score */
+            min_score: number;
+            /** Platform */
+            platform: string;
+            /** Reason */
+            reason: string | null;
+            /** Records */
+            records: number;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /** Rule */
+            rule: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "awaiting_approval" | "done" | "partial" | "unknown" | "failed";
+            /** Synced */
+            synced: number;
+            /** Verified At */
+            verified_at: string | null;
+        };
+        /** CrmSyncIn */
+        CrmSyncIn: {
+            /** Idempotency Key */
+            idempotency_key: string;
+            /**
+             * Integration Account Id
+             * Format: uuid
+             */
+            integration_account_id: string;
+            /**
+             * Min Score
+             * @description Send contacts with this score or more.
+             * @default 30
+             */
+            min_score: number;
+        };
+        /** CrmSyncOut */
+        CrmSyncOut: {
+            /** Attempts */
+            attempts: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Failed */
+            failed: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Integration Account Id
+             * Format: uuid
+             */
+            integration_account_id: string;
+            /** Min Score */
+            min_score: number;
+            /** Platform */
+            platform: string;
+            /** Reason */
+            reason: string | null;
+            /** Records */
+            records: number;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /** Rule */
+            rule: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "awaiting_approval" | "done" | "partial" | "unknown" | "failed";
+            /** Synced */
+            synced: number;
+            /** Verified At */
+            verified_at: string | null;
         };
         /** CurrencyThresholdOut */
         CurrencyThresholdOut: {
@@ -24933,6 +25109,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConversionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_crm_syncs_api_v1_orgs__org_id__brands__brand_id__crm_syncs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrmSyncOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_crm_sync_api_v1_orgs__org_id__brands__brand_id__crm_syncs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CrmSyncIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrmSyncOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_crm_sync_api_v1_orgs__org_id__brands__brand_id__crm_syncs__sync_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sync_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrmSyncDetailOut"];
                 };
             };
             /** @description Validation Error */

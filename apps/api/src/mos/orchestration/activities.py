@@ -41,6 +41,7 @@ from mos.integrations import credentials as sign_ins
 from mos.integrations import service as integrations
 from mos.integrations.credentials import CredentialAccess
 from mos.integrations.service import TokenConfig
+from mos.leads import crm as crm_syncs
 from mos.measurement import service as measurement
 from mos.orchestration import (
     adaptation_production,
@@ -1138,6 +1139,45 @@ class ReplyActivities:
                 session, ctx, self.store, self.tokens, reply_id, self.limiter
             )
         return _reply_state(found)
+
+
+def _crm_sync_state(found: crm_syncs.Attempt) -> ReplyState:
+    return ReplyState(
+        status=found.status, retry_after_seconds=found.retry_after_seconds, final=found.final
+    )
+
+
+@dataclass
+class CrmSyncCheckActivities:
+    """Where a CRM sync stands (orchestration pool)."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="crm_sync_check")
+    async def check(self, org_id: UUID, sync_id: UUID) -> ReplyState:
+        async with tenant_session(_system(org_id), self.maker) as session:
+            return _crm_sync_state(await crm_syncs.check(session, sync_id))
+
+
+@dataclass
+class CrmSyncActivities:
+    """One attempt to write a CRM sync (connectors pool, like replies)."""
+
+    maker: async_sessionmaker[AsyncSession]
+    store: ObjectStore
+    limiter: RateLimiter | None
+    tokens: TokenConfig | None
+
+    @activity.defn(name="crm_sync_attempt")
+    async def attempt(self, org_id: UUID, sync_id: UUID) -> ReplyState:
+        if self.tokens is None:
+            raise ApplicationError("execution tokens are not configured", type="publish_setup")
+        ctx = _system(org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            found = await crm_syncs.attempt(
+                session, ctx, self.store, self.tokens, sync_id, self.limiter
+            )
+        return _crm_sync_state(found)
 
 
 def _change_state(found: post_changes.ChangeAttempt) -> ChangeState:

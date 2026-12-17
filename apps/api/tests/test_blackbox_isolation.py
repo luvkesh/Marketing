@@ -101,6 +101,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "competitors/": "competitor",
     "contacts/": "contact",
     "leads/": "contact",
+    "crm-syncs/": "crm_sync",
     "content-productions/": "content_production",
     "email-campaigns/": "email_campaign",
     "exports/": "data_export",
@@ -635,6 +636,19 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     ran = await client.post(f"{t.base}/scheduled-tasks/{task.json()['id']}/run", headers=owner)
     assert ran.status_code == 201, ran.text
     assert ran.json()["result_ref_type"] == "results_report", ran.text
+    # A scored lead sent to a CRM twin.
+    hubspot = await connect(t, "simulated_hubspot", f"b-hub-{uuid4().hex[:8]}")
+    opt_in = {
+        "channel": "email",
+        "status": "opted_in",
+        "method": "double_opt_in",
+        "evidence": "Confirmed by link",
+        "notice_version": "privacy-1",
+    }
+    body = {"email": "b-lead@example.test", "data_realm": "demo", "consent": [opt_in]}
+    await t.made("owner", "POST", "/contacts", body)
+    sync = {"integration_account_id": hubspot["id"], "idempotency_key": f"b-crm-{uuid4()}"}
+    await t.made("owner", "POST", "/crm-syncs", sync)
     return Tenant(t.subs["owner"], t.org, t.brand)
 
 

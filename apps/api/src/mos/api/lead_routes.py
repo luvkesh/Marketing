@@ -5,12 +5,13 @@ from datetime import UTC, datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, Query, Response
+from pydantic import BaseModel, Field
 
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
-from mos.leads import scoring, service
+from mos.leads import crm, scoring, service
+from mos.leads.models import CrmSync
 from mos.measurement.values import MetricValue
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["leads"])
@@ -95,3 +96,89 @@ async def get_lead(s: Read, maker: Maker, contact_id: UUID) -> Any:
     """One contact's score and the facts behind it; unavailable when nothing counted."""
     async with tenant_session(s.ctx, maker) as session:
         return lead_out(await service.one(session, s.brand_id, contact_id, datetime.now(UTC)))
+
+
+# --- CRM syncs (EG.5 part 2) -----------------------------------------------------------------
+
+Manage = Annotated[BrandScope, Depends(brand_scope("contacts.manage"))]
+SyncStatus = Literal["queued", "awaiting_approval", "done", "partial", "unknown", "failed"]
+
+
+class CrmSyncIn(BaseModel):
+    integration_account_id: UUID
+    min_score: int = Field(
+        default=scoring.WARM, ge=0, le=100, description="Send contacts with this score or more."
+    )
+    idempotency_key: str = Field(min_length=8, max_length=200)
+
+
+class CrmRecordOut(BaseModel):
+    contact_id: UUID
+    score: int
+    band: str
+    status: Literal["pending", "synced", "failed", "unknown"]
+    crm_ref: str | None
+    error: str | None
+
+
+class CrmSyncOut(BaseModel):
+    id: UUID
+    integration_account_id: UUID
+    platform: str
+    rule: str
+    min_score: int
+    records: int
+    synced: int
+    failed: int
+    status: SyncStatus
+    attempts: int
+    reason: str | None
+    verified_at: datetime | None
+    data_realm: str
+    requested_by: UUID
+    created_at: datetime
+
+
+class CrmSyncDetailOut(CrmSyncOut):
+    contacts: list[CrmRecordOut]
+
+
+def sync_out(row: CrmSync) -> CrmSyncOut:
+    return CrmSyncOut.model_validate(row, from_attributes=True)
+
+
+@router.post("/crm-syncs", response_model=CrmSyncOut, status_code=201)
+async def create_crm_sync(s: Manage, maker: Maker, body: CrmSyncIn, response: Response) -> Any:
+    """Send the highest-scored leads (at most 100) who agreed to email to the brand's CRM,
+    as ``integration.crm_sync`` through the Action Gateway. 409 ``no_leads_to_sync``,
+    ``sync_in_progress``, ``integration_not_connected``, ``idempotency_conflict``; 422
+    ``not_a_crm``. The same key again returns the first sync (200)."""
+    async with tenant_session(s.ctx, maker) as session:
+        done = await crm.request(
+            session,
+            s.ctx,
+            s.brand_id,
+            body.integration_account_id,
+            body.min_score,
+            body.idempotency_key,
+        )
+        if not done.created:
+            response.status_code = 200
+        return sync_out(done.sync)
+
+
+@router.get("/crm-syncs", response_model=list[CrmSyncOut])
+async def list_crm_syncs(s: Read, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return [sync_out(row) for row in await crm.listed(session, s.brand_id)]
+
+
+@router.get("/crm-syncs/{sync_id}", response_model=CrmSyncDetailOut)
+async def get_crm_sync(s: Read, maker: Maker, sync_id: UUID) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        row = await crm.get(session, s.brand_id, sync_id)
+        found = await crm.records(session, row)
+        return CrmSyncDetailOut(
+            **sync_out(row).model_dump(),
+            contacts=[CrmRecordOut.model_validate(r, from_attributes=True) for r in found],
+        )

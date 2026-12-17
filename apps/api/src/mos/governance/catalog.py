@@ -186,6 +186,10 @@ ACTION_TYPES: Final[dict[str, ActionType]] = {
             needs_integration=False,
             never_routine=True,
         ),
+        # Creates or updates the brand's scored leads in its HubSpot or Zoho CRM (growth
+        # EG.5): at most 100 contacts, matched by email, each with current email consent.
+        # Seen by no customer; asked by a person who may manage contacts.
+        ActionType("integration.crm_sync", frozenset({"analytics"}), "contacts.manage"),
         ActionType(
             "integration.connect",
             frozenset({"governance"}),

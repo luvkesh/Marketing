@@ -45,6 +45,7 @@ Key = (organization, brand?, department, channel?, action_type). Most-specific m
 | calendar.plan_month | | | never routine: a month of new entries from the CMO planner needs a person below L5 |
 | integration.connect | | | never (always human, §4) |
 | integration.revoke | | | never (always human, §4) |
+| integration.crm_sync | | | creates or updates at most 100 scored leads in the brand's HubSpot or Zoho CRM, matched by email, only contacts with a current email opt-in and not suppressed (growth EG.5); no customer sees it; asked as the person who sent it |
 
 ## 4. Always-human list (any level)
 Legal threats, regulator or press inquiries, crisis events, replies involving health/safety/financial advice, refund/compensation promises, content naming individuals, changes to governance (policy, autonomy, budgets, pause), integration connect/revoke, protected website zones, first-ever publish on a new channel account, first-ever spend on a new ad account.
@@ -111,6 +112,7 @@ The catalogue above is code in `apps/api/src/mos/governance/catalog.py`; the dec
 | calendar.revise_future | content_strategy | actions.execute |
 | calendar.plan_month | executive_strategy | planning.write |
 | integration.connect, integration.revoke | governance | integrations.manage |
+| integration.crm_sync (asked as the person who sent the leads; growth EG.5) | analytics | contacts.manage |
 
 Order: pause → catalogue (known type, allowed department) → integration → authority → autonomy (agents only) → policy → budget. The first deny wins; approval requirements collect and give `needs_approval`. A repeated idempotency key returns the first decision before anything is evaluated; the same key with different content is refused.
 

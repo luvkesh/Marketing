@@ -1,13 +1,17 @@
-import { Badge, Card, Disclosure, EmptyState, PageHeader } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select } from "@mos/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import type { components } from "@mos/api-client";
 
+import { ActionForm } from "@/components/action-form";
 import { MetricValue } from "@/components/metric-value";
 import { api, data } from "@/lib/api";
 import { CONTACT_ROLES } from "@/lib/contacts";
-import { leadBand, pointsText } from "@/lib/leads";
+import { platformLabel } from "@/lib/integrations";
+import { CRM_PLATFORMS, leadBand, pointsText, syncStatus } from "@/lib/leads";
+
+import { sendToCrm } from "./actions";
 
 type LeadOut = components["schemas"]["LeadOut"];
 type MetricLike = Pick<
@@ -15,6 +19,13 @@ type MetricLike = Pick<
   "value" | "status" | "unit" | "currency" | "classification" | "reason" | "data_realm"
 >;
 type Lead = Omit<LeadOut, "score"> & { score: MetricLike };
+
+type Client = Awaited<ReturnType<typeof api>>;
+type Path = { org_id: string; brand_id: string };
+const accountsOf = (client: Client, path: Path) =>
+  client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", { params: { path } }).then(data);
+const syncsOf = (client: Client, path: Path) =>
+  client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/crm-syncs", { params: { path } }).then(data);
 
 const when = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium" });
 
@@ -28,9 +39,14 @@ export default async function Leads({ params }: { params: Promise<{ org: string;
   const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
   // People's details: the page is not listed for other roles, and the API refuses them.
   if (!CONTACT_ROLES.includes(role)) notFound();
-  const leads: Lead[] = await client
-    .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/leads", { params: { path: { org_id: org, brand_id: brand }, query: { limit: 100 } } })
-    .then(data);
+  const path = { org_id: org, brand_id: brand };
+  const [leads, accounts, syncs]: [Lead[], Awaited<ReturnType<typeof accountsOf>>, Awaited<ReturnType<typeof syncsOf>>] =
+    await Promise.all([
+      client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/leads", { params: { path, query: { limit: 100 } } }).then(data),
+      accountsOf(client, path),
+      syncsOf(client, path),
+    ]);
+  const crms = accounts.filter((a) => CRM_PLATFORMS.includes(a.platform) && a.status === "connected");
   return (
     <>
       <PageHeader
@@ -46,6 +62,59 @@ export default async function Leads({ params }: { params: Promise<{ org: string;
           yet, so neither counts.
         </p>
       </Disclosure>
+      <Card className="mb-4 flex flex-col gap-3">
+        <h2 className="font-medium">Send leads to your CRM</h2>
+        {crms.length === 0 ? (
+          <p className="text-[13px] text-fg-muted">
+            Connect HubSpot or Zoho CRM on the{" "}
+            <Link className="text-accent hover:underline" href={`${base}/integrations`}>
+              connections page
+            </Link>{" "}
+            first.
+          </p>
+        ) : (
+          <ActionForm action={sendToCrm.bind(null, org, brand)} submitLabel="Send to CRM" className="flex flex-col gap-3">
+            <Field id="crm-account" label="CRM">
+              <Select id="crm-account" name="account" required>
+                {crms.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.display_name} ({platformLabel(a.platform)})
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Disclosure label="More options" openLabel="Fewer options">
+              <div className="pt-2">
+                <Field id="crm-min" label="Lowest score to send" hint="30 sends warm and hot leads.">
+                  <Input id="crm-min" name="min_score" type="number" min={0} max={100} defaultValue={30} />
+                </Field>
+              </div>
+            </Disclosure>
+            <p className="text-[13px] text-fg-muted">
+              Up to 100 of your best leads go, matched by email address, and only people who agreed to hear from you by email.
+              Each gets its score in the CRM fields mos_lead_score and mos_lead_band (HubSpot) or MOS_Lead_Score and MOS_Lead_Band
+              (Zoho), which you create in the CRM first.
+            </p>
+          </ActionForm>
+        )}
+        {syncs.length ? (
+          <ul className="flex flex-col gap-1 text-[13px]" data-testid="crm-syncs">
+            {syncs.slice(0, 5).map((sync) => {
+              const status = syncStatus(sync.status);
+              return (
+                <li key={sync.id} className="flex flex-wrap items-center gap-2">
+                  <Badge tone={status.tone}>{status.label}</Badge>
+                  <span>
+                    {when(sync.created_at)}: {sync.synced} of {sync.records} sent to {platformLabel(sync.platform)}
+                  </span>
+                  {sync.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
+                  {sync.reason ? <span className="text-fg-muted">{sync.reason}</span> : null}
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
+      </Card>
       {leads.length === 0 ? (
         <Card>
           <EmptyState title="No leads yet">

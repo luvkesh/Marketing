@@ -4,8 +4,8 @@
 approved draft; by API through the Action Gateway (``community.external_reply``) or posted by
 a person who pastes the link. One per thread that has not failed.
 
-Revision ID: 0117
-Revises: 0116
+Revision ID: 0118
+Revises: 0117
 """
 
 import sqlalchemy as sa
@@ -13,8 +13,8 @@ from alembic import op
 
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
-revision = "0117"
-down_revision = "0116"
+revision = "0118"
+down_revision = "0117"
 branch_labels = None
 depends_on = None
 

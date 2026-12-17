@@ -11886,6 +11886,47 @@
         "title": "DecisionChangeIn",
         "type": "object"
       },
+      "DecisionRequestedOut": {
+        "properties": {
+          "ad_decision_id": {
+            "format": "uuid",
+            "title": "Ad Decision Id",
+            "type": "string"
+          },
+          "ad_decision_status": {
+            "description": "requested (allowed or waiting for an approval) or rejected by the gateway.",
+            "title": "Ad Decision Status",
+            "type": "string"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/OptimizationDecisionOut"
+          },
+          "gateway_decision": {
+            "anyOf": [
+              {
+                "enum": [
+                  "allow",
+                  "needs_approval",
+                  "deny"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gateway Decision"
+          }
+        },
+        "required": [
+          "decision",
+          "ad_decision_id",
+          "ad_decision_status",
+          "gateway_decision"
+        ],
+        "title": "DecisionRequestedOut",
+        "type": "object"
+      },
       "DeletionIn": {
         "properties": {
           "confirm_name": {
@@ -56873,6 +56914,75 @@
           }
         ],
         "summary": "Get Optimization Decision",
+        "tags": [
+          "optimization"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/optimization-decisions/{decision_id}/request": {
+      "post": {
+        "description": "Ask the Action Gateway for the decision's pause or budget change as the optimization\nengine (an agent of paid media): the brand's autonomy level decides, with the routine\nrule computed in code (L4 runs only routine changes). 409 ``already_decided``,\n``nothing_to_do``, ``gate_not_passed``, ``decision_stale``, ``decision_superseded``,\n``not_reproducible``, ``no_expected_outcome`` and every refusal of an ad decision.",
+        "operationId": "request_optimization_decision_api_v1_orgs__org_id__brands__brand_id__optimization_decisions__decision_id__request_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "decision_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Decision Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionRequestedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Request Optimization Decision",
         "tags": [
           "optimization"
         ]

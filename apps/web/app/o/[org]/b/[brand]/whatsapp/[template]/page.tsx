@@ -46,7 +46,7 @@ export default async function TemplatePage({
           </span>
           {t.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
           <span className="text-[13px] text-fg-muted" data-testid="template-sendable">
-            {t.sendable ? "Can be sent in broadcasts." : "Cannot be sent yet: only a template Meta approved is sent."}
+            {t.sendable ? "Can be sent in broadcasts." : "Cannot be sent: only a template Meta approved is sent."}
           </span>
         </div>
         {t.reason && t.status !== "deleted" ? (

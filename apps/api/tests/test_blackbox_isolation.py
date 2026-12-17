@@ -101,6 +101,8 @@ RESOURCE_TABLES: dict[str, str] = {
     "comment-triages/": "community_triage",
     "comments/": "community_comment",
     "community-sources/": "community_source",
+    "competitor-watches/": "competitor_watch",
+    "competitor-changes/": "competitor_change",
     "community-drafts/": "community_draft",
     "community-threads/": "community_thread",
     "external-replies/": "community_external_reply",
@@ -473,6 +475,11 @@ SEED: dict[str, dict[str, Any]] = {
         "planned_local": "2027-01-05T10:00:00",
     },
     "POST /community-sources": {"platform": "reddit", "realm": "demo", "place": "travel"},
+    "POST /competitor-watches": {
+        "kind": "ad_link",
+        "target": "https://www.facebook.com/ads/library/?id=1",
+        "realm": "demo",
+    },
     "POST /experiments": {
         "kpi_key": "ctr",
         "baseline": "5",

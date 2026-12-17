@@ -18,7 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.api.deps import BrandScope, Maker, RecentSignIn, brand_scope
 from mos.audit import service as audit
 from mos.commerce import api as commerce
-from mos.commerce import attribution, demo, imports, keys
+from mos.commerce import attribution, commercial, demo, imports, keys
 from mos.core.db import tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.measurement.values import MetricValue
@@ -534,3 +534,115 @@ async def change_attribution_settings(
             session, scope.ctx, scope.brand_id, body.linear_min_coverage_percent
         )
     return {"linear_min_coverage_percent": value}
+
+
+class ChannelSpendOut(BaseModel):
+    channel: str
+    currency: str
+    confirmed_minor: int
+    estimated_minor: int
+    days: int = Field(description="Days with spend recorded.")
+    estimated_days: int = Field(description="Of them, days still the platform's estimate.")
+
+
+class SpendLineOut(BaseModel):
+    currency: str
+    value: MetricValue
+    confirmed_minor: int
+    estimated_minor: int
+    by_channel: list[ChannelSpendOut]
+
+
+class RevenueLineOut(BaseModel):
+    currency: str
+    value: MetricValue
+    orders: int
+    gross_minor: int
+    refunded_minor: int
+    net_minor: int
+    margin_minor: int | None = Field(description="Null unless every order has a margin.")
+    orders_with_margin: int
+
+
+class ChannelRoasOut(BaseModel):
+    channel: str
+    value: MetricValue
+
+
+class RoasOut(BaseModel):
+    model: Literal["first_touch", "last_touch", "linear"]
+    method: str
+    lookback_days: int
+    value: MetricValue = Field(description="Over every ad channel that spent.")
+    by_channel: list[ChannelRoasOut]
+    coverage_percent: str | None = Field(description="Share of orders with a touchpoint.")
+
+
+class CustomersOut(BaseModel):
+    new: int = Field(description="Customers whose first order we have is in the window.")
+    returning: int
+    orders_without_customer: int
+
+
+class CommercialOut(BaseModel):
+    days: int
+    first_day: date
+    last_day: date = Field(description="Included.")
+    time_zone: str
+    data_realm: Realm
+    cost_scope: Literal["ad_spend"] = Field(
+        description="What marketing cost counts for MER, CAC and contribution (OD-11 default)."
+    )
+    cost_scope_note: str
+    currencies: list[str]
+    spend: list[SpendLineOut] = Field(description="Per currency, never added across them.")
+    revenue: list[RevenueLineOut] = Field(description="Per currency, net of refunds.")
+    mer: MetricValue
+    cac: MetricValue
+    customers: CustomersOut
+    contribution: MetricValue
+    roas: list[RoasOut] = Field(description="One per attribution model.")
+    limitations: list[str]
+
+
+@router.get("/commercial", response_model=CommercialOut)
+async def commercial_summary(
+    scope: Read,
+    maker: Maker,
+    days: Annotated[int, Query(description="Full days in the window: 7, 30 or 90.")] = 30,
+    last_day: Annotated[
+        date | None, Query(description="Last day, included; yesterday in the brand's zone.")
+    ] = None,
+    data_realm: Realm = "live",
+) -> Any:
+    """Ad spend, first-party sales, MER, ROAS per attribution model, CAC and what is left
+    after ad spend, each a MetricValue naming its model and window; unavailable with the
+    reason when it cannot be said. Per currency, with no exchange rates."""
+    if days not in commercial.WINDOWS:
+        raise ProblemError(422, "invalid_period", "days is 7, 30 or 90")
+    async with tenant_session(scope.ctx, maker) as session:
+        zone = await _time_zone(session, scope.brand_id)
+        win = commercial.window(days, zone, datetime.now(UTC), last_day)
+        found = await commerce.commercial_summary(session, scope.brand_id, win, realm=data_realm)
+    return {
+        "days": win.days,
+        "first_day": win.first,
+        "last_day": win.last,
+        "time_zone": win.time_zone,
+        "data_realm": found.realm,
+        "cost_scope": found.cost_scope,
+        "cost_scope_note": commercial.COST_SCOPE_NOTE,
+        "currencies": found.currencies,
+        "spend": [
+            {**s.__dict__, "by_channel": [c.__dict__ for c in s.by_channel]} for s in found.spend
+        ],
+        "revenue": [r.__dict__ for r in found.revenue],
+        "mer": found.mer,
+        "cac": found.cac,
+        "customers": found.customers.__dict__,
+        "contribution": found.contribution,
+        "roas": [
+            {**r.__dict__, "by_channel": [c.__dict__ for c in r.by_channel]} for r in found.roas
+        ],
+        "limitations": list(found.limitations),
+    }

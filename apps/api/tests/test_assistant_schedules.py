@@ -483,7 +483,7 @@ async def test_a_results_report_is_set_up_from_the_chat_once_as_the_person(
     assert done["status"] == "confirmed"
     task_id = done["result"]["id"]
     # No page of the app shows scheduled tasks yet: the person asks the assistant.
-    assert done["result"] == {"kind": "scheduled_task", "id": task_id, "path": None}
+    assert done["result"] == {"kind": "scheduled_task", "id": task_id, "path": "schedules"}
     task = await t.made("viewer", "GET", f"/scheduled-tasks/{task_id}", None)
     marketer = str(await user_id_of(client, t.subs["marketer"]))
     assert (task["kind"], task["schedule"], task["created_by"], task["status"]) == (
@@ -710,7 +710,7 @@ async def test_a_task_the_assistant_read_is_paused_resumed_and_removed(
         t, test_db, "marketer", [("schedule.remove", [("task_id", qid)])], said=said
     )
     removed = await confirmed(t, "marketer", removal["id"])
-    assert removed["result"] == {"kind": "scheduled_task", "id": qid, "path": None}
+    assert removed["result"] == {"kind": "scheduled_task", "id": qid, "path": "schedules"}
     assert removed["result_text"] == (
         "Removed \u201cResearch: What do rivals offer in Goa?\u201d. It will not run again; "
         "its past runs and reports are kept."

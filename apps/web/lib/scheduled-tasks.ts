@@ -1,0 +1,295 @@
+/**
+ * Scheduled tasks and the results reports they save (`mos.scheduled_tasks`, asked by the
+ * owner on 2026-12-17: "set scheduled tasks", "reports"). Pure helpers shared by the
+ * Scheduled tasks and Saved reports pages and their server actions.
+ */
+import type { Schemas } from "@mos/api-client";
+import type { Tone } from "@mos/ui";
+
+import { glossaryEntry, GLOSSARY } from "./glossary";
+
+export type Task = Schemas["ScheduledTaskOut"];
+export type TaskIn = Schemas["ScheduledTaskIn"];
+export type Run = Schemas["ScheduledTaskRunOut"];
+export type Kind = Schemas["ScheduledTaskKindOut"];
+export type Report = Schemas["ResultsReportOut"];
+export type KindKey = Task["kind"];
+export type Cadence = Task["cadence"];
+export type ReportPeriod = Report["period"];
+
+export const KIND_KEYS: readonly KindKey[] = ["results_report", "trend_check", "research_question"];
+export const CADENCES: readonly Cadence[] = ["daily", "weekly", "monthly"];
+/** ISO weekdays, 1 = Monday (the API's `weekday`). */
+export const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
+/** Every month has these days, so a monthly task never skips a month (cadence.LAST_DAY_OF_MONTH). */
+export const LAST_DAY_OF_MONTH = 28;
+/** mos.scheduled_tasks.kinds.MAX_KPIS and service.MAX_ACTIVE. */
+export const MAX_KPIS = 12;
+export const MAX_ACTIVE = 20;
+export const DEFAULT_TIME = "09:00";
+
+/**
+ * The three plain choices that start a new task. Nothing is emailed or sent yet: a results
+ * summary is saved under Saved reports, so the label says "get", not "send".
+ */
+export const CHOICE: Record<KindKey, { title: string; detail: string }> = {
+  results_report: {
+    title: "Get a results summary",
+    detail: "Your main numbers for the last whole week or month, saved under Saved reports.",
+  },
+  trend_check: {
+    title: "Check for rising searches",
+    detail: "Looks through your Google search numbers for searches that are growing or new.",
+  },
+  research_question: {
+    title: "Ask research a question every week",
+    detail: "The research agent answers from your sources; what it finds waits in Research for you to accept.",
+  },
+};
+
+/** What each kind is called on a task card. */
+export const KIND_LABEL: Record<KindKey, string> = {
+  results_report: "Results summary",
+  trend_check: "Rising searches check",
+  research_question: "Research question",
+};
+
+/** The permission each kind needs, in words ("Needs permission to …"). */
+export const PERMISSION_LABEL: Record<string, string> = {
+  "analytics.read": "see results",
+  "knowledge.write": "change research and knowledge",
+};
+
+export const TASK_STATUS: Record<Task["status"], { label: string; tone: Tone }> = {
+  active: { label: "Active", tone: "success" },
+  paused: { label: "Paused", tone: "warning" },
+};
+
+export const RUN_STATUS: Record<Run["status"], { label: string; tone: Tone }> = {
+  pending: { label: "Running", tone: "info" },
+  succeeded: { label: "Done", tone: "success" },
+  failed: { label: "Failed", tone: "danger" },
+  skipped: { label: "Skipped", tone: "warning" },
+};
+
+export const TRIGGER_LABEL: Record<Run["trigger"], string> = {
+  schedule: "On schedule",
+  manual: "Run by a person",
+};
+
+export const PERIOD_CHOICE: Record<"" | ReportPeriod, string> = {
+  "": "Match the schedule (a month for a monthly task, else a week)",
+  week: "The last whole week (Monday to Sunday)",
+  month: "The last whole calendar month",
+};
+
+/** "09:00:00" or "09:00" → "09:00". */
+export function hhmm(time: string): string {
+  return time.slice(0, 5);
+}
+
+/**
+ * When a task runs, in the API's own words (mos.scheduled_tasks.cadence.describe):
+ * "every Monday at 09:00 (Asia/Kolkata)". Used for the form's preview.
+ */
+export function cadenceSentence(s: {
+  cadence: Cadence;
+  time_of_day: string;
+  timezone: string;
+  weekday?: number | null;
+  day_of_month?: number | null;
+}): string {
+  const at = `${hhmm(s.time_of_day)} (${s.timezone})`;
+  if (s.cadence === "daily") return `every day at ${at}`;
+  if (s.cadence === "weekly") return `every ${WEEKDAYS[(s.weekday ?? 1) - 1] ?? WEEKDAYS[0]} at ${at}`;
+  return `on day ${s.day_of_month ?? 1} of every month at ${at}`;
+}
+
+/** Whether the runtime knows this IANA time zone name. */
+export function isTimeZone(name: string): boolean {
+  if (!name || name.length > 64) return false;
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: name });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+const KPI_KEY = /^[a-z][a-z0-9_]*$/;
+
+const field = (form: FormData, key: string): string => String(form.get(key) ?? "").trim();
+
+/** The numbers ticked for a results summary, each once, in the order shown. */
+export function chosenKpis(form: FormData): string[] {
+  return [...new Set(form.getAll("kpis").map((v) => String(v).trim()))].filter((k) => KPI_KEY.test(k));
+}
+
+/**
+ * The "New scheduled task" form as the API's `ScheduledTaskIn`, or what to fix in plain
+ * words. Only the chosen kind's parameters are sent; the time zone may be left out (the
+ * API then uses the brand's).
+ */
+export function taskPayload(form: FormData): { body: TaskIn } | { error: string } {
+  const kind = field(form, "kind") as KindKey;
+  if (!KIND_KEYS.includes(kind)) return { error: "Choose what to schedule." };
+  const cadence = field(form, "cadence") as Cadence;
+  if (!CADENCES.includes(cadence)) return { error: "Choose how often it runs." };
+  const time = field(form, "time_of_day");
+  if (!TIME.test(time)) return { error: "Choose a time of day, such as 09:00." };
+  const timezone = field(form, "timezone");
+  if (timezone && !isTimeZone(timezone)) {
+    return { error: "That time zone is not known. Use a name such as Asia/Kolkata or Europe/London." };
+  }
+  const body: TaskIn = { kind, cadence, time_of_day: time, timezone: timezone || null, params: {} };
+  if (cadence === "weekly") {
+    const weekday = Number(field(form, "weekday"));
+    if (!Number.isInteger(weekday) || weekday < 1 || weekday > 7) return { error: "Choose the day of the week." };
+    body.weekday = weekday;
+  }
+  if (cadence === "monthly") {
+    const day = Number(field(form, "day_of_month"));
+    if (!Number.isInteger(day) || day < 1 || day > LAST_DAY_OF_MONTH) {
+      return { error: `Choose a day of the month from 1 to ${LAST_DAY_OF_MONTH}.` };
+    }
+    body.day_of_month = day;
+  }
+  const title = field(form, "title").split(/\s+/).join(" ");
+  if (title) {
+    if (title.length > 200) return { error: "A name has at most 200 characters." };
+    body.title = title;
+  }
+  if (kind === "results_report") {
+    const kpis = chosenKpis(form);
+    if (kpis.length > MAX_KPIS) return { error: `Choose at most ${MAX_KPIS} numbers.` };
+    const period = field(form, "period");
+    body.params = {
+      ...(kpis.length ? { kpis } : {}),
+      ...(period === "week" || period === "month" ? { period } : {}),
+    };
+  } else if (kind === "trend_check") {
+    const source = field(form, "data_source_id");
+    if (source && !UUID.test(source)) return { error: "Choose a Google search account from the list." };
+    body.params = source ? { data_source_id: source } : {};
+  } else {
+    const question = field(form, "question").split(/\s+/).join(" ");
+    if (question.length < 3 || question.length > 500) return { error: "Write the question, in 3 to 500 characters." };
+    body.params = { question };
+  }
+  return { body };
+}
+
+/** An instant in the task's time zone: "Mon 22 Dec 2026, 09:00". */
+export function when(iso: string, timezone: string): string {
+  const zone = isTimeZone(timezone) ? timezone : "UTC";
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: zone,
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date(iso));
+  const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${get("weekday")} ${get("day")} ${get("month")} ${get("year")}, ${get("hour")}:${get("minute")}`;
+}
+
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+/** "2026-12-08" → "8 December 2026" (a calendar date, so no time zone is involved). */
+export function calendarDay(date: string): string {
+  const [y, m, d] = date.split("-").map(Number);
+  if (!y || !m || !d) return date;
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+}
+
+/** "November 2026", or "8 December 2026 to 14 December 2026" for a week. */
+export function periodLabel(r: Pick<Report, "period" | "period_start" | "period_end">): string {
+  if (r.period === "month") {
+    const [y, m] = r.period_start.split("-").map(Number);
+    return y && m ? `${MONTHS[m - 1]} ${y}` : r.period_start;
+  }
+  return `${calendarDay(r.period_start)} to ${calendarDay(r.period_end)}`;
+}
+
+/** "3 numbers, 1 unavailable" from the report's own values. */
+export function reportCounts(kpis: readonly Pick<Report["kpis"][number], "status" | "value">[]): string {
+  const total = kpis.length;
+  const missing = kpis.filter((k) => k.status !== "ok" || k.value === null).length;
+  const numbers = `${total} number${total === 1 ? "" : "s"}`;
+  return missing ? `${numbers}, ${missing} unavailable` : numbers;
+}
+
+/** What the last run did, or why it did not, in one line. */
+export function runSentence(run: Pick<Run, "status" | "result" | "reason">): string {
+  if (run.status === "pending") return "Running now.";
+  if (run.status === "succeeded") return run.result ?? "Done.";
+  const why = run.reason ?? "No reason was given.";
+  return run.status === "skipped" ? `Did not run: ${why}` : `Failed: ${why}`;
+}
+
+/**
+ * A KPI's name in plain words: the glossary's words when the registry key is itself a
+ * glossary term ("impressions" → "Times shown"), else the registry's name. The platform's
+ * term stays a hover away through `GlossaryTerm`.
+ */
+export function kpiLabel(key: string, registryName: string | undefined): string {
+  const own = (GLOSSARY as Record<string, { plain: string }>)[key];
+  if (own) return own.plain;
+  return registryName ?? glossaryEntry(key)?.plain ?? key.replaceAll("_", " ");
+}
+
+/** The reason the pause form sends when the person writes none (the API needs one). */
+export const DEFAULT_PAUSE_REASON = "Paused from the Scheduled tasks page.";
+
+/** Where what a run made can be opened, if anywhere. */
+export function resultHref(run: Pick<Run, "result_ref_type" | "result_ref_id">, base: string): string | null {
+  if (!run.result_ref_id) return null;
+  if (run.result_ref_type === "results_report") return `${base}/reports/${run.result_ref_id}`;
+  if (run.result_ref_type === "research_question") return `${base}/research/questions/${run.result_ref_id}`;
+  return null;
+}
+
+/** The link text for what a run made. */
+export const RESULT_LINK: Record<string, string> = {
+  results_report: "Open the report",
+  research_question: "Open the question",
+};
+
+/** A task's own choices, as label and value pairs for its details. */
+export function taskSettings(
+  task: Pick<Task, "kind" | "params" | "cadence">,
+  names: { kpi: (key: string) => string; source: (id: string) => string },
+): [string, string][] {
+  const p = task.params;
+  if (task.kind === "results_report") {
+    const kpis = Array.isArray(p.kpis) ? p.kpis.map(String) : [];
+    const period = p.period === "week" || p.period === "month" ? p.period : "";
+    return [
+      ["Numbers", kpis.length ? kpis.map(names.kpi).join(", ") : "The numbers your goals track when it runs, or the usual three"],
+      ["Covers", period ? PERIOD_CHOICE[period] : task.cadence === "monthly" ? PERIOD_CHOICE.month : PERIOD_CHOICE.week],
+    ];
+  }
+  if (task.kind === "trend_check") {
+    const source = typeof p.data_source_id === "string" ? p.data_source_id : null;
+    return [["Account", source ? names.source(source) : "The brand's only Google search account"]];
+  }
+  return [["Question", typeof p.question === "string" ? p.question : "—"]];
+}

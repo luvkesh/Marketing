@@ -1,0 +1,104 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  coverageLine,
+  creditLine,
+  importDetails,
+  keyState,
+  marginLine,
+  modelOf,
+  realmOf,
+  revenueLine,
+  sourceLabel,
+  type Attribution,
+  type IngestionKey,
+  type Revenue,
+} from "@/lib/sales";
+
+const revenue = (over: Partial<Revenue> = {}): Revenue => ({
+  currency: "INR",
+  orders: 3,
+  gross_minor: 1_349_900,
+  refunded_minor: 100_000,
+  net_minor: 1_249_900,
+  margin_minor: null,
+  orders_with_margin: 1,
+  customers: 2,
+  ...over,
+});
+
+const key = (over: Partial<IngestionKey> = {}): IngestionKey => ({
+  id: "k",
+  version: 1,
+  status: "active",
+  usable: true,
+  usable_until: null,
+  created_at: "2026-12-17T00:00:00Z",
+  created_by: null,
+  ...over,
+});
+
+describe("sales", () => {
+  it("says net sales with their orders and refunds", () => {
+    expect(revenueLine(revenue())).toBe("₹12,499.00 from 3 orders, ₹1,000.00 refunded");
+    expect(revenueLine(revenue({ orders: 1, refunded_minor: 0, net_minor: 500 }))).toBe("₹5.00 from 1 order");
+  });
+
+  it("never shows an unknown margin as zero", () => {
+    expect(marginLine(revenue())).toBe("Not given for every order (1 of 3 have one)");
+    expect(marginLine(revenue({ orders_with_margin: 0 }))).toBe("Not given");
+    expect(marginLine(revenue({ margin_minor: 0, orders_with_margin: 3 }))).toBe("₹0.00");
+  });
+
+  it("names a key's state", () => {
+    const now = new Date("2026-12-17T10:00:00Z");
+    expect(keyState(key(), now)).toBe("In use");
+    expect(keyState(key({ status: "retired", usable_until: "2026-12-18T09:30:00Z" }), now)).toBe(
+      "Replaced: still accepted for 24 more hours",
+    );
+    expect(keyState(key({ status: "retired", usable: false }), now)).toBe("Stopped");
+  });
+
+  it("reads the realm and the import's outcome", () => {
+    expect(realmOf("demo")).toBe("demo");
+    expect(realmOf(["live"])).toBe("live");
+    expect(realmOf(undefined)).toBe("live");
+    expect(
+      importDetails({
+        kind: "orders",
+        rows: 3,
+        created: 1,
+        duplicate: 1,
+        updated: 0,
+        refunds_added: 0,
+        invalid: [{ line: 4, reason: "value is empty" }],
+        invalid_count: 2,
+        ignored_columns: ["note"],
+      }),
+    ).toEqual([
+      "1 added, 1 already here, 0 with new refunds.",
+      "Columns not read: note.",
+      "Line 4 skipped: value is empty.",
+      "And 1 more rows skipped.",
+    ]);
+  });
+
+  it("names the attribution models and falls back to the last visit", () => {
+    expect(modelOf("linear")).toBe("linear");
+    expect(modelOf(["first_touch"])).toBe("first_touch");
+    expect(modelOf("platform")).toBe("last_touch");
+    expect(modelOf(undefined)).toBe("last_touch");
+  });
+
+  it("says where credit went and how many orders could be traced", () => {
+    expect(sourceLabel("google_ads")).toBe("Google Ads");
+    expect(sourceLabel("newsletter_weekly")).toBe("Newsletter weekly");
+    expect(sourceLabel(null)).toBe("No visit recorded");
+    expect(creditLine({ key: "meta_ads", currency: "INR", credited_minor: 120_000, orders: 3 })).toBe(
+      "₹1,200.00 credited, from 3 orders",
+    );
+    const a = { orders: 40, orders_with_touchpoints: 12, coverage_percent: "30.0" } as Attribution;
+    expect(coverageLine(a)).toBe("12 of 40 orders (30%) have a visit we can trace.");
+    expect(coverageLine({ ...a, orders: 0 })).toBe("No orders in this period.");
+  });
+});

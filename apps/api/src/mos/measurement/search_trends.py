@@ -26,7 +26,7 @@ The strongest ``MAX_SIGNALS`` by impressions in the newer window are kept.
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import date, timedelta
-from decimal import ROUND_HALF_EVEN, Decimal
+from decimal import ROUND_HALF_EVEN, ROUND_HALF_UP, Decimal
 from typing import Any, Final, Literal
 from uuid import UUID
 
@@ -40,6 +40,7 @@ from mos.measurement.search_queries import (
     CLICKS,
     IMPRESSIONS,
     QUERY_ENTITY,
+    WEIGHTED,
     active_terms,
     brand_pattern,
     is_branded,
@@ -109,12 +110,20 @@ def growth_of(current: int, previous: int) -> Decimal:
     )
 
 
+def position_of(weighted: Decimal, impressions: Decimal) -> str | None:
+    """Average position, impression-weighted (as ``search_query_position`` computes it), one
+    place; None without impressions."""
+    if not impressions:
+        return None
+    return str((Decimal(weighted) / Decimal(impressions)).quantize(Decimal("0.1"), ROUND_HALF_UP))
+
+
 def _conditions(brand_id: UUID, realm: str, data_source_id: UUID | None) -> list[Any]:
     newer = aliased(MetricObservation)
     conditions = [
         MetricObservation.brand_id == brand_id,
         MetricObservation.entity_type == QUERY_ENTITY,
-        MetricObservation.metric_key.in_((CLICKS, IMPRESSIONS)),
+        MetricObservation.metric_key.in_((CLICKS, IMPRESSIONS, WEIGHTED)),
         MetricObservation.data_realm == realm,
         MetricObservation.value_status == "present",
         ~exists().where(newer.supersedes_id == MetricObservation.id),
@@ -194,6 +203,7 @@ async def compare(
     in_previous = MetricObservation.period_start <= previous.end
     is_impressions = MetricObservation.metric_key == IMPRESSIONS
     is_clicks = MetricObservation.metric_key == CLICKS
+    is_weighted = MetricObservation.metric_key == WEIGHTED
 
     def total(metric: Any, window: Any) -> Any:
         return func.coalesce(func.sum(MetricObservation.value).filter(and_(metric, window)), 0)
@@ -213,6 +223,8 @@ async def compare(
                 total(is_impressions, in_previous),
                 total(is_clicks, in_previous),
                 listed(in_previous),
+                total(is_weighted, in_current),
+                total(is_weighted, in_previous),
             )
             .where(*conditions)
             .group_by(MetricObservation.entity_id)
@@ -228,11 +240,22 @@ async def compare(
     pattern = brand_pattern([t.term for t in await active_terms(session, brand_id)])
     considered = partial = 0
     trends: list[Trend] = []
-    for term, impressions, clicks, days_now, before, clicks_before, days_before in rows:
+    for (
+        term,
+        impressions,
+        clicks,
+        days_now,
+        before,
+        clicks_before,
+        days_before,
+        weighted,
+        weighted_before,
+    ) in rows:
         if pattern is not None and is_branded(term, pattern):
             continue
         considered += 1
         now_value, now_clicks = int(impressions), int(clicks)
+        now = {"clicks": now_clicks, "position": position_of(weighted, impressions)}
         if days_before == WINDOW_DAYS and before > 0:
             growth = growth_of(now_value, int(before))
             if growth < MIN_GROWTH:
@@ -247,7 +270,13 @@ async def compare(
                     int(days_before),
                     growth,
                     None,
-                    {"current": {"clicks": now_clicks}, "previous": {"clicks": int(clicks_before)}},
+                    {
+                        "current": now,
+                        "previous": {
+                            "clicks": int(clicks_before),
+                            "position": position_of(weighted_before, before),
+                        },
+                    },
                 )
             )
         elif days_before == 0:
@@ -261,7 +290,7 @@ async def compare(
                     0,
                     None,
                     NOT_LISTED,
-                    {"current": {"clicks": now_clicks}, "previous": {"clicks": None}},
+                    {"current": now, "previous": {"clicks": None, "position": None}},
                 )
             )
         else:

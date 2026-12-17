@@ -1,6 +1,7 @@
-import { Badge, Card, EmptyState } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState } from "@mos/ui";
 import Link from "next/link";
 
+import { GlossaryTerm } from "@/components/glossary-term";
 import {
   type AuditIssue,
   SEVERITY,
@@ -20,9 +21,9 @@ interface CmsPage {
 }
 
 /**
- * The site's technical audit (backlog 6.3.3): made from each read of the site in Research,
- * its open issues most severe first, and what the latest read found fixed. A fix is a site
- * change: an issue on a page the product may change links to drafting one.
+ * The site's health check, its technical audit (backlog 6.3.3): made from each read of the
+ * site in Research, its open problems most serious first, and what the latest read found
+ * fixed. A fix is a site change: a problem on a page the app may change links to drafting one.
  */
 export function SiteAudit({
   org,
@@ -54,21 +55,22 @@ export function SiteAudit({
   return (
     <Card className="mb-4 flex flex-col gap-3" role="region" aria-labelledby="site-audit-title">
       <h2 id="site-audit-title" className="font-medium">
-        Technical audit
+        <GlossaryTerm id="site_audit">Health check</GlossaryTerm>
       </h2>
       {!latest ? (
-        <EmptyState title="No audit yet">
-          An audit is made each time the site is read in{" "}
+        <EmptyState title="No health check yet">
+          A health check runs each time the site is read in{" "}
           <Link className="text-accent hover:underline" href={research}>
             Research
           </Link>
-          : status codes, titles, descriptions, canonicals, noindex, broken links and sitemap coverage.
+          : pages that answer an error, titles, descriptions for search results, main addresses (canonical), pages hidden
+          from Google (noindex), broken links and the list of your pages (sitemap).
         </EmptyState>
       ) : (
         <>
           <p className="text-[13px]" data-testid="audit-summary">
             From the read of {inZone(latest.read_finished_at, zone)}: {auditSummary(latest)}{" "}
-            {latest.sitemap_read ? "" : "No sitemap was read. "}
+            {latest.sitemap_read ? "" : "No list of your pages (sitemap) was found. "}
             <Link className="text-accent hover:underline" href={research}>
               Read the site again
             </Link>{" "}
@@ -76,7 +78,7 @@ export function SiteAudit({
           </p>
           {latest.truncated.length > 0 ? (
             <p className="text-[13px] text-fg-muted">
-              Only the first 200 issues of a kind are kept ({latest.truncated.map(kindLabel).join(", ")}).
+              Only the first 200 problems of a kind are kept ({latest.truncated.map(kindLabel).join(", ")}).
             </p>
           ) : null}
           {open.length === 0 ? (
@@ -84,14 +86,13 @@ export function SiteAudit({
           ) : (
             <>
               <p className="text-[13px] text-fg-muted">
-                {open.length} open: {counts.high} high, {counts.medium} medium, {counts.low} low. An issue closes when a
-                later read checks its page and no longer finds it.
+                {open.length} open: {counts.high} high, {counts.medium} medium, {counts.low} low.
               </p>
               <table className="w-full text-left text-[13px]" aria-label="Open issues">
                 <thead className="text-fg-muted">
                   <tr>
-                    <th className="py-1 pr-3 font-normal">Severity</th>
-                    <th className="py-1 pr-3 font-normal">Issue</th>
+                    <th className="py-1 pr-3 font-normal">How much it matters</th>
+                    <th className="py-1 pr-3 font-normal">Problem</th>
                     <th className="py-1 pr-3 font-normal">Page</th>
                     <th className="py-1 font-normal">What was found</th>
                   </tr>
@@ -127,6 +128,13 @@ export function SiteAudit({
               </table>
             </>
           )}
+          <Disclosure label="How the health check works" openLabel="Hide how the health check works">
+            <p className="text-[13px] text-fg-muted">
+              Each read of the site checks every page it reaches. A problem closes when a later read checks its page and
+              no longer finds it. Problems on a page this app may change link to drafting the fix; the others are fixed
+              in your website editor&apos;s settings or on its server.
+            </p>
+          </Disclosure>
           {recent.length > 0 ? (
             <div className="flex flex-col gap-1 text-[13px]" data-testid="audit-fixed">
               <h3 className="font-medium">Fixed since the read before</h3>

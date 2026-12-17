@@ -515,7 +515,7 @@ Planned 2026-12-15, once the P6 exit criteria passed in tests on the twins (live
 ### E7.9 Exit
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| 7.9.1 | `tests/test_p7_exit.py` shows the five criteria end to end on the twins (relay, Temporal, connector worker); live criteria follow the owner's ad accounts | M | E7.1–E7.8 | recorded in PROJECT_STATUS.md |
+| 7.9.1 | **Built (2026-12-17, twins): `apps/api/tests/test_p7_exit.py` passes the five criteria through the relay, Temporal and the connector worker (concurrent launches held to a hard budget with holds committed and released by the worker; one alert for an injected discrepancy; decisions refused without rationale, data refs or expected outcome and their outcomes filled in by AdOutcomes; no cross-platform sum with first-party orders counted once by key; the pause refusing at gateway and worker under 5 s, then `ads.pause` verified by read); recorded in PROJECT_STATUS.md. Live: the owner's ad accounts, Meta app review, a Google developer token.** `tests/test_p7_exit.py` shows the five criteria end to end on the twins (relay, Temporal, connector worker); live criteria follow the owner's ad accounts | M | E7.1–E7.8 | recorded in PROJECT_STATUS.md |
 
 ## Cross-phase — a simple app in plain words, with a chat (task level, 2026-12-17)
 

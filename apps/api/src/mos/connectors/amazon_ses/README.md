@@ -119,7 +119,7 @@ The profile sets `deployment_access`: the account connects without a sign-in (an
 `integration.connect` gateway decision as usual), checked by `verify_connection` (sending
 enabled, the identity and configuration set tagged for the organization, the queue found),
 in the live realm. Its source is a measurement source of kind `email_provider`
-(migration 0094). The account's sync (hourly, and on request) calls `acknowledge` once
+(migration 0097). The account's sync (hourly, and on request) calls `acknowledge` once
 its session committed (`integrations.acknowledged`).
 
 ## What the owner sets up (nothing is sent before)

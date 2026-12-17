@@ -3,13 +3,13 @@
 A data source of kind ``email_provider``: what a real email provider's account fills
 (Amazon SES events, backlog 6.5.5). Simulated email accounts stay ``simulated``.
 
-Revision ID: 0094
+Revision ID: 0097
 Revises: 0093
 """
 
 from alembic import op
 
-revision = "0094"
+revision = "0097"
 down_revision = "0093"
 branch_labels = None
 depends_on = None

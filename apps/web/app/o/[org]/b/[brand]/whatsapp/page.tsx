@@ -60,6 +60,9 @@ export default async function WhatsApp({
         title="WhatsApp"
         description="Message templates of the brand's WhatsApp Business accounts. Approved broadcasts are submitted as templates for Meta's review through the Action Gateway; Meta's answer comes with the account's next read, which also brings templates made in WhatsApp Manager. Only a template Meta approved is ever sent."
       />
+      <Link className="mb-4 inline-block text-sm text-accent hover:underline" href={`${base}/whatsapp/broadcasts`}>
+        Broadcasts
+      </Link>
       {shown.length === 0 ? (
         <Card className="mb-4">
           <EmptyState title="No WhatsApp account connected">

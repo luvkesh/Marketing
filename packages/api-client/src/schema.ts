@@ -6793,6 +6793,35 @@ export interface components {
              */
             topic: string;
         };
+        /**
+         * BroadcastCostOut
+         * @description What the broadcast costs (backlog 6.6.2 part 3b): the most it could cost, held when
+         *     the send was asked; what Meta charged so far by its confirmed rates; and what the
+         *     budgets count now, which settles to what was charged once no message is open.
+         */
+        BroadcastCostOut: {
+            /** @description Charged so far: delivered messages priced. */
+            charged: components["schemas"]["CostValue"];
+            /** @description What the budgets count now: charged so far, plus the most the messages still open or without a confirmed rate can cost. */
+            counted: components["schemas"]["CostValue"];
+            /**
+             * Final
+             * @description No message can still be charged.
+             */
+            final: boolean;
+            /** @description The most it can cost: every message delivered. */
+            held: components["schemas"]["CostValue"];
+            /**
+             * Open
+             * @description Messages that may still be delivered and charged.
+             */
+            open: number;
+            /**
+             * Unpriced
+             * @description Delivered without a confirmed rate: counted at most.
+             */
+            unpriced: number;
+        };
         /** BroadcastCountsOut */
         BroadcastCountsOut: {
             /** Failed */
@@ -6841,6 +6870,12 @@ export interface components {
              * @description Delivered free (inside a customer service window).
              */
             free: number;
+            /**
+             * Opted Out
+             * @description Stopped the business's marketing messages (131050), or opted out or were suppressed before their batch went.
+             * @default 0
+             */
+            opted_out: number;
             /** Read */
             read: number;
             /**
@@ -8599,6 +8634,29 @@ export interface components {
              * @description One per currency; every grouping adds up.
              */
             totals: components["schemas"]["CostLineOut"][];
+        };
+        /**
+         * CostValue
+         * @description An amount of money with how it is known.
+         */
+        CostValue: {
+            /**
+             * Amount Minor
+             * @description Minor units; None when unavailable.
+             */
+            amount_minor: number | null;
+            /**
+             * Classification
+             * @enum {string}
+             */
+            classification: "measured" | "calculated" | "estimated" | "forecast" | "proxy" | "unavailable";
+            /** Currency */
+            currency: string;
+            /**
+             * Reason
+             * @description Why it is unavailable.
+             */
+            reason?: string | null;
         };
         /** CurrencyThresholdOut */
         CurrencyThresholdOut: {
@@ -15112,6 +15170,8 @@ export interface components {
             brand_id: string;
             /** Category */
             category: string;
+            /** @description Once asked to send: held, charged so far and counted. */
+            cost?: components["schemas"]["BroadcastCostOut"] | null;
             counts?: components["schemas"]["BroadcastCountsOut"] | null;
             /**
              * Created At

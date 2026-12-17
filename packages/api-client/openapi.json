@@ -4174,6 +4174,48 @@
         "title": "BriefPatch",
         "type": "object"
       },
+      "BroadcastCostOut": {
+        "description": "What the broadcast costs (backlog 6.6.2 part 3b): the most it could cost, held when\nthe send was asked; what Meta charged so far by its confirmed rates; and what the\nbudgets count now, which settles to what was charged once no message is open.",
+        "properties": {
+          "charged": {
+            "$ref": "#/components/schemas/CostValue",
+            "description": "Charged so far: delivered messages priced."
+          },
+          "counted": {
+            "$ref": "#/components/schemas/CostValue",
+            "description": "What the budgets count now: charged so far, plus the most the messages still open or without a confirmed rate can cost."
+          },
+          "final": {
+            "description": "No message can still be charged.",
+            "title": "Final",
+            "type": "boolean"
+          },
+          "held": {
+            "$ref": "#/components/schemas/CostValue",
+            "description": "The most it can cost: every message delivered."
+          },
+          "open": {
+            "description": "Messages that may still be delivered and charged.",
+            "title": "Open",
+            "type": "integer"
+          },
+          "unpriced": {
+            "description": "Delivered without a confirmed rate: counted at most.",
+            "title": "Unpriced",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "held",
+          "charged",
+          "counted",
+          "final",
+          "open",
+          "unpriced"
+        ],
+        "title": "BroadcastCostOut",
+        "type": "object"
+      },
       "BroadcastCountsOut": {
         "properties": {
           "failed": {
@@ -4246,6 +4288,12 @@
           "free": {
             "description": "Delivered free (inside a customer service window).",
             "title": "Free",
+            "type": "integer"
+          },
+          "opted_out": {
+            "default": 0,
+            "description": "Stopped the business's marketing messages (131050), or opted out or were suppressed before their batch went.",
+            "title": "Opted Out",
             "type": "integer"
           },
           "read": {
@@ -9073,6 +9121,58 @@
           "lines"
         ],
         "title": "CostReportOut",
+        "type": "object"
+      },
+      "CostValue": {
+        "description": "An amount of money with how it is known.",
+        "properties": {
+          "amount_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Minor units; None when unavailable.",
+            "title": "Amount Minor"
+          },
+          "classification": {
+            "enum": [
+              "measured",
+              "calculated",
+              "estimated",
+              "forecast",
+              "proxy",
+              "unavailable"
+            ],
+            "title": "Classification",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it is unavailable.",
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "amount_minor",
+          "currency",
+          "classification"
+        ],
+        "title": "CostValue",
         "type": "object"
       },
       "CurrencyThresholdOut": {
@@ -25997,6 +26097,17 @@
           "category": {
             "title": "Category",
             "type": "string"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastCostOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Once asked to send: held, charged so far and counted."
           },
           "counts": {
             "anyOf": [

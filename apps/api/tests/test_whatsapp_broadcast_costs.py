@@ -47,6 +47,15 @@ ZONES = ("UTC", "Asia/Kolkata", "America/Los_Angeles")
 START = datetime(2027, 1, 1, tzinfo=UTC)
 
 
+def money(amount: int, classification: str) -> dict[str, Any]:
+    return {
+        "amount_minor": amount,
+        "currency": "INR",
+        "classification": classification,
+        "reason": None,
+    }
+
+
 def up(per_thousand: int) -> int:
     return -(-per_thousand // 1_000)
 
@@ -292,6 +301,21 @@ async def test_a_broadcast_counts_what_was_charged_and_the_worst_of_what_is_open
     [shown_row] = await org_get(t, f"/budgets/{await budget_id(t)}/reservations")
     assert (shown_row["amount_minor"], shown_row["settled_minor"]) == (held, up(4 * MARKETING))
 
+    cost = (await shown(t, row))["cost"]
+    assert cost == {
+        "held": money(held, "estimated"),
+        "charged": money(up(3 * MARKETING), "calculated"),
+        "counted": money(up(4 * MARKETING), "estimated"),
+        "final": False,
+        "open": 1,
+        "unpriced": 0,
+    }
+    # Another organization sees none of it.
+    other = await team(t.client, test_db)
+    assert (
+        await other.call("owner", "GET", f"/whatsapp-broadcasts/{row['id']}")
+    ).status_code == 404
+
     # The same statuses read again change nothing, and say nothing.
     await read(t, account)
     assert await counted(t, test_db, row) == [up(4 * MARKETING)]
@@ -339,6 +363,14 @@ async def test_delivered_messages_without_a_confirmed_rate_keep_their_worst_case
     assert shown_row["delivery"]["unpriced"] == 1
     # The one not delivered costs nothing; the delivered one keeps its worst case.
     assert await counted(t, test_db, row) == [up(worst)]
+    cost = (await shown(t, row))["cost"]
+    assert cost["charged"] == {
+        "amount_minor": None,
+        "currency": "INR",
+        "classification": "unavailable",
+        "reason": "1 delivered without a confirmed rate",
+    }
+    assert cost["counted"] == money(up(worst), "estimated")
     async with tenant_session(system(t), test_db.app_maker) as session:
         later = datetime.now(UTC) + timedelta(days=40)
         await costs.sweep(session, system(t), UUID(account["id"]), later)

@@ -640,9 +640,9 @@ Reuse, not rebuild: orders, customer references and the signed order API (E7.6) 
 ### EH.7 Brand safety monitor
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| H.7.1 | Safety rules per brand: never-next-to topics (word lists kept as data), domains and apps to avoid, the brand's own handles and names | S | 1.4.x | rules are versioned |
+| H.7.1 | Safety rules per brand: never-next-to topics (word lists kept as data), domains and apps to avoid, the brand's own handles and names | S | 1.4.x | rules are versioned. **Built** (migration 0138, `mos.brand_safety`, `POST/GET /brand-safety/rules`) |
 | H.7.2 | Placements: publisher delivery reports read per ad set (twin first); each publisher matched against the rules in code; a match is a `safety_alert` with the impressions | M | H.7.1, 7.2.1 | the same report read twice alerts once |
-| H.7.3 | Fake accounts: handles in brand mentions and community threads that look like the brand's (edit distance, swapped characters, extra words like "official" or "support") in code; an alert links the platform's report form for a person | M | H.7.1, 6.10.5 | the brand's own handle never alerts |
+| H.7.3 | Fake accounts: handles in brand mentions and community threads that look like the brand's (edit distance, swapped characters, extra words like "official" or "support") in code; an alert links the platform's report form for a person | M | H.7.1, 6.10.5 | the brand's own handle never alerts. **Built** (`lookalike@1`, `POST /brand-safety/scans`, `/safety-alerts`; report pages confirmed for Instagram/Threads, X, YouTube) |
 | H.7.4 | Blocking: "block this" adds the publisher to the brand's block list through the gateway (`ads.block_publishers`); below L4 a person approves | M | H.7.2, 2.4.1 | a block is never sent without a request |
 | H.7.5 | Page "Brand safety" (AI controls) and alerts | M | H.7.2 | browser test |
 

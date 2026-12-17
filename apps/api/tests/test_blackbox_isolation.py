@@ -46,6 +46,7 @@ from tests.test_ad_campaigns import draft as ad_draft
 from tests.test_ad_campaigns import ready as ad_ready
 from tests.test_api_measurement import obs, upload
 from tests.test_api_measurement import source as data_source
+from tests.test_brand_safety import by as lookalike_thread
 from tests.test_calendar import team
 from tests.test_channel_adaptations import adapt, approved_master
 from tests.test_commerce_ingest import Shop
@@ -53,6 +54,7 @@ from tests.test_community_external import approve as approve_reply
 from tests.test_community_external import connect as connect_community
 from tests.test_community_external import drafted as community_draft
 from tests.test_community_external import found as found_threads
+from tests.test_community_mentions import watched as watch_source
 from tests.test_email_campaigns import campaign as email_campaign
 from tests.test_email_campaigns import email_adaptation
 from tests.test_publications import approved_adaptation, connect, schedule
@@ -107,6 +109,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "budget-scenarios/": "budget_scenario",
     "weekly-reviews/": "marketing_review",
     "translations/": "content_translation",
+    "safety-alerts/": "safety_alert",
     "content-productions/": "content_production",
     "email-campaigns/": "email_campaign",
     "exports/": "data_export",
@@ -592,6 +595,10 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     hindi = {"language": "hi-IN", "copy": {"text": f"{MARKER} पहाड़"}}
     translated = await t.call("marketer", "POST", f"/adaptations/{post['id']}/translations", hindi)
     assert translated.status_code == 201, translated.text
+    await t.made("marketer", "POST", "/brand-safety/rules", {"names": ["Tenantbee"]})
+    safety_source = str((await watch_source(t, "refund"))["id"])
+    await lookalike_thread(t, test_db, safety_source, "tenantbee_support")
+    assert (await t.call("marketer", "POST", "/brand-safety/scans")).json()["new_alerts"] == 1
 
     mail = await connect(t, "simulated_email", f"b-email-{uuid4().hex[:8]}")
     await email_campaign(t, await email_adaptation(t, test_db), mail)

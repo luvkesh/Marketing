@@ -42,6 +42,7 @@ from mos.integrations import service as integrations
 from mos.integrations.credentials import CredentialAccess
 from mos.integrations.service import TokenConfig
 from mos.measurement import service as measurement
+from mos.optimization import outcomes as optimization_outcomes
 from mos.orchestration import (
     ad_review,
     adaptation_production,
@@ -1485,7 +1486,12 @@ class AdOutcomesActivities:
         ctx = _system(org_id)
         async with tenant_session(ctx, self.maker) as session:
             done = await ad_outcomes.evaluate_due(session, ctx, integration_account_id)
-        return AdOutcomesReport(evaluated=done.evaluated, waiting=done.waiting)
+            # In the same transaction: an optimization decision is evaluated exactly when
+            # the ad decision that carried it out is (8.2.3).
+            followed = await optimization_outcomes.follow(session, ctx)
+        return AdOutcomesReport(
+            evaluated=done.evaluated, waiting=done.waiting, optimization_evaluated=followed
+        )
 
 
 @dataclass

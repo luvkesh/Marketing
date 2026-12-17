@@ -39,6 +39,8 @@ async function addContact(page: Page, email: string, agreed: boolean): Promise<v
 test("email: consented contacts get a campaign in batches, and an unsubscribe link keeps the person out", async ({
   browser,
 }) => {
+  // Three people, an import and a send run by a subprocess: close to the default 30 s on two workers.
+  test.setTimeout(60_000);
   const stamp = Date.now();
   const owner = await onboard(browser, `mail-${stamp}@example.test`, "Mail Co", "Main");
   await openPage(owner, "Connected accounts");

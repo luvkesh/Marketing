@@ -19,6 +19,8 @@ function agentProposes(page: Page, change: string, reason: string): string {
 }
 
 test("calendar proposals: an AI agent's changes wait for a person, who accepts or rejects them", async ({ browser }) => {
+  // Two agent runs in a subprocess each: close to the default 30 s on two workers.
+  test.setTimeout(60_000);
   const page = await onboard(browser, `proposals-${Date.now()}@example.test`, "Proposal Works", "Main");
 
   await openPage(page, "Goals");

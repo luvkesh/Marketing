@@ -63,6 +63,7 @@ from mos.api.strategy_routes import router as strategy_router
 from mos.api.trend_page_routes import router as trend_page_router
 from mos.api.trend_routes import router as trend_router
 from mos.api.unsubscribe_routes import router as unsubscribe_router
+from mos.api.video_routes import router as video_router
 from mos.api.website_routes import router as website_router
 from mos.api.whatsapp_broadcast_routes import router as whatsapp_broadcast_router
 from mos.api.whatsapp_routes import router as whatsapp_router
@@ -193,6 +194,7 @@ def create_app(
     app.include_router(marketing_review_router)
     app.include_router(language_router)
     app.include_router(brand_safety_router)
+    app.include_router(video_router)
     app.include_router(format_router)
     app.include_router(adaptation_router)
     app.include_router(research_router)

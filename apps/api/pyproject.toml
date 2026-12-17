@@ -101,7 +101,7 @@ layers = [
   "mos.scheduled_tasks",
   "mos.brand_safety",
   "mos.community | mos.marketing_review",
-  "mos.optimization | mos.recovery | mos.budget_planner",
+  "mos.optimization | mos.recovery | mos.budget_planner | mos.video",
   "mos.publishing | mos.website | mos.email | mos.whatsapp | mos.ads | mos.experiments | mos.customers | mos.languages",
   "mos.creative",
   "mos.planning",

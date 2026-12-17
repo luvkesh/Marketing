@@ -649,8 +649,8 @@ Reuse, not rebuild: orders, customer references and the signed order API (E7.6) 
 ### EH.8 AI video ads
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| H.8.1 | Best posts in: candidates from the hero score (7.3.2) or the brand's top posts by engagement rate in `measurement` | S | 7.3.x | only the brand's own posts with licensed media are offered |
-| H.8.2 | Video plan in code from a post: 9:16, 6 to 30 seconds, scenes from its approved copy and assets, captions above the bottom 35%, the brand's logo, no music unless licensed; a script by `d4.video_writer` (draft until evaluated) | M | H.8.1 | a plan over 90 seconds is refused |
+| H.8.1 | Best posts in: candidates from the hero score (7.3.2) or the brand's top posts by engagement rate in `measurement` | S | 7.3.x | only the brand's own posts with licensed media are offered. **Built** (`mos.video`, `GET /video-ads/candidates`, ranked by engagement rate; hero score not used yet) |
+| H.8.2 | Video plan in code from a post: 9:16, 6 to 30 seconds, scenes from its approved copy and assets, captions above the bottom 35%, the brand's logo, no music unless licensed; a script by `d4.video_writer` (draft until evaluated) | M | H.8.1 | a plan over 90 seconds is refused. **Built** in code (`video_plan@1`, migration 0139, `POST /video-plans`); `d4.video_writer` script not built |
 | H.8.3 | Video generation on `MediaProvider` (asynchronous, fake first; OD-16 chooses the real one): scenes rendered, joined, stored as an asset version through the upload checks, with cost in the `model_usage` ledger | L | H.8.2, 4.2.4 | a provider failure fails the job with the reason |
 | H.8.4 | The video becomes a draft adaptation for Reels and Shorts formats (QA checks duration, ratio, safe zone), then an ad creative through the paid flow (7.4.2) | M | H.8.3, 7.4.2 | a video without QA passed cannot be launched |
 | H.8.5 | "Make a video ad" on a post and the video in Studio | M | H.8.3 | browser test |

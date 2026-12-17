@@ -22273,9 +22273,16 @@
             "type": "string"
           },
           "path": {
-            "description": "The page that shows it, under /o/{org}/b/{brand}/.",
-            "title": "Path",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The page that shows it, under /o/{org}/b/{brand}/; None when no page shows it yet (a scheduled task: ask the assistant about it).",
+            "title": "Path"
           }
         },
         "required": [
@@ -28558,6 +28565,7 @@
               "page_draft",
               "page_review",
               "page_checks_failed",
+              "over_quota",
               "page_rejected",
               "page_approved",
               "going_live",

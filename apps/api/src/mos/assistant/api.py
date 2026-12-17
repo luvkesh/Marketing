@@ -11,7 +11,9 @@ confirm it (checked against ``destinations`` and ``actions`` before it is stored
 A proposal runs only when its person confirms it (``confirm``), once, within
 ``PROPOSAL_TTL`` of the reply: as that person, with their permissions at that moment, through
 the owning module's public function (``executors``). Settings that need the second sign-in
-are never proposals (they are links to their page).
+are never proposals (they are links to their page). Proposals about scheduled tasks are
+checked against the brand's tasks and time zone (``known_for``), read when the reply is
+recorded.
 
 A conversation is private to its person. Every read filters by the caller's user id, on top
 of the organization's row-level security: another member of the same organization gets
@@ -47,7 +49,8 @@ from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, forbidden, not_found
 from mos.outbox import service as outbox
-from mos.tenancy.models import Organization
+from mos.scheduled_tasks import api as schedules
+from mos.tenancy.models import Brand, Organization
 
 AGENT: Final = "d0.assistant"
 TURN_REQUESTED: Final = "assistant.turn_requested"
@@ -391,6 +394,26 @@ def flagged(issues: Sequence[Any]) -> Flagged:
     return Flagged(record, unread)
 
 
+async def known_for(session: AsyncSession, brand_id: UUID) -> actions.Known:
+    """The brand's time zone and its scheduled tasks that were not removed."""
+    brand = await session.get(Brand, brand_id)
+    if brand is None:
+        raise not_found("brand")
+    tasks = await schedules.list_tasks(session, brand_id, limit=schedules.MAX_LIST)
+    return actions.Known(
+        brand.timezone,
+        {
+            t.id: actions.TaskView(t.kind, t.title, t.status, schedules.schedule_text(t))
+            for t in tasks
+        },
+    )
+
+
+def _needs_known(reply: AssistantReply) -> bool:
+    found = [actions.ACTIONS.get(p.action) for p in reply.proposals]
+    return any(a is not None and (a.schedules or a.on_task is not None) for a in found)
+
+
 def checked_reply(
     reply: AssistantReply,
     *,
@@ -398,9 +421,11 @@ def checked_reply(
     permissions: frozenset[str],
     read: frozenset[str],
     flags: Flagged,
+    known: actions.Known | None = None,
 ) -> tuple[dict[str, Any] | None, list[dict[str, Any]], list[dict[str, Any]], list[str]]:
     """The destination, proposals, dropped items and source refs that pass the catalogues
-    for this person (deterministic; nothing here asks a model)."""
+    for this person (deterministic; nothing here asks a model). ``known``: the brand's time
+    zone and scheduled tasks, for proposals about scheduled tasks."""
     dropped: list[dict[str, Any]] = []
     destination: dict[str, Any] | None = None
     if reply.destination is not None:
@@ -420,7 +445,7 @@ def checked_reply(
             )
             continue
         pairs = [(a.name, a.value) for a in proposal.args]
-        result = actions.check(proposal.action, pairs, permissions)
+        result = actions.check(proposal.action, pairs, permissions, known)
         if result.dropped is not None:
             dropped.append(result.dropped)
         elif result.link is not None:
@@ -464,8 +489,9 @@ async def answer(
 ) -> AssistantMessage:
     """Records the agent's checked reply: the text, the page that passed and the proposals
     that passed (``proposed``, waiting for the person), with what was dropped and why."""
+    known = await known_for(session, turn.conversation.brand_id) if _needs_known(reply) else None
     destination, proposals, dropped, refs = checked_reply(
-        reply, role=role, permissions=permissions, read=read, flags=flags
+        reply, role=role, permissions=permissions, read=read, flags=flags, known=known
     )
     row = turn.reply
     row.status = "answered"
@@ -585,8 +611,8 @@ async def confirm(
     """Runs proposal ``index`` of the caller's reply ``message_id`` as the caller and records
     the result on it: ``confirmed`` with what it made and where to see it, or ``failed`` with
     the module's reason in a sentence. 404 for anyone else's reply; 403 when the caller lacks
-    the action's permission now; 409 ``proposal_used`` once it ran or failed, 409
-    ``proposal_expired`` past ``PROPOSAL_TTL``."""
+    the action's permission now (for a scheduled task, its kind's, with the brand); 409
+    ``proposal_used`` once it ran or failed, 409 ``proposal_expired`` past ``PROPOSAL_TTL``."""
     who = _person(ctx)
     reply = await session.scalar(
         select(AssistantMessage)
@@ -614,12 +640,13 @@ async def confirm(
     run = executors.EXECUTORS.get(proposal["action"])
     if action is None or run is None or action.step_up:
         raise ProblemError(409, "proposal_not_runnable", "this request cannot run from the chat")
-    if action.permission not in ctx.permissions:
-        raise forbidden(action.permission)
     try:
         args = actions.parsed(action, proposal["args"])
     except ValidationError:
         raise ProblemError(409, "proposal_not_runnable", "this request no longer fits") from None
+    missing = await executors.missing_permission(session, ctx, brand_id, action, args)
+    if missing is not None:
+        raise forbidden(missing)
     data: dict[str, Any] = {
         "conversation_id": str(conversation.id),
         "index": index,

@@ -14361,9 +14361,9 @@ export interface components {
             kind: string;
             /**
              * Path
-             * @description The page that shows it, under /o/{org}/b/{brand}/.
+             * @description The page that shows it, under /o/{org}/b/{brand}/; None when no page shows it yet (a scheduled task: ask the assistant about it).
              */
-            path: string;
+            path: string | null;
         };
         /** ResultsReportOut */
         ResultsReportOut: {
@@ -16955,7 +16955,7 @@ export interface components {
              * Stage
              * @enum {string}
              */
-            stage: "brief_draft" | "brief_review" | "brief_rejected" | "content_to_write" | "content_writing" | "content_review" | "post_to_write" | "post_writing" | "post_review" | "page_to_draft" | "page_draft" | "page_review" | "page_checks_failed" | "page_rejected" | "page_approved" | "going_live" | "live" | "page_failed" | "taken_down" | "cancelled";
+            stage: "brief_draft" | "brief_review" | "brief_rejected" | "content_to_write" | "content_writing" | "content_review" | "post_to_write" | "post_writing" | "post_review" | "page_to_draft" | "page_draft" | "page_review" | "page_checks_failed" | "over_quota" | "page_rejected" | "page_approved" | "going_live" | "live" | "page_failed" | "taken_down" | "cancelled";
             /**
              * Started At
              * Format: date-time

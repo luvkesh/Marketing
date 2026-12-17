@@ -45,6 +45,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.ads import budget_stops, campaigns, launch
+from mos.ads import routine as ad_routine
 from mos.ads.models import MAX_BUDGET_MINOR, AdCampaign, AdDecision
 from mos.audit import service as audit
 from mos.connectors import ads as ad_rules
@@ -61,8 +62,9 @@ from mos.connectors.sdk import (
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.storage import ObjectStore
-from mos.governance import execution
+from mos.governance import execution, routine
 from mos.governance import service as gateway
+from mos.governance.gateway import Requester
 from mos.governance.models import ActionExecution, ActionRequest
 from mos.iam import service as iam
 from mos.integrations import service as integrations
@@ -166,6 +168,33 @@ async def _event(
     await outbox.emit(session, ctx, kind, "ad_decision", d.id, body, brand_id=c.brand_id)
 
 
+async def routine_of(session: AsyncSession, c: AdCampaign, d: AdDecision) -> bool:
+    """Whether the decision is routine for an agent at L4 (``mos.governance.routine``): only
+    a budget change can be, within the limit per 24 hours with the campaign's other budget
+    changes asked for, run or judged in them. It matters only when an agent asks."""
+    if d.kind != "budget_change":
+        return False
+    now = datetime.now(UTC)
+    earlier = await session.scalars(
+        select(AdDecision).where(
+            AdDecision.ad_campaign_id == c.id,
+            AdDecision.id != d.id,
+            AdDecision.kind == "budget_change",
+            AdDecision.status.in_(("requested", "executed", "evaluated")),
+            AdDecision.requested_at > now - routine.BUDGET_WINDOW,
+        )
+    )
+    steps = [
+        routine.BudgetStep(
+            e.requested_at, int(e.change["previous_minor"]), int(e.change["budget_minor"])
+        )
+        for e in earlier
+        if e.requested_at is not None
+    ]
+    previous, new = int(d.change["previous_minor"]), int(d.change["budget_minor"])
+    return routine.budget_change_routine(steps, previous, new, now)
+
+
 async def _ask(
     session: AsyncSession,
     person: OrgContext,
@@ -191,10 +220,107 @@ async def _ask(
         ),
         gateway.user_requester(person),
         integrations=integrations.AccountIntegrations(),
+        routine=await routine_of(session, c, d),
     )
     d.action_request_id = submitted.request.id
     await session.flush()
     return submitted.request
+
+
+async def _ask_as_agent(
+    session: AsyncSession,
+    ctx: OrgContext,
+    c: AdCampaign,
+    d: AdDecision,
+    account: IntegrationAccount,
+) -> ActionRequest:
+    """A new gateway request for a decision the optimization engine asked for itself
+    (backlog 8.4.1), asked as that agent with its routine rule checked here in code
+    (``mos.ads.routine``): at L4 a routine one runs, anything else waits for a person."""
+    d.requests += 1
+    target = launch.target_of(c, account) | {"ad_decision_id": str(d.id)}
+    rules = campaigns.rules_of(account)
+    action_type = ACTIONS[d.kind]
+    submitted = await gateway.submit(
+        session,
+        OrgContext(ctx.org_id, "system", None),
+        gateway.ActionRequestIn(
+            brand_id=c.brand_id,
+            action_type=action_type,
+            department=launch.DEPARTMENT,
+            idempotency_key=attempt_key(d),
+            payload=payload_of(c, d, rules, _today(c)),
+            channel=c.channel,
+            target_ref=target,
+        ),
+        Requester("agent", d.proposed_by_ref),
+        integrations=integrations.AccountIntegrations(),
+        delegations=ad_routine.EngineDelegations(),
+        routine=await ad_routine.of(session, c, d, action_type, None),
+    )
+    d.action_request_id = submitted.request.id
+    await session.flush()
+    return submitted.request
+
+
+async def request_as_agent(
+    session: AsyncSession,
+    ctx: OrgContext,
+    c: AdCampaign,
+    *,
+    kind: Literal["pause", "budget_change"],
+    budget_minor: int | None,
+    rationale: str,
+    data_refs: list[str],
+    expected_outcome: dict[str, Any],
+    source: dict[str, Any],
+) -> AdDecision:
+    """The optimization engine asks for a pause or a budget change itself (backlog 8.4.1):
+    the same checks as a person's decision, then the gateway decides as the agent
+    ``mos.ads.routine.ENGINE``. ``source`` names the optimization decision it comes from
+    and is kept in ``change``, so the routine rule can be checked again on every request.
+    409 as ``request``; one the gateway refuses is ``rejected``."""
+    _can(c, kind, budget_minor)
+    if await _in_flight(session, c) is not None:
+        raise ProblemError(409, "decision_in_flight", "another change to it is still running")
+    account = await integrations.get_account(session, c.brand_id, c.integration_account_id)
+    if account.status != "connected":
+        raise ProblemError(
+            409,
+            "integration_not_connected",
+            f"the {account.display_name} account is {account.status}",
+        )
+    change: dict[str, Any] = {"source": source}
+    if budget_minor is not None:
+        change |= {
+            "budget_kind": c.budget_kind,
+            "previous_minor": c.budget_minor,
+            "budget_minor": budget_minor,
+        }
+    d = AdDecision(
+        organization_id=ctx.org_id,
+        brand_id=c.brand_id,
+        ad_campaign_id=c.id,
+        kind=kind,
+        change=change,
+        rationale=rationale,
+        data_refs=data_refs,
+        expected_outcome=expected_outcome,
+        status="requested",
+        proposed_by_type="agent",
+        proposed_by_ref=ad_routine.ENGINE,
+        requested_by=None,
+        requested_at=datetime.now(UTC),
+    )
+    session.add(d)
+    await session.flush()
+    asked = await _ask_as_agent(session, ctx, c, d, account)
+    if asked.decision == "deny":
+        await _stopped(session, ctx, c, d, "rejected", _refusal(asked))
+    else:
+        await _event(session, ctx, c, d, REQUESTED)
+    await session.refresh(d)
+    return d
 
 
 async def _stopped(
@@ -279,6 +405,39 @@ def _can(c: AdCampaign, kind: str, budget_minor: int | None) -> None:
     launch.changeable(c, kind)
 
 
+def check_state(c: AdCampaign, kind: str, budget_minor: int | None) -> None:
+    """Whether the campaign's state allows the decision now (the paid media agent's
+    proposals are checked again when it answers)."""
+    _can(c, kind, budget_minor)
+
+
+async def _ready(session: AsyncSession, c: AdCampaign, kind: str, budget_minor: int | None) -> None:
+    """What every decision checks before it is asked of the gateway: the campaign's state
+    allows it, no hard budget holds a resume back and nothing else is in flight."""
+    _can(c, kind, budget_minor)
+    if kind == "resume" and (held := await budget_stops.holding(session, c)) is not None:
+        last = held.stop.window_end - timedelta(days=1)
+        raise ProblemError(
+            409,
+            "budget_reached",
+            f"the hard budget {held.budget.name} is spent until {last.isoformat()}:"
+            " it is raised before the campaign resumes",
+        )
+    if await _in_flight(session, c) is not None:
+        raise ProblemError(409, "decision_in_flight", "another change to it is still running")
+
+
+async def _connected(session: AsyncSession, c: AdCampaign) -> IntegrationAccount:
+    account = await integrations.get_account(session, c.brand_id, c.integration_account_id)
+    if account.status != "connected":
+        raise ProblemError(
+            409,
+            "integration_not_connected",
+            f"the {account.display_name} account is {account.status}",
+        )
+    return account
+
+
 async def request(
     session: AsyncSession,
     ctx: OrgContext,
@@ -303,26 +462,10 @@ async def request(
             "the campaign changed since it was read",
             {"version": c.version},
         )
-    _can(c, body.kind, body.budget_minor)
-    if body.kind == "resume" and (held := await budget_stops.holding(session, c)) is not None:
-        last = held.stop.window_end - timedelta(days=1)
-        raise ProblemError(
-            409,
-            "budget_reached",
-            f"the hard budget {held.budget.name} is spent until {last.isoformat()}:"
-            " it is raised before the campaign resumes",
-        )
-    if await _in_flight(session, c) is not None:
-        raise ProblemError(409, "decision_in_flight", "another change to it is still running")
+    await _ready(session, c, body.kind, body.budget_minor)
     campaigns.known_kpi(body.expected_outcome.kpi_key)
     await campaigns.check_refs(session, brand_id, body.data_refs)
-    account = await integrations.get_account(session, brand_id, c.integration_account_id)
-    if account.status != "connected":
-        raise ProblemError(
-            409,
-            "integration_not_connected",
-            f"the {account.display_name} account is {account.status}",
-        )
+    account = await _connected(session, c)
     d = AdDecision(
         organization_id=ctx.org_id,
         brand_id=brand_id,
@@ -353,6 +496,88 @@ async def request(
         await _stopped(session, ctx, c, d, "rejected", _refusal(asked))
     else:
         await _event(session, ctx, c, d, REQUESTED)
+    await session.refresh(d)
+    return d
+
+
+async def _proposed(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, decision_id: UUID
+) -> tuple[AdCampaign, AdDecision, UUID]:
+    if ctx.actor_type != "user" or ctx.user_id is None:
+        raise ProblemError(403, "people_only", "a person decides on a proposal")
+    d = await get(session, brand_id, decision_id)
+    await session.refresh(d, with_for_update=True)
+    if d.proposed_by_type != "agent" or d.kind not in ACTIONS:
+        raise ProblemError(409, "not_a_proposal", "only an agent's proposal is approved here")
+    if d.status != "proposed":
+        raise ProblemError(409, "already_decided", f"this proposal is already {d.status}")
+    c = await campaigns.get(session, brand_id, d.ad_campaign_id)
+    await session.refresh(c, with_for_update=True)
+    return c, d, ctx.user_id
+
+
+def _noted(d: AdDecision, who: UUID, note: str | None = None) -> None:
+    # A new dict, so the JSONB column is written.
+    d.agent_notes = dict(d.agent_notes or {}) | {
+        "decided_by": str(who),
+        "decided_at": datetime.now(UTC).isoformat(),
+        "note": note,
+    }
+
+
+async def approve(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, decision_id: UUID, version: int
+) -> AdDecision:
+    """A person approves a decision the paid media agent proposed (backlog 7.4.4): it is
+    asked of the Action Gateway at once as that person, exactly like their own decision, and
+    the AdDecision workflow runs it. The agent stays its proposer, so whoever approves is
+    never the one who made it. 403 ``people_only``; 409 ``not_a_proposal``,
+    ``already_decided``, ``version_conflict`` (the campaign read), ``proposal_outdated``
+    (the campaign changed since the agent proposed it: ask the agent again), and every
+    refusal of a person's own decision."""
+    c, d, who = await _proposed(session, ctx, brand_id, decision_id)
+    if c.version != version:
+        raise ProblemError(
+            409,
+            "version_conflict",
+            "the campaign changed since it was read",
+            {"version": c.version},
+        )
+    if (d.agent_notes or {}).get("campaign_version") != c.version:
+        raise ProblemError(
+            409,
+            "proposal_outdated",
+            "the campaign changed since this was proposed: ask the agent again",
+        )
+    budget = int(d.change["budget_minor"]) if d.kind == "budget_change" else None
+    await _ready(session, c, d.kind, budget)
+    account = await _connected(session, c)
+    d.status, d.requested_by, d.requested_at = "requested", who, datetime.now(UTC)
+    _noted(d, who)
+    await session.flush()
+    await audit.record(
+        session, ctx, "ads.decision.approved", "ad_decision", d.id, {"ad_campaign_id": str(c.id)}
+    )
+    asked = await _ask(session, ctx, c, d, account)
+    if asked.decision == "deny":
+        await _stopped(session, ctx, c, d, "rejected", _refusal(asked))
+    else:
+        await _event(session, ctx, c, d, REQUESTED)
+    await session.refresh(d)
+    return d
+
+
+async def reject(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, decision_id: UUID, note: str | None
+) -> AdDecision:
+    """A person rejects a decision the paid media agent proposed: nothing is asked and the
+    campaign stays as it is. 403 ``people_only``; 409 ``not_a_proposal``,
+    ``already_decided``."""
+    c, d, who = await _proposed(session, ctx, brand_id, decision_id)
+    kept = note.strip()[:500] if note and note.strip() else None
+    _noted(d, who, kept)
+    why = f"Rejected by a person: {kept}" if kept else "Rejected by a person."
+    await _stopped(session, ctx, c, d, "rejected", why)
     await session.refresh(d)
     return d
 
@@ -493,16 +718,24 @@ async def attempt(
             return settled
     if asked is None or ran is not None:
         # Its last request ran with an unknown outcome: ask again, as the same person (the
-        # worker reads the campaign before it sends anything).
-        assert d.requested_by is not None  # noqa: S101 (asked by a person)
-        try:
-            person = await iam.context_for(session, c.organization_id, d.requested_by)
-        except ProblemError:
-            await _stopped(
-                session, ctx, c, d, "failed", "The person who decided it is no longer a member."
-            )
-            return state_of(d)
-        asked = await _ask(session, person, c, d, account)
+        # worker reads the campaign before it sends anything), or as the engine that asked.
+        if d.requested_by is None and d.proposed_by_ref == ad_routine.ENGINE:
+            asked = await _ask_as_agent(session, ctx, c, d, account)
+        else:
+            assert d.requested_by is not None  # noqa: S101 (asked by a person)
+            try:
+                person = await iam.context_for(session, c.organization_id, d.requested_by)
+            except ProblemError:
+                await _stopped(
+                    session,
+                    ctx,
+                    c,
+                    d,
+                    "failed",
+                    "The person who decided it is no longer a member.",
+                )
+                return state_of(d)
+            asked = await _ask(session, person, c, d, account)
     if asked.decision == "deny":
         await _stopped(session, ctx, c, d, "rejected", _refusal(asked))
         return state_of(d)

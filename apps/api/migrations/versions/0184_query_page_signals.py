@@ -9,8 +9,8 @@ keeps the numbers).
 A research source may cite one (kind ``query_page_signal``), and an opportunity may be of
 kind ``overlap`` or ``gap``, made from one (at most one per signal).
 
-Revision ID: 0127
-Revises: 0126
+Revision ID: 0184
+Revises: 0183
 """
 
 import sqlalchemy as sa
@@ -19,8 +19,8 @@ from sqlalchemy.dialects import postgresql
 
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
-revision = "0127"
-down_revision = "0126"
+revision = "0184"
+down_revision = "0183"
 branch_labels = None
 depends_on = None
 

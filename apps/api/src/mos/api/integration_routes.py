@@ -27,6 +27,7 @@ from mos.integrations.models import IntegrationSignIn
 from mos.integrations.service import Outcome, TokenConfig
 from mos.integrations.sign_in import SignInDeps
 from mos.research import query_pages, refreshes, trends
+from mos.whatsapp import costs as whatsapp_costs
 from mos.whatsapp import statuses as whatsapp_statuses
 from mos.whatsapp import templates as whatsapp_templates
 
@@ -259,6 +260,9 @@ async def sync(
             await refreshes.detect_after_sync(
                 session, s.ctx, row.brand_id, outcome.ingest.run.data_source_id
             )
+        if outcome.ingest is not None and body.resource == whatsapp_costs.MESSAGES:
+            # Broadcasts whose last reserved day passed settle to what was charged.
+            await whatsapp_costs.sweep(session, s.ctx, row.id)
         if outcome.ingest is not None and body.resource == SEARCH_QUERIES:
             await trends.detect_after_sync(
                 session, s.ctx, row.brand_id, outcome.ingest.run.data_source_id

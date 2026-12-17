@@ -114,6 +114,9 @@ describe("ads", () => {
       },
     });
     expect("objective" in body).toBe(false);
+    expect("destination_url" in body).toBe(false);
+    const linked = draftBody(form({ budget: "2000", currency: "INR", destination_url: " https://example.com/hills ", ...why("launch_") }));
+    expect(linked).toMatchObject({ destination_url: "https://example.com/hills" });
     expect(draftBody(form({ budget: "20.123", currency: "INR" }))).toEqual({
       error: "Write the budget as an amount in INR, such as 2000.",
     });

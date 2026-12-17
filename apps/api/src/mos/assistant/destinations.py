@@ -181,8 +181,16 @@ DESTINATIONS: Final[dict[str, Destination]] = {
         _d("studio/publishing", "Publishing: posts scheduled or published, and their status."),
         _d("trends", "Trends: searches rising on your site and the pages made from them."),
         _d(
+            "competitors",
+            "Competitors: their prices, pages, posts and ads you watch, and what changed.",
+        ),
+        _d(
             "community",
             "Community: comments people left on your posts, with suggested replies.",
+        ),
+        _d(
+            "conversations",
+            "Community threads: forum and group threads that mention you, with suggested replies.",
         ),
         _d(
             "website",
@@ -232,6 +240,12 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "sales",
             "Sales: orders and leads sent from your shop or a spreadsheet, revenue after "
             "refunds, and the keys your shop signs with.",
+        ),
+        _d(
+            "money",
+            "Money: ad spend, sales after refunds, sales for every rupee spent on ads (ROAS) "
+            "and on all marketing (MER), the cost to win a new customer (CAC) and what is left "
+            "after costs.",
         ),
         _d("costs", "Costs: what the AI's work cost, against the monthly limit."),
         _d(

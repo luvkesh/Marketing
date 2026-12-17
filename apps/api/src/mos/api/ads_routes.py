@@ -11,8 +11,8 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from mos.ads import campaigns, decisions, launch
-from mos.ads.models import AdCampaign, AdDecision
+from mos.ads import campaigns, decisions, groups, launch
+from mos.ads.models import AdCampaign, AdDecision, AdGroup, Advertisement
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
 from mos.core.errors import ProblemError
@@ -46,6 +46,7 @@ class AdCampaignOut(BaseModel):
     hypothesis: str
     kpi_key: str
     audience: dict[str, Any]
+    destination_url: str | None = Field(description="Where its ads link to.")
     budget_kind: str
     budget_minor: int
     currency: str
@@ -107,6 +108,14 @@ class AdDecisionOut(BaseModel):
     attempts: int
     reason: str | None = Field(description="Why it stopped, or what it waits on.")
     executed_at: datetime | None
+    review_id: UUID | None = Field(
+        default=None, description="The paid media agent's review that proposed it."
+    )
+    agent_notes: dict[str, Any] | None = Field(
+        default=None,
+        description="A proposal of the paid media agent: its confidence, the checks' warnings"
+        " and the campaign's version when proposed; who decided, when, and their note.",
+    )
     created_at: datetime
 
 
@@ -129,6 +138,83 @@ class AdSpendOut(BaseModel):
     data_realm: str
     last_read_at: datetime | None = Field(description="None: nothing read yet.")
     days: list[SpendDayOut] = Field(description="Oldest first; a day not read is not listed.")
+
+
+PartStatus = Literal["active", "paused", "removed"]
+
+
+class AdMediaOut(BaseModel):
+    asset_version_id: UUID
+    sha256: str
+    platform_ref: str | None = Field(
+        description="The uploaded image's id on the platform (Meta: hash; Google: asset)."
+    )
+
+
+class AdvertisementOut(BaseModel):
+    id: UUID
+    ad_group_id: UUID
+    adaptation_id: UUID = Field(description="The approved creative it shows.")
+    platform_ref: str
+    name: str
+    status: PartStatus
+    platform_status: str | None = Field(description="The platform's own word on it.")
+    creative_ref: str | None
+    media: list[AdMediaOut]
+    decision_id: UUID | None = Field(description="The decision that made it.")
+    replaced_by_id: UUID | None = Field(description="The ad a creative swap put in its place.")
+    read_at: datetime
+    created_at: datetime
+
+
+class AdGroupOut(BaseModel):
+    """An ad group (Meta: ad set) as the platform last read it back."""
+
+    id: UUID
+    ad_campaign_id: UUID
+    platform_ref: str
+    name: str
+    status: PartStatus
+    audience: dict[str, Any] = Field(description="As the platform reads it back.")
+    data_realm: str
+    version: int
+    read_at: datetime
+    created_at: datetime
+    ads: list[AdvertisementOut] = Field(description="Oldest first.")
+
+
+def _ad(a: Advertisement) -> AdvertisementOut:
+    return AdvertisementOut(
+        id=a.id,
+        ad_group_id=a.ad_group_id,
+        adaptation_id=a.adaptation_id,
+        platform_ref=a.platform_ref,
+        name=a.name,
+        status=cast("PartStatus", a.status),
+        platform_status=a.platform_status,
+        creative_ref=a.creative_ref,
+        media=[AdMediaOut(**m) for m in a.media],
+        decision_id=a.decision_id,
+        replaced_by_id=a.replaced_by_id,
+        read_at=a.read_at,
+        created_at=a.created_at,
+    )
+
+
+def _group(g: AdGroup, ads: list[Advertisement]) -> AdGroupOut:
+    return AdGroupOut(
+        id=g.id,
+        ad_campaign_id=g.ad_campaign_id,
+        platform_ref=g.platform_ref,
+        name=g.name,
+        status=cast("PartStatus", g.status),
+        audience=dict(g.audience),
+        data_realm=g.data_realm,
+        version=g.version,
+        read_at=g.read_at,
+        created_at=g.created_at,
+        ads=[_ad(a) for a in ads],
+    )
 
 
 class DraftOut(BaseModel):
@@ -158,6 +244,7 @@ async def _out(session: AsyncSession, c: AdCampaign) -> AdCampaignOut:
         hypothesis=c.hypothesis,
         kpi_key=c.kpi_key,
         audience=dict(c.audience),
+        destination_url=c.destination_url,
         budget_kind=c.budget_kind,
         budget_minor=c.budget_minor,
         currency=c.currency,
@@ -205,6 +292,8 @@ def _decision(d: AdDecision) -> AdDecisionOut:
         attempts=d.attempts,
         reason=d.reason,
         executed_at=d.executed_at,
+        review_id=d.review_id,
+        agent_notes=d.agent_notes,
         created_at=d.created_at,
     )
 
@@ -214,9 +303,9 @@ async def draft_ad_campaign(body: campaigns.CampaignIn, s: Manage, maker: Maker)
     """A draft campaign from approved creative, with its proposed launch decision. 404 for
     an account, content or planning campaign not of this brand; 409
     ``integration_not_connected``; 422 ``not_an_ad_account``, ``currency_mismatch``,
-    ``unknown_objective``, ``budget_kind_not_offered``, ``unknown_kpi``,
-    ``invalid_schedule``, ``unknown_data_ref``, or a launch without its rationale, data
-    refs or expected outcome."""
+    ``unknown_objective``, ``budget_kind_not_offered``, ``audience_not_offered``,
+    ``unknown_kpi``, ``invalid_schedule``, ``unknown_data_ref``, or a launch without its
+    rationale, data refs or expected outcome."""
     async with tenant_session(s.ctx, maker) as session:
         c, launch = await campaigns.draft(session, s.ctx, s.brand_id, body)
         return DraftOut(campaign=await _out(session, c), launch=_decision(launch))
@@ -244,6 +333,10 @@ async def get_ad_campaign(campaign_id: UUID, s: Read, maker: Maker) -> AdCampaig
         return await _out(session, await campaigns.get(session, s.brand_id, campaign_id))
 
 
+# For the paid media agent's proposals (ad_review_routes.py).
+decision_out = _decision
+
+
 @router.get(
     "/brands/{brand_id}/ad-campaigns/{campaign_id}/decisions",
     response_model=list[AdDecisionOut],
@@ -253,6 +346,17 @@ async def list_ad_decisions(campaign_id: UUID, s: Read, maker: Maker) -> list[Ad
     async with tenant_session(s.ctx, maker) as session:
         c = await campaigns.get(session, s.brand_id, campaign_id)
         return [_decision(d) for d in await campaigns.decisions(session, c.id)]
+
+
+@router.get(
+    "/brands/{brand_id}/ad-campaigns/{campaign_id}/ad-groups", response_model=list[AdGroupOut]
+)
+async def list_ad_groups(campaign_id: UUID, s: Read, maker: Maker) -> list[AdGroupOut]:
+    """The campaign's ad groups and their ads, as the platform read them back after its
+    launch or a later change (none before it launched)."""
+    async with tenant_session(s.ctx, maker) as session:
+        c = await campaigns.get(session, s.brand_id, campaign_id)
+        return [_group(g, ads) for g, ads in await groups.of_campaign(session, c.id)]
 
 
 @router.get("/brands/{brand_id}/ad-campaigns/{campaign_id}/spend", response_model=AdSpendOut)

@@ -59,3 +59,48 @@ campaign is read back for either (backlog 7.4.3).
 Not stated on the pages read, to settle with the live connector (7.2.3): how many days
 cost data is restated (the twin restates three) and the `quotaErrorDetails.retryDelay`
 format (read as seconds, `"30s"`, defaulting to 60).
+
+## Ad groups and their audience (backlog 7.4.2 part 2)
+
+Docs read on 2026-12-17 (API v26). developers.google.com is not reachable from the build
+environment's network; the pages below were read through a search tool, and reference pages
+whose body it could not show are marked.
+
+- Search campaigns, getting started: https://developers.google.com/google-ads/api/docs/campaigns/search-campaigns/getting-started
+  (CampaignBudget, Campaign (start PAUSED), CampaignCriterion for locations, AdGroup with
+  `type` `SEARCH_STANDARD` and `status`, AdGroupCriterion keywords, AdGroupAd with
+  `ad.final_urls` and `ad.responsive_search_ad`: 3 to 15 headlines and 2 to 4
+  descriptions; Search campaigns take no `CampaignCriterion.language`: it fails with
+  `ContextError.OPERATION_NOT_PERMITTED_FOR_CONTEXT`). Language targeting on Search went in
+  September 2026: https://developers.google.com/ads/blog/posts/2026/08/google-ads-language-targeting-changes
+  ("Ads match based on the language of the ads themselves"). So Google ad groups here take
+  no languages, and no interests (not read).
+- Demographic criteria sample: https://developers.google.com/google-ads/api/samples/add-demographic-targeting-criteria
+  (`AdGroupCriterion` with `GenderInfo` `MALE`, and `AgeRangeInfo` `AGE_RANGE_18_24` with
+  `negative` true). The product writes ages as negative criteria for the ranges left out and
+  genders as positive criteria, as the sample does. The AgeRangeType reference page
+  (https://developers.google.com/google-ads/api/reference/rpc/v26/AgeRangeTypeEnum.AgeRangeType)
+  did not show its values in the tool; `AGE_RANGE_18_24`, `25_34`, `35_44`, `45_54`,
+  `55_64` and `65_UP` were matched by a search on that page, and `FEMALE` beside `MALE` is
+  the GenderType value the live connector must confirm (7.2.3). Ages are therefore whole
+  ranges (`Ads.age_steps`), and a draft whose ages do not start and end on them is refused.
+- Locations: `LocationInfo.geo_target_constant` with a resource name from
+  `GeoTargetConstantService.SuggestGeoTargetConstants` (getting-started page above; the geo
+  targets page https://developers.google.com/google-ads/api/data/geotargets did not show its
+  body). The live connector looks each country's constant up; the twin answers with
+  constants of its own, not Google's ids.
+- Assets: https://developers.google.com/google-ads/api/docs/assets/working-with-assets and
+  https://developers.google.com/google-ads/api/samples/upload-image-asset (an image asset is
+  `type` IMAGE with `image_asset.data`, `file_size`, `mime_type`; `MutateAssetsResponse`
+  `results[].resourceName`, read by `parse.mutated`; "immutable assets like TextAsset and
+  ImageAsset cannot be modified in place"; ads refer to assets by resource name).
+- Mutating ads: https://developers.google.com/google-ads/api/docs/ads/mutate-ads
+  (AdService updates a responsive search ad's headlines, descriptions and final URLs in
+  place; AdGroupAdService sets `status`).
+
+Ads are not made on Google yet: a responsive search ad needs 3 to 15 headlines and 2 to 4
+descriptions, which no approved creative format holds (the creative formats of backlog
+4.2.1 have no Google Ads format), and the responsive display ad reference page
+(https://developers.google.com/google-ads/api/reference/rpc/v26/ResponsiveDisplayAdInfo) did
+not show its fields. Ad groups are made only for SEARCH campaigns (`SEARCH_STANDARD`); other
+campaign types launch as before, without one.

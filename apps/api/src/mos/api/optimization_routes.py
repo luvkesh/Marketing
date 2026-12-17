@@ -1,6 +1,7 @@
 """The sufficiency gate (backlog 8.2.1, AUTONOMY_POLICY.md §5): the organization's
 thresholds, and the gate checked for a change to one paid campaign. Decision scoring
-(backlog 8.2.2): evaluate a paid campaign, and the decisions stored."""
+(backlog 8.2.2): evaluate a paid campaign, and the decisions stored. Routine rules (backlog
+8.4.1): a decision asked of the Action Gateway as the optimization engine."""
 
 from datetime import datetime
 from typing import Annotated, Any, Literal
@@ -12,8 +13,9 @@ from pydantic import BaseModel, ConfigDict, Field
 from mos.api.deps import BrandScope, Maker, brand_scope, require
 from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
+from mos.governance.models import ActionRequest
 from mos.measurement.values import MetricValue
-from mos.optimization import gates, scoring
+from mos.optimization import actions, gates, scoring
 from mos.optimization.models import BOUNDS, OptimizationDecision
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["optimization"])
@@ -292,3 +294,39 @@ async def get_optimization_decision(
 ) -> OptimizationDecisionOut:
     async with tenant_session(s.ctx, maker) as session:
         return _decision_out(await scoring.get_decision(session, s.brand_id, decision_id))
+
+
+class DecisionRequestedOut(BaseModel):
+    decision: OptimizationDecisionOut
+    ad_decision_id: UUID
+    ad_decision_status: str = Field(
+        description="requested (allowed or waiting for an approval) or rejected by the gateway."
+    )
+    gateway_decision: Literal["allow", "needs_approval", "deny"] | None
+
+
+@router.post(
+    "/brands/{brand_id}/optimization-decisions/{decision_id}/request",
+    response_model=DecisionRequestedOut,
+)
+async def request_optimization_decision(
+    decision_id: UUID, s: Manage, maker: Maker
+) -> DecisionRequestedOut:
+    """Ask the Action Gateway for the decision's pause or budget change as the optimization
+    engine (an agent of paid media): the brand's autonomy level decides, with the routine
+    rule computed in code (L4 runs only routine changes). 409 ``already_decided``,
+    ``nothing_to_do``, ``gate_not_passed``, ``decision_stale``, ``decision_superseded``,
+    ``not_reproducible``, ``no_expected_outcome`` and every refusal of an ad decision."""
+    async with tenant_session(s.ctx, maker) as session:
+        d, ad = await actions.request(session, s.ctx, s.brand_id, decision_id)
+        asked = (
+            None
+            if ad.action_request_id is None
+            else await session.get(ActionRequest, ad.action_request_id)
+        )
+        return DecisionRequestedOut(
+            decision=_decision_out(d),
+            ad_decision_id=ad.id,
+            ad_decision_status=ad.status,
+            gateway_decision=None if asked is None else asked.decision,
+        )

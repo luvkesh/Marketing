@@ -17,6 +17,7 @@ describe("integrations helpers", () => {
     expect(platformLabel("simulated_social")).toBe("Simulated social");
     expect(platformLabel("simulated_wordpress")).toBe("Simulated WordPress");
     expect(platformLabel("simulated_email")).toBe("Simulated email");
+    expect(platformLabel("amazon_ses")).toBe("Amazon SES");
     expect(platformLabel("ga4")).toBe("Google Analytics 4");
     expect(platformLabel("search_console")).toBe("Google Search Console");
     expect(platformLabel("facebook_pages")).toBe("Facebook Pages");

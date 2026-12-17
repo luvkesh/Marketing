@@ -13,6 +13,7 @@ from temporalio.exceptions import ActivityError, ApplicationError, ChildWorkflow
 with workflow.unsafe.imports_passed_through():
     from mos.orchestration.activities import (
         AGENT_ATTEMPTS,
+        TURN_ATTEMPTS,
         AccountSyncActivities,
         AdaptationProductionActivities,
         AdCampaignActivities,
@@ -22,6 +23,8 @@ with workflow.unsafe.imports_passed_through():
         AdOutcomesActivities,
         AgentActivities,
         ApprovalActivities,
+        AssistantActivities,
+        AssistantTurnActivities,
         AuditActivities,
         BudgetStopActivities,
         CampaignPauseActivities,
@@ -45,6 +48,7 @@ with workflow.unsafe.imports_passed_through():
         ReplyCheckActivities,
         ResearchQuestionActivities,
         ReviewActivities,
+        ScheduledTaskActivities,
         SeoSuggestionActivities,
         SiteAuditActivities,
         SiteChangeActivities,
@@ -84,6 +88,9 @@ with workflow.unsafe.imports_passed_through():
         AgentTaskRequest,
         ApprovalOutcome,
         ApprovalWaitRequest,
+        AssistantTurnReport,
+        AssistantTurnRunRequest,
+        AssistantTurnStep,
         AuditVerifyReport,
         BudgetStopRequest,
         CampaignPauseReport,
@@ -91,6 +98,7 @@ with workflow.unsafe.imports_passed_through():
         CampaignPauseRound,
         ChangeReport,
         ChangeState,
+        ClaimedRuns,
         CommunityTriageReport,
         CommunityTriageRequest,
         CommunityTriageStep,
@@ -99,6 +107,7 @@ with workflow.unsafe.imports_passed_through():
         ContentProductionStep,
         DataExportReport,
         DataExportRequest,
+        DueOrganizations,
         EmailCampaignRequest,
         FreshnessOutcome,
         GraphReport,
@@ -130,6 +139,8 @@ with workflow.unsafe.imports_passed_through():
         ReviewPlan,
         ReviewReport,
         ReviewRequest,
+        ScheduledRunReport,
+        ScheduledTasksReport,
         SeoSuggestionReport,
         SeoSuggestionRequest,
         SeoSuggestionStep,
@@ -899,6 +910,48 @@ class ResearchQuestionWorkflow:
         )
 
 
+# A person waits for the answer: short waits between attempts (the activity sets its own
+# while the model is unavailable, and fails the reply on the last one).
+TURN_RETRY = RetryPolicy(
+    initial_interval=timedelta(seconds=2),
+    backoff_coefficient=2.0,
+    maximum_interval=timedelta(seconds=30),
+    maximum_attempts=TURN_ATTEMPTS,
+)
+TURN_FAILED = "turn_failed"
+
+
+@workflow.defn(name="AssistantTurn")
+class AssistantTurnWorkflow:
+    """Answers one person's message in the assistant (assistant_turn.py), started by the
+    outbox relay under ``request.workflow_id``: the assistant reads with its tools and
+    answers; code checks the reply before the person sees it. A step that fails fails the
+    reply with a plain reason, so the person can write again."""
+
+    @workflow.run
+    async def run(self, request: AssistantTurnRunRequest) -> AssistantTurnReport:
+        try:
+            step: AssistantTurnStep = await workflow.execute_activity_method(
+                AssistantActivities.run_turn,
+                request,
+                task_queue=sibling(workflow.info().task_queue, "agents"),
+                # A tool loop makes up to 12 model calls.
+                start_to_close_timeout=timedelta(minutes=10),
+                heartbeat_timeout=timedelta(seconds=request.heartbeat_seconds),
+                retry_policy=TURN_RETRY,
+            )
+        except ActivityError:
+            step = await workflow.execute_activity_method(
+                AssistantTurnActivities.fail,
+                args=[request, TURN_FAILED],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+        return AssistantTurnReport(
+            message_id=request.message_id, status=step.status, reason=step.reason
+        )
+
+
 SUGGESTION_FAILED = "The opportunity workflow failed. Ask for suggestions again."
 
 
@@ -1166,6 +1219,59 @@ class AuditRetentionWorkflow:
             heartbeat_timeout=AUDIT_VERIFY_HEARTBEAT,
             retry_policy=RetryPolicy(maximum_attempts=3, non_retryable_error_types=["purge_setup"]),
         )
+        return report
+
+
+SCHEDULED_TASKS_WORKFLOW = "ScheduledTasks"
+SCHEDULED_RUN_TIMEOUT = timedelta(minutes=5)
+
+
+@workflow.defn(name=SCHEDULED_TASKS_WORKFLOW)
+class ScheduledTasksWorkflow:
+    """Runs the scheduled tasks that are due (``mos.scheduled_tasks``). A Temporal schedule
+    starts it every ``scheduled_tasks_interval_minutes``; a run still going when the next is
+    due makes the next one skip. Per organization with tasks due it claims them (one run row
+    per task and due time, unique, so a run happens once), then runs each claimed run once as
+    the person who made the task. A run whose step keeps failing is recorded as failed and
+    the task runs again at its next time."""
+
+    @workflow.run
+    async def run(self) -> ScheduledTasksReport:
+        due: DueOrganizations = await workflow.execute_activity_method(
+            ScheduledTaskActivities.due,
+            start_to_close_timeout=DB_TIMEOUT,
+            retry_policy=DB_RETRY,
+        )
+        report = ScheduledTasksReport(organizations=len(due.org_ids))
+        for org_id in due.org_ids:
+            claimed: ClaimedRuns = await workflow.execute_activity_method(
+                ScheduledTaskActivities.claim,
+                org_id,
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+            for run_id in claimed.run_ids:
+                try:
+                    done: ScheduledRunReport = await workflow.execute_activity_method(
+                        ScheduledTaskActivities.run,
+                        args=[org_id, run_id],
+                        start_to_close_timeout=SCHEDULED_RUN_TIMEOUT,
+                        retry_policy=DB_RETRY,
+                    )
+                except ActivityError:
+                    done = await workflow.execute_activity_method(
+                        ScheduledTaskActivities.fail,
+                        args=[org_id, run_id],
+                        start_to_close_timeout=DB_TIMEOUT,
+                        retry_policy=DB_RETRY,
+                    )
+                report.runs += 1
+                if done.status == "succeeded":
+                    report.succeeded += 1
+                elif done.status == "skipped":
+                    report.skipped += 1
+                else:
+                    report.failed += 1
         return report
 
 

@@ -18,6 +18,12 @@ MEMORY_SCOPES: Final[frozenset[str]] = frozenset(
         # Research sources (references, documents, KPI calculations, captured pages) and the
         # findings that cite them (mos.research).
         "research",
+        # How the AI is set up for the brand: pause switches, autonomy levels, budgets and
+        # the approvals waiting (mos.governance, mos.budget; read only).
+        "governance_settings",
+        # Routine work people set up for the brand: scheduled tasks and their last runs
+        # (mos.scheduled_tasks; read only).
+        "scheduled_tasks",
     }
 )
 
@@ -35,6 +41,24 @@ TOOLS: Final[dict[str, str]] = {
         " strongest grade it supports, and its content (long texts in parts)."
     ),
     "research.findings.read": "Read the brand's active research findings, optionally by topic.",
+    "kpis.results": (
+        "Read one KPI's value for this or last week or month and the period before, as"
+        " measurement computes it from stored numbers, with its classification, or unavailable"
+        " with the reason."
+    ),
+    "trends.read": "Read the brand's new trend signals: searches rising in Search Console.",
+    "settings.read": (
+        "Read how the AI is set up for the brand: pause switches, autonomy levels and budgets."
+    ),
+    "approvals.read": "Read the approvals waiting for a person's yes or no in this brand.",
+    "schedules.read": (
+        "Read the brand's scheduled tasks: what each does, when it runs, whether it is paused,"
+        " and its last run."
+    ),
+    "reports.read": (
+        "Read the results reports scheduled tasks saved (the latest, or one by id): each KPI"
+        " as measurement computed it for the report's period, or unavailable with the reason."
+    ),
 }
 TOOL_SCOPES: Final[dict[str, str | None]] = {
     "knowledge.search": "company_documents",
@@ -45,4 +69,10 @@ TOOL_SCOPES: Final[dict[str, str | None]] = {
     "measurement.explain": "performance_history",
     "research.source.read": "research",
     "research.findings.read": "research",
+    "kpis.results": "performance_history",
+    "trends.read": "research",
+    "settings.read": "governance_settings",
+    "approvals.read": "governance_settings",
+    "schedules.read": "scheduled_tasks",
+    "reports.read": "performance_history",
 }

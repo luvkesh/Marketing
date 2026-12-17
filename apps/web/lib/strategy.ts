@@ -9,7 +9,7 @@ export const STRATEGY_STATUS: Record<StrategyStatus, { label: string; tone: Tone
   draft: { label: "Draft", tone: "neutral" },
   in_review: { label: "In review", tone: "info" },
   approved: { label: "Approved", tone: "success" },
-  superseded: { label: "Superseded", tone: "neutral" },
+  superseded: { label: "Replaced", tone: "neutral" },
 };
 
 /** Most pillars a strategy may have (mos.planning.strategy.MAX_PILLARS). */
@@ -36,7 +36,7 @@ export function pillarsFrom(value: string): { pillars: Pillar[] } | { error: str
   for (const [i, line] of value.split("\n").entries()) {
     if (!line.trim()) continue;
     const [name = "", share = "", ...rest] = line.split("|").map((part) => part.trim());
-    if (!name) return { error: `Line ${i + 1}: give the pillar a name.` };
+    if (!name) return { error: `Line ${i + 1}: give the theme a name.` };
     const pct = share.replace(/%$/, "").trim();
     if (pct && !/^\d{1,3}$/.test(pct)) return { error: `Line ${i + 1}: the share is a whole percent, for example 40.` };
     const description = rest.join(" | ").trim();
@@ -47,7 +47,7 @@ export function pillarsFrom(value: string): { pillars: Pillar[] } | { error: str
       description: description || null,
     });
   }
-  if (pillars.length > MAX_PILLARS) return { error: `At most ${MAX_PILLARS} pillars.` };
+  if (pillars.length > MAX_PILLARS) return { error: `At most ${MAX_PILLARS} main themes.` };
   return { pillars };
 }
 

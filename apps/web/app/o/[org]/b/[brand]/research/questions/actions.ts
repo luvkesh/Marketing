@@ -21,7 +21,7 @@ export async function askQuestion(org: string, brand: string, _prev: FormState, 
   });
   if (result.error) return problemState(result.error);
   revalidatePath(base(org, brand), "layout");
-  return { ok: "Asked. The answer appears below when the research agent has read the sources." };
+  return { ok: "Asked. The answer appears below when the AI researcher has read the sources." };
 }
 
 export async function decideProposal(

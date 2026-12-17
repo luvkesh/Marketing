@@ -19,7 +19,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Final
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import case, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
@@ -182,3 +182,54 @@ async def of_campaign(
         .limit(MAX_DAYS_SHOWN)
     )
     return list(rows)
+
+
+@dataclass(frozen=True)
+class ChannelSpend:
+    """What a brand's ad accounts on one channel reported spending in one currency over a run
+    of days, split by kind (confirmed days no longer change; estimated ones may)."""
+
+    channel: str
+    currency: str
+    confirmed_minor: int
+    estimated_minor: int
+    # Days with any spend recorded, and how many of them are still estimates.
+    days: int
+    estimated_days: int
+
+    @property
+    def total_minor(self) -> int:
+        return self.confirmed_minor + self.estimated_minor
+
+
+async def by_channel(
+    session: AsyncSession, brand_id: UUID, first: date, last: date, *, realm: str
+) -> list[ChannelSpend]:
+    """Spend per channel and currency on the days ``first``..``last`` (inclusive, each
+    platform day in its ad account's time zone) in one realm. A channel with nothing
+    recorded is absent (missing is not zero); currencies are never added together."""
+    s = SpendRecord
+    confirmed = func.sum(case((s.kind == "confirmed", s.amount_minor), else_=0))
+    estimated = func.sum(case((s.kind == "confirmed", 0), else_=s.amount_minor))
+    rows = await session.execute(
+        select(
+            s.channel,
+            s.currency,
+            confirmed,
+            estimated,
+            func.count(func.distinct(s.day)),
+            func.count(func.distinct(case((s.kind == "confirmed", None), else_=s.day))),
+        )
+        .where(
+            s.brand_id == brand_id,
+            s.data_realm == realm,
+            s.day >= first,
+            s.day <= last,
+        )
+        .group_by(s.channel, s.currency)
+        .order_by(s.currency, s.channel)
+    )
+    return [
+        ChannelSpend(channel, currency, int(c), int(e), int(days), int(open_days))
+        for channel, currency, c, e, days, open_days in rows
+    ]

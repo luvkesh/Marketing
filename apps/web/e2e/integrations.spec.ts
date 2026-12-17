@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 /** A day and a half cannot pass in a test: backdate the brand's last syncs instead. */
 function ageSources(page: Page, hours: number): void {
@@ -18,7 +18,7 @@ function ageSources(page: Page, hours: number): void {
 test("integrations: connect a simulated account, sync demo numbers, handle expiry, disconnect", async ({ browser }) => {
   const stamp = Date.now();
   const page = await onboard(browser, `int-${stamp}@example.test`, "Signal Labs", "Main");
-  await page.getByRole("link", { name: "Integrations" }).click();
+  await openPage(page, "Connected accounts");
   await expect(page.getByText("No accounts connected")).toBeVisible();
   // Platforms reached with a sign-in offer it; the ID form offers only the others.
   const ga4 = page.getByRole("listitem").filter({ hasText: "Google Analytics 4" });
@@ -26,9 +26,10 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
   // No Meta app is configured in this environment, so Facebook says what is missing.
   const facebook = page.getByRole("listitem").filter({ hasText: "Facebook Pages" });
   await expect(facebook.getByText("Sign-in not set up")).toBeVisible();
-  await expect(facebook.getByText("Connecting it needs the Facebook OAuth client in the API settings.")).toBeVisible();
+  await expect(facebook.getByText("Whoever runs this app needs to set up Facebook sign-in first.")).toBeVisible();
   await expect(page.getByLabel("Platform").locator("option")).toHaveText([
     "Simulated social",
+    "Amazon SES",
     "Simulated Instagram",
     "Simulated Facebook",
     "Simulated LinkedIn",
@@ -43,6 +44,8 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
     "Simulated WhatsApp",
     "Simulated Meta Ads",
     "Simulated Google Ads",
+    "Simulated Reddit",
+    "Simulated Discord",
   ]);
 
   await page.getByLabel("Display name").fill("Demo page");
@@ -51,7 +54,7 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
   await expect(page.getByText('Simulated social account "Demo page" connected.')).toBeVisible();
 
   const demo = page.getByRole("region", { name: "Demo page account" });
-  await expect(demo.getByText("connected", { exact: true })).toBeVisible();
+  await expect(demo.getByText("Connected", { exact: true })).toBeVisible();
   await expect(demo.getByText("Demo data")).toBeVisible();
   await expect(demo.getByText("Never synced", { exact: true })).toBeVisible();
   await expect(demo.getByText("No successful sync yet.")).toBeVisible();
@@ -82,12 +85,12 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
   const expiring = page.getByRole("region", { name: "Expiring page account" });
   await expiring.getByText("Sync numbers").click();
   await expiring.getByRole("button", { name: "Sync now" }).click();
-  await expect(expiring.getByText("expired", { exact: true })).toBeVisible();
+  await expect(expiring.getByText("Sign-in expired", { exact: true })).toBeVisible();
   await expect(expiring.getByText("credential expired; reconnect the account")).toBeVisible();
   await expect(expiring.getByRole("button", { name: "Reconnect" })).toBeVisible();
 
   // The brand's home says so, with where to act.
-  await page.getByRole("link", { name: "Home", exact: true }).click();
+  await openPage(page, "Home");
   const attention = page.getByRole("region", { name: "Needs attention" });
   await expect(
     attention.getByText("The Expiring page (Simulated social) sign-in expired: reconnect it, then reschedule what it held."),
@@ -96,7 +99,7 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
   await page.waitForURL(/\/integrations$/);
 
   await demo.getByRole("button", { name: "Disconnect" }).click();
-  await expect(demo.getByText("revoked", { exact: true })).toBeVisible();
+  await expect(demo.getByText("Disconnected", { exact: true })).toBeVisible();
   await demo.getByRole("button", { name: "Reconnect" }).click();
-  await expect(demo.getByText("connected", { exact: true })).toBeVisible();
+  await expect(demo.getByText("Connected", { exact: true })).toBeVisible();
 });

@@ -101,12 +101,12 @@ describe("budgets", () => {
       days: 1,
       last_read_at: null,
     };
-    expect(countedLine(c, "INR")).toBe("₹3,000.00 reserved counts until it spends more");
+    expect(countedLine(c, "INR")).toBe("₹3,000.00 set aside counts until it spends more");
     expect(countedLine({ ...c, estimated_minor: 350_000, counted_minor: 350_000 }, "INR")).toBe(
-      "Spent ₹3,500.00, more than the ₹3,000.00 reserved: what it spent counts",
+      "Spent ₹3,500.00, more than the ₹3,000.00 set aside: what it spent counts",
     );
     expect(countedLine({ ...c, reserved_minor: 0, counted_minor: 200_000 }, "INR")).toBe(
-      "Nothing reserved for it: all ₹2,000.00 it spent counts",
+      "Nothing set aside for it: all ₹2,000.00 it spent counts",
     );
   });
 

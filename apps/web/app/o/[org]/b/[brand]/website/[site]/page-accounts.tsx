@@ -1,15 +1,17 @@
-import { Badge, Card } from "@mos/ui";
+import { Badge, Card, Disclosure } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { GlossaryTerm } from "@/components/glossary-term";
 import { platformLabel } from "@/lib/integrations";
 import { DATA_ROLES, type SitePageAccounts, offered, trackedText } from "@/lib/page-numbers";
 
 import { setPageAccounts } from "../actions";
 
 /**
- * The Search Console and Analytics accounts that read the site's pages (backlog 6.3.2).
- * Data managers choose them; a change's page is read by them once it is live.
+ * The Google search data (Search Console) and website visits data (Analytics) accounts that
+ * read the site's pages (backlog 6.3.2). Data managers choose them; a change's page is read
+ * by them once it is live.
  */
 export function PageAccounts({
   org,
@@ -34,9 +36,16 @@ export function PageAccounts({
         Page numbers
       </h2>
       <p className="text-[13px] text-fg-muted">
-        Search Console and Analytics accounts that read single pages of this site. Once a change is live, its page is
-        read by them and the {28} days before it are asked for, so the page can be compared before and after.
+        Accounts for <GlossaryTerm id="search_console">Google search data</GlossaryTerm> and{" "}
+        <GlossaryTerm id="ga4">website visits data</GlossaryTerm> that read this site&apos;s pages one by one, so a
+        changed page can be compared before and after.
       </p>
+      <Disclosure label="How page numbers work" openLabel="Hide how page numbers work">
+        <p className="text-[13px] text-fg-muted">
+          Once a change is live, its page is read by these accounts and the {28} days before it are asked for. The two
+          periods are the same length, and the day it went live is left out.
+        </p>
+      </Disclosure>
       {found.accounts.length === 0 ? (
         <p className="text-[13px]">No account reads this site&apos;s pages yet.</p>
       ) : (
@@ -45,7 +54,7 @@ export function PageAccounts({
             <li key={a.id} className="flex flex-wrap items-center gap-2" data-testid="page-account">
               <span className="font-medium">{a.display_name}</span>
               <span className="text-fg-muted">{platformLabel(a.platform)}</span>
-              {a.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+              {a.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
               <span className="text-fg-muted">{trackedText(a)}</span>
             </li>
           ))}
@@ -54,9 +63,9 @@ export function PageAccounts({
       {canChoose ? (
         options.length === 0 ? (
           <p className="text-[13px] text-fg-muted">
-            Connect a Search Console or Analytics account in{" "}
+            Connect a Google Search Console or Google Analytics account under{" "}
             <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/integrations`}>
-              Integrations
+              Connected accounts
             </Link>{" "}
             first.
           </p>

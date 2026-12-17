@@ -6,7 +6,7 @@ reach (``SignInConnector``; the OAuth flow itself is in ``mos.connectors.oauth``
 Webhooks and reconciliation are added with the first platform connector that needs them.
 """
 
-from collections.abc import Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
@@ -268,6 +268,9 @@ class CapabilityProfile:
     # the scopes it must grant. None for simulated platforms.
     oauth_provider: str | None = None
     oauth_scopes: tuple[str, ...] = ()
+    # Reached with the deployment's own cloud role, not a person's sign-in (Amazon SES):
+    # such an account connects without a sign-in, checked by ``verify_connection``.
+    deployment_access: bool = False
     # The measurement source kind its accounts fill (data_source.kind), when it is not the
     # platform key: several Meta platforms fill "meta_insights" sources.
     source_kind: str | None = None
@@ -482,6 +485,12 @@ class SyncResult:
     # An ad account's spend per campaign and day (resource ``campaign_spend``), for the
     # budget ledger; the same numbers go to measurement as observations.
     ad_spend: AdSpendRead | None = None
+    # Called once what the sync returned is committed, for sources that hand each item over
+    # once (Amazon SES events from an SQS queue are deleted here). Not called when storing
+    # failed, so the source gives the items again; their ids make the second time a no-op.
+    acknowledge: Callable[[], Awaitable[None]] | None = field(
+        default=None, repr=False, compare=False
+    )
 
 
 @dataclass(frozen=True)

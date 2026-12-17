@@ -9,6 +9,7 @@ import type { Schemas } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 
 import { text } from "./form";
+import { kpiName } from "./kpi-names";
 import { formatMinor, toMinor } from "./money";
 
 export type AdCampaign = Schemas["AdCampaignOut"];
@@ -37,8 +38,16 @@ export const CAMPAIGN_STATUS: Record<AdCampaign["status"], { label: string; tone
 export const LAUNCH_STATE: Record<NonNullable<AdCampaign["launch_state"]>, string> = {
   queued: "Queued: it is made on the platform next.",
   awaiting_approval: "Waiting for an approval.",
-  unknown: "The platform's answer was lost: the ad account is read before anything is sent again.",
+  unknown: "The platform's answer was lost: the ad account is checked before anything is sent again.",
 };
+
+/** A day of spend: final once the platform stops correcting it, an estimate until then. */
+export const SPEND_KIND: Record<string, { label: string; tone: Tone }> = {
+  confirmed: { label: "Final", tone: "success" },
+  estimated: { label: "Estimate", tone: "neutral" },
+};
+
+export const spendKind = (kind: string): { label: string; tone: Tone } => SPEND_KIND[kind] ?? { label: kind, tone: "neutral" };
 
 export const DECISION_KIND: Record<string, string> = {
   launch: "Launch",
@@ -81,9 +90,9 @@ export function budgetLine(c: Pick<AdCampaign, "budget_kind" | "budget_minor" | 
   return c.budget_kind === "daily" ? `${amount} a day` : `${amount} in total`;
 }
 
-/** "CPC goes down by 20% within 7 days", "CPC is at most 85.00 within 7 days". */
+/** "Cost per click goes down by 20% within 7 days", "Cost per click is at most 85.00 within 7 days". */
 export function expectedLine(e: Schemas["OutcomeOut"]): string {
-  const kpi = e.kpi_key.toUpperCase();
+  const kpi = kpiName(e.kpi_key, e.kpi_key.toUpperCase());
   const days = `within ${e.within_days} day${e.within_days === 1 ? "" : "s"}`;
   if (e.direction === "increase" || e.direction === "decrease") {
     return `${kpi} goes ${e.direction === "increase" ? "up" : "down"} by ${e.change_percent ?? "?"}% ${days}`;
@@ -100,7 +109,7 @@ interface Observed {
   reason?: string | null;
 }
 
-/** What happened: "0.95 (was 1.20, -20.83%): met, calculated" or why it is unavailable. */
+/** What happened: "0.95 (was 1.20, -20.83%): achieved, calculated" or why it is unavailable. */
 export function observedLine(raw: Record<string, unknown> | null | undefined): { text: string; tone: Tone } | null {
   if (!raw) return null;
   const o = raw as Observed;
@@ -109,7 +118,7 @@ export function observedLine(raw: Record<string, unknown> | null | undefined): {
   }
   const was = o.before?.value != null ? ` (was ${o.before.value}${o.change_percent != null ? `, ${signed(o.change_percent)}%` : ""})` : "";
   return {
-    text: `${o.after.value}${was}: ${o.met ? "met" : "not met"}, ${o.classification ?? "calculated"}`,
+    text: `${o.after.value}${was}: ${o.met ? "achieved" : "not achieved"}, ${o.classification ?? "calculated"}`,
     tone: o.met ? "success" : "danger",
   };
 }
@@ -217,5 +226,8 @@ export function spendCheckLine(c: Pick<SpendCheck, "reported_minor" | "allowed_m
 export function overCampaigns(c: Pick<SpendCheck, "campaigns" | "currency">): string[] {
   return c.campaigns
     .filter((x) => x.over_minor > 0)
-    .map((x) => `${x.campaign_ref}: ${formatMinor(x.over_minor, c.currency)} over${x.reserved ? "" : " (never reserved here: made on the platform)"}`);
+    .map(
+      (x) =>
+        `${x.campaign_ref}: ${formatMinor(x.over_minor, c.currency)} over${x.reserved ? "" : " (made on the platform itself, so nothing was set aside for it here)"}`,
+    );
 }

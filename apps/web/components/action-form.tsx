@@ -22,6 +22,7 @@ export function ActionForm({
   variant = "primary",
   resetOnSuccess = false,
   pendingLabel = "Saving…",
+  onSuccess,
 }: {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
   submitLabel: string;
@@ -30,6 +31,8 @@ export function ActionForm({
   variant?: "primary" | "secondary" | "danger";
   resetOnSuccess?: boolean;
   pendingLabel?: string;
+  /** Called once with each successful result, e.g. to move a panel on to its next step. */
+  onSuccess?: (state: FormState) => void;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const [, startTransition] = useTransition();
@@ -38,8 +41,13 @@ export function ActionForm({
   const search = useSearchParams().toString();
   // After signing in again the person returns to this exact page, query included.
   const here = search ? `${pathname}?${search}` : pathname;
+  const succeeded = useRef(onSuccess);
+  useEffect(() => {
+    succeeded.current = onSuccess;
+  }, [onSuccess]);
   useEffect(() => {
     if (resetOnSuccess && state.ok) ref.current?.reset();
+    if (state.ok) succeeded.current?.(state);
   }, [state, resetOnSuccess]);
   return (
     <form

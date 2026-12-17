@@ -9,8 +9,9 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from mos.api.http_security import enforce_request_limit, subject_key
 from mos.core.config import Settings
-from mos.core.db import OrgContext, user_session
+from mos.core.db import OrgContext, tenant_session, user_session
 from mos.core.errors import ProblemError, forbidden, not_found
 from mos.core.observability import tag_organization
 from mos.core.storage import ObjectStore
@@ -18,7 +19,7 @@ from mos.iam import service as iam
 from mos.iam import step_up
 from mos.iam.auth import TokenVerifier
 from mos.model_gateway.media import MediaGateway
-from mos.tenancy.models import Organization
+from mos.tenancy.models import Brand, Organization
 
 bearer = HTTPBearer(auto_error=False)
 
@@ -64,6 +65,13 @@ async def get_principal(
     if creds is None or verifier is None:
         raise ProblemError(401, "unauthenticated", "bearer token required")
     claims = verifier.verify(creds.credentials)
+    settings: Settings = request.app.state.settings
+    await enforce_request_limit(
+        request.app.state.rate_limiter,
+        subject_key(claims.issuer, claims.subject),
+        per_minute=settings.api_rate_limit_per_minute,
+        burst=settings.api_rate_limit_burst,
+    )
     async with maker() as session, session.begin():
         user = await iam.upsert_user(session, claims)
     return Principal(user_id=user.id, email=user.email, authentication=claims.authentication)
@@ -135,13 +143,22 @@ class BrandScope:
 
 
 def brand_scope(permission: str) -> Callable[..., Coroutine[Any, Any, BrandScope]]:
-    """Org membership + permission + brand-level access for ``/orgs/{org}/brands/{brand}/...``."""
+    """Org membership + permission + brand-level access for ``/orgs/{org}/brands/{brand}/...``.
+
+    The brand must exist in the organization (row-level security scopes the read): a
+    member with access to every brand would otherwise reach another organization's brand
+    id, and unique indexes or foreign keys on it would answer for that organization
+    (black-box isolation suite, backlog 9.6.1)."""
 
     async def dependency(
         brand_id: Annotated[UUID, Path()],
         ctx: Annotated[OrgContext, Depends(require(permission))],
+        maker: Maker,
     ) -> BrandScope:
         ensure_brand_access(ctx, brand_id)
+        async with tenant_session(ctx, maker) as session:
+            if await session.scalar(select(Brand.id).where(Brand.id == brand_id)) is None:
+                raise not_found("brand")
         return BrandScope(ctx, brand_id)
 
     return dependency

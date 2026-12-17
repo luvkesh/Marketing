@@ -109,7 +109,7 @@ export function SitePagePanel({
               <option value={kind === "post" ? "page" : "post"}>{kind === "post" ? "page" : "post"}</option>
             </Select>
           </Field>
-          <Field id="slug" label="Slug (optional)" hint={suggested ? `Made from the title: ${suggested}` : "The title has no letters an address can use: write one."}>
+          <Field id="slug" label="Page address (optional)" hint={suggested ? `Made from the title: ${suggested}` : "The title has no letters an address can use: write one."}>
             <Input id="slug" name="slug" maxLength={100} pattern="[a-z0-9]+(-[a-z0-9]+)*" required={!suggested} />
           </Field>
         </ActionForm>

@@ -44,6 +44,8 @@ PERMISSIONS: Final[frozenset[str]] = frozenset(
         # People's email addresses and phone numbers, and their consent (backlog 6.5.1).
         "contacts.read",
         "contacts.manage",
+        # Issuing, rotating and revoking a brand's keys for its signed orders API (7.6.1).
+        "ingestion_keys.manage",
     }
 )
 
@@ -68,8 +70,10 @@ _WRITE_CONTENT: Final = frozenset(
 ROLE_PERMISSIONS: Final[dict[str, frozenset[str]]] = {
     "owner": PERMISSIONS,
     # Exporting everything (people's details included) is for owners only, and so is
-    # confirming the brand's own website for reading (backlog 3.2.1).
-    "admin": PERMISSIONS - {"org.delete", "org.export", "budget.manage", "brand.site_read"},
+    # confirming the brand's own website for reading (backlog 3.2.1), and issuing the keys a
+    # brand's systems send orders with (backlog 7.6.1).
+    "admin": PERMISSIONS
+    - {"org.delete", "org.export", "budget.manage", "brand.site_read", "ingestion_keys.manage"},
     # Marketers run publishing and ad actions themselves (still through the Action Gateway),
     # and keep the contacts their email and WhatsApp campaigns go to. Contacts are people's
     # details: approvers, analysts and viewers do not see them.

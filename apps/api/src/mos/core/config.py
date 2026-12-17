@@ -1,4 +1,5 @@
 import hmac
+from decimal import Decimal
 from functools import lru_cache
 from typing import Any, Literal
 
@@ -45,7 +46,17 @@ class Settings(BaseSettings):
         default=PostgresDsn("postgresql+asyncpg://mos_auditor_user:mos_auditor@localhost:5432/mos"),
     )
     audit_verify_interval_hours: int = Field(default=24, ge=1, le=168)
+    # How often the scheduled task runner looks for tasks that are due (mos.scheduled_tasks).
+    scheduled_tasks_interval_minutes: int = Field(default=5, ge=1, le=60)
+    # Decision scoring (backlog 8.2.2): how much a candidate must beat keeping a campaign as
+    # it is by (in weighted standard errors), in two evaluations in a row, to be proposed.
+    optimization_switch_margin: Decimal = Field(default=Decimal("1.0"), ge=0, le=100)
     redis_url: RedisDsn = Field(default=RedisDsn("redis://localhost:6379/0"))
+    # Requests per signed-in subject (backlog 9.6.2): a token bucket of ``api_rate_limit_burst``
+    # requests refilled at ``api_rate_limit_per_minute``; 0 per minute turns the limit off
+    # (only for a load test run). Over the limit: 429 with Retry-After.
+    api_rate_limit_per_minute: int = Field(default=600, ge=0, le=100_000)
+    api_rate_limit_burst: int = Field(default=600, ge=1, le=100_000)
     outbox_poll_seconds: float = Field(default=1.0, gt=0, le=60)
     outbox_batch_size: int = Field(default=100, ge=1, le=1000)
     # Entries kept in each organization's event stream (trimmed approximately).

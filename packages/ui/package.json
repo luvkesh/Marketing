@@ -17,10 +17,13 @@
     "storybook": "storybook dev -p 6006"
   },
   "dependencies": {
-    "@radix-ui/react-label": "^2.1.20",
-    "@radix-ui/react-slot": "^1.5.3",
+    "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "tailwind-merge": "^3.7.3"
+    "lucide-react": "^1.94.0",
+    "motion": "^15.0.3",
+    "radix-ui": "^1.9.0",
+    "tailwind-merge": "^3.7.3",
+    "tw-animate-css": "^1.5.0"
   },
   "peerDependencies": {
     "react": "^19.3.1"

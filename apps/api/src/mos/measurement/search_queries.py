@@ -50,7 +50,7 @@ def normalize(text: str) -> str:
     return " ".join(text.casefold().split())
 
 
-def _pattern(terms: Sequence[str]) -> re.Pattern[str] | None:
+def brand_pattern(terms: Sequence[str]) -> re.Pattern[str] | None:
     if not terms:
         return None
     # Longest first, so a term inside a longer one never decides alone; whole words only.
@@ -276,7 +276,7 @@ async def create_report(
     provisional = final_on >= (today or date.today())
 
     terms = [t.term for t in await active_terms(session, brand_id)]
-    pattern = _pattern(terms)
+    pattern = brand_pattern(terms)
     everything, branded, non_branded = _Sums(), _Sums(), _Sums()
     rows: list[dict[str, Any]] = []
     for query, clicks, impressions, weighted, days in per_query:

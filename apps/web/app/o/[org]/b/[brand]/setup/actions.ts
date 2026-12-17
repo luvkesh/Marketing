@@ -1,0 +1,163 @@
+"use server";
+
+import { isProblem, type Schemas } from "@mos/api-client";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+
+import { api } from "@/lib/api";
+import { type FormState, csv, lines, optional, problemState, text } from "@/lib/form";
+import { CATEGORIES, oneOf } from "@/lib/objectives";
+import { MAX_PAGES } from "@/lib/website";
+import {
+  BUSINESS_MODELS,
+  COUNTRIES,
+  QUICK_GOALS,
+  domainOf,
+  instagramHandleOf,
+  nextStep,
+  thisYear,
+} from "@/lib/onboarding";
+
+type Profile = Schemas["CompanyProfileContent"];
+type BusinessModel = NonNullable<Profile["business_models"]>[number];
+
+const base = (org: string, brand: string) => `/o/${org}/b/${brand}/setup`;
+const at = (org: string, brand: string, step: string) => `${base(org, brand)}?step=${step}`;
+
+/** The first step: the company profile, the countries it sells in and, if given, its website. */
+export async function saveBusiness(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const client = await api(at(org, brand, "business"));
+  const params = { params: { path: { org_id: org, brand_id: brand } } };
+  const current = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", params);
+  // Everything this step does not ask about is carried over unchanged.
+  const previous = current.data?.content;
+  const models = form
+    .getAll("business_models")
+    .map(String)
+    .filter((m): m is BusinessModel => (BUSINESS_MODELS as readonly string[]).includes(m));
+  const content: Profile = {
+    seasonality: previous?.seasonality ?? [],
+    existing_marketing_assets: previous?.existing_marketing_assets ?? [],
+    strengths: previous?.strengths ?? [],
+    weaknesses: previous?.weaknesses ?? [],
+    legal_identity: previous?.legal_identity ?? null,
+    business_objectives_summary: previous?.business_objectives_summary ?? null,
+    marketing_history: previous?.marketing_history ?? null,
+    industry: optional(form, "industry"),
+    business_category: optional(form, "business_category"),
+    products_and_services_summary: optional(form, "products_and_services_summary"),
+    business_models: models,
+    languages: csv(form, "languages"),
+    sales_channels: csv(form, "sales_channels"),
+    unique_selling_propositions: lines(form, "unique_selling_propositions"),
+    marketing_budget_summary: optional(form, "marketing_budget_summary"),
+  };
+  const saved = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", { ...params, body: content });
+  if (saved.error) return problemState(saved.error);
+
+  const markets = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/markets", params);
+  const have = new Set((markets.data ?? []).map((m) => m.country));
+  const ticked = new Set(form.getAll("countries").map(String));
+  for (const country of COUNTRIES.filter((c) => ticked.has(c.code) && !have.has(c.code))) {
+    const added = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/markets", {
+      ...params,
+      body: { country: country.code, currency: country.currency, languages: [], region: "", status: "active" },
+    });
+    if (added.error) return problemState(added.error, `Your business was saved, but ${country.name} could not be added.`);
+  }
+
+  const website = text(form, "website");
+  if (website) {
+    const domain = domainOf(website);
+    if (!domain) return { error: "Your business was saved. Write the website as an address, such as example.com." };
+    if (form.get("confirm_website") !== "on") {
+      return { error: "Your business was saved. Tick that the website is your own so the AI may read it." };
+    }
+    const read = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/research/site-reads", {
+      ...params,
+      body: { domain, confirm: true, max_pages: MAX_PAGES },
+    });
+    // A read already running is fine: the person may be coming back to this step.
+    if (read.error && !(isProblem(read.error) && read.error.code === "site_read_in_progress")) {
+      return problemState(read.error, "Your business was saved, but the website could not be read.");
+    }
+  }
+  revalidatePath(base(org, brand));
+  redirect(at(org, brand, nextStep("business")));
+}
+
+/** The goals step: each ticked goal, and one of the person's own, become goals for this year. */
+export async function saveGoals(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const client = await api(at(org, brand, "goals"));
+  const params = { params: { path: { org_id: org, brand_id: brand } } };
+  const existing = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", params);
+  const have = new Set((existing.data ?? []).map((o) => o.name.toLowerCase()));
+  const ticked = new Set(form.getAll("goals").map(String));
+  const wanted: { name: string; category: (typeof CATEGORIES)[number] }[] = QUICK_GOALS.filter((g) =>
+    ticked.has(g.name),
+  ).map((g) => ({ name: g.name, category: g.category }));
+  const own = text(form, "own_goal");
+  if (own) wanted.push({ name: own, category: oneOf(text(form, "own_category"), CATEGORIES, "other") });
+  const fresh = wanted.filter((g) => !have.has(g.name.toLowerCase()));
+  if (fresh.length === 0 && have.size === 0) {
+    return { error: "Pick at least one goal, or skip this step for now." };
+  }
+  const year = thisYear(new Date());
+  for (const [i, goal] of fresh.entries()) {
+    const created = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", {
+      ...params,
+      body: {
+        name: goal.name,
+        category: goal.category,
+        description: null,
+        status: "active",
+        // The first goal picked matters most; the order can be changed on the Goals page.
+        priority: Math.min(have.size + i + 1, 5),
+        timeframe_start: year.start,
+        timeframe_end: year.end,
+        constraints: [],
+      },
+    });
+    if (created.error) return problemState(created.error, `"${goal.name}" could not be added.`);
+  }
+  revalidatePath(base(org, brand));
+  redirect(at(org, brand, nextStep("goals")));
+}
+
+/** Adds one competitor; the step stays open so the person can add the next. */
+export async function addCompetitor(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const name = text(form, "name");
+  if (!name) return { error: "Write the competitor's name." };
+  const website = text(form, "website");
+  const domain = website ? domainOf(website) : null;
+  if (website && !domain) return { error: "Write the website as an address, such as example.com." };
+  const instagram = text(form, "instagram");
+  const handle = instagram ? instagramHandleOf(instagram) : null;
+  if (instagram && !handle) return { error: "Write the Instagram username, such as @example." };
+  const client = await api(at(org, brand, "competitors"));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/competitors", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body: {
+      name,
+      domains: domain ? [domain] : [],
+      social_handles: handle ? { instagram: handle } : {},
+      notes: optional(form, "notes"),
+    },
+  });
+  if (result.error) {
+    const duplicate = isProblem(result.error) && result.error.code === "conflict";
+    return duplicate ? { error: `${name} is already on your list.` } : problemState(result.error);
+  }
+  revalidatePath(base(org, brand));
+  return { ok: `${result.data.name} added. Add another, or continue.` };
+}
+
+export async function removeCompetitor(org: string, brand: string, competitor: string, _prev: FormState): Promise<FormState> {
+  const client = await api(at(org, brand, "competitors"));
+  const result = await client.DELETE("/api/v1/orgs/{org_id}/brands/{brand_id}/competitors/{competitor_id}", {
+    params: { path: { org_id: org, brand_id: brand, competitor_id: competitor } },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(base(org, brand));
+  return { ok: "Removed." };
+}

@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, type Page, test } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const dayName = (day: string) =>
@@ -40,20 +40,20 @@ test("phase 3 exit: research, an opportunity and an approved strategy feed a mon
   const approverEmail = `exit-approver-${stamp}@example.test`;
   const page = await onboard(browser, `exit-${stamp}@example.test`, `Exit Works ${stamp}`, "Main");
 
-  await page.getByRole("link", { name: "Objectives", exact: true }).click();
+  await openPage(page, "Goals");
   await page.waitForURL(/\/objectives$/);
   await page.getByLabel("Name", { exact: true }).fill("Bookings");
-  await page.getByRole("button", { name: "Create objective" }).click();
-  await expect(page.getByText('Objective "Bookings" created.')).toBeVisible();
-  await page.getByRole("link", { name: "Audiences", exact: true }).click();
+  await page.getByRole("button", { name: "Add goal" }).click();
+  await expect(page.getByText('Goal "Bookings" added.')).toBeVisible();
+  await openPage(page, "Customer groups");
   await page.waitForURL(/\/audiences$/);
   await page.getByLabel("Name", { exact: true }).fill("Weekend explorers");
   await page.getByLabel("Places").fill("Mumbai, Pune");
-  await page.getByRole("button", { name: "Save audience" }).click();
-  await expect(page.getByText('Audience "Weekend explorers" saved.')).toBeVisible();
+  await page.getByRole("button", { name: "Save group" }).click();
+  await expect(page.getByText('Customer group "Weekend explorers" saved.')).toBeVisible();
 
   // 1. Research: a finding needs a dated source.
-  await page.getByRole("link", { name: "Research", exact: true }).click();
+  await openPage(page, "Research");
   const reference = page.getByRole("region", { name: "Add a reference" });
   await reference.getByLabel("Title").fill("Monsoon travel outlook");
   await reference.getByLabel("Publisher").fill("Example Research");
@@ -71,20 +71,23 @@ test("phase 3 exit: research, an opportunity and an approved strategy feed a mon
   await expect(finding.getByText(/Reference · Example Research · retrieved \d{1,2} \w{3} \d{4}/)).toBeVisible();
 
   // 2. Opportunity: scored in code with a breakdown and the methodology's version; accepted.
-  await page.getByRole("link", { name: "Opportunities", exact: true }).click();
-  const add = page.getByRole("region", { name: "New opportunity" });
+  await openPage(page, "Ideas");
+  const add = page.getByRole("region", { name: "Add an idea" });
   await add.getByLabel("Topic").fill("Monsoon getaway guides");
   await add.getByRole("checkbox", { name: "Bookings" }).check();
+  await add.getByRole("button", { name: "Add research, risks and ratings" }).click();
   await add.getByRole("checkbox", { name: "Weekend explorers" }).check();
   await add.getByRole("checkbox", { name: "Short trips rise in the rains. (grade C)" }).check();
   await add.getByLabel("Audience fit").selectOption("4");
   await add.getByLabel("Effort").selectOption("2");
   await add.getByLabel("Risk", { exact: true }).selectOption("1");
-  await add.getByRole("button", { name: "Add opportunity" }).click();
+  await add.getByRole("button", { name: "Add idea" }).click();
   await expect(add.getByText(/Added with a score of [\d.]+\./)).toBeVisible();
   const guides = page.getByRole("article", { name: "Monsoon getaway guides" });
+  await guides.getByRole("button", { name: "Show details" }).click();
   await expect(guides.getByRole("row", { name: /^Evidence strength/ })).toBeVisible();
   await expect(guides.getByRole("row", { name: "Demand signal Unavailable: Search demand is not measured yet." })).toBeVisible();
+  await page.getByRole("button", { name: "How the score works" }).click();
   await expect(page.getByText("Scored with opportunity-score@1", { exact: false })).toBeVisible();
   await guides.getByRole("button", { name: "Accept" }).click();
   await expect(guides.getByText("Accepted", { exact: true })).toBeVisible();
@@ -93,14 +96,14 @@ test("phase 3 exit: research, an opportunity and an approved strategy feed a mon
   const today = new Date();
   const from = iso(new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1)));
   const to = iso(new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 7, 0)));
-  await page.getByRole("link", { name: "Strategy", exact: true }).click();
+  await openPage(page, "Strategy");
   await page.waitForURL(/\/strategy$/);
   const draft = page.getByRole("region", { name: "New strategy" });
   await draft.getByLabel("From").fill(from);
   await draft.getByLabel("To (included)").fill(to);
   await draft.getByLabel("Title").fill("Monsoon half-year");
   await draft.getByLabel("Summary").fill("Lead with monsoon getaways.");
-  await draft.getByLabel("Content pillars").fill("Destinations | 60\nTravel tips | 40");
+  await draft.getByLabel("Main themes").fill("Destinations | 60\nTravel tips | 40");
   await draft.getByRole("checkbox", { name: "Bookings" }).check();
   await draft.getByRole("button", { name: "Save draft" }).click();
   await expect(draft.getByText('Draft "Monsoon half-year" saved as version 1.')).toBeVisible();
@@ -109,7 +112,7 @@ test("phase 3 exit: research, an opportunity and an approved strategy feed a mon
   await v1.getByRole("button", { name: "Send for review" }).click();
   await expect(v1.getByText("In review", { exact: true })).toBeVisible();
 
-  await page.getByRole("link", { name: "Team", exact: true }).click();
+  await openPage(page, "Team");
   await page.waitForURL(/\/team$/);
   const invite = page.getByRole("region", { name: "Invite someone" });
   await invite.getByLabel("Email").fill(approverEmail);
@@ -129,7 +132,7 @@ test("phase 3 exit: research, an opportunity and an approved strategy feed a mon
   await approver.waitForURL("**/invitations/**");
   await approver.getByRole("button", { name: "Accept and join" }).click();
   await approver.waitForURL("**/home");
-  await approver.getByRole("link", { name: "Strategy", exact: true }).click();
+  await openPage(approver, "Strategy");
   await approver.waitForURL(/\/strategy$/);
   const theirs = approver.getByRole("region", { name: period }).getByRole("article", { name: "Version 1" });
   await theirs.getByRole("button", { name: "Approve" }).click();
@@ -138,13 +141,13 @@ test("phase 3 exit: research, an opportunity and an approved strategy feed a mon
   // 3. Monthly plan: drafted from all of it; a person approves it onto the calendar.
   const plan = planDrafted(page);
   expect(plan.status).toBe("proposed");
-  await page.getByRole("link", { name: "Calendar", exact: true }).click();
+  await openPage(page, "Calendar");
   await page.waitForURL(/\/calendar$/);
   await page.getByRole("region", { name: "Monthly plans" }).getByRole("link", { name: `Plan for ${plan.month}` }).click();
   const item = page.getByRole("article", { name: "Item: Monsoon guide" });
   await expect(item).toContainText("Serves Bookings");
-  await expect(item).toContainText("Pillar: Destinations");
-  await expect(item).toContainText("Opportunity: Monsoon getaway guides");
+  await expect(item).toContainText("Theme: Destinations");
+  await expect(item).toContainText("Idea: Monsoon getaway guides");
   await page.getByRole("region", { name: "Decide" }).getByRole("button", { name: "Approve and add 2 entries" }).click();
   await expect(page.getByText("On the calendar", { exact: true })).toBeVisible();
 
@@ -156,6 +159,7 @@ test("phase 3 exit: research, an opportunity and an approved strategy feed a mon
   await change.getByLabel("Why it changes").fill("Name the weekend");
   await change.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByRole("heading", { name: "Monsoon weekend guide" })).toBeVisible();
+  await page.getByRole("button", { name: /^Show every change/ }).click();
   await expect(page.getByRole("listitem", { name: "Version 1" })).toContainText(`Why: From the monthly plan for ${plan.month}`);
   const v2 = page.getByRole("listitem", { name: "Version 2" });
   await expect(v2).toContainText("Changed topic · by a person");

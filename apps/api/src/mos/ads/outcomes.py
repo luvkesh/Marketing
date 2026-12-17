@@ -17,6 +17,9 @@ Missing is not zero: a value the platform did not report, or a zero denominator,
 outcome ``unavailable`` with the reason, and ``met`` is then unknown (null). Values the
 platform may still revise wait; a decision whose numbers never came is evaluated as
 unavailable once the source's settlement days after its window have passed.
+
+The second verified miss in a row of decisions of one action type that agents ran without
+a person lowers that action's autonomy one level (``mos.governance.demotion``, 8.4.2).
 """
 
 from dataclasses import dataclass
@@ -26,12 +29,14 @@ from typing import Any, Final
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import select
+from sqlalchemy import select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.ads.models import AdCampaign, AdDecision
 from mos.audit import service as audit
 from mos.core.db import OrgContext
+from mos.governance import demotion
+from mos.governance.models import ActionRequest
 from mos.integrations.models import IntegrationAccount
 from mos.measurement import ads as ad_numbers
 from mos.measurement.models import DataSource
@@ -207,5 +212,65 @@ async def evaluate_due(
         }
         await audit.record(session, ctx, EVALUATED, "ad_decision", d.id, body)
         await outbox.emit(session, ctx, EVALUATED, "ad_decision", d.id, body, brand_id=c.brand_id)
+        await _second_miss(session, ctx, d)
         evaluated += 1
     return Evaluated(evaluated, waiting)
+
+
+async def _autonomous(session: AsyncSession, d: AdDecision) -> ActionRequest | None:
+    """The request behind a decision an agent asked for and that ran without a person."""
+    if d.action_request_id is None:
+        return None
+    req = await session.get(ActionRequest, d.action_request_id)
+    if req is None or req.requester_type != "agent" or req.decision != "allow":
+        return None
+    return req
+
+
+def _missed(d: AdDecision) -> bool:
+    """A verified negative outcome: measured, judged, and it did not meet what was expected."""
+    o = d.observed_outcome or {}
+    return o.get("met") is False and o.get("classification") != "unavailable"
+
+
+async def _second_miss(session: AsyncSession, ctx: OrgContext, d: AdDecision) -> None:
+    """AUTONOMY_POLICY.md §7: the second verified negative outcome in a row of autonomous
+    decisions of the same type (same brand and channel) lowers that action one level. A miss
+    already counted in an earlier pair does not count again."""
+    req = await _autonomous(session, d)
+    if req is None or not _missed(d):
+        return
+    assert d.evaluate_after is not None  # noqa: S101 (evaluated)
+    earlier = await session.scalars(
+        select(AdDecision)
+        .join(ActionRequest, ActionRequest.id == AdDecision.action_request_id)
+        .where(
+            AdDecision.brand_id == d.brand_id,
+            AdDecision.id != d.id,
+            AdDecision.status == "evaluated",
+            ActionRequest.requester_type == "agent",
+            ActionRequest.decision == "allow",
+            ActionRequest.action_type == req.action_type,
+            ActionRequest.channel.is_not_distinct_from(req.channel),
+            tuple_(AdDecision.evaluate_after, AdDecision.id) < tuple_(d.evaluate_after, d.id),
+        )
+        .order_by(AdDecision.evaluate_after.desc(), AdDecision.id.desc())
+    )
+    previous = next((e for e in earlier if (e.observed_outcome or {}).get("met") is not None), None)
+    if previous is None or not _missed(previous):
+        return
+    if await demotion.handled(session, "negative_outcomes", f"ad_decision:{previous.id}"):
+        return
+    await demotion.demote(
+        session,
+        ctx.org_id,
+        d.brand_id,
+        demotion.Trigger(
+            "negative_outcomes",
+            f"ad_decision:{d.id}",
+            f"two {req.action_type} decisions in a row that agents ran alone missed"
+            " what they expected",
+            (f"ad_decision:{previous.id}", f"action_request:{req.id}"),
+        ),
+        [demotion.Place(req.department, req.channel, req.action_type)],
+    )

@@ -21,6 +21,7 @@ from mos.connectors.sdk import AdBudget
 from mos.connectors.simulated.ads import _Campaign
 from mos.core.db import tenant_session
 from mos.core.storage import S3ObjectStore
+from mos.governance import demotion
 from mos.outbox.models import OutboxEvent
 from tests.conftest import DbHandles
 from tests.helpers import auth, make_client
@@ -138,6 +139,10 @@ async def test_a_day_past_what_was_reserved_alerts_once_until_acknowledged(
     assert alert["alerted_at"] is not None
     assert await counted(test_db, t, AuditEvent, spend_checks.DISCREPANCY) == 1
     assert await counted(test_db, t, OutboxEvent, spend_checks.DISCREPANCY) == 1
+    # The alert is a demotion incident (8.4.2); everything here is at L1 already, so it is
+    # recorded with nothing lowered and nobody is told twice.
+    assert await counted(test_db, t, AuditEvent, demotion.DEMOTED) == 1
+    assert await counted(test_db, t, OutboxEvent, demotion.DEMOTED) == 0
 
     # Read again: the numbers are kept current, the alert is not raised twice.
     done = await checked(
@@ -145,6 +150,7 @@ async def test_a_day_past_what_was_reserved_alerts_once_until_acknowledged(
     )
     assert done.alerted == 0
     assert await counted(test_db, t, AuditEvent, spend_checks.DISCREPANCY) == 1
+    assert await counted(test_db, t, AuditEvent, demotion.DEMOTED) == 1
     [again] = await days_of(t, account, alerts="open")
     assert again["kind"] == "confirmed"
 

@@ -15,7 +15,9 @@ A day over by more than the organization's threshold for its currency, both the 
 and the percent of what was allowed (``spend_alert_threshold``; ``DEFAULT`` when none is
 set), raises one alert: audited, and ``ads.spend_discrepancy`` on the brand's event
 stream; the brand's home lists it until a person acknowledges it. A later read of the day
-updates its numbers (estimated, then confirmed) but never alerts again.
+updates its numbers (estimated, then confirmed) but never alerts again. An alert also
+lowers autonomy one level for the paid actions on the account's channel
+(``mos.governance.demotion``, backlog 8.4.2).
 
 The day the account was connected and the days before it are not checked: the product
 saw only part of them.
@@ -38,6 +40,8 @@ from mos.budget.models import BudgetReservation, SpendRecord
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.money import exponent
+from mos.governance import demotion
+from mos.governance.catalog import ACTION_TYPES
 from mos.governance.models import ActionRequest
 from mos.integrations.models import IntegrationAccount
 from mos.outbox import service as outbox
@@ -45,6 +49,13 @@ from mos.outbox import service as outbox
 DISCREPANCY: Final = "ads.spend_discrepancy"
 ACKNOWLEDGED: Final = "ads.spend_discrepancy_acknowledged"
 THRESHOLD_SET: Final = "ads.spend_threshold_set"
+# What a spend discrepancy demotes: the paid actions that spend or change spending; a
+# safety action (``ads.pause``) stays as it was, so stopping is never slowed.
+PAID_ACTIONS: Final = tuple(
+    k
+    for k, a in ACTION_TYPES.items()
+    if "paid_media" in a.departments and a.financial and not a.safety
+)
 # Days looked at when a check is not for one read (the newest month).
 LOOKBACK_DAYS: Final = 31
 
@@ -341,6 +352,21 @@ async def _alert(
         account.id,
         data,
         brand_id=account.brand_id,
+    )
+    # AUTONOMY_POLICY.md §7: the paid actions on this channel drop one level, once per day
+    # alerted (backlog 8.4.2).
+    over = f"{row.over_minor} minor units of {row.currency}"
+    await demotion.demote(
+        session,
+        ctx.org_id,
+        account.brand_id,
+        demotion.Trigger(
+            "spend_discrepancy",
+            f"spend_check:{row.id}",
+            f"{account.channel} spend on {row.day.isoformat()} was over what was allowed by {over}",
+            (f"integration_account:{account.id}",),
+        ),
+        demotion.places(PAID_ACTIONS, account.channel),
     )
 
 

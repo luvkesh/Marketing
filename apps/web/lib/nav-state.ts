@@ -1,7 +1,9 @@
 /**
- * What the person last chose for the menu, kept in this browser (localStorage): which
- * groups they opened or closed, and whether the sidebar is narrowed to icons. Read
- * through `useSyncExternalStore`, so the server renders the defaults and the browser
+ * What the person last chose for the menu, kept in this browser as a small preferences
+ * cookie (never localStorage or sessionStorage: tools/semgrep/mos.yaml
+ * mos-web-no-browser-storage): which groups they opened or closed, and whether the sidebar
+ * is narrowed to icons. Only menu layout is stored, nothing about the person or their data.
+ * Read through `useSyncExternalStore`, so the server renders the defaults and the browser
  * catches up after hydration without a mismatch.
  */
 import type { NavGroupId } from "./nav";
@@ -15,28 +17,37 @@ export type GroupChoices = Partial<Record<NavGroupId, boolean>>;
 
 export function subscribe(onChange: () => void): () => void {
   window.addEventListener(EVENT, onChange);
-  window.addEventListener("storage", onChange);
-  return () => {
-    window.removeEventListener(EVENT, onChange);
-    window.removeEventListener("storage", onChange);
-  };
+  return () => window.removeEventListener(EVENT, onChange);
+}
+
+/** A year: the menu remembers the person's choices across visits. */
+const MAX_AGE = 60 * 60 * 24 * 365;
+
+/** The value of one cookie in a `document.cookie` string, decoded; "" when absent. */
+export function cookieValue(cookies: string, key: string): string {
+  for (const part of cookies.split(";")) {
+    const [name, ...rest] = part.trim().split("=");
+    if (name === key) {
+      try {
+        return decodeURIComponent(rest.join("="));
+      } catch {
+        return "";
+      }
+    }
+  }
+  return "";
 }
 
 function read(key: string): string {
-  try {
-    return window.localStorage.getItem(key) ?? "";
-  } catch {
-    return "";
-  }
+  return cookieValue(document.cookie, key);
 }
 
 function write(key: string, value: string | null): void {
-  try {
-    if (value === null) window.localStorage.removeItem(key);
-    else window.localStorage.setItem(key, value);
-  } catch {
-    // Storage may be full or blocked; the menu still works, it just won't remember.
-  }
+  const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie =
+    value === null
+      ? `${key}=; Path=/; Max-Age=0; SameSite=Lax${secure}`
+      : `${key}=${encodeURIComponent(value)}; Path=/; Max-Age=${MAX_AGE}; SameSite=Lax${secure}`;
   window.dispatchEvent(new Event(EVENT));
 }
 

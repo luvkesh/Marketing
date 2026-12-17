@@ -8,6 +8,13 @@ tools and records its answer here with ``answer``, ``hold`` or ``fail``. Nothing
 assistant says acts: a destination is a page to open and a proposal waits for the person to
 confirm it (checked against ``destinations`` and ``actions`` before it is stored).
 
+A proposal runs only when its person confirms it (``confirm``), once, within
+``PROPOSAL_TTL`` of the reply: as that person, with their permissions at that moment, through
+the owning module's public function (``executors``). Settings that need the second sign-in
+are never proposals (they are links to their page). Proposals about scheduled tasks are
+checked against the brand's tasks and time zone (``known_for``), read when the reply is
+recorded.
+
 A conversation is private to its person. Every read filters by the caller's user id, on top
 of the organization's row-level security: another member of the same organization gets
 404, as another organization does. Audit events name what was written, never message text.
@@ -19,10 +26,11 @@ by the agent definition.
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Any, Final
 from uuid import UUID
 
+from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -35,13 +43,14 @@ from mos.agents.contracts import (
     AssistantTurn,
     AssistantTurnRequest,
 )
-from mos.assistant import actions, destinations
+from mos.assistant import actions, destinations, executors
 from mos.assistant.models import AssistantConversation, AssistantMessage
 from mos.audit import service as audit
 from mos.core.db import OrgContext
-from mos.core.errors import ProblemError, not_found
+from mos.core.errors import ProblemError, forbidden, not_found
 from mos.outbox import service as outbox
-from mos.tenancy.models import Organization
+from mos.scheduled_tasks import api as schedules
+from mos.tenancy.models import Brand, Organization
 
 AGENT: Final = "d0.assistant"
 TURN_REQUESTED: Final = "assistant.turn_requested"
@@ -56,6 +65,8 @@ MAX_TURNS_PER_DAY: Final = 100
 HISTORY: Final = 8
 MAX_LISTED: Final = 50
 MAX_PAGE: Final = 200
+# A proposal may be confirmed this long after its reply; then the person asks again.
+PROPOSAL_TTL: Final = timedelta(minutes=30)
 
 # Why a reply is held or failed, with the sentence the person sees (never model text).
 HELD_NUMBER: Final = "unchecked_number"
@@ -166,6 +177,15 @@ async def get(
     return row
 
 
+# A message and the reply waiting for it are written at the same moment, and two UUIDv7 ids
+# made in the same millisecond are in no particular order: a reply comes after its message.
+_IN_ORDER: Final = (
+    AssistantMessage.created_at,
+    AssistantMessage.reply_to_id.is_not(None),
+    AssistantMessage.id,
+)
+
+
 async def messages(
     session: AsyncSession, ctx: OrgContext, conversation: AssistantConversation
 ) -> list[AssistantMessage]:
@@ -175,7 +195,7 @@ async def messages(
     rows = await session.scalars(
         select(AssistantMessage)
         .where(AssistantMessage.conversation_id == conversation.id)
-        .order_by(AssistantMessage.created_at, AssistantMessage.id)
+        .order_by(*_IN_ORDER)
     )
     return list(rows)
 
@@ -311,7 +331,7 @@ async def pending_turn(session: AsyncSession, reply_id: UUID) -> Turn | None:
             AssistantMessage.created_at < asked.created_at,
             AssistantMessage.text.is_not(None),
         )
-        .order_by(AssistantMessage.created_at.desc(), AssistantMessage.id.desc())
+        .order_by(*(column.desc() for column in _IN_ORDER))
         .limit(HISTORY)
     )
     return Turn(conversation, asked, reply, list(reversed(list(earlier))))
@@ -374,6 +394,26 @@ def flagged(issues: Sequence[Any]) -> Flagged:
     return Flagged(record, unread)
 
 
+async def known_for(session: AsyncSession, brand_id: UUID) -> actions.Known:
+    """The brand's time zone and its scheduled tasks that were not removed."""
+    brand = await session.get(Brand, brand_id)
+    if brand is None:
+        raise not_found("brand")
+    tasks = await schedules.list_tasks(session, brand_id, limit=schedules.MAX_LIST)
+    return actions.Known(
+        brand.timezone,
+        {
+            t.id: actions.TaskView(t.kind, t.title, t.status, schedules.schedule_text(t))
+            for t in tasks
+        },
+    )
+
+
+def _needs_known(reply: AssistantReply) -> bool:
+    found = [actions.ACTIONS.get(p.action) for p in reply.proposals]
+    return any(a is not None and (a.schedules or a.on_task is not None) for a in found)
+
+
 def checked_reply(
     reply: AssistantReply,
     *,
@@ -381,9 +421,11 @@ def checked_reply(
     permissions: frozenset[str],
     read: frozenset[str],
     flags: Flagged,
+    known: actions.Known | None = None,
 ) -> tuple[dict[str, Any] | None, list[dict[str, Any]], list[dict[str, Any]], list[str]]:
     """The destination, proposals, dropped items and source refs that pass the catalogues
-    for this person (deterministic; nothing here asks a model)."""
+    for this person (deterministic; nothing here asks a model). ``known``: the brand's time
+    zone and scheduled tasks, for proposals about scheduled tasks."""
     dropped: list[dict[str, Any]] = []
     destination: dict[str, Any] | None = None
     if reply.destination is not None:
@@ -403,7 +445,7 @@ def checked_reply(
             )
             continue
         pairs = [(a.name, a.value) for a in proposal.args]
-        result = actions.check(proposal.action, pairs, permissions)
+        result = actions.check(proposal.action, pairs, permissions, known)
         if result.dropped is not None:
             dropped.append(result.dropped)
         elif result.link is not None:
@@ -447,8 +489,9 @@ async def answer(
 ) -> AssistantMessage:
     """Records the agent's checked reply: the text, the page that passed and the proposals
     that passed (``proposed``, waiting for the person), with what was dropped and why."""
+    known = await known_for(session, turn.conversation.brand_id) if _needs_known(reply) else None
     destination, proposals, dropped, refs = checked_reply(
-        reply, role=role, permissions=permissions, read=read, flags=flags
+        reply, role=role, permissions=permissions, read=read, flags=flags, known=known
     )
     row = turn.reply
     row.status = "answered"
@@ -541,3 +584,103 @@ async def fail(
         },
     )
     return row
+
+
+# --- confirming a proposal (the person's side) ----------------------------------------------
+
+
+def expires_at(reply: AssistantMessage) -> datetime | None:
+    """When the reply's proposals can no longer be confirmed."""
+    return reply.finished_at + PROPOSAL_TTL if reply.finished_at is not None else None
+
+
+def _failed_sentence(problem: ProblemError) -> str:
+    title = problem.title.rstrip(".")
+    return f"This could not be done: {title[:1].upper()}{title[1:]}."[:300]
+
+
+async def confirm(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    message_id: UUID,
+    index: int,
+    *,
+    now: datetime,
+) -> AssistantMessage:
+    """Runs proposal ``index`` of the caller's reply ``message_id`` as the caller and records
+    the result on it: ``confirmed`` with what it made and where to see it, or ``failed`` with
+    the module's reason in a sentence. 404 for anyone else's reply; 403 when the caller lacks
+    the action's permission now (for a scheduled task, its kind's, with the brand); 409
+    ``proposal_used`` once it ran or failed, 409 ``proposal_expired`` past ``PROPOSAL_TTL``."""
+    who = _person(ctx)
+    reply = await session.scalar(
+        select(AssistantMessage)
+        .where(
+            AssistantMessage.id == message_id,
+            AssistantMessage.user_id == who,
+            AssistantMessage.role == "assistant",
+        )
+        .with_for_update()
+    )
+    conversation = (
+        await session.get(AssistantConversation, reply.conversation_id) if reply else None
+    )
+    if reply is None or conversation is None or conversation.brand_id != brand_id:
+        raise not_found("proposal")
+    if not 0 <= index < len(reply.proposals):
+        raise not_found("proposal")
+    proposal: dict[str, Any] = reply.proposals[index]
+    if proposal["status"] != "proposed":
+        raise ProblemError(409, "proposal_used", "this request was already confirmed")
+    ends = expires_at(reply)
+    if ends is None or now >= ends:
+        raise ProblemError(409, "proposal_expired", "this request expired; ask again")
+    action = actions.ACTIONS.get(proposal["action"])
+    run = executors.EXECUTORS.get(proposal["action"])
+    if action is None or run is None or action.step_up:
+        raise ProblemError(409, "proposal_not_runnable", "this request cannot run from the chat")
+    try:
+        args = actions.parsed(action, proposal["args"])
+    except ValidationError:
+        raise ProblemError(409, "proposal_not_runnable", "this request no longer fits") from None
+    missing = await executors.missing_permission(session, ctx, brand_id, action, args)
+    if missing is not None:
+        raise forbidden(missing)
+    data: dict[str, Any] = {
+        "conversation_id": str(conversation.id),
+        "index": index,
+        "action": action.key,
+    }
+    try:
+        async with session.begin_nested():
+            done = await run(session, ctx, brand_id, args, now.date())
+    except ProblemError as problem:
+        updated = {
+            **proposal,
+            "status": "failed",
+            "result": None,
+            "failure": problem.code,
+            "result_text": _failed_sentence(problem),
+            "decided_at": now.isoformat(),
+        }
+        event = "assistant.proposal_failed"
+        data["code"] = problem.code
+    else:
+        updated = {
+            **proposal,
+            "status": "confirmed",
+            "result": {
+                "kind": done.kind,
+                "id": str(done.id) if done.id else None,
+                "path": done.path,
+            },
+            "result_text": done.sentence,
+            "decided_at": now.isoformat(),
+        }
+        event = "assistant.proposal_confirmed"
+        data |= {"result_kind": done.kind, "result_id": str(done.id) if done.id else None}
+    reply.proposals = [*reply.proposals[:index], updated, *reply.proposals[index + 1 :]]
+    await session.flush()
+    await audit.record(session, ctx, event, "assistant_message", reply.id, data)
+    return reply

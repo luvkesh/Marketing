@@ -86,7 +86,7 @@ export function InlineAlert({
       data-slot="alert"
       role={tone === "danger" ? "alert" : "status"}
       className={cn(
-        "flex gap-3 rounded-md border p-3.5 animate-in fade-in-0 slide-in-from-top-1 duration-200",
+        "flex gap-3 rounded-md border p-3.5 animate-in fade-in-0 duration-200",
         tones[tone],
       )}
     >

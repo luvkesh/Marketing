@@ -43,7 +43,7 @@ function PostNumbers({ metrics, timeZone }: { metrics: PostMetrics; timeZone: st
           {metrics.as_of ? `Numbers as of ${metrics.as_of}` : "Numbers"}
         </span>
         {freshness ? <Badge tone={FRESHNESS_TONE[freshness]}>{FRESHNESS_LABEL[freshness]}</Badge> : null}
-        {metrics.source?.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+        {metrics.source?.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
       </div>
       <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5">
         {metrics.values.map((v) => (
@@ -56,7 +56,7 @@ function PostNumbers({ metrics, timeZone }: { metrics: PostMetrics; timeZone: st
                   <span className="text-fg-muted">({v.classification})</span>
                 </>
               ) : (
-                <span className="text-fg-muted">unavailable</span>
+                <span className="text-fg-muted">Not available</span>
               )}
             </dd>
             {v.status !== "ok" && v.reason ? (
@@ -100,7 +100,7 @@ function PostByHand({
         <CopyField key={c.field} label={fieldName(c.field)} value={c.text} multiline />
       ))}
       {media.length ? (
-        <ul className="flex flex-col gap-1" aria-label="Media to post">
+        <ul className="flex flex-col gap-1" aria-label="Pictures to post">
           {media.map((m, i) => (
             <li key={m.id}>
               <a
@@ -116,7 +116,7 @@ function PostByHand({
           ))}
         </ul>
       ) : (
-        <p className="text-fg-muted">No media: text only.</p>
+        <p className="text-fg-muted">No pictures: text only.</p>
       )}
     </section>
   );
@@ -160,7 +160,7 @@ function ChangePost({
           {can.edit && can.edit_version ? (
             <ActionForm
               action={changePost.bind(null, org, brand, adaptationId, publication.id, "edit")}
-              submitLabel={`Update the post to v${can.edit_version.version}`}
+              submitLabel={`Update the post to version ${can.edit_version.version}`}
               variant="secondary"
             >
               <p className="text-[12px] text-fg-muted">
@@ -253,7 +253,7 @@ export function PublishingPanel({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-medium">{where}</span>
                 <span className="flex items-center gap-1">
-                  {p.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+                  {p.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
                   <Badge tone={status.tone}>{status.label}</Badge>
                 </span>
               </div>
@@ -352,7 +352,7 @@ export function PublishingPanel({
           <Field
             id="scheduled_local"
             label={`When (${timeZone})`}
-            hint="Leave empty for the calendar's time. QA and the Action Gateway check it again at that time."
+            hint="Leave empty for the calendar's time. The checks and your AI permissions are applied again at that time."
           >
             <Input id="scheduled_local" name="scheduled_local" type="datetime-local" />
           </Field>

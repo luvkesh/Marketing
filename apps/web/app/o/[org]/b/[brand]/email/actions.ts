@@ -13,7 +13,7 @@ const root = (org: string, brand: string) => `/o/${org}/b/${brand}/email`;
 // Codes other modules share, said here for email.
 const EMAIL_MESSAGES: Record<string, string> = {
   adaptation_not_approved: "Only an approved email can be sent.",
-  qa_not_passed: "The email's newest QA has not passed.",
+  qa_not_passed: "The email's latest checks have not passed.",
   realm_mismatch: "A simulated provider sends to sample contacts only, and a live provider never does.",
   not_cancellable: "Only a campaign on its way can be cancelled.",
 };
@@ -64,7 +64,7 @@ export async function sendCampaign(
   if (result.error) return problem(result.error);
   revalidatePath(`${root(org, brand)}/${campaign}`);
   const row = result.data;
-  if (row.status === "failed") return { error: row.reason ?? "The Action Gateway did not allow this send." };
+  if (row.status === "failed") return { error: row.reason ?? "Your rules, AI permissions or pause settings did not allow this send." };
   if (row.status === "awaiting_approval") return { ok: "Waiting for approval: it is sent once someone approves it." };
   return { ok: `Queued for ${row.recipient_count.toLocaleString("en-IN")} recipients. It goes out in batches.` };
 }

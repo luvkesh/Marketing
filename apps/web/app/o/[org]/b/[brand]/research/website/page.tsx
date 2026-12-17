@@ -65,7 +65,7 @@ export default async function Website({ params }: { params: Promise<{ org: strin
       </p>
       <PageHeader
         title="Our website"
-        description="Read the brand's own website into research, then ask the brand profiler to propose guideline sections from its pages. Pages are read one at a time, only those robots.txt allows. Every proposal waits on the Guidelines page: nothing changes until a person confirms it."
+        description="Read the brand's own website into research, then ask the AI brand profiler to propose guideline sections from its pages. Pages are read one at a time, and only those the site's reading rules (robots.txt) allow. Every proposal waits on the Guidelines page: nothing changes until a person confirms it."
       />
       {working(reads, drafts) ? <PollRefresh seconds={5} /> : null}
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
@@ -76,7 +76,7 @@ export default async function Website({ params }: { params: Promise<{ org: strin
             </h2>
             {drafts.length === 0 ? (
               <EmptyState title="No proposals yet">
-                Once the website has been read, ask the brand profiler for proposals. They appear here and on the Guidelines page.
+                Once the website has been read, ask the AI brand profiler for proposals. They appear here and on the Guidelines page.
               </EmptyState>
             ) : (
               drafts.map((d) => <DraftCard key={d.id} d={d} guidelines={`${base}/guidelines`} />)
@@ -109,7 +109,7 @@ export default async function Website({ params }: { params: Promise<{ org: strin
                           {r.pages_listed !== null ? ` (${r.pages_listed} pages listed)` : ""}
                         </span>
                       ) : r.status === "read" ? (
-                        <span className="text-fg-muted">No sitemap, so only the home page was read.</span>
+                        <span className="text-fg-muted">No list of pages (sitemap), so only the home page was read.</span>
                       ) : null}
                     </Card>
                   </li>
@@ -177,20 +177,20 @@ export default async function Website({ params }: { params: Promise<{ org: strin
             {!GUIDELINE_ROLES.includes(role) ? (
               <p className="text-[13px]">Your role cannot ask for guideline proposals.</p>
             ) : profiler.current_version === null ? (
-              <InlineAlert title="The brand profiler is not active yet">
+              <InlineAlert title="The AI brand profiler is not active yet">
                 It needs a passing evaluation on a real model before it can propose guidelines. Until then, write them on the
                 Guidelines page.{" "}
                 <Link href={`${base}/workforce/${PROFILER}`} className="text-accent hover:underline">
-                  See the brand profiler
+                  See the AI brand profiler
                 </Link>
               </InlineAlert>
             ) : usable.length === 0 ? (
               <p className="text-[13px]">Read the website first. Proposals need at least one page that was read.</p>
             ) : drafting ? (
-              <p className="text-[13px]">The brand profiler is drafting proposals. This page refreshes until they arrive.</p>
+              <p className="text-[13px]">The AI brand profiler is drafting proposals. This page refreshes until they arrive.</p>
             ) : (
               <ActionForm action={askForProposals.bind(null, org, brand)} submitLabel="Ask for proposals">
-                <Field id="site_read_id" label="Read" hint="The profiler reads that read's pages.">
+                <Field id="site_read_id" label="Read" hint="The AI reads that read's pages.">
                   <Select id="site_read_id" name="site_read_id" defaultValue={usable[0]!.id}>
                     {usable.map((r) => (
                       <option key={r.id} value={r.id}>
@@ -217,7 +217,7 @@ function DraftCard({ d, guidelines }: { d: ProfileDraft; guidelines: string }) {
         {d.confidence ? <Badge tone="neutral">{CONFIDENCE_LABEL[d.confidence]}</Badge> : null}
         <span className="text-fg-muted">{day(d.created_at)}</span>
       </span>
-      {d.status === "failed" ? <p className="text-danger">{d.reason ?? "The brand profiler could not answer."}</p> : null}
+      {d.status === "failed" ? <p className="text-danger">{d.reason ?? "The AI brand profiler could not answer."}</p> : null}
       {d.summary ? <p>{d.summary}</p> : null}
       {d.proposals.length > 0 ? (
         <>

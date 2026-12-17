@@ -32,16 +32,16 @@ export const PROPOSAL_STATUS: Record<SeoProposal["status"], { label: string; ton
 
 export const FIELD_LABEL: Record<string, string> = {
   title: "Title",
-  meta_title: "Meta title",
-  meta_description: "Meta description",
+  meta_title: "Title in search results",
+  meta_description: "Search result description",
   excerpt: "Excerpt",
 };
 
 export const EVIDENCE_LABEL: Record<SeoEvidence["kind"], string> = {
-  audit_issue: "Audit",
-  search: "Search numbers",
-  query: "Search query",
-  vitals: "Core Web Vitals",
+  audit_issue: "Health check",
+  search: "Google search numbers",
+  query: "Google search",
+  vitals: "Page speed",
 };
 
 export function fieldLabel(name: string): string {
@@ -56,14 +56,14 @@ export function evidenceByRef(s: Pick<SeoSuggestion, "pages" | "site_evidence">)
   return found;
 }
 
-/** "3 proposals, 1 waiting for a person", or why there are none. */
+/** "3 suggestions, 1 waiting for a person", or why there are none. */
 export function proposalSummary(s: Pick<SeoSuggestion, "status" | "proposals" | "pages">): string {
   const pages = `${s.pages.length} page${s.pages.length === 1 ? "" : "s"} looked at`;
   if (s.status !== "answered") return `${pages}.`;
   const total = s.proposals.length;
-  if (total === 0) return `${pages}; no proposals: nothing in the evidence called for a change.`;
+  if (total === 0) return `${pages}; no suggestions: nothing in the evidence called for a change.`;
   const waiting = s.proposals.filter((p) => p.status === "pending").length;
-  const found = `${total} proposal${total === 1 ? "" : "s"}`;
+  const found = `${total} suggestion${total === 1 ? "" : "s"}`;
   return `${pages}; ${found}, ${waiting === 0 ? "all decided" : `${waiting} waiting for a person`}.`;
 }
 

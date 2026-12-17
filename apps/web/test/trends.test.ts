@@ -163,7 +163,7 @@ describe("chart layout", () => {
       "3 Nov 2026: unavailable (no data for this scope and period)",
     );
     expect(describePoint(point("2026-11-02", "4", { provisional: true }), "count", "week")).toBe(
-      "Week of 2 Nov 2026: 4, provisional",
+      "Week of 2 Nov 2026: 4, may still change",
     );
     expect(summary("Click-through rate", points, "day")).toBe(
       "Click-through rate by day, 1 Nov 2026 to 7 Nov 2026: 5 of 7 points available.",

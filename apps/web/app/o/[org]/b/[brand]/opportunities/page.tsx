@@ -1,7 +1,9 @@
-import { Badge, Card, EmptyState, Field, InlineAlert, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState, Field, InlineAlert, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import { Lightbulb } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
+import { GlossaryTerm } from "@/components/glossary-term";
 import { WeightAllocator } from "@/components/weight-allocator";
 import { api, data } from "@/lib/api";
 import {
@@ -119,12 +121,12 @@ export default async function Opportunities({
   return (
     <>
       <PageHeader
-        title="Opportunities"
-        description="Topics worth creating content about, ranked by a score computed in code from the brand's objective weights, the research behind each idea and a person's ratings. Prioritization, not prediction: the score says which ideas best match what the brand says matters, not what results they will get."
+        title="Ideas"
+        description="Topics worth posting about, ranked by fixed rules from your goals, your research and your own ratings. Prioritization, not prediction: the score says which ideas best fit what you said matters, not what results they will get."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
         <div className="flex flex-col gap-6">
-          <nav aria-label="Opportunity status" className="flex gap-4 text-sm">
+          <nav aria-label="Idea status" className="flex flex-wrap gap-4 text-sm">
             {VIEWS.map((v) => (
               <Link
                 key={v}
@@ -136,29 +138,35 @@ export default async function Opportunities({
               </Link>
             ))}
             <Link href={`${base}/opportunities/suggestions`} className="ml-auto text-accent hover:underline">
-              Ask the opportunity analyst
+              Ask the AI for ideas
             </Link>
           </nav>
-          <p className="text-[13px] text-fg-muted">
-            Scored with {weights.methodology}, factor weights{" "}
-            {weights.version === 0 ? "at their defaults" : `version ${weights.version}`}. A factor nobody has assessed
-            is left out, never counted as zero; the coverage says how much of the weight is known, and under{" "}
-            {share(weights.min_coverage)} there is no score.
-          </p>
+          <Disclosure label="How the score works" openLabel="Hide how the score works">
+            <p className="max-w-prose text-[13px] text-fg-muted">
+              Each idea gets <GlossaryTerm id="opportunity_score">points out of 100</GlossaryTerm> from the factors below,
+              each counted by its weight. Scored with {weights.methodology}, factor weights{" "}
+              {weights.version === 0 ? "at their defaults" : `version ${weights.version}`}. A factor nobody has assessed is
+              left out, never counted as zero; <GlossaryTerm id="coverage">how much is known</GlossaryTerm> says how much of
+              the weight has information behind it, and under {share(weights.min_coverage)} there is no score.
+            </p>
+          </Disclosure>
           {stale > 0 ? (
             <InlineAlert
               tone="warning"
-              title={`${stale === 1 ? "1 score is" : `${stale} scores are`} out of date: objective weights or findings changed since.`}
+              title={`${stale === 1 ? "1 score is" : `${stale} scores are`} out of date: goal weights or findings changed since.`}
             >
-              <ActionForm action={rescore.bind(null, org, brand)} submitLabel="Rescore now" variant="secondary" />
+              <ActionForm action={rescore.bind(null, org, brand)} submitLabel="Update the scores" variant="secondary" />
             </InlineAlert>
           ) : null}
           {opportunities.length === 0 ? (
             <Card>
-              <EmptyState title={current === "open" ? "No open opportunities" : `Nothing ${VIEW_LABEL[current].toLowerCase()}`}>
+              <EmptyState
+                title={current === "open" ? "No open ideas" : `Nothing ${VIEW_LABEL[current].toLowerCase()}`}
+                icon={current === "open" ? Lightbulb : undefined}
+              >
                 {current === "open"
-                  ? "Add an idea, link the objectives and research behind it, and rate it. It is scored straight away."
-                  : "Opportunities move here when they are planned or rejected."}
+                  ? "Add an idea with the form, link the goals and research behind it, and rate it. It is scored straight away."
+                  : "Ideas move here when they are planned or rejected."}
               </EmptyState>
             </Card>
           ) : null}
@@ -178,53 +186,59 @@ export default async function Opportunities({
         <div className="flex flex-col gap-6">
           <Card role="region" aria-labelledby="new-opportunity">
             <h2 id="new-opportunity" className="mb-4 font-medium">
-              New opportunity
+              Add an idea
             </h2>
-            <ActionForm action={createOpportunity.bind(null, org, brand)} submitLabel="Add opportunity" resetOnSuccess>
+            <ActionForm action={createOpportunity.bind(null, org, brand)} submitLabel="Add idea" resetOnSuccess>
               <Field id="topic" label="Topic">
                 <Input id="topic" name="topic" required maxLength={200} />
               </Field>
               <Field id="description" label="Description">
                 <Textarea id="description" name="description" maxLength={5000} />
               </Field>
-              <Field id="risks" label="Risks" hint="One per line.">
-                <Textarea id="risks" name="risks" maxLength={3000} />
-              </Field>
-              <Choices legend="Objectives it serves" name="objective" empty="No active objectives yet.">
+              <Choices legend="Goals it serves" name="objective" empty="No active goals yet.">
                 {activeObjectives.map((o) => ({ id: o.id, label: o.name }))}
               </Choices>
-              <Choices legend="Audience segments" name="segment" empty="No audience segments yet.">
-                {liveAudiences.map((a) => ({ id: a.id, label: a.name }))}
-              </Choices>
-              <Choices legend="Research behind it" name="finding" empty="No active findings yet.">
-                {activeFindings.map((f) => ({ id: f.id, label: `${f.summary} (grade ${f.evidence_grade})` }))}
-              </Choices>
-              {RATINGS.map((r) => (
-                <RatingSelect key={r} name={r} id={`new-${r}`} />
-              ))}
+              <Disclosure keepMounted label="Add research, risks and ratings" openLabel="Hide research, risks and ratings">
+                <div className="flex flex-col gap-4">
+                  <Choices legend="Customer groups" name="segment" empty="No customer groups yet.">
+                    {liveAudiences.map((a) => ({ id: a.id, label: a.name }))}
+                  </Choices>
+                  <Choices legend="Research behind it" name="finding" empty="No active findings yet.">
+                    {activeFindings.map((f) => ({ id: f.id, label: `${f.summary} (grade ${f.evidence_grade})` }))}
+                  </Choices>
+                  <Field id="risks" label="Risks" hint="One per line.">
+                    <Textarea id="risks" name="risks" maxLength={3000} />
+                  </Field>
+                  {RATINGS.map((r) => (
+                    <RatingSelect key={r} name={r} id={`new-${r}`} />
+                  ))}
+                </div>
+              </Disclosure>
             </ActionForm>
           </Card>
 
           <Card role="region" aria-labelledby="factor-weights">
             <h2 id="factor-weights" className="mb-1 font-medium">
-              Factor weights
+              What counts in the score
             </h2>
             <p className="mb-4 text-[13px] text-fg-muted">
-              How much each factor counts. Saving makes a new version and rescores the open opportunities.
+              How much each factor counts. Saving keeps the old weights as an earlier version and rescores the open ideas.
             </p>
-            <WeightAllocator
-              objectives={weights.factors.map((f) => ({
-                id: f.factor,
-                name: f.label,
-                raw: f.raw_weight,
-                hint: f.definition,
-              }))}
-              savedVersion={weights.version}
-              savedLabel={weights.version === 0 ? "Using the defaults" : `Current: version ${weights.version}`}
-              noun="factor"
-              action={saveFactorWeights.bind(null, org, brand)}
-              previewRanking={previewFactorWeights.bind(null, org, brand)}
-            />
+            <Disclosure label="Change the weights" openLabel="Hide the weights">
+              <WeightAllocator
+                objectives={weights.factors.map((f) => ({
+                  id: f.factor,
+                  name: f.label,
+                  raw: f.raw_weight,
+                  hint: f.definition,
+                }))}
+                savedVersion={weights.version}
+                savedLabel={weights.version === 0 ? "Using the defaults" : `Current: version ${weights.version}`}
+                noun="factor"
+                action={saveFactorWeights.bind(null, org, brand)}
+                previewRanking={previewFactorWeights.bind(null, org, brand)}
+              />
+            </Disclosure>
           </Card>
         </div>
       </div>
@@ -286,7 +300,7 @@ function OpportunityCard({
           </h2>
           {o.description ? <p className="max-w-prose whitespace-pre-line text-sm">{o.description}</p> : null}
           {o.proposed_by_execution_id ? (
-            <p className="text-[12px] text-fg-muted">Proposed by the opportunity analyst, accepted by a person</p>
+            <p className="text-[12px] text-fg-muted">Suggested by the AI, accepted by a person</p>
           ) : null}
         </div>
         <div className="flex flex-col items-end gap-1">
@@ -300,7 +314,9 @@ function OpportunityCard({
               <span className="text-sm text-fg-muted">No score</span>
             )}
           </p>
-          <p className="text-[12px] text-fg-muted">Coverage {share(o.score.coverage)}</p>
+          <p className="text-[12px] text-fg-muted">
+            <GlossaryTerm id="coverage">{share(o.score.coverage)} known</GlossaryTerm>
+          </p>
           <div className="flex flex-wrap justify-end gap-1.5">
             <Badge tone={STATUS[o.status].tone}>{STATUS[o.status].label}</Badge>
             {o.score.stale ? <Badge tone="warning">Out of date</Badge> : null}
@@ -309,58 +325,59 @@ function OpportunityCard({
         </div>
       </div>
       {!score && o.score.reason ? <p className="text-[13px] text-fg-muted">{reasonText(o.score.reason)}</p> : null}
-      <Breakdown factors={o.score.factors} scored={score !== null} />
-      <dl className="grid gap-x-3 gap-y-1 text-[13px] sm:grid-cols-[9rem_1fr]">
-        <dt className="text-fg-muted">Objectives</dt>
-        <dd>{o.objective_ids.map((id) => names.objective.get(id) ?? "Unknown").join(", ") || "None"}</dd>
-        <dt className="text-fg-muted">Audiences</dt>
-        <dd>{o.audience_segment_ids.map((id) => names.audience.get(id) ?? "Unknown").join(", ") || "None"}</dd>
-        <dt className="text-fg-muted">Research</dt>
-        <dd>
-          {o.finding_ids.length === 0 ? (
-            "None"
-          ) : (
-            <ul className="flex flex-col gap-1">
-              {o.finding_ids.map((id) => {
-                const f = findingById.get(id);
-                return (
-                  <li key={id}>
-                    {f ? f.summary : "A finding"}{" "}
-                    {f ? <Badge tone={GRADE_TONE[f.evidence_grade]}>Grade {f.evidence_grade}</Badge> : null}{" "}
-                    {f?.status === "archived" ? <Badge>Archived: no longer counts</Badge> : null}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </dd>
-        {o.risks.length > 0 ? (
-          <>
-            <dt className="text-fg-muted">Risks</dt>
+      <Disclosure>
+        <div className="flex flex-col gap-3">
+          <Breakdown factors={o.score.factors} scored={score !== null} />
+          <dl className="grid gap-x-3 gap-y-1 text-[13px] sm:grid-cols-[9rem_1fr]">
+            <dt className="text-fg-muted">Goals</dt>
+            <dd>{o.objective_ids.map((id) => names.objective.get(id) ?? "Unknown").join(", ") || "None"}</dd>
+            <dt className="text-fg-muted">Customer groups</dt>
+            <dd>{o.audience_segment_ids.map((id) => names.audience.get(id) ?? "Unknown").join(", ") || "None"}</dd>
+            <dt className="text-fg-muted">Research</dt>
             <dd>
-              <ul className="list-disc pl-4">
-                {o.risks.map((r) => (
-                  <li key={r}>{r}</li>
-                ))}
-              </ul>
+              {o.finding_ids.length === 0 ? (
+                "None"
+              ) : (
+                <ul className="flex flex-col gap-1">
+                  {o.finding_ids.map((id) => {
+                    const f = findingById.get(id);
+                    return (
+                      <li key={id}>
+                        {f ? f.summary : "A finding"}{" "}
+                        {f ? <Badge tone={GRADE_TONE[f.evidence_grade]}>Grade {f.evidence_grade}</Badge> : null}{" "}
+                        {f?.status === "archived" ? <Badge>Archived: no longer counts</Badge> : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
             </dd>
-          </>
-        ) : null}
-      </dl>
+            {o.risks.length > 0 ? (
+              <>
+                <dt className="text-fg-muted">Risks</dt>
+                <dd>
+                  <ul className="list-disc pl-4">
+                    {o.risks.map((r) => (
+                      <li key={r}>{r}</li>
+                    ))}
+                  </ul>
+                </dd>
+              </>
+            ) : null}
+          </dl>
+        </div>
+      </Disclosure>
       {o.status_reason ? <p className="text-[13px] text-fg-muted">Why: {o.status_reason}</p> : null}
       <div className="flex flex-wrap items-start gap-3">
         {MOVES[o.status].map((m) =>
           m.to === "rejected" ? (
-            <details key={m.to} className="w-full">
-              <summary className="cursor-pointer text-[13px] text-accent">Reject…</summary>
-              <div className="mt-3">
-                <ActionForm action={move.bind(null, org, brand, o.id, "rejected")} submitLabel="Reject" variant="secondary">
-                  <Field id={`reason-${o.id}`} label="Why it is not pursued">
-                    <Input id={`reason-${o.id}`} name="reason" required minLength={3} maxLength={500} />
-                  </Field>
-                </ActionForm>
-              </div>
-            </details>
+            <Disclosure key={m.to} label="Reject…" openLabel="Reject…" className="w-full">
+              <ActionForm action={move.bind(null, org, brand, o.id, "rejected")} submitLabel="Reject" variant="secondary">
+                <Field id={`reason-${o.id}`} label="Why it is not pursued">
+                  <Input id={`reason-${o.id}`} name="reason" required minLength={3} maxLength={500} />
+                </Field>
+              </ActionForm>
+            </Disclosure>
           ) : (
             <ActionForm
               key={m.to}
@@ -373,16 +390,13 @@ function OpportunityCard({
         )}
       </div>
       {open ? (
-        <details>
-          <summary className="cursor-pointer text-[13px] text-accent">Rate</summary>
-          <div className="mt-3">
-            <ActionForm action={rate.bind(null, org, brand, o.id)} submitLabel="Save ratings" variant="secondary">
-              {RATINGS.map((r) => (
-                <RatingSelect key={r} name={r} id={`${o.id}-${r}`} value={o[r]} />
-              ))}
-            </ActionForm>
-          </div>
-        </details>
+        <Disclosure label="Rate it" openLabel="Hide the ratings">
+          <ActionForm action={rate.bind(null, org, brand, o.id)} submitLabel="Save ratings" variant="secondary">
+            {RATINGS.map((r) => (
+              <RatingSelect key={r} name={r} id={`${o.id}-${r}`} value={o[r]} />
+            ))}
+          </ActionForm>
+        </Disclosure>
       ) : null}
     </Card>
   );

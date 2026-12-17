@@ -1,4 +1,4 @@
-import * as LabelPrimitive from "@radix-ui/react-label";
+import { Label as LabelPrimitive } from "radix-ui";
 import type {
   ComponentProps,
   InputHTMLAttributes,
@@ -9,9 +9,13 @@ import type {
 
 import { cn } from "./cn";
 
-const control =
-  "w-full rounded-md border border-border bg-surface px-3 text-sm text-fg placeholder:text-fg-muted " +
-  "disabled:opacity-60 aria-[invalid=true]:border-danger";
+const control = [
+  "w-full rounded-md border border-border bg-surface px-3 text-sm text-fg shadow-xs placeholder:text-fg-muted",
+  "transition-[border-color,box-shadow] duration-150 ease-soft",
+  "hover:border-fg-muted/40 focus-visible:border-focus focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus/25",
+  "disabled:cursor-not-allowed disabled:opacity-60",
+  "aria-[invalid=true]:border-danger aria-[invalid=true]:ring-danger/20",
+].join(" ");
 
 export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cn(control, "h-9", className)} {...props} />;

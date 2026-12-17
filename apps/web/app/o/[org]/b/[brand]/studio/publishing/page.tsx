@@ -23,7 +23,7 @@ export default async function Publishing({ params }: { params: Promise<{ org: st
     <>
       <PageHeader
         title="Publishing"
-        description={`Where approved adaptations go out and what became of them. Times are in ${brandRow.timezone}. A post counts as published only when the platform's own read returns it.`}
+        description={`Where approved channel versions go out and how they did. Times are in ${brandRow.timezone}. A post counts as published only once the platform shows it is live.`}
       />
       <p className="mb-4 text-[13px]">
         <Link className="text-accent hover:underline" href={base}>
@@ -38,7 +38,7 @@ export default async function Publishing({ params }: { params: Promise<{ org: st
       <Card className="overflow-x-auto p-0">
         {rows.length === 0 ? (
           <div className="p-5">
-            <EmptyState title="Nothing scheduled yet">Schedule an approved adaptation from its page in the Studio.</EmptyState>
+            <EmptyState title="Nothing scheduled yet">Schedule an approved channel version from its page in the Studio.</EmptyState>
           </div>
         ) : (
           <table className="w-full text-sm">
@@ -71,7 +71,7 @@ export default async function Publishing({ params }: { params: Promise<{ org: st
                       {p.data_realm === "demo" ? (
                         <>
                           {" "}
-                          <Badge tone="warning">demo</Badge>
+                          <Badge tone="warning">Demo data</Badge>
                         </>
                       ) : null}
                     </td>

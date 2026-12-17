@@ -71,6 +71,23 @@ resource "aws_kms_key" "vault" {
           }
         }
       },
+      {
+        # Keys we make ourselves (ADR-023): a brand's ingestion key, which the API opens to
+        # check a signed request, and the organization's customer reference key, which it
+        # opens to hash a customer. Only data keys whose context names these purposes.
+        Sid       = "ApiSealsAndOpensItsOwnKeys"
+        Effect    = "Allow"
+        Principal = { AWS = aws_iam_role.api.arn }
+        Action    = ["kms:GenerateDataKey", "kms:Decrypt"]
+        Resource  = "*"
+        Condition = {
+          StringEquals = { "kms:EncryptionContext:purpose" = ["ingestion_key", "customer_ref_key"] }
+          Null = {
+            "kms:EncryptionContext:organization_id" = "false"
+            "kms:EncryptionContext:secret_id"       = "false"
+          }
+        }
+      },
     ]
   })
 }

@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
+import { placement } from "@/lib/calendar";
 
 import { writeMaster } from "../../../actions";
 
@@ -42,8 +43,8 @@ export default async function WriteMasterPage({
   return (
     <>
       <PageHeader
-        title={start ? `New version of "${start.headline}"` : "Write master content"}
-        description={`For the brief "${brief.topic}" (${brief.channel} ${brief.format}). Master content is channel-neutral: each channel gets its own adaptation once it is approved.`}
+        title={start ? `New version of "${start.headline}"` : "Write the main version"}
+        description={`For the brief "${brief.topic}" (${placement(brief)}). Write it once for every channel: once it is approved, each channel gets its own version.`}
       />
       <p className="mb-4 text-[13px]">
         <Link className="text-accent hover:underline" href={`${base}/briefs/${brief.id}`}>
@@ -51,22 +52,22 @@ export default async function WriteMasterPage({
         </Link>
       </p>
       {brief.status !== "approved" ? (
-        <InlineAlert tone="warning" title="The brief is not approved">
-          Master content is written for an approved brief.
+        <InlineAlert tone="warning" title="The brief is not approved yet">
+          The main version is written once its brief is approved.
         </InlineAlert>
       ) : (
         <Card className="max-w-3xl">
           {start?.status === "draft" ? (
-            <p className="mb-4 text-[13px] text-fg-muted">Saving replaces draft v{start.version} with this version.</p>
+            <p className="mb-4 text-[13px] text-fg-muted">Saving replaces draft version {start.version} with this one.</p>
           ) : null}
           <ActionForm action={writeMaster.bind(null, org, brand, brief.id, start?.id ?? null)} submitLabel="Save version">
-            <Field id="concept" label="Concept" hint="The idea behind the piece, in a few sentences.">
+            <Field id="concept" label="The idea" hint="The idea behind the piece, in a few sentences.">
               <Textarea id="concept" name="concept" rows={3} maxLength={2000} defaultValue={start?.concept} required />
             </Field>
             <Field id="headline" label="Headline">
               <Input id="headline" name="headline" maxLength={200} defaultValue={start?.headline} required />
             </Field>
-            <Field id="core-message" label="Core message" hint="What a reader should take away.">
+            <Field id="core-message" label="Main message" hint="What a reader should take away.">
               <Textarea
                 id="core-message"
                 name="core_message"
@@ -76,13 +77,13 @@ export default async function WriteMasterPage({
                 required
               />
             </Field>
-            <Field id="body" label="Body">
+            <Field id="body" label="Text">
               <Textarea id="body" name="body" rows={10} maxLength={20000} defaultValue={start?.body} required />
             </Field>
             <fieldset className="flex flex-col gap-1.5">
-              <legend className="mb-1 text-[13px] font-medium">Claims it uses</legend>
+              <legend className="mb-1 text-[13px] font-medium">Approved statements it uses</legend>
               {brief.claims.length === 0 ? (
-                <p className="text-[13px] text-fg-muted">The brief allows no claims, so the content makes no factual claims.</p>
+                <p className="text-[13px] text-fg-muted">The brief allows no approved statements, so the text states no facts about the business.</p>
               ) : (
                 brief.claims.map((c) => (
                   <label key={c.id} className="flex items-start gap-2 text-[13px]">
@@ -90,15 +91,15 @@ export default async function WriteMasterPage({
                     <span>
                       {c.claim_text}
                       {disclosures.get(c.id) ? (
-                        <span className="block text-fg-muted">Required disclosure: {disclosures.get(c.id)}</span>
+                        <span className="block text-fg-muted">Small print to include: {disclosures.get(c.id)}</span>
                       ) : null}
                     </span>
                   </label>
                 ))
               )}
-              <p className="text-[12px] text-fg-muted">Figures in the text must come from these claims, or QA stops it.</p>
+              <p className="text-[12px] text-fg-muted">Any figure in the text must come from these statements, or the checks stop it.</p>
             </fieldset>
-            <Field id="cta" label="Call to action" hint="Left empty, the brief's call to action is used.">
+            <Field id="cta" label="What readers should do" hint="Left empty, the brief's call to action is used.">
               <Input id="cta" name="cta" maxLength={200} defaultValue={start?.cta ?? brief.cta ?? ""} />
             </Field>
           </ActionForm>

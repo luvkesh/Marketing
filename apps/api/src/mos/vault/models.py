@@ -70,3 +70,67 @@ class IntegrationCredential(IdMixin, TimestampMixin, Base):
     # deployment's ``sign_in_subject_key``. None when unknown (then it is never revoked at
     # the provider, which would also cut off that person's other sign-ins).
     subject_hash: Mapped[str | None] = mapped_column(String(64))
+
+
+SECRET_PURPOSES = ("ingestion_key", "customer_ref_key")
+SECRET_STATUSES = ("active", "retired")
+
+
+class VaultSecret(IdMixin, TimestampMixin, Base):
+    """A key we made ourselves and keep sealed (ADR-023), unlike a platform sign-in:
+
+    - ``ingestion_key``: a brand's key for signing orders and conversions it sends us
+      (backlog 7.6.1). Shown once when issued; the API opens it to check each signature.
+      Rotating retires it with a grace period (``usable_until``) so the sender can switch.
+    - ``customer_ref_key``: the organization's key for the keyed hash of a customer's
+      email address, phone number or id on an order (``brand_id`` NULL). Never shown and
+      never rotated: a new key would make every earlier customer reference unmatchable.
+
+    Sealed like ``integration_credential``: a data key per row from KMS (or the local key
+    ring), the encryption context naming the purpose, organization and secret."""
+
+    __tablename__ = "vault_secret"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "id"),
+        Index(
+            "uq_vault_secret_active_brand",
+            "organization_id",
+            "purpose",
+            "brand_id",
+            unique=True,
+            postgresql_where=text("status = 'active' AND brand_id IS NOT NULL"),
+        ),
+        Index(
+            "uq_vault_secret_active_org",
+            "organization_id",
+            "purpose",
+            unique=True,
+            postgresql_where=text("status = 'active' AND brand_id IS NULL"),
+        ),
+        CheckConstraint("purpose IN ('ingestion_key', 'customer_ref_key')", name="purpose_valid"),
+        CheckConstraint("status IN ('active', 'retired')", name="status_valid"),
+        CheckConstraint(
+            "(purpose = 'ingestion_key') = (brand_id IS NOT NULL)", name="brand_fits_purpose"
+        ),
+        CheckConstraint("key_provider IN ('aws_kms', 'local')", name="key_provider_valid"),
+        CheckConstraint("octet_length(nonce) = 12", name="nonce_length"),
+        CheckConstraint("version >= 1", name="version_positive"),
+        CheckConstraint("status = 'retired' OR usable_until IS NULL", name="active_has_no_end"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID | None]
+    purpose: Mapped[str] = mapped_column(String(20))
+    # 1 for the first key of its purpose and brand, one more for each key issued after it.
+    version: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(10))
+    # A retired key still opens until then (a rotation's grace period); NULL: never again.
+    usable_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    retired_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    key_provider: Mapped[str] = mapped_column(String(20))
+    key_id: Mapped[str] = mapped_column(String(300))
+    wrapped_key: Mapped[bytes] = mapped_column(LargeBinary)
+    nonce: Mapped[bytes] = mapped_column(LargeBinary)
+    ciphertext: Mapped[bytes] = mapped_column(LargeBinary)
+    created_by: Mapped[UUID | None]

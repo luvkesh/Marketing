@@ -1,6 +1,8 @@
-import { Badge, Card, EmptyState, Field, Input, PageHeader, Textarea } from "@mos/ui";
+import { Badge, Card, Disclosure, EmptyState, Field, Input, PageHeader, Textarea } from "@mos/ui";
+import { Compass } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
+import { GlossaryTerm } from "@/components/glossary-term";
 import { api, data } from "@/lib/api";
 import { dateRange, dayLabel } from "@/lib/periods";
 import {
@@ -17,7 +19,7 @@ import {
 
 import { createStrategy, editStrategy, moveStrategy, nextVersion } from "./actions";
 
-const PILLAR_HINT = `One per line, at most ${MAX_PILLARS}: name | share of content in % | description. Shares are optional; when given, give one to every pillar, totalling 100.`;
+const PILLAR_HINT = `One per line, at most ${MAX_PILLARS}: name | share of posts in % | description. Shares are optional; if you give them, give one to every theme, adding up to 100.`;
 
 function RealmBadge({ realm }: { realm: string }) {
   if (realm === "live") return null;
@@ -46,13 +48,13 @@ export default async function StrategyPage({ params }: { params: Promise<{ org: 
     <>
       <PageHeader
         title="Strategy"
-        description="The brand's marketing strategy for a period: what it is trying to achieve, its content pillars and the objectives it serves. Each change is a new version; someone other than its author approves it, and an approved version never changes."
+        description="Your marketing plan for a period: what you will do and why, the main themes of your posts, and the goals it serves. Someone other than its writer approves each version, and an approved version never changes."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
         <div className="flex flex-col gap-6">
           <Card role="region" aria-labelledby="in-force">
             <h2 id="in-force" className="mb-2 font-medium">
-              In force today
+              In use today
             </h2>
             {current.length === 0 ? (
               <p className="text-sm text-fg-muted">No approved strategy covers today.</p>
@@ -75,8 +77,8 @@ export default async function StrategyPage({ params }: { params: Promise<{ org: 
 
           {strategies.length === 0 ? (
             <Card>
-              <EmptyState title="No strategy yet">
-                Draft one for a period. It is approved by someone with the approver role who did not write it.
+              <EmptyState title="No strategy yet" icon={Compass}>
+                Write a draft for a period with the form. Someone who can approve, and who did not write it, approves it.
               </EmptyState>
             </Card>
           ) : null}
@@ -85,17 +87,41 @@ export default async function StrategyPage({ params }: { params: Promise<{ org: 
             return (
               <section key={`${group.start}/${group.end}`} aria-label={`Period ${label}`} className="flex flex-col gap-3">
                 <h2 className="font-medium">{label}</h2>
-                {group.versions.map((s) => (
-                  <StrategyCard
-                    key={s.id}
-                    s={s}
-                    basis={s.based_on_id ? byId.get(s.based_on_id) : undefined}
-                    org={org}
-                    brand={brand}
-                    objectiveName={objectiveName}
-                    activeObjectives={activeObjectives}
-                  />
-                ))}
+                {group.versions
+                  .filter((s) => s.status !== "superseded")
+                  .map((s) => (
+                    <StrategyCard
+                      key={s.id}
+                      s={s}
+                      basis={s.based_on_id ? byId.get(s.based_on_id) : undefined}
+                      org={org}
+                      brand={brand}
+                      objectiveName={objectiveName}
+                      activeObjectives={activeObjectives}
+                    />
+                  ))}
+                {group.versions.some((s) => s.status === "superseded") ? (
+                  <Disclosure
+                    label={`Earlier versions (${group.versions.filter((s) => s.status === "superseded").length})`}
+                    openLabel="Hide earlier versions"
+                  >
+                    <div className="flex flex-col gap-3">
+                      {group.versions
+                        .filter((s) => s.status === "superseded")
+                        .map((s) => (
+                          <StrategyCard
+                            key={s.id}
+                            s={s}
+                            basis={s.based_on_id ? byId.get(s.based_on_id) : undefined}
+                            org={org}
+                            brand={brand}
+                            objectiveName={objectiveName}
+                            activeObjectives={activeObjectives}
+                          />
+                        ))}
+                    </div>
+                  </Disclosure>
+                ) : null}
               </section>
             );
           })}
@@ -107,7 +133,7 @@ export default async function StrategyPage({ params }: { params: Promise<{ org: 
               New strategy
             </h2>
             <p className="mb-4 text-[13px] text-fg-muted">
-              Saved as a draft. To change an approved strategy, start its next version instead.
+              Saved as a draft. To change an approved strategy, start its next version on it instead.
             </p>
             <ActionForm action={createStrategy.bind(null, org, brand)} submitLabel="Save draft" resetOnSuccess>
               <div className="grid grid-cols-2 gap-3">
@@ -121,11 +147,11 @@ export default async function StrategyPage({ params }: { params: Promise<{ org: 
               <Field id="title" label="Title">
                 <Input id="title" name="title" required maxLength={200} />
               </Field>
-              <Field id="summary" label="Summary" hint="What the brand will do this period, and why.">
+              <Field id="summary" label="Summary" hint="What you will do this period, and why.">
                 <Textarea id="summary" name="summary" required maxLength={20000} rows={6} />
               </Field>
-              <Field id="pillars" label="Content pillars" hint={PILLAR_HINT}>
-                <Textarea id="pillars" name="pillars" rows={4} />
+              <Field id="pillars" label="Main themes" hint={PILLAR_HINT}>
+                <Textarea id="pillars" name="pillars" rows={4} placeholder={"Destinations | 60\nTravel tips | 40 | How to plan a trip"} />
               </Field>
               <ObjectiveChoices objectives={activeObjectives} idPrefix="new" />
             </ActionForm>
@@ -147,8 +173,8 @@ function ObjectiveChoices({
 }) {
   return (
     <fieldset className="flex flex-col gap-1.5">
-      <legend className="mb-1 text-[13px] font-medium">Objectives it serves</legend>
-      {objectives.length === 0 ? <p className="text-[13px] text-fg-muted">No active objectives yet.</p> : null}
+      <legend className="mb-1 text-[13px] font-medium">Goals it serves</legend>
+      {objectives.length === 0 ? <p className="text-[13px] text-fg-muted">No active goals yet. Add one under Goals.</p> : null}
       {objectives.map((o) => (
         <label key={o.id} htmlFor={`${idPrefix}-objective-${o.id}`} className="flex items-start gap-2 text-[13px]">
           <input
@@ -188,13 +214,13 @@ function StrategyCard({
     ...activeObjectives,
     ...s.objective_ids
       .filter((id) => !activeObjectives.some((o) => o.id === id))
-      .map((id) => ({ id, name: objectiveName.get(id) ?? "Unknown objective" })),
+      .map((id) => ({ id, name: objectiveName.get(id) ?? "Unknown goal" })),
   ];
   const events = [
     `Drafted ${day(s.created_at)}`,
     s.submitted_at ? `sent for review ${day(s.submitted_at)}` : null,
     s.approved_at ? `approved ${day(s.approved_at)}` : null,
-    s.superseded_at ? `superseded ${day(s.superseded_at)}` : null,
+    s.superseded_at ? `replaced ${day(s.superseded_at)}` : null,
   ].filter(Boolean);
   return (
     <Card id={`strategy-${s.id}`} role="article" aria-label={`Version ${s.version}`} className="flex flex-col gap-3">
@@ -218,11 +244,15 @@ function StrategyCard({
       <p className="max-w-prose whitespace-pre-line text-sm">{s.summary}</p>
       {s.pillars.length > 0 ? (
         <table className="w-full text-[13px]">
-          <caption className="mb-1 text-left text-[13px] font-medium">Content pillars</caption>
+          <caption className="mb-1 text-left text-[13px] font-medium">
+            <GlossaryTerm id="content_pillar">Main themes</GlossaryTerm>
+          </caption>
           <thead className="text-left text-fg-muted">
             <tr>
-              <th className="py-1 pr-2 font-medium">Pillar</th>
-              <th className="py-1 pr-2 text-right font-medium">Share</th>
+              <th className="py-1 pr-2 font-medium">Theme</th>
+              <th className="py-1 pr-2 text-right font-medium">
+                <GlossaryTerm id="content_mix" />
+              </th>
               <th className="py-1 font-medium">Description</th>
             </tr>
           </thead>
@@ -241,19 +271,16 @@ function StrategyCard({
           </tbody>
         </table>
       ) : (
-        <p className="text-[13px] text-fg-muted">No content pillars.</p>
+        <p className="text-[13px] text-fg-muted">No main themes.</p>
       )}
       <p className="text-[13px]">
-        <span className="text-fg-muted">Objectives: </span>
+        <span className="text-fg-muted">Goals: </span>
         {s.objective_ids.map((id) => objectiveName.get(id) ?? "Unknown").join(", ") || "None"}
       </p>
       {basis && changes ? (
-        <details>
-          <summary className="cursor-pointer text-[13px] text-accent">Changes from version {basis.version}</summary>
-          <div className="mt-3">
-            <Changes d={changes} objectiveName={objectiveName} />
-          </div>
-        </details>
+        <Disclosure label={`Changes from version ${basis.version}`} openLabel={`Hide changes from version ${basis.version}`}>
+          <Changes d={changes} objectiveName={objectiveName} />
+        </Disclosure>
       ) : null}
       <Actions s={s} org={org} brand={brand} choosable={choosable} />
     </Card>
@@ -262,7 +289,7 @@ function StrategyCard({
 
 function Changes({ d, objectiveName }: { d: StrategyDiff; objectiveName: Map<string, string> }) {
   if (unchanged(d)) return <p className="text-[13px] text-fg-muted">No changes yet.</p>;
-  const name = (id: string) => objectiveName.get(id) ?? "Unknown objective";
+  const name = (id: string) => objectiveName.get(id) ?? "Unknown goal";
   return (
     <div className="flex flex-col gap-3 text-[13px]">
       {d.title ? (
@@ -295,7 +322,7 @@ function Changes({ d, objectiveName }: { d: StrategyDiff; objectiveName: Map<str
       ) : null}
       {d.pillars.added.length + d.pillars.removed.length + d.pillars.changed.length > 0 ? (
         <div>
-          <p className="mb-1 font-medium">Pillars</p>
+          <p className="mb-1 font-medium">Main themes</p>
           <ul className="flex flex-col gap-0.5">
             {d.pillars.added.map((p) => (
               <li key={`a-${p.key}`}>
@@ -318,7 +345,7 @@ function Changes({ d, objectiveName }: { d: StrategyDiff; objectiveName: Map<str
       ) : null}
       {d.objectives.added.length + d.objectives.removed.length > 0 ? (
         <div>
-          <p className="mb-1 font-medium">Objectives</p>
+          <p className="mb-1 font-medium">Goals</p>
           <ul className="flex flex-col gap-0.5">
             {d.objectives.added.map((id) => (
               <li key={`a-${id}`}>
@@ -356,23 +383,20 @@ function Actions({
           submitLabel="Send for review"
           variant="secondary"
         />
-        <details>
-          <summary className="cursor-pointer text-[13px] text-accent">Edit draft</summary>
-          <div className="mt-3">
-            <ActionForm action={editStrategy.bind(null, org, brand, s.id)} submitLabel="Save draft" variant="secondary">
-              <Field id={`title-${s.id}`} label="Title">
-                <Input id={`title-${s.id}`} name="title" required maxLength={200} defaultValue={s.title} />
-              </Field>
-              <Field id={`summary-${s.id}`} label="Summary">
-                <Textarea id={`summary-${s.id}`} name="summary" required maxLength={20000} rows={6} defaultValue={s.summary} />
-              </Field>
-              <Field id={`pillars-${s.id}`} label="Content pillars" hint={PILLAR_HINT}>
-                <Textarea id={`pillars-${s.id}`} name="pillars" rows={4} defaultValue={pillarsText(s.pillars)} />
-              </Field>
-              <ObjectiveChoices objectives={choosable} idPrefix={s.id} checked={s.objective_ids} />
-            </ActionForm>
-          </div>
-        </details>
+        <Disclosure label="Edit draft" openLabel="Close the editor">
+          <ActionForm action={editStrategy.bind(null, org, brand, s.id)} submitLabel="Save draft" variant="secondary">
+            <Field id={`title-${s.id}`} label="Title">
+              <Input id={`title-${s.id}`} name="title" required maxLength={200} defaultValue={s.title} />
+            </Field>
+            <Field id={`summary-${s.id}`} label="Summary">
+              <Textarea id={`summary-${s.id}`} name="summary" required maxLength={20000} rows={6} defaultValue={s.summary} />
+            </Field>
+            <Field id={`pillars-${s.id}`} label="Main themes" hint={PILLAR_HINT}>
+              <Textarea id={`pillars-${s.id}`} name="pillars" rows={4} defaultValue={pillarsText(s.pillars)} />
+            </Field>
+            <ObjectiveChoices objectives={choosable} idPrefix={s.id} checked={s.objective_ids} />
+          </ActionForm>
+        </Disclosure>
       </div>
     );
   }
@@ -384,24 +408,21 @@ function Actions({
             <Input id={`approve-note-${s.id}`} name="note" minLength={3} maxLength={1000} />
           </Field>
         </ActionForm>
-        <details>
-          <summary className="cursor-pointer text-[13px] text-accent">Send back to draft…</summary>
-          <div className="mt-3">
-            <ActionForm
-              action={moveStrategy.bind(null, org, brand, s.id, "draft")}
-              submitLabel="Send back to draft"
-              variant="secondary"
+        <Disclosure label="Send back to draft…" openLabel="Send back to draft…">
+          <ActionForm
+            action={moveStrategy.bind(null, org, brand, s.id, "draft")}
+            submitLabel="Send back to draft"
+            variant="secondary"
+          >
+            <Field
+              id={`return-note-${s.id}`}
+              label="What to change"
+              hint="Needed when it is someone else's version."
             >
-              <Field
-                id={`return-note-${s.id}`}
-                label="What to change"
-                hint="Needed when it is someone else's version."
-              >
-                <Input id={`return-note-${s.id}`} name="note" minLength={3} maxLength={1000} />
-              </Field>
-            </ActionForm>
-          </div>
-        </details>
+              <Input id={`return-note-${s.id}`} name="note" minLength={3} maxLength={1000} />
+            </Field>
+          </ActionForm>
+        </Disclosure>
       </div>
     );
   }

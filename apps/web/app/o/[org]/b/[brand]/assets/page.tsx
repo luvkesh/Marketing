@@ -1,4 +1,4 @@
-import { Badge, Button, Card, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import { Badge, Button, Card, Disclosure, EmptyState, Field, Input, PageHeader, Select, Textarea } from "@mos/ui";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -50,10 +50,10 @@ export default async function AssetLibrary({
   return (
     <>
       <PageHeader
-        title="Assets"
-        description="The brand's images, logos and templates. Every file is type-checked, malware-scanned and hashed; an asset needs a valid licence before content can use it."
+        title="Media library"
+        description="The brand's pictures, logos and templates. Every file is checked for its type and for viruses, and a file needs a recorded right to use before content can show it."
       />
-      <form method="get" className="mb-4 flex flex-wrap items-end gap-3" role="search" aria-label="Filter assets">
+      <form method="get" className="mb-4 flex flex-wrap items-end gap-3" role="search" aria-label="Filter files">
         <Field id="q" label="Search">
           <Input id="q" name="q" defaultValue={q ?? ""} placeholder="Title or tag" maxLength={200} />
         </Field>
@@ -67,7 +67,7 @@ export default async function AssetLibrary({
             ))}
           </Select>
         </Field>
-        <Field id="licence" label="Licence">
+        <Field id="licence" label="Right to use">
           <Select id="licence" name="licence" defaultValue={licence ?? ""}>
             <option value="">Any</option>
             {LICENCE_STATES.map((l) => (
@@ -96,7 +96,7 @@ export default async function AssetLibrary({
         <div>
           {assets.length === 0 ? (
             <Card>
-              <EmptyState title={filtered ? "No assets match" : "No assets yet"}>
+              <EmptyState title={filtered ? "No files match" : "No files yet"}>
                 {filtered ? "Try other filters." : "Upload product photos and the logo, or generate an image."}
               </EmptyState>
             </Card>
@@ -134,8 +134,8 @@ export default async function AssetLibrary({
                             {LICENCE_LABEL[a.licence_state]}
                             {a.licence?.expires_on ? ` (to ${a.licence.expires_on})` : ""}
                           </Badge>
-                          {a.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
-                          {a.status === "archived" ? <Badge tone="neutral">archived</Badge> : null}
+                          {a.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
+                          {a.status === "archived" ? <Badge tone="neutral">Archived</Badge> : null}
                         </div>
                         {v ? (
                           <p className="text-[12px] text-fg-muted">
@@ -168,8 +168,8 @@ export default async function AssetLibrary({
           <Card>
             <h2 className="mb-1 font-medium">Generate an image</h2>
             <p className="mb-4 text-[13px] text-fg-muted">
-              Counts against the organization&apos;s model spend limit. The same request on the same model returns the image
-              already made, at no cost; change the seed for another take.
+              Counts toward your AI spending limit. Asking again with the same words gives back the picture already made,
+              at no cost; change the variation number for another take.
             </p>
             <ActionForm action={generateImage.bind(null, org, brand)} submitLabel="Generate" pendingLabel="Generating…">
               <Field id="gen-title" label="Title">
@@ -181,8 +181,9 @@ export default async function AssetLibrary({
               <Field id="gen-negative" label="Avoid (optional)">
                 <Input id="gen-negative" name="negative_prompt" maxLength={2000} />
               </Field>
-              <div className="grid grid-cols-3 gap-3">
-                <Field id="gen-ratio" label="Ratio">
+              <Disclosure label="Shape, variation and file type" openLabel="Hide shape, variation and file type" keepMounted>
+              <div className="mt-3 grid grid-cols-3 gap-3">
+                <Field id="gen-ratio" label="Shape" hint="Width to height.">
                   <Select id="gen-ratio" name="aspect_ratio" defaultValue="4:5">
                     {ASPECT_RATIOS.map((r) => (
                       <option key={r} value={r}>
@@ -191,16 +192,17 @@ export default async function AssetLibrary({
                     ))}
                   </Select>
                 </Field>
-                <Field id="gen-seed" label="Seed">
+                <Field id="gen-seed" label="Variation">
                   <Input id="gen-seed" name="seed" type="number" min={0} defaultValue={0} />
                 </Field>
-                <Field id="gen-format" label="Format">
+                <Field id="gen-format" label="File type">
                   <Select id="gen-format" name="output_format" defaultValue="jpeg">
                     <option value="jpeg">JPEG</option>
                     <option value="png">PNG</option>
                   </Select>
                 </Field>
               </div>
+              </Disclosure>
               <Field id="gen-tags" label="Tags (optional)" hint="Separate tags with commas.">
                 <Input id="gen-tags" name="tags" maxLength={500} />
               </Field>

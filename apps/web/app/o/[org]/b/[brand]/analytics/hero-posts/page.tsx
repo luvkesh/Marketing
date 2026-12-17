@@ -1,0 +1,158 @@
+import { Badge, Card, EmptyState, PageHeader } from "@mos/ui";
+import Link from "next/link";
+
+import { ActionForm } from "@/components/action-form";
+import { MetricValue } from "@/components/metric-value";
+import { MANAGER_ROLES } from "@/lib/ads";
+import { api, data } from "@/lib/api";
+
+import { refreshHeroPosts } from "./actions";
+
+const CHANNELS: Record<string, string> = {
+  instagram: "Instagram",
+  facebook: "Facebook",
+  linkedin: "LinkedIn",
+  x: "X",
+  youtube: "YouTube",
+};
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium" });
+
+async function heroPosts(org: string, brand: string) {
+  const client = await api(`/o/${org}/b/${brand}/analytics/hero-posts`);
+  return client
+    .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/hero-posts", { params: { path: { org_id: org, brand_id: brand } } })
+    .then(data);
+}
+
+/**
+ * Hero posts (backlog 7.3.2): the brand's verified posts scored by hero_score@1 against
+ * its usual posts, the candidates first, each with why in plain words and the statistics
+ * term on hover.
+ */
+export default async function HeroPosts({ params }: { params: Promise<{ org: string; brand: string }> }) {
+  const { org, brand } = await params;
+  const base = `/o/${org}/b/${brand}`;
+  const client = await api(`${base}/analytics/hero-posts`);
+  const [me, posts] = await Promise.all([client.GET("/api/v1/me").then(data), heroPosts(org, brand)]);
+  const role = me.memberships.find((m) => m.organization_id === org)?.role ?? "viewer";
+  const adsManager = MANAGER_ROLES.includes(role);
+  const candidates = posts.filter((p) => p.candidate);
+  const others = posts.filter((p) => !p.candidate);
+  return (
+    <>
+      <PageHeader
+        title="Posts doing better than usual"
+        description="Each published post compared with the brand's usual posts on the same channel and format over the last 90 days. A post doing much better than usual is worth more reach: boost it with an ad, or make more like it."
+      />
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <Link className="text-sm text-accent hover:underline" href={`${base}/analytics`}>
+          Back to Analytics
+        </Link>
+        <ActionForm action={refreshHeroPosts.bind(null, org, brand)} submitLabel="Check posts now" pendingLabel="Checking…" variant="secondary" />
+      </div>
+      {posts.length === 0 ? (
+        <Card>
+          <EmptyState title="No posts checked yet">
+            Posts published from here are compared once their numbers are read. Choose &quot;Check posts now&quot;; it needs at least 20 posts on a
+            channel and format to compare.
+          </EmptyState>
+        </Card>
+      ) : (
+        <>
+          <h2 className="mb-2 font-medium">Doing much better than usual</h2>
+          {candidates.length === 0 ? (
+            <p className="mb-4 text-sm text-fg-muted" data-testid="no-hero-posts">
+              No post is doing much better than the usual ones yet.
+            </p>
+          ) : (
+            <ul className="mb-6 flex flex-col gap-3" data-testid="hero-candidates">
+              {candidates.map((p) => (
+                <HeroPost key={p.publication_id} post={p} base={base} adsManager={adsManager} />
+              ))}
+            </ul>
+          )}
+          <details className="mb-4">
+            <summary className="cursor-pointer text-sm font-medium">Other posts ({others.length})</summary>
+            <ul className="mt-3 flex flex-col gap-3" data-testid="other-posts">
+              {others.map((p) => (
+                <HeroPost key={p.publication_id} post={p} base={base} adsManager={false} />
+              ))}
+            </ul>
+          </details>
+        </>
+      )}
+    </>
+  );
+}
+
+type HeroPostOut = Awaited<ReturnType<typeof heroPosts>>[number];
+
+function HeroPost({ post, base, adsManager }: { post: HeroPostOut; base: string; adsManager: boolean }) {
+  return (
+    <li>
+      <Card className="flex flex-col gap-3" data-testid="hero-post">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-medium">
+            {CHANNELS[post.channel] ?? post.channel} {post.format}
+          </span>
+          {post.published_at ? <span className="text-[13px] text-fg-muted">published {day(post.published_at)}</span> : null}
+          {post.candidate ? <Badge tone="success">Hero candidate</Badge> : null}
+          {post.data_realm === "demo" ? <Badge tone="warning">demo</Badge> : null}
+          {post.url ? (
+            <a className="text-[13px] text-accent hover:underline" href={post.url} rel="noreferrer" target="_blank">
+              Open post
+            </a>
+          ) : null}
+        </div>
+        <div className="flex flex-wrap items-baseline gap-2 text-sm">
+          <span title="hero_score@1: the weighted mean of the components that have a value, 0 to 100">Hero score</span>
+          <MetricValue
+            value={post.score.value}
+            status={post.score.status}
+            unit={post.score.unit}
+            currency={post.score.currency ?? null}
+            classification={post.score.classification}
+            reason={post.score.reason}
+            realm={post.data_realm}
+          />
+          <span className="text-[13px] text-fg-muted" title="Share of the weights whose component had a value; missing parts are left out, never counted as zero">
+            from {post.coverage}% of what it weighs
+          </span>
+        </div>
+        <ul className="flex flex-col gap-1 text-sm" aria-label="Why">
+          {post.why.map((w) => (
+            <li key={w.text} title={w.term} data-testid="hero-why">
+              {w.text}
+            </li>
+          ))}
+        </ul>
+        <details>
+          <summary className="cursor-pointer text-[13px] text-fg-muted">How it was scored</summary>
+          <table className="mt-2 w-full text-[13px]">
+            <thead>
+              <tr className="text-left text-fg-muted">
+                <th className="font-normal">Part</th>
+                <th className="font-normal">Weight</th>
+                <th className="font-normal">Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              {post.components.map((c) => (
+                <tr key={c.key} data-testid="hero-component">
+                  <td title={c.term}>{c.label}</td>
+                  <td>{c.weight}</td>
+                  <td title={c.reason ?? undefined}>{c.value ?? <span className="text-fg-muted">not counted: {c.reason}</span>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+        {adsManager ? (
+          <Link className="text-sm text-accent hover:underline" href={`${base}/ads?from_post=${post.publication_id}`}>
+            Start an ad from this post
+          </Link>
+        ) : null}
+      </Card>
+    </li>
+  );
+}

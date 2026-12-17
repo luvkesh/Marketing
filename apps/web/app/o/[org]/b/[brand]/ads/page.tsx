@@ -10,6 +10,8 @@ import { platformLabel } from "@/lib/integrations";
 import { acknowledgeSpendCheck, draftCampaign } from "./actions";
 import { DecisionFields } from "./decision-fields";
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const tomorrow = (): string => {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
   const d = new Date(`${today}T00:00:00Z`);
@@ -18,8 +20,16 @@ const tomorrow = (): string => {
 };
 
 /** The brand's paid campaigns (backlog 7.4): drafted, launched and changed by decisions. */
-export default async function Ads({ params }: { params: Promise<{ org: string; brand: string }> }) {
+export default async function Ads({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ org: string; brand: string }>;
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
   const { org, brand } = await params;
+  // A draft started from a post doing better than usual (Analytics, backlog 7.3.2).
+  const { from_post: fromPost } = await searchParams;
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/ads`);
   const path = { org_id: org, brand_id: brand };
@@ -39,6 +49,15 @@ export default async function Ads({ params }: { params: Promise<{ org: string; b
           .then(data),
       ])
     : [[], []];
+  const hero =
+    manager && fromPost && UUID.test(fromPost)
+      ? await client
+          .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/publications/{publication_id}", {
+            params: { path: { ...path, publication_id: fromPost } },
+          })
+          .then((r) => r.data ?? null)
+      : null;
+  const heroAdaptation = hero && adaptations.some((a) => a.id === hero.adaptation_id) ? hero.adaptation_id : undefined;
   const accountName = (id: string) => {
     const a = accounts.find((x) => x.id === id);
     return a ? `${platformLabel(a.platform)}: ${a.display_name}` : "An ad account";
@@ -129,6 +148,11 @@ export default async function Ads({ params }: { params: Promise<{ org: string; b
           <h2 id="new-ad-campaign" className="font-medium">
             Draft a campaign
           </h2>
+          {heroAdaptation ? (
+            <p className="text-sm" data-testid="from-hero-post">
+              Starting from a post doing better than usual: its creative is chosen below.
+            </p>
+          ) : null}
           {adaptations.length === 0 || usable.length === 0 ? (
             <EmptyState title={adaptations.length === 0 ? "No approved creative yet" : "No ad account connected"}>
               {adaptations.length === 0
@@ -151,7 +175,7 @@ export default async function Ads({ params }: { params: Promise<{ org: string; b
                   </Select>
                 </Field>
                 <Field id="adaptation_id" label="Creative">
-                  <Select id="adaptation_id" name="adaptation_id" defaultValue={adaptations[0]?.id}>
+                  <Select id="adaptation_id" name="adaptation_id" defaultValue={heroAdaptation ?? adaptations[0]?.id}>
                     {adaptations.map((a) => (
                       <option key={a.id} value={a.id}>
                         {creativeLabel(a)}
@@ -167,7 +191,18 @@ export default async function Ads({ params }: { params: Promise<{ org: string; b
                 </Field>
               </div>
               <Field id="hypothesis" label="Hypothesis">
-                <Textarea id="hypothesis" name="hypothesis" required maxLength={2000} rows={2} />
+                <Textarea
+                  id="hypothesis"
+                  name="hypothesis"
+                  required
+                  maxLength={2000}
+                  rows={2}
+                  defaultValue={
+                    heroAdaptation
+                      ? "This post is doing much better than the brand's usual posts; paid reach for it should do better than for other creative."
+                      : undefined
+                  }
+                />
               </Field>
               <div className="grid gap-3 sm:grid-cols-4">
                 <Field id="locations" label="Countries" hint="Two-letter codes, comma separated.">

@@ -1,5 +1,6 @@
 import type { Schemas } from "@mos/api-client";
 import { Badge, Button, Card, EmptyState, Field, InlineAlert, Input, PageHeader, Select } from "@mos/ui";
+import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
 import { Drawer } from "@/components/drawer";
@@ -87,6 +88,12 @@ export default async function Analytics({
         title="Analytics"
         description="Calculate any KPI from the registry over measured data. Every value shows how it was classified and opens an inspector with its formula, inputs and the raw platform records behind it. Demo data is calculated separately and never mixed with live numbers."
       />
+      <p className="mb-4 text-sm">
+        <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/analytics/hero-posts`}>
+          Posts doing better than usual
+        </Link>
+        <span className="text-fg-muted"> · which published posts beat the brand&apos;s usual ones, and why</span>
+      </p>
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
         <div className="flex flex-col gap-3">
           {!calc ? (

@@ -18,7 +18,7 @@ export default async function Audiences({ params }: { params: Promise<{ org: str
   return (
     <>
       <PageHeader
-        title="Audiences"
+        title="Customer groups"
         description="Who the brand speaks to. Segments describe needs and context; sensitive personal attributes such as religion, caste, health or sexuality are refused."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">

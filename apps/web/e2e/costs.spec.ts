@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 
 /** Nothing in the web app starts an agent yet: run one Data Analyst task as the worker would. */
 function runAgentTask(page: Page): void {
@@ -17,7 +17,7 @@ function runAgentTask(page: Page): void {
 
 test("costs: an agent's model calls are attributed to its department, agent and brand", async ({ browser }) => {
   const page = await onboard(browser, `costs-${Date.now()}@example.test`, "Ledger Labs", "Main");
-  await page.getByRole("link", { name: "Costs" }).click();
+  await openPage(page, "Costs");
   await expect(page.getByRole("heading", { name: "Costs", exact: true })).toBeVisible();
   await expect(page.getByText("No model calls in this period")).toBeVisible();
   const limits = page.getByRole("region", { name: "Spend limits" });

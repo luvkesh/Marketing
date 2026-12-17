@@ -5416,6 +5416,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/governance/autonomy/promotion-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Promotion Suggestions
+         * @description For each department and channel where the brand's agents asked for something or
+         *     wrote content in the last 30 days: the four §6 figures, the criteria and whether a
+         *     level higher is suggested (AUTONOMY_POLICY.md §6). Readable by whoever can read the
+         *     autonomy settings. Never applied and nothing is written: a person raises a level with
+         *     the preview.
+         */
+        get: operations["promotion_suggestions_api_v1_orgs__org_id__governance_autonomy_promotion_suggestions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/governance/pauses": {
         parameters: {
             query?: never;
@@ -9304,6 +9328,27 @@ export interface components {
              */
             totals: components["schemas"]["CostLineOut"][];
         };
+        /** CriterionOut */
+        CriterionOut: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "days_at_level" | "override_rate" | "qa_first_pass_rate" | "policy_incidents" | "publishing_success_rate";
+            /** Met */
+            met: boolean;
+            /**
+             * Status
+             * @description unavailable: its figure is missing, which is never a pass.
+             * @enum {string}
+             */
+            status: "met" | "not_met" | "unavailable";
+            /**
+             * Threshold
+             * @description AUTONOMY_POLICY.md §6, e.g. '< 5%'.
+             */
+            threshold: string;
+        };
         /** CurrencyThresholdOut */
         CurrencyThresholdOut: {
             /** Amount Minor */
@@ -12758,6 +12803,46 @@ export interface components {
             is_current: boolean;
             /** Version */
             version: number;
+        };
+        /** PromotionSuggestionOut */
+        PromotionSuggestionOut: {
+            /**
+             * At Level Since
+             * Format: date-time
+             */
+            at_level_since: string;
+            /** Channel */
+            channel: string | null;
+            /** Criteria */
+            criteria: components["schemas"]["CriterionOut"][];
+            /** Days At Level */
+            days_at_level: number;
+            /** Department */
+            department: string;
+            /**
+             * Eligible
+             * @description A suggestion only: nothing is raised automatically.
+             */
+            eligible: boolean;
+            /**
+             * Figures
+             * @description override_rate, qa_first_pass_rate, policy_incidents and publishing_success_rate over the last 30 days, computed in code (method promotion@1; the two rates of the KPI registry by its formulas).
+             */
+            figures: {
+                [key: string]: components["schemas"]["MetricValue"];
+            };
+            /**
+             * Level
+             * @description The lowest level over the department's action types here.
+             */
+            level: number;
+            /**
+             * Reasons
+             * @description Why it is not eligible, in words.
+             */
+            reasons: string[];
+            /** Suggested Level */
+            suggested_level: number | null;
         };
         /** ProposalDecision */
         ProposalDecision: {
@@ -16705,7 +16790,7 @@ export interface components {
              * Stage
              * @enum {string}
              */
-            stage: "brief_draft" | "brief_review" | "brief_rejected" | "content_to_write" | "content_writing" | "content_review" | "post_to_write" | "post_writing" | "post_review" | "page_to_draft" | "page_draft" | "page_review" | "page_checks_failed" | "over_quota" | "page_rejected" | "page_approved" | "going_live" | "live" | "page_failed" | "taken_down" | "cancelled";
+            stage: "brief_draft" | "brief_review" | "brief_rejected" | "content_to_write" | "content_writing" | "content_review" | "post_to_write" | "post_writing" | "post_review" | "page_to_draft" | "page_draft" | "page_review" | "page_checks_failed" | "over_quota" | "page_rejected" | "page_approved" | "going_live" | "live" | "page_failed" | "taken_down" | "faded" | "cancelled";
             /**
              * Started At
              * Format: date-time
@@ -29913,6 +29998,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AutonomyPreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    promotion_suggestions_api_v1_orgs__org_id__governance_autonomy_promotion_suggestions_get: {
+        parameters: {
+            query: {
+                brand_id: string;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromotionSuggestionOut"][];
                 };
             };
             /** @description Validation Error */

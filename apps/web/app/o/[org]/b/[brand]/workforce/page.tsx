@@ -80,7 +80,7 @@ export default async function Workforce({
   return (
     <>
       <PageHeader
-        title="AI workforce"
+        title="AI team"
         description="The agents that work for this brand, by department, under the AI CMO. Agents only read and recommend: every external action goes through the Action Gateway, within your autonomy levels and policy rules. Activity covers this brand over the last 30 days."
       />
       <div className="flex flex-col gap-6">

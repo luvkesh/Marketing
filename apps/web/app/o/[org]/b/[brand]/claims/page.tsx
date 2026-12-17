@@ -22,7 +22,7 @@ export default async function Claims({ params }: { params: Promise<{ org: string
   return (
     <>
       <PageHeader
-        title="Approved claims"
+        title="Approved statements"
         description="The only factual claims content may make. A claim needs evidence, or an explicit note that there is none, before a person approves it."
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">

@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { onboard } from "./helpers";
+import { onboard, openPage } from "./helpers";
 import { marketer } from "./studio-helpers";
 
 /** Sends the brand's queued site changes as the SiteChange workflow would (no worker here). */
@@ -18,7 +18,7 @@ function publishQueued(page: Page): Record<string, string> {
 }
 
 async function connect(page: Page, platform: string, name: string, ref: string) {
-  await page.getByRole("link", { name: "Integrations" }).click();
+  await openPage(page, "Connected accounts");
   await page.getByLabel("Platform").selectOption({ label: platform });
   await page.getByLabel("Display name").fill(name);
   await page.getByLabel("Account ID").fill(ref);
@@ -40,7 +40,7 @@ test("website: a live change's page is read by the site's accounts and shown bef
   await connect(owner, "Simulated WordPress", "Main site", `wp-${stamp}`);
   await connect(owner, "Simulated Search Console", "Main search", domain);
   await connect(owner, "Simulated Google Analytics", "Main analytics", `prop-${stamp}`);
-  await owner.getByRole("link", { name: "Website", exact: true }).click();
+  await openPage(owner, "Website");
   await owner.getByLabel("Name", { exact: true }).fill("Main site");
   await owner.getByRole("button", { name: "Add site" }).click();
   await owner.waitForURL(/\/website\/[0-9a-f-]+$/);
@@ -92,7 +92,7 @@ test("website: a live change's page is read by the site's accounts and shown bef
   await expect(accounts.getByTestId("page-account").first()).toContainText("Reads 1 of 25 pages.");
 
   // The days before, read by hand from Integrations (browser tests run no worker).
-  await owner.getByRole("link", { name: "Integrations" }).click();
+  await openPage(owner, "Connected accounts");
   const analytics = owner.getByRole("region", { name: "Main analytics account" });
   await analytics.getByText("Sync numbers").click();
   await analytics.getByLabel("From").fill(day(-28));

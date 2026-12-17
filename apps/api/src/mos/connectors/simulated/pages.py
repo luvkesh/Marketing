@@ -17,6 +17,12 @@ Failure injection, for tests and demos: the account reference's last ``:`` part,
 ``auth_expired`` and ``rate_limited``, refuses every call; ``sampled`` (Analytics) marks the
 pages report as sampled and ``thresholded`` (Analytics) withholds pages with fewer than ten
 sessions on a day. A page whose path contains ``nodata`` is never listed: zero every day.
+
+The Search Console twin also takes ``website.sitemap_submit`` (backlog 6.9.4): it keeps each
+sitemap submitted for its property, with the time, and answers ``sitemaps.get`` in Google's
+shape, verified by the real connector's rule. ``sitemap_refused`` (the account reference's
+last ``:`` part) refuses every submission as Google does a sign-in without the
+``webmasters`` scope (403: signed in again).
 """
 
 import hashlib
@@ -100,6 +106,52 @@ class _Twin:
 
 
 class SimulatedSearchConsole(_Twin):
+    def __init__(self, clock: Callable[[], datetime] | None = None) -> None:
+        super().__init__(clock)
+        self._sitemaps: dict[tuple[str, str], datetime] = {}
+
+    def submitted(self, account_ref: str) -> dict[str, datetime]:
+        """The sitemaps submitted for an account's property, for tests."""
+        return {f: t for (a, f), t in self._sitemaps.items() if a == account_ref}
+
+    def _property(self, account: Account) -> str:
+        domain, _ = _split(account.account_ref)
+        return f"{search_console.DOMAIN_PREFIX}{domain}"
+
+    async def execute(self, account: Account, action: ApprovedAction) -> ExecutionResult:
+        if account.realm != "demo":
+            raise PermanentError("simulated connectors serve only the demo realm")
+        if action.action_type != search_console.SUBMIT:
+            raise PermanentError(f"Search Console does not do {action.action_type}")
+        _, flag = _split(account.account_ref)
+        if flag in ("auth_expired", "sitemap_refused"):
+            raise AuthExpiredError("simulated Google refused access (submit sitemap: 403)")
+        if flag == "rate_limited":
+            raise RateLimitedError(30)
+        feedpath = search_console.sitemap_of(self._property(account), action)
+        self._sitemaps[(account.account_ref, feedpath)] = self._clock()
+        raw = _canonical({"submitted": feedpath, "site": self._property(account)})
+        return ExecutionResult("succeeded", feedpath, raw)
+
+    async def verify_execution(
+        self, account: Account, action: ApprovedAction, result: ExecutionResult
+    ) -> Verification:
+        if result.status != "succeeded" or result.platform_ref is None:
+            return Verification(False, f"execution {result.status}")
+        when = self._sitemaps.get((account.account_ref, result.platform_ref))
+        answer: dict[str, Any] = {}
+        if when is not None:
+            stamp = when.astimezone(UTC).isoformat(timespec="milliseconds")
+            answer = {
+                "path": result.platform_ref,
+                "lastSubmitted": stamp.replace("+00:00", "Z"),
+                "isPending": True,
+                "isSitemapsIndex": False,
+                "warnings": "0",
+                "errors": "0",
+            }
+        return search_console.submitted_since(answer, result.platform_ref, action)
+
     profile = CapabilityProfile(
         platform="simulated_search_console",
         version="2026-12-14",
@@ -107,7 +159,7 @@ class SimulatedSearchConsole(_Twin):
         simulated=True,
         sync_resources=(search_console.PAGES,),
         metrics=("page_clicks", "page_impressions", "page_position_impressions"),
-        actions=(),
+        actions=(search_console.SUBMIT,),
         freshness_sla_hours=48,
         sync_interval_hours=12,
         settlement_days=4,

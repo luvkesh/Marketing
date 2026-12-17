@@ -20,7 +20,7 @@ def _headers(token: SecretStr) -> dict[str, str]:
 
 def raise_for(response: httpx.Response, product: str, what: str, retry_seconds: float) -> None:
     status = response.status_code
-    if status == 200:
+    if status in (200, 204):
         return
     try:
         error = response.json().get("error", {})
@@ -72,3 +72,11 @@ class GoogleApi:
             raise TransientError(f"{self.product} could not be reached") from exc
         raise_for(response, self.product, what, self.retry_seconds)
         return response.json()
+
+    async def put(self, url: str, token: SecretStr, what: str) -> None:
+        """A PUT with no body whose answer is empty when it succeeds (sitemaps.submit)."""
+        try:
+            response = await self.http.put(url, headers=_headers(token))
+        except httpx.HTTPError as exc:
+            raise TransientError(f"{self.product} could not be reached") from exc
+        raise_for(response, self.product, what, self.retry_seconds)

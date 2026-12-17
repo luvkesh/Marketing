@@ -5,8 +5,8 @@ channel, found after a sync by measurement's ``robust_z@1`` check, with the expe
 the score and the baseline it was computed from. One per series and day; a person
 acknowledges or dismisses it. Expand only.
 
-Revision ID: 0115
-Revises: 0109, 0114 (joins the two heads main had after both were merged)
+Revision ID: 0117
+Revises: 0115
 """
 
 import sqlalchemy as sa
@@ -15,8 +15,8 @@ from sqlalchemy.dialects import postgresql
 
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
-revision = "0115"
-down_revision = ("0109", "0114")
+revision = "0117"
+down_revision = "0115"
 branch_labels = None
 depends_on = None
 

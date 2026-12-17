@@ -12,6 +12,11 @@ Last updated: 2026-12-17 · Current phase: **P7 Paid & commercial (planned 2026-
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P1 PR "Guided setup for a new business" (backlog 1.4.6, web only, no migration).
+  - Creating an organization now opens `/o/{org}/b/{brand}/setup`: four short steps with a step bar, Back and "Skip for now". 1 Your business (kind of business, industry, what it sells, who it sells to, countries, where people buy, languages, optional website read, optional reasons customers pick it and rough spend); 2 Your goals (tick common goals or write one, each a goal for this calendar year); 3 Your competitors (name, website, Instagram, notes; add and remove); 4 Connect your accounts (each platform's own sign-in; the app never asks for passwords). A summary then links the rest (guidelines, knowledge, goal targets).
+  - Everything is saved through the existing APIs (profile, markets, site reads, objectives, competitors, platform sign-ins), so audit events, permissions and tenant checks are the ones those already have. Whether a step is done is read from that data (`lib/onboarding.ts`), never stored separately.
+  - Home shows "Start the guided setup" while the company profile is empty, and its "Finish setup" link opens the setup. The page is not in the menu and is not an assistant destination yet.
+  - Verified: `test/onboarding.test.ts` (6), `e2e/setup-wizard.spec.ts` (new business walks all steps; answers appear on Goals and Company profile), `e2e/onboarding.spec.ts` with the updated helper; web typecheck and lint.
 - P6 PR "Reply drafts for community threads, checked before anything is posted" (backlog 6.8.3, on twins).
   - `community_draft` (migration 0117): a person with `actions.execute` writes or edits a draft for a found thread; every save runs the QA checks in `mos.community.reply_qa` and keeps the versions run and their findings. Audit `community.draft.written` / `edited` / `discarded`.
   - Checks: `disclosure_present@1` (one sentence names the brand and says the writer is with it, `mos.core.disclosure`), `not_near_identical@1` (85% or more like another of the brand's drafts in another thread), `claims_usable@1`, `figures_from_claims@1`, `no_link@1` (where links are not allowed), `fits_platform@1`, `prohibited_terms@1`, `ai_allowed@1`.

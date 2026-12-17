@@ -1396,6 +1396,13 @@ Last updated: 2026-12-17 · Current phase: **P7 Paid & commercial (planned 2026-
   - API: `GET /brands/{b}/anomalies` (`analytics.read`; value and expected range as `MetricValue`, labelled observational), `GET /brands/{b}/anomalies/check` (one day, read only, with the `unavailable` reason), `POST .../anomalies/{id}/acknowledge` and `/dismiss` (`data.manage`, a person; dismiss needs a note; audited).
   - Verified: `tests/test_robust_z.py` (worked example to 4 decimals, weekday baseline, missing days, zero MAD) and `tests/test_metric_anomalies.py` (an injected spike found once and audited, missing days never zeros, thin history unavailable, demo apart, acknowledge and dismiss, another organization refused, a failing check keeps the sync, a connector twin sync checked).
   - Not done: the Studio "Alerts" list (8.3.3); creative fatigue (8.3.2); a notice by email.
+- Growth PR "Phone app and alerts, part 1": growth backlog EG.7 (G.7.1, G.7.2, and approvals as the first producer).
+  - Installable web app: `app/manifest.ts` (standalone, 192/512 icons, Apple touch icon), `public/sw.js` (shows a pushed alert and opens only a path inside the app; caches nothing, so no brand data stays on the phone), served with `Cache-Control: no-cache, no-store, must-revalidate`, registered from the root layout. The owner chose iOS 17 or later as the minimum (2026-12-17); the install help says so.
+  - `mos.alerts` (migration 0146 `alert`): one row per person and source (`source_key` unique per user, so a retried producer alerts once), kinds approval_waiting / budget_limit / competitor_change / complaint_review / summary, a local `link_path` only, `read_at`. Every write audited (`alerts.sent`, `alerts.read`). `approvals.open_for` alerts every member who may decide (`approvals.decide`) on the brand.
+  - API: `GET /orgs/{o}/alerts`, `POST /orgs/{o}/alerts/{id}/read`, `POST /orgs/{o}/alerts/read-all`: a person sees and marks only their own (owners included).
+  - Web: "Alerts" page (Settings group) with unread count, mark read, and Home Screen install help for iPhone (iOS 17+) and Android.
+  - Verified: `tests/test_alerts.py` (an approval alerts the deciders once, not the requester or a viewer; nobody reads another person's alerts; another organization refused), black-box isolation, migrations, web vitest.
+  - Not done: Web Push to the phone (G.7.3: push subscriptions, VAPID, sending as a gateway action), the daily summary (G.7.4), alerts from budgets, competitors and reviews.
 
 ## Outstanding
 - P1 still to build: applying the staging stack (needs AWS access, domain, login provider, and the provider's admin audience for operators; it also wires the relay, purge, platform and auditor role logins and runs `schedules-bootstrap`).

@@ -152,6 +152,9 @@ cases:
     - key: team
       description: 'Team: who has access and their roles; invite people.'
       record: false
+    - key: alerts
+      description: 'Alerts: what is waiting for you, and how to add the app to your phone.'
+      record: false
     - key: export
       description: 'Export & delete: download all your data, or delete the organization.'
       record: false
@@ -629,6 +632,9 @@ cases:
       record: false
     - key: team
       description: 'Team: who has access and their roles; invite people.'
+      record: false
+    - key: alerts
+      description: 'Alerts: what is waiting for you, and how to add the app to your phone.'
       record: false
     - key: policies/versions
       description: One version of the policy rules.

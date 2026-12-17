@@ -14,6 +14,7 @@ from mos.api.adaptation_routes import router as adaptation_router
 from mos.api.admin_routes import router as admin_router
 from mos.api.ads_routes import router as ads_router
 from mos.api.agent_routes import router as agent_router
+from mos.api.alert_routes import router as alert_router
 from mos.api.anomaly_routes import router as anomaly_router
 from mos.api.assistant_routes import router as assistant_router
 from mos.api.bi_routes import router as bi_router
@@ -164,6 +165,7 @@ def create_app(
     app.include_router(conversation_router)
     app.include_router(mention_router)
     app.include_router(contacts_router)
+    app.include_router(alert_router)
     app.include_router(email_router)
     app.include_router(unsubscribe_router)
     app.include_router(website_router)

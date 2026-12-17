@@ -27,20 +27,29 @@ from collections.abc import AsyncIterator, Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from httpx import AsyncClient, Response
 from sqlalchemy import text
 
 import mos.registry  # noqa: F401 (every model, so the tenant tables are known)
+from mos.alerts import service as alerts
 from mos.core.config import Settings
-from mos.core.db import Base
+from mos.core.db import Base, OrgContext, tenant_session
 from mos.core.storage import S3ObjectStore
 from mos.iam.auth import TokenVerifier
 from mos.main import create_app
 from tests.conftest import DbHandles
-from tests.helpers import KEY, ScriptedScanner, SwitchableEmbedder, auth, make_client, new_sub
+from tests.helpers import (
+    KEY,
+    ScriptedScanner,
+    SwitchableEmbedder,
+    auth,
+    make_client,
+    new_sub,
+    user_id_of,
+)
 from tests.test_ad_campaigns import body as ad_body
 from tests.test_ad_campaigns import draft as ad_draft
 from tests.test_ad_campaigns import ready as ad_ready
@@ -76,6 +85,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "brands/": "brand",
     "ad-campaigns/": "ad_campaign",
     "ad-decisions/": "ad_decision",
+    "alerts/": "alert",
     "assistant/conversations/": "assistant_conversation",
     "results-reports/": "results_report",
     "scheduled-tasks/": "scheduled_task",
@@ -641,6 +651,19 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     ran = await client.post(f"{t.base}/scheduled-tasks/{task.json()['id']}/run", headers=owner)
     assert ran.status_code == 201, ran.text
     assert ran.json()["result_ref_type"] == "results_report", ran.text
+    # An alert for B's owner (as an approval waiting would make one).
+    system = OrgContext(UUID(t.org), "system", None)
+    async with tenant_session(system, test_db.app_maker) as session:
+        await alerts.notify(
+            session,
+            system,
+            users=[await user_id_of(client, t.subs["owner"])],
+            kind="summary",
+            title=MARKER,
+            body=MARKER,
+            link_path="/",
+            source_key=f"b-alert-{uuid4()}",
+        )
     return Tenant(t.subs["owner"], t.org, t.brand)
 
 

@@ -2,7 +2,7 @@
  * Paid campaigns (backlog 7.4.1 to 7.4.5): drafted from approved creative on one of the
  * brand's ad accounts, launched through the Action Gateway with the most they can cost
  * held in every budget around them, and changed by decisions (pause, resume, a new
- * budget). Every launch and decision says why, on what data and what it expects of a
+ * budget, new creative for the ad, a new audience). Every launch and decision says why, on what data and what it expects of a
  * KPI by when; once its days are over, what happened is filled in from measurement.
  */
 import type { Schemas } from "@mos/api-client";
@@ -15,6 +15,19 @@ export type AdCampaign = Schemas["AdCampaignOut"];
 export type AdDecision = Schemas["AdDecisionOut"];
 export type AdSpend = Schemas["AdSpendOut"];
 export type SpendCheck = Schemas["SpendCheckOut"];
+export type AdGroup = Schemas["AdGroupOut"];
+export type Advertisement = Schemas["AdvertisementOut"];
+type AudienceIn = Schemas["mos__ads__campaigns__AudienceIn"];
+
+/** Who an ad group reaches, as the API keeps it (the product's own shape). */
+export interface Audience {
+  locations?: string[];
+  age_min?: number;
+  age_max?: number;
+  genders?: string[];
+  languages?: string[];
+  interests?: { id: string; name?: string }[];
+}
 export type DraftBody = Schemas["mos__ads__campaigns__CampaignIn"];
 export type DecisionBody = Schemas["DecisionChangeIn"];
 type Outcome = Schemas["OutcomeIn"];
@@ -153,6 +166,16 @@ export function decisionBody(form: FormData, currency: string): DecisionBody | {
     if (minor === null || minor <= 0) return { error: `Write the new budget as an amount in ${currency}, such as 2500.` };
     body.budget_minor = minor;
   }
+  if (kind === "creative_swap") {
+    const adaptation = text(form, "adaptation_id");
+    if (!adaptation) return { error: "Choose the approved creative the new ad shows." };
+    body.adaptation_id = adaptation;
+  }
+  if (kind === "audience_change") {
+    const audience = audienceOf(form, "aud_");
+    if (audience.locations.length === 0) return { error: "Name at least one country, such as IN." };
+    body.audience = audience;
+  }
   return body;
 }
 
@@ -172,12 +195,7 @@ export function draftBody(form: FormData): DraftBody | { error: string } {
     ...(objective ? { objective } : {}),
     hypothesis: text(form, "hypothesis"),
     kpi_key: text(form, "kpi_key").trim(),
-    audience: {
-      locations: refsOf(text(form, "locations")),
-      age_min: Number(text(form, "age_min") || 18),
-      age_max: Number(text(form, "age_max") || 65),
-      languages: refsOf(text(form, "languages")),
-    },
+    audience: audienceOf(form),
     ...(destination ? { destination_url: destination } : {}),
     budget_kind: text(form, "budget_kind") === "lifetime" ? "lifetime" : "daily",
     budget_minor: minor,
@@ -188,11 +206,49 @@ export function draftBody(form: FormData): DraftBody | { error: string } {
   };
 }
 
-/** The decisions a campaign can take now, by its status. */
-export function decisionKinds(status: AdCampaign["status"], learning: boolean): DecisionBody["kind"][] {
-  if (status === "active") return learning ? ["pause"] : ["pause", "budget_change"];
-  if (status === "paused") return learning ? ["resume"] : ["resume", "budget_change"];
-  return [];
+/**
+ * The decisions a campaign can take now, by its status: while the platform learns only a
+ * pause or a resume; after it, a new budget, and new creative or a new audience where the
+ * product made the campaign's ad (``ad``) or ad group (``group``).
+ */
+export function decisionKinds(
+  status: AdCampaign["status"],
+  learning: boolean,
+  made: { group?: boolean; ad?: boolean } = {},
+): DecisionBody["kind"][] {
+  const turn = status === "active" ? "pause" : status === "paused" ? "resume" : null;
+  if (turn === null) return [];
+  if (learning) return [turn];
+  const out: DecisionBody["kind"][] = [turn, "budget_change"];
+  if (made.ad) out.push("creative_swap");
+  if (made.group) out.push("audience_change");
+  return out;
+}
+
+const GENDER_WORDS: Record<string, string> = { female: "women", male: "men" };
+
+/** "IN, AE · ages 25 to 44 · women · in en, hi · interested in Travel". */
+export function audienceLine(raw: Audience | Record<string, unknown> | null | undefined): string {
+  const a = (raw ?? {}) as Audience;
+  const parts = [(a.locations ?? []).join(", ") || "No countries"];
+  const top = a.age_max === 65 || a.age_max === undefined ? "65+" : String(a.age_max);
+  parts.push(`ages ${a.age_min ?? 18} to ${top}`);
+  parts.push(a.genders?.length ? a.genders.map((g) => GENDER_WORDS[g] ?? g).join(" and ") : "everyone");
+  if (a.languages?.length) parts.push(`in ${a.languages.join(", ")}`);
+  if (a.interests?.length) parts.push(`interested in ${a.interests.map((i) => i.name || i.id).join(", ")}`);
+  return parts.join(" · ");
+}
+
+/** The audience fields of a form (``prefix`` names them), in the API's shape. */
+export function audienceOf(form: FormData, prefix = ""): AudienceIn {
+  const gender = text(form, `${prefix}genders`);
+  return {
+    locations: refsOf(text(form, `${prefix}locations`)),
+    age_min: Number(text(form, `${prefix}age_min`) || 18),
+    age_max: Number(text(form, `${prefix}age_max`) || 65),
+    genders: gender === "female" || gender === "male" ? [gender] : [],
+    languages: refsOf(text(form, `${prefix}languages`)),
+  };
 }
 
 /** Whether the platform still learns (only a pause or a resume until then). */

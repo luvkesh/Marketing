@@ -96,6 +96,8 @@ test("ads: a campaign is drafted from approved creative, launched within a budge
   await writer.reload();
   await expect(writer.getByTestId("ad-campaign-status")).toHaveText("Active");
   await expect(writer.getByText(/The platform learns until/)).toBeVisible();
+  // Its default objective gets no ad group made here, and the page says so.
+  await expect(writer.getByRole("region", { name: "Who sees it and what they see" })).toContainText("No ad group was made here");
   const decisions = writer.getByRole("region", { name: "Decisions" }).getByTestId("ad-decision");
   await expect(decisions).toHaveCount(1);
   await expect(decisions.first()).toContainText("Launch");

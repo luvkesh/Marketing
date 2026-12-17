@@ -12,6 +12,11 @@ Last updated: 2026-12-15 · Current phase: **P7 Paid & commercial (planned 2026-
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P7 PR "Studio: ad groups, ads, creative and audience changes" (adsets-3): backlog 7.4.5 (part), Studio "Ads".
+  - The campaign page shows "Who sees it and what they see": each ad group (Meta ad set, Google ad group; the platform term on hover) with its audience in plain words as the platform read it back, and its ads with their creative, images uploaded, the platform's own word on them and which one a newer ad replaced. The audience line names genders, languages and interests; "Ads link to" shows the destination.
+  - The decide form offers "Creative change" (approved creative other than what the ad shows) and "Audience change" (countries, ages, everyone/women/men, languages for Meta) once the platform has learned and where the product made the ad or ad group; each change says what it changes in the decision list. Error codes are said in plain words.
+  - Verified: vitest `test/ads.test.ts` (3 new: creative and audience bodies, the decisions offered, audience in plain words); e2e `ads.spec.ts` checks the section on a campaign with no ad group.
+  - Not done: approving decisions the paid media agent proposes (7.4.4); interests are shown but not edited in Studio.
 - P7 PR "Creative swaps and audience changes as decisions" (adsets-2): backlog 7.4.3 (rest), on the ads twins.
   - `POST /ad-campaigns/{id}/decisions` takes `creative_swap` (with `adaptation_id`: other approved creative, its QA passed, with text and stored images) and `audience_change` (with `audience`, the ad group's whole new audience in the product's shape), with a rationale, data refs and an expected outcome like every decision. Neither while the platform learns (409 `learning_period`).
   - A creative swap makes a new ad in the campaign's ad group (images uploaded first), paused, read back and turned on, then pauses the ad it replaces: Meta's ad creatives take no new content once made, so new content is a new ad. The new ad is stored as the decision's with its creative; the old one keeps its row, paused, naming it (`replaced_by_id`, audit `ads.ad.replaced`).

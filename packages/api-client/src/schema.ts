@@ -59,6 +59,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ingest/orgs/{org_id}/brands/{brand_id}/checkouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Receive Checkouts
+         * @description Checkouts or bookings someone started (backlog H.3.1), each once by its external id.
+         *     An order from the same customer afterwards marks it recovered.
+         */
+        post: operations["receive_checkouts_api_v1_ingest_orgs__org_id__brands__brand_id__checkouts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ingest/orgs/{org_id}/brands/{brand_id}/conversions": {
         parameters: {
             query?: never;
@@ -1541,6 +1562,43 @@ export interface paths {
         put?: never;
         /** Move Campaign */
         post: operations["move_campaign_api_v1_orgs__org_id__brands__brand_id__campaigns__campaign_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/checkouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Checkouts
+         * @description Newest first.
+         */
+        get: operations["list_checkouts_api_v1_orgs__org_id__brands__brand_id__checkouts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/checkouts/{checkout_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Checkout */
+        get: operations["get_checkout_api_v1_orgs__org_id__brands__brand_id__checkouts__checkout_id__get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4110,6 +4168,69 @@ export interface paths {
          *     terms or a claim changed).
          */
         post: operations["run_qa_review_api_v1_orgs__org_id__brands__brand_id__qa_reviews_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/recovery-rule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Rule */
+        get: operations["get_rule_api_v1_orgs__org_id__brands__brand_id__recovery_rule_get"];
+        /**
+         * Save Rule
+         * @description Create (201) or change the brand's rule; it is a draft until turned on again. 422
+         *     ``unknown_template``, ``not_marketing``, ``template_not_approved``,
+         *     ``unknown_adaptation``, ``adaptation_not_approved``.
+         */
+        put: operations["save_rule_api_v1_orgs__org_id__brands__brand_id__recovery_rule_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/recovery-rule/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run Rule
+         * @description Plan the follow-ups due now (the worker also does this on its schedule).
+         */
+        post: operations["run_rule_api_v1_orgs__org_id__brands__brand_id__recovery_rule_run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/recovery-rule/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Rule Status
+         * @description Turn the rule on (needs ``actions.execute`` too) or pause it.
+         */
+        post: operations["set_rule_status_api_v1_orgs__org_id__brands__brand_id__recovery_rule_status_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9610,6 +9731,79 @@ export interface components {
              */
             why: ("no_address" | "no_consent" | "opted_out" | "suppressed") | null;
         };
+        /** CheckoutBody */
+        CheckoutBody: {
+            /** Currency */
+            currency: string;
+            customer?: components["schemas"]["mos__api__ingest_routes__CustomerBody"] | null;
+            /**
+             * External Id
+             * @description The checkout or booking's id in your system.
+             */
+            external_id: string;
+            /**
+             * Resume Url
+             * @description An https link back to the checkout.
+             */
+            resume_url?: string | null;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Summary
+             * @description What was in it, e.g. 'Delhi to Goa, 2 adults'.
+             */
+            summary?: string | null;
+            /** Value Minor */
+            value_minor: number;
+        };
+        /** CheckoutOut */
+        CheckoutOut: {
+            /** Currency */
+            currency: string;
+            /** Data Realm */
+            data_realm: string;
+            /** External Id */
+            external_id: string;
+            /** Has Contact */
+            has_contact: boolean;
+            /** Has Customer */
+            has_customer: boolean;
+            /** Has Resume Link */
+            has_resume_link: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Messages */
+            messages?: components["schemas"]["RecoveryMessageOut"][];
+            /** Recovered At */
+            recovered_at: string | null;
+            /** Recovered Order Id */
+            recovered_order_id: string | null;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "recovered" | "expired";
+            /** Summary */
+            summary: string | null;
+            /** Value Minor */
+            value_minor: number;
+        };
+        /** CheckoutsIn */
+        CheckoutsIn: {
+            /** Checkouts */
+            checkouts: components["schemas"]["CheckoutBody"][];
+        };
         /** ChecksOut */
         ChecksOut: {
             /**
@@ -14542,6 +14736,15 @@ export interface components {
             /** Topic */
             topic: string;
         };
+        /** PlannedOut */
+        PlannedOut: {
+            /** Expired */
+            expired: number;
+            /** Planned */
+            planned: number;
+            /** Skipped */
+            skipped: number;
+        };
         /** PlatformFiguresOut */
         PlatformFiguresOut: {
             /** Channel */
@@ -15510,6 +15713,76 @@ export interface components {
             rejected: number;
             /** Updated */
             updated: number;
+        };
+        /** RecoveryMessageOut */
+        RecoveryMessageOut: {
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "whatsapp" | "email";
+            /**
+             * Due At
+             * Format: date-time
+             */
+            due_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Reason
+             * @description no_contact, no_address, no_consent, opted_out, suppressed, recovered…
+             */
+            reason: string | null;
+            /** Sent At */
+            sent_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "planned" | "skipped" | "cancelled" | "sending" | "sent" | "failed";
+            /** Step */
+            step: number;
+        };
+        /** RecoveryRuleOut */
+        RecoveryRuleOut: {
+            /** Activated At */
+            activated_at: string | null;
+            /** Activated By */
+            activated_by: string | null;
+            /** Follow Up Hours */
+            follow_up_hours: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Quiet End
+             * Format: time
+             */
+            quiet_end: string;
+            /**
+             * Quiet Start
+             * Format: time
+             */
+            quiet_start: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "active" | "paused";
+            /** Steps */
+            steps: components["schemas"]["StepOut"][];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version */
+            version: number;
         };
         /** ReferralOut */
         ReferralOut: {
@@ -16723,6 +16996,36 @@ export interface components {
             scope: components["schemas"]["Scope"];
             /** When */
             when: components["schemas"]["CostAbove"] | components["schemas"]["OutsideHours"] | components["schemas"]["ContainsTerms"] | components["schemas"]["NumberAbove-Output"];
+        };
+        /** RuleIn */
+        RuleIn: {
+            /**
+             * Follow Up Hours
+             * @default 72
+             */
+            follow_up_hours: number;
+            /**
+             * Quiet End
+             * Format: time
+             * @default 09:00:00
+             */
+            quiet_end: string;
+            /**
+             * Quiet Start
+             * Format: time
+             * @default 21:00:00
+             */
+            quiet_start: string;
+            /** Steps */
+            steps: components["schemas"]["StepIn"][];
+        };
+        /** RuleStatusIn */
+        RuleStatusIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused";
         };
         /** RunDetailOut */
         RunDetailOut: {
@@ -18447,6 +18750,40 @@ export interface components {
              * @enum {string}
              */
             status: "active" | "ended";
+        };
+        /** StepIn */
+        StepIn: {
+            /**
+             * Adaptation Id
+             * @description Email: the adaptation.
+             */
+            adaptation_id?: string | null;
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "whatsapp" | "email";
+            /** Delay Minutes */
+            delay_minutes: number;
+            /**
+             * Template Id
+             * @description WhatsApp: the template.
+             */
+            template_id?: string | null;
+        };
+        /** StepOut */
+        StepOut: {
+            /** Adaptation Id */
+            adaptation_id: string | null;
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "whatsapp" | "email";
+            /** Delay Minutes */
+            delay_minutes: number;
+            /** Template Id */
+            template_id: string | null;
         };
         /** StopIn */
         StopIn: {
@@ -20566,6 +20903,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TenantOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    receive_checkouts_api_v1_ingest_orgs__org_id__brands__brand_id__checkouts_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-mos-key-id"?: string | null;
+                "x-mos-timestamp"?: string | null;
+                "x-mos-signature"?: string | null;
+            };
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckoutsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceivedOut"];
                 };
             };
             /** @description Validation Error */
@@ -23816,6 +24193,75 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_checkouts_api_v1_orgs__org_id__brands__brand_id__checkouts_get: {
+        parameters: {
+            query?: {
+                status?: ("open" | "recovered" | "expired") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_checkout_api_v1_orgs__org_id__brands__brand_id__checkouts__checkout_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                checkout_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutOut"];
                 };
             };
             /** @description Validation Error */
@@ -29829,6 +30275,142 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QaReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_rule_api_v1_orgs__org_id__brands__brand_id__recovery_rule_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryRuleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_rule_api_v1_orgs__org_id__brands__brand_id__recovery_rule_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryRuleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_rule_api_v1_orgs__org_id__brands__brand_id__recovery_rule_run_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlannedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_rule_status_api_v1_orgs__org_id__brands__brand_id__recovery_rule_status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleStatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryRuleOut"];
                 };
             };
             /** @description Validation Error */

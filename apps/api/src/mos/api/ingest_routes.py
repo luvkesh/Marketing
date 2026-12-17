@@ -24,6 +24,7 @@ from mos.commerce.customers import CustomerIn
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.customers import hooks
+from mos.recovery import service as recovery
 from mos.tenancy.models import Organization
 from mos.vault.secrets import Keyring
 
@@ -123,6 +124,35 @@ class ConversionBody(BaseModel):
             self.currency,
             self.customer.to_service() if self.customer else None,
         )
+
+
+class CheckoutBody(BaseModel):
+    external_id: ExternalId = Field(description="The checkout or booking's id in your system.")
+    started_at: AwareDatetime
+    currency: str = Field(min_length=3, max_length=3)
+    value_minor: Minor
+    customer: CustomerBody | None = None
+    summary: str | None = Field(
+        default=None, max_length=200, description="What was in it, e.g. 'Delhi to Goa, 2 adults'."
+    )
+    resume_url: str | None = Field(
+        default=None, max_length=2000, description="An https link back to the checkout."
+    )
+
+    def to_service(self) -> ingest.CheckoutIn:
+        return ingest.CheckoutIn(
+            self.external_id,
+            self.started_at,
+            self.currency,
+            self.value_minor,
+            self.customer.to_service() if self.customer else None,
+            self.summary,
+            self.resume_url,
+        )
+
+
+class CheckoutsIn(BaseModel):
+    checkouts: list[CheckoutBody] = Field(min_length=1, max_length=MAX_ITEMS)
 
 
 class OrdersIn(BaseModel):
@@ -253,6 +283,7 @@ async def receive_orders(body: OrdersIn, caller: Caller, request: Request, maker
         await _audit(caller, received, "orders", session)
         # Referrals and loyalty points (backlog H.2.2, H.2.3).
         await hooks.after_orders(session, caller.ctx, caller.brand_id)
+        await recovery.after_orders(session, caller.ctx, caller.brand_id)
     return _out(received)
 
 
@@ -273,4 +304,26 @@ async def receive_conversions(
             now=datetime.now(UTC),
         )
         await _audit(caller, received, "conversions", session)
+    return _out(received)
+
+
+@router.post("/checkouts", response_model=ReceivedOut)
+async def receive_checkouts(
+    body: CheckoutsIn, caller: Caller, request: Request, maker: Maker
+) -> Any:
+    """Checkouts or bookings someone started (backlog H.3.1), each once by its external id.
+    An order from the same customer afterwards marks it recovered."""
+    keyring: Keyring = request.app.state.secret_keyring
+    async with tenant_session(caller.ctx, maker) as session:
+        received = await ingest.checkouts(
+            session,
+            caller.ctx,
+            keyring,
+            caller.brand_id,
+            [c.to_service() for c in body.checkouts],
+            ingest.Received("api", "live", received_with=caller.key_id),
+            now=datetime.now(UTC),
+        )
+        await _audit(caller, received, "checkouts", session)
+        await recovery.after_orders(session, caller.ctx, caller.brand_id)
     return _out(received)

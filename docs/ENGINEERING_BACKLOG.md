@@ -606,8 +606,8 @@ Reuse, not rebuild: orders, customer references and the signed order API (E7.6) 
 ### EH.3 Abandoned booking recovery
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| H.3.1 | Started checkouts in: `checkout_started` through the signed order API (dedup key, customer reference, value, items, a link back); an order from the same customer reference after it closes it as recovered | M | 7.6.1 | the same event twice is kept once |
-| H.3.2 | Recovery rule per brand: wait (e.g. 1 hour), up to three steps on WhatsApp (marketing template) or email, quiet hours in the brand's time zone, stop on order, opt-out or reply | M | H.3.1, 6.5.x, 6.6.x | no message in quiet hours |
+| H.3.1 | Started checkouts in: `checkout_started` through the signed order API (dedup key, customer reference, value, items, a link back); an order from the same customer reference after it closes it as recovered | M | 7.6.1 | the same event twice is kept once. **Built (migration 0133)** |
+| H.3.2 | Recovery rule per brand: wait (e.g. 1 hour), up to three steps on WhatsApp (marketing template) or email, quiet hours in the brand's time zone, stop on order, opt-out or reply | M | H.3.1, 6.5.x, 6.6.x | no message in quiet hours. **Built (migration 0133): planning only; sending is H.3.3** |
 | H.3.3 | Sending: each step is an `ActionRequest` (`recovery.send`) with the idempotency key `recovery:<checkout>:<step>`; only contacts whose consent allows marketing on that channel; at L3 and up routine, below that a person approves the rule once | M | H.3.2 | a contact without consent is never messaged |
 | H.3.4 | Results: recovered bookings and value by step and channel into `measurement`; page "Booking recovery" (Reach customers) | M | H.3.3 | browser test |
 

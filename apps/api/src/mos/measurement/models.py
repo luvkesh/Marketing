@@ -370,3 +370,74 @@ class MetricAnomaly(IdMixin, TimestampMixin, Base):
     detected_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+class CreativeFatigue(IdMixin, TimestampMixin, Base):
+    """A post whose click-through or engagement rate fell while its frequency rose (backlog
+    8.3.2), judged by ``fatigue@1`` over its daily lifetime snapshots. One per post, rate
+    KPI and method; a person acknowledges or dismisses it. Observational."""
+
+    __tablename__ = "creative_fatigue"
+    __table_args__ = (
+        brand_fk(),
+        # Carries its source's realm, so a demo note can never be labelled live.
+        ForeignKeyConstraint(
+            ["organization_id", "data_source_id", "data_realm"],
+            ["data_source.organization_id", "data_source.id", "data_source.data_realm"],
+            name="fk_creative_fatigue_source_realm",
+        ),
+        UniqueConstraint(
+            "organization_id",
+            "data_source_id",
+            "entity_type",
+            "entity_id",
+            "kpi_key",
+            "kpi_version",
+            "method",
+            name="uq_creative_fatigue_entity_kpi",
+        ),
+        CheckConstraint(_in("status", ANOMALY_STATUSES), name="status_valid"),
+        CheckConstraint(_in("data_realm", REALMS), name="realm_valid"),
+        CheckConstraint("first_day < last_day", name="day_order"),
+        CheckConstraint("days_used >= 7", name="enough_days"),
+        CheckConstraint(
+            "(status = 'new') = (acted_by IS NULL) AND (acted_by IS NULL) = (acted_at IS NULL)",
+            name="acted_complete",
+        ),
+        Index("ix_creative_fatigue_brand_day", "organization_id", "brand_id", "last_day"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    data_source_id: Mapped[UUID]
+    channel: Mapped[str | None] = mapped_column(String(40))
+    entity_type: Mapped[str] = mapped_column(String(40))
+    entity_id: Mapped[str] = mapped_column(String(200))
+    kpi_key: Mapped[str] = mapped_column(String(64))
+    kpi_version: Mapped[int] = mapped_column(Integer)
+    first_day: Mapped[date] = mapped_column(Date)
+    last_day: Mapped[date] = mapped_column(Date)
+    days_used: Mapped[int] = mapped_column(Integer)
+    # The rate fitted by Theil-Sen at the first and last day judged, the frequency as
+    # computed on those days; slopes per day; Mann-Kendall two-sided p-values.
+    rate_start: Mapped[Decimal] = mapped_column(Numeric(30, 6))
+    rate_end: Mapped[Decimal] = mapped_column(Numeric(30, 6))
+    rate_slope: Mapped[Decimal] = mapped_column(Numeric(30, 6))
+    rate_p_value: Mapped[Decimal] = mapped_column(Numeric(10, 6))
+    frequency_start: Mapped[Decimal] = mapped_column(Numeric(30, 6))
+    frequency_end: Mapped[Decimal] = mapped_column(Numeric(30, 6))
+    frequency_slope: Mapped[Decimal] = mapped_column(Numeric(30, 6))
+    frequency_p_value: Mapped[Decimal] = mapped_column(Numeric(10, 6))
+    method: Mapped[str] = mapped_column(String(30))
+    # The days, daily rates and frequencies it was judged on, and the observation ids.
+    series: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    summary: Mapped[str] = mapped_column(String(500))
+    data_realm: Mapped[str] = mapped_column(String(10))
+    sync_run_id: Mapped[UUID | None]
+    status: Mapped[str] = mapped_column(String(15), default="new")
+    acted_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+    acted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    note: Mapped[str | None] = mapped_column(String(500))
+    detected_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )

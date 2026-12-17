@@ -52,6 +52,8 @@ from tests.test_community_external import approve as approve_reply
 from tests.test_community_external import connect as connect_community
 from tests.test_community_external import drafted as community_draft
 from tests.test_community_external import found as found_threads
+from tests.test_creative_fatigue import TIRING, snapshots
+from tests.test_creative_fatigue import send as send_snapshots
 from tests.test_email_campaigns import campaign as email_campaign
 from tests.test_email_campaigns import email_adaptation
 from tests.test_metric_anomalies import SPIKE as ANOMALY_DAY
@@ -142,6 +144,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "zones/": "site_zone",
     "spend-checks/": "spend_check",
     "anomalies/": "metric_anomaly",
+    "fatigue/": "creative_fatigue",
     "strategies/": "marketing_strategy",
     "trends/": "trend_signal",
     "whatsapp-broadcasts/": "whatsapp_broadcast",
@@ -633,6 +636,9 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     spike = [*anomaly_history(), obs("sessions", 400, ANOMALY_DAY)]
     unusual = await upload(client, t.base, t.subs["owner"], manual["id"], spike)
     assert unusual.status_code == 201, unusual.text
+    # A post built to tire: one creative_fatigue note (backlog 8.3.2).
+    tiring = snapshots("blackbox-post", TIRING)
+    await send_snapshots(client, t.base, t.subs["owner"], manual["id"], tiring)
 
     # A results report, saved by running a scheduled report task once now.
     owner = auth(t.subs["owner"])

@@ -72,6 +72,10 @@ class Facts:
     # there yet): an agent's first spend there waits for a person at every level
     # (AUTONOMY_POLICY.md §4).
     first_spend: bool = False
+    # Refusals the submitting module's code decided from rules a person entered for the
+    # target (a community that allows no AI-written replies, backlog 6.8.4). They refuse the
+    # request whoever asks, at every level.
+    refusals: tuple[Reason, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -131,6 +135,10 @@ def evaluate(request: GatewayRequest, facts: Facts) -> Verdict:
             return deny("authority", "not_delegated", f"{request.requester.ref} may not request it")
     elif action.permission not in request.requester.permissions:
         return deny("authority", "missing_permission", f"requires '{action.permission}'")
+
+    # 3b. The target's own rules, checked in code by the module that submits the request.
+    if facts.refusals:
+        return Verdict("deny", (*approvals, *facts.refusals), level)
 
     # 4. Autonomy (agents only; a person acting directly is not delegating to AI).
     if agent:

@@ -51,7 +51,8 @@ from mos.integrations.credentials import CredentialAccess
 from mos.integrations.models import IntegrationAccount
 from mos.integrations.service import TokenConfig
 from mos.outbox import service as outbox
-from mos.website import changes, checks, indexing, page_numbers, sites, zones
+from mos.tenancy.models import Brand
+from mos.website import changes, checks, indexing, page_numbers, sites, structured_data, zones
 from mos.website.models import IN_FLIGHT, MAX_PUBLISH_ATTEMPTS, Site, SiteChange
 
 DEPARTMENT: Final = "website_seo"
@@ -318,7 +319,36 @@ async def _approval(session: AsyncSession, asked: ActionRequest) -> tuple[str, A
     return status, None
 
 
-def _payload(row: SiteChange, original: SiteChange | None, llms_txt: bool) -> dict[str, Any]:
+async def structured_data_for(
+    session: AsyncSession, site: Site, row: SiteChange, account: IntegrationAccount
+) -> str | None:
+    """A new page's JSON-LD (6.10.4), built from the page and the brand and checked, where
+    the CMS serves it; ``StructuredDataError`` blocks the page. The same change always
+    gives the same block: it is dated when a person asked to publish it."""
+    website = integrations.connector_for(account.platform).profile.website
+    if row.kind != "new" or website is None or not website.structured_data:
+        return None
+    brand = await session.get(Brand, row.brand_id)
+    assert brand is not None  # noqa: S101 (composite FK)
+    assert row.requested_at is not None  # noqa: S101 (queued)
+    site_url = site.base_url.rstrip("/") + "/"
+    facts = structured_data.PageFacts(
+        kind=row.page_kind,
+        url=site.base_url.rstrip("/") + row.path,
+        title=row.fields.get("title", ""),
+        description=row.fields.get("meta_description") or row.fields.get("excerpt", ""),
+        published_at=row.requested_at,
+        site_url=site_url,
+        brand_name=brand.name,
+    )
+    blocks = structured_data.build(facts)
+    structured_data.validate(blocks, site_url)
+    return structured_data.serialize(blocks)
+
+
+def _payload(
+    row: SiteChange, original: SiteChange | None, llms_txt: bool, structured: str | None
+) -> dict[str, Any]:
     if row.kind == "new":
         payload: dict[str, Any] = {
             "change_id": str(row.id),
@@ -329,6 +359,8 @@ def _payload(row: SiteChange, original: SiteChange | None, llms_txt: bool) -> di
         if llms_txt:
             # The CMS adds the page to its llms.txt in the same execution.
             payload["llms_txt"] = True
+        if structured is not None:
+            payload["structured_data"] = structured
         return payload
     payload = {
         "change_id": str(row.id),
@@ -367,6 +399,12 @@ async def _gateway_request(
         return ProblemError(
             409, "requester_gone", "the person who asked to publish it is no longer a member"
         )
+    try:
+        structured = await structured_data_for(session, site, row, account)
+    except structured_data.StructuredDataError as exc:
+        return ProblemError(
+            422, "invalid_structured_data", f"Its structured data is not valid: {exc}."
+        )
     submitted = await gateway.submit(
         session,
         person,
@@ -379,6 +417,7 @@ async def _gateway_request(
                 row,
                 original,
                 row.kind == "new" and await indexing.llms_txt_writable(session, site, account),
+                structured,
             ),
             channel=CHANNEL,
             target_ref={
@@ -409,6 +448,11 @@ async def _before_first_send(
     if result["outcome"] == "failed":
         failed = ", ".join(c["check"] for c in result["checks"] if c["outcome"] == "failed")
         return f"Its checks failed before publishing ({failed}): draft it again."
+    try:
+        await structured_data_for(session, site, row, account)
+    except structured_data.StructuredDataError as exc:
+        # Invalid structured data blocks the page (6.10.4).
+        return f"Its structured data is not valid ({exc}): draft it again."
     own = row.path
     for path in checks.site_links(row.fields.get("body", ""), site.domain)[:MAX_LINKS]:
         if path == own:

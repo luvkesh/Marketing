@@ -7,8 +7,8 @@ Expand only: existing rows are people's settings (``set_by_type`` defaults to ``
 The downgrade removes the system's settings before ``set_by`` is required again; the
 places they covered fall back to L1 (lower, never higher).
 
-Revision ID: 0097
-Revises: 0093
+Revision ID: 0096
+Revises: 0095
 """
 
 import sqlalchemy as sa
@@ -17,8 +17,8 @@ from sqlalchemy.dialects import postgresql
 
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
-revision = "0097"
-down_revision = "0093"
+revision = "0096"
+down_revision = "0095"
 branch_labels = None
 depends_on = None
 

@@ -54,7 +54,10 @@ class DestinationOut(BaseModel):
 class ResultOut(BaseModel):
     kind: str = Field(description="What the request made, such as research_question.")
     id: str | None
-    path: str = Field(description="The page that shows it, under /o/{org}/b/{brand}/.")
+    path: str | None = Field(
+        description="The page that shows it, under /o/{org}/b/{brand}/; None when no page "
+        "shows it yet (a scheduled task: ask the assistant about it)."
+    )
 
 
 class ProposalOut(BaseModel):

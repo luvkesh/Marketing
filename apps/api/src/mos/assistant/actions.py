@@ -13,17 +13,30 @@ link to its page with the arguments as ``prefill``, for the person to finish the
 ``check`` is the deterministic gate for one proposal: an unknown action, arguments that do
 not fit, or a permission the person lacks drops it, with the reason kept on the message.
 What a confirmed proposal runs is in ``executors``; the permission is checked again then.
+
+Scheduled tasks (``mos.scheduled_tasks``): setting one up is one action per kind, with the
+kind's permission (a results report needs ``analytics.read``, a trend check and a research
+question ``knowledge.write``). Pausing, resuming and removing one name a task the assistant
+read; their permission is that task's kind's, so the checks read the brand's tasks
+(``Known``) and drop a task that is not the brand's, removed, or in the wrong state. The
+schedule in the summary is the one that will be set up: the time zone, when not given, is
+the brand's, written into the arguments.
 """
 
-from collections.abc import Callable
-from dataclasses import dataclass
+import datetime as dt
+import re
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field
 from datetime import date
 from typing import Any, Final, Literal
 from uuid import UUID
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
 from mos.iam.permissions import PERMISSIONS
+from mos.measurement.registry import registry as kpi_registry
+from mos.scheduled_tasks import api as schedules
 
 
 class _Args(BaseModel):
@@ -71,6 +84,168 @@ class PauseArgs(_Args):
     scope: Literal["org", "brand"] | None = None
 
 
+# --- scheduled tasks ------------------------------------------------------------------------
+
+WEEKDAYS: Final = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+DEFAULT_TIME: Final = "09:00"
+_CLOCK = re.compile(r"^([01]?\d|2[0-3])[:.]([0-5]\d)$")
+
+
+class ScheduleArgs(_Args):
+    """When a scheduled task runs. Weekly without a day is Monday, monthly the 1st."""
+
+    cadence: Literal["daily", "weekly", "monthly"]
+    time: str = DEFAULT_TIME
+    day: str | None = Field(default=None, max_length=12)
+    timezone: str | None = Field(default=None, max_length=64)
+
+    @field_validator("time")
+    @classmethod
+    def _clock(cls, value: str) -> str:
+        found = _CLOCK.match(value)
+        if found is None:
+            raise ValueError("a time of day is HH:MM on a 24-hour clock")
+        return f"{int(found[1]):02d}:{found[2]}"
+
+    @field_validator("timezone")
+    @classmethod
+    def _zone(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        try:
+            ZoneInfo(value)
+        except (ZoneInfoNotFoundError, ValueError):
+            raise ValueError("an IANA time zone, such as Asia/Kolkata") from None
+        return value
+
+    @model_validator(mode="after")
+    def _day(self) -> "ScheduleArgs":
+        if self.cadence == "daily":
+            if self.day is not None:
+                raise ValueError("a daily task names no day")
+        elif self.cadence == "weekly":
+            given = (self.day or WEEKDAYS[0]).casefold()
+            named = [w for w in WEEKDAYS if given in (w.casefold(), w[:3].casefold())]
+            if not named:
+                raise ValueError("a weekly task names a weekday, Monday to Sunday")
+            self.day = named[0]
+        else:
+            if not (self.day or "1").isdigit() or not 1 <= int(self.day or "1") <= 28:
+                raise ValueError("a monthly task names a day of the month, 1 to 28")
+            self.day = str(int(self.day or "1"))
+        return self
+
+    @property
+    def weekday(self) -> int | None:
+        return WEEKDAYS.index(self.day) + 1 if self.cadence == "weekly" and self.day else None
+
+    @property
+    def day_of_month(self) -> int | None:
+        return int(self.day) if self.cadence == "monthly" and self.day else None
+
+    @property
+    def time_of_day(self) -> dt.time:
+        return dt.time.fromisoformat(self.time)
+
+    def params(self) -> dict[str, Any]:
+        """The kind's parameters (``mos.scheduled_tasks``)."""
+        return {}
+
+    def schedule(self, timezone: str) -> schedules.Schedule:
+        return schedules.Schedule(
+            cadence=self.cadence,
+            time_of_day=self.time_of_day,
+            timezone=self.timezone or timezone,
+            weekday=self.weekday,
+            day_of_month=self.day_of_month,
+        )
+
+
+def _kind_params(kind: str, params: dict[str, Any]) -> None:
+    """The kind's own parameter model (``mos.scheduled_tasks``) accepts them."""
+    try:
+        schedules.kind_of(kind).params.model_validate(params)
+    except ValidationError as exc:
+        raise ValueError(f"not parameters of a {kind}: {exc.error_count()} errors") from None
+
+
+class ResultsReportScheduleArgs(ScheduleArgs):
+    # KPI keys, separated by commas; none: the KPIs the brand's goals target when it runs.
+    kpis: str | None = Field(default=None, max_length=400)
+
+    @property
+    def kpi_keys(self) -> list[str]:
+        return [k.strip() for k in (self.kpis or "").split(",") if k.strip()]
+
+    @model_validator(mode="after")
+    def _known_kpis(self) -> "ResultsReportScheduleArgs":
+        _kind_params("results_report", self.params())
+        self.kpis = ", ".join(self.kpi_keys) or None
+        return self
+
+    def params(self) -> dict[str, Any]:
+        return {"kpis": self.kpi_keys}
+
+
+class TrendCheckScheduleArgs(ScheduleArgs):
+    data_source_id: UUID | None = None
+
+    def params(self) -> dict[str, Any]:
+        return {"data_source_id": str(self.data_source_id) if self.data_source_id else None}
+
+
+class ResearchQuestionScheduleArgs(ScheduleArgs):
+    question: str = Field(min_length=3, max_length=500)
+
+    @field_validator("question")
+    @classmethod
+    def _spaces(cls, value: str) -> str:
+        return " ".join(value.split())
+
+    @model_validator(mode="after")
+    def _plain(self) -> "ResearchQuestionScheduleArgs":
+        _kind_params("research_question", self.params())
+        return self
+
+    def params(self) -> dict[str, Any]:
+        return {"question": self.question}
+
+
+class TaskArgs(_Args):
+    task_id: UUID
+
+
+class PauseTaskArgs(TaskArgs):
+    reason: str | None = Field(default=None, min_length=1, max_length=300)
+
+
+@dataclass(frozen=True)
+class TaskView:
+    """One of the brand's scheduled tasks (not removed), as the checks need it."""
+
+    kind: str
+    title: str
+    status: str
+    # When it runs, in words (``schedules.schedule_text``).
+    when: str
+
+
+@dataclass(frozen=True)
+class Known:
+    """What the checks read from the brand: its time zone and its scheduled tasks."""
+
+    timezone: str
+    tasks: Mapping[UUID, TaskView] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class OnTask:
+    """What the summary of an action on a task renders from."""
+
+    args: TaskArgs
+    task: TaskView
+
+
 @dataclass(frozen=True)
 class Action:
     key: str
@@ -79,17 +254,29 @@ class Action:
     args: type[_Args]
     # What each argument takes, in plain words (the model fills them in as text).
     takes: dict[str, str]
-    # The permission a person needs to do the same in the app.
-    permission: str
-    # Renders the summary the person confirms, from the checked arguments.
+    # The permission a person needs to do the same in the app. None: the scheduled task the
+    # action names decides (its kind's permission).
+    permission: str | None
+    # Renders the summary the person confirms, from the checked arguments (an ``OnTask`` for
+    # an action on a scheduled task).
     summary: Callable[[Any], str]
     # Needs the second sign-in on its page: offered as a link to ``page``, never run here.
     step_up: bool = False
     page: str | None = None
+    # Sets up a scheduled task of this kind (``mos.scheduled_tasks``).
+    schedules: str | None = None
+    # Pauses, resumes or removes a scheduled task, in the task states it may have.
+    on_task: frozenset[str] | None = None
 
     def __post_init__(self) -> None:
-        if self.permission not in PERMISSIONS:
+        if self.permission is not None and self.permission not in PERMISSIONS:
             raise ValueError(f"{self.key}: unknown permission {self.permission}")
+        if (self.permission is None) != (self.on_task is not None):
+            raise ValueError(f"{self.key}: only an action on a task takes the task's permission")
+        if self.schedules is not None and (
+            self.permission != schedules.kind_of(self.schedules).permission
+        ):
+            raise ValueError(f"{self.key}: needs the permission of its kind")
         if self.step_up and self.page is None:
             raise ValueError(f"{self.key}: a step-up action links to its page")
         if set(self.takes) != set(self.args.model_fields):
@@ -100,11 +287,45 @@ def _quoted(text: str) -> str:
     return f"\u201c{text}\u201d"
 
 
+def _listed(names: list[str]) -> str:
+    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
+
+
+def _report(args: ResultsReportScheduleArgs) -> str:
+    period = "month" if args.cadence == "monthly" else "week"
+    names = [d.name for k in args.kpi_keys if (d := kpi_registry().get(k)) is not None]
+    kpis = _listed(names) if names else "the KPIs your goals use"
+    return f"Save a results report of the last whole {period} {_when(args)}: {kpis}."
+
+
+def _when(args: ScheduleArgs) -> str:
+    assert args.timezone is not None  # noqa: S101 (``check`` gives the brand's)
+    return schedules.describe(args.schedule(args.timezone))
+
+
 def _month(args: MonthlyPlanArgs) -> str:
     return (
         f"Ask the planner to draft a calendar plan for {args.month:%B %Y} with up to "
         f"{args.entries_wanted} posts, for you to approve."
     )
+
+
+_SCHEDULE_TAKES: Final = {
+    "cadence": "daily, weekly or monthly",
+    "time": "the time of day on a 24-hour clock, as HH:MM (09:00 if not said)",
+    "day": (
+        "weekly: the weekday, such as Monday (Monday if not said); monthly: the day of the "
+        "month, 1 to 28 (1 if not said); daily: leave it out"
+    ),
+    "timezone": "optional: an IANA time zone such as Asia/Kolkata (else the brand's own)",
+}
+_TASK_ID: Final = "the task_id of one of the brand's scheduled tasks, as schedules.read shows it"
+_ACTIVE: Final = frozenset({"active"})
+_PAUSED: Final = frozenset({"paused"})
+
+
+def _task(a: OnTask) -> str:
+    return f"\u201c{a.task.title}\u201d ({a.task.when})"
 
 
 ACTIONS: Final[dict[str, Action]] = {
@@ -172,6 +393,78 @@ ACTIONS: Final[dict[str, Action]] = {
             lambda a: "Ask the SEO strategist for better titles and descriptions for this site.",
         ),
         Action(
+            "schedule.results_report",
+            "Set up a results report that is saved on a schedule: the brand's KPIs for the "
+            "last whole week (or month, when monthly), as measurement computes them.",
+            ResultsReportScheduleArgs,
+            {
+                "kpis": "optional: KPI keys from kpis.read, separated by commas (else the KPIs "
+                "the brand's goals use)",
+                **_SCHEDULE_TAKES,
+            },
+            schedules.kind_of("results_report").permission,
+            _report,
+            schedules="results_report",
+        ),
+        Action(
+            "schedule.trend_check",
+            "Set up a trend check on a schedule: it looks for rising and new searches in the "
+            "brand's Search Console numbers each time.",
+            TrendCheckScheduleArgs,
+            {
+                "data_source_id": "optional: the id of one Search Console data source, when "
+                "the brand has several",
+                **_SCHEDULE_TAKES,
+            },
+            schedules.kind_of("trend_check").permission,
+            lambda a: f"Look for rising searches {_when(a)}.",
+            schedules="trend_check",
+        ),
+        Action(
+            "schedule.research_question",
+            "Ask the research agent the same question on a schedule; each answer waits for "
+            "you to accept its findings.",
+            ResearchQuestionScheduleArgs,
+            {
+                "question": "the question, in the person's words (3 to 500 characters)",
+                **_SCHEDULE_TAKES,
+            },
+            schedules.kind_of("research_question").permission,
+            lambda a: f"Ask the research agent {_when(a)}: {_quoted(a.params()['question'])}",
+            schedules="research_question",
+        ),
+        Action(
+            "schedule.pause",
+            "Pause one of the brand's scheduled tasks until it is resumed.",
+            PauseTaskArgs,
+            {
+                "task_id": _TASK_ID,
+                "reason": "optional: why, in the person's words (up to 300 characters)",
+            },
+            None,
+            lambda a: f"Pause {_task(a)} until you resume it.",
+            on_task=_ACTIVE,
+        ),
+        Action(
+            "schedule.resume",
+            "Start a paused scheduled task again, from its next time.",
+            TaskArgs,
+            {"task_id": _TASK_ID},
+            None,
+            lambda a: f"Resume {_task(a)}.",
+            on_task=_PAUSED,
+        ),
+        Action(
+            "schedule.remove",
+            "Remove one of the brand's scheduled tasks for good; its past runs and reports "
+            "are kept.",
+            TaskArgs,
+            {"task_id": _TASK_ID},
+            None,
+            lambda a: f"Remove {_task(a)} for good. Its past runs and reports are kept.",
+            on_task=_ACTIVE | _PAUSED,
+        ),
+        Action(
             "autonomy.change",
             "Change how much the AI may do on its own.",
             AutonomyArgs,
@@ -227,9 +520,16 @@ def parsed(action: Action, stored: dict[str, Any]) -> BaseModel:
     return action.args.model_validate(stored)
 
 
+def may_offer(action: Action, permissions: frozenset[str]) -> bool:
+    """An action on a task: the person may manage a task of some kind."""
+    if action.permission is not None:
+        return action.permission in permissions
+    return any(k.permission in permissions for k in schedules.catalogue())
+
+
 def offered(permissions: frozenset[str]) -> list[Action]:
     """The actions a person may confirm in the chat (step-up ones are links, not offers)."""
-    return [a for a in ACTIONS.values() if not a.step_up and a.permission in permissions]
+    return [a for a in ACTIONS.values() if not a.step_up and may_offer(a, permissions)]
 
 
 @dataclass(frozen=True)
@@ -245,8 +545,14 @@ def _drop(key: str, reason: str) -> Checked:
     return Checked(dropped={"kind": "proposal", "key": key[:80], "reason": reason})
 
 
-def check(key: str, pairs: list[tuple[str, str]], permissions: frozenset[str]) -> Checked:
-    """One proposal: ``pairs`` are its arguments as the model gave them (names and text)."""
+def check(
+    key: str,
+    pairs: list[tuple[str, str]],
+    permissions: frozenset[str],
+    known: Known | None = None,
+) -> Checked:
+    """One proposal: ``pairs`` are its arguments as the model gave them (names and text).
+    ``known``: the brand's time zone and scheduled tasks (needed for scheduled tasks)."""
     action = ACTIONS.get(key)
     if action is None:
         return _drop(key, "unknown_action")
@@ -263,14 +569,44 @@ def check(key: str, pairs: list[tuple[str, str]], permissions: frozenset[str]) -
         assert action.page is not None  # noqa: S101 (checked in __post_init__)
         record = body.pop("budget_id", None)
         return Checked(link=(action.page, record, {"action": key, **body}))
-    if action.permission not in permissions:
+    if action.on_task is not None:
+        return _on_task(action, args, permissions, known)
+    if action.permission is None or action.permission not in permissions:
         return _drop(key, "permission_missing")
+    if action.schedules is not None:
+        if known is None:
+            return _drop(key, "invalid_arguments")
+        body["timezone"] = body.get("timezone") or known.timezone
+        args = action.args.model_validate(body)
+    return _proposal(action, body, action.permission, action.summary(args))
+
+
+def _proposal(action: Action, body: dict[str, Any], permission: str, summary: str) -> Checked:
     return Checked(
         proposal={
-            "action": key,
+            "action": action.key,
             "args": body,
-            "permission": action.permission,
-            "summary": action.summary(args),
+            "permission": permission,
+            "summary": summary,
             "status": "proposed",
         }
     )
+
+
+def _on_task(
+    action: Action, args: BaseModel, permissions: frozenset[str], known: Known | None
+) -> Checked:
+    """The task must be the brand's and not removed, the person may manage its kind, and it
+    is in a state the action changes (pausing an active one, resuming a paused one)."""
+    assert isinstance(args, TaskArgs)  # noqa: S101 (an action on a task takes its id)
+    assert action.on_task is not None  # noqa: S101
+    task = known.tasks.get(args.task_id) if known is not None else None
+    if task is None:
+        return _drop(action.key, "unknown_task")
+    permission = schedules.kind_of(task.kind).permission
+    if permission not in permissions:
+        return _drop(action.key, "permission_missing")
+    if task.status not in action.on_task:
+        return _drop(action.key, f"task_{task.status}")
+    body = args.model_dump(mode="json", exclude_none=True)
+    return _proposal(action, body, permission, action.summary(OnTask(args, task)))

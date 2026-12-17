@@ -1,0 +1,15 @@
+key: platform_conversions
+version: 1
+name: Conversions the platform reports
+category: revenue
+unit: count
+direction: higher_is_better
+formula: conversions
+inputs:
+  conversions: count
+aggregation: sum
+cross_channel_sum_allowed: false
+classification: measured
+decimals: 0
+notes: >-
+  Each ad or social platform's own count of conversions it attributes to itself, by its own rules and windows (platform-reported). Shown per platform only: never added across platforms, nor to first-party conversions (P7 exit 4).

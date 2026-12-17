@@ -39,7 +39,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from mos.ads import campaigns
+from mos.ads import campaigns, groups
 from mos.ads.models import MAX_LAUNCH_ATTEMPTS, AdCampaign, AdDecision
 from mos.audit import service as audit
 from mos.connectors import ads as ad_rules
@@ -47,6 +47,7 @@ from mos.connectors.ratelimit import RateLimiter
 from mos.connectors.sdk import (
     AdBudget,
     AdCampaignRead,
+    AdGroupRead,
     Ads,
     AdsConnector,
     BudgetKind,
@@ -103,10 +104,11 @@ def _budget(c: AdCampaign) -> AdBudget:
     return AdBudget(cast("BudgetKind", c.budget_kind), c.budget_minor)
 
 
-def payload_of(c: AdCampaign, rules: Ads) -> dict[str, Any]:
-    """``ads.create_campaign`` in the product's own shape (``mos.connectors.ads``)."""
+def payload_of(c: AdCampaign, rules: Ads, parts: dict[str, Any] | None = None) -> dict[str, Any]:
+    """``ads.create_campaign`` in the product's own shape (``mos.connectors.ads``), with the
+    ad group and ad of ``groups.plan`` when given."""
     budget = _budget(c)
-    return {
+    return (parts or {}) | {
         "campaign_key": c.campaign_key,
         "name": c.name,
         "objective": c.objective,
@@ -187,6 +189,7 @@ async def _ask(
 ) -> ActionRequest:
     """A new gateway request for the launch, asked as the person who launched it."""
     c.launch_requests += 1
+    parts = await groups.plan(session, c, rules)
     submitted = await gateway.submit(
         session,
         person,
@@ -195,7 +198,7 @@ async def _ask(
             action_type=ACTION,
             department=DEPARTMENT,
             idempotency_key=attempt_key(c),
-            payload=payload_of(c, rules),
+            payload=payload_of(c, rules, parts),
             channel=c.channel,
             target_ref=target_of(c, account),
         ),
@@ -430,6 +433,41 @@ def _as_asked(c: AdCampaign, read: AdCampaignRead) -> bool:
     return read.status == "active" and read.budget == _budget(c)
 
 
+def groups_as_asked(payload: dict[str, Any], reads: tuple[AdGroupRead, ...]) -> bool:
+    """The launch's ad group and ad read back active, the group with its audience."""
+    group, ad = ad_rules.read_groups(payload)
+    if group is None:
+        return True
+    found = next((g for g in reads if g.tag == ad_rules.tag(group.key)), None)
+    if found is None or found.status != "active":
+        return False
+    if ad_rules.read_audience(found.audience) != group.audience:
+        return False
+    if ad is None:
+        return True
+    return any(x.tag == ad_rules.tag(ad.key) and x.status == "active" for x in found.ads)
+
+
+async def _record_groups(
+    session: AsyncSession,
+    ctx: OrgContext,
+    c: AdCampaign,
+    decision: AdDecision,
+    account: IntegrationAccount,
+    limiter: RateLimiter | None,
+    credentials: CredentialAccess | None,
+) -> None:
+    """Store the launched campaign's ad groups and ads as the platform reads them. A read
+    that fails leaves them for the next read (``groups.refresh``)."""
+    if c.status != "active":
+        return
+    try:
+        reads = await groups.read(session, ctx, c, account, limiter, credentials)
+    except ProblemError:
+        return
+    await groups.record(session, ctx, c, reads, decision.id)
+
+
 async def _settle_lost(
     session: AsyncSession,
     ctx: OrgContext,
@@ -470,6 +508,16 @@ async def _settle_lost(
         )
         return None
     verified = _as_asked(c, found)
+    asked = await session.get(ActionRequest, lost.action_request_id)
+    if verified and asked is not None and asked.payload.get("ad_group") is not None:
+        c.platform_ref = found.ref
+        try:
+            reads = await groups.read(session, ctx, c, account, limiter, credentials)
+        except ProblemError as problem:
+            if problem.status in (429, 503):
+                return LaunchAttempt("unknown", retry_after_seconds=wait_of(problem))
+            raise
+        verified = groups_as_asked(dict(asked.payload), reads)
     detail = "read back active as asked" if verified else "it does not read as asked"
     raw = json.dumps({"id": found.ref, "status": found.status}, sort_keys=True).encode()
     await execution.settle(
@@ -533,6 +581,7 @@ async def attempt(
             session, ctx, store, c, decision, account, rules, previous, limiter, credentials
         )
         if settled is not None:
+            await _record_groups(session, ctx, c, decision, account, limiter, credentials)
             return settled
         previous = await executed_of(session, decision.action_request_id)
     asked = await session.get(ActionRequest, decision.action_request_id)
@@ -603,6 +652,7 @@ async def attempt(
             bool(executed.verified),
             executed.verification_detail or "not verified",
         )
+        await _record_groups(session, ctx, c, decision, account, limiter, credentials)
         return state_of(c)
     if executed.status == "failed":
         error = executed.error or f"{rules.name} refused it"

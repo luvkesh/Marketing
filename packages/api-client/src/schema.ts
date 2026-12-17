@@ -3792,6 +3792,180 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/results-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Reports
+         * @description Newest period first.
+         */
+        get: operations["list_reports_api_v1_orgs__org_id__brands__brand_id__results_reports_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/results-reports/{report_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Report */
+        get: operations["get_report_api_v1_orgs__org_id__brands__brand_id__results_reports__report_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-task-kinds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Kinds */
+        get: operations["list_kinds_api_v1_orgs__org_id__brands__brand_id__scheduled_task_kinds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Tasks
+         * @description Newest first; removed tasks are left out.
+         */
+        get: operations["list_tasks_api_v1_orgs__org_id__brands__brand_id__scheduled_tasks_get"];
+        put?: never;
+        /**
+         * Create Task
+         * @description Runs as the caller, who needs the kind's permission (403 otherwise). At most
+         *     ``MAX_ACTIVE`` active tasks per brand (409 ``too_many_tasks``).
+         */
+        post: operations["create_task_api_v1_orgs__org_id__brands__brand_id__scheduled_tasks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-tasks/{task_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Task */
+        get: operations["get_task_api_v1_orgs__org_id__brands__brand_id__scheduled_tasks__task_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Remove Task
+         * @description It never runs again; its runs and reports stay.
+         */
+        delete: operations["remove_task_api_v1_orgs__org_id__brands__brand_id__scheduled_tasks__task_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-tasks/{task_id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pause Task */
+        post: operations["pause_task_api_v1_orgs__org_id__brands__brand_id__scheduled_tasks__task_id__pause_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-tasks/{task_id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resume Task
+         * @description From its next time after now. 409 while the person it runs as cannot do it.
+         */
+        post: operations["resume_task_api_v1_orgs__org_id__brands__brand_id__scheduled_tasks__task_id__resume_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-tasks/{task_id}/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run Task
+         * @description Runs it once now, as the person it runs as; its next time does not change.
+         */
+        post: operations["run_task_api_v1_orgs__org_id__brands__brand_id__scheduled_tasks__task_id__run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-tasks/{task_id}/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Runs */
+        get: operations["list_runs_api_v1_orgs__org_id__brands__brand_id__scheduled_tasks__task_id__runs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/search": {
         parameters: {
             query?: never;
@@ -14068,6 +14242,70 @@ export interface components {
              */
             note?: string | null;
         };
+        /** ResultsReportOut */
+        ResultsReportOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /**
+             * Data Realm
+             * @description Demo reports are badged and never mix with live.
+             */
+            data_realm: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kpis
+             * @description Each KPI as measurement computed it; unavailable values keep the reason.
+             */
+            kpis: components["schemas"]["MetricValue"][];
+            /**
+             * Period
+             * @enum {string}
+             */
+            period: "week" | "month";
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /**
+             * Provisional
+             * @description A source may still revise some of these numbers.
+             */
+            provisional: boolean;
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Summary */
+            summary: string;
+            /**
+             * Task Id
+             * Format: uuid
+             */
+            task_id: string;
+            /** Timezone */
+            timezone: string;
+            /** Title */
+            title: string;
+        };
         /** ResumeIn */
         ResumeIn: {
             /** Expected Version */
@@ -14281,6 +14519,321 @@ export interface components {
             updated_at: string;
             /** Version */
             version: number;
+        };
+        /** ScheduledTaskDetailOut */
+        ScheduledTaskDetailOut: {
+            /**
+             * Cadence
+             * @enum {string}
+             */
+            cadence: "daily" | "weekly" | "monthly";
+            /** Can Manage */
+            can_manage: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             * @description The person it runs as, with their permissions then.
+             */
+            created_by: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Day Of Month */
+            day_of_month: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "results_report" | "trend_check" | "research_question";
+            /** Kind Name */
+            kind_name: string;
+            /** Last Run At */
+            last_run_at: string | null;
+            /**
+             * Next Run At
+             * Format: date-time
+             * @description While paused: when it was next due.
+             */
+            next_run_at: string;
+            /** Params */
+            params: {
+                [key: string]: unknown;
+            };
+            /** Paused At */
+            paused_at: string | null;
+            /**
+             * Paused By
+             * @description None when the runner paused it.
+             */
+            paused_by: string | null;
+            /** Paused Reason */
+            paused_reason: string | null;
+            /** Permission */
+            permission: string;
+            /** Removed At */
+            removed_at: string | null;
+            /**
+             * Runs
+             * @description The most recent runs, newest first.
+             */
+            runs: components["schemas"]["ScheduledTaskRunOut"][];
+            /**
+             * Schedule
+             * @description When it runs, in words.
+             */
+            schedule: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused";
+            /**
+             * Time Of Day
+             * Format: time
+             */
+            time_of_day: string;
+            /** Timezone */
+            timezone: string;
+            /** Title */
+            title: string;
+            /** Weekday */
+            weekday: number | null;
+        };
+        /** ScheduledTaskIn */
+        ScheduledTaskIn: {
+            /**
+             * Cadence
+             * @enum {string}
+             */
+            cadence: "daily" | "weekly" | "monthly";
+            /**
+             * Day Of Month
+             * @description Monthly only.
+             */
+            day_of_month?: number | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "results_report" | "trend_check" | "research_question";
+            /**
+             * Params
+             * @description As the kind's params_schema describes.
+             */
+            params?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Realm
+             * @description Default: the organization's. Demo never mixes with live.
+             */
+            realm?: ("live" | "demo" | "test") | null;
+            /**
+             * Time Of Day
+             * Format: time
+             * @description Wall-clock time in the time zone, e.g. 09:00.
+             */
+            time_of_day: string;
+            /**
+             * Timezone
+             * @description IANA name; default: the brand's time zone.
+             */
+            timezone?: string | null;
+            /** Title */
+            title?: string | null;
+            /**
+             * Weekday
+             * @description Weekly only: 1 = Monday ... 7 = Sunday.
+             */
+            weekday?: number | null;
+        };
+        /** ScheduledTaskKindOut */
+        ScheduledTaskKindOut: {
+            /**
+             * Can Manage
+             * @description Whether the caller may set one up for this brand.
+             */
+            can_manage: boolean;
+            /**
+             * Department
+             * @description A pause of this department stops its runs.
+             */
+            department: string;
+            /** Description */
+            description: string;
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "results_report" | "trend_check" | "research_question";
+            /** Name */
+            name: string;
+            /** Params Schema */
+            params_schema: {
+                [key: string]: unknown;
+            };
+            /**
+             * Permission
+             * @description Needed to set one up, and by the person it runs as.
+             */
+            permission: string;
+        };
+        /** ScheduledTaskOut */
+        ScheduledTaskOut: {
+            /**
+             * Cadence
+             * @enum {string}
+             */
+            cadence: "daily" | "weekly" | "monthly";
+            /** Can Manage */
+            can_manage: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             * @description The person it runs as, with their permissions then.
+             */
+            created_by: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Day Of Month */
+            day_of_month: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "results_report" | "trend_check" | "research_question";
+            /** Kind Name */
+            kind_name: string;
+            /** Last Run At */
+            last_run_at: string | null;
+            /**
+             * Next Run At
+             * Format: date-time
+             * @description While paused: when it was next due.
+             */
+            next_run_at: string;
+            /** Params */
+            params: {
+                [key: string]: unknown;
+            };
+            /** Paused At */
+            paused_at: string | null;
+            /**
+             * Paused By
+             * @description None when the runner paused it.
+             */
+            paused_by: string | null;
+            /** Paused Reason */
+            paused_reason: string | null;
+            /** Permission */
+            permission: string;
+            /** Removed At */
+            removed_at: string | null;
+            /**
+             * Schedule
+             * @description When it runs, in words.
+             */
+            schedule: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused";
+            /**
+             * Time Of Day
+             * Format: time
+             */
+            time_of_day: string;
+            /** Timezone */
+            timezone: string;
+            /** Title */
+            title: string;
+            /** Weekday */
+            weekday: number | null;
+        };
+        /** ScheduledTaskPauseIn */
+        ScheduledTaskPauseIn: {
+            /** Reason */
+            reason: string;
+        };
+        /** ScheduledTaskRunOut */
+        ScheduledTaskRunOut: {
+            /**
+             * As User Id
+             * Format: uuid
+             */
+            as_user_id: string;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Reason
+             * @description Why it was skipped or failed.
+             */
+            reason: string | null;
+            /** Reason Code */
+            reason_code: string | null;
+            /**
+             * Result
+             * @description What it did, in a plain sentence.
+             */
+            result: string | null;
+            /** Result Data */
+            result_data: {
+                [key: string]: unknown;
+            };
+            /** Result Ref Id */
+            result_ref_id: string | null;
+            /**
+             * Result Ref Type
+             * @description What it made: results_report, ...
+             */
+            result_ref_type: string | null;
+            /**
+             * Scheduled For
+             * Format: date-time
+             */
+            scheduled_for: string;
+            /** Started At */
+            started_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "succeeded" | "failed" | "skipped";
+            /**
+             * Task Id
+             * Format: uuid
+             */
+            task_id: string;
+            /**
+             * Trigger
+             * @enum {string}
+             */
+            trigger: "schedule" | "manual";
         };
         /**
          * Scope
@@ -26185,6 +26738,380 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SnapshotOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_reports_api_v1_orgs__org_id__brands__brand_id__results_reports_get: {
+        parameters: {
+            query?: {
+                task_id?: string | null;
+                realm?: ("live" | "demo" | "test") | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultsReportOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_report_api_v1_orgs__org_id__brands__brand_id__results_reports__report_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultsReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_kinds_api_v1_orgs__org_id__brands__brand_id__scheduled_task_kinds_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduledTaskKindOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_tasks_api_v1_orgs__org_id__brands__brand_id__scheduled_tasks_get: {
+        parameters: {
+            query?: {
+                status?: ("active" | "paused") | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduledTaskOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_task_api_v1_orgs__org_id__brands__brand_id__scheduled_tasks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduledTaskIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduledTaskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_task_api_v1_orgs__org_id__brands__brand_id__scheduled_tasks__task_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduledTaskDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_task_api_v1_orgs__org_id__brands__brand_id__scheduled_tasks__task_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pause_task_api_v1_orgs__org_id__brands__brand_id__scheduled_tasks__task_id__pause_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduledTaskPauseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduledTaskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_task_api_v1_orgs__org_id__brands__brand_id__scheduled_tasks__task_id__resume_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduledTaskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_task_api_v1_orgs__org_id__brands__brand_id__scheduled_tasks__task_id__run_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduledTaskRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_runs_api_v1_orgs__org_id__brands__brand_id__scheduled_tasks__task_id__runs_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                task_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduledTaskRunOut"][];
                 };
             };
             /** @description Validation Error */

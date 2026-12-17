@@ -83,6 +83,12 @@ export const NAV: readonly NavItem[] = [
     group: "reach",
     aliases: ["community", "replies", "inbox", "social"],
   },
+  {
+    segment: "conversations",
+    label: "Community threads",
+    group: "reach",
+    aliases: ["threads", "reddit", "discord", "forums"],
+  },
   { segment: "email", label: "Email", group: "reach", aliases: ["newsletter", "campaign email"] },
   { segment: "whatsapp", label: "WhatsApp", group: "reach", aliases: ["broadcast", "templates"] },
   { segment: "ads", label: "Ads", group: "reach", aliases: ["google ads", "meta ads", "paid"] },

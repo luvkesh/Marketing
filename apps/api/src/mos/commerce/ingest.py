@@ -20,7 +20,7 @@ import hashlib
 import json
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Literal
 from uuid import UUID
 
@@ -213,7 +213,7 @@ async def _order(
     customer_ref = await refs.ref(item.customer)
     content = _hash(
         {
-            "ordered_at": ordered_at.isoformat(),
+            "ordered_at": ordered_at.astimezone(UTC).isoformat(),
             "currency": currency,
             "value": value,
             "margin": margin,
@@ -323,7 +323,7 @@ async def _conversion(
     content = _hash(
         {
             "name": name,
-            "occurred_at": occurred_at.isoformat(),
+            "occurred_at": occurred_at.astimezone(UTC).isoformat(),
             "value": value,
             "currency": currency,
             "customer": customer_ref,

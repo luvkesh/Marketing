@@ -9,7 +9,7 @@ they were locked. Expand only; rows are never deleted by the app (an arm only wh
 experiment is a draft).
 
 Revision ID: 0114
-Revises: 0108
+Revises: 0113
 """
 
 import sqlalchemy as sa
@@ -19,7 +19,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0114"
-down_revision = "0108"
+down_revision = "0113"
 branch_labels = None
 depends_on = None
 

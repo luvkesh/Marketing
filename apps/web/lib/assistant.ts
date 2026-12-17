@@ -158,8 +158,9 @@ export function destinationLink(base: string, destination: Destination): PageLin
   return link(base, destination.path, pageLabel(destination.key));
 }
 
-/** The page that shows what a confirmed request made. */
+/** The page that shows what a confirmed request made (none when no page shows it yet). */
 export function resultLink(base: string, result: ProposalResult): PageLink | null {
+  if (result.path === null) return null;
   return link(base, result.path, pageLabel(keyOfPath(result.path)));
 }
 

@@ -101,6 +101,7 @@ describe("assistant: where a reply points", () => {
       label: "Monthly plans",
     });
     expect(resultLink(base, { kind: "trend_detection", id: null, path: "opportunities" })?.label).toBe("Ideas");
+    expect(resultLink(base, { kind: "scheduled_task", id: record, path: null })).toBeNull();
     expect(pageLabel("nowhere")).toBe("the page");
   });
 

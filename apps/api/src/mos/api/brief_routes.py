@@ -10,11 +10,12 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict, Field
 
-from mos.api.deps import BrandScope, Maker, brand_scope
+from mos.api.deps import BrandScope, Maker, Store, brand_scope
 from mos.brand.models import ApprovedClaim
 from mos.core.db import tenant_session
 from mos.creative import briefs as svc
 from mos.creative.models import MAX_BRIEF_CLAIMS, MAX_KEY_MESSAGES, ContentBrief
+from mos.website import trend_flow
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["briefs"])
 Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
@@ -162,7 +163,9 @@ async def edit_brief(brief_id: UUID, body: BriefPatch, s: Write, maker: Maker) -
 
 
 @router.post("/briefs/{brief_id}/status", response_model=BriefOut)
-async def move_brief(brief_id: UUID, body: BriefMoveIn, s: Read, maker: Maker) -> BriefOut:
+async def move_brief(
+    brief_id: UUID, body: BriefMoveIn, s: Read, maker: Maker, store: Store
+) -> BriefOut:
     """Send for review (``creative.write``; needs a key message and usable claims), take
     back to draft, approve or reject (``content.approve``, a person other than the author
     and the submitter; rejecting needs a note). Approving supersedes the entry's earlier
@@ -177,5 +180,8 @@ async def move_brief(brief_id: UUID, body: BriefMoveIn, s: Read, maker: Maker) -
             note=body.note,
             now=datetime.now(UTC),
         )
+        if brief.status == "approved":
+            # A trend page goes on by itself after each approval (backlog 6.9.3).
+            await trend_flow.after_approval(session, store, s.brand_id, brief.calendar_entry_id)
         await session.refresh(brief)
         return _out(brief, await svc.claims_of(session, [brief]))

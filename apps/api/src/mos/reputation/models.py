@@ -5,7 +5,7 @@
   (1 to 5), text, the reviewer's public name, when, the brand's reply as the platform shows
   it, flags set in code (``complaint``, ``urgent``, ``needs_reply``), and what the brand did
   (``new``, ``replied``, ``dismissed``).
-- ``review_reply``: the brand's reply to one review, sent as ``reviews.reply`` through the
+- ``review_reply``: the brand's reply to one review, sent as ``community.review_reply`` through the
   Action Gateway as the person who asked for it, verified by the platform's read.
 """
 

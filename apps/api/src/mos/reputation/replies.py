@@ -1,7 +1,7 @@
 """The brand's replies to reviews (growth backlog G.2.4).
 
 A person writes a reply (or edits a suggested one) and asks for it to be sent. It goes out
-only as a ``reviews.reply`` action through the Action Gateway, asked as that person with
+only as a ``community.review_reply`` action through the Action Gateway, asked as that person with
 their permissions when it is sent: a pause or a policy rule stops it, a rule that needs an
 approval holds it. The reply workflow has the connector worker send it with a single-use
 execution token, and it counts as sent only once the platform's read returns it. Each
@@ -44,7 +44,7 @@ from mos.reputation.models import (
 )
 from mos.reputation.service import routine
 
-ACTION = "reviews.reply"
+ACTION = "community.review_reply"
 DEPARTMENT = "community"
 RATE_LIMIT_FLOOR = 30.0
 # The longest reply per channel where the platform's docs state it.

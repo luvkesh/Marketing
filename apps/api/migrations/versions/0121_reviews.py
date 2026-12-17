@@ -2,8 +2,7 @@
 
 ``review`` and ``review_reply`` (growth backlog EG.2): reviews of the brand's business
 listing and apps read by a connected account's sync, with flags set in code, and the
-brand's replies sent as ``reviews.reply`` through the Action Gateway. Also joins main's two
-heads (0109 and 0114).
+brand's replies sent as ``community.review_reply`` through the Action Gateway.
 
 Revision ID: 0121
 Revises: 0116

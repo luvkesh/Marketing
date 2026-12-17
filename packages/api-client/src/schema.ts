@@ -4450,7 +4450,7 @@ export interface paths {
         /**
          * Reply To Review
          * @description Queue a person's reply. The review reply workflow asks the Action Gateway for
-         *     ``reviews.reply`` as this person and sends it through the connector worker; it is
+         *     ``community.review_reply`` as this person and sends it through the connector worker; it is
          *     ``sent`` only once the platform's read returns it.
          */
         post: operations["reply_to_review_api_v1_orgs__org_id__brands__brand_id__reviews__review_id__replies_post"];

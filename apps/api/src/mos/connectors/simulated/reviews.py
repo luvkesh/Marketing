@@ -33,7 +33,7 @@ from mos.connectors.sdk import (
 )
 
 REVIEWS = "reviews"
-REPLY = "reviews.reply"
+REPLY = "community.review_reply"
 MAX_WINDOW_DAYS = 90
 TEXTS = {
     5: ("Great service, booking was quick.", "Loved it, will use again!", "Very helpful staff."),

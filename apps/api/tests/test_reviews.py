@@ -1,6 +1,6 @@
 """Reviews and reputation (growth backlog EG.2): reviews come in by a connected account's
 sync, kept once, flagged in code; numbers per channel are computed from them (none is
-unavailable, never zero); a reply goes out only as ``reviews.reply`` through the Action
+unavailable, never zero); a reply goes out only as ``community.review_reply`` through the Action
 Gateway as the person who wrote it, once, verified; another organization sees nothing."""
 
 from collections.abc import AsyncIterator
@@ -140,7 +140,7 @@ async def test_a_reply_goes_out_through_the_gateway_once(
     async with tenant_session(ctx, test_db.app_maker) as session:
         asked = list(
             await session.scalars(
-                select(ActionRequest).where(ActionRequest.action_type == "reviews.reply")
+                select(ActionRequest).where(ActionRequest.action_type == "community.review_reply")
             )
         )
         events = list(

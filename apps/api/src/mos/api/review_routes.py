@@ -168,7 +168,7 @@ async def reply_to_review(
     review_id: UUID, body: ReviewReplyIn, response: Response, s: Respond, maker: Maker
 ) -> Any:
     """Queue a person's reply. The review reply workflow asks the Action Gateway for
-    ``reviews.reply`` as this person and sends it through the connector worker; it is
+    ``community.review_reply`` as this person and sends it through the connector worker; it is
     ``sent`` only once the platform's read returns it."""
     async with tenant_session(s.ctx, maker) as session:
         done = await replies.request(

@@ -243,3 +243,8 @@ Engagement is a score and a comment count. What a live reader needs from the own
 each twin's `needs`: Reddit's approval of the brand's app; the brand's Discord app with the
 Message Content intent, installed by each server; an optional Stack Exchange key; a web
 search API (OD-04).
+
+Hacker News stays a twin for now: its search API's documentation page
+(https://hn.algolia.com/api, tried 2026-12-17) renders only with JavaScript and the host is
+not reachable from the build environment, so no live reader was written from second-hand
+summaries. To build it, read that page and record the endpoints and fields here.

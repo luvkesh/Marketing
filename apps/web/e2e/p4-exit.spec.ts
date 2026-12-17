@@ -107,7 +107,7 @@ test("P4 exit: brief to master content to three adaptations with assets, through
   for (const name of ["Instagram post v2", "LinkedIn post v1", "X post v1"]) {
     await expect(made.filter({ hasText: name }).getByText("approved")).toBeVisible();
   }
-  await expect(made.filter({ hasText: "Instagram post v1" }).getByText("superseded")).toBeVisible();
+  await expect(made.filter({ hasText: "Instagram post v1" }).getByText("Replaced")).toBeVisible();
 
   // The image: how it was made, its cost and model, its licence and its QA history.
   await owner.goto(assetsUrl);

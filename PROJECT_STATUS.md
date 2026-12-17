@@ -12,6 +12,11 @@ Last updated: 2026-12-17 · Current phase: **P7 Paid & commercial (planned 2026-
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P6 PR "What became of the brand's replies in other communities" (backlog 6.8.5, part 1, on twins).
+  - The Reddit and Discord posting twins read `reply_metrics` (lifetime numbers of each reply the account made: Reddit its score and the answers to it, Discord its reactions as the score); connecting one now makes its data source. Measurement stores them as observations of entity `community_reply` (only measurement writes them).
+  - KPIs `reply_score@1` and `reply_answers@1` (measured, not summed across channels). `GET /external-replies/{id}/numbers` gives each as a `MetricValue` with the observations, the stored platform responses and the data source; before a read, for what a platform does not report (Discord answers) and for replies a person posted, unavailable with the reason, never 0. `measurement.posts.post_metrics` takes the entity and KPIs.
+  - Verified: `tests/test_community_reply_numbers.py` (3), KPI registry, connector conformance and post-metrics suites.
+  - Not done: referral visits from UTM-tagged links where links are allowed (needs GA4 sessions by `utm_content`; links are not tagged yet).
 - P6 PR "Replies in other communities, through the Action Gateway" (backlog 6.8.4, on twins).
   - New action type `community.external_reply` (department community, `actions.execute`, public-facing, runs alone only when routine, at L5 too). The gateway takes the submitting module's refusals from the target's own rules (`Facts.refusals`, `submit(refusals=...)`), checked after authority and before autonomy, so they refuse at every level; AUTONOMY_POLICY.md and the matrix tests cover it.
   - `community_external_reply` (migration 0098) and `mos.community.external`: a person approves a draft that passed QA and that they did not write or edit (403 `own_draft`). Where the platform's API allows posting (twins `simulated_reddit`, `simulated_discord` in the connector registry), it is posted as that person through the gateway and the connector worker, attempt by attempt (`external-reply:<id>:<n>`), counted posted only when read back, once (the twin finds a reply by its id). A thread is answered once (partial unique index, 409 `thread_answered`).

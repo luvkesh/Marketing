@@ -37,6 +37,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
+from mos.core.storage import ObjectStore
 from mos.creative import adaptation_production, briefs, production
 from mos.creative.models import (
     OPEN_PRODUCTION,
@@ -451,7 +452,9 @@ async def progress(session: AsyncSession, page: TrendPage) -> Progress:
     return at(stage, change.reason if change is not None and stage == "going_live" else None)
 
 
-async def proceed(session: AsyncSession, ctx: OrgContext, page: TrendPage) -> Progress:
+async def proceed(
+    session: AsyncSession, ctx: OrgContext, store: ObjectStore, page: TrendPage
+) -> Progress:
     """Does the next step that needs no decision (see the module docstring), as ``ctx``."""
     _person(ctx)
     now = datetime.now(UTC)
@@ -486,7 +489,7 @@ async def proceed(session: AsyncSession, ctx: OrgContext, page: TrendPage) -> Pr
         change = current.change
         if stage != "page_draft" or change is None:
             change = await from_content.draft(session, ctx, site, current.post.id)
-        await changes.submit(session, ctx, site, change.id)
+        await changes.submit(session, ctx, store, site, change.id)
     elif stage == "page_approved":
         assert site is not None  # noqa: S101 (its stage)
         assert current.change is not None  # noqa: S101 (its stage)

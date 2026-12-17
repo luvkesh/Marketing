@@ -10,7 +10,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
-from mos.api.deps import BrandScope, Maker, brand_scope
+from mos.api.deps import BrandScope, Maker, Store, brand_scope
 from mos.core.db import tenant_session
 from mos.website import trend_flow
 
@@ -139,9 +139,11 @@ async def get_trend_page(opportunity_id: UUID, s: Read, maker: Maker) -> TrendPa
 
 
 @router.post("/opportunities/{opportunity_id}/trend-page/proceed", response_model=TrendPageOut)
-async def proceed_trend_page(opportunity_id: UUID, s: Write, maker: Maker) -> TrendPageOut:
+async def proceed_trend_page(
+    opportunity_id: UUID, s: Write, maker: Maker, store: Store
+) -> TrendPageOut:
     """Does the next step that needs no decision, as the person asking (409 ``waiting``
     while a person has to decide or a writer is at work)."""
     async with tenant_session(s.ctx, maker) as session:
         page = await trend_flow.get(session, s.brand_id, opportunity_id)
-        return trend_page_out(await trend_flow.proceed(session, s.ctx, page))
+        return trend_page_out(await trend_flow.proceed(session, s.ctx, store, page))

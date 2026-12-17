@@ -24,6 +24,7 @@ from tests.test_master_content import move as move_master
 from tests.test_master_content import written
 from tests.test_search_query_reports import synced
 from tests.test_site_publishing import send, site_at
+from tests.test_trend_pages import outcomes, site_read
 from tests.test_trends import weeks
 
 pytestmark = pytest.mark.integration
@@ -146,10 +147,33 @@ async def test_a_trend_becomes_a_live_page_step_by_step(
     assert (await shown(t, opportunity))["stage"] == "post_review"
     assert (await move_post(t, "approver", r.json(), "approved")).status_code == 200
 
-    # The page is drafted and sent for review: its checks run; another person approves.
+    # The page is drafted and sent for review: its checks run, the trend page's too (the
+    # site was not read, so repeats cannot be ruled out); another person approves.
+    assert (await shown(t, opportunity))["stage"] == "page_to_draft"
+    assert await stage_after(t, opportunity) == "page_checks_failed"
+    unread = await shown(t, opportunity)
+    failed = await t.made(
+        "viewer", "GET", f"/sites/{site['id']}/changes/{unread['site_change_id']}", None
+    )
+    assert outcomes(failed)["not_near_duplicate"][0] == "failed"
+    assert problem(await proceed(t, opportunity)) == (409, "waiting")
+    other = f"https://{site['domain']}/blog/goa"
+    await site_read(t, test_db, s3_store, site["domain"], {other: "Goa beaches in the winter."})
+    r = await adapt(t, master, channel="website", format="blog_post", copy=copy)
+    assert r.status_code == 201, r.text
+    assert (await move_post(t, "marketer", r.json(), "in_qa")).status_code == 200
+    assert (await move_post(t, "approver", r.json(), "approved")).status_code == 200
     assert (await shown(t, opportunity))["stage"] == "page_to_draft"
     assert await stage_after(t, opportunity) == "page_review"
     page = await shown(t, opportunity)
+    checked = await t.made(
+        "viewer", "GET", f"/sites/{site['id']}/changes/{page['site_change_id']}", None
+    )
+    assert {k: v[0] for k, v in outcomes(checked).items()} == {
+        "not_near_duplicate": "passed",
+        "not_cannibalizing": "passed",
+        "trend_quota": "passed",
+    }
     assert (page["site_change_status"], page["path"]) == (
         "in_review",
         "/blog/kedarnath-by-helicopter",

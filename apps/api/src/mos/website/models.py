@@ -102,6 +102,7 @@ class Site(IdMixin, TimestampMixin, Base):
         CheckConstraint("status IN ('active', 'archived')", name="status_valid"),
         CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
         CheckConstraint("base_url LIKE 'https://%'", name="https_only"),
+        CheckConstraint("indexnow_key ~ '^[A-Za-z0-9-]{8,128}$'", name="indexnow_key_valid"),
         CheckConstraint(
             "(mode = 'cms') = (integration_account_id IS NOT NULL AND platform IS NOT NULL"
             " AND domain_verified_at IS NOT NULL)",
@@ -150,6 +151,10 @@ class Site(IdMixin, TimestampMixin, Base):
     page_account_ids: Mapped[list[str]] = mapped_column(
         JSONB, default=list, server_default=text("'[]'::jsonb")
     )
+    # The site's IndexNow key (backlog 6.9.4), made when a new page is first notified. It is
+    # public by design (the site serves it at /<key>.txt), so it is kept here, not in the
+    # vault.
+    indexnow_key: Mapped[str | None] = mapped_column(String(128))
 
 
 class SiteZone(IdMixin, TimestampMixin, Base):
@@ -345,6 +350,52 @@ class SiteChange(IdMixin, TimestampMixin, Base):
     reason: Mapped[str | None] = mapped_column(String(1000))
     # A new page drafted from an approved website adaptation (6.4.1), or None.
     adaptation_id: Mapped[UUID | None]
+
+
+# What became of each step that makes a new page found at once (backlog 6.9.4).
+FOLLOW_UP_STEPS = ("sitemap", "llms_txt", "search_console", "indexnow")
+# done: the step happened and was verified. failed: tried, not done (the reason says why).
+# skipped: not tried (nothing to do it with, or a zone covers it). held: the gateway did not
+# allow it to run now (refused, or a policy rule asked for an approval).
+FOLLOW_UP_OUTCOMES = ("done", "failed", "skipped", "held")
+
+
+class SiteChangeFollowUp(IdMixin, Base):
+    """One step after a new page was published and verified: its sitemap listing, its line
+    in llms.txt, the Search Console sitemap resubmission (one per linked account) and the
+    IndexNow notification. A step that fails never undoes the page. Written once."""
+
+    __tablename__ = "site_change_follow_up"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "site_change_id"],
+            ["site_change.organization_id", "site_change.brand_id", "site_change.id"],
+            ondelete="CASCADE",
+        ),
+        CheckConstraint(
+            "step IN ('sitemap', 'llms_txt', 'search_console', 'indexnow')", name="step_valid"
+        ),
+        CheckConstraint("outcome IN ('done', 'failed', 'skipped', 'held')", name="outcome_valid"),
+        Index(
+            "uq_site_change_follow_up_step",
+            "site_change_id",
+            "step",
+            text("coalesce(integration_account_id, '00000000-0000-0000-0000-000000000000')"),
+            unique=True,
+        ),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    site_change_id: Mapped[UUID]
+    step: Mapped[str] = mapped_column(String(20))
+    # The account it went through (Search Console per linked account; the CMS for IndexNow).
+    integration_account_id: Mapped[UUID | None] = mapped_column(Uuid)
+    outcome: Mapped[str] = mapped_column(String(10))
+    detail: Mapped[str] = mapped_column(String(1000))
+    action_request_id: Mapped[UUID | None] = mapped_column(Uuid)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class SiteAudit(IdMixin, Base):

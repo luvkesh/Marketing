@@ -13,6 +13,7 @@ from temporalio.exceptions import ActivityError, ApplicationError, ChildWorkflow
 with workflow.unsafe.imports_passed_through():
     from mos.orchestration.activities import (
         AGENT_ATTEMPTS,
+        TURN_ATTEMPTS,
         AccountSyncActivities,
         AdaptationProductionActivities,
         AdCampaignActivities,
@@ -22,6 +23,8 @@ with workflow.unsafe.imports_passed_through():
         AdOutcomesActivities,
         AgentActivities,
         ApprovalActivities,
+        AssistantActivities,
+        AssistantTurnActivities,
         AuditActivities,
         BudgetStopActivities,
         CampaignPauseActivities,
@@ -85,6 +88,9 @@ with workflow.unsafe.imports_passed_through():
         AgentTaskRequest,
         ApprovalOutcome,
         ApprovalWaitRequest,
+        AssistantTurnReport,
+        AssistantTurnRunRequest,
+        AssistantTurnStep,
         AuditVerifyReport,
         BudgetStopRequest,
         CampaignPauseReport,
@@ -901,6 +907,48 @@ class ResearchQuestionWorkflow:
             )
         return ResearchQuestionReport(
             question_id=request.question_id, status=step.status, reason=step.reason
+        )
+
+
+# A person waits for the answer: short waits between attempts (the activity sets its own
+# while the model is unavailable, and fails the reply on the last one).
+TURN_RETRY = RetryPolicy(
+    initial_interval=timedelta(seconds=2),
+    backoff_coefficient=2.0,
+    maximum_interval=timedelta(seconds=30),
+    maximum_attempts=TURN_ATTEMPTS,
+)
+TURN_FAILED = "turn_failed"
+
+
+@workflow.defn(name="AssistantTurn")
+class AssistantTurnWorkflow:
+    """Answers one person's message in the assistant (assistant_turn.py), started by the
+    outbox relay under ``request.workflow_id``: the assistant reads with its tools and
+    answers; code checks the reply before the person sees it. A step that fails fails the
+    reply with a plain reason, so the person can write again."""
+
+    @workflow.run
+    async def run(self, request: AssistantTurnRunRequest) -> AssistantTurnReport:
+        try:
+            step: AssistantTurnStep = await workflow.execute_activity_method(
+                AssistantActivities.run_turn,
+                request,
+                task_queue=sibling(workflow.info().task_queue, "agents"),
+                # A tool loop makes up to 12 model calls.
+                start_to_close_timeout=timedelta(minutes=10),
+                heartbeat_timeout=timedelta(seconds=request.heartbeat_seconds),
+                retry_policy=TURN_RETRY,
+            )
+        except ActivityError:
+            step = await workflow.execute_activity_method(
+                AssistantTurnActivities.fail,
+                args=[request, TURN_FAILED],
+                start_to_close_timeout=DB_TIMEOUT,
+                retry_policy=DB_RETRY,
+            )
+        return AssistantTurnReport(
+            message_id=request.message_id, status=step.status, reason=step.reason
         )
 
 

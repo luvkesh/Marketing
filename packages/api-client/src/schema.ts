@@ -909,6 +909,65 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/assistant/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Conversations
+         * @description The caller's own, latest message first.
+         */
+        get: operations["list_conversations_api_v1_orgs__org_id__brands__brand_id__assistant_conversations_get"];
+        put?: never;
+        /** Start Conversation */
+        post: operations["start_conversation_api_v1_orgs__org_id__brands__brand_id__assistant_conversations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/assistant/conversations/{conversation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Conversation */
+        get: operations["get_conversation_api_v1_orgs__org_id__brands__brand_id__assistant_conversations__conversation_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/assistant/conversations/{conversation_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Message
+         * @description 409 ``turn_in_progress`` while the last message waits for its answer, 409
+         *     ``conversation_full``, 429 ``daily_limit``.
+         */
+        post: operations["post_message_api_v1_orgs__org_id__brands__brand_id__assistant_conversations__conversation_id__messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/audiences": {
         parameters: {
             query?: never;
@@ -3905,6 +3964,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/follow-ups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Site Change Follow Ups
+         * @description What followed a new page's publishing (backlog 6.9.4), oldest first.
+         */
+        get: operations["list_site_change_follow_ups_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__follow_ups_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/sites/{site_id}/changes/{change_id}/numbers": {
         parameters: {
             query?: never;
@@ -5114,6 +5193,28 @@ export interface paths {
          *     recent sign-in with a second factor (MFA step-up).
          */
         put: operations["set_autonomy_api_v1_orgs__org_id__governance_autonomy_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/governance/autonomy/demotions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Demotions
+         * @description Automatic one-level demotions, newest first (at most 100): each incident, what it
+         *     rests on and what it lowered (AUTONOMY_POLICY.md §7). Members limited to some brands
+         *     see those brands' only.
+         */
+        get: operations["list_demotions_api_v1_orgs__org_id__governance_autonomy_demotions_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -6751,9 +6852,15 @@ export interface components {
             reason: string | null;
             /**
              * Set By
-             * Format: uuid
+             * @description The person who set it; null when set by the system.
              */
-            set_by: string;
+            set_by: string | null;
+            /**
+             * Set By Type
+             * @description system: lowered automatically after an incident (AUTONOMY_POLICY.md §7).
+             * @enum {string}
+             */
+            set_by_type: "user" | "system";
         };
         /** AutonomyOverview */
         AutonomyOverview: {
@@ -8778,6 +8885,70 @@ export interface components {
             /** Verified At */
             verified_at: string | null;
         };
+        /** ConversationDetailOut */
+        ConversationDetailOut: {
+            /**
+             * Brand Id
+             * Format: uuid
+             */
+            brand_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Data Realm
+             * @description demo: the organization's data is simulated.
+             */
+            data_realm: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Message At */
+            last_message_at: string | null;
+            /** Messages */
+            messages: components["schemas"]["MessageOut"][];
+            /** Title */
+            title: string;
+        };
+        /** ConversationIn */
+        ConversationIn: {
+            /**
+             * Title
+             * @description Otherwise the first message names it.
+             */
+            title?: string | null;
+        };
+        /** ConversationOut */
+        ConversationOut: {
+            /**
+             * Brand Id
+             * Format: uuid
+             */
+            brand_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Data Realm
+             * @description demo: the organization's data is simulated.
+             */
+            data_realm: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Message At */
+            last_message_at: string | null;
+            /** Title */
+            title: string;
+        };
         /**
          * CostAbove
          * @description The estimated cost is above an amount. A cost in another currency matches, and so
@@ -8953,6 +9124,61 @@ export interface components {
             /** Reason */
             reason?: string | null;
         };
+        /** DemotionChangeOut */
+        DemotionChangeOut: {
+            /** Action Type */
+            action_type: string;
+            /** After */
+            after: number;
+            /** Before */
+            before: number;
+            /** Channel */
+            channel: string | null;
+            /** Department */
+            department: string;
+            /**
+             * Setting Id
+             * Format: uuid
+             */
+            setting_id: string;
+        };
+        /** DemotionOut */
+        DemotionOut: {
+            /**
+             * Brand Id
+             * Format: uuid
+             */
+            brand_id: string;
+            /**
+             * Changes
+             * @description One per place lowered; empty when every place was already at L1.
+             */
+            changes: components["schemas"]["DemotionChangeOut"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Evidence */
+            evidence: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Trigger Kind
+             * @enum {string}
+             */
+            trigger_kind: "policy_incident" | "spend_discrepancy" | "negative_outcomes" | "integration_anomaly";
+            /**
+             * Trigger Ref
+             * @description The incident, as <entity>:<id>.
+             */
+            trigger_ref: string;
+        };
         /** DepartmentOut */
         DepartmentOut: {
             /** Agents */
@@ -8976,6 +9202,28 @@ export interface components {
              * @enum {string}
              */
             status: "ok" | "failing";
+        };
+        /** DestinationOut */
+        DestinationOut: {
+            /**
+             * Key
+             * @description A page of the app, as in the navigation.
+             */
+            key: string;
+            /**
+             * Path
+             * @description Under /o/{org}/b/{brand}/.
+             */
+            path: string;
+            /**
+             * Prefill
+             * @description For a setting the person changes on its page.
+             */
+            prefill?: {
+                [key: string]: unknown;
+            } | null;
+            /** Record Id */
+            record_id: string | null;
         };
         /** DetectIn */
         DetectIn: {
@@ -9124,6 +9372,18 @@ export interface components {
         DraftOut: {
             campaign: components["schemas"]["AdCampaignOut"];
             launch: components["schemas"]["AdDecisionOut"];
+        };
+        /** DroppedOut */
+        DroppedOut: {
+            /** Key */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "destination" | "proposal" | "source_ref";
+            /** Reason */
+            reason: string;
         };
         /** EmailCampaignIn */
         EmailCampaignIn: {
@@ -9635,6 +9895,37 @@ export interface components {
             field: string;
             /** Rule */
             rule: string;
+        };
+        /** FollowUpOut */
+        FollowUpOut: {
+            /** Action Request Id */
+            action_request_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Detail */
+            detail: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Integration Account Id */
+            integration_account_id: string | null;
+            /**
+             * Outcome
+             * @description held: the Action Gateway refused it or wanted an approval, so it was not sent. A step that is not done never takes the page down.
+             * @enum {string}
+             */
+            outcome: "done" | "failed" | "skipped" | "held";
+            /**
+             * Step
+             * @description sitemap: the CMS's sitemap lists the page; llms_txt: its line in llms.txt; search_console: the sitemap resubmitted; indexnow: IndexNow told.
+             * @enum {string}
+             */
+            step: "sitemap" | "llms_txt" | "search_console" | "indexnow";
         };
         /**
          * FormatLimits
@@ -10361,6 +10652,68 @@ export interface components {
              * @enum {string}
              */
             role: "owner" | "admin" | "marketer" | "approver" | "analyst" | "viewer";
+        };
+        /** MessageIn */
+        MessageIn: {
+            /**
+             * Page
+             * @description The page path the person is on, such as budgets or website/<site id>.
+             */
+            page?: string | null;
+            /** Text */
+            text: string;
+        };
+        /** MessageOut */
+        MessageOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            destination: components["schemas"]["DestinationOut"] | null;
+            /**
+             * Dropped
+             * @description What the checks took out of the reply.
+             */
+            dropped: components["schemas"]["DroppedOut"][];
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Page
+             * @description The page the person was on.
+             */
+            page: string | null;
+            /** Proposals */
+            proposals: components["schemas"]["ProposalOut"][];
+            /**
+             * Reason
+             * @description Why a reply was held or failed.
+             */
+            reason: string | null;
+            /** Reply To Id */
+            reply_to_id: string | null;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "person" | "assistant";
+            /** Source Refs */
+            source_refs: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "sent" | "pending" | "answered" | "held" | "failed";
+            /**
+             * Text
+             * @description None while pending.
+             */
+            text: string | null;
         };
         /** MetricValue */
         MetricValue: {
@@ -11737,6 +12090,12 @@ export interface components {
              */
             url: string;
         };
+        /** PostedOut */
+        PostedOut: {
+            message: components["schemas"]["MessageOut"];
+            /** @description Pending; poll the conversation for the answer. */
+            reply: components["schemas"]["MessageOut"];
+        };
         /** ProductIn */
         ProductIn: {
             /**
@@ -11915,6 +12274,32 @@ export interface components {
             /** Source Ref */
             source_ref?: string | null;
             value: components["schemas"]["JsonValue"];
+        };
+        /** ProposalOut */
+        ProposalOut: {
+            /** Action */
+            action: string;
+            /** Args */
+            args: {
+                [key: string]: unknown;
+            };
+            /** Index */
+            index: number;
+            /**
+             * Permission
+             * @description What the person needs to confirm it.
+             */
+            permission: string;
+            /**
+             * Status
+             * @constant
+             */
+            status: "proposed";
+            /**
+             * Summary
+             * @description What will happen, written in code from the args.
+             */
+            summary: string;
         };
         /** ProtectionOut */
         ProtectionOut: {
@@ -18502,6 +18887,146 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AssetVersionUploadStarted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_conversations_api_v1_orgs__org_id__brands__brand_id__assistant_conversations_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_conversation_api_v1_orgs__org_id__brands__brand_id__assistant_conversations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_conversation_api_v1_orgs__org_id__brands__brand_id__assistant_conversations__conversation_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_message_api_v1_orgs__org_id__brands__brand_id__assistant_conversations__conversation_id__messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostedOut"];
                 };
             };
             /** @description Validation Error */
@@ -25677,6 +26202,40 @@ export interface operations {
             };
         };
     };
+    list_site_change_follow_ups_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__follow_ups_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+                change_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowUpOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_change_numbers_api_v1_orgs__org_id__brands__brand_id__sites__site_id__changes__change_id__numbers_get: {
         parameters: {
             query?: never;
@@ -28180,6 +28739,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AutonomySetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_demotions_api_v1_orgs__org_id__governance_autonomy_demotions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemotionOut"][];
                 };
             };
             /** @description Validation Error */

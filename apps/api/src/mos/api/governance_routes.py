@@ -357,10 +357,17 @@ Manage = Annotated[OrgContext, Depends(require("autonomy.manage"))]
 
 class CriterionOut(BaseModel):
     key: Literal[
-        "days_at_level", "override_rate", "qa_first_pass", "policy_incidents", "publishing_success"
+        "days_at_level",
+        "override_rate",
+        "qa_first_pass_rate",
+        "policy_incidents",
+        "publishing_success_rate",
     ]
     threshold: str = Field(description="AUTONOMY_POLICY.md §6, e.g. '< 5%'.")
-    met: bool = Field(description="False also when its figure is unavailable.")
+    status: Literal["met", "not_met", "unavailable"] = Field(
+        description="unavailable: its figure is missing, which is never a pass."
+    )
+    met: bool
 
 
 class PromotionSuggestionOut(BaseModel):
@@ -370,8 +377,9 @@ class PromotionSuggestionOut(BaseModel):
     at_level_since: datetime
     days_at_level: int
     figures: dict[str, MetricValue] = Field(
-        description="override_rate, qa_first_pass, policy_incidents, publishing_success over"
-        " the last 30 days, computed in code (method promotion@1)."
+        description="override_rate, qa_first_pass_rate, policy_incidents and"
+        " publishing_success_rate over the last 30 days, computed in code (method"
+        " promotion@1; the two rates of the KPI registry by its formulas)."
     )
     criteria: list[CriterionOut]
     eligible: bool = Field(description="A suggestion only: nothing is raised automatically.")
@@ -383,11 +391,13 @@ class PromotionSuggestionOut(BaseModel):
     "/governance/autonomy/promotion-suggestions", response_model=list[PromotionSuggestionOut]
 )
 async def promotion_suggestions(
-    ctx: Manage, maker: Maker, brand_id: Annotated[UUID, Query()]
+    ctx: OrgRead, maker: Maker, brand_id: Annotated[UUID, Query()]
 ) -> list[PromotionSuggestionOut]:
-    """For each department and channel where the brand's agents asked for something in the
-    last 30 days: the four §6 figures, the criteria and whether a level higher is suggested
-    (AUTONOMY_POLICY.md §6). Never applied: a person raises a level with the preview."""
+    """For each department and channel where the brand's agents asked for something or
+    wrote content in the last 30 days: the four §6 figures, the criteria and whether a
+    level higher is suggested (AUTONOMY_POLICY.md §6). Readable by whoever can read the
+    autonomy settings. Never applied and nothing is written: a person raises a level with
+    the preview."""
     if ctx.brand_ids is not None and brand_id not in ctx.brand_ids:
         raise not_found("brand")
     async with tenant_session(ctx, maker) as session:
@@ -403,7 +413,8 @@ async def promotion_suggestions(
                 days_at_level=f.days_at_level,
                 figures=f.figures,
                 criteria=[
-                    CriterionOut(key=c.key, threshold=c.threshold, met=c.met) for c in f.criteria
+                    CriterionOut(key=c.key, threshold=c.threshold, status=c.status, met=c.met)
+                    for c in f.criteria
                 ],
                 eligible=f.eligible,
                 suggested_level=f.suggested_level,

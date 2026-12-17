@@ -9099,17 +9099,26 @@
             "enum": [
               "days_at_level",
               "override_rate",
-              "qa_first_pass",
+              "qa_first_pass_rate",
               "policy_incidents",
-              "publishing_success"
+              "publishing_success_rate"
             ],
             "title": "Key",
             "type": "string"
           },
           "met": {
-            "description": "False also when its figure is unavailable.",
             "title": "Met",
             "type": "boolean"
+          },
+          "status": {
+            "description": "unavailable: its figure is missing, which is never a pass.",
+            "enum": [
+              "met",
+              "not_met",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
           },
           "threshold": {
             "description": "AUTONOMY_POLICY.md \u00a76, e.g. '< 5%'.",
@@ -9120,6 +9129,7 @@
         "required": [
           "key",
           "threshold",
+          "status",
           "met"
         ],
         "title": "CriterionOut",
@@ -17394,7 +17404,7 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/MetricValue"
             },
-            "description": "override_rate, qa_first_pass, policy_incidents, publishing_success over the last 30 days, computed in code (method promotion@1).",
+            "description": "override_rate, qa_first_pass_rate, policy_incidents and publishing_success_rate over the last 30 days, computed in code (method promotion@1; the two rates of the KPI registry by its formulas).",
             "title": "Figures",
             "type": "object"
           },
@@ -51932,7 +51942,7 @@
     },
     "/api/v1/orgs/{org_id}/governance/autonomy/promotion-suggestions": {
       "get": {
-        "description": "For each department and channel where the brand's agents asked for something in the\nlast 30 days: the four \u00a76 figures, the criteria and whether a level higher is suggested\n(AUTONOMY_POLICY.md \u00a76). Never applied: a person raises a level with the preview.",
+        "description": "For each department and channel where the brand's agents asked for something or\nwrote content in the last 30 days: the four \u00a76 figures, the criteria and whether a\nlevel higher is suggested (AUTONOMY_POLICY.md \u00a76). Readable by whoever can read the\nautonomy settings. Never applied and nothing is written: a person raises a level with\nthe preview.",
         "operationId": "promotion_suggestions_api_v1_orgs__org_id__governance_autonomy_promotion_suggestions_get",
         "parameters": [
           {

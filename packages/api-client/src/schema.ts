@@ -4923,9 +4923,11 @@ export interface paths {
         };
         /**
          * Promotion Suggestions
-         * @description For each department and channel where the brand's agents asked for something in the
-         *     last 30 days: the four §6 figures, the criteria and whether a level higher is suggested
-         *     (AUTONOMY_POLICY.md §6). Never applied: a person raises a level with the preview.
+         * @description For each department and channel where the brand's agents asked for something or
+         *     wrote content in the last 30 days: the four §6 figures, the criteria and whether a
+         *     level higher is suggested (AUTONOMY_POLICY.md §6). Readable by whoever can read the
+         *     autonomy settings. Never applied and nothing is written: a person raises a level with
+         *     the preview.
          */
         get: operations["promotion_suggestions_api_v1_orgs__org_id__governance_autonomy_promotion_suggestions_get"];
         put?: never;
@@ -8676,12 +8678,15 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "days_at_level" | "override_rate" | "qa_first_pass" | "policy_incidents" | "publishing_success";
-            /**
-             * Met
-             * @description False also when its figure is unavailable.
-             */
+            key: "days_at_level" | "override_rate" | "qa_first_pass_rate" | "policy_incidents" | "publishing_success_rate";
+            /** Met */
             met: boolean;
+            /**
+             * Status
+             * @description unavailable: its figure is missing, which is never a pass.
+             * @enum {string}
+             */
+            status: "met" | "not_met" | "unavailable";
             /**
              * Threshold
              * @description AUTONOMY_POLICY.md §6, e.g. '< 5%'.
@@ -11745,7 +11750,7 @@ export interface components {
             eligible: boolean;
             /**
              * Figures
-             * @description override_rate, qa_first_pass, policy_incidents, publishing_success over the last 30 days, computed in code (method promotion@1).
+             * @description override_rate, qa_first_pass_rate, policy_incidents and publishing_success_rate over the last 30 days, computed in code (method promotion@1; the two rates of the KPI registry by its formulas).
              */
             figures: {
                 [key: string]: components["schemas"]["MetricValue"];

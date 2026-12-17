@@ -45,6 +45,8 @@ class Settings(BaseSettings):
         default=PostgresDsn("postgresql+asyncpg://mos_auditor_user:mos_auditor@localhost:5432/mos"),
     )
     audit_verify_interval_hours: int = Field(default=24, ge=1, le=168)
+    # How often the scheduled task runner looks for tasks that are due (mos.scheduled_tasks).
+    scheduled_tasks_interval_minutes: int = Field(default=5, ge=1, le=60)
     redis_url: RedisDsn = Field(default=RedisDsn("redis://localhost:6379/0"))
     outbox_poll_seconds: float = Field(default=1.0, gt=0, le=60)
     outbox_batch_size: int = Field(default=100, ge=1, le=1000)

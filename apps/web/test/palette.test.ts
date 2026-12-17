@@ -29,7 +29,10 @@ describe("command palette", () => {
     expect(matchPages(NAV, "autonomy").map((i) => i.label)).toEqual(["AI permissions"]);
     expect(matchPages(NAV, "audit log").map((i) => i.label)).toEqual(["Activity history"]);
     expect(matchPages(NAV, "objectives").map((i) => i.label)).toEqual(["Goals"]);
-    expect(matchPages(NAV, "reports").map((i) => i.label)).toEqual(["Results"]);
+    // "Saved reports" is named by the word; Results is still found by its earlier name.
+    expect(matchPages(NAV, "reports").map((i) => i.label)).toEqual(["Saved reports", "Results"]);
+    expect(matchPages(NAV, "schedule").map((i) => i.label)).toEqual(["Scheduled tasks", "Calendar"]);
+    expect(matchPages(NAV, "cron").map((i) => i.label)).toEqual(["Scheduled tasks"]);
     // Found only by other names: both pages, in menu order.
     expect(matchPages(NAV, "competitors").map((i) => i.label)).toEqual(["Research", "Products"]);
     // A page named by its label comes before one that only has the word in another name,

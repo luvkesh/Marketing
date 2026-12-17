@@ -1,0 +1,79 @@
+import { describe, expect, it } from "vitest";
+
+import { CATEGORIES } from "@/lib/objectives";
+import {
+  COUNTRIES,
+  QUICK_GOALS,
+  STEPS,
+  domainOf,
+  instagramHandleOf,
+  nextStep,
+  previousStep,
+  progressOf,
+  stepOf,
+  stepsLeft,
+  thisYear,
+} from "@/lib/onboarding";
+
+describe("guided setup", () => {
+  it("walks the steps in order and ends on the summary", () => {
+    expect(STEPS.map((s) => s.key)).toEqual(["business", "goals", "competitors", "accounts"]);
+    expect(stepOf(undefined)).toBe("business");
+    expect(stepOf("nonsense")).toBe("business");
+    expect(stepOf("done")).toBe("done");
+    expect(nextStep("business")).toBe("goals");
+    expect(nextStep("accounts")).toBe("done");
+    expect(previousStep("business")).toBeNull();
+    expect(previousStep("goals")).toBe("business");
+    expect(previousStep("done")).toBe("accounts");
+  });
+
+  it("reads progress from the saved data, counting only connected accounts", () => {
+    const empty = progressOf({ profile: null, objectives: [], competitors: [], accounts: [] });
+    expect(stepsLeft(empty)).toBe(4);
+    const some = progressOf({
+      profile: { version: 1 },
+      objectives: [{}],
+      competitors: [],
+      accounts: [{ status: "revoked" }],
+    });
+    expect(some).toEqual({ business: true, goals: true, competitors: false, accounts: false });
+    expect(progressOf({ profile: null, objectives: [], competitors: [{}], accounts: [{ status: "connected" }] }).accounts).toBe(
+      true,
+    );
+  });
+
+  it("offers only goal kinds and currencies the API accepts", () => {
+    for (const g of QUICK_GOALS) expect(CATEGORIES).toContain(g.category);
+    for (const c of COUNTRIES) {
+      expect(c.code).toMatch(/^[A-Z]{2}$/);
+      expect(c.currency).toMatch(/^[A-Z]{3}$/);
+    }
+    expect(new Set(COUNTRIES.map((c) => c.code)).size).toBe(COUNTRIES.length);
+  });
+
+  it("dates goals in this calendar year, India time", () => {
+    // 31 Dec 20:00 UTC is already 1 Jan in India.
+    expect(thisYear(new Date("2026-12-31T20:00:00Z"))).toEqual({ start: "2027-01-01", end: "2027-12-31" });
+  });
+
+  it("turns what people paste into a domain, or refuses it", () => {
+    expect(domainOf("https://www.Example.com/flights?x=1")).toBe("example.com");
+    expect(domainOf("makemytrip.com")).toBe("makemytrip.com");
+    expect(domainOf("shop.example.co.in/")).toBe("shop.example.co.in");
+    expect(domainOf("")).toBeNull();
+    expect(domainOf("not a site")).toBeNull();
+    expect(domainOf("localhost")).toBeNull();
+    expect(domainOf("example.com:8080")).toBeNull();
+    expect(domainOf("user@example.com")).toBeNull();
+    expect(domainOf("10.0.0.1")).toBeNull();
+  });
+
+  it("turns an Instagram link or @name into a username", () => {
+    expect(instagramHandleOf("@Acme.Travel")).toBe("acme.travel");
+    expect(instagramHandleOf("https://www.instagram.com/acme_travel/")).toBe("acme_travel");
+    expect(instagramHandleOf("instagram.com/acme")).toBe("acme");
+    expect(instagramHandleOf("two words")).toBeNull();
+    expect(instagramHandleOf("")).toBeNull();
+  });
+});

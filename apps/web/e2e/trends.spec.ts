@@ -30,8 +30,8 @@ test("trends: a rising search becomes a live, verified page on the WordPress twi
   await openPage(owner, "Goals");
   await owner.waitForURL(/\/objectives$/);
   await owner.getByLabel("Name", { exact: true }).fill("More visitors");
-  await owner.getByRole("button", { name: "Create objective" }).click();
-  await expect(owner.getByText('Objective "More visitors" created.')).toBeVisible();
+  await owner.getByRole("button", { name: "Add goal" }).click();
+  await expect(owner.getByText('Goal "More visitors" added.')).toBeVisible();
   await openPage(owner, "Connected accounts");
   await owner.getByLabel("Platform").selectOption({ label: "Simulated WordPress" });
   await owner.getByLabel("Display name").fill("Main site");
@@ -77,43 +77,43 @@ test("trends: a rising search becomes a live, verified page on the WordPress twi
   await writer.waitForURL(/\/studio\/briefs\//);
   await owner.goto(writer.url());
   await owner.getByRole("button", { name: "Approve brief" }).click();
-  await expect(owner.getByText("Approved. Master content can be written for it.")).toBeVisible();
+  await expect(owner.getByText("Approved. The main version can be written now.")).toBeVisible();
   await writer.goto(trendsUrl);
   await expect(row.getByText("Content being written")).toBeVisible();
   expect(run(writer, "tests.e2e_trends", "stop-writers").stopped).toBe(1);
   await row.getByRole("link", { name: "Brief" }).click();
-  await writer.getByRole("link", { name: "Write master content" }).click();
-  await writer.getByLabel("Concept").fill("Flying to Kedarnath, plainly explained.");
+  await writer.getByRole("link", { name: "Write the main version" }).click();
+  await writer.getByLabel("The idea").fill("Flying to Kedarnath, plainly explained.");
   await writer.getByLabel("Headline").fill("Kedarnath by helicopter");
-  await writer.getByLabel("Core message").fill("The flight takes minutes from the valley.");
-  await writer.getByLabel("Body").fill("Flying to Kedarnath by helicopter takes minutes from the valley.");
+  await writer.getByLabel("Main message").fill("The flight takes minutes from the valley.");
+  await writer.getByLabel("Text", { exact: true }).fill("Flying to Kedarnath by helicopter takes minutes from the valley.");
   await writer.getByRole("button", { name: "Save version" }).click();
   await writer.waitForURL(/\/studio\/content\//);
-  await writer.getByRole("button", { name: "Send to QA" }).click();
+  await writer.getByRole("button", { name: "Send for checks" }).click();
   await expect(writer.getByTestId("qa-panel").getByTestId("qa-check").first()).toBeVisible();
   const contentUrl = writer.url();
   await owner.goto(contentUrl);
   await owner.getByRole("button", { name: "Approve content" }).click();
-  await expect(owner.getByText("Approved. It can now be adapted for channels.")).toBeVisible();
+  await expect(owner.getByText("Approved. Channel versions can be made now.")).toBeVisible();
 
   // The blog post is asked for by itself; a person writes it and another approves it.
   await writer.goto(trendsUrl);
   await expect(row.getByText("Blog post being written")).toBeVisible();
   expect(run(writer, "tests.e2e_trends", "stop-writers").stopped).toBe(1);
   await writer.goto(contentUrl);
-  await writer.getByRole("link", { name: "Adapt for a channel" }).click();
+  await writer.getByRole("link", { name: "Make a channel version" }).click();
   await writer.getByRole("button", { name: "Continue" }).click();
   await writer
     .getByLabel("Text", { exact: true })
     .fill(
       "Flying to Kedarnath by helicopter takes eight minutes from the valley.\n\n## Helipads\n\n- Phata\n- Guptkashi",
     );
-  await writer.getByRole("button", { name: "Save adaptation" }).click();
+  await writer.getByRole("button", { name: "Save channel version" }).click();
   await writer.waitForURL(/\/studio\/adaptations\//);
-  await writer.getByRole("button", { name: "Send to QA" }).click();
+  await writer.getByRole("button", { name: "Send for checks" }).click();
   await expect(writer.getByTestId("qa-panel").getByText("Within the format's limits")).toBeVisible();
   await owner.goto(writer.url());
-  await owner.getByRole("button", { name: "Approve adaptation" }).click();
+  await owner.getByRole("button", { name: "Approve channel version" }).click();
   await expect(owner.getByText("Approved for this channel.")).toBeVisible();
 
   // The page is drafted and sent for review by itself; its checks ran. At L1 it waits for a

@@ -66,6 +66,7 @@ __all__ = [
     "catalogue",
     "claim",
     "create",
+    "describe",
     "due_orgs",
     "execute",
     "fail",

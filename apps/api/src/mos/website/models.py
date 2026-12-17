@@ -263,6 +263,11 @@ class SiteChange(IdMixin, TimestampMixin, Base):
         CheckConstraint(
             "decided_by IS NULL OR decided_by <> created_by", name="creator_not_reviewer"
         ),
+        # Only a new blog post goes live in an agent's name (6.9.3).
+        CheckConstraint(
+            "requested_by_agent IS NULL OR (kind = 'new' AND page_kind = 'post')",
+            name="agent_asks_for_posts",
+        ),
         CheckConstraint(
             "(status = 'superseded') = (superseded_by_id IS NOT NULL)",
             name="superseded_names_newer",
@@ -341,6 +346,10 @@ class SiteChange(IdMixin, TimestampMixin, Base):
     idempotency_key: Mapped[str | None] = mapped_column(String(200))
     requested_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
     requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Set when a trend page goes live under the brand's autonomy setting (backlog 6.9.3):
+    # the agent the gateway is asked as (``id@version``). ``requested_by`` is then the person
+    # who started the trend page, as whom a rollback is asked.
+    requested_by_agent: Mapped[str | None] = mapped_column(String(80))
     attempts: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     action_request_id: Mapped[UUID | None]
     published_ref: Mapped[str | None] = mapped_column(String(200))

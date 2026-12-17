@@ -2634,6 +2634,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/external-replies/{reply_id}/numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** External Reply Numbers */
+        get: operations["external_reply_numbers_api_v1_orgs__org_id__brands__brand_id__external_replies__reply_id__numbers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/external-replies/{reply_id}/post": {
         parameters: {
             query?: never;
@@ -2755,6 +2772,88 @@ export interface paths {
         put?: never;
         /** Propose Fact */
         post: operations["propose_fact_api_v1_orgs__org_id__brands__brand_id__facts__key__proposals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fatigue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Fatigue
+         * @description Newest last day first. Demo notes carry ``data_realm='demo'``.
+         */
+        get: operations["list_fatigue_api_v1_orgs__org_id__brands__brand_id__fatigue_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fatigue/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Check Fatigue
+         * @description Judge one post without storing anything; ``unavailable`` with the reason when it
+         *     cannot be judged.
+         */
+        get: operations["check_fatigue_api_v1_orgs__org_id__brands__brand_id__fatigue_check_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fatigue/{fatigue_id}/acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Acknowledge Fatigue
+         * @description A person saw it and it is real. 403 ``people_only``; 409 ``already_acknowledged``,
+         *     ``already_dismissed``.
+         */
+        post: operations["acknowledge_fatigue_api_v1_orgs__org_id__brands__brand_id__fatigue__fatigue_id__acknowledge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fatigue/{fatigue_id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Dismiss Fatigue
+         * @description A person saw it and it needs no attention, with why. Same errors as acknowledge.
+         */
+        post: operations["dismiss_fatigue_api_v1_orgs__org_id__brands__brand_id__fatigue__fatigue_id__dismiss_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9645,6 +9744,18 @@ export interface components {
              */
             why: ("no_address" | "no_consent" | "opted_out" | "suppressed") | null;
         };
+        /** CheckDay */
+        CheckDay: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Frequency */
+            frequency: string;
+            /** Rate */
+            rate: string;
+        };
         /** ChecksOut */
         ChecksOut: {
             /**
@@ -10157,6 +10268,28 @@ export interface components {
             findings: components["schemas"]["CommunityQaFinding"][];
             /** Passed */
             passed: boolean;
+        };
+        /**
+         * CommunityReplyNumbersOut
+         * @description A posted reply's numbers (backlog 6.8.5): each a ``MetricValue`` from the registry,
+         *     with the observations it used, the stored platform responses and the data source.
+         */
+        CommunityReplyNumbersOut: {
+            /**
+             * As Of
+             * @description The day the platform's numbers are as of.
+             */
+            as_of: string | null;
+            /** Observations */
+            observations: components["schemas"]["ObservationOut"][];
+            /**
+             * Runs
+             * @description The platform responses, stored unchanged.
+             */
+            runs: components["schemas"]["SyncRunOut"][];
+            source: components["schemas"]["SourceOut"] | null;
+            /** Values */
+            values: components["schemas"]["MetricValue"][];
         };
         /** CommunityRulesIn */
         CommunityRulesIn: {
@@ -12196,6 +12329,104 @@ export interface components {
             confirmed: components["schemas"]["FactOut"][];
             /** Proposals */
             proposals: components["schemas"]["FactOut"][];
+        };
+        /** FatigueOut */
+        FatigueOut: {
+            /** Acted At */
+            acted_at: string | null;
+            /** Acted By */
+            acted_by: string | null;
+            /**
+             * Brand Id
+             * Format: uuid
+             */
+            brand_id: string;
+            /** Channel */
+            channel: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Data Source Id
+             * Format: uuid
+             */
+            data_source_id: string;
+            /** Days Used */
+            days_used: number;
+            /**
+             * Detected At
+             * Format: date-time
+             */
+            detected_at: string;
+            /** Entity Id */
+            entity_id: string;
+            /** Entity Type */
+            entity_type: string;
+            /**
+             * Evidence
+             * @default observational
+             * @constant
+             */
+            evidence: "observational";
+            /**
+             * First Day
+             * Format: date
+             */
+            first_day: string;
+            frequency_end: components["schemas"]["MetricValue"];
+            /** Frequency P Value */
+            frequency_p_value: string;
+            /** Frequency Slope */
+            frequency_slope: string;
+            /** @description Impressions per person reached, first day. */
+            frequency_start: components["schemas"]["MetricValue"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kpi */
+            kpi: string;
+            /** Kpi Version */
+            kpi_version: number;
+            /**
+             * Last Day
+             * Format: date
+             */
+            last_day: string;
+            /** Method */
+            method: string;
+            /** Note */
+            note: string | null;
+            /** @description Fitted rate on the last day judged. */
+            rate_end: components["schemas"]["MetricValue"];
+            /**
+             * Rate P Value
+             * @description Mann-Kendall two-sided p-value.
+             */
+            rate_p_value: string;
+            /**
+             * Rate Slope
+             * @description Theil-Sen slope per day, a decimal string.
+             */
+            rate_slope: string;
+            /** @description Fitted rate on the first day judged. */
+            rate_start: components["schemas"]["MetricValue"];
+            /**
+             * Series
+             * @description days, daily rates, frequencies, observation ids, S statistics.
+             */
+            series: {
+                [key: string]: unknown;
+            };
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "acknowledged" | "dismissed";
+            /** Summary */
+            summary: string;
+            /** Sync Run Id */
+            sync_run_id: string | null;
         };
         /** FindingOut */
         FindingOut: {
@@ -20277,6 +20508,69 @@ export interface components {
             /** Step */
             step: string;
         };
+        /** CheckOut */
+        mos__api__fatigue_routes__CheckOut: {
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Data Source Id
+             * Format: uuid
+             */
+            data_source_id: string;
+            /** Days */
+            days: components["schemas"]["CheckDay"][];
+            /** Entity Id */
+            entity_id: string;
+            /** Entity Type */
+            entity_type: string;
+            /**
+             * Evidence
+             * @default observational
+             * @constant
+             */
+            evidence: "observational";
+            /** Fatigued */
+            fatigued: boolean;
+            /** Frequency P Value */
+            frequency_p_value: string | null;
+            /** Frequency Slope */
+            frequency_slope: string | null;
+            /** Kpi */
+            kpi: string;
+            /** Kpi Version */
+            kpi_version: number;
+            /** Method */
+            method: string;
+            /** Rate P Value */
+            rate_p_value: string | null;
+            /** Rate Slope */
+            rate_slope: string | null;
+            /**
+             * Reason
+             * @description Why it cannot be judged (thin history, no reach).
+             */
+            reason: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            /** Summary */
+            summary: string | null;
+        };
+        /** DecisionIn */
+        mos__api__fatigue_routes__DecisionIn: {
+            /** Note */
+            note?: string | null;
+        };
+        /** DismissIn */
+        mos__api__fatigue_routes__DismissIn: {
+            /**
+             * Note
+             * @description Why it needs no attention.
+             */
+            note: string;
+        };
         /** DecisionIn */
         mos__api__governance_routes__DecisionIn: {
             /**
@@ -26184,6 +26478,39 @@ export interface operations {
             };
         };
     };
+    external_reply_numbers_api_v1_orgs__org_id__brands__brand_id__external_replies__reply_id__numbers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reply_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityReplyNumbersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     post_external_reply_api_v1_orgs__org_id__brands__brand_id__external_replies__reply_id__post_post: {
         parameters: {
             query?: never;
@@ -26450,6 +26777,154 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FactOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_fatigue_api_v1_orgs__org_id__brands__brand_id__fatigue_get: {
+        parameters: {
+            query?: {
+                status?: ("new" | "acknowledged" | "dismissed") | null;
+                realm?: ("live" | "demo" | "test") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FatigueOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_fatigue_api_v1_orgs__org_id__brands__brand_id__fatigue_check_get: {
+        parameters: {
+            query: {
+                data_source_id: string;
+                entity_id: string;
+                kpi?: "ctr" | "er_impressions";
+                entity_type?: string;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__fatigue_routes__CheckOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    acknowledge_fatigue_api_v1_orgs__org_id__brands__brand_id__fatigue__fatigue_id__acknowledge_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fatigue_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["mos__api__fatigue_routes__DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FatigueOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dismiss_fatigue_api_v1_orgs__org_id__brands__brand_id__fatigue__fatigue_id__dismiss_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fatigue_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["mos__api__fatigue_routes__DismissIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FatigueOut"];
                 };
             };
             /** @description Validation Error */

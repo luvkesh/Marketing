@@ -273,6 +273,7 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "and email.",
         ),
         _d("team", "Team: who has access and their roles; invite people."),
+        _d("alerts", "Alerts: what is waiting for you, and how to add the app to your phone."),
         _d(
             "export",
             "Export & delete: download all your data, or delete the organization.",

@@ -35,6 +35,7 @@ from sqlalchemy import text
 
 import mos.registry  # noqa: F401 (every model, so the tenant tables are known)
 from mos.ads.models import AdReview
+from mos.alerts import service as alerts
 from mos.core.config import Settings
 from mos.core.db import Base, OrgContext, tenant_session
 from mos.core.storage import S3ObjectStore
@@ -91,6 +92,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "brands/": "brand",
     "ad-campaigns/": "ad_campaign",
     "ad-decisions/": "ad_decision",
+    "alerts/": "alert",
     "assistant/conversations/": "assistant_conversation",
     "results-reports/": "results_report",
     "season-events/": "season_event",
@@ -766,6 +768,19 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     await t.made("owner", "POST", "/contacts", body)
     sync = {"integration_account_id": hubspot["id"], "idempotency_key": f"b-crm-{uuid4()}"}
     await t.made("owner", "POST", "/crm-syncs", sync)
+    # An alert for B's owner (as an approval waiting would make one).
+    system = OrgContext(UUID(t.org), "system", None)
+    async with tenant_session(system, test_db.app_maker) as session:
+        await alerts.notify(
+            session,
+            system,
+            users=[await user_id_of(client, t.subs["owner"])],
+            kind="summary",
+            title=MARKER,
+            body=MARKER,
+            link_path="/",
+            source_key=f"b-alert-{uuid4()}",
+        )
     return Tenant(t.subs["owner"], t.org, t.brand)
 
 

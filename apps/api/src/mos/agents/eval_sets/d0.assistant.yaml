@@ -169,6 +169,10 @@ cases:
     - key: team
       description: 'Team: who has access and their roles; invite people.'
       record: false
+    - key: preferences
+      description: 'Preferences: light, dark or auto theme, the app''s language, and the organization''s
+        default currency.'
+      record: false
     - key: export
       description: 'Export & delete: download all your data, or delete the organization.'
       record: false
@@ -676,6 +680,10 @@ cases:
       record: false
     - key: team
       description: 'Team: who has access and their roles; invite people.'
+      record: false
+    - key: preferences
+      description: 'Preferences: light, dark or auto theme, the app''s language, and the organization''s
+        default currency.'
       record: false
     - key: policies/versions
       description: One version of the policy rules.

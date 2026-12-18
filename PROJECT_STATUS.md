@@ -12,6 +12,12 @@ Last updated: 2026-12-18 · Current phase: **P8 Optimization (planned 2026-12-17
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- PR "Theme, language and currency settings" (owner asked 2026-12-18 for light/dark/auto mode across the app, and language and currency settings): Settings → Preferences (`/preferences`).
+  - Theme: light, dark or auto per person, on Preferences and in the account menu; a `mos.theme` cookie the root layout renders as `data-theme` on `<html>` (right on first paint, every page); dark tokens in `packages/ui/src/styles.css` apply when chosen or when the device is dark under auto. Setup steps' done marker no longer uses fixed white text.
+  - Language: English (India) or Hindi (preview) per person (`mos.locale` cookie); sets `<html lang>`, translates the menu, account menu and the Preferences page. Other signed-in pages stay English until converted (9.4.1).
+  - Currency: the organization's default currency (existing PATCH `/orgs/{id}`, owners and admins, audited), which now pre-fills the currency of new budgets, ads, products and spending rules. Nothing already saved is converted.
+  - Verified: vitest `test/preferences.test.ts` (theme parsing, identical dark token blocks, Hindi menu covers every page, English names stay searchable, currency names) and the whole web suite; lint (Preferences page under `mos-i18n/no-literal-text`) and typecheck; e2e `preferences.spec.ts` (dark survives a reload, account menu switches light/auto, USD pre-fills a new budget, Hindi menu and page then back to English) and `budgets.spec.ts`; `tests/test_assistant.py` (Preferences is an assistant destination).
+  - Not done: Hindi on the other signed-in pages, a native speaker's review of the Hindi, the preference stored per account (it is per browser today), currency conversion.
 - P4 PR "Videos from Luma Ray2 on Amazon Bedrock" (OD-16, ADR-025; migration 0210 `video_job`): backlog 4.2.4, asynchronous video.
   - `POST /assets/videos` (prompt, ratio, 5 or 9 seconds, 540p or 720p, loop, optional first frame from a stored image) queues a `video_job`; the outbox event `creative.video_requested` starts `VideoGeneration`, whose steps run on the agents pool (`mos.orchestration.video`). `GET /video-jobs`, `GET /video-jobs/{id}` follow it.
   - The made MP4 becomes a generated version of a video asset, checked for type, malware, hash, size and length (`mos.creative.video_inspect`), with a generated licence. The same request returns the open job or the kept version; nothing is made twice.

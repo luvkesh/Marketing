@@ -2,7 +2,8 @@
  * What the person last chose for the menu, kept in this browser as a small preferences
  * cookie (never localStorage or sessionStorage: tools/semgrep/mos.yaml
  * mos-web-no-browser-storage): which groups they opened or closed, and whether the sidebar
- * is narrowed to icons. Only menu layout is stored, nothing about the person or their data.
+ * is narrowed to icons (lib/preferences.ts adds the theme the same way). Only display choices
+ * are stored, nothing about the person or their data.
  * Read through `useSyncExternalStore`, so the server renders the defaults and the browser
  * catches up after hydration without a mismatch.
  */
@@ -42,7 +43,8 @@ function read(key: string): string {
   return cookieValue(document.cookie, key);
 }
 
-function write(key: string, value: string | null): void {
+/** Store one preference cookie (null removes it) and tell the subscribers. */
+export function writeCookie(key: string, value: string | null): void {
   const secure = window.location.protocol === "https:" ? "; Secure" : "";
   document.cookie =
     value === null
@@ -79,7 +81,7 @@ export function isOpen(choices: GroupChoices, group: NavGroupId, current: NavGro
 
 export function choose(group: NavGroupId, open: boolean): void {
   const choices = parseChoices(groupsSnapshot());
-  write(GROUPS_KEY, JSON.stringify({ ...choices, [group]: open }));
+  writeCookie(GROUPS_KEY, JSON.stringify({ ...choices, [group]: open }));
 }
 
 /** Arriving at a page inside a group the person had closed opens that group again. */
@@ -87,9 +89,9 @@ export function forget(group: NavGroupId): void {
   const choices = parseChoices(groupsSnapshot());
   if (choices[group] !== false) return;
   delete choices[group];
-  write(GROUPS_KEY, JSON.stringify(choices));
+  writeCookie(GROUPS_KEY, JSON.stringify(choices));
 }
 
 export function setCompact(compact: boolean): void {
-  write(COMPACT_KEY, compact ? "1" : null);
+  writeCookie(COMPACT_KEY, compact ? "1" : null);
 }

@@ -623,9 +623,11 @@ async def test_the_kind_s_permission_decides_who_manages_a_task(
         "research_question": False,
         "results_report": True,
         "trend_check": False,
+        "weekly_review": True,
     }
     assert kinds[1]["params_schema"]["properties"]["kpis"]["maxItems"] == 12
-    # A viewer reads tasks and may set up a results report (analytics.read), nothing else.
+    # A viewer reads tasks and may set up a results report or a weekly review
+    # (analytics.read), nothing else.
     listed = (await client.get(f"{base(b)}/scheduled-tasks", headers=auth(viewer))).json()
     assert [(t["id"], t["can_manage"]) for t in listed] == [(trend["id"], False)]
     mine = await create(client, b, viewer, WEEKLY_REPORT)

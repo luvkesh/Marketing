@@ -850,34 +850,34 @@ Reuse, not rebuild: orders, customer references and the signed order API (E7.6) 
 ### EH.5 Weekly AI marketing review
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| H.5.1 | Review facts in code: last week against the week before for the objectives' KPIs, spend, orders, best and worst posts, open approvals; each fact a `MetricValue` | M | X.5.1 | a missing KPI is unavailable, not zero |
-| H.5.2 | Top three actions in code: candidates from existing proposals (budget, page refresh, opportunities, recovery, approvals waiting), ranked by expected value and urgency; each names its facts and links where to act | M | H.5.1 | an action without a linked fact is never listed |
+| H.5.1 | Review facts in code: last week against the week before for the objectives' KPIs, spend, orders, best and worst posts, open approvals; each fact a `MetricValue` | M | X.5.1 | a missing KPI is unavailable, not zero. **Built (migration 0136)**: `mos.marketing_review` (`review@1`): objectives' KPIs, ad spend and orders per currency, best and weakest post by impressions, approvals waiting, open checkouts, new ideas |
+| H.5.2 | Top three actions in code: candidates from existing proposals (budget, page refresh, opportunities, recovery, approvals waiting), ranked by expected value and urgency; each names its facts and links where to act | M | H.5.1 | an action without a linked fact is never listed. **Built**: approvals (soonest expiry), a KPI or orders moved the wrong way by 25%+, booking follow-ups paused or missing, the best new idea; ranked by urgency then stake |
 | H.5.3 | Plain summary: `d10.weekly_reviewer` writes the words from the facts only (a number no fact has is held, as in X.4.1); draft until evaluated, the facts and actions show without it | M | H.5.2 | a summary with an unknown number is held |
-| H.5.4 | Scheduled task kind `weekly_review` (Monday 9:00 in the brand's time zone by default), saved reports, and a notification | S | H.5.2, X.5.1 | one review per week per brand |
+| H.5.4 | Scheduled task kind `weekly_review` (Monday 9:00 in the brand's time zone by default), saved reports, and a notification | S | H.5.2, X.5.1 | one review per week per brand. **Built** (kind and one review per brand and week); the default Monday 9:00 schedule and a notification are not done |
 | H.5.5 | Page "Weekly review" (Home) | M | H.5.4 | browser test |
 
 ### EH.6 Multi-language content
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| H.6.1 | Brand languages: the languages a brand publishes in (BCP 47: `en-IN`, `hi-IN`, `ta-IN`, `te-IN`, `bn-IN`, `mr-IN`, `gu-IN`, `kn-IN`, `ml-IN`, `pa-IN`), with a glossary of terms kept as written (brand names, product names) | S | 1.4.x | a glossary term survives translation |
-| H.6.2 | Language versions: an approved channel adaptation gets a translated copy (`content_translation`) by `d4.translator` (draft until evaluated), checked by QA (format limits in that script, glossary, claims unchanged); a reviewer who did not create it approves | M | H.6.1, 4.2.2, 4.4.x | a version over the format limit fails QA |
+| H.6.1 | Brand languages: the languages a brand publishes in (BCP 47: `en-IN`, `hi-IN`, `ta-IN`, `te-IN`, `bn-IN`, `mr-IN`, `gu-IN`, `kn-IN`, `ml-IN`, `pa-IN`), with a glossary of terms kept as written (brand names, product names) | S | 1.4.x | a glossary term survives translation. **Built** (migration 0137, `mos.languages`, `PUT/GET /languages`) |
+| H.6.2 | Language versions: an approved channel adaptation gets a translated copy (`content_translation`) by `d4.translator` (draft until evaluated), checked by QA (format limits in that script, glossary, claims unchanged); a reviewer who did not create it approves | M | H.6.1, 4.2.2, 4.4.x | a version over the format limit fails QA. **Built** for versions people write (checks `fields_match@1`, `format_limits@1`, `glossary_kept@1`, `figures_kept@1`; approval by someone else with every check passed); `d4.translator` drafts not built (needs a live eval) |
 | H.6.3 | Publishing a language version through the existing publishing engine (its own idempotency key), and pages (site changes, E6.1) the same way | M | H.6.2, 5.3.x, 6.1.x | a version publishes only after approval |
 | H.6.4 | Language column on Studio content and a "Languages" panel | M | H.6.2 | browser test |
 
 ### EH.7 Brand safety monitor
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| H.7.1 | Safety rules per brand: never-next-to topics (word lists kept as data), domains and apps to avoid, the brand's own handles and names | S | 1.4.x | rules are versioned |
+| H.7.1 | Safety rules per brand: never-next-to topics (word lists kept as data), domains and apps to avoid, the brand's own handles and names | S | 1.4.x | rules are versioned. **Built** (migration 0138, `mos.brand_safety`, `POST/GET /brand-safety/rules`) |
 | H.7.2 | Placements: publisher delivery reports read per ad set (twin first); each publisher matched against the rules in code; a match is a `safety_alert` with the impressions | M | H.7.1, 7.2.1 | the same report read twice alerts once |
-| H.7.3 | Fake accounts: handles in brand mentions and community threads that look like the brand's (edit distance, swapped characters, extra words like "official" or "support") in code; an alert links the platform's report form for a person | M | H.7.1, 6.10.5 | the brand's own handle never alerts |
+| H.7.3 | Fake accounts: handles in brand mentions and community threads that look like the brand's (edit distance, swapped characters, extra words like "official" or "support") in code; an alert links the platform's report form for a person | M | H.7.1, 6.10.5 | the brand's own handle never alerts. **Built** (`lookalike@1`, `POST /brand-safety/scans`, `/safety-alerts`; report pages confirmed for Instagram/Threads, X, YouTube) |
 | H.7.4 | Blocking: "block this" adds the publisher to the brand's block list through the gateway (`ads.block_publishers`); below L4 a person approves | M | H.7.2, 2.4.1 | a block is never sent without a request |
 | H.7.5 | Page "Brand safety" (AI controls) and alerts | M | H.7.2 | browser test |
 
 ### EH.8 AI video ads
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| H.8.1 | Best posts in: candidates from the hero score (7.3.2) or the brand's top posts by engagement rate in `measurement` | S | 7.3.x | only the brand's own posts with licensed media are offered |
-| H.8.2 | Video plan in code from a post: 9:16, 6 to 30 seconds, scenes from its approved copy and assets, captions above the bottom 35%, the brand's logo, no music unless licensed; a script by `d4.video_writer` (draft until evaluated) | M | H.8.1 | a plan over 90 seconds is refused |
+| H.8.1 | Best posts in: candidates from the hero score (7.3.2) or the brand's top posts by engagement rate in `measurement` | S | 7.3.x | only the brand's own posts with licensed media are offered. **Built** (`mos.video`, `GET /video-ads/candidates`, ranked by engagement rate; hero score not used yet) |
+| H.8.2 | Video plan in code from a post: 9:16, 6 to 30 seconds, scenes from its approved copy and assets, captions above the bottom 35%, the brand's logo, no music unless licensed; a script by `d4.video_writer` (draft until evaluated) | M | H.8.1 | a plan over 90 seconds is refused. **Built** in code (`video_plan@1`, migration 0139, `POST /video-plans`); `d4.video_writer` script not built |
 | H.8.3 | Video generation on `MediaProvider` (asynchronous, fake first; OD-16 chooses the real one): scenes rendered, joined, stored as an asset version through the upload checks, with cost in the `model_usage` ledger | L | H.8.2, 4.2.4 | a provider failure fails the job with the reason |
 | H.8.4 | The video becomes a draft adaptation for Reels and Shorts formats (QA checks duration, ratio, safe zone), then an ad creative through the paid flow (7.4.2) | M | H.8.3, 7.4.2 | a video without QA passed cannot be launched |
 | H.8.5 | "Make a video ad" on a post and the video in Studio | M | H.8.3 | browser test |

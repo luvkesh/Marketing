@@ -18,6 +18,7 @@ from mos.api.agent_routes import router as agent_router
 from mos.api.anomaly_routes import router as anomaly_router
 from mos.api.assistant_routes import router as assistant_router
 from mos.api.bi_routes import router as bi_router
+from mos.api.brand_safety_routes import router as brand_safety_router
 from mos.api.brief_routes import router as brief_router
 from mos.api.budget_planner_routes import router as budget_planner_router
 from mos.api.budget_routes import router as budget_router
@@ -40,7 +41,9 @@ from mos.api.http_security import SecurityHeadersMiddleware
 from mos.api.ingest_routes import router as ingest_router
 from mos.api.integration_routes import router as integration_router
 from mos.api.knowledge_routes import router as knowledge_router
+from mos.api.language_routes import router as language_router
 from mos.api.loyalty_routes import router as loyalty_router
+from mos.api.marketing_review_routes import router as marketing_review_router
 from mos.api.master_content_routes import router as master_content_router
 from mos.api.measurement_routes import router as measurement_router
 from mos.api.mention_routes import router as mention_router
@@ -66,6 +69,7 @@ from mos.api.trend_page_routes import router as trend_page_router
 from mos.api.trend_routes import router as trend_router
 from mos.api.unsubscribe_routes import router as unsubscribe_router
 from mos.api.usage_routes import router as usage_router
+from mos.api.video_routes import router as video_router
 from mos.api.website_routes import router as website_router
 from mos.api.whatsapp_broadcast_routes import router as whatsapp_broadcast_router
 from mos.api.whatsapp_routes import router as whatsapp_router
@@ -197,6 +201,10 @@ def create_app(
     app.include_router(loyalty_router)
     app.include_router(recovery_router)
     app.include_router(budget_planner_router)
+    app.include_router(marketing_review_router)
+    app.include_router(language_router)
+    app.include_router(brand_safety_router)
+    app.include_router(video_router)
     app.include_router(format_router)
     app.include_router(adaptation_router)
     app.include_router(research_router)

@@ -7,7 +7,9 @@ person the task runs as, and none has an external side effect:
 - ``trend_check``: the brand's rising and emerging Search Console searches
   (``research.trends.detect``, as ``POST .../trends/detect``);
 - ``research_question``: the same question for the market researcher every period
-  (``research.questions.ask``, as ``POST .../questions``).
+  (``research.questions.ask``, as ``POST .../questions``);
+- ``weekly_review``: last week's marketing review, facts and the top three actions
+  (``marketing_review.make``, as ``POST .../weekly-reviews``); once per brand and week.
 
 Each kind names the permission that its manual route needs; creating, changing or running a
 task of that kind needs it, and the person it runs as must still have it when it runs. It
@@ -29,6 +31,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError
+from mos.marketing_review import service as marketing_review
 from mos.measurement import service as measurement
 from mos.measurement.models import DataSource
 from mos.measurement.registry import registry
@@ -39,7 +42,7 @@ from mos.research import questions, trends
 from mos.scheduled_tasks import cadence
 from mos.scheduled_tasks.models import ResultsReport, ScheduledTask, ScheduledTaskRun
 
-KindKey = Literal["results_report", "trend_check", "research_question"]
+KindKey = Literal["results_report", "trend_check", "research_question", "weekly_review"]
 # The weekly review's rule (mos.orchestration.weekly_review): the KPIs the brand's
 # objectives target, else these.
 DEFAULT_KPIS: Final = ("impressions", "er_impressions", "engaged_sessions")
@@ -103,6 +106,10 @@ class TrendCheckParams(BaseModel):
     data_source_id: UUID | None = Field(
         default=None, description="Use one source when several report the brand's searches."
     )
+
+
+class WeeklyReviewParams(BaseModel):
+    model_config = ConfigDict(extra="forbid")
 
 
 class ResearchQuestionParams(BaseModel):
@@ -282,6 +289,26 @@ async def _research_question(rc: RunContext) -> Outcome:
     )
 
 
+async def _weekly_review(rc: RunContext) -> Outcome:
+    row, created = await marketing_review.make(
+        rc.session, rc.ctx, rc.task.brand_id, realm=rc.task.data_realm
+    )
+    week = _days(row.week_start, row.week_end)
+    actions = [str(a["title"]) for a in row.actions]
+    if not created:
+        result = f"The weekly review for {week} was already made."
+    elif actions:
+        result = f"Made the weekly review for {week}. Top actions: {'; '.join(actions)}."
+    else:
+        result = f"Made the weekly review for {week}. Nothing needs doing first."
+    return Outcome(
+        result[:500],
+        "marketing_review",
+        row.id,
+        {"created": created, "facts": len(row.facts), "actions": [a["key"] for a in row.actions]},
+    )
+
+
 def _question_title(params: BaseModel, _cadence: str) -> str:
     assert isinstance(params, ResearchQuestionParams)  # noqa: S101 (the kind's own model)
     return f"Research: {params.question}"[:200]
@@ -323,6 +350,17 @@ CATALOGUE: Final[dict[str, Kind]] = {
             title=_question_title,
             run=_research_question,
             nothing_to_do=frozenset({"too_many_questions"}),
+        ),
+        Kind(
+            key="weekly_review",
+            name="Weekly review",
+            description="Last week's numbers against the week before and the top three things "
+            "to do. Best set for Monday morning.",
+            permission="analytics.read",
+            department="analytics",
+            params=WeeklyReviewParams,
+            title=lambda _p, _c: "Weekly marketing review",
+            run=_weekly_review,
         ),
     )
 }

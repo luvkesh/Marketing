@@ -55,6 +55,7 @@ from tests.test_ad_campaigns import draft as ad_draft
 from tests.test_ad_campaigns import ready as ad_ready
 from tests.test_api_measurement import obs, upload
 from tests.test_api_measurement import source as data_source
+from tests.test_brand_safety import by as lookalike_thread
 from tests.test_calendar import team
 from tests.test_channel_adaptations import adapt, approved_master
 from tests.test_commerce_ingest import Shop
@@ -62,6 +63,7 @@ from tests.test_community_external import approve as approve_reply
 from tests.test_community_external import connect as connect_community
 from tests.test_community_external import drafted as community_draft
 from tests.test_community_external import found as found_threads
+from tests.test_community_mentions import watched as watch_source
 from tests.test_creative_fatigue import TIRING, snapshots
 from tests.test_creative_fatigue import send as send_snapshots
 from tests.test_email_campaigns import campaign as email_campaign
@@ -74,6 +76,7 @@ from tests.test_publications import approved_adaptation, connect, schedule
 from tests.test_scheduled_tasks import WEEKLY_REPORT
 from tests.test_search_query_reports import synced as search_rows
 from tests.test_trends import weeks as trend_weeks
+from tests.test_video_plans import posted as video_post
 from tests.test_whatsapp_templates import broadcast as wa_broadcast
 from tests.test_whatsapp_templates import submit as submit_template
 
@@ -124,6 +127,10 @@ RESOURCE_TABLES: dict[str, str] = {
     "referral-programmes/": "referral_programme",
     "checkouts/": "checkout",
     "budget-scenarios/": "budget_scenario",
+    "weekly-reviews/": "marketing_review",
+    "translations/": "content_translation",
+    "safety-alerts/": "safety_alert",
+    "video-plans/": "video_plan",
     "content-productions/": "content_production",
     "email-campaigns/": "email_campaign",
     "exports/": "data_export",
@@ -615,6 +622,17 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     post = await approved_adaptation(t, test_db)
     scheduled = await schedule(t, post, social)
     assert scheduled.status_code == 201, scheduled.text
+    languages = {"languages": ["en-IN", "hi-IN"], "main_language": "en-IN"}
+    assert (await t.call("marketer", "PUT", "/languages", languages)).status_code == 201
+    hindi = {"language": "hi-IN", "copy": {"text": f"{MARKER} पहाड़"}}
+    translated = await t.call("marketer", "POST", f"/adaptations/{post['id']}/translations", hindi)
+    assert translated.status_code == 201, translated.text
+    await t.made("marketer", "POST", "/brand-safety/rules", {"names": ["Tenantbee"]})
+    safety_source = str((await watch_source(t, "refund"))["id"])
+    await lookalike_thread(t, test_db, safety_source, "tenantbee_support")
+    assert (await t.call("marketer", "POST", "/brand-safety/scans")).json()["new_alerts"] == 1
+    live_post = await video_post(t, test_db, store)
+    await t.made("marketer", "POST", "/video-plans", {"publication_id": live_post["id"]})
 
     mail = await connect(t, "simulated_email", f"b-email-{uuid4().hex[:8]}")
     await email_campaign(t, await email_adaptation(t, test_db), mail)
@@ -739,6 +757,9 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
         {"name": MARKER, "currency": "INR", "plan": [{"channel": "meta_ads", "amount_minor": 1}]},
     )
     assert planned.status_code == 201, planned.text
+    # Last week's marketing review.
+    reviewed = await t.call("viewer", "POST", "/weekly-reviews", {})
+    assert reviewed.status_code == 201, reviewed.text
     return Tenant(t.subs["owner"], t.org, t.brand)
 
 

@@ -2435,6 +2435,136 @@
         "title": "AiCostLineOut",
         "type": "object"
       },
+      "AlertOut": {
+        "properties": {
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "first_seen_at": {
+            "format": "date-time",
+            "title": "First Seen At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "last_seen_at": {
+            "format": "date-time",
+            "title": "Last Seen At",
+            "type": "string"
+          },
+          "looks_like": {
+            "title": "Looks Like",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "report_page": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Page"
+          },
+          "rule": {
+            "title": "Rule",
+            "type": "string"
+          },
+          "rules_version": {
+            "title": "Rules Version",
+            "type": "integer"
+          },
+          "sources": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "platform",
+          "subject",
+          "rule",
+          "reason",
+          "looks_like",
+          "rules_version",
+          "sources",
+          "first_seen_at",
+          "last_seen_at",
+          "status",
+          "decided_by",
+          "decided_at",
+          "note",
+          "data_realm",
+          "report_page"
+        ],
+        "title": "AlertOut",
+        "type": "object"
+      },
       "AllocationIn": {
         "additionalProperties": false,
         "properties": {
@@ -4754,6 +4884,49 @@
           "suggestion"
         ],
         "title": "BrandIssueOut",
+        "type": "object"
+      },
+      "BrandLanguagesOut": {
+        "properties": {
+          "glossary": {
+            "items": {
+              "$ref": "#/components/schemas/TermOut"
+            },
+            "title": "Glossary",
+            "type": "array"
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
+          "main_language": {
+            "title": "Main Language",
+            "type": "string"
+          },
+          "supported": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Supported",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "languages",
+          "main_language",
+          "glossary",
+          "supported",
+          "updated_at"
+        ],
+        "title": "BrandLanguagesOut",
         "type": "object"
       },
       "BrandMentionOut": {
@@ -8173,6 +8346,58 @@
           "last_read_at"
         ],
         "title": "CampaignSpendOut",
+        "type": "object"
+      },
+      "Candidate": {
+        "properties": {
+          "adaptation_id": {
+            "format": "uuid",
+            "title": "Adaptation Id",
+            "type": "string"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "engagement_rate": {
+            "$ref": "#/components/schemas/MetricValue"
+          },
+          "images": {
+            "title": "Images",
+            "type": "integer"
+          },
+          "publication_id": {
+            "format": "uuid",
+            "title": "Publication Id",
+            "type": "string"
+          },
+          "published_at": {
+            "format": "date-time",
+            "title": "Published At",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "publication_id",
+          "adaptation_id",
+          "channel",
+          "url",
+          "published_at",
+          "images",
+          "engagement_rate"
+        ],
+        "title": "Candidate",
         "type": "object"
       },
       "CandidateOut": {
@@ -18211,6 +18436,62 @@
         "title": "LabRunIn",
         "type": "object"
       },
+      "LanguagesIn": {
+        "additionalProperties": false,
+        "properties": {
+          "glossary": {
+            "items": {
+              "$ref": "#/components/schemas/TermIn"
+            },
+            "maxItems": 200,
+            "title": "Glossary",
+            "type": "array"
+          },
+          "languages": {
+            "items": {
+              "enum": [
+                "en-IN",
+                "hi-IN",
+                "ta-IN",
+                "te-IN",
+                "bn-IN",
+                "mr-IN",
+                "gu-IN",
+                "kn-IN",
+                "ml-IN",
+                "pa-IN"
+              ],
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Languages",
+            "type": "array"
+          },
+          "main_language": {
+            "enum": [
+              "en-IN",
+              "hi-IN",
+              "ta-IN",
+              "te-IN",
+              "bn-IN",
+              "mr-IN",
+              "gu-IN",
+              "kn-IN",
+              "ml-IN",
+              "pa-IN"
+            ],
+            "title": "Main Language",
+            "type": "string"
+          }
+        },
+        "required": [
+          "languages",
+          "main_language"
+        ],
+        "title": "LanguagesIn",
+        "type": "object"
+      },
       "LaunchIn": {
         "properties": {
           "version": {
@@ -18732,6 +19013,22 @@
           "by_tier"
         ],
         "title": "LoyaltySummaryOut",
+        "type": "object"
+      },
+      "MakeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "realm": {
+            "default": "live",
+            "enum": [
+              "live",
+              "demo"
+            ],
+            "title": "Realm",
+            "type": "string"
+          }
+        },
+        "title": "MakeIn",
         "type": "object"
       },
       "MarginOut": {
@@ -23476,6 +23773,28 @@
           "reason"
         ],
         "title": "PlacementOut",
+        "type": "object"
+      },
+      "PlanIn": {
+        "additionalProperties": false,
+        "properties": {
+          "publication_id": {
+            "format": "uuid",
+            "title": "Publication Id",
+            "type": "string"
+          },
+          "seconds": {
+            "default": 15,
+            "maximum": 600.0,
+            "minimum": 1.0,
+            "title": "Seconds",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "publication_id"
+        ],
+        "title": "PlanIn",
         "type": "object"
       },
       "PlanIssueOut": {
@@ -29260,6 +29579,44 @@
         "title": "RevenueReport",
         "type": "object"
       },
+      "ReviewActionOut": {
+        "properties": {
+          "facts": {
+            "description": "The keys of the facts it rests on.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Facts",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "page": {
+            "description": "Where to act: a page of the brand, such as approvals.",
+            "title": "Page",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "why",
+          "page",
+          "facts"
+        ],
+        "title": "ReviewActionOut",
+        "type": "object"
+      },
       "RevisionOut": {
         "properties": {
           "changed_by": {
@@ -29704,6 +30061,106 @@
           "status"
         ],
         "title": "RuleStatusIn",
+        "type": "object"
+      },
+      "RulesIn": {
+        "additionalProperties": false,
+        "properties": {
+          "avoid_domains": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 1000,
+            "title": "Avoid Domains",
+            "type": "array"
+          },
+          "avoid_topics": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Avoid Topics",
+            "type": "array"
+          },
+          "names": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Names",
+            "type": "array"
+          },
+          "own_handles": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Own Handles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "names"
+        ],
+        "title": "RulesIn",
+        "type": "object"
+      },
+      "RulesOut": {
+        "properties": {
+          "avoid_domains": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Avoid Domains",
+            "type": "array"
+          },
+          "avoid_topics": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Avoid Topics",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "names": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Names",
+            "type": "array"
+          },
+          "own_handles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Own Handles",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "avoid_topics",
+          "avoid_domains",
+          "own_handles",
+          "names",
+          "created_at"
+        ],
+        "title": "RulesOut",
         "type": "object"
       },
       "RunDetailOut": {
@@ -30155,6 +30612,34 @@
         "title": "SampleSizeOut",
         "type": "object"
       },
+      "ScanOut": {
+        "properties": {
+          "authors": {
+            "title": "Authors",
+            "type": "integer"
+          },
+          "new_alerts": {
+            "title": "New Alerts",
+            "type": "integer"
+          },
+          "rules_version": {
+            "title": "Rules Version",
+            "type": "integer"
+          },
+          "seen_again": {
+            "title": "Seen Again",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rules_version",
+          "authors",
+          "new_alerts",
+          "seen_again"
+        ],
+        "title": "ScanOut",
+        "type": "object"
+      },
       "ScenarioIn": {
         "additionalProperties": false,
         "properties": {
@@ -30391,7 +30876,8 @@
             "enum": [
               "results_report",
               "trend_check",
-              "research_question"
+              "research_question",
+              "weekly_review"
             ],
             "title": "Kind",
             "type": "string"
@@ -30580,7 +31066,8 @@
             "enum": [
               "results_report",
               "trend_check",
-              "research_question"
+              "research_question",
+              "weekly_review"
             ],
             "title": "Kind",
             "type": "string"
@@ -30683,7 +31170,8 @@
             "enum": [
               "results_report",
               "trend_check",
-              "research_question"
+              "research_question",
+              "weekly_review"
             ],
             "title": "Key",
             "type": "string"
@@ -30765,7 +31253,8 @@
             "enum": [
               "results_report",
               "trend_check",
-              "research_question"
+              "research_question",
+              "weekly_review"
             ],
             "title": "Kind",
             "type": "string"
@@ -35377,6 +35866,59 @@
         "title": "TenantOut",
         "type": "object"
       },
+      "TermIn": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "term": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Term",
+            "type": "string"
+          }
+        },
+        "required": [
+          "term"
+        ],
+        "title": "TermIn",
+        "type": "object"
+      },
+      "TermOut": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "term": {
+            "title": "Term",
+            "type": "string"
+          }
+        },
+        "required": [
+          "term",
+          "note"
+        ],
+        "title": "TermOut",
+        "type": "object"
+      },
       "TermsIn": {
         "additionalProperties": false,
         "properties": {
@@ -35949,6 +36491,152 @@
           "truncated"
         ],
         "title": "TranscriptOut",
+        "type": "object"
+      },
+      "TranslationIn": {
+        "additionalProperties": false,
+        "properties": {
+          "copy": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              ]
+            },
+            "title": "Copy",
+            "type": "object"
+          },
+          "language": {
+            "enum": [
+              "en-IN",
+              "hi-IN",
+              "ta-IN",
+              "te-IN",
+              "bn-IN",
+              "mr-IN",
+              "gu-IN",
+              "kn-IN",
+              "ml-IN",
+              "pa-IN"
+            ],
+            "title": "Language",
+            "type": "string"
+          }
+        },
+        "required": [
+          "language",
+          "copy"
+        ],
+        "title": "TranslationIn",
+        "type": "object"
+      },
+      "TranslationOut": {
+        "properties": {
+          "adaptation_id": {
+            "format": "uuid",
+            "title": "Adaptation Id",
+            "type": "string"
+          },
+          "author_user_id": {
+            "format": "uuid",
+            "title": "Author User Id",
+            "type": "string"
+          },
+          "checks": {
+            "additionalProperties": true,
+            "title": "Checks",
+            "type": "object"
+          },
+          "copy": {
+            "additionalProperties": true,
+            "title": "Copy",
+            "type": "object"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "decision_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Note"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "adaptation_id",
+          "language",
+          "version",
+          "status",
+          "copy",
+          "checks",
+          "data_realm",
+          "author_user_id",
+          "decided_by",
+          "decided_at",
+          "decision_note",
+          "created_at"
+        ],
+        "title": "TranslationOut",
         "type": "object"
       },
       "TrendOpportunityIn": {
@@ -37197,6 +37885,77 @@
         "title": "VideoLimits",
         "type": "object"
       },
+      "VideoPlanOut": {
+        "properties": {
+          "adaptation_id": {
+            "format": "uuid",
+            "title": "Adaptation Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "plan": {
+            "additionalProperties": true,
+            "title": "Plan",
+            "type": "object"
+          },
+          "publication_id": {
+            "format": "uuid",
+            "title": "Publication Id",
+            "type": "string"
+          },
+          "seconds": {
+            "title": "Seconds",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "publication_id",
+          "adaptation_id",
+          "method",
+          "seconds",
+          "plan",
+          "status",
+          "data_realm",
+          "created_by",
+          "created_at"
+        ],
+        "title": "VideoPlanOut",
+        "type": "object"
+      },
       "VitalsAccountOut": {
         "properties": {
           "connected_at": {
@@ -37591,6 +38350,84 @@
           "last_read_at"
         ],
         "title": "WatchOut",
+        "type": "object"
+      },
+      "WeeklyReviewOut": {
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewActionOut"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "facts": {
+            "description": "Each with key, kind, label and its numbers as MetricValue envelopes.",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Facts",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "week_end": {
+            "format": "date",
+            "title": "Week End",
+            "type": "string"
+          },
+          "week_start": {
+            "format": "date",
+            "title": "Week Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "week_start",
+          "week_end",
+          "timezone",
+          "method",
+          "facts",
+          "actions",
+          "data_realm",
+          "created_by",
+          "created_at"
+        ],
+        "title": "WeeklyReviewOut",
         "type": "object"
       },
       "WeightItem": {
@@ -40662,6 +41499,37 @@
         "title": "DecisionIn",
         "type": "object"
       },
+      "mos__brand_safety__service__DecisionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "status": {
+            "enum": [
+              "dismissed",
+              "reported"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "DecisionIn",
+        "type": "object"
+      },
       "mos__customers__referrals__CustomerBody": {
         "additionalProperties": false,
         "properties": {
@@ -40709,6 +41577,37 @@
           }
         },
         "title": "CustomerBody",
+        "type": "object"
+      },
+      "mos__languages__service__DecisionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "enum": [
+              "approve",
+              "reject"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "title": "DecisionIn",
         "type": "object"
       }
     },
@@ -44215,6 +45114,155 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}/translations": {
+      "get": {
+        "operationId": "list_translations_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__translations_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "adaptation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Adaptation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TranslationOut"
+                  },
+                  "title": "Response List Translations Api V1 Orgs  Org Id  Brands  Brand Id  Adaptations  Adaptation Id  Translations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Translations",
+        "tags": [
+          "languages"
+        ]
+      },
+      "post": {
+        "description": "A new version in one language, checked as written. 409 ``adaptation_not_approved``;\n422 ``language_not_used``, ``main_language``.",
+        "operationId": "write_translation_api_v1_orgs__org_id__brands__brand_id__adaptations__adaptation_id__translations_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "adaptation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Adaptation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranslationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Write Translation",
+        "tags": [
+          "languages"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/agents": {
       "get": {
         "operationId": "workforce_api_v1_orgs__org_id__brands__brand_id__agents_get",
@@ -47616,6 +48664,199 @@
         "summary": "Set Mention Status",
         "tags": [
           "conversations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/brand-safety/rules": {
+      "get": {
+        "description": "The latest version, ``null`` before the first.",
+        "operationId": "get_rules_api_v1_orgs__org_id__brands__brand_id__brand_safety_rules_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RulesOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Get Rules Api V1 Orgs  Org Id  Brands  Brand Id  Brand Safety Rules Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Rules",
+        "tags": [
+          "brand-safety"
+        ]
+      },
+      "post": {
+        "description": "A new version of the rules; the latest applies.",
+        "operationId": "save_rules_api_v1_orgs__org_id__brands__brand_id__brand_safety_rules_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RulesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RulesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Rules",
+        "tags": [
+          "brand-safety"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/brand-safety/scans": {
+      "post": {
+        "description": "Look for accounts like the brand's among the last 90 days' thread and comment\nauthors. 409 ``no_rules``.",
+        "operationId": "scan_api_v1_orgs__org_id__brands__brand_id__brand_safety_scans_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Scan",
+        "tags": [
+          "brand-safety"
         ]
       }
     },
@@ -58665,6 +59906,140 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/languages": {
+      "get": {
+        "description": "``null`` until the brand sets its languages.",
+        "operationId": "get_languages_api_v1_orgs__org_id__brands__brand_id__languages_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/BrandLanguagesOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Get Languages Api V1 Orgs  Org Id  Brands  Brand Id  Languages Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Languages",
+        "tags": [
+          "languages"
+        ]
+      },
+      "put": {
+        "description": "The languages the brand publishes in, its main one and the glossary (201 the first\ntime).",
+        "operationId": "save_languages_api_v1_orgs__org_id__brands__brand_id__languages_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LanguagesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandLanguagesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Languages",
+        "tags": [
+          "languages"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/loyalty-programme": {
       "get": {
         "operationId": "get_programme_api_v1_orgs__org_id__brands__brand_id__loyalty_programme_get",
@@ -68505,6 +69880,249 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/safety-alerts": {
+      "get": {
+        "operationId": "list_alerts_api_v1_orgs__org_id__brands__brand_id__safety_alerts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "new",
+                    "dismissed",
+                    "reported",
+                    "blocked"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AlertOut"
+                  },
+                  "title": "Response List Alerts Api V1 Orgs  Org Id  Brands  Brand Id  Safety Alerts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Alerts",
+        "tags": [
+          "brand-safety"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/safety-alerts/{alert_id}": {
+      "get": {
+        "operationId": "get_alert_api_v1_orgs__org_id__brands__brand_id__safety_alerts__alert_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "alert_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Alert Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Alert",
+        "tags": [
+          "brand-safety"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/safety-alerts/{alert_id}/decision": {
+      "post": {
+        "description": "``dismissed`` (not a problem) or ``reported`` (a person reported it). 409\n``already_decided``.",
+        "operationId": "decide_alert_api_v1_orgs__org_id__brands__brand_id__safety_alerts__alert_id__decision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "alert_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Alert Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mos__brand_safety__service__DecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decide Alert",
+        "tags": [
+          "brand-safety"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-task-kinds": {
       "get": {
         "operationId": "list_kinds_api_v1_orgs__org_id__brands__brand_id__scheduled_task_kinds_get",
@@ -73038,6 +74656,153 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/translations/{translation_id}": {
+      "get": {
+        "operationId": "get_translation_api_v1_orgs__org_id__brands__brand_id__translations__translation_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "translation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Translation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Translation",
+        "tags": [
+          "languages"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/translations/{translation_id}/decision": {
+      "post": {
+        "description": "Approve (needs every check passed) or reject (with why). 403\n``creator_cannot_review``; 409 ``already_decided``, ``checks_failed``.",
+        "operationId": "decide_translation_api_v1_orgs__org_id__brands__brand_id__translations__translation_id__decision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "translation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Translation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mos__languages__service__DecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decide Translation",
+        "tags": [
+          "languages"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/trend-pages": {
       "get": {
         "description": "Newest first, each with its stage.",
@@ -73488,6 +75253,513 @@
         "summary": "Opportunity From Trend",
         "tags": [
           "opportunities"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-ads/candidates": {
+      "get": {
+        "description": "The brand's published posts whose images are all stored and licensed, best engagement\nrate first.",
+        "operationId": "candidates_api_v1_orgs__org_id__brands__brand_id__video_ads_candidates_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 90,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "realm",
+            "required": false,
+            "schema": {
+              "default": "live",
+              "enum": [
+                "live",
+                "demo"
+              ],
+              "title": "Realm",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Candidate"
+                  },
+                  "title": "Response Candidates Api V1 Orgs  Org Id  Brands  Brand Id  Video Ads Candidates Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Candidates",
+        "tags": [
+          "video"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-plans": {
+      "get": {
+        "operationId": "list_plans_api_v1_orgs__org_id__brands__brand_id__video_plans_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VideoPlanOut"
+                  },
+                  "title": "Response List Plans Api V1 Orgs  Org Id  Brands  Brand Id  Video Plans Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Plans",
+        "tags": [
+          "video"
+        ]
+      },
+      "post": {
+        "description": "A 9:16 plan from one post. 409 ``not_published``, ``media_not_usable``; 422\n``too_long`` (over 90 s), ``ad_length`` (6 to 30 s), ``no_images``,\n``image_size_unknown``.",
+        "operationId": "make_plan_api_v1_orgs__org_id__brands__brand_id__video_plans_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoPlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Make Plan",
+        "tags": [
+          "video"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-plans/{plan_id}": {
+      "get": {
+        "operationId": "get_plan_api_v1_orgs__org_id__brands__brand_id__video_plans__plan_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoPlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Plan",
+        "tags": [
+          "video"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/weekly-reviews": {
+      "get": {
+        "description": "Newest week first.",
+        "operationId": "list_reviews_api_v1_orgs__org_id__brands__brand_id__weekly_reviews_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 12,
+              "maximum": 52,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WeeklyReviewOut"
+                  },
+                  "title": "Response List Reviews Api V1 Orgs  Org Id  Brands  Brand Id  Weekly Reviews Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Reviews",
+        "tags": [
+          "weekly review"
+        ]
+      },
+      "post": {
+        "description": "Last whole week's review: 201 when made now, 200 when it was already there.",
+        "operationId": "make_review_api_v1_orgs__org_id__brands__brand_id__weekly_reviews_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MakeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Make Review",
+        "tags": [
+          "weekly review"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/weekly-reviews/{review_id}": {
+      "get": {
+        "operationId": "get_review_api_v1_orgs__org_id__brands__brand_id__weekly_reviews__review_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "review_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Review Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Review",
+        "tags": [
+          "weekly review"
         ]
       }
     },

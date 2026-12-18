@@ -28,6 +28,14 @@ resource "random_password" "db_app" {
   special = false
 }
 
+# Narrow login roles (db-bootstrap --role <name>): outbox relay, organization purge,
+# platform admin API, audit chain check. Each can do only its own job.
+resource "random_password" "db_role" {
+  for_each = toset(["relay", "purge", "platform", "auditor"])
+  length   = 40
+  special  = false
+}
+
 resource "aws_db_instance" "main" {
   identifier                          = var.name
   engine                              = "postgres"
@@ -190,9 +198,26 @@ resource "random_password" "contact_hash" {
   }
 }
 
+# Never rotated either: it keys the hashes that tie a stored platform sign-in to the person
+# at the platform, so that a shared grant is never revoked by mistake.
+resource "random_password" "sign_in_subject" {
+  length  = 64
+  special = false
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
 locals {
   db_host = aws_db_instance.main.address
-  secrets = {
+  role_secrets = merge(
+    { for r, p in random_password.db_role : "${r}-db-password" => p.result },
+    { for r, p in random_password.db_role : "${r}-database-url" => "postgresql+asyncpg://mos_${r}_user:${p.result}@${local.db_host}:5432/mos?ssl=require" },
+  )
+  secrets = merge(local.role_secrets, {
+    # Supplied by you (TF_VAR_*), not generated.
+    "temporal-api-key"       = var.temporal_api_key
+    "anthropic-api-key"      = var.anthropic_api_key
     "database-url"           = "postgresql+asyncpg://mos_app_user:${random_password.db_app.result}@${local.db_host}:5432/mos?ssl=require"
     "migration-database-url" = "postgresql+asyncpg://mos:${random_password.db_owner.result}@${local.db_host}:5432/mos?ssl=require"
     "app-db-password"        = random_password.db_app.result
@@ -200,17 +225,28 @@ locals {
     "session-secret"         = random_password.session.result
     "execution-token-secret" = random_password.execution_token.result
     "contact-hash-key"       = random_password.contact_hash.result
-  }
+    "sign-in-subject-key"    = random_password.sign_in_subject.result
+  })
+}
+
+# for_each needs keys that are not sensitive, so the names are listed on their own.
+locals {
+  secret_names = toset(concat(
+    ["database-url", "migration-database-url", "app-db-password", "redis-url", "session-secret",
+      "execution-token-secret", "contact-hash-key", "sign-in-subject-key", "temporal-api-key",
+    "anthropic-api-key"],
+    flatten([for r in ["relay", "purge", "platform", "auditor"] : ["${r}-db-password", "${r}-database-url"]]),
+  ))
 }
 
 resource "aws_secretsmanager_secret" "app" {
-  for_each   = local.secrets
+  for_each   = local.secret_names
   name       = "${var.name}/${each.key}"
   kms_key_id = aws_kms_key.main.arn
 }
 
 resource "aws_secretsmanager_secret_version" "app" {
-  for_each      = local.secrets
+  for_each      = local.secret_names
   secret_id     = aws_secretsmanager_secret.app[each.key].id
-  secret_string = each.value
+  secret_string = local.secrets[each.key]
 }

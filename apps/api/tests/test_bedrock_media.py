@@ -199,9 +199,18 @@ ARN = "arn:aws:bedrock:us-west-2:123456789012:async-invoke/abc123"
 
 @pytest.fixture
 def video() -> Iterator[tuple[BedrockMediaProvider, Stubber, Stubber]]:
-    keys = {"aws_access_key_id": "test", "aws_secret_access_key": "test"}
-    runtime = boto3.client("bedrock-runtime", region_name="us-west-2", **keys)
-    s3 = boto3.client("s3", region_name="us-west-2", **keys)
+    runtime = boto3.client(
+        "bedrock-runtime",
+        region_name="us-west-2",
+        aws_access_key_id="test",
+        aws_secret_access_key="test",  # noqa: S106 (a stubbed client)
+    )
+    s3 = boto3.client(
+        "s3",
+        region_name="us-west-2",
+        aws_access_key_id="test",
+        aws_secret_access_key="test",  # noqa: S106 (a stubbed client)
+    )
     with Stubber(runtime) as bedrock, Stubber(s3) as storage:
         yield (
             BedrockMediaProvider(runtime, s3=s3, video_output_uri="s3://mos-videos/out/"),

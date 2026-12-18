@@ -75,9 +75,15 @@ def test_other_files_are_refused(data: bytes, code: str) -> None:
 
 
 def test_video_requests_are_checked_and_priced_per_second() -> None:
-    for bad in ({"seconds": 7}, {"aspect_ratio": "4:5"}, {"resolution": "1080p"}, {"prompt": " "}):
+    bad: list[dict[str, Any]] = [
+        {"seconds": 7},
+        {"aspect_ratio": "4:5"},
+        {"resolution": "1080p"},
+        {"prompt": " "},
+    ]
+    for fields in bad:
         with pytest.raises(ValueError, match=r"video|ratio|resolution|prompt"):
-            VideoRequest(**{"prompt": "A train", **bad})
+            VideoRequest(**{"prompt": "A train", **fields})
     gateway = build_media_gateway(Settings(environment="ci"))
     assert gateway is not None
     assert gateway.video_routes == (FAKE_VIDEO,)

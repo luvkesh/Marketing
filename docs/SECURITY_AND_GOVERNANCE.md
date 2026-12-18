@@ -72,6 +72,7 @@ Scheduled chain check (built, P1 backlog 1.2.6): the `AuditChainVerify` workflow
 
 ## 8. Secure SDLC
 Branch protection, required reviews, SAST (Semgrep), SCA (pip-audit/npm audit/osv), secret scanning, container scanning, IaC scanning, SBOM, signed images, dependency update bot, quarterly pen test from P7.
+- **API hardening (9.6.2, part 1 built 2026-12-17):** `mos.api.http_security` adds security headers to every API response (nosniff, no framing, no referrer, a content policy that loads nothing, HSTS when hosted, `no-store` on signed-in answers) and limits requests per signed-in subject (issuer and subject hashed into a Redis token bucket; 429 with `Retry-After`). The web app sets its own headers in `apps/web/proxy.ts`. The limit is a service protection, not a governance control: if Redis is unreachable it lets requests through. Not done yet: image scanning pinned (Trivy deferred after CVE-2026-33634) and a vendor's penetration test of staging.
 
 ## 9. Governance responsibilities (RACI excerpt)
 | Decision | Owner | Can delegate to AI? |

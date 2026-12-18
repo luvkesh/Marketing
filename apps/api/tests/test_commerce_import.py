@@ -1,0 +1,157 @@
+"""Orders and conversions from a CSV file and demo orders (backlog 7.6.1): amounts read
+exactly, rows refused by line, the same file twice changing nothing, refunds once each,
+the signed API and a file counting an order once between them, and demo orders kept in
+the demo realm only."""
+
+from collections.abc import AsyncIterator
+from typing import Any
+from uuid import UUID
+
+import pytest
+from httpx import AsyncClient
+from sqlalchemy import select
+
+from mos.audit.models import AuditEvent
+from mos.core.db import OrgContext, tenant_session
+from tests.conftest import DbHandles
+from tests.helpers import add_member, auth, make_client, user_id_of
+from tests.test_commerce_ingest import Shop, order, shop
+
+pytestmark = pytest.mark.integration
+
+ORDERS = """Order_ID,ordered_at,currency,value,margin,email,refund_id,refund_amount,refunded_at,note
+B-1,2026-12-05,INR,"1,250.50",200,asha@example.com,,,,first
+B-2,2026-12-05T18:30:00,INR,999,,,R-1,100.25,2026-12-06,
+B-2,2026-12-05T18:30:00,INR,999,,,R-2,50,2026-12-07,
+B-3,2026-12-06,INR,10.555,,,,,,too many decimals
+B-4,not a date,INR,10,,,,,,
+B-2,2026-12-05T18:30:00,INR,998,,,R-3,1,2026-12-07,disagrees
+"""
+WINDOW = "?start=2026-12-01T00:00:00Z&end=2026-12-31T00:00:00Z"
+
+
+@pytest.fixture
+async def client(test_db: DbHandles) -> AsyncIterator[AsyncClient]:
+    async for c in make_client(test_db):
+        yield c
+
+
+async def upload(s: Shop, csv: str, kind: str = "orders", who: str | None = None) -> Any:
+    r = await s.client.post(
+        f"{s.base}/orders/import",
+        json={"kind": kind, "csv": csv},
+        headers=auth(who or s.owner),
+    )
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+async def test_a_file_is_read_exactly_once_and_its_bad_rows_are_named(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    s = await shop(client, test_db)
+    first = await upload(s, ORDERS)
+    assert {k: first[k] for k in ("rows", "created", "duplicate", "updated", "refunds_added")} == {
+        "rows": 6,
+        "created": 2,
+        "duplicate": 0,
+        "updated": 0,
+        "refunds_added": 2,
+    }
+    assert first["ignored_columns"] == ["note"]
+    assert [p["line"] for p in first["invalid"]] == [5, 6, 7]
+    assert "10.555" in first["invalid"][0]["reason"]
+    assert "differs from its row on line 3" in first["invalid"][2]["reason"]
+
+    again = await upload(s, ORDERS)
+    assert (again["created"], again["duplicate"], again["refunds_added"]) == (0, 2, 0)
+
+    orders = {o["external_id"]: o for o in await s.get(f"/orders{WINDOW}")}
+    assert set(orders) == {"B-1", "B-2"}
+    # Read in the brand's time zone (Asia/Kolkata): midnight there is 18:30 UTC the day before.
+    assert orders["B-1"]["ordered_at"].startswith("2026-12-04T18:30:00")
+    assert (orders["B-1"]["value_minor"], orders["B-1"]["margin_minor"]) == (125_050, 20_000)
+    assert orders["B-1"]["has_customer"] is True
+    assert (orders["B-2"]["value_minor"], orders["B-2"]["refunded_minor"]) == (99_900, 15_025)
+    assert all(o["source"] == "csv" for o in orders.values())
+
+    # The same order by the signed API is the same order.
+    key = await s.issue()
+    same = order("B-2", ordered_at="2026-12-05T13:00:00Z", value_minor=99_900)
+    r = await s.send(key, "orders", {"orders": [same]})
+    assert r.json()["items"][0]["outcome"] == "duplicate"
+
+    ctx = OrgContext(UUID(s.org), "system", None)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        events = list(
+            await session.scalars(
+                select(AuditEvent)
+                .where(AuditEvent.action == "commerce.imported")
+                .order_by(AuditEvent.seq)
+            )
+        )
+    assert [(e.data["created"], e.data["invalid"]) for e in events] == [(2, 3), (0, 3)]
+
+
+async def test_conversions_from_a_file_and_who_may_import(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    s = await shop(client, test_db)
+    csv = (
+        "conversion_id,name,occurred_at,value,currency,phone\n"
+        "L-1,lead,2026-12-10T10:00:00Z,,,98765 43210\n"
+        "L-2,signup,2026-12-10,49.99,INR,\n"
+        "L-3,lead,2026-12-11,5,,\n"
+    )
+    result = await upload(s, csv, "conversions", s.admin)
+    assert (result["created"], [p["line"] for p in result["invalid"]]) == (2, [4])
+    assert sorted(c["name"] for c in await s.get(f"/conversions{WINDOW}")) == ["lead", "signup"]
+    owner_id = await user_id_of(client, s.owner)
+    marketer, _ = await add_member(test_db, UUID(s.org), owner_id, "marketer")
+    r = await client.post(
+        f"{s.base}/orders/import", json={"kind": "orders", "csv": ORDERS}, headers=auth(marketer)
+    )
+    assert r.status_code == 403
+    r = await client.post(
+        f"{s.base}/orders/import",
+        json={"kind": "orders", "csv": "id,when\n1,2\n"},
+        headers=auth(s.owner),
+    )
+    assert (r.status_code, r.json()["code"]) == (422, "columns_required")
+    other = await shop(client, test_db)
+    r = await client.post(
+        f"{other.base}/orders/import", json={"kind": "orders", "csv": ORDERS}, headers=auth(s.owner)
+    )
+    assert r.status_code in (403, 404)
+
+
+async def test_demo_orders_stay_in_the_demo_realm_and_seed_once(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    s = await shop(client, test_db)
+    r = await client.post(f"{s.base}/orders/demo", json={"days": 14}, headers=auth(s.owner))
+    assert r.status_code == 200, r.text
+    first = r.json()
+    assert first["orders_created"] >= 14 * 3
+    r = await client.post(f"{s.base}/orders/demo", json={"days": 14}, headers=auth(s.owner))
+    again = r.json()
+    assert (again["orders_created"], again["conversions_created"]) == (0, 0)
+    assert again["already_there"] == first["orders_created"] + first["conversions_created"]
+
+    live = await s.get("/revenue")
+    assert live["classification"] == "unavailable"
+    demo = await s.get("/revenue?data_realm=demo")
+    assert demo["data_realm"] == "demo"
+    (inr,) = demo["by_currency"]
+    assert inr["orders"] == first["orders_created"]
+    assert 0 < inr["refunded_minor"] < inr["gross_minor"]
+    assert inr["margin_minor"] is not None
+    assert inr["customers"] < inr["orders"]  # returning customers
+    orders = await s.get("/orders?data_realm=demo&limit=5")
+    assert {o["source"] for o in orders} == {"demo"}
+    assert await s.get("/orders") == []
+    # A viewer cannot seed (data.manage).
+    owner_id = await user_id_of(client, s.owner)
+    sub, _ = await add_member(test_db, UUID(s.org), owner_id, "viewer")
+    r = await client.post(f"{s.base}/orders/demo", json={"days": 1}, headers=auth(sub))
+    assert r.status_code == 403

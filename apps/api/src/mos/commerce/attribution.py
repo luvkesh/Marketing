@@ -1,0 +1,332 @@
+"""Attribution of first-party orders to the touchpoints that led to them (backlog 7.6.2).
+
+Method ``attribution@1``: the touchpoints an order came with that fall in the 30 days up to
+it (``LOOKBACK``) are eligible.
+
+- ``first_touch``: the oldest eligible touchpoint gets the whole order;
+- ``last_touch``: the newest gets it;
+- ``linear``: each eligible touchpoint gets an even share. Only shown when at least the
+  brand's configured share of orders in the window have a touchpoint (60% unless set):
+  below that, an even split over the few tagged orders would say more than we know, so the
+  report is ``unavailable`` with the reason.
+
+Shares are stored, not money (``attribution_record``). A report splits each order's net
+value (after refunds) by them in whole minor units, the remainder going to the largest
+fractions first, so the credited amounts of an order always add up to it exactly. Totals
+are per currency and never added across currencies. Orders without an eligible touchpoint
+are reported as unattributed, never spread over the others.
+
+Platform-reported conversions are another thing entirely: each ad platform's own count,
+by its own attribution rules, of what its ads led to. They are shown per platform, labelled
+``platform_reported``, and never added up across platforms or to first-party numbers
+(P7 exit 4; ``mos.measurement.platform_reported``).
+
+Every report names its model, method, window and limitations. Attributed revenue is not
+incremental revenue: that needs an experiment (P8).
+"""
+
+from collections import defaultdict
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from decimal import ROUND_HALF_EVEN, Decimal
+from typing import Final, Literal
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from mos.audit import service as audit
+from mos.commerce import utm
+from mos.commerce.models import (
+    AttributionRecord,
+    AttributionSetting,
+    CustomerOrder,
+    OrderTouchpoint,
+)
+from mos.core.db import OrgContext
+from mos.core.ids import uuid7
+
+Model = Literal["first_touch", "last_touch", "linear"]
+MODELS: Final[tuple[Model, ...]] = ("first_touch", "last_touch", "linear")
+METHOD: Final = "attribution@1"
+LOOKBACK: Final = timedelta(days=30)
+DEFAULT_LINEAR_COVERAGE: Final = 60
+LIMITATIONS: Final = (
+    "Only the touchpoints the brand's systems sent with each order count; visits they did "
+    "not record are not seen.",
+    "Attributed revenue is not incremental revenue: it says which touchpoints came before "
+    "an order, not that the order would not have happened without them.",
+    "Orders with no touchpoint in the 30 days before them are unattributed, not spread over "
+    "the others.",
+    "Platform-reported conversions are counted by each platform's own rules and are never "
+    "added to these numbers or to each other.",
+)
+
+
+@dataclass(frozen=True)
+class TouchpointIn:
+    occurred_at: datetime
+    touch: utm.Touch
+
+
+def shares(model: Model, eligible: int) -> list[tuple[int, int, int]]:
+    """(index among the eligible, oldest first; numerator; denominator)."""
+    if eligible == 0:
+        return []
+    if model == "first_touch":
+        return [(0, 1, 1)]
+    if model == "last_touch":
+        return [(eligible - 1, 1, 1)]
+    return [(i, 1, eligible) for i in range(eligible)]
+
+
+def split(amount: int, parts: Sequence[tuple[int, int]]) -> list[int]:
+    """``amount`` minor units split by fractions that add up to one: whole units, the
+    remainder to the largest fractional parts first (then the earliest), so they add up to
+    ``amount`` exactly."""
+    exact = [Decimal(amount) * n / d for n, d in parts]
+    whole = [int(x.to_integral_value(rounding="ROUND_FLOOR")) for x in exact]
+    left = amount - sum(whole)
+    order = sorted(range(len(parts)), key=lambda i: (-(exact[i] - whole[i]), i))
+    for i in order[: max(left, 0)]:
+        whole[i] += 1
+    return whole
+
+
+async def record(
+    session: AsyncSession,
+    ctx: OrgContext,
+    order: CustomerOrder,
+    touchpoints: Sequence[TouchpointIn],
+) -> int:
+    """Store a new order's touchpoints (oldest first) and each model's shares. Returns how
+    many touchpoints were eligible."""
+    ordered = sorted(touchpoints, key=lambda t: t.occurred_at)
+    rows: list[OrderTouchpoint] = []
+    for position, t in enumerate(ordered):
+        row = OrderTouchpoint(
+            id=uuid7(),
+            organization_id=ctx.org_id,
+            brand_id=order.brand_id,
+            order_id=order.id,
+            position=position,
+            occurred_at=t.occurred_at,
+            utm_source=t.touch.source,
+            utm_medium=t.touch.medium,
+            utm_campaign=t.touch.campaign,
+            utm_content=t.touch.content,
+            utm_term=t.touch.term,
+            click_id_kind=t.touch.click_id_kind,
+            click_id=t.touch.click_id,
+            channel=t.touch.channel,
+            campaign_ref=t.touch.campaign_ref,
+            content_ref=t.touch.content_ref,
+        )
+        session.add(row)
+        rows.append(row)
+    # No ORM relationship orders the inserts: touchpoints go first.
+    await session.flush()
+    eligible = [r for r in rows if order.ordered_at - LOOKBACK <= r.occurred_at <= order.ordered_at]
+    for model in MODELS:
+        for index, num, den in shares(model, len(eligible)):
+            session.add(
+                AttributionRecord(
+                    organization_id=ctx.org_id,
+                    brand_id=order.brand_id,
+                    order_id=order.id,
+                    touchpoint_id=eligible[index].id,
+                    model=model,
+                    share_num=num,
+                    share_den=den,
+                    method=METHOD,
+                    lookback_days=LOOKBACK.days,
+                )
+            )
+    await session.flush()
+    return len(eligible)
+
+
+# --- settings ------------------------------------------------------------------------------
+
+
+async def linear_min_coverage(session: AsyncSession, brand_id: UUID) -> int:
+    found = await session.scalar(
+        select(AttributionSetting.linear_min_coverage_percent).where(
+            AttributionSetting.brand_id == brand_id
+        )
+    )
+    return DEFAULT_LINEAR_COVERAGE if found is None else int(found)
+
+
+async def set_linear_min_coverage(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, percent: int
+) -> int:
+    if not 0 <= percent <= 100:
+        raise ValueError("a share of orders is 0 to 100 percent")
+    row = await session.scalar(
+        select(AttributionSetting).where(AttributionSetting.brand_id == brand_id).with_for_update()
+    )
+    before = None if row is None else row.linear_min_coverage_percent
+    if row is None:
+        row = AttributionSetting(
+            organization_id=ctx.org_id,
+            brand_id=brand_id,
+            linear_min_coverage_percent=percent,
+            updated_by=ctx.user_id,
+        )
+        session.add(row)
+    else:
+        row.linear_min_coverage_percent = percent
+        row.updated_by = ctx.user_id
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        "commerce.attribution_setting_changed",
+        "brand",
+        brand_id,
+        {"linear_min_coverage_percent": {"before": before, "after": percent}},
+    )
+    return percent
+
+
+# --- reports -------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Credit:
+    key: str | None
+    currency: str
+    credited_minor: int
+    orders: int
+
+
+@dataclass
+class Report:
+    model: Model
+    start: datetime
+    end: datetime
+    realm: str
+    orders: int
+    orders_with_touchpoints: int
+    coverage_percent: Decimal | None
+    linear_min_coverage_percent: int
+    status: Literal["ok", "unavailable"] = "ok"
+    reason: str | None = None
+    method: str = METHOD
+    lookback_days: int = LOOKBACK.days
+    classification: Literal["calculated", "unavailable"] = "calculated"
+    by_channel: list[Credit] = field(default_factory=list)
+    by_campaign: list[Credit] = field(default_factory=list)
+    unattributed: list[Credit] = field(default_factory=list)
+    limitations: tuple[str, ...] = LIMITATIONS
+
+
+def _unavailable(report: Report, reason: str) -> Report:
+    report.status, report.reason, report.classification = "unavailable", reason, "unavailable"
+    report.by_channel, report.by_campaign, report.unattributed = [], [], []
+    return report
+
+
+async def report(
+    session: AsyncSession,
+    brand_id: UUID,
+    start: datetime,
+    end: datetime,
+    model: Model,
+    *,
+    realm: str = "live",
+) -> Report:
+    """Revenue per channel and per our campaign under one model, for orders placed in
+    ``[start, end)``."""
+    orders = (
+        await session.execute(
+            select(
+                CustomerOrder.id,
+                CustomerOrder.currency,
+                CustomerOrder.value_minor - CustomerOrder.refunded_minor,
+            ).where(
+                CustomerOrder.brand_id == brand_id,
+                CustomerOrder.data_realm == realm,
+                CustomerOrder.ordered_at >= start,
+                CustomerOrder.ordered_at < end,
+            )
+        )
+    ).all()
+    credits = (
+        await session.execute(
+            select(
+                AttributionRecord.order_id,
+                AttributionRecord.share_num,
+                AttributionRecord.share_den,
+                OrderTouchpoint.channel,
+                OrderTouchpoint.campaign_ref,
+                OrderTouchpoint.position,
+            )
+            .join(OrderTouchpoint, OrderTouchpoint.id == AttributionRecord.touchpoint_id)
+            .join(CustomerOrder, CustomerOrder.id == AttributionRecord.order_id)
+            .where(
+                AttributionRecord.brand_id == brand_id,
+                AttributionRecord.model == model,
+                CustomerOrder.data_realm == realm,
+                CustomerOrder.ordered_at >= start,
+                CustomerOrder.ordered_at < end,
+            )
+            .order_by(AttributionRecord.order_id, OrderTouchpoint.position)
+        )
+    ).all()
+    by_order: dict[UUID, list[tuple[int, int, str, UUID | None]]] = defaultdict(list)
+    for order_id, num, den, channel, campaign_ref, _ in credits:
+        by_order[order_id].append((num, den, channel, campaign_ref))
+    minimum = await linear_min_coverage(session, brand_id)
+    touched = sum(1 for o in orders if o[0] in by_order)
+    coverage = (
+        (Decimal(touched * 100) / len(orders)).quantize(Decimal("0.1"), ROUND_HALF_EVEN)
+        if orders
+        else None
+    )
+    out = Report(model, start, end, realm, len(orders), touched, coverage, minimum)
+    if not orders:
+        return _unavailable(out, "no first-party orders in this window")
+    if touched == 0:
+        return _unavailable(out, "no order in this window came with a touchpoint")
+    if model == "linear" and touched * 100 < minimum * len(orders):
+        return _unavailable(
+            out,
+            f"only {coverage}% of orders came with a touchpoint; an even split is shown "
+            f"from {minimum}%",
+        )
+    channel_sum: dict[tuple[str, str], list[int]] = defaultdict(lambda: [0, 0])
+    campaign_sum: dict[tuple[str | None, str], list[int]] = defaultdict(lambda: [0, 0])
+    loose: dict[str, list[int]] = defaultdict(lambda: [0, 0])
+    for order_id, currency, net in orders:
+        parts = by_order.get(order_id)
+        if not parts:
+            loose[currency][0] += int(net)
+            loose[currency][1] += 1
+            continue
+        amounts = split(int(net), [(n, d) for n, d, _, _ in parts])
+        channels_seen: set[str] = set()
+        campaigns_seen: set[str | None] = set()
+        for amount, (_, _, channel, campaign_ref) in zip(amounts, parts, strict=True):
+            channel_sum[(channel, currency)][0] += amount
+            if channel not in channels_seen:
+                channel_sum[(channel, currency)][1] += 1
+                channels_seen.add(channel)
+            if campaign_ref is not None:
+                key = str(campaign_ref)
+                campaign_sum[(key, currency)][0] += amount
+                if key not in campaigns_seen:
+                    campaign_sum[(key, currency)][1] += 1
+                    campaigns_seen.add(key)
+    out.by_channel = sorted(
+        (Credit(c, cur, v[0], v[1]) for (c, cur), v in channel_sum.items()),
+        key=lambda c: (c.currency, -c.credited_minor, c.key or ""),
+    )
+    out.by_campaign = sorted(
+        (Credit(c, cur, v[0], v[1]) for (c, cur), v in campaign_sum.items()),
+        key=lambda c: (c.currency, -c.credited_minor, c.key or ""),
+    )
+    out.unattributed = [Credit(None, cur, v[0], v[1]) for cur, v in sorted(loose.items())]
+    return out

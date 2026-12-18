@@ -1,0 +1,41 @@
+import { expect, test } from "@playwright/test";
+
+import { onboard, openPage } from "./helpers";
+
+test("sales: sample orders stay apart from real sales, and a key is shown once", async ({ browser }) => {
+  const page = await onboard(browser, `sales-${Date.now()}@example.test`, "Fare Finders", "Main");
+  await openPage(page, "Sales");
+  await expect(page.getByRole("heading", { name: "Sales", exact: true })).toBeVisible();
+  await expect(page.getByText("No orders yet")).toBeVisible();
+
+  const sample = page.getByRole("region", { name: "Sample orders" });
+  await sample.getByRole("button", { name: "Add sample orders" }).click();
+  // 90 days of orders, each written once by its id: this takes some seconds.
+  await expect(sample.getByText(/^Added \d+ sample orders and \d+ sample leads\.$/)).toBeVisible({ timeout: 30_000 });
+  // Real sales are still empty: sample orders are never added to them.
+  await expect(page.getByText("No orders yet")).toBeVisible();
+  await page.getByRole("link", { name: "Show sample sales" }).click();
+  const totals = page.getByRole("region", { name: "Last 30 days" });
+  await expect(totals.getByText("demo")).toBeVisible();
+  await expect(totals.getByTestId("sales-totals")).toContainText(/₹[\d,]+\.\d\d from \d+ orders/);
+  // Sample orders carry visits, so the last visit gets the credit; ads' own counts are listed apart.
+  const sources = page.getByRole("region", { name: "Where sales came from" });
+  await expect(sources.getByTestId("sales-coverage")).toContainText(/\d+ of \d+ orders .* have a visit we can trace/);
+  await expect(sources.getByTestId("sales-sources")).toContainText("credited, from");
+  await sources.getByRole("link", { name: "Shared equally" }).click();
+  await expect(page.getByRole("region", { name: "Where sales came from" }).getByText("Shared equally")).toBeVisible();
+
+  const keys = page.getByRole("region", { name: "Send orders from your systems" });
+  await keys.getByRole("button", { name: "Make a key" }).click();
+  await keys.getByRole("link", { name: "Confirm it's you" }).click();
+  await page.getByLabel("Authentication code").fill("246810");
+  await page.getByRole("button", { name: "Confirm" }).click();
+  await page.waitForURL(/\/sales/);
+  await page.getByRole("region", { name: "Send orders from your systems" }).getByRole("button", { name: "Make a key" }).click();
+  const region = page.getByRole("region", { name: "Send orders from your systems" });
+  await expect(region.getByText("Key made.")).toBeVisible();
+  await expect(region.getByText("Copy it now: it is not shown again.", { exact: false })).toBeVisible();
+  await expect(region.getByTestId("ingestion-keys").getByText("In use")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Copy it now", { exact: false })).toHaveCount(0);
+});

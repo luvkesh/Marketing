@@ -92,11 +92,15 @@ Planned 2026-12-15; tasks in ENGINEERING_BACKLOG.md (Phase 7), built on Meta Ads
 4. Attribution views show model and limitations; no cross-platform conversion sums.
 5. Emergency pause stops new actions < 5 s and (optionally) pauses platform campaigns.
 
+Status 2026-12-17: the five criteria pass in tests on the Meta Ads and Google Ads twins and first-party orders (`apps/api/tests/test_p7_exit.py`, through the outbox relay, Temporal and the connector worker). Live criteria wait for the owner's ad accounts, the Meta app's review for Marketing API access, a Google Ads developer token, and the live evaluation of the paid media agent.
+
 ### P8 — Optimization
 1. Optimization refuses action under insufficient data (tests with small samples).
 2. Experiments record design, sample size, uncertainty; conclusions reviewed.
 3. Autonomous actions stay within delegated boundaries under fuzzed inputs.
 4. Decision explanations reproducible from stored data.
+
+Status 2026-12-17: the four criteria pass in tests on demo data and the twins (`apps/api/tests/test_p8_exit.py`, through the real routes and services: a campaign on the Meta Ads twin with fewer impressions and clicks than the organization's thresholds is `insufficient_data` with what it has and needs, proposes nothing and cannot be asked of the gateway, and is scored once ten days are read; an experiment analysis before its planned sample is never a winner; a content experiment on the publishing twins keeps its design, planned sample per arm (from the statistics module), locked design hash, each arm's effect, interval and p-value and the measurement rows used, and its conclusion is accepted only by a reviewer who is not the creator; Hypothesis-fuzzed pauses and budget changes asked by the optimization engine through the real Action Gateway at L4 and L5 run only inside the routine rules at L4 and never past a policy ceiling or the hard budget at L5; each stored optimization decision's observations sum to its stored totals and its stored inputs replay to the same candidates, choice, rationale and expected outcome). Live criteria need 60 to 90 days of the owner's live ad and post data, the live ad accounts (OD-17) and the platforms' app approvals.
 
 ### P9 — Enterprise
 1. Load test at target scale (OD: e.g. 500 orgs, 50k posts/month, 10M observations/month).

@@ -14,7 +14,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from mos.agent_context import builder, workspace
+from mos.agent_context import ads, builder, workspace
 from mos.agent_context.workspace import Viewer
 from mos.agents.context import ContextItem, Trust, render
 from mos.agents.tools import AgentTool, Handler, ToolAnswer, ToolContext
@@ -353,4 +353,5 @@ def catalogue(
         "measurement.explain": AgentTool("measurement.explain", ExplainArgs, _explain),
         "research.source.read": AgentTool("research.source.read", SourceArgs, _source(store)),
         "research.findings.read": AgentTool("research.findings.read", FindingArgs, _findings),
+        **ads.tools(),
     }

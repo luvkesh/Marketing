@@ -33,6 +33,7 @@ from mos.orchestration.activities import (
     AdDecisionActivities,
     AdDecisionCheckActivities,
     AdOutcomesActivities,
+    AdReviewActivities,
     AgentActivities,
     ApprovalActivities,
     AssistantActivities,
@@ -82,6 +83,7 @@ from mos.orchestration.workflows import (
     AdCampaignWorkflow,
     AdDecisionWorkflow,
     AdOutcomesWorkflow,
+    AdReviewWorkflow,
     AgentTaskWorkflow,
     ApprovalWaitWorkflow,
     AssistantTurnWorkflow,
@@ -175,6 +177,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         campaign_checks = EmailCampaignCheckActivities(deps.maker)
         triages = CommunityTriageActivities(deps.maker)
         seo_runs = SeoSuggestionActivities(deps.maker)
+        ad_reviews = AdReviewActivities(deps.maker)
         template_checks = WhatsAppTemplateCheckActivities(deps.maker)
         broadcast_checks = WhatsAppBroadcastCheckActivities(deps.maker)
         launch_checks = AdCampaignCheckActivities(deps.maker)
@@ -212,6 +215,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             EmailCampaignWorkflow,
             CommunityTriageWorkflow,
             SeoSuggestionWorkflow,
+            AdReviewWorkflow,
             WhatsAppTemplateWorkflow,
             WhatsAppBroadcastWorkflow,
             AdCampaignWorkflow,
@@ -268,6 +272,9 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             seo_runs.prepare,
             seo_runs.record,
             seo_runs.fail,
+            ad_reviews.prepare,
+            ad_reviews.record,
+            ad_reviews.fail,
             drafts.prepare,
             drafts.record,
             drafts.fail,

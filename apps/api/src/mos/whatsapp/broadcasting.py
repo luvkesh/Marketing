@@ -25,7 +25,8 @@ sends it through the connector worker, the numbers given to it for that call onl
 message Meta took is ``sent``, one it refused ``failed``, one whose answer was lost
 ``unknown`` (never sent again; its status webhook settles it, part 3), and one the batch
 never reached ``pending`` again. The broadcast is ``sent`` once no recipient is pending and
-at least one message went (or may have gone) out, and ``failed`` otherwise.
+at least one message went (or may have gone) out, and ``failed`` otherwise. Once it stops,
+its reservation is settled to what its messages can still cost (``mos.whatsapp.costs``).
 """
 
 from dataclasses import dataclass
@@ -49,7 +50,7 @@ from mos.integrations import service as integrations
 from mos.integrations import worker
 from mos.integrations.models import IntegrationAccount
 from mos.integrations.service import TokenConfig
-from mos.whatsapp import broadcasts, templates
+from mos.whatsapp import broadcasts, costs, statuses, templates
 from mos.whatsapp.models import (
     BROADCAST_IN_FLIGHT,
     BroadcastMessage,
@@ -61,7 +62,7 @@ from mos.whatsapp.models import (
 RATE_LIMIT_FLOOR: Final = 30.0
 PAUSE_POLL: Final = 300.0
 WINDOW: Final = timedelta(hours=24)
-NOT_REACHABLE: Final = "no longer agrees to WhatsApp messages, or the number is suppressed"
+NOT_REACHABLE: Final = statuses.NOT_REACHABLE
 
 
 @dataclass(frozen=True)
@@ -94,6 +95,7 @@ async def _stop(
     row.finished_at = datetime.now(UTC)
     await session.flush()
     await broadcasts.event(session, ctx, row, "whatsapp.broadcast.failed", skipped=skipped)
+    await costs.settle(session, ctx, row)
     return _final(row)
 
 
@@ -110,6 +112,7 @@ async def _finish(
         row.reason = "No message went out: every recipient was refused or skipped."
     await session.flush()
     await broadcasts.event(session, ctx, row, f"whatsapp.broadcast.{row.status}", **found)
+    await costs.settle(session, ctx, row)
     return _final(row)
 
 

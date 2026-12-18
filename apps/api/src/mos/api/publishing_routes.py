@@ -19,10 +19,10 @@ from mos.connectors import registry
 from mos.connectors.sdk import Publishing
 from mos.core.db import OrgContext, tenant_session
 from mos.measurement.values import MetricValue
-from mos.publishing import capabilities
+from mos.publishing import capabilities, hero
 from mos.publishing import changes as post_changes
 from mos.publishing import service as publications
-from mos.publishing.models import CHANGE_KINDS, CHANGE_STATUSES, STATUSES
+from mos.publishing.models import CHANGE_KINDS, CHANGE_STATUSES, STATUSES, HeroScore, Publication
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["publishing"])
 OrgRead = Annotated[OrgContext, Depends(require("org.read"))]
@@ -433,3 +433,97 @@ async def publication_metrics(publication_id: UUID, s: Analytics, maker: Maker) 
             runs=[SyncRunOut.model_validate(r) for r in found.runs],
             source=source_out(found.source, now) if found.source is not None else None,
         )
+
+
+# Hero posts (backlog 7.3.2): reading and scoring need ``analytics.read``; scoring only
+# stores numbers computed from what measurement and QA already hold.
+
+
+class HeroComponentOut(BaseModel):
+    key: str
+    label: str = Field(description="Plain words for the component.")
+    term: str = Field(description="The statistics or platform term behind it.")
+    weight: int = Field(description="Its weight in hero_score@1, of 100.")
+    status: Literal["ok", "unavailable"]
+    value: str | None = Field(description="0 to 100, a decimal string.")
+    reason: str | None = Field(description="Why it has no value (missing is never zero).")
+
+
+class HeroReasonOut(BaseModel):
+    text: str
+    term: str
+
+
+class HeroPostOut(BaseModel):
+    publication_id: UUID
+    adaptation_id: UUID
+    channel: str
+    format: str
+    url: str | None
+    published_at: datetime | None
+    data_realm: str
+    as_of: date
+    numbers_as_of: date | None
+    score: MetricValue
+    coverage: int = Field(description="Share of the weights whose component had a value.")
+    candidate: bool
+    components: list[HeroComponentOut]
+    why: list[HeroReasonOut]
+    performance: MetricValue | None = Field(description="Its engagement rate by impressions.")
+    percentile: MetricValue | None
+    robust_z: MetricValue | None
+    computed_at: datetime
+
+
+def _hero_out(row: HeroScore, pub: Publication) -> HeroPostOut:
+    scored = hero.score(row.inputs)
+    perf = row.inputs.get("performance") or {}
+    labels = {c.key: c for c in hero.COMPONENTS}
+
+    def mv(part: str) -> MetricValue | None:
+        raw = perf.get(part)
+        return MetricValue.model_validate(raw) if raw and "kpi" in raw else None
+
+    return HeroPostOut(
+        publication_id=row.publication_id,
+        adaptation_id=pub.adaptation_id,
+        channel=pub.channel,
+        format=pub.format,
+        url=pub.url,
+        published_at=pub.published_at,
+        data_realm=row.data_realm,
+        as_of=row.as_of,
+        numbers_as_of=row.inputs.get("numbers_as_of"),
+        score=scored.score,
+        coverage=row.coverage,
+        candidate=row.candidate,
+        components=[
+            HeroComponentOut(label=labels[c["key"]].label, term=labels[c["key"]].term, **c)
+            for c in row.components
+        ],
+        why=[
+            HeroReasonOut(text=r.text, term=r.term) for r in hero.why(row, pub.channel, pub.format)
+        ],
+        performance=mv("value"),
+        percentile=mv("percentile"),
+        robust_z=mv("robust_z"),
+        computed_at=row.computed_at,
+    )
+
+
+@router.get("/brands/{brand_id}/hero-posts", response_model=list[HeroPostOut])
+async def list_hero_posts(s: Analytics, maker: Maker, candidates_only: bool = False) -> Any:
+    """Each verified post's newest hero score: candidates first, then by score."""
+    async with tenant_session(s.ctx, maker) as session:
+        rows = await hero.latest(session, s.brand_id, candidates_only=candidates_only)
+        return [_hero_out(h, p) for h, p in rows]
+
+
+@router.post("/brands/{brand_id}/hero-posts/refresh", response_model=list[HeroPostOut])
+async def refresh_hero_posts(s: Analytics, maker: Maker) -> Any:
+    """Scores every verified post of the last 90 days again, as of today (UTC)."""
+    today = datetime.now(UTC).date()
+    async with tenant_session(s.ctx, maker) as session:
+        await hero.refresh(session, s.ctx, s.brand_id, today=today)
+        rows = await hero.latest(session, s.brand_id)
+        return [_hero_out(h, p) for h, p in rows]

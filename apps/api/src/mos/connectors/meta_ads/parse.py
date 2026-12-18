@@ -20,6 +20,8 @@ from mos.connectors.sdk import (
     AdBudget,
     AdCampaignRead,
     AdCampaignStatus,
+    AdGroupRead,
+    AdRead,
     AuthExpiredError,
     ConnectorError,
     PermanentError,
@@ -35,6 +37,19 @@ CAMPAIGN_FIELDS: Final = (
     "start_time,stop_time"
 )
 INSIGHTS_FIELDS: Final = "campaign_id,spend,impressions,clicks"
+AD_SET_FIELDS: Final = "id,name,campaign_id,status,targeting"
+AD_FIELDS: Final = "id,name,adset_id,status,effective_status,creative{id,object_story_spec}"
+# Genders in a targeting spec: "1 targets males and 2 targets females" (none: all).
+GENDER_CODES: Final[Mapping[str, int]] = {"male": 1, "female": 2}
+# What an ad set optimizes for and is billed by, per objective the product makes ads for;
+# its campaign carries the budget ("a budget on the campaign or on its ad sets, not
+# both"), so the ad set has none and bids LOWEST_COST_WITHOUT_CAP (no bid amount).
+AD_SET_GOALS: Final[Mapping[str, str]] = {
+    "OUTCOME_TRAFFIC": "LINK_CLICKS",
+    "OUTCOME_AWARENESS": "REACH",
+}
+BILLING_EVENT: Final = "IMPRESSIONS"
+BID_STRATEGY: Final = "LOWEST_COST_WITHOUT_CAP"
 # Writing this spend cap takes the cap off.
 NO_SPEND_CAP: Final = 922_337_203_685_478
 # Currencies whose amounts are whole units (offset 1); every other has offset 100.
@@ -209,3 +224,124 @@ def insights(raw: bytes, currency: str) -> tuple[SpendDay, ...]:
         except (KeyError, TypeError, ValueError, ArithmeticError):
             raise PermanentError("Meta returned an insights row that is not one day") from None
     return tuple(out)
+
+
+# Ad sets, ads and their creative (backlog 7.4.2 part 2).
+
+
+def targeting(audience: ads.Audience, locales: Mapping[str, int]) -> dict[str, Any]:
+    """The product's audience as a Meta targeting spec. ``locales`` maps a language code to
+    Meta's locale id (Targeting Search, ``type=adlocale``); a language without one is
+    refused, never dropped."""
+    spec: dict[str, Any] = {
+        "geo_locations": {"countries": list(audience.locations)},
+        "age_min": audience.age_min,
+        "age_max": audience.age_max,
+    }
+    if audience.genders:
+        spec["genders"] = sorted(GENDER_CODES[g] for g in audience.genders)
+    if audience.languages:
+        missing = [x for x in audience.languages if x not in locales]
+        if missing:
+            raise PermanentError(f"Meta has no locale for {', '.join(missing)}")
+        spec["locales"] = sorted(locales[x] for x in audience.languages)
+    if audience.interests:
+        spec["interests"] = [{"id": i.id, "name": i.name} for i in audience.interests]
+    return spec
+
+
+def audience_of(spec: Mapping[str, Any], locales: Mapping[str, int]) -> ads.Audience:
+    """A targeting spec read back as the product's audience (what it does not know, such as
+    regions or behaviors, makes it unreadable rather than wider than it reads)."""
+    known = {"geo_locations", "age_min", "age_max", "genders", "locales", "interests"}
+    extra = sorted(set(spec) - known)
+    if extra:
+        raise PermanentError(f"the ad set targets more than the product reads: {extra}")
+    geo = spec.get("geo_locations") or {}
+    if set(geo) - {"countries"}:
+        raise PermanentError("the ad set targets places other than countries")
+    codes = {v: k for k, v in GENDER_CODES.items()}
+    by_id = {v: k for k, v in locales.items()}
+    try:
+        return ads.read_audience(
+            {
+                "locations": list(geo.get("countries") or []),
+                "age_min": int(spec.get("age_min", 18)),
+                "age_max": int(spec.get("age_max", 65)),
+                "genders": [codes[int(g)] for g in spec.get("genders") or []],
+                "languages": [by_id[int(x)] for x in spec.get("locales") or []],
+                "interests": list(spec.get("interests") or []),
+            }
+        )
+    except (KeyError, TypeError, ValueError):
+        raise PermanentError("Meta returned targeting the product cannot read") from None
+
+
+def image_hashes(raw: bytes) -> tuple[str, ...]:
+    """The hashes in an ``/act_{id}/adimages`` answer: a map of names to {hash, url, …}."""
+    body = _json(raw)
+    found: list[str] = []
+
+    def walk(node: Any) -> None:
+        if isinstance(node, Mapping):
+            if isinstance(node.get("hash"), str):
+                found.append(node["hash"])
+                return
+            for v in node.values():
+                walk(v)
+
+    walk(body)
+    if not found:
+        raise PermanentError("Meta returned no image hash")
+    return tuple(found)
+
+
+AD_STATUSES: Final = CAMPAIGN_STATUSES
+
+
+def _ad(item: Mapping[str, Any]) -> tuple[str, AdRead]:
+    creative = item.get("creative") or {}
+    story = creative.get("object_story_spec") or {}
+    link = story.get("link_data") or {}
+    hashes = tuple(str(h) for h in [link.get("image_hash")] if h)
+    name = str(item["name"])
+    read = AdRead(
+        ref=str(item["id"]),
+        name=ads.untagged(name),
+        status=AD_STATUSES.get(str(item["status"]).upper(), "paused"),
+        creative_ref=str(creative["id"]) if creative.get("id") else None,
+        image_refs=hashes,
+        tag=ads.tag_of(name),
+        detail=str(item.get("effective_status") or ""),
+    )
+    return str(item["adset_id"]), read
+
+
+def ad_sets(sets_raw: bytes, ads_raw: bytes, locales: Mapping[str, int]) -> tuple[AdGroupRead, ...]:
+    """``/{campaign_id}/adsets`` and ``/{campaign_id}/ads`` read together."""
+    sets, listed = _json(sets_raw), _json(ads_raw)
+    for body in (sets, listed):
+        if not isinstance(body, Mapping) or not isinstance(body.get("data"), list):
+            raise PermanentError("Meta returned ad sets or ads without data")
+    try:
+        by_set: dict[str, list[AdRead]] = {}
+        for item in listed["data"]:
+            set_ref, read = _ad(item)
+            by_set.setdefault(set_ref, []).append(read)
+        out = []
+        for item in sets["data"]:
+            name = str(item["name"])
+            out.append(
+                AdGroupRead(
+                    ref=str(item["id"]),
+                    campaign_ref=str(item["campaign_id"]),
+                    name=ads.untagged(name),
+                    status=AD_STATUSES.get(str(item["status"]).upper(), "paused"),
+                    audience=audience_of(item.get("targeting") or {}, locales).stored(),
+                    ads=tuple(by_set.get(str(item["id"]), [])),
+                    tag=ads.tag_of(name),
+                )
+            )
+        return tuple(out)
+    except (KeyError, TypeError, ValueError):
+        raise PermanentError("Meta returned an ad set or ad without its fields") from None

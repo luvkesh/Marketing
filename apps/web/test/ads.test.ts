@@ -2,15 +2,20 @@ import { describe, expect, it } from "vitest";
 
 import {
   adAccounts,
+  audienceLine,
   budgetLine,
+  changeLine,
   creativeLabel,
   decisionBody,
   decisionKinds,
   draftBody,
   expectedLine,
+  interestsValue,
   learning,
+  notOffered,
   observedLine,
   overCampaigns,
+  platformTerms,
   refsOf,
   spendCheckLine,
 } from "@/lib/ads";
@@ -114,6 +119,9 @@ describe("ads", () => {
       },
     });
     expect("objective" in body).toBe(false);
+    expect("destination_url" in body).toBe(false);
+    const linked = draftBody(form({ budget: "2000", currency: "INR", destination_url: " https://example.com/hills ", ...why("launch_") }));
+    expect(linked).toMatchObject({ destination_url: "https://example.com/hills" });
     expect(draftBody(form({ budget: "20.123", currency: "INR" }))).toEqual({
       error: "Write the budget as an amount in INR, such as 2000.",
     });
@@ -143,12 +151,93 @@ describe("ads", () => {
     });
   });
 
+  it("sends new creative or a new audience only with its decision", () => {
+    expect(decisionBody(form({ kind: "creative_swap", version: "3", ...why() }), "INR")).toEqual({
+      error: "Choose the approved creative the new ad shows.",
+    });
+    const swap = decisionBody(form({ kind: "creative_swap", version: "3", adaptation_id: "a2", aud_locations: "IN", ...why() }), "INR");
+    expect(swap).toMatchObject({ kind: "creative_swap", adaptation_id: "a2" });
+    expect("audience" in swap).toBe(false);
+    const change = decisionBody(
+      form({ kind: "audience_change", version: "3", aud_locations: "IN, AE", aud_age_min: "25", aud_age_max: "44", aud_genders: "female", ...why() }),
+      "INR",
+    );
+    expect(change).toMatchObject({ audience: { locations: ["IN", "AE"], age_min: 25, age_max: 44, genders: ["female"], languages: [] } });
+    expect("adaptation_id" in change).toBe(false);
+    expect(decisionBody(form({ kind: "audience_change", version: "3", aud_locations: " ", ...why() }), "INR")).toEqual({
+      error: "Name at least one country, such as IN.",
+    });
+  });
+
+  it("says whom an ad group reaches in plain words", () => {
+    expect(audienceLine({ locations: ["IN", "AE"], age_min: 25, age_max: 44, genders: ["female"] })).toBe(
+      "In India, United Arab Emirates · ages 25 to 44 · women",
+    );
+    expect(
+      audienceLine({ locations: ["IN"], age_min: 18, age_max: 65, genders: [], languages: ["en", "hi"], interests: [{ id: "1", name: "Travel" }] }),
+    ).toBe("In India · ages 18 to 65+ · everyone · speaking English, Hindi · interested in Travel");
+    // Codes no name is known for, and interests without a name, are shown as they are.
+    expect(audienceLine({ locations: ["1234"], languages: ["6"], interests: [{ id: "6003" }] })).toBe(
+      "In 1234 · ages 18 to 65+ · everyone · speaking 6 · interested in 6003",
+    );
+    expect(audienceLine(null)).toBe("No places · ages 18 to 65+ · everyone");
+  });
+
+  it("keeps an audience's interests when the rest of it changes", () => {
+    const current = { locations: ["IN"], interests: [{ id: "6003", name: "Travel" }] };
+    const body = decisionBody(
+      form({ kind: "audience_change", version: "3", aud_locations: "IN, AE", aud_languages: "en", aud_interests: interestsValue(current), ...why() }),
+      "INR",
+    );
+    expect(body).toMatchObject({ audience: { locations: ["IN", "AE"], languages: ["en"], interests: [{ id: "6003", name: "Travel" }] } });
+    const none = decisionBody(form({ kind: "audience_change", version: "3", aud_locations: "IN", aud_interests: "not json", ...why() }), "INR");
+    expect("interests" in (none as { audience: object }).audience).toBe(false);
+  });
+
+  it("says what each decision changes", () => {
+    const creative = (text: string) => ({ channel: "instagram", format: "feed_post", copy: { text } });
+    const creatives = new Map([
+      ["a1", creative("Old words")],
+      ["a2", creative("New words")],
+    ]);
+    expect(changeLine({ kind: "creative_swap", change: { adaptation_id: "a2", previous_adaptation_id: "a1" } }, "INR", creatives)).toBe(
+      "A new ad shows instagram feed post: New words (was instagram feed post: Old words)",
+    );
+    expect(changeLine({ kind: "creative_swap", change: { adaptation_id: "a9" } }, "INR")).toBe("A new ad shows other approved creative");
+    expect(
+      changeLine({ kind: "audience_change", change: { audience: { locations: ["AE"], age_min: 25 }, previous: { locations: ["IN"] } } }, "INR"),
+    ).toBe("Now reaches In United Arab Emirates · ages 25 to 65+ · everyone (was In India · ages 18 to 65+ · everyone)");
+    expect(changeLine({ kind: "budget_change", change: { previous_minor: 200000, budget_minor: 250000, budget_kind: "daily" } }, "INR")).toBe(
+      "₹2,000.00 to ₹2,500.00 a day",
+    );
+    expect(changeLine({ kind: "pause", change: {} }, "INR")).toBeNull();
+  });
+
+  it("says in plain words why the creative or audience can't change now", () => {
+    expect(notOffered("active", "8 Jan 2090", { group: true, ad: true })).toEqual([
+      "The creative and who sees it can change once the platform has learned, after 8 Jan 2090.",
+    ]);
+    expect(notOffered("active", null, { group: true, ad: true })).toEqual([]);
+    expect(notOffered("paused", null, { group: true })).toEqual([
+      "The creative can't be changed here: no ad was made here for this campaign.",
+    ]);
+    expect(notOffered("active", null, {})).toEqual([
+      "Who sees it can't be changed here: no ad group was made here for this campaign.",
+    ]);
+    expect(notOffered("ended", null, {})).toEqual([]);
+    expect(platformTerms("simulated_meta_ads").group).toBe("Meta calls this an ad set.");
+    expect(platformTerms("google_ads").group).toBe("Google Ads calls this an ad group.");
+  });
+
   it("offers the decisions the campaign can take now", () => {
     expect(decisionKinds("active", true)).toEqual(["pause"]);
     expect(decisionKinds("active", false)).toEqual(["pause", "budget_change"]);
     expect(decisionKinds("paused", false)).toEqual(["resume", "budget_change"]);
     expect(decisionKinds("draft", false)).toEqual([]);
     expect(decisionKinds("ended", false)).toEqual([]);
+    expect(decisionKinds("active", false, { group: true, ad: true })).toEqual(["pause", "budget_change", "creative_swap", "audience_change"]);
+    expect(decisionKinds("paused", false, { group: true })).toEqual(["resume", "budget_change", "audience_change"]);
+    expect(decisionKinds("active", true, { group: true, ad: true })).toEqual(["pause"]);
     const now = new Date("2090-01-05T00:00:00Z");
     expect(learning({ learning_until: "2090-01-08T00:00:00Z" }, now)).toBe(true);
     expect(learning({ learning_until: "2090-01-01T00:00:00Z" }, now)).toBe(false);

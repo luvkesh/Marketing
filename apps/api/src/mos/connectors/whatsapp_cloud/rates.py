@@ -60,11 +60,22 @@ def most(
     them has no rate."""
     total = 0
     for number in numbers:
-        rates = [per_thousand(currency, number, category, d) for d in (first_day, last_day)]
-        if None in rates:
+        rate = dearest(currency, number, category, first_day, last_day)
+        if rate is None:
             return None
-        total += max(r for r in rates if r is not None)
+        total += rate
     return -(-total // 1_000)
+
+
+def dearest(
+    currency: str, number: str, category: str, first_day: date, last_day: date
+) -> int | None:
+    """The most one delivered message of ``category`` to ``number`` can cost from
+    ``first_day`` to ``last_day``, per 1,000 in minor units; None without a rate."""
+    rates = [per_thousand(currency, number, category, d) for d in (first_day, last_day)]
+    if None in rates:
+        return None
+    return max(r for r in rates if r is not None)
 
 
 def charged(currency: str, number: str, category: str, day: date) -> int | None:

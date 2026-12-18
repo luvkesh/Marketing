@@ -352,10 +352,15 @@ async def create(
     now: datetime,
     proposed_by_execution_id: UUID | None = None,
     trend_signal_id: UUID | None = None,
+    page_refresh_signal_id: UUID | None = None,
 ) -> ContentOpportunity:
     """``proposed_by_execution_id``: the opportunity analyst's run whose candidate a person
     accepted. Such an opportunity must rest on at least one finding (backlog 3.3.3).
-    ``trend_signal_id``: made from that trend (kind ``trend``, ``mos.opportunities.trends``)."""
+    ``trend_signal_id``: made from that trend (kind ``trend``, ``mos.opportunities.trends``).
+    ``page_refresh_signal_id``: made from that page's decline (kind ``refresh``,
+    ``mos.opportunities.refreshes``)."""
+    if trend_signal_id is not None and page_refresh_signal_id is not None:
+        raise ValueError("an opportunity is made from one signal")
     if proposed_by_execution_id is not None and not links.finding_ids:
         raise ProblemError(
             422, "finding_required", "an opportunity an agent proposed must link a finding"
@@ -365,8 +370,15 @@ async def create(
     opportunity = ContentOpportunity(
         organization_id=ctx.org_id,
         brand_id=brand_id,
-        kind="topic" if trend_signal_id is None else "trend",
+        kind=(
+            "trend"
+            if trend_signal_id is not None
+            else "refresh"
+            if page_refresh_signal_id is not None
+            else "topic"
+        ),
         trend_signal_id=trend_signal_id,
+        page_refresh_signal_id=page_refresh_signal_id,
         topic=topic,
         description=description,
         risks=risks,
@@ -399,6 +411,7 @@ async def create(
             "findings": len(links.finding_ids),
             "proposed_by_execution_id": proposed_by_execution_id and str(proposed_by_execution_id),
             "trend_signal_id": trend_signal_id and str(trend_signal_id),
+            "page_refresh_signal_id": page_refresh_signal_id and str(page_refresh_signal_id),
             **_audit_score(opportunity),
         },
     )

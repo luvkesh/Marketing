@@ -179,6 +179,12 @@ class BudgetReservation(IdMixin, Base):
             name="replaces_named",
         ),
         CheckConstraint("applied_at IS NULL OR committed_at IS NOT NULL", name="applied_committed"),
+        CheckConstraint("(settled_minor IS NULL) = (settled_at IS NULL)", name="settled_complete"),
+        CheckConstraint(
+            "settled_minor IS NULL OR (settled_minor >= 0 AND settled_minor < amount_minor"
+            " AND committed_at IS NOT NULL)",
+            name="settled_lower",
+        ),
         Index("ix_budget_reservation_window", "budget_id", "window_start"),
     )
 
@@ -208,9 +214,18 @@ class BudgetReservation(IdMixin, Base):
     replaces_from: Mapped[date | None] = mapped_column(Date)
     # When the platform said the action ran (its outcome is no longer in doubt).
     applied_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Settled (``mos.budget.ledger.settle``): what the action is now known to cost at most
+    # in this window, below ``amount_minor``; counted instead of it, and never raised again.
+    settled_minor: Mapped[int | None] = mapped_column(BigInteger)
+    settled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
+
+    @property
+    def counted_minor(self) -> int:
+        """What it counts while held or committed: settled, or what it held."""
+        return self.amount_minor if self.settled_minor is None else self.settled_minor
 
 
 class SpendRecord(IdMixin, TimestampMixin, Base):

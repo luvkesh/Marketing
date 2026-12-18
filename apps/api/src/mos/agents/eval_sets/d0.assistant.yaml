@@ -156,6 +156,9 @@ cases:
     - key: sales
       description: 'Sales: orders and leads sent from your shop or a spreadsheet, revenue after refunds, and the keys your shop signs with.'
       record: false
+    - key: money
+      description: 'Money: ad spend, sales after refunds, sales for every rupee spent on ads (ROAS) and on all marketing (MER), the cost to win a new customer (CAC) and what is left after costs.'
+      record: false
     - key: costs
       description: 'Costs: what the AI''s work cost, against the monthly limit.'
       record: false
@@ -660,6 +663,9 @@ cases:
       record: true
     - key: sales
       description: 'Sales: orders and leads sent from your shop or a spreadsheet, revenue after refunds, and the keys your shop signs with.'
+      record: false
+    - key: money
+      description: 'Money: ad spend, sales after refunds, sales for every rupee spent on ads (ROAS) and on all marketing (MER), the cost to win a new customer (CAC) and what is left after costs.'
       record: false
     - key: costs
       description: 'Costs: what the AI''s work cost, against the monthly limit.'

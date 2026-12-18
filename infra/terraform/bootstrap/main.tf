@@ -174,6 +174,42 @@ resource "aws_iam_role_policy" "deploy" {
   policy = data.aws_iam_policy_document.deploy.json
 }
 
+# --- GitHub Actions infrastructure role ---------------------------------------------------------
+# Applies infra/terraform/staging from the "Apply staging infrastructure" workflow, so nobody
+# needs AWS keys on a laptop. Terraform creates IAM roles, KMS keys and a VPC, so this role is
+# an administrator; only jobs bound to the repository's "staging-infra" environment can take
+# it. Give that environment a required reviewer, so that every apply waits for a person.
+data "aws_iam_policy_document" "infra_trust" {
+  statement {
+    actions = ["sts:AssumeRoleWithWebIdentity"]
+    principals {
+      type        = "Federated"
+      identifiers = [aws_iam_openid_connect_provider.github.arn]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:aud"
+      values   = ["sts.amazonaws.com"]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:sub"
+      values   = ["repo:${var.github_repository}:environment:staging-infra"]
+    }
+  }
+}
+
+resource "aws_iam_role" "infra" {
+  name                 = "${var.name}-github-infra"
+  assume_role_policy   = data.aws_iam_policy_document.infra_trust.json
+  max_session_duration = 7200 # a first apply (RDS, ElastiCache) takes about 30 minutes
+}
+
+resource "aws_iam_role_policy_attachment" "infra" {
+  role       = aws_iam_role.infra.name
+  policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
+}
+
 output "state_bucket" {
   value = aws_s3_bucket.state.bucket
 }
@@ -181,4 +217,9 @@ output "state_bucket" {
 output "deploy_role_arn" {
   description = "Set as the AWS_DEPLOY_ROLE_ARN variable of the repository's staging environment."
   value       = aws_iam_role.deploy.arn
+}
+
+output "infra_role_arn" {
+  description = "Set as the AWS_INFRA_ROLE_ARN variable of the repository's staging-infra environment."
+  value       = aws_iam_role.infra.arn
 }

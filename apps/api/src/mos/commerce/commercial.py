@@ -7,9 +7,14 @@ between them, every number from the versioned KPI registry and computed when rea
   it adds across platforms within one currency.
 - **Sales** (``first_party_revenue@1``): the brand's own orders placed in the window, net of
   the refunds received (``mos.commerce.api.revenue``).
-- **MER** (``mer@1``): sales over all marketing cost; **CAC** (``cac@1``): marketing cost over
-  the customers whose first order we have is in the window. Marketing cost is ad spend only
-  (``COST_SCOPE``: OD-11 is open, so its proposed default, media only, is used and said).
+- **MER** (``mer@1``): sales over marketing cost, ad spend only here (``COST_SCOPE``).
+- **AI cost** (``ai_cost@1``): what the brand's AI calls cost (``mos.model_gateway.costs``, the
+  ``model_usage`` ledger), live numbers only: sample data never pays for AI.
+- **CAC** (``cac@1``): the cost of winning a customer over the customers whose first order we
+  have is in the window. Its cost is ad spend plus AI cost (``CAC_COST_SCOPE``, OD-11 decided
+  by the owner on 2026-12-18). AI is billed in its price table's currency (US dollars): when
+  that is not the ad spend's currency the two are not converted, and the AI part is its own
+  value (``cac_ai``, AI cost per new customer) beside ``cac`` (ad spend per new customer).
 - **ROAS** (``first_party_roas@1``): sales credited by one attribution model (first touch,
   last touch, linear; ``mos.commerce.attribution``) to the ad channels that spent, over what
   they spent, overall and per channel. Never the platforms' own conversion counts, which stay
@@ -35,23 +40,36 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.budget import spend as budget_spend
 from mos.commerce import attribution
 from mos.commerce.models import CustomerOrder
+from mos.core.money import exponent
 from mos.measurement.engine import InputRow, calculate, unavailable
 from mos.measurement.registry import KpiDefinition, registry
 from mos.measurement.values import MetricValue
+from mos.model_gateway import costs as model_costs
 
 WINDOWS: Final = (7, 30, 90)
-# OD-11 (cost scope of CAC) is not decided: its proposed default, media only, until it is.
+# MER and what is left after costs: ad spend only.
 COST_SCOPE: Final = "ad_spend"
 COST_SCOPE_NOTE: Final = (
-    "Marketing cost is ad spend only for now: people, agencies, tools and message fees are "
-    "not counted yet."
+    "Marketing cost here is ad spend only: AI, people, agencies, tools and message fees are "
+    "not counted."
 )
+# OD-11, decided by the owner on 2026-12-18: the cost of winning a customer is ad spend plus
+# AI token use.
+CAC_COST_SCOPE: Final = "ad_spend_and_ai"
+CAC_COST_NOTE: Final = (
+    "The cost of winning a customer counts ad spend and the brand's AI use; people, agencies, "
+    "tools and message fees are not counted."
+)
+NANOS: Final = 9
 NO_ATTRIBUTION: Final = "none (all first-party sales)"
 LIMITATIONS: Final = (
     "Ad spend days are each ad account's own days; sales days are the brand's.",
     "Amounts in different currencies are never added or converted; ratios need sales and "
     "ad spend in one currency.",
     COST_SCOPE_NOTE,
+    CAC_COST_NOTE,
+    "AI cost is what the brand's AI calls cost at the published prices; calls made for the "
+    "whole organization, without a brand, are not in it, and sample numbers count none.",
     "Sales credited to an ad channel come from the visits sent with each order (its click id "
     "or tags); they are not incremental sales, which need an experiment.",
     "The platforms' own conversion counts are never used here or added together.",
@@ -124,6 +142,15 @@ class Roas:
 
 
 @dataclass(frozen=True)
+class AiCostLine:
+    currency: str
+    value: MetricValue
+    cost_nanos: int
+    cost_minor: int
+    calls: int
+
+
+@dataclass(frozen=True)
 class Customers:
     new: int
     returning: int
@@ -143,6 +170,10 @@ class Summary:
     customers: Customers
     contribution: MetricValue
     roas: list[Roas]
+    ai_cost: list[AiCostLine] = field(default_factory=list)
+    # The AI part of the cost of winning a customer, when AI is billed in another currency.
+    cac_ai: MetricValue | None = None
+    cac_cost_scope: str = CAC_COST_SCOPE
     limitations: tuple[str, ...] = LIMITATIONS
     notes: list[str] = field(default_factory=list)
 
@@ -191,6 +222,35 @@ async def _customers(session: AsyncSession, brand_id: UUID, win: Window, realm: 
     return Customers(new, len(firsts) - new, int(without or 0))
 
 
+def _minor(nanos: int, currency: str) -> int:
+    per_minor: int = pow(10, NANOS - exponent(currency))
+    return (nanos + per_minor // 2) // per_minor
+
+
+async def _ai_cost(
+    session: AsyncSession, brand_id: UUID, win: Window, realm: str
+) -> list[AiCostLine]:
+    """The brand's AI calls in the window, per currency. Sample (demo) numbers count none:
+    the calls are real money, the customers are not."""
+    if realm != "live":
+        return []
+    found = await model_costs.report(
+        session, win.start, win.end, "brand", brand_ids=frozenset({brand_id})
+    )
+    lines = []
+    for t in found.totals:
+        minor = _minor(t.cost_nanos, t.currency)
+        value = calculate(
+            _kpi("ai_cost"),
+            [InputRow({"ai_cost": minor}, currency=t.currency)],
+            _context(win, "the brand's AI calls at the published prices"),
+        )
+        lines.append(
+            AiCostLine(t.currency, _finish(value, win, realm), t.cost_nanos, minor, t.generations)
+        )
+    return lines
+
+
 async def summary(
     session: AsyncSession,
     brand_id: UUID,
@@ -204,6 +264,7 @@ async def summary(
     spent = await budget_spend.by_channel(session, brand_id, win.first, win.last, realm=realm)
     sales = await commerce.revenue(session, brand_id, win.start, win.end, realm=realm)
     customers = await _customers(session, brand_id, win, realm)
+    ai_lines = await _ai_cost(session, brand_id, win, realm)
     reports = {
         m: await commerce.attribution_report(session, brand_id, win.start, win.end, m, realm=realm)
         for m in attribution.MODELS
@@ -288,27 +349,75 @@ async def summary(
             "mer", {"total_revenue": line.net_minor, "total_marketing_spend": spend_minor}, cost
         )
 
-    if why is not None:
-        cac = _none("cac", why, win, realm, cost)
-    elif not sales:
-        cac = _none("cac", "No first-party orders in these days.", win, realm, cost)
-    elif customers.new == 0:
-        reason = (
-            "No order in these days names its customer, so new customers cannot be counted."
-            if customers.new + customers.returning == 0
-            else "No new customers in these days: every customer had ordered before."
+    # The cost of winning a customer: ad spend plus AI use (OD-11). AI billed in another
+    # currency than the ads is not converted: it is its own value, AI cost per new customer.
+    ai_same = next((a for a in ai_lines if a.currency == one_currency), None)
+    ai_other = [a for a in ai_lines if a.currency != one_currency and a.cost_minor > 0]
+    with_ai = ai_same is not None and ai_same.cost_minor > 0
+    cac_scope = CAC_COST_SCOPE if with_ai else COST_SCOPE
+    cac_context = _context(win, NO_ATTRIBUTION, cost_scope=cac_scope)
+
+    def per_customer(costs: int, currency: str | None, context: dict[str, str]) -> MetricValue:
+        value = calculate(
+            _kpi("cac"),
+            [
+                InputRow(
+                    {"acquisition_costs": costs, "new_customers": customers.new}, currency=currency
+                )
+            ],
+            context,
         )
-        cac = _none("cac", reason, win, realm, cost)
-    else:
-        cac = ratio("cac", {"acquisition_costs": spend_minor, "new_customers": customers.new}, cost)
-        cac.notes.append(
+        value.notes.append(CAC_COST_NOTE)
+        value.notes.append(
             "A customer is new when their first order we have is in these days; orders from "
             "before your systems sent them are not seen."
         )
         if customers.orders_without_customer:
-            cac.notes.append(
+            value.notes.append(
                 f"{customers.orders_without_customer} orders without a customer are not counted."
             )
+        return value
+
+    who: str | None = None
+    if len(currencies) > 1:
+        who = why
+    elif not sales:
+        who = "No first-party orders in these days."
+    elif customers.new == 0:
+        who = (
+            "No order in these days names its customer, so new customers cannot be counted."
+            if customers.new + customers.returning == 0
+            else "No new customers in these days: every customer had ordered before."
+        )
+    if why is not None and not with_ai:
+        cac = _none("cac", why, win, realm, cac_context)
+    elif who is not None:
+        cac = _none("cac", who, win, realm, cac_context)
+    else:
+        ai_minor = ai_same.cost_minor if ai_same is not None else 0
+        cac = per_customer(spend_minor + ai_minor, one_currency, cac_context)
+        if with_ai:
+            cac.notes.append("Counts ad spend and AI cost, both in this currency.")
+        elif ai_other:
+            billed = ", ".join(a.currency for a in ai_other)
+            cac.notes.append(
+                f"Ad spend only: AI is billed in {billed}, shown on its own and not converted."
+            )
+        else:
+            cac.notes.append("No AI use was recorded for this brand in these days.")
+        cac = _finish(cac, win, realm, provisional)
+
+    cac_ai: MetricValue | None = None
+    if who is None and ai_other:
+        ai = ai_other[0]
+        cac_ai = per_customer(
+            ai.cost_minor, ai.currency, _context(win, NO_ATTRIBUTION, cost_scope="ai")
+        )
+        cac_ai.notes.append(
+            f"AI cost per new customer, in {ai.currency}: not converted or added to ad spend "
+            "in another currency."
+        )
+        cac_ai = _finish(cac_ai, win, realm)
 
     if why is not None:
         contribution = _none("contribution_after_ad_spend", why, win, realm, cost)
@@ -393,4 +502,6 @@ async def summary(
         customers,
         contribution,
         roas,
+        ai_lines,
+        cac_ai,
     )

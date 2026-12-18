@@ -5933,6 +5933,83 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/voc-themes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Themes */
+        get: operations["list_themes_api_v1_orgs__org_id__brands__brand_id__voc_themes_get"];
+        put?: never;
+        /** Add Theme */
+        post: operations["add_theme_api_v1_orgs__org_id__brands__brand_id__voc_themes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/voc-themes/{theme_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Theme */
+        get: operations["get_theme_api_v1_orgs__org_id__brands__brand_id__voc_themes__theme_id__get"];
+        /** Change Theme */
+        put: operations["change_theme_api_v1_orgs__org_id__brands__brand_id__voc_themes__theme_id__put"];
+        post?: never;
+        /** Archive Theme */
+        delete: operations["archive_theme_api_v1_orgs__org_id__brands__brand_id__voc_themes__theme_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/voice-of-customer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Voice Of Customer
+         * @description What customers wrote in the last ``days`` days, counted by theme (``voc@1``).
+         */
+        get: operations["voice_of_customer_api_v1_orgs__org_id__brands__brand_id__voice_of_customer_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/voice-of-customer/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Voice Messages
+         * @description The messages one theme counted, newest first (at most 50).
+         */
+        get: operations["voice_messages_api_v1_orgs__org_id__brands__brand_id__voice_of_customer_messages_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-broadcasts": {
         parameters: {
             query?: never;
@@ -20129,6 +20206,113 @@ export interface components {
             sync_run_id: string | null;
             /** Values */
             values: components["schemas"]["MetricValue"][];
+        };
+        /** VocThemeCountOut */
+        VocThemeCountOut: {
+            /** By Source */
+            by_source: {
+                [key: string]: number;
+            };
+            /** @description Percent change against the period before. */
+            change: components["schemas"]["MetricValue"];
+            count: components["schemas"]["MetricValue"];
+            /**
+             * Key
+             * @description The theme's id, or flag:complaint / flag:urgent.
+             */
+            key: string;
+            /** Name */
+            name: string;
+            /** @description The same count in the period just before. */
+            previous: components["schemas"]["MetricValue"];
+            /** @description Percent of every message in the period. */
+            share: components["schemas"]["MetricValue"];
+            /** Terms */
+            terms: string[];
+        };
+        /** VocThemeIn */
+        VocThemeIn: {
+            /** Name */
+            name: string;
+            /**
+             * Terms
+             * @description Words or phrases; a message matches when one appears as whole words.
+             */
+            terms: string[];
+        };
+        /** VocThemeOut */
+        VocThemeOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Terms */
+            terms: string[];
+        };
+        /** VoiceMessageOut */
+        VoiceMessageOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Channel */
+            channel: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "comment" | "whatsapp" | "review";
+            /** Text */
+            text: string;
+        };
+        /** VoiceOut */
+        VoiceOut: {
+            /** By Source */
+            by_source: {
+                [key: string]: number;
+            };
+            /**
+             * Data Realm
+             * @enum {string}
+             */
+            data_realm: "live" | "demo";
+            messages: components["schemas"]["MetricValue"];
+            /**
+             * Method
+             * @default voc@1
+             */
+            method: string;
+            /**
+             * Period End
+             * Format: date-time
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date-time
+             */
+            period_start: string;
+            /** Themes */
+            themes: components["schemas"]["VocThemeCountOut"][];
         };
         /** WatchChangeIn */
         WatchChangeIn: {
@@ -34399,6 +34583,246 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OpportunityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_themes_api_v1_orgs__org_id__brands__brand_id__voc_themes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VocThemeOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_theme_api_v1_orgs__org_id__brands__brand_id__voc_themes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VocThemeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VocThemeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_theme_api_v1_orgs__org_id__brands__brand_id__voc_themes__theme_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                theme_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VocThemeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_theme_api_v1_orgs__org_id__brands__brand_id__voc_themes__theme_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                theme_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VocThemeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VocThemeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_theme_api_v1_orgs__org_id__brands__brand_id__voc_themes__theme_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                theme_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    voice_of_customer_api_v1_orgs__org_id__brands__brand_id__voice_of_customer_get: {
+        parameters: {
+            query?: {
+                days?: number;
+                realm?: "live" | "demo";
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    voice_messages_api_v1_orgs__org_id__brands__brand_id__voice_of_customer_messages_get: {
+        parameters: {
+            query: {
+                theme: string;
+                days?: number;
+                realm?: "live" | "demo";
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceMessageOut"][];
                 };
             };
             /** @description Validation Error */

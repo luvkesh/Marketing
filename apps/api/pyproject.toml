@@ -99,6 +99,7 @@ layers = [
   "mos.agent_context | mos.search | mos.promotion",
   "mos.assistant",
   "mos.scheduled_tasks",
+  "mos.voc",
   "mos.reputation",
   "mos.leads",
   "mos.community",

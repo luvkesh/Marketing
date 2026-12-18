@@ -266,6 +266,10 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "and on all marketing (MER), the cost to win a new customer (CAC) and what is left "
             "after costs.",
         ),
+        _d(
+            "voice",
+            "What customers say: themes in comments, WhatsApp messages and reviews, counted.",
+        ),
         _d("costs", "Costs: what the AI's work cost, against the monthly limit."),
         _d(
             "integrations",

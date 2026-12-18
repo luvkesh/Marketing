@@ -23,11 +23,13 @@ from mos.orchestration.queues import task_queue
 from mos.orchestration.types import (
     AUDIT_RETENTION_SCHEDULE_ID,
     AUDIT_VERIFY_SCHEDULE_ID,
+    RECOVERY_SCHEDULE_ID,
     SCHEDULED_TASKS_SCHEDULE_ID,
 )
 from mos.orchestration.workflows import (
     AUDIT_RETENTION_WORKFLOW,
     AUDIT_VERIFY_WORKFLOW,
+    RECOVERY_WORKFLOW,
     SCHEDULED_TASKS_WORKFLOW,
 )
 
@@ -90,12 +92,30 @@ def scheduled_tasks_schedule(settings: Settings) -> Schedule:
     )
 
 
+def recovery_schedule(settings: Settings) -> Schedule:
+    return Schedule(
+        action=ScheduleActionStartWorkflow(
+            RECOVERY_WORKFLOW,
+            id=schedule_id(settings, RECOVERY_SCHEDULE_ID),
+            task_queue=task_queue(settings, "orchestration"),
+        ),
+        spec=ScheduleSpec(
+            intervals=[
+                ScheduleIntervalSpec(every=timedelta(minutes=settings.recovery_interval_minutes))
+            ]
+        ),
+        policy=SchedulePolicy(overlap=ScheduleOverlapPolicy.SKIP),
+        state=ScheduleState(note="Sends due booking follow-ups (mos.recovery.sending)"),
+    )
+
+
 async def ensure_schedules(client: Client, settings: Settings) -> list[str]:
     """Creates each schedule, or replaces an existing one's definition. Returns their ids."""
     wanted = {
         schedule_id(settings, AUDIT_VERIFY_SCHEDULE_ID): audit_verify_schedule(settings),
         schedule_id(settings, AUDIT_RETENTION_SCHEDULE_ID): audit_retention_schedule(settings),
         schedule_id(settings, SCHEDULED_TASKS_SCHEDULE_ID): scheduled_tasks_schedule(settings),
+        schedule_id(settings, RECOVERY_SCHEDULE_ID): recovery_schedule(settings),
     }
     for sid, schedule in wanted.items():
         try:

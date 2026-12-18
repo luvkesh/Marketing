@@ -27,6 +27,9 @@ class StepOut(BaseModel):
     channel: Literal["whatsapp", "email"]
     template_id: UUID | None
     adaptation_id: UUID | None
+    account_id: UUID | None = None
+    from_local: str | None = None
+    from_name: str | None = None
 
 
 class RecoveryRuleOut(BaseModel):
@@ -39,6 +42,9 @@ class RecoveryRuleOut(BaseModel):
     version: int
     activated_by: UUID | None
     activated_at: datetime | None
+    paused_reason: str | None = Field(
+        description="Why sending paused it: the person who turned it on lost what it needs."
+    )
     updated_at: datetime
 
 
@@ -57,6 +63,8 @@ class RecoveryMessageOut(BaseModel):
         description="no_contact, no_address, no_consent, opted_out, suppressed, recovered…"
     )
     sent_at: datetime | None
+    email_campaign_id: UUID | None
+    whatsapp_broadcast_id: UUID | None
 
 
 class CheckoutOut(BaseModel):
@@ -93,6 +101,7 @@ def rule_out(row: RecoveryRule) -> RecoveryRuleOut:
         version=row.version,
         activated_by=row.activated_by,
         activated_at=row.activated_at,
+        paused_reason=row.paused_reason,
         updated_at=row.updated_at,
     )
 
@@ -106,6 +115,8 @@ def message_out(row: RecoveryMessage) -> RecoveryMessageOut:
         status=row.status,
         reason=row.reason,
         sent_at=row.sent_at,
+        email_campaign_id=row.email_campaign_id,
+        whatsapp_broadcast_id=row.whatsapp_broadcast_id,
     )
 
 

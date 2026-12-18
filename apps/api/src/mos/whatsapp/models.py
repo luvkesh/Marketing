@@ -15,6 +15,7 @@ from sqlalchemy import (
     Integer,
     String,
     UniqueConstraint,
+    Uuid,
     text,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
@@ -146,6 +147,8 @@ MESSAGE_STATUSES = ("pending", "sending", "sent", "failed", "unknown", "skipped"
 # the phone, was read there, or could not be delivered. Moves only forward (a trigger).
 DELIVERIES = ("delivered", "read", "failed")
 MAX_TAGS = 10
+# Named recipients of one send planned by another module (booking follow-ups).
+MAX_CONTACT_IDS = 1000
 MAX_RECIPIENTS = 100_000
 
 
@@ -185,6 +188,10 @@ class WhatsAppBroadcast(IdMixin, TimestampMixin, Base):
         CheckConstraint(_in("category", ("MARKETING", "UTILITY")), name="category_valid"),
         CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
         CheckConstraint(f"cardinality(audience_tags) <= {MAX_TAGS}", name="tags_limited"),
+        CheckConstraint(
+            f"contact_ids IS NULL OR cardinality(contact_ids) BETWEEN 1 AND {MAX_CONTACT_IDS}",
+            name="contact_ids_limited",
+        ),
         CheckConstraint("batches >= 0 AND recipient_count >= 0", name="counts_valid"),
         CheckConstraint(
             "(status = 'draft') = (requested_by IS NULL AND requested_at IS NULL"
@@ -221,6 +228,9 @@ class WhatsAppBroadcast(IdMixin, TimestampMixin, Base):
     language: Mapped[str] = mapped_column(String(15))
     category: Mapped[str] = mapped_column(String(20))
     audience_tags: Mapped[list[str]] = mapped_column(ARRAY(String(40)), server_default=text("'{}'"))
+    # Only these contacts (of those the tags and consent allow), when set: a send another
+    # module plans for named people (booking follow-ups, mos.recovery). Not set by people.
+    contact_ids: Mapped[list[UUID] | None] = mapped_column(ARRAY(Uuid))
     status: Mapped[str] = mapped_column(String(20), default="draft")
     reason: Mapped[str | None] = mapped_column(String(1000))
     created_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))

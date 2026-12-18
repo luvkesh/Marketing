@@ -5,7 +5,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api";
+import { tagsOf } from "@/lib/contacts";
 import { type FormState, problemState, text } from "@/lib/form";
+import { outcomeOf } from "@/lib/whatsapp-broadcasts";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/whatsapp`;
 
@@ -48,4 +50,83 @@ export async function submitTemplate(org: string, brand: string, _prev: FormStat
   if (result.error) return problem(result.error);
   revalidatePath(root(org, brand));
   redirect(`${root(org, brand)}/${result.data.id}`);
+}
+
+const broadcastsRoot = (org: string, brand: string) => `${root(org, brand)}/broadcasts`;
+
+// Codes the broadcast routes give, said for an owner.
+const BROADCAST_MESSAGES: Record<string, string> = {
+  template_not_ours: "Only a template made here from approved content is broadcast.",
+  template_not_approved: "Only a template Meta approved is sent.",
+  category_not_sent: "Only marketing and utility templates are broadcast.",
+  template_changed: "Meta moved the template to another category, which is priced otherwise: write the broadcast again.",
+  account_not_connected: "The WhatsApp account is not connected. Reconnect it under Integrations.",
+  no_recipients: "Nobody in this audience agrees to WhatsApp messages now.",
+  too_many_recipients: "A broadcast goes to at most 100,000 people.",
+  already_sent: "This broadcast was already sent.",
+  not_cancellable: "Only a broadcast on its way can be cancelled.",
+};
+
+function broadcastProblem(error: unknown): FormState {
+  const state = problemState(error);
+  const code = isProblem(error) ? error.code : "";
+  return BROADCAST_MESSAGES[code] ? { ...state, error: BROADCAST_MESSAGES[code] } : state;
+}
+
+/** Writes a draft broadcast: an approved template and the audience. */
+export async function createBroadcast(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const client = await api(broadcastsRoot(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-broadcasts", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body: {
+      name: text(form, "name"),
+      template_id: text(form, "template_id"),
+      audience_tags: tagsOf(text(form, "audience_tags")),
+    },
+  });
+  if (result.error) return broadcastProblem(result.error);
+  revalidatePath(broadcastsRoot(org, brand));
+  redirect(`${broadcastsRoot(org, brand)}/${result.data.id}`);
+}
+
+/**
+ * Asks to send: the recipients are chosen now, the most it can cost is held in the budgets
+ * and the Action Gateway decides once. The key is made when the page is shown, so sending
+ * the form twice asks once.
+ */
+export async function sendBroadcast(
+  org: string,
+  brand: string,
+  broadcast: string,
+  key: string,
+  _prev: FormState,
+  _form: FormData,
+): Promise<FormState> {
+  const here = `${broadcastsRoot(org, brand)}/${broadcast}`;
+  const client = await api(here);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-broadcasts/{broadcast_id}/send", {
+    params: { path: { org_id: org, brand_id: brand, broadcast_id: broadcast } },
+    body: { idempotency_key: key },
+  });
+  if (result.error) return broadcastProblem(result.error);
+  revalidatePath(here);
+  const outcome = outcomeOf(result.data);
+  return outcome.tone === "danger" ? { error: outcome.text } : { ok: outcome.text };
+}
+
+export async function cancelBroadcast(
+  org: string,
+  brand: string,
+  broadcast: string,
+  _prev: FormState,
+  _form: FormData,
+): Promise<FormState> {
+  const here = `${broadcastsRoot(org, brand)}/${broadcast}`;
+  const client = await api(here);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/whatsapp-broadcasts/{broadcast_id}/cancel", {
+    params: { path: { org_id: org, brand_id: brand, broadcast_id: broadcast } },
+  });
+  if (result.error) return broadcastProblem(result.error);
+  revalidatePath(here);
+  return { ok: "Cancelled. People not reached yet are skipped." };
 }

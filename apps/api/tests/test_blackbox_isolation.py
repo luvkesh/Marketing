@@ -27,20 +27,29 @@ from collections.abc import AsyncIterator, Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from httpx import AsyncClient, Response
 from sqlalchemy import text
 
 import mos.registry  # noqa: F401 (every model, so the tenant tables are known)
+from mos.ads.models import AdReview
 from mos.core.config import Settings
-from mos.core.db import Base
+from mos.core.db import Base, OrgContext, tenant_session
 from mos.core.storage import S3ObjectStore
 from mos.iam.auth import TokenVerifier
 from mos.main import create_app
 from tests.conftest import DbHandles
-from tests.helpers import KEY, ScriptedScanner, SwitchableEmbedder, auth, make_client, new_sub
+from tests.helpers import (
+    KEY,
+    ScriptedScanner,
+    SwitchableEmbedder,
+    auth,
+    make_client,
+    new_sub,
+    user_id_of,
+)
 from tests.test_ad_campaigns import body as ad_body
 from tests.test_ad_campaigns import draft as ad_draft
 from tests.test_ad_campaigns import ready as ad_ready
@@ -56,8 +65,10 @@ from tests.test_creative_fatigue import TIRING, snapshots
 from tests.test_creative_fatigue import send as send_snapshots
 from tests.test_email_campaigns import campaign as email_campaign
 from tests.test_email_campaigns import email_adaptation
+from tests.test_experiments import body as experiment_body
 from tests.test_metric_anomalies import SPIKE as ANOMALY_DAY
 from tests.test_metric_anomalies import history as anomaly_history
+from tests.test_page_refreshes import page_rows
 from tests.test_publications import approved_adaptation, connect, schedule
 from tests.test_scheduled_tasks import WEEKLY_REPORT
 from tests.test_search_query_reports import synced as search_rows
@@ -84,6 +95,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "assistant/messages/": "assistant_message",
     "adaptation-productions/": "adaptation_production",
     "adaptations/": "channel_adaptation",
+    "analyses/": "experiment_analysis",
     "executions/": "agent_execution",
     "approvals/": "approval",
     "asset-versions/": "asset_version",
@@ -132,6 +144,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "optimization-decisions/": "optimization_decision",
     "opportunities/": "content_opportunity",
     "opportunity-suggestions/": "opportunity_suggestion",
+    "page-refreshes/": "page_refresh_signal",
     "pauses/": "pause_switch",
     "products/": "product",
     "publications/": "publication",
@@ -145,6 +158,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "sites/": "site",
     "changes/": "site_change",
     "seo-suggestions/": "seo_suggestion",
+    "ad-reviews/": "ad_review",
     "zones/": "site_zone",
     "spend-checks/": "spend_check",
     "anomalies/": "metric_anomaly",
@@ -583,8 +597,9 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     helpers: approved briefs, master content and channel adaptations, a scheduled
     publication, an email campaign, a submitted WhatsApp template, a paid campaign
     draft with its launch decision, a reply approved for a thread in a watched community,
-    two weeks of Search Console query rows with the trend signals found in them, a manual
-    sync run and a saved results report."""
+    two weeks of Search Console query rows with the trend signals found in them, two
+    windows of page numbers with the page refresh proposals found in them, a manual sync
+    run, a saved results report and a started, analysed experiment."""
     t = await team(client, test_db)
     owner_sub = t.subs["owner"]
     master = await approved_master(t)
@@ -606,6 +621,24 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     account, adaptation = await ad_ready(t, test_db)
     drafted_ad = await ad_draft(t, ad_body(account, adaptation))
     assert drafted_ad.status_code == 201, drafted_ad.text
+    # A paid media review needs a running campaign and the agent's workflow: its row, as
+    # the review would keep it, for the routes that read it.
+    reviewer = await user_id_of(client, t.subs["owner"])
+    ctx = OrgContext(UUID(t.org), "system", None)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        session.add(
+            AdReview(
+                organization_id=UUID(t.org),
+                brand_id=UUID(t.brand),
+                status="requested",
+                requested_by=reviewer,
+                request={},
+                campaigns=1,
+                gaps=[],
+                dropped=[],
+                data_realm="test",
+            )
+        )
 
     await connect_community(t, "reddit")
     threads = await found_threads(t)
@@ -617,6 +650,13 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     found = await client.post(f"{t.base}/trends/detect", json={}, headers=auth(t.subs["owner"]))
     assert found.status_code == 200, found.text
     assert found.json()["created"], found.text
+    # Two windows of Search Console page numbers, so B has page refresh proposals.
+    await page_rows(test_db, store, {"org": t.org, "brand": t.brand})
+    refreshes = await client.post(
+        f"{t.base}/page-refreshes/detect", json={}, headers=auth(t.subs["owner"])
+    )
+    assert refreshes.status_code == 200, refreshes.text
+    assert refreshes.json()["created"], refreshes.text
 
     # A community thread that names the brand, read on a twin, and its unlinked mention.
     brand = await client.get(f"/api/v1/orgs/{t.org}/brands/{t.brand}", headers=auth(owner_sub))
@@ -637,6 +677,17 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     await t.made("owner", "POST", f"/community-sources/{watched['id']}/discover", {"days": 10})
     mentioned = await t.made("owner", "POST", "/brand-mentions/find", {})
     assert mentioned["new"], mentioned
+
+    # A started experiment of two approved adaptations, analysed once (no post numbers yet).
+    other = await approved_adaptation(t, test_db, copy={"text": MARKER})
+    arms = [
+        {"name": "A", "is_control": True, "adaptation_id": post["id"]},
+        {"name": "B", "adaptation_id": other["id"]},
+    ]
+    experiment = await t.made("owner", "POST", "/experiments", experiment_body(arms))
+    started = await t.made("owner", "POST", f"/experiments/{experiment['id']}/start", None)
+    assert started["decision"] == "allow", started
+    await t.made("owner", "POST", f"/experiments/{experiment['id']}/analyses", None)
 
     manual = await data_source(client, t.base, t.subs["owner"])
     synced = await upload(client, t.base, t.subs["owner"], manual["id"], [obs("clicks", 10)])
@@ -809,8 +860,8 @@ _NOT_CREATES = {
     "accept", "acknowledge", "approve", "archive", "break-glass", "cancel", "complete",
     "connect", "consent", "decision", "deletion", "download", "launch", "pause", "posted",
     "preview", "publish", "reject", "release", "rescore", "reschedule", "restore", "resume",
-    "retire", "revoke", "rollback", "send", "start", "status", "stop", "submit", "suspend",
-    "sync",
+    "retire", "review", "revoke", "rollback", "send", "start", "status", "stop", "submit",
+    "suspend", "sync",
 }  # fmt: skip
 
 

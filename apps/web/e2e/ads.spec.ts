@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 
-import { expect, test, type Page } from "@playwright/test";
+import { type Browser, expect, test, type Page } from "@playwright/test";
 
 import { onboard, openPage } from "./helpers";
 import { approvedAdaptation, dayFromNow, marketer, planEntry } from "./studio-helpers";
@@ -21,19 +21,15 @@ function ads(page: Page, ...args: string[]): unknown {
   return JSON.parse(out.trim().split("\n").at(-1)!);
 }
 
-async function fillDecision(scope: ReturnType<Page["getByRole"]>, why: string, direction: string, by: string): Promise<void> {
-  await scope.getByLabel("Why").fill(why);
-  await scope.getByLabel("Expected: it").selectOption({ label: direction });
-  await scope.getByLabel("Expected: by or to").fill(by);
-}
+const PIXEL = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+  "base64",
+);
 
-test("ads: a campaign is drafted from approved creative, launched within a budget, shows its spend by day, alerts once on a day past what was reserved, is paused and resumed by decisions and is stopped by the hard budget its spend reaches", async ({
-  browser,
-}) => {
-  test.setTimeout(240_000);
-  const stamp = Date.now();
+/** An organization with a simulated Meta ad account and a ₹50,000 budget around it. */
+async function adsOrg(browser: Browser, stamp: number, name: string): Promise<Page> {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
-  const owner = await onboard(browser, `ads-${stamp}@example.test`, "Ads Co", "Main");
+  const owner = await onboard(browser, `${name}-${stamp}@example.test`, "Ads Co", "Main");
 
   await openPage(owner, "Connected accounts");
   await owner.getByLabel("Platform").selectOption({ label: "Simulated Meta Ads" });
@@ -62,6 +58,34 @@ test("ads: a campaign is drafted from approved creative, launched within a budge
   await make.getByRole("button", { name: "Make budget" }).click();
   await expect(owner.getByText("Budget made. Spends in its currency and scope are held against it from now on.")).toBeVisible();
 
+  return owner;
+}
+
+/** The draft form, filled for a campaign of ``days`` days from its first day. */
+async function draftCampaign(page: Page, name: string, days: number): Promise<void> {
+  const draft = page.getByRole("region", { name: "Draft a campaign" });
+  await draft.getByLabel("Name", { exact: true }).fill(name);
+  await draft.getByLabel("The idea behind it").fill("Saved hill-station posts bring cheap clicks from Mumbai and Pune.");
+  await draft.getByLabel("Amount").fill("2000");
+  const first = await draft.getByLabel("First day").inputValue();
+  const last = new Date(`${first}T00:00:00Z`);
+  last.setUTCDate(last.getUTCDate() + days);
+  await draft.getByLabel("Last day").fill(last.toISOString().slice(0, 10));
+}
+
+async function fillDecision(scope: ReturnType<Page["getByRole"]>, why: string, direction: string, by: string): Promise<void> {
+  await scope.getByLabel("Why").fill(why);
+  await scope.getByLabel("Expected: it").selectOption({ label: direction });
+  await scope.getByLabel("Expected: by or to").fill(by);
+}
+
+test("ads: a campaign is drafted from approved creative, launched within a budget, shows its spend by day, alerts once on a day past what was reserved, is paused and resumed by decisions and is stopped by the hard budget its spend reaches", async ({
+  browser,
+}) => {
+  test.setTimeout(240_000);
+  const stamp = Date.now();
+  const owner = await adsOrg(browser, stamp, "ads");
+
   await planEntry(owner, "Monsoon getaways", "LinkedIn post", dayFromNow(30));
   const writer = await marketer(browser, owner, `ads-writer-${stamp}@example.test`);
   await approvedAdaptation(owner, writer, "Five hill stations within two hours of the city, from 2,499 rupees.");
@@ -70,13 +94,7 @@ test("ads: a campaign is drafted from approved creative, launched within a budge
   await openPage(writer, "Ads");
   await expect(writer.getByText("No paid campaigns yet")).toBeVisible();
   const draft = writer.getByRole("region", { name: "Draft a campaign" });
-  await draft.getByLabel("Name", { exact: true }).fill("Monsoon hill stations");
-  await draft.getByLabel("The idea behind it").fill("Saved hill-station posts bring cheap clicks from Mumbai and Pune.");
-  await draft.getByLabel("Amount").fill("2000");
-  const first = await draft.getByLabel("First day").inputValue();
-  const last = new Date(`${first}T00:00:00Z`);
-  last.setUTCDate(last.getUTCDate() + 4);
-  await draft.getByLabel("Last day").fill(last.toISOString().slice(0, 10));
+  await draftCampaign(writer, "Monsoon hill stations", 4);
   await fillDecision(draft, "Hill-station posts drew the most saves this month; test them as ads.", "Is at most", "12.50");
   await draft.getByRole("button", { name: "Draft campaign" }).click();
   await writer.waitForURL(/\/ads\/[0-9a-f-]+$/);
@@ -96,6 +114,8 @@ test("ads: a campaign is drafted from approved creative, launched within a budge
   await writer.reload();
   await expect(writer.getByTestId("ad-campaign-status")).toHaveText("Active");
   await expect(writer.getByText(/Settling in until/)).toBeVisible();
+  // Its default objective gets no ad group made here, and the page says so.
+  await expect(writer.getByRole("region", { name: "Who sees it and what they see" })).toContainText("No ad group was made here");
   const decisions = writer.getByRole("region", { name: "Decisions" }).getByTestId("ad-decision");
   await expect(decisions).toHaveCount(1);
   await expect(decisions.first()).toContainText("Launch");
@@ -177,4 +197,127 @@ test("ads: a campaign is drafted from approved creative, launched within a budge
   await expect(reached).toContainText("Campaigns held");
   await expect(reached).toContainText("1 campaign paused.");
   await expect(reached).toContainText(/₹[\d,.]+ reported of ₹50,000\.00/);
+});
+
+test("ads: a traffic campaign shows its ad group, whom it reaches and its ad with the creative, and changes the creative and who sees it by decisions once the platform has learned", async ({
+  browser,
+}) => {
+  test.setTimeout(300_000);
+  const stamp = Date.now();
+  const owner = await adsOrg(browser, stamp, "adsets");
+
+  // A stored image with a licence, shown by two approved creatives.
+  await openPage(owner, "Media library");
+  await owner.getByLabel("Title", { exact: true }).first().fill("Hill station");
+  await owner.getByLabel("Image", { exact: true }).setInputFiles({ name: "hills.png", mimeType: "image/png", buffer: PIXEL });
+  await owner.getByRole("button", { name: "Upload", exact: true }).click();
+  await expect(owner.getByText("Uploaded and checked.")).toBeVisible({ timeout: 30_000 });
+  await owner.getByTestId("asset").filter({ hasText: "Hill station" }).getByRole("link", { name: "Hill station" }).click();
+  await owner.getByText("Record the right to use").click();
+  await owner.getByRole("button", { name: "Save right to use" }).click();
+  await expect(owner.getByText("Right to use saved.")).toBeVisible();
+
+  await planEntry(owner, "Monsoon getaways", "LinkedIn post", dayFromNow(30));
+  const writer = await marketer(browser, owner, `adsets-writer-${stamp}@example.test`);
+  await approvedAdaptation(owner, writer, "Toy trains to the hills, from 2,499 rupees.", ["Hill station"]);
+  await openPage(owner, "Calendar");
+  const plan = owner.getByRole("region", { name: "Plan an entry" });
+  await plan.getByLabel("Topic").fill("Misty mornings");
+  await plan.getByLabel("Day").fill(dayFromNow(31));
+  await plan.getByLabel("Time").fill("10:00");
+  await plan.getByLabel("Channel and format").selectOption({ label: "LinkedIn post" });
+  await plan.getByLabel("Goal it serves").selectOption({ label: "Revenue growth" });
+  await plan.getByLabel("Number that shows if it worked").selectOption({ label: "Return on ad spend (attributed)" });
+  await plan.getByRole("button", { name: "Add to calendar" }).click();
+  await expect(plan.getByText('"Misty mornings" planned.')).toBeVisible();
+  await approvedAdaptation(owner, writer, "Misty mornings two hours away, from 2,999 rupees.", ["Hill station"]);
+
+  // A traffic campaign gets an ad group and an ad from the creative, linking to the site.
+  await openPage(writer, "Ads");
+  const draft = writer.getByRole("region", { name: "Draft a campaign" });
+  await draftCampaign(writer, "Toy trains", 10);
+  await draft.getByLabel("Ad content").selectOption({ label: "linkedin post: Toy trains to the hills, from 2,499 rupees." });
+  await draft.getByText("Who sees the ads and what they aim for").click();
+  await draft.getByLabel("What the ads should achieve (optional)").fill("OUTCOME_TRAFFIC");
+  await draft.getByLabel("Where the ad links to").fill("https://example.com/hills");
+  await draft.getByLabel("Languages (optional)").fill("en");
+  await fillDecision(draft, "Toy-train posts drew the most saves this month; test them as ads.", "Is at most", "12.50");
+  await draft.getByRole("button", { name: "Draft campaign" }).click();
+  await writer.waitForURL(/\/ads\/[0-9a-f-]+$/);
+  await expect(writer.getByTestId("ad-checks").getByRole("listitem").filter({ hasText: "Fails" })).toHaveCount(0);
+  await writer.getByRole("button", { name: "Launch campaign" }).click();
+  await expect(writer.getByTestId("ad-campaign-status")).toHaveText("Launching");
+  const id = writer.url().split("/").at(-1)!;
+  expect(ads(writer, "launch", id)).toBe("active");
+  await writer.reload();
+  await expect(writer.getByTestId("ad-campaign-status")).toHaveText("Active");
+
+  const seen = writer.getByRole("region", { name: "Who sees it and what they see" });
+  const group = seen.getByTestId("ad-group");
+  await expect(group).toHaveCount(1);
+  await expect(group.getByText("Ad group 1")).toHaveAttribute("title", "Meta calls this an ad set.");
+  await expect(group.getByTestId("ad-group-status")).toHaveText("On");
+  await expect(group.getByTestId("ad-group-audience")).toHaveText("In India · ages 18 to 65+ · everyone · speaking English");
+  const adRows = group.getByTestId("ad");
+  await expect(adRows).toHaveCount(1);
+  await expect(adRows.first().getByTestId("ad-status")).toHaveText("On");
+  await expect(adRows.first().getByRole("link", { name: /Toy trains to the hills/ })).toBeVisible();
+  await expect(adRows.first().getByRole("img", { name: "The ad's image 1" })).toBeVisible();
+  await expect(adRows.first()).toContainText("1 image uploaded");
+
+  // While the platform learns, neither is offered, and the page says when they are.
+  const decide = writer.getByRole("region", { name: "Decide" });
+  await expect(decide.getByLabel("Decision").locator("option")).toHaveText(["Pause"]);
+  await expect(decide.getByTestId("ad-decide-note")).toContainText("once the platform has learned");
+
+  // Once it has learned: a new ad shows the other creative and the old one is paused.
+  ads(writer, "learned", id);
+  await writer.reload();
+  await expect(decide.getByLabel("Decision").locator("option")).toHaveText([
+    "Pause",
+    "Budget change",
+    "Change the creative",
+    "Change who sees it",
+  ]);
+  await decide.getByLabel("Decision").selectOption({ label: "Change the creative" });
+  await decide.getByLabel("New creative for the ad").selectOption({ label: "linkedin post: Misty mornings two hours away, from 2,999 rupees." });
+  await fillDecision(decide, "The toy-train ad's clicks cost too much; try the misty mornings.", "Is at most", "10");
+  await decide.getByRole("button", { name: "Decide" }).click();
+  await expect(decide.getByText("Asked: the platform's campaign is changed and read back next.")).toBeVisible();
+  expect(ads(writer, "decide", id)).toEqual(["executed"]);
+  await writer.reload();
+  await expect(adRows).toHaveCount(2);
+  await expect(adRows.first().getByTestId("ad-status")).toHaveText("Paused");
+  await expect(adRows.first()).toContainText("replaced by a newer ad");
+  await expect(adRows.last().getByTestId("ad-status")).toHaveText("On");
+  await expect(adRows.last().getByRole("link", { name: /Misty mornings two hours away/ })).toBeVisible();
+  const decisions = writer.getByRole("region", { name: "Decisions" }).getByTestId("ad-decision");
+  await expect(decisions.last()).toContainText("Change the creative");
+  await expect(decisions.last()).toContainText("Done");
+  await expect(decisions.last().getByTestId("ad-decision-change")).toHaveText(
+    "A new ad shows linkedin post: Misty mornings two hours away, from 2,999 rupees. (was linkedin post: Toy trains to the hills, from 2,499 rupees.)",
+  );
+  await expect(decisions.last()).toContainText("Expected: Cost per click is at most 10 within 7 days");
+
+  // Who sees it: women 25 to 44 in India and the UAE.
+  await decide.getByLabel("Decision").selectOption({ label: "Change who sees it" });
+  const who = decide.getByRole("group", { name: "Who sees it (only to change who sees it)" });
+  await who.getByLabel("Places").fill("IN, AE");
+  await who.getByLabel("Youngest").fill("25");
+  await who.getByLabel("Oldest").fill("44");
+  await who.getByLabel("Who", { exact: true }).selectOption({ label: "Women" });
+  await fillDecision(decide, "Women 25 to 44 saved most of the posts; reach them, in the UAE too.", "Is at most", "10");
+  await decide.getByRole("button", { name: "Decide" }).click();
+  await expect(decide.getByText("Asked: the platform's campaign is changed and read back next.")).toBeVisible();
+  expect(ads(writer, "decide", id)).toEqual(["executed"]);
+  await writer.reload();
+  // As the platform reads it back (its own order).
+  await expect(group.getByTestId("ad-group-audience")).toHaveText(
+    "In United Arab Emirates, India · ages 25 to 44 · women · speaking English",
+  );
+  await expect(decisions.last()).toContainText("Change who sees it");
+  await expect(decisions.last()).toContainText("Done");
+  await expect(decisions.last().getByTestId("ad-decision-change")).toHaveText(
+    "Now reaches In United Arab Emirates, India · ages 25 to 44 · women · speaking English (was In India · ages 18 to 65+ · everyone · speaking English)",
+  );
 });

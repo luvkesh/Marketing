@@ -8,6 +8,7 @@ from mos.audit import models as audit_models
 from mos.billing import models as billing_models
 from mos.brand import models as brand_models
 from mos.budget import models as budget_models
+from mos.budget_planner import models as budget_planner_models
 from mos.catalog import models as catalog_models
 from mos.commerce import models as commerce_models
 from mos.community import mention_models as community_mention_models
@@ -16,6 +17,7 @@ from mos.competitors import models as competitors_models
 from mos.contacts import models as contacts_models
 from mos.creative import models as creative_models
 from mos.creative import video_models as creative_video_models
+from mos.customers import models as customers_models
 from mos.data_rights import models as data_rights_models
 from mos.email import models as email_models
 from mos.experiments import models as experiments_models
@@ -31,6 +33,7 @@ from mos.optimization import models as optimization_models
 from mos.outbox import models as outbox_models
 from mos.planning import models as planning_models
 from mos.publishing import models as publishing_models
+from mos.recovery import models as recovery_models
 from mos.research import models as research_models
 from mos.scheduled_tasks import models as scheduled_tasks_models
 from mos.tenancy import models as tenancy_models
@@ -48,6 +51,7 @@ __all__ = [
     "billing_models",
     "brand_models",
     "budget_models",
+    "budget_planner_models",
     "catalog_models",
     "commerce_models",
     "community_mention_models",
@@ -56,6 +60,7 @@ __all__ = [
     "contacts_models",
     "creative_models",
     "creative_video_models",
+    "customers_models",
     "data_rights_models",
     "email_models",
     "experiments_models",
@@ -71,6 +76,7 @@ __all__ = [
     "outbox_models",
     "planning_models",
     "publishing_models",
+    "recovery_models",
     "research_models",
     "scheduled_tasks_models",
     "tenancy_models",

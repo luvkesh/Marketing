@@ -60,6 +60,7 @@ from mos.orchestration.activities import (
     ProfileDraftActivities,
     PublishActivities,
     PublishCheckActivities,
+    RecoveryActivities,
     ReleaseActivities,
     ReplyActivities,
     ReplyCheckActivities,
@@ -106,6 +107,7 @@ from mos.orchestration.workflows import (
     ProfileDraftWorkflow,
     PublicationChangeWorkflow,
     PublishWorkflow,
+    RecoveryWorkflow,
     ReplyWorkflow,
     ResearchQuestionWorkflow,
     ScheduledTasksWorkflow,
@@ -193,6 +195,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         outcomes = AdOutcomesActivities(deps.maker)
         spend_checks = SpendCheckActivities(deps.maker)
         scheduled = ScheduledTaskActivities(deps.maker)
+        recovery = RecoveryActivities(deps.maker)
         workflows: list[type] = [
             AccountSyncWorkflow,
             IntegrationSyncWorkflow,
@@ -232,6 +235,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             BudgetStopWorkflow,
             CampaignPauseWorkflow,
             ScheduledTasksWorkflow,
+            RecoveryWorkflow,
             VideoGenerationWorkflow,
         ]
         return workflows, [
@@ -301,6 +305,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             scheduled.claim,
             scheduled.run,
             scheduled.fail,
+            recovery.due,
         ]
     if pool == "agents":
         agent_activities: list[Any] = []
@@ -349,6 +354,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
     )
     campaign_pauses = CampaignPauseActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     budget_stops = BudgetStopActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
+    recovery = RecoveryActivities(deps.maker, deps.credentials)
     decided = AdDecisionActivities(
         deps.maker, deps.store, deps.limiter, deps.tokens, deps.credentials
     )
@@ -368,6 +374,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         campaign_pauses.round,
         budget_stops.round,
         decided.attempt,
+        recovery.round,
     ]
 
 

@@ -51,6 +51,7 @@ from mos.api.page_refresh_routes import router as page_refresh_router
 from mos.api.production_routes import router as production_router
 from mos.api.publishing_routes import router as publishing_router
 from mos.api.qa_routes import router as qa_router
+from mos.api.referral_routes import router as referral_router
 from mos.api.research_routes import router as research_router
 from mos.api.routes import router as api_router
 from mos.api.scheduled_task_routes import router as scheduled_task_router
@@ -189,6 +190,7 @@ def create_app(
     app.include_router(optimization_router)
     app.include_router(experiment_router)
     app.include_router(customer_group_router)
+    app.include_router(referral_router)
     app.include_router(format_router)
     app.include_router(adaptation_router)
     app.include_router(research_router)

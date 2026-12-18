@@ -47,6 +47,8 @@ test("money: on sample data every number names its model and window, and real nu
   await expect(shown.getByTestId("money-mer")).toContainText(/[\d.]+×/);
   await expect(shown.getByText("Sales for every ₹1 of all marketing")).toBeVisible();
   await expect(shown.getByText("Cost to win a new customer")).toBeVisible();
+  // AI use is real money: sample numbers never count it.
+  await expect(shown.getByTestId("money-ai")).toContainText("Sample numbers count no AI use");
   await expect(shown.getByText("Left after costs")).toBeVisible();
 
   // Every number names its model and window.

@@ -15,8 +15,13 @@ variable "domain_name" {
 }
 
 variable "certificate_arn" {
-  description = "ACM certificate for domain_name in this region (DNS-validated by you)."
+  description = <<-EOT
+    ACM certificate for domain_name in this region. Leave empty and Terraform requests one:
+    apply with -target=aws_acm_certificate.web first, add the certificate_validation records
+    it outputs to your DNS, then apply everything (it waits for the certificate to be issued).
+  EOT
   type        = string
+  default     = ""
 }
 
 variable "image_tag" {
@@ -59,4 +64,34 @@ variable "clamav_image" {
   description = "ClamAV daemon image. Mirror it into ECR before production."
   type        = string
   default     = "clamav/clamav:1.5"
+}
+
+# --- background work (ADR-019) -------------------------------------------------------------------
+
+variable "temporal_address" {
+  description = "Temporal Cloud namespace endpoint for API keys, e.g. ap-south-1.aws.api.temporal.io:7233."
+  type        = string
+}
+
+variable "temporal_namespace" {
+  description = "Temporal Cloud namespace, e.g. mos-staging.abc12."
+  type        = string
+}
+
+variable "temporal_api_key" {
+  description = "Temporal Cloud API key for the namespace. Stored in Secrets Manager."
+  type        = string
+  sensitive   = true
+}
+
+variable "anthropic_api_key" {
+  description = "Claude API key (workspace-scoped) for the agents worker's model gateway. Stored in Secrets Manager."
+  type        = string
+  sensitive   = true
+}
+
+variable "worker_desired_count" {
+  description = "Tasks per worker pool and for the outbox relay."
+  type        = number
+  default     = 1
 }

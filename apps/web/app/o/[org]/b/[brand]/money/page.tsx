@@ -4,7 +4,7 @@ import Link from "next/link";
 import { GlossaryTerm } from "@/components/glossary-term";
 import { MetricValue } from "@/components/metric-value";
 import { api, data } from "@/lib/api";
-import { WINDOWS, customersLine, labels, modelName, provenance, spendSplit, windowLine, windowOf, type Value } from "@/lib/commercial";
+import { WINDOWS, aiLine, customersLine, labels, modelName, provenance, spendSplit, windowLine, windowOf, type Value } from "@/lib/commercial";
 import { formatMinor } from "@/lib/money";
 import { MODELS, realmOf, sourceLabel } from "@/lib/sales";
 
@@ -142,14 +142,35 @@ export default async function Money({
               </div>
             ))
           )}
+          {found.ai_cost.length === 0 ? (
+            <div className="flex flex-col gap-1" data-testid="money-ai">
+              <span className="text-sm text-fg-muted">{words.ai}</span>
+              <span className="text-3xl font-semibold text-fg-muted">—</span>
+              <span className="text-[13px]">
+                {demo ? "Sample numbers count no AI use: it is real money." : "No AI use was recorded for this brand in these days."}
+              </span>
+            </div>
+          ) : (
+            found.ai_cost.map((a) => (
+              <div key={a.currency} className="flex flex-col gap-1">
+                <Figure label={`${words.ai} (${a.currency})`} value={a.value} testId="money-ai" />
+                <span className="text-[13px] text-fg-muted">{aiLine(a)}</span>
+              </div>
+            ))
+          )}
           <Figure label={words.mer} term="mer" value={found.mer} testId="money-mer" hide={found.cost_scope_note} />
           <div className="flex flex-col gap-1">
-            <Figure label={words.cac} term="cac" value={found.cac} testId="money-cac" hide={found.cost_scope_note} />
+            <Figure label={words.cac} term="cac" value={found.cac} testId="money-cac" hide={found.cac_cost_note} />
+            {found.cac_ai ? (
+              <Figure label={`${words.cacAi} (${found.cac_ai.currency ?? ""})`} value={found.cac_ai} testId="money-cac-ai" hide={found.cac_cost_note} />
+            ) : null}
             <span className="text-[13px] text-fg-muted">Customers: {customersLine(found.customers)}</span>
           </div>
           <Figure label={words.contribution} term="contribution" value={found.contribution} testId="money-contribution" hide={found.cost_scope_note} />
         </div>
-        <p className="text-[13px] text-fg-muted">{found.cost_scope_note}</p>
+        <p className="text-[13px] text-fg-muted">
+          {found.cost_scope_note} {found.cac_cost_note}
+        </p>
       </Card>
 
       <Card role="region" aria-labelledby="money-roas" className="mb-4 flex flex-col gap-3">

@@ -720,7 +720,7 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
 
     # A started checkout, as the brand's systems send it (signed orders API).
     shop = Shop(client, t.org, t.brand, t.subs["owner"], t.subs["marketer"])
-    started = await shop.send(
+    checkout_sent = await shop.send(
         await shop.issue(),
         "checkouts",
         {
@@ -735,7 +735,7 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
             ]
         },
     )
-    assert started.status_code == 200, started.text
+    assert checkout_sent.status_code == 200, checkout_sent.text
     # A budget planner scenario.
     planned = await t.call(
         "marketer",

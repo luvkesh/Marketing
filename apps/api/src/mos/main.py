@@ -9,11 +9,13 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
+from mos.api.ad_review_routes import router as ad_review_router
 from mos.api.adaptation_production_routes import router as adaptation_production_router
 from mos.api.adaptation_routes import router as adaptation_router
 from mos.api.admin_routes import router as admin_router
 from mos.api.ads_routes import router as ads_router
 from mos.api.agent_routes import router as agent_router
+from mos.api.anomaly_routes import router as anomaly_router
 from mos.api.assistant_routes import router as assistant_router
 from mos.api.bi_routes import router as bi_router
 from mos.api.brief_routes import router as brief_router
@@ -22,12 +24,14 @@ from mos.api.calendar_routes import router as calendar_router
 from mos.api.campaign_routes import router as campaign_router
 from mos.api.commerce_routes import router as commerce_router
 from mos.api.community_routes import router as community_router
+from mos.api.competitor_routes import router as competitor_router
 from mos.api.contacts_routes import router as contacts_router
 from mos.api.conversation_routes import router as conversation_router
 from mos.api.creative_routes import router as creative_router
 from mos.api.data_rights_routes import router as data_rights_router
 from mos.api.email_routes import router as email_router
 from mos.api.experiment_routes import router as experiment_router
+from mos.api.fatigue_routes import router as fatigue_router
 from mos.api.format_routes import router as format_router
 from mos.api.governance_routes import router as governance_router
 from mos.api.http_security import SecurityHeadersMiddleware
@@ -43,6 +47,7 @@ from mos.api.monthly_plan_routes import router as monthly_plan_router
 from mos.api.objective_routes import router as objective_router
 from mos.api.opportunity_routes import router as opportunity_router
 from mos.api.optimization_routes import router as optimization_router
+from mos.api.page_refresh_routes import router as page_refresh_router
 from mos.api.production_routes import router as production_router
 from mos.api.publishing_routes import router as publishing_router
 from mos.api.qa_routes import router as qa_router
@@ -56,6 +61,7 @@ from mos.api.strategy_routes import router as strategy_router
 from mos.api.trend_page_routes import router as trend_page_router
 from mos.api.trend_routes import router as trend_router
 from mos.api.unsubscribe_routes import router as unsubscribe_router
+from mos.api.usage_routes import router as usage_router
 from mos.api.website_routes import router as website_router
 from mos.api.whatsapp_broadcast_routes import router as whatsapp_broadcast_router
 from mos.api.whatsapp_routes import router as whatsapp_router
@@ -161,6 +167,7 @@ def create_app(
     app.include_router(qa_router)
     app.include_router(publishing_router)
     app.include_router(community_router)
+    app.include_router(competitor_router)
     app.include_router(conversation_router)
     app.include_router(mention_router)
     app.include_router(contacts_router)
@@ -171,10 +178,13 @@ def create_app(
     app.include_router(whatsapp_router)
     app.include_router(whatsapp_broadcast_router)
     app.include_router(ads_router)
+    app.include_router(ad_review_router)
     app.include_router(budget_router)
     app.include_router(scheduled_task_router)
     app.include_router(assistant_router)
     app.include_router(spend_check_router)
+    app.include_router(anomaly_router)
+    app.include_router(fatigue_router)
     app.include_router(commerce_router)
     app.include_router(ingest_router)
     app.include_router(optimization_router)
@@ -190,10 +200,12 @@ def create_app(
     app.include_router(measurement_router)
     app.include_router(search_query_router)
     app.include_router(trend_router)
+    app.include_router(page_refresh_router)
     app.include_router(trend_page_router)
     app.include_router(governance_router)
     app.include_router(integration_router)
     app.include_router(model_router)
+    app.include_router(usage_router)
     app.include_router(workflow_router)
     app.include_router(data_rights_router)
     app.include_router(admin_router)

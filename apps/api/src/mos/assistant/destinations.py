@@ -171,12 +171,26 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "Monthly plans: calendar plans the AI drafted, waiting for a person to approve.",
             record_path="calendar/plans/{id}",
         ),
+        _d(
+            "schedules",
+            "Scheduled tasks: routine work that runs by itself, such as a weekly results "
+            "summary, a check for rising searches or a research question; run, pause or "
+            "remove them.",
+        ),
         _d("studio", "Studio: briefs, writing and checking content, and getting it ready."),
         _d("studio/publishing", "Publishing: posts scheduled or published, and their status."),
         _d("trends", "Trends: searches rising on your site and the pages made from them."),
         _d(
+            "competitors",
+            "Competitors: their prices, pages, posts and ads you watch, and what changed.",
+        ),
+        _d(
             "community",
             "Community: comments people left on your posts, with suggested replies.",
+        ),
+        _d(
+            "conversations",
+            "Community threads: forum and group threads that mention you, with suggested replies.",
         ),
         _d(
             "website",
@@ -222,9 +236,21 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "Analytics: your numbers over time (visits, clicks, sales), with where each came from.",
         ),
         _d(
+            "reports",
+            "Saved reports: results summaries that scheduled tasks saved, each with its "
+            "numbers for a week or month and where they came from.",
+            record_path="reports/{id}",
+        ),
+        _d(
             "sales",
             "Sales: orders and leads sent from your shop or a spreadsheet, revenue after "
             "refunds, and the keys your shop signs with.",
+        ),
+        _d(
+            "money",
+            "Money: ad spend, sales after refunds, sales for every rupee spent on ads (ROAS) "
+            "and on all marketing (MER), the cost to win a new customer (CAC) and what is left "
+            "after costs.",
         ),
         _d("costs", "Costs: what the AI's work cost, against the monthly limit."),
         _d(

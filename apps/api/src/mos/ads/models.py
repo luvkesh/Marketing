@@ -10,6 +10,11 @@
   rationale, the data it rests on (``data_refs``) and the outcome it expects; the outcome
   observed after its window is filled in later (7.4.3, P7 exit criterion 3). Decisions are
   never deleted.
+- ``ad_group`` and ``advertisement`` (backlog 7.4.2 part 2): a launched campaign's ad
+  groups (Meta: ad sets; Google: ad groups) with the audience the platform reads back for
+  each, and their ads with the approved creative they show and the platform's ids of its
+  uploaded images. Rows are written from what the platform reads back, never from what was
+  asked alone; an ad that a creative swap replaced stays, paused, naming its successor.
 - ``spend_check`` (backlog 7.5.1): per ad account and day, what the platform reported its
   campaigns spent against what the product's reservations allowed them that day, with the
   campaigns behind it. A day spending more than allowed by more than the organization's
@@ -20,6 +25,11 @@
   one of its windows, once per window and version of the budget. It pauses the campaigns
   under it (``mos.ads.budget_stops``) and, while the budget stays as it was, keeps them
   from being resumed in that window. Rows are kept.
+- ``ad_review`` (backlog 7.4.4): a person's request for the paid media agent to look at the
+  brand's running campaigns, the input it was given and what came of it. Each proposal it
+  makes is an ``ad_decision`` ``proposed`` by the agent (``review_id``), which a person
+  approves (it is then asked of the Action Gateway as that person) or rejects; the agent
+  never asks for anything itself. Rows are kept.
 """
 
 from datetime import date, datetime
@@ -76,6 +86,8 @@ DECISION_STATUSES = (
 MAX_BUDGET_MINOR = 10**15
 MAX_DATA_REFS = 20
 SPEND_KINDS = ("estimated", "confirmed")
+# As the platform reads them back.
+PART_STATUSES = ("active", "paused", "removed")
 MAX_THRESHOLD_PERCENT = 1000
 
 
@@ -192,6 +204,96 @@ class AdCampaign(IdMixin, TimestampMixin, Base):
     reason: Mapped[str | None] = mapped_column(String(1000))
     launched_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     learning_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Where its ads link to (an https address); an ad needs one (7.4.2 part 2).
+    destination_url: Mapped[str | None] = mapped_column(String(2000))
+
+
+class AdGroup(IdMixin, TimestampMixin, Base):
+    __tablename__ = "ad_group"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "ad_campaign_id"],
+            ["ad_campaign.organization_id", "ad_campaign.brand_id", "ad_campaign.id"],
+        ),
+        UniqueConstraint("group_key"),
+        UniqueConstraint("ad_campaign_id", "platform_ref"),
+        CheckConstraint(_in("status", PART_STATUSES), name="status_valid"),
+        CheckConstraint("jsonb_typeof(audience) = 'object'", name="audience_object"),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        CheckConstraint("version >= 1", name="version_positive"),
+        Index("ix_ad_group_campaign", "organization_id", "ad_campaign_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    ad_campaign_id: Mapped[UUID]
+    # What the platform's ad group is found by (``mos.connectors.ads.tag``), and its id.
+    group_key: Mapped[str] = mapped_column(String(160))
+    platform_ref: Mapped[str] = mapped_column(String(300))
+    name: Mapped[str] = mapped_column(String(200))
+    status: Mapped[str] = mapped_column(String(10))
+    # Who it reaches, as the platform reads it back (``mos.connectors.ads.Audience``).
+    audience: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    data_realm: Mapped[str] = mapped_column(String(10))
+    read_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    version: Mapped[int] = mapped_column(Integer, default=1)
+
+
+class Advertisement(IdMixin, TimestampMixin, Base):
+    __tablename__ = "advertisement"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "ad_campaign_id"],
+            ["ad_campaign.organization_id", "ad_campaign.brand_id", "ad_campaign.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "ad_group_id"],
+            ["ad_group.organization_id", "ad_group.brand_id", "ad_group.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "adaptation_id"],
+            [
+                "channel_adaptation.organization_id",
+                "channel_adaptation.brand_id",
+                "channel_adaptation.id",
+            ],
+        ),
+        UniqueConstraint("ad_key"),
+        UniqueConstraint("ad_group_id", "platform_ref"),
+        CheckConstraint(_in("status", PART_STATUSES), name="status_valid"),
+        CheckConstraint(
+            "jsonb_typeof(media) = 'array' AND jsonb_array_length(media) >= 1",
+            name="media_given",
+        ),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        CheckConstraint("replaced_by_id IS NULL OR replaced_by_id <> id", name="not_itself"),
+        Index("ix_advertisement_group", "organization_id", "ad_group_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    ad_campaign_id: Mapped[UUID]
+    ad_group_id: Mapped[UUID]
+    # The approved creative it shows.
+    adaptation_id: Mapped[UUID]
+    ad_key: Mapped[str] = mapped_column(String(160))
+    platform_ref: Mapped[str] = mapped_column(String(300))
+    name: Mapped[str] = mapped_column(String(200))
+    status: Mapped[str] = mapped_column(String(10))
+    # The platform's creative (Meta: an ad creative id) and the images it shows:
+    # [{"asset_version_id", "sha256", "platform_ref"}] (Meta: image hash; Google: asset).
+    creative_ref: Mapped[str | None] = mapped_column(String(300))
+    media: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    # The platform's own word on it (Meta's effective_status: PENDING_REVIEW, say).
+    platform_status: Mapped[str | None] = mapped_column(String(40))
+    # The decision that made it (its launch or a creative swap) and the ad that replaced it.
+    decision_id: Mapped[UUID | None]
+    replaced_by_id: Mapped[UUID | None]
+    data_realm: Mapped[str] = mapped_column(String(10))
+    read_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class AdDecision(IdMixin, TimestampMixin, Base):
@@ -236,6 +338,11 @@ class AdDecision(IdMixin, TimestampMixin, Base):
             "attempts >= 0 AND requests >= 0 AND attempts <= requests * 5",
             name="attempts_range",
         ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "review_id"],
+            ["ad_review.organization_id", "ad_review.brand_id", "ad_review.id"],
+        ),
+        CheckConstraint("review_id IS NULL OR proposed_by_type = 'agent'", name="review_by_agent"),
     )
 
     organization_id: Mapped[UUID] = mapped_column(index=True)
@@ -267,6 +374,11 @@ class AdDecision(IdMixin, TimestampMixin, Base):
     attempts: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     reason: Mapped[str | None] = mapped_column(String(1000))
     executed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Proposed by the paid media agent (7.4.4): the review it answered, and its notes for the
+    # person who decides ({"confidence", "warnings", "campaign_version"}, then "decided_by",
+    # "decided_at" and "note" once a person decided).
+    review_id: Mapped[UUID | None]
+    agent_notes: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
 
 
 class SpendCheck(IdMixin, TimestampMixin, Base):
@@ -405,3 +517,54 @@ class BudgetStop(IdMixin, TimestampMixin, Base):
     paused: Mapped[int] = mapped_column(Integer, default=0)
     failed: Mapped[int] = mapped_column(Integer, default=0)
     settled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+REVIEW_STATUSES = ("requested", "analysing", "answered", "failed")
+OPEN_REVIEW = ("requested", "analysing")
+MAX_REVIEW_CAMPAIGNS = 10
+
+
+class AdReview(IdMixin, TimestampMixin, Base):
+    """A person's request for the paid media agent (backlog 7.4.4). What the agent is given
+    is kept as asked (``request``: the running campaigns as they were); its proposals become
+    ``ad_decision`` rows ``proposed`` by the agent, and those its checks refused are kept in
+    ``dropped`` with why, for the person to read."""
+
+    __tablename__ = "ad_review"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "agent_execution_id"],
+            ["agent_execution.organization_id", "agent_execution.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "workflow_instance_id"],
+            ["workflow_instance.organization_id", "workflow_instance.id"],
+        ),
+        CheckConstraint(_in("status", REVIEW_STATUSES), name="status_valid"),
+        CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
+        CheckConstraint(
+            "status <> 'answered' OR agent_execution_id IS NOT NULL", name="answered_has_run"
+        ),
+        CheckConstraint("status <> 'failed' OR reason IS NOT NULL", name="failed_has_reason"),
+        CheckConstraint(f"campaigns BETWEEN 1 AND {MAX_REVIEW_CAMPAIGNS}", name="campaigns_range"),
+        Index("ix_ad_review_brand", "brand_id", "created_at"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    status: Mapped[str] = mapped_column(String(10), default="requested")
+    requested_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    # The agent's input (agents.contracts.MediaReviewRequest) as it was when asked.
+    request: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    campaigns: Mapped[int] = mapped_column(Integer)
+    workflow_instance_id: Mapped[UUID | None]
+    agent_execution_id: Mapped[UUID | None]
+    gaps: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    confidence: Mapped[str | None] = mapped_column(String(6))
+    # Proposals its checks refused: {"campaign_ref", "kind", "rationale", "issues"}.
+    dropped: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    reason: Mapped[str | None] = mapped_column(String(1000))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    data_realm: Mapped[str] = mapped_column(String(10))

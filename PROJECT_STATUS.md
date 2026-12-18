@@ -12,6 +12,11 @@ Last updated: 2026-12-18 · Current phase: **P8 Optimization (planned 2026-12-17
 | Phase acceptance criteria | DEVELOPMENT_ROADMAP.md |
 
 ## Current
+- P1 PR "Ad accounts in the guided setup" (backlog 1.4.6 follow-up, owner's ask 2026-12-18).
+  - New setup step "Your ads" (between competitors and connecting accounts): the company adds its Meta and Google Ads accounts by their IDs (Meta ad account ID, optional business portfolio ID; Google Ads 10-digit customer ID, optional manager account ID), a name and the account's currency. No password or token is ever asked for.
+  - `ad_account_detail` (migration 0200) with RLS, `GET/POST/PUT/DELETE /ad-account-details` (catalog.read to list, catalog.write to change; audited through the shared CRUD helpers). IDs are cleaned (`act_`, dashes, spaces) and checked per platform.
+  - Not done: the live connection. The Meta Marketing API connector (7.2.2) waits for the platform's Meta app review and business verification, and the Google Ads connector (7.2.3) for the platform's developer token. Both are one-time platform setup, not per company; once they exist, these IDs tell the sign-in which accounts are the brand's.
+  - Verified: `tests/test_ad_account_details.py` (2), `tests/test_blackbox_isolation.py` with the new route seeded, web `test/onboarding.test.ts` (7), `e2e/setup-wizard.spec.ts` with the new step.
 - Launch PR "staging goes live: workers, relay, keyless setup" (open): finishes P1 backlog 1.1.4 for the app as it is now.
   - Terraform `staging/` adds ECS services for the three worker pools (`orchestration`, `connectors`, `agents`) and the outbox relay, all from the API image; Temporal Cloud settings and API key; the Claude API key (agents worker only, `MOS_MODEL_GATEWAY=anthropic`); login secrets for the relay, purge, platform and auditor roles; `MOS_SIGN_IN_SUBJECT_KEY` (generated, never rotated); egress 7233 to Temporal Cloud; a `mos-staging-connectors` task role that alone may unwrap stored sign-ins; an ACM certificate when none is given (validation records as an output).
   - The API now gets `MOS_PLATFORM_DATABASE_URL` (it fell back to localhost before). The deploy's migrate task creates every login role and runs `schedules-bootstrap`; the deploy rolls out the workers and relay with the API.

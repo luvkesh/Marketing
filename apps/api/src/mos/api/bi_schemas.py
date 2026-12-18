@@ -1,9 +1,10 @@
+import re
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Any, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from mos.brand.schemas import CompanyProfileContent
 
@@ -203,6 +204,46 @@ class CompetitorIn(BaseModel):
 
 
 class CompetitorOut(Orm, CompetitorIn):
+    id: UUID
+
+
+class AdAccountDetailIn(BaseModel):
+    """A brand's ad account as the company gives it: identifiers only, never a credential.
+
+    Meta: the ad account ID (``act_`` and spaces are dropped) and, if known, the business
+    portfolio ID. Google Ads: the 10-digit customer ID (dashes dropped) and, if the account
+    sits under one, the manager account ID.
+    """
+
+    platform: Literal["meta_ads", "google_ads"]
+    account_ref: str = Field(min_length=1, max_length=40)
+    manager_ref: str | None = Field(default=None, max_length=40)
+    display_name: str | None = Field(default=None, max_length=200)
+    currency: str | None = Field(default=None, pattern=r"^[A-Z]{3}$")
+    notes: str | None = Field(default=None, max_length=2000)
+
+    @field_validator("account_ref", "manager_ref", mode="before")
+    @classmethod
+    def _digits_only(cls, value: object) -> object:
+        if not isinstance(value, str):
+            return value
+        cleaned = value.strip().lower().removeprefix("act_").replace("-", "").replace(" ", "")
+        return cleaned or None
+
+    @model_validator(mode="after")
+    def _platform_ids(self) -> "AdAccountDetailIn":
+        refs = [("account_ref", self.account_ref), ("manager_ref", self.manager_ref)]
+        for field, ref in refs:
+            if ref is None:
+                continue
+            if self.platform == "google_ads" and not re.fullmatch(r"[0-9]{10}", ref):
+                raise ValueError(f"{field}: a Google Ads ID has 10 digits, like 123-456-7890")
+            if self.platform == "meta_ads" and not re.fullmatch(r"[0-9]{5,20}", ref):
+                raise ValueError(f"{field}: a Meta ID is a number, like 1234567890")
+        return self
+
+
+class AdAccountDetailOut(Orm, AdAccountDetailIn):
     id: UUID
 
 

@@ -44,6 +44,9 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
     "Simulated WhatsApp",
     "Simulated Meta Ads",
     "Simulated Google Ads",
+    "Simulated Google Business reviews",
+    "Simulated Google Play reviews",
+    "Simulated App Store reviews",
     "Simulated Reddit",
     "Simulated Discord",
   ]);

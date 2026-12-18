@@ -43,6 +43,7 @@ turned into Temporal calls:
   publication again (signal-with-start, so a rescheduled hold starts a new run);
 - ``community.reply.requested`` starts ``Reply``, which sends a person's reply to a comment
   through the gateway and the connector worker (once, verified);
+- ``reviews.reply.requested`` starts ``ReviewReply``, the same for a reply to a review;
 - ``publishing.change.requested`` starts ``PublicationChange``, which edits or deletes a
   published post through the gateway and the connector worker (once, verified);
 - ``website.change.queued`` starts ``SiteChange``, which publishes an approved site change
@@ -140,6 +141,7 @@ from mos.orchestration.types import (
     PublishRequest,
     ReplyRequest,
     ResearchQuestionRunRequest,
+    ReviewReplyRequest,
     SeoSuggestionRequest,
     SignInReleaseRequest,
     SiteAuditRequest,
@@ -175,6 +177,7 @@ from mos.orchestration.workflows import (
     PublishWorkflow,
     ReplyWorkflow,
     ResearchQuestionWorkflow,
+    ReviewReplyWorkflow,
     SeoSuggestionWorkflow,
     SignInReleaseWorkflow,
     SiteAuditWorkflow,
@@ -233,6 +236,7 @@ class Relay:
             "publishing.publication.rescheduled": self._start_publish,
             "publishing.publication.cancelled": self._signal_publish,
             "community.reply.requested": self._start_reply,
+            "reviews.reply.requested": self._start_review_reply,
             "publishing.change.requested": self._start_publication_change,
             "website.change.queued": self._start_site_change,
             "email.campaign.queued": self._start_email_campaign,
@@ -495,6 +499,18 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # it ran already: the reply is settled
             await self._client.start_workflow(
                 ReplyWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_review_reply(self, event: OutboxEvent) -> None:
+        request = ReviewReplyRequest(org_id=event.organization_id, reply_id=event.entity_id)
+        with suppress(WorkflowAlreadyStartedError):  # it ran already: the reply is settled
+            await self._client.start_workflow(
+                ReviewReplyWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

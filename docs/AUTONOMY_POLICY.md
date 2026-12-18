@@ -25,6 +25,7 @@ Key = (organization, brand?, department, channel?, action_type). Most-specific m
 | community.reply | ✔ | | intent ∈ {FAQ, thanks, routing}, sentiment not negative-high, no legal/medical/financial terms |
 | community.external_reply | ✔ | | a reply in a community beyond the brand's own accounts (backlog 6.8.4): the community is marked "brand replies welcome", the draft passed QA (disclosure, no link where none allowed, approved claims, not near-identical to another reply), fewer than the source's daily cap today, and the thread not answered. Runs alone only when routine, at L5 too. Refused at every level where the community allows no AI-written replies |
 | community.hide_comment | ✔ | | spam/abuse classifier ≥ threshold |
+| community.review_reply | ✔ | | 4 or 5 stars, not a complaint and nothing urgent (`review_flags@1`, set in code); a complaint's reply is never routine |
 | email.send | ✔ | | consented list, approved template |
 | whatsapp.broadcast | ✔ | ✔ | Meta-approved template, recorded opt-in for every recipient, within per-day message budget; first broadcast on a new number always human |
 | whatsapp.reply | ✔ | | inside service window, same rules as community.reply |
@@ -103,6 +104,7 @@ The catalogue above is code in `apps/api/src/mos/governance/catalog.py`; the dec
 |---|---|---|
 | content.publish, content.edit_published, content.delete | organic_social, website_seo | actions.execute |
 | community.reply, community.hide_comment, community.external_reply | community | actions.execute |
+| community.review_reply (asked as the person who wrote the reply; growth backlog G.2.4) | community | actions.execute |
 | email.send (batched: one decision per campaign, one execution per batch), website.content_update, website.publish_new_page, website.sitemap_submit, website.indexnow_notify | website_seo | actions.execute |
 | whatsapp.broadcast | organic_social | actions.execute |
 | whatsapp.template_submit (asked again as the same person for each attempt after one whose answer was lost) | organic_social | actions.execute |

@@ -87,6 +87,10 @@ ACTION_TYPES: Final[dict[str, ActionType]] = {
         ActionType(
             "community.hide_comment", frozenset({"community"}), _PUBLISH, public_facing=True
         ),
+        # A public reply to a review of the brand's listing or app (growth G.2.4).
+        ActionType(
+            "community.review_reply", frozenset({"community"}), _PUBLISH, public_facing=True
+        ),
         ActionType(
             "email.send", frozenset({"website_seo"}), _PUBLISH, public_facing=True, batched=True
         ),

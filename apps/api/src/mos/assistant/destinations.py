@@ -189,6 +189,10 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "Community: comments people left on your posts, with suggested replies.",
         ),
         _d(
+            "reviews",
+            "Reviews: what customers say on Google and the app stores, and your replies.",
+        ),
+        _d(
             "conversations",
             "Community threads: forum and group threads that mention you, with suggested replies.",
         ),

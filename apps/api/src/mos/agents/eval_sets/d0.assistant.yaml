@@ -123,6 +123,9 @@ cases:
     - key: community
       description: 'Community: comments people left on your posts, with suggested replies.'
       record: false
+    - key: reviews
+      description: 'Reviews: what customers say on Google and the app stores, and your replies.'
+      record: false
     - key: conversations
       description: 'Community threads: forum and group threads that mention you, with suggested replies.'
       record: false
@@ -617,6 +620,9 @@ cases:
       record: false
     - key: community
       description: 'Community: comments people left on your posts, with suggested replies.'
+      record: false
+    - key: reviews
+      description: 'Reviews: what customers say on Google and the app stores, and your replies.'
       record: false
     - key: conversations
       description: 'Community threads: forum and group threads that mention you, with suggested replies.'

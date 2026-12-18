@@ -61,6 +61,8 @@ from mos.orchestration.activities import (
     ReplyCheckActivities,
     ResearchQuestionActivities,
     ReviewActivities,
+    ReviewReplyActivities,
+    ReviewReplyCheckActivities,
     ScheduledTaskActivities,
     SeoSuggestionActivities,
     SiteAuditActivities,
@@ -103,6 +105,7 @@ from mos.orchestration.workflows import (
     PublishWorkflow,
     ReplyWorkflow,
     ResearchQuestionWorkflow,
+    ReviewReplyWorkflow,
     ScheduledTasksWorkflow,
     SeoSuggestionWorkflow,
     SignInReleaseWorkflow,
@@ -170,6 +173,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         drafts = ProfileDraftActivities(deps.maker)
         publish_checks = PublishCheckActivities(deps.maker)
         reply_checks = ReplyCheckActivities(deps.maker)
+        review_reply_checks = ReviewReplyCheckActivities(deps.maker)
         change_checks = ChangeCheckActivities(deps.maker)
         site_change_checks = SiteChangeCheckActivities(deps.maker)
         campaign_checks = EmailCampaignCheckActivities(deps.maker)
@@ -207,6 +211,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             ProfileDraftWorkflow,
             PublishWorkflow,
             ReplyWorkflow,
+            ReviewReplyWorkflow,
             PublicationChangeWorkflow,
             SiteChangeWorkflow,
             EmailCampaignWorkflow,
@@ -276,6 +281,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             drafts.fail,
             publish_checks.check,
             reply_checks.check,
+            review_reply_checks.check,
             change_checks.check,
             site_change_checks.check,
             campaign_checks.check,
@@ -306,6 +312,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
     sites = SiteReadActivities(deps.maker, deps.fetcher, deps.store)
     publish = PublishActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     reply = ReplyActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
+    review_reply = ReviewReplyActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     change = ChangeActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     site_change = SiteChangeActivities(
         deps.maker, deps.store, deps.limiter, deps.tokens, deps.credentials
@@ -330,6 +337,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         sites.discover,
         publish.attempt,
         reply.attempt,
+        review_reply.attempt,
         change.attempt,
         site_change.attempt,
         campaigns.batch,

@@ -14,6 +14,7 @@ from mos.connectors.simulated.community_posting import SimulatedCommunityPoster
 from mos.connectors.simulated.email import SimulatedEmail
 from mos.connectors.simulated.pages import SimulatedAnalytics, SimulatedSearchConsole
 from mos.connectors.simulated.publishing import TWINS, SimulatedPublisher
+from mos.connectors.simulated.reviews import twins as review_twins
 from mos.connectors.simulated.web_vitals import SimulatedWebVitals
 from mos.connectors.simulated.website import CMS, SimulatedSite
 from mos.connectors.simulated.whatsapp import SimulatedWhatsApp
@@ -37,6 +38,7 @@ def connectors() -> dict[str, Connector]:
         SimulatedWhatsApp(),
         SimulatedMetaAds(),
         SimulatedGoogleAds(),
+        *review_twins(),
         *(SimulatedCommunityPoster(channel) for channel in ("reddit", "discord")),
     ]
     return {c.profile.platform: c for c in available}

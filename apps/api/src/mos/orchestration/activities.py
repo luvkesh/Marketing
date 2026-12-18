@@ -123,6 +123,8 @@ from mos.orchestration.types import (
 from mos.outbox.stream import stream_key
 from mos.publishing import changes as post_changes
 from mos.publishing import engine as publishing
+from mos.reputation import replies as review_replies
+from mos.reputation import service as reputation
 from mos.research import capture as captures
 from mos.research import refreshes, trends
 from mos.research import site as sites
@@ -210,6 +212,10 @@ class SyncActivities:
                 if outcome.ingest is not None and request.resource == whatsapp_costs.MESSAGES:
                     # Broadcasts whose last reserved day passed settle to what was charged.
                     await whatsapp_costs.sweep(session, ctx, row.id)
+                if outcome.ingest is not None and outcome.reviews:
+                    await reputation.ingest(
+                        session, ctx, row, outcome.ingest.run.id, outcome.reviews
+                    )
                 if outcome.ingest is not None and request.resource == SEARCH_QUERIES:
                     await trends.detect_after_sync(
                         session, ctx, row.brand_id, outcome.ingest.run.data_source_id
@@ -1185,6 +1191,45 @@ class ReplyActivities:
                 session, ctx, self.store, self.tokens, reply_id, self.limiter
             )
         return _reply_state(found)
+
+
+def _review_reply_state(found: review_replies.Attempt) -> ReplyState:
+    return ReplyState(
+        status=found.status, retry_after_seconds=found.retry_after_seconds, final=found.final
+    )
+
+
+@dataclass
+class ReviewReplyCheckActivities:
+    """Where a review reply stands (orchestration pool)."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="review_reply_check")
+    async def check(self, org_id: UUID, reply_id: UUID) -> ReplyState:
+        async with tenant_session(_system(org_id), self.maker) as session:
+            return _review_reply_state(await review_replies.check(session, reply_id))
+
+
+@dataclass
+class ReviewReplyActivities:
+    """One attempt to send a reply to a review (connectors pool, like comment replies)."""
+
+    maker: async_sessionmaker[AsyncSession]
+    store: ObjectStore
+    limiter: RateLimiter | None
+    tokens: TokenConfig | None
+
+    @activity.defn(name="review_reply_attempt")
+    async def attempt(self, org_id: UUID, reply_id: UUID) -> ReplyState:
+        if self.tokens is None:
+            raise ApplicationError("execution tokens are not configured", type="publish_setup")
+        ctx = _system(org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            found = await review_replies.attempt(
+                session, ctx, self.store, self.tokens, reply_id, self.limiter
+            )
+        return _review_reply_state(found)
 
 
 def _change_state(found: post_changes.ChangeAttempt) -> ChangeState:

@@ -380,6 +380,23 @@ class EmailEvent:
     provider_ref: str | None = None
 
 
+@dataclass(frozen=True)
+class ReviewRead:
+    """One review of the brand's business listing or app, as the platform returned it
+    (growth backlog G.2.1): the platform's id, the star rating (1 to 5), the text (empty for
+    a rating alone), the reviewer's public name, when it was written or last changed, and the
+    brand's reply if it has one. Never more about the reviewer."""
+
+    platform_review_id: str
+    rating: int
+    text: str
+    author_name: str
+    reviewed_at: datetime
+    reply_text: str | None = None
+    replied_at: datetime | None = None
+    language: str | None = None
+
+
 # A template's review status as the product keeps it (Meta's statuses mapped by the
 # connector): only ``approved`` is ever sent.
 TemplateStatus = Literal["pending", "approved", "rejected", "paused", "disabled", "deleted"]
@@ -476,6 +493,8 @@ class SyncResult:
     comments: tuple[CommentDraft, ...] = ()
     # An email provider's events (resource ``email_events``), never with an address.
     email_events: tuple[EmailEvent, ...] = ()
+    # Reviews of the brand's listing or app (resource ``reviews``, growth G.2.1).
+    reviews: tuple[ReviewRead, ...] = ()
     # The account's WhatsApp message templates (resource ``message_templates``), all of them.
     whatsapp_templates: tuple[TemplateRead, ...] | None = None
     # Messages customers sent the account's WhatsApp number (resource ``messages``).

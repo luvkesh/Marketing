@@ -22,6 +22,7 @@ After setup, every merge to `main` deploys through `.github/workflows/deploy-sta
 4. **Temporal Cloud (OD-09)**: a namespace in AWS ap-south-1 with API-key authentication, and an API key for it. Note the namespace (`<name>.<account>`) and its endpoint (`ap-south-1.aws.api.temporal.io:7233`).
 5. **Claude API**: a workspace-scoped key (`sk-ant-api...`) with credit, from any Claude Console account. Only the agents worker uses it, and the "Live agent evals" workflow (`.github/workflows/agent-evals.yml`), which runs `mos.cli agents-eval` on GitHub's runners and can push the results to an `evals/<run id>` branch.
 6. **Bedrock**: if your account requires it, enable model access for *Cohere Embed Multilingual v3* in ap-south-1 (and Claude Opus 5.5 for the backup route).
+7. **Images and video**: in the Bedrock console in **us-west-2 (Oregon)**, open the playground and run each of *Stability AI SD3.5 Large*, *Stability AI Stable Image Core* and *Luma Ray2* once, after reading its licence. That first call accepts the model's AWS Marketplace terms; the app's role is not allowed to. Staging runs with `MOS_MEDIA_PROVIDER=bedrock`.
 
 ## 1. Bootstrap (once, in AWS CloudShell)
 Open CloudShell in the AWS console (region ap-south-1) and paste:

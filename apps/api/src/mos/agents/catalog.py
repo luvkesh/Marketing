@@ -41,6 +41,23 @@ TOOLS: Final[dict[str, str]] = {
         " strongest grade it supports, and its content (long texts in parts)."
     ),
     "research.findings.read": "Read the brand's active research findings, optionally by topic.",
+    "ads.campaigns.read": (
+        "List the brand's paid campaigns: status, budget, days, the KPI that judges each."
+    ),
+    "ads.spend.read": (
+        "Read what the platform reported one campaign spent, day by day (estimated or"
+        " confirmed); a day not read is missing, not zero."
+    ),
+    "ads.kpi.read": (
+        "Read one KPI of one campaign over its last complete days and as many days before,"
+        " computed by measurement, with its classification."
+    ),
+    "ads.decisions.read": (
+        "Read one campaign's decisions: what each expected and, once judged, what was observed."
+    ),
+    "budgets.read": (
+        "Read the budgets that bind the brand and how much of each is used in today's window."
+    ),
     "kpis.results": (
         "Read one KPI's value for this or last week or month and the period before, as"
         " measurement computes it from stored numbers, with its classification, or unavailable"
@@ -69,6 +86,11 @@ TOOL_SCOPES: Final[dict[str, str | None]] = {
     "measurement.explain": "performance_history",
     "research.source.read": "research",
     "research.findings.read": "research",
+    "ads.campaigns.read": "performance_history",
+    "ads.spend.read": "performance_history",
+    "ads.kpi.read": "performance_history",
+    "ads.decisions.read": "performance_history",
+    "budgets.read": "performance_history",
     "kpis.results": "performance_history",
     "trends.read": "research",
     "settings.read": "governance_settings",

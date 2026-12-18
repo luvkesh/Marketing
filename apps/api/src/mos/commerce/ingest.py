@@ -18,6 +18,7 @@ Gateway; the caller audits each batch.
 
 import hashlib
 import json
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -31,11 +32,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.commerce import attribution, customers, utm
 from mos.commerce.models import (
     MAX_MINOR,
+    MAX_REFERRAL_CODE,
     MAX_TOUCHPOINTS,
+    REFERRAL_CODE,
+    Checkout,
     Conversion,
     CustomerOrder,
     OrderRefund,
 )
+from mos.contacts import service as contacts
 from mos.core.db import OrgContext
 from mos.core.ids import uuid7
 from mos.core.money import exponent
@@ -74,6 +79,8 @@ class OrderIn:
     refunds: Sequence[RefundIn] = ()
     # Kept with a new order only; an order sent again keeps the touchpoints it came with.
     touchpoints: Sequence[TouchpointRaw] = ()
+    # Kept with a new order only, like touchpoints (backlog H.2.2).
+    referral_code: str | None = None
 
 
 @dataclass(frozen=True)
@@ -84,6 +91,17 @@ class ConversionIn:
     value_minor: int | None = None
     currency: str | None = None
     customer: customers.CustomerIn | None = None
+
+
+@dataclass(frozen=True)
+class CheckoutIn:
+    external_id: str
+    started_at: datetime
+    currency: str
+    value_minor: int
+    customer: customers.CustomerIn | None = None
+    summary: str | None = None
+    resume_url: str | None = None
 
 
 @dataclass(frozen=True)
@@ -125,7 +143,9 @@ class ItemError(ValueError):
         self.code = code
 
 
-def dedup_key(kind: Literal["order", "conversion"], brand_id: UUID, external_id: str) -> str:
+def dedup_key(
+    kind: Literal["order", "conversion", "checkout"], brand_id: UUID, external_id: str
+) -> str:
     return hashlib.sha256(f"{kind}\n{brand_id}\n{external_id}".encode()).hexdigest()
 
 
@@ -146,6 +166,18 @@ def _external_id(value: str) -> str:
     if not text or len(text) > 200 or not text.isprintable():
         raise ItemError("invalid_external_id", "an external id has 1 to 200 printable characters")
     return text
+
+
+def _referral_code(value: str | None) -> str | None:
+    if value is None or not value.strip():
+        return None
+    code = value.strip().upper()
+    if len(code) > MAX_REFERRAL_CODE or not re.fullmatch(REFERRAL_CODE, code):
+        raise ItemError(
+            "invalid_referral_code",
+            f"a referral code has 1 to {MAX_REFERRAL_CODE} letters, digits and hyphens",
+        )
+    return code
 
 
 def _when(value: datetime, now: datetime, what: str) -> datetime:
@@ -196,6 +228,21 @@ class _RefKey:
         return customers.reference(self._key, *found)
 
 
+async def customer_reference(
+    session: AsyncSession,
+    ctx: OrgContext,
+    keyring: secrets.Keyring,
+    customer: customers.CustomerIn,
+) -> str | None:
+    """The customer's reference, as an order naming them would get (for referral codes).
+    Raises ``customers.CustomerError`` for an address that cannot be read."""
+    found = customers.identity(customer)
+    if found is None:
+        return None
+    _, key = await secrets.ensure(session, ctx, keyring, "customer_ref_key")
+    return customers.reference(key, *found)
+
+
 async def _order(
     session: AsyncSession,
     ctx: OrgContext,
@@ -239,6 +286,7 @@ async def _order(
                 _when(t.occurred_at, now, "a touchpoint's occurred_at"), utm.read(t.params, t.url)
             )
         )
+    referral_code = _referral_code(item.referral_code)
     customer_ref = await refs.ref(item.customer)
     content = _hash(
         {
@@ -266,6 +314,7 @@ async def _order(
             refunded_minor=0,
             margin_minor=margin,
             customer_ref=customer_ref,
+            referral_code=referral_code,
             data_realm=received.realm,
             received_with=received.received_with,
             imported_by=received.imported_by,
@@ -438,6 +487,97 @@ async def conversions(
         try:
             async with session.begin_nested():
                 result = await _conversion(session, ctx, brand_id, item, received, refs, now)
+        except ItemError as exc:
+            result = ItemResult(item.external_id[:200], "rejected", code=exc.code, detail=str(exc))
+        received.results.append(result)
+    return received
+
+
+async def _contact_of(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, customer: customers.CustomerIn | None
+) -> UUID | None:
+    """The brand's contact with the customer's email address, else phone number."""
+    if customer is None:
+        return None
+    for value in (customer.email, customer.phone):
+        if value and value.strip():
+            found = await contacts.find(session, ctx, brand_id, value)
+            if found is not None:
+                return found.id
+    return None
+
+
+async def _checkout(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    item: CheckoutIn,
+    received: Received,
+    refs: _RefKey,
+    now: datetime,
+) -> ItemResult:
+    external_id = _external_id(item.external_id)
+    started_at = _when(item.started_at, now, "started_at")
+    currency = _currency(item.currency)
+    value = _amount(item.value_minor, "value_minor")
+    summary = None if item.summary is None else " ".join(item.summary.split())[:200] or None
+    url = item.resume_url
+    if url is not None and (not url.startswith("https://") or len(url) > 2000):
+        raise ItemError("invalid_resume_url", "a resume link is an https address of 2,000 or less")
+    customer_ref = await refs.ref(item.customer)
+    contact_id = await _contact_of(session, ctx, brand_id, item.customer)
+    made = await session.scalar(
+        insert(Checkout)
+        .values(
+            id=uuid7(),
+            organization_id=ctx.org_id,
+            brand_id=brand_id,
+            source=received.source,
+            external_id=external_id,
+            dedup_key=dedup_key("checkout", brand_id, external_id),
+            started_at=started_at,
+            currency=currency,
+            value_minor=value,
+            summary=summary,
+            resume_url=url,
+            customer_ref=customer_ref,
+            contact_id=contact_id,
+            status="open",
+            data_realm=received.realm,
+            received_with=received.received_with,
+        )
+        .on_conflict_do_nothing(index_elements=["organization_id", "dedup_key"])
+        .returning(Checkout.id)
+    )
+    if made is not None:
+        return ItemResult(external_id, "created", made)
+    found = await session.scalar(
+        select(Checkout.id).where(
+            Checkout.organization_id == ctx.org_id,
+            Checkout.dedup_key == dedup_key("checkout", brand_id, external_id),
+        )
+    )
+    return ItemResult(external_id, "duplicate", found)
+
+
+async def checkouts(
+    session: AsyncSession,
+    ctx: OrgContext,
+    keyring: secrets.Keyring,
+    brand_id: UUID,
+    items: Sequence[CheckoutIn],
+    received: Received,
+    *,
+    now: datetime,
+) -> Received:
+    """Started checkouts (backlog H.3.1), each once by its external id; kept as first
+    received."""
+    refs = _RefKey(session, ctx, keyring)
+    await refs.prepare(any(i.customer is not None and i.customer.given() for i in items))
+    for item in items:
+        try:
+            async with session.begin_nested():
+                result = await _checkout(session, ctx, brand_id, item, received, refs, now)
         except ItemError as exc:
             result = ItemResult(item.external_id[:200], "rejected", code=exc.code, detail=str(exc))
         received.results.append(result)

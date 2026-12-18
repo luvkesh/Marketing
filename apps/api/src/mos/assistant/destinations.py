@@ -221,6 +221,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             record_path="contacts/{id}",
         ),
         _d(
+            "leads",
+            "Leads: the contacts most likely to buy, from what they did, with the reasons.",
+            roles=_PEOPLE_DATA,
+        ),
+        _d(
             "email",
             "Email: email campaigns and how they did.",
             record_path="email/{id}",

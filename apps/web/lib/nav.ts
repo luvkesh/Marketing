@@ -102,6 +102,7 @@ export const NAV: readonly NavItem[] = [
   { segment: "creators", label: "Creators", group: "reach", aliases: ["influencers", "influencer finder", "collaborations"] },
   { segment: "ads", label: "Ads", group: "reach", aliases: ["google ads", "meta ads", "paid"] },
   { segment: "contacts", label: "Contacts", group: "reach", aliases: ["customers", "consent", "subscribers"], roles: ["owner", "admin", "marketer"] },
+  { segment: "leads", label: "Leads", group: "reach", aliases: ["lead scoring", "hot leads", "likely buyers"], roles: ["owner", "admin", "marketer"] },
 
   { segment: "analytics", label: "Results", group: "results", aliases: ["analytics", "kpi", "reports", "numbers"] },
   {
@@ -110,7 +111,7 @@ export const NAV: readonly NavItem[] = [
     group: "results",
     aliases: ["results summary", "weekly report", "monthly report", "summaries"],
   },
-  { segment: "sales", label: "Sales", group: "results", aliases: ["orders", "revenue", "leads", "attribution"] },
+  { segment: "sales", label: "Sales", group: "results", aliases: ["orders", "revenue", "attribution"] },
   {
     segment: "money",
     label: "Money",

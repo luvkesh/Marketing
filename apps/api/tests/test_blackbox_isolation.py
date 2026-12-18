@@ -124,6 +124,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "creator-outreach/": "creator_outreach",
     "creators/": "creator",
     "contacts/": "contact",
+    "leads/": "contact",
     "content-productions/": "content_production",
     "email-campaigns/": "email_campaign",
     "exports/": "data_export",

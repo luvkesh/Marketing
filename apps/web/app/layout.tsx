@@ -4,14 +4,19 @@ import "./globals.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
+import { themeAttribute } from "@/lib/preferences";
+import { preferences } from "@/lib/preferences-server";
+
 export const metadata: Metadata = {
   title: "AI Marketing & Growth OS",
   description: "Multi-tenant AI marketing operating system",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // The person's theme and language are rendered on the server, so the first paint is right.
+  const { theme, locale } = await preferences();
   return (
-    <html lang="en">
+    <html lang={locale} data-theme={themeAttribute(theme)}>
       <body className="min-h-screen font-sans antialiased">{children}</body>
     </html>
   );

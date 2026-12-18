@@ -1,0 +1,89 @@
+"""The weekly marketing review (backlog H.5.1, H.5.2, ``mos.marketing_review``): last week's
+facts against the week before and the top three things to do. Reading and making one need
+``analytics.read`` (as a results report does); a week's review is made once."""
+
+from datetime import date, datetime
+from typing import Annotated, Any, Literal
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, Query, Response
+from pydantic import BaseModel, ConfigDict, Field
+
+from mos.api.deps import BrandScope, Maker, brand_scope
+from mos.core.db import tenant_session
+from mos.marketing_review import service
+from mos.marketing_review.models import MarketingReview
+
+router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["weekly review"])
+Read = Annotated[BrandScope, Depends(brand_scope("analytics.read"))]
+
+
+class ReviewActionOut(BaseModel):
+    key: str
+    title: str
+    why: str
+    page: str = Field(description="Where to act: a page of the brand, such as approvals.")
+    facts: list[str] = Field(description="The keys of the facts it rests on.")
+
+
+class WeeklyReviewOut(BaseModel):
+    id: UUID
+    week_start: date
+    week_end: date
+    timezone: str
+    method: str
+    facts: list[dict[str, Any]] = Field(
+        description="Each with key, kind, label and its numbers as MetricValue envelopes."
+    )
+    actions: list[ReviewActionOut]
+    data_realm: str
+    created_by: UUID | None
+    created_at: datetime
+
+
+class MakeIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    realm: Literal["live", "demo"] = "live"
+
+
+def review_out(row: MarketingReview) -> WeeklyReviewOut:
+    return WeeklyReviewOut(
+        id=row.id,
+        week_start=row.week_start,
+        week_end=row.week_end,
+        timezone=row.timezone,
+        method=row.method,
+        facts=row.facts,
+        actions=[ReviewActionOut.model_validate(a) for a in row.actions],
+        data_realm=row.data_realm,
+        created_by=row.created_by,
+        created_at=row.created_at,
+    )
+
+
+@router.post("/weekly-reviews", response_model=WeeklyReviewOut)
+async def make_review(body: MakeIn, s: Read, maker: Maker, response: Response) -> Any:
+    """Last whole week's review: 201 when made now, 200 when it was already there."""
+    async with tenant_session(s.ctx, maker) as session:
+        row, created = await service.make(session, s.ctx, s.brand_id, realm=body.realm)
+        out = review_out(row)
+    response.status_code = 201 if created else 200
+    return out
+
+
+@router.get("/weekly-reviews", response_model=list[WeeklyReviewOut])
+async def list_reviews(
+    s: Read,
+    maker: Maker,
+    limit: Annotated[int, Query(ge=1, le=52)] = 12,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> Any:
+    """Newest week first."""
+    async with tenant_session(s.ctx, maker) as session:
+        return [review_out(r) for r in await service.listed(session, s.brand_id, limit, offset)]
+
+
+@router.get("/weekly-reviews/{review_id}", response_model=WeeklyReviewOut)
+async def get_review(review_id: UUID, s: Read, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return review_out(await service.get(session, s.brand_id, review_id))

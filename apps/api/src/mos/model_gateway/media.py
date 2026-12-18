@@ -9,10 +9,11 @@ route whose price per image is more than what is left is not tried, and the call
 ``over_budget``. Prices per image come from a versioned table (``media_prices.v*.yaml``);
 every usage row stores the version it was priced with.
 
-The provider that makes images for customers is open decision OD-16. Until it is chosen,
-staging and production run with no media provider (``build_media_gateway`` returns None and
-callers say generation is unavailable); local and CI use the deterministic fake.
-Asynchronous video generation comes with the chosen provider.
+The provider that makes images for customers is Stability AI on Amazon Bedrock (OD-16,
+decided 2026-12-18; ``providers/bedrock_media.py``), turned on with
+``MOS_MEDIA_PROVIDER=bedrock``. Without it, staging and production run with no media
+provider (``build_media_gateway`` returns None and callers say generation is unavailable);
+local and CI use the deterministic fake.
 """
 
 import time
@@ -23,7 +24,7 @@ from typing import Final, Literal, Protocol
 from uuid import UUID
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from mos.audit import service as audit
@@ -41,7 +42,7 @@ from mos.model_gateway.types import (
 )
 
 TASK_TYPE: Final = "media.image"
-MEDIA_PRICES_FILE: Final = Path(__file__).parent / "media_prices.v1.yaml"
+MEDIA_PRICES_FILE: Final = Path(__file__).parent / "media_prices.v2.yaml"
 # Ratios the common image models offer (width:height).
 ASPECT_RATIOS: Final = ("1:1", "4:5", "5:4", "2:3", "3:2", "9:16", "16:9", "21:9", "9:21")
 MAX_PROMPT: Final = 2_000
@@ -85,6 +86,90 @@ class GeneratedImage:
     provider_request_id: str | None = None
 
 
+VIDEO_TASK_TYPE: Final = "media.video"
+# What Luma Ray2 takes (AWS docs, Luma AI models, read 2026-12-18).
+VIDEO_ASPECT_RATIOS: Final = ("1:1", "16:9", "9:16", "4:3", "3:4", "21:9", "9:21")
+VIDEO_SECONDS: Final = (5, 9)
+VIDEO_RESOLUTIONS: Final = ("540p", "720p")
+VideoResolution = Literal["540p", "720p"]
+# A start frame: JPEG or PNG, 512 to 4096 pixels a side.
+KEYFRAME_TYPES: Final = ("image/jpeg", "image/png")
+KEYFRAME_MIN_SIDE: Final = 512
+KEYFRAME_MAX_SIDE: Final = 4096
+
+
+@dataclass(frozen=True)
+class Keyframe:
+    content: bytes
+    mime: str
+    width: int
+    height: int
+
+    def __post_init__(self) -> None:
+        if self.mime not in KEYFRAME_TYPES:
+            raise ValueError("the start frame is a JPEG or PNG image")
+        sides = (self.width, self.height)
+        if min(sides) < KEYFRAME_MIN_SIDE or max(sides) > KEYFRAME_MAX_SIDE:
+            raise ValueError(
+                f"the start frame needs {KEYFRAME_MIN_SIDE} to {KEYFRAME_MAX_SIDE} pixels a side"
+            )
+
+
+@dataclass(frozen=True)
+class VideoRequest:
+    """A short clip to make, from a prompt and optionally a start frame."""
+
+    prompt: str
+    aspect_ratio: str = "16:9"
+    seconds: int = 5
+    resolution: VideoResolution = "720p"
+    loop: bool = False
+    start_frame: Keyframe | None = None
+
+    def __post_init__(self) -> None:
+        if not self.prompt.strip() or len(self.prompt) > MAX_PROMPT:
+            raise ValueError(f"the prompt needs 1 to {MAX_PROMPT} characters")
+        if self.aspect_ratio not in VIDEO_ASPECT_RATIOS:
+            raise ValueError(f"aspect ratio is one of {', '.join(VIDEO_ASPECT_RATIOS)}")
+        if self.seconds not in VIDEO_SECONDS:
+            raise ValueError("a video is 5 or 9 seconds")
+        if self.resolution not in VIDEO_RESOLUTIONS:
+            raise ValueError("resolution is 540p or 720p")
+
+
+@dataclass(frozen=True)
+class VideoJobState:
+    """Where a provider's job is: running, succeeded, or failed with the reason."""
+
+    state: Literal["running", "succeeded", "failed"]
+    error_kind: str | None = None
+    detail: str | None = None
+
+
+@dataclass(frozen=True)
+class GeneratedVideo:
+    content: bytes
+    mime: str
+    provider_request_id: str | None = None
+
+
+class VideoProvider(Protocol):
+    """Asynchronous video: a job is started under the caller's token (the same token
+    starts it once), checked until it ends, then its file is fetched and discarded at the
+    provider."""
+
+    name: str
+    terms: str
+
+    async def start_video(self, route: MediaRoute, request: VideoRequest, token: str) -> str: ...
+
+    async def video_state(self, route: MediaRoute, job: str) -> VideoJobState: ...
+
+    async def fetch_video(self, route: MediaRoute, job: str, max_bytes: int) -> GeneratedVideo: ...
+
+    async def discard_video(self, route: MediaRoute, job: str) -> None: ...
+
+
 class MediaProvider(Protocol):
     name: str
     # The terms its images are used under, for the asset's licence.
@@ -97,8 +182,20 @@ class _PriceIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     provider: str
     model: str
-    per_image: Decimal = Field(ge=0)
+    # An image model is priced per image; a video model per second of video at a
+    # resolution.
+    per_image: Decimal | None = Field(default=None, ge=0)
+    per_second: Decimal | None = Field(default=None, ge=0)
+    resolution: str | None = None
     source: str | None = None
+
+    @model_validator(mode="after")
+    def _one_unit(self) -> "_PriceIn":
+        if (self.per_image is None) == (self.per_second is None):
+            raise ValueError(f"{self.provider}/{self.model}: give per_image or per_second")
+        if (self.per_second is None) != (self.resolution is None):
+            raise ValueError(f"{self.provider}/{self.model}: per_second needs a resolution")
+        return self
 
 
 class _PricesIn(BaseModel):
@@ -114,21 +211,35 @@ class MediaPrices:
     version: int
     currency: str
     per_image: dict[tuple[str, str], int]
+    # (provider, model, resolution) -> nanos per second of video.
+    per_second: dict[tuple[str, str, str], int] = field(default_factory=dict)
 
     def price(self, route: MediaRoute) -> int | None:
         """Nanos per image."""
         return self.per_image.get((route.provider, route.model))
 
+    def video_price(self, route: MediaRoute, resolution: str) -> int | None:
+        """Nanos per second of video at the resolution."""
+        return self.per_second.get((route.provider, route.model, resolution))
+
+
+def _nanos(m: _PriceIn, value: Decimal) -> int:
+    nanos = value * NANOS_PER_MAJOR
+    if nanos != nanos.to_integral_value():
+        raise ValueError(f"{m.provider}/{m.model}: price is not whole nanos")
+    return int(nanos)
+
 
 def parse_prices(data: object) -> MediaPrices:
     table = _PricesIn.model_validate(data)
     per_image: dict[tuple[str, str], int] = {}
+    per_second: dict[tuple[str, str, str], int] = {}
     for m in table.models:
-        nanos = m.per_image * NANOS_PER_MAJOR
-        if nanos != nanos.to_integral_value():
-            raise ValueError(f"{m.provider}/{m.model}: price is not whole nanos")
-        per_image[(m.provider, m.model)] = int(nanos)
-    return MediaPrices(table.version, table.currency, per_image)
+        if m.per_image is not None:
+            per_image[(m.provider, m.model)] = _nanos(m, m.per_image)
+        elif m.per_second is not None and m.resolution is not None:
+            per_second[(m.provider, m.model, m.resolution)] = _nanos(m, m.per_second)
+    return MediaPrices(table.version, table.currency, per_image, per_second)
 
 
 def standard_media_prices() -> MediaPrices:
@@ -172,6 +283,22 @@ class ImageGeneration:
         return None if last is None else last.error_kind
 
 
+@dataclass(frozen=True)
+class VideoStart:
+    """A video job as started: ``status`` is started (``route`` and ``job`` set),
+    rejected, unavailable (no route answered) or over_budget (the request's limit is below
+    the video's cost). ``attempts`` counts the ledger rows of failed starts; ``cost_nanos``
+    is what the video costs once made."""
+
+    generation_id: UUID
+    route: MediaRoute | None
+    job: str | None
+    attempts: int
+    cost_nanos: int
+    status: str
+    error: str | None = None
+
+
 class MediaGateway:
     def __init__(
         self,
@@ -182,15 +309,24 @@ class MediaGateway:
         routing_version: int = 1,
         quotas: quota.QuotaDefaults | None = None,
         ledger: async_sessionmaker[AsyncSession] | None = None,
+        video_routes: list[MediaRoute] | None = None,
     ) -> None:
         if not routes:
             raise ValueError("a media gateway needs at least one route")
-        missing = sorted({r.provider for r in routes} - set(providers))
+        video_routes = video_routes or []
+        missing = sorted({r.provider for r in [*routes, *video_routes]} - set(providers))
         if missing:
             raise ValueError(f"routes use unconfigured providers: {', '.join(missing)}")
         unpriced = [f"{r.provider}/{r.model}" for r in routes if prices.price(r) is None]
+        unpriced += [
+            f"{r.provider}/{r.model}@{res}"
+            for r in video_routes
+            for res in VIDEO_RESOLUTIONS
+            if prices.video_price(r, res) is None
+        ]
         if unpriced:
             raise ValueError(f"routes without a price: {', '.join(unpriced)}")
+        self._video_routes = video_routes
         self._providers = providers
         self._routes = routes
         self._prices = prices
@@ -211,6 +347,22 @@ class MediaGateway:
     @property
     def price_version(self) -> int:
         return self._prices.version
+
+    @property
+    def video_routes(self) -> tuple[MediaRoute, ...]:
+        return tuple(self._video_routes)
+
+    def video_cost(self, route: MediaRoute, request: VideoRequest) -> int:
+        """Nanos the video costs once made: its seconds at the route's price."""
+        found = self._prices.video_price(route, request.resolution)
+        assert found is not None  # noqa: S101 (checked for every route at construction)
+        return found * request.seconds
+
+    def _video(self, route: MediaRoute) -> "VideoProvider":
+        provider = self._providers[route.provider]
+        if not hasattr(provider, "start_video"):
+            raise ValueError(f"{route.provider} makes no video")
+        return provider  # type: ignore[return-value]
 
     def terms(self, route: MediaRoute) -> str:
         return self._providers[route.provider].terms
@@ -291,6 +443,143 @@ class MediaGateway:
         )
         return result
 
+    async def start_video(
+        self,
+        session: AsyncSession,
+        ctx: OrgContext,
+        request: VideoRequest,
+        *,
+        token: str,
+        brand_id: UUID | None = None,
+        max_cost_nanos: int | None = None,
+        pending_nanos: int = 0,
+        attribution: Attribution = NO_ATTRIBUTION,
+    ) -> "VideoStart":
+        """Starts the video on the first video route that answers, under ``token`` (a
+        retry with the same token starts nothing new). A video costs much more than an
+        image, so it starts only when it fits in what is left of every quota after what
+        is spent and what videos still being made (``pending_nanos``) will cost
+        (``QuotaExceededError`` otherwise). Starts that fail are in the ledger; the video
+        itself is billed by ``finish_video`` once it is made."""
+        if not self._video_routes:
+            raise ValueError("this media gateway makes no video")
+        if max_cost_nanos is not None and max_cost_nanos <= 0:
+            raise ValueError("max_cost_nanos must be positive")
+        generation_id = uuid7()
+        attempts: list[MediaAttempt] = []
+        cheapest = min(self.video_cost(r, request) for r in self._video_routes)
+        for status in await quota.statuses(session, ctx, self._quotas):
+            if status.used_nanos + pending_nanos + cheapest > status.limit_nanos:
+                raise quota.QuotaExceededError(status)
+        outcome: VideoStart | None = None
+        for route in self._video_routes:
+            cost = self.video_cost(route, request)
+            if max_cost_nanos is not None and cost > max_cost_nanos:
+                outcome = VideoStart(generation_id, None, None, len(attempts), 0, "over_budget")
+                break
+            started = time.monotonic()
+            try:
+                job = await self._video(route).start_video(route, request, token)
+            except ProviderUnavailableError as exc:
+                attempts.append(
+                    await self._record(
+                        session, ctx, brand_id, generation_id, attempts, route, started,
+                        "failed", attribution, error=(exc.kind, exc.detail),
+                        task_type=VIDEO_TASK_TYPE,
+                    )
+                )  # fmt: skip
+                continue
+            except ProviderRejectedError as exc:
+                attempts.append(
+                    await self._record(
+                        session, ctx, brand_id, generation_id, attempts, route, started,
+                        "rejected", attribution, error=(exc.kind, exc.detail),
+                        task_type=VIDEO_TASK_TYPE,
+                    )
+                )  # fmt: skip
+                outcome = VideoStart(
+                    generation_id, route, None, len(attempts), 0, "rejected", exc.kind
+                )
+                break
+            outcome = VideoStart(generation_id, route, job, len(attempts), cost, "started")
+            break
+        if outcome is None:
+            last = attempts[-1].error_kind if attempts else None
+            outcome = VideoStart(generation_id, None, None, len(attempts), 0, "unavailable", last)
+        await audit.record(
+            session,
+            ctx,
+            "media.video_started" if outcome.status == "started" else "media.generation",
+            "model_generation",
+            generation_id,
+            {
+                "task_type": VIDEO_TASK_TYPE,
+                "status": outcome.status,
+                "provider": outcome.route.provider if outcome.route else None,
+                "model": outcome.route.model if outcome.route else None,
+                "attempts": len(attempts),
+                "seconds": request.seconds,
+                "resolution": request.resolution,
+                "cost_nanos": outcome.cost_nanos,
+                "max_cost_nanos": max_cost_nanos,
+                "currency": self._prices.currency,
+            },
+        )
+        return outcome
+
+    async def video_state(self, route: MediaRoute, job: str) -> VideoJobState:
+        """Where the job is. ``ProviderUnavailableError`` while the provider cannot say."""
+        return await self._video(route).video_state(route, job)
+
+    async def fetch_video(self, route: MediaRoute, job: str, max_bytes: int) -> GeneratedVideo:
+        return await self._video(route).fetch_video(route, job, max_bytes)
+
+    async def discard_video(self, route: MediaRoute, job: str) -> None:
+        await self._video(route).discard_video(route, job)
+
+    async def finish_video(
+        self,
+        session: AsyncSession,
+        ctx: OrgContext,
+        started: "VideoStart",
+        request: VideoRequest,
+        *,
+        succeeded: bool,
+        brand_id: UUID | None = None,
+        error: tuple[str, str] | None = None,
+        provider_request_id: str | None = None,
+        attribution: Attribution = NO_ATTRIBUTION,
+    ) -> MediaAttempt:
+        """The ledger row of a started video: billed at its seconds when it was made,
+        nothing when the provider failed it."""
+        if started.route is None:
+            raise ValueError("the video never started")
+        before = [MediaAttempt(started.route, "failed", uuid7(), 0)] * started.attempts
+        row = await self._record(
+            session, ctx, brand_id, started.generation_id, before, started.route,
+            time.monotonic(), "succeeded" if succeeded else "failed", attribution,
+            error=None if succeeded else (error or ("video_failed", "")),
+            provider_request_id=provider_request_id, task_type=VIDEO_TASK_TYPE,
+            cost=self.video_cost(started.route, request) if succeeded else 0,
+        )  # fmt: skip
+        await audit.record(
+            session,
+            ctx,
+            "media.generation",
+            "model_generation",
+            started.generation_id,
+            {
+                "task_type": VIDEO_TASK_TYPE,
+                "status": "succeeded" if succeeded else "failed",
+                "provider": started.route.provider,
+                "model": started.route.model,
+                "attempts": started.attempts + 1,
+                "cost_nanos": row.cost_nanos,
+                "currency": self._prices.currency,
+            },
+        )
+        return row
+
     async def _record(
         self,
         session: AsyncSession,
@@ -305,16 +594,19 @@ class MediaGateway:
         *,
         error: tuple[str, str] | None = None,
         provider_request_id: str | None = None,
+        task_type: str = TASK_TYPE,
+        cost: int | None = None,
     ) -> MediaAttempt:
-        # Only a made image is billed.
-        cost = self.price(route) if status == "succeeded" else 0
+        # Only a made image (or video) is billed.
+        if cost is None:
+            cost = self.price(route) if status == "succeeded" else 0
         row = ModelUsage(
             id=uuid7(),
             organization_id=ctx.org_id,
             brand_id=brand_id,
             generation_id=generation_id,
             attempt=len(before) + 1,
-            task_type=TASK_TYPE,
+            task_type=task_type,
             provider=route.provider,
             model=route.model,
             effort="none",
@@ -349,12 +641,48 @@ class MediaGateway:
 def build_media_gateway(
     settings: Settings, ledger: async_sessionmaker[AsyncSession] | None = None
 ) -> MediaGateway | None:
-    """The media gateway for this process, or None while no provider is chosen (OD-16).
-    The fake provider is for local and CI only."""
+    """The media gateway for this process, or None when no provider is set. Bedrock
+    (OD-16) routes Stable Diffusion 3.5 Large first and Stable Image Core when it is
+    unavailable, and Luma Ray2 video when a video output location is set. The fake
+    provider is for local and CI only."""
     live = settings.environment in {"staging", "production"}
     chosen = settings.media_provider or ("none" if live else "fake")
     if chosen == "none":
         return None
+    quotas = quota.QuotaDefaults(
+        settings.model_daily_quota_minor, settings.model_monthly_quota_minor
+    )
+    if chosen == "bedrock":
+        import boto3
+        from botocore.config import Config
+
+        from mos.model_gateway.providers import bedrock_media
+
+        client = boto3.client(
+            "bedrock-runtime",
+            region_name=settings.media_bedrock_region,
+            config=Config(
+                read_timeout=settings.model_timeout_seconds,
+                retries={"max_attempts": settings.model_max_retries + 1, "mode": "standard"},
+            ),
+        )
+        video = settings.media_video_output_uri
+        s3 = (
+            boto3.client("s3", region_name=settings.media_bedrock_region)
+            if video is not None
+            else None
+        )
+        provider = bedrock_media.BedrockMediaProvider(client, s3=s3, video_output_uri=video)
+        return MediaGateway(
+            {"bedrock": provider},
+            [MediaRoute("bedrock", m) for m in bedrock_media.IMAGE_MODELS],
+            standard_media_prices(),
+            quotas=quotas,
+            ledger=ledger,
+            video_routes=(
+                [MediaRoute("bedrock", m) for m in bedrock_media.VIDEO_MODELS] if video else []
+            ),
+        )
     if live:
         raise ValueError("the fake media provider is for local and CI only")
     from mos.model_gateway.providers.fake_media import FakeMediaProvider
@@ -363,8 +691,7 @@ def build_media_gateway(
         {"fake": FakeMediaProvider()},
         [MediaRoute("fake", "fake-image-1")],
         standard_media_prices(),
-        quotas=quota.QuotaDefaults(
-            settings.model_daily_quota_minor, settings.model_monthly_quota_minor
-        ),
+        quotas=quotas,
         ledger=ledger,
+        video_routes=[MediaRoute("fake", "fake-video-1")],
     )

@@ -7,6 +7,7 @@ import { api, data } from "@/lib/api";
 import { platformLabel, providerLabel, statusLabel, statusTone } from "@/lib/integrations";
 import { CATEGORIES, human } from "@/lib/objectives";
 import {
+  AD_PLATFORMS,
   BUSINESS_MODEL_LABEL,
   BUSINESS_MODELS,
   COUNTRIES,
@@ -14,6 +15,8 @@ import {
   STEPS,
   type Progress,
   type StepKey,
+  adAccountShown,
+  adPlatformLabel,
   nextStep,
   previousStep,
   progressOf,
@@ -22,7 +25,7 @@ import {
 } from "@/lib/onboarding";
 
 import { startSignIn } from "../integrations/actions";
-import { addCompetitor, removeCompetitor, saveBusiness, saveGoals } from "./actions";
+import { addAdAccount, addCompetitor, removeAdAccount, removeCompetitor, saveBusiness, saveGoals } from "./actions";
 
 type Params = { org: string; brand: string };
 
@@ -45,7 +48,7 @@ function Stepper({ base, current, progress }: { base: string; current: StepKey; 
                 <span
                   aria-hidden="true"
                   className={`flex size-5 items-center justify-center rounded-full text-[11px] ${
-                    done ? "bg-success text-white" : "bg-fg/8"
+                    done ? "bg-success text-surface" : "bg-fg/8"
                   }`}
                 >
                   {done ? <Check className="size-3" /> : i + 1}
@@ -94,15 +97,16 @@ export default async function Setup({
   const base = `${brandBase}/setup`;
   const client = await api(`${base}?step=${step}`);
   const path = { params: { path: { org_id: org, brand_id: brand } } };
-  const [profile, objectives, competitors, accounts, markets, connectors] = await Promise.all([
+  const [profile, objectives, competitors, accounts, markets, connectors, adAccounts] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/profile", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/objectives", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/competitors", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/integrations", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/markets", path).then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/connectors", { params: { path: { org_id: org } } }).then((r) => data(r)),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/ad-account-details", path).then((r) => data(r)),
   ]);
-  const progress = progressOf({ profile, objectives, competitors, accounts });
+  const progress = progressOf({ profile, objectives, competitors, adAccounts, accounts });
   const left = stepsLeft(progress);
   const info = STEPS.find((s) => s.key === step);
 
@@ -112,7 +116,7 @@ export default async function Setup({
         title="Set up your business"
         description={
           left === 0
-            ? "All four steps are done. You can come back and change anything here."
+            ? "Every step is done. You can come back and change anything here."
             : `${left} of ${STEPS.length} short steps left. Each one is saved as you go, so you can stop and come back.`
         }
       />
@@ -336,6 +340,89 @@ export default async function Setup({
               <div>
                 <Button asChild>
                   <Link href={`${base}?step=${nextStep("competitors")}`}>
+                    Continue
+                    <ArrowRight aria-hidden="true" />
+                  </Link>
+                </Button>
+              </div>
+            </div>
+          ) : null}
+
+          {step === "ads" ? (
+            <div className="flex flex-col gap-5">
+              {adAccounts.length ? (
+                <ul className="flex flex-col divide-y divide-border rounded-md border border-border" aria-label="Your ad accounts">
+                  {adAccounts.map((a) => (
+                    <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+                      <div>
+                        <p className="font-medium">
+                          {adPlatformLabel(a.platform)} {adAccountShown(a.platform, a.account_ref)}
+                        </p>
+                        <p className="text-[13px] text-fg-muted">
+                          {[
+                            a.display_name,
+                            a.manager_ref ? `under ${adAccountShown(a.platform, a.manager_ref)}` : null,
+                            a.currency,
+                            "waiting to be connected",
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </p>
+                      </div>
+                      <ActionForm
+                        action={removeAdAccount.bind(null, org, brand, a.id)}
+                        submitLabel="Remove"
+                        pendingLabel="Removing…"
+                        variant="secondary"
+                        className="flex items-center gap-2"
+                      />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-fg-muted">No ad accounts yet. Skip this step if you don&apos;t run ads.</p>
+              )}
+              <ActionForm action={addAdAccount.bind(null, org, brand)} submitLabel="Add ad account" resetOnSuccess variant="secondary">
+                <Field id="ad_platform" label="Where you advertise">
+                  <Select id="ad_platform" name="platform" defaultValue="meta_ads">
+                    {AD_PLATFORMS.map((p) => (
+                      <option key={p.key} value={p.key}>
+                        {p.label}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <Field id="ad_account_ref" label="Ad account ID" hint={AD_PLATFORMS.map((p) => p.account).join(" ")}>
+                    <Input id="ad_account_ref" name="account_ref" required maxLength={40} placeholder="e.g. 123-456-7890" />
+                  </Field>
+                  <Field id="ad_manager_ref" label="Business or manager account ID (optional)" hint={AD_PLATFORMS.map((p) => p.manager).join(" ")}>
+                    <Input id="ad_manager_ref" name="manager_ref" maxLength={40} />
+                  </Field>
+                  <Field id="ad_display_name" label="Name (optional)" hint="What you call it, e.g. Main ads account.">
+                    <Input id="ad_display_name" name="display_name" maxLength={200} />
+                  </Field>
+                  <Field id="ad_currency" label="Currency the account pays in">
+                    <Select id="ad_currency" name="currency" defaultValue="INR">
+                      {[...new Set(COUNTRIES.map((c) => c.currency))].map((c) => (
+                        <option key={c}>{c}</option>
+                      ))}
+                    </Select>
+                  </Field>
+                </div>
+              </ActionForm>
+              <p className="text-[13px] text-fg-muted">
+                The accounts connect through Meta&apos;s and Google&apos;s own sign-in once this app&apos;s ads access is
+                approved. That approval is a one-time setup by whoever runs this app, not something you do. Spending limits
+                are set on the{" "}
+                <Link className="text-accent hover:underline" href={`${brandBase}/budgets`}>
+                  Budgets
+                </Link>{" "}
+                page.
+              </p>
+              <div>
+                <Button asChild>
+                  <Link href={`${base}?step=${nextStep("ads")}`}>
                     Continue
                     <ArrowRight aria-hidden="true" />
                   </Link>

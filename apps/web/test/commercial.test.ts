@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  aiLine,
   customersLine,
   labels,
   modelName,
@@ -76,6 +77,13 @@ describe("money", () => {
     expect(spendSplit({ ...line, confirmed_minor: 30_000, estimated_minor: 0 })).toBe("₹300.00 confirmed");
     expect(customersLine({ new: 1, returning: 3, orders_without_customer: 0 })).toBe("1 new, 3 returning");
     expect(customersLine({ new: 0, returning: 0, orders_without_customer: 2 })).toBe("0 new, 0 returning; 2 orders name no customer");
+  });
+
+  it("says what the brand's AI use cost, beside the ads, in plain words", () => {
+    expect(aiLine({ currency: "USD", cost_minor: 250, calls: 2 })).toBe("$2.50 for 2 AI requests");
+    expect(aiLine({ currency: "USD", cost_minor: 1, calls: 1 })).toBe("$0.01 for 1 AI request");
+    expect(labels(summary(["INR"])).ai).toBe("AI use");
+    expect(labels(summary(["INR"])).cacAi).toBe("AI cost to win a new customer");
   });
 
   it("is in Results & money", () => {

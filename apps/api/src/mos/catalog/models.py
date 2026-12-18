@@ -68,3 +68,37 @@ class Competitor(IdMixin, TimestampMixin, Base):
     domains: Mapped[list[str]] = mapped_column(ARRAY(String(253)), default=list)
     social_handles: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
     notes: Mapped[str | None] = mapped_column(Text)
+
+
+AD_PLATFORMS = ("meta_ads", "google_ads")
+
+
+class AdAccountDetail(IdMixin, TimestampMixin, Base):
+    """The brand's own ad accounts, as the company gives them during setup (backlog 1.4.6).
+
+    Only identifiers, never a password or token: the live connection is made later through
+    the platform's own sign-in, and these say which accounts it is for. ``account_ref`` is
+    the Meta ad account ID without ``act_``, or the 10-digit Google Ads customer ID;
+    ``manager_ref`` is the Meta business portfolio ID or the Google Ads manager account ID.
+    """
+
+    __tablename__ = "ad_account_detail"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("brand_id", "platform", "account_ref"),
+        CheckConstraint(f"platform IN {AD_PLATFORMS}", name="platform"),
+        CheckConstraint("account_ref ~ '^[0-9]+$'", name="account_ref_digits"),
+        CheckConstraint(
+            "manager_ref IS NULL OR manager_ref ~ '^[0-9]+$'", name="manager_ref_digits"
+        ),
+        CheckConstraint("currency IS NULL OR currency ~ '^[A-Z]{3}$'", name="currency_iso"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID] = mapped_column(index=True)
+    platform: Mapped[str] = mapped_column(String(20))
+    account_ref: Mapped[str] = mapped_column(String(20))
+    manager_ref: Mapped[str | None] = mapped_column(String(20))
+    display_name: Mapped[str | None] = mapped_column(String(200))
+    currency: Mapped[str | None] = mapped_column(String(3))
+    notes: Mapped[str | None] = mapped_column(Text)

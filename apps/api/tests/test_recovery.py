@@ -4,19 +4,23 @@ planned once each, only to contacts who agreed, and cancelled when the booking i
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime, time, timedelta
 from typing import Any
-from uuid import uuid4
+from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
 
 import pytest
 from httpx import AsyncClient
+from sqlalchemy import text
 
+from mos.core.db import tenant_session
 from mos.core.storage import S3ObjectStore
-from mos.recovery import service
+from mos.iam import service as iam
+from mos.recovery import sending, service
 from tests.conftest import DbHandles
 from tests.helpers import make_client
 from tests.test_calendar import Team, team
 from tests.test_commerce_ingest import Shop, order
-from tests.test_email_campaigns import contact, email_adaptation
+from tests.test_email_campaigns import contact, email_adaptation, system, twin, until_done
+from tests.test_publications import connect
 
 pytestmark = pytest.mark.integration
 
@@ -65,6 +69,16 @@ def quiet_away() -> dict[str, str]:
     }
 
 
+def email_step(mail: dict[str, Any], account: dict[str, Any], delay: int) -> dict[str, Any]:
+    return {
+        "delay_minutes": delay,
+        "channel": "email",
+        "adaptation_id": mail["id"],
+        "account_id": account["id"],
+        "from_local": "bookings",
+    }
+
+
 def ago(hours: float) -> str:
     return (NOW - timedelta(hours=hours)).isoformat()
 
@@ -92,10 +106,8 @@ async def test_follow_ups_are_planned_once_to_consenting_contacts_and_stop_on_a_
     wa = {"delay_minutes": 60, "channel": "whatsapp", "template_id": str(uuid4())}
     r = await t.call("marketer", "PUT", "/recovery-rule", {"steps": [wa]})
     assert (r.status_code, r.json()["code"]) == (422, "unknown_template")
-    steps = [
-        {"delay_minutes": 60, "channel": "email", "adaptation_id": mail["id"]},
-        {"delay_minutes": 1440, "channel": "email", "adaptation_id": mail["id"]},
-    ]
+    account = await connect(t, "simulated_email", f"rec-{uuid4().hex[:8]}")
+    steps = [email_step(mail, account, 60), email_step(mail, account, 1440)]
     rule = {"steps": steps, **quiet_away(), "follow_up_hours": 72}
     r = await t.call("marketer", "PUT", "/recovery-rule", rule)
     assert (r.status_code, r.json()["status"]) == (201, "draft"), r.text
@@ -153,3 +165,115 @@ async def test_follow_ups_are_planned_once_to_consenting_contacts_and_stop_on_a_
     # A changed rule is a draft again until turned on.
     r = await t.call("marketer", "PUT", "/recovery-rule", rule)
     assert (r.status_code, r.json()["status"], r.json()["version"]) == (200, "draft", 2)
+
+
+async def demo_checkouts(client: AsyncClient, test_db: DbHandles, t: Team, *emails: str) -> None:
+    """Checkouts from the signed API (live), moved to the demo realm: the simulated email
+    provider sends to demo contacts only."""
+    shop = Shop(client, t.org, t.brand, t.subs["owner"], t.subs["marketer"])
+    batch = [checkout(f"CO-{e.split('@')[0].upper()}", e, ago(3)) for e in emails]
+    r = await shop.send(await shop.issue(), "checkouts", {"checkouts": batch})
+    assert r.status_code == 200, r.text
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            text("UPDATE checkout SET data_realm = 'demo' WHERE organization_id = :org"),
+            {"org": t.org},
+        )
+
+
+async def round_(t: Team, test_db: DbHandles) -> sending.Round:
+    ctx = system(t)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        return await sending.run(session, ctx)
+
+
+async def test_due_follow_ups_go_once_as_one_email_campaign_to_those_contacts_only(
+    client: AsyncClient, test_db: DbHandles, s3_store: S3ObjectStore, t: Team
+) -> None:
+    ref = f"rec-{uuid4().hex[:8]}"
+    account = await connect(t, "simulated_email", ref)
+    mail = await email_adaptation(t, test_db)
+    await contact(t, "asha@example.test")
+    await contact(t, "ravi@example.test")  # agreed to email, started no booking
+    await contact(t, "bina@example.test", opted_in=False)
+    rule = {"steps": [email_step(mail, account, 60)], **quiet_away()}
+    await t.made("marketer", "PUT", "/recovery-rule", rule)
+    await t.made("marketer", "POST", "/recovery-rule/status", {"status": "active"})
+    await demo_checkouts(client, test_db, t, "asha@example.test", "bina@example.test")
+
+    done = await round_(t, test_db)
+    assert (done.rules, done.planned, done.requested, done.failed) == (1, 1, 1, 0)
+    again = await round_(t, test_db)
+    assert (again.planned, again.requested) == (0, 0)
+
+    sent = (await t.call("viewer", "GET", "/email-campaigns")).json()
+    assert len(sent) == 1, sent
+    assert (sent[0]["status"], sent[0]["recipient_count"]) == ("queued", 1)
+    assert sent[0]["name"].startswith("Booking follow-up 1")
+    assert await until_done(t, test_db, s3_store, sent[0]) == "sent"
+    assert [m.to for m in twin().sent(ref)] == ["asha@example.test"]
+
+    settled = await round_(t, test_db)
+    assert (settled.sent, settled.requested) == (1, 0)
+    listed = {c["external_id"]: c for c in (await t.call("viewer", "GET", "/checkouts")).json()}
+    r = await t.call("viewer", "GET", f"/checkouts/{listed['CO-ASHA']['id']}")
+    [message] = r.json()["messages"]
+    assert (message["status"], message["sent_at"] is not None) == ("sent", True)
+    r = await t.call("viewer", "GET", f"/checkouts/{listed['CO-BINA']['id']}")
+    assert [(m["status"], m["reason"]) for m in r.json()["messages"]] == [("skipped", "no_consent")]
+    assert len(twin().sent(ref)) == 1
+
+
+async def test_a_sender_who_lost_the_permission_pauses_the_rule_and_nothing_goes(
+    client: AsyncClient, test_db: DbHandles, t: Team
+) -> None:
+    account = await connect(t, "simulated_email", f"rec-{uuid4().hex[:8]}")
+    mail = await email_adaptation(t, test_db)
+    await contact(t, "asha@example.test")
+    rule = {"steps": [email_step(mail, account, 60)], **quiet_away()}
+    await t.made("marketer", "PUT", "/recovery-rule", rule)
+    on = await t.made("marketer", "POST", "/recovery-rule/status", {"status": "active"})
+    await demo_checkouts(client, test_db, t, "asha@example.test")
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            text("UPDATE membership SET role = 'viewer' WHERE user_id = :u"),
+            {"u": on["activated_by"]},
+        )
+
+    done = await round_(t, test_db)
+    assert (done.requested, len(done.paused)) == (0, 1)
+    shown = (await t.call("viewer", "GET", "/recovery-rule")).json()
+    assert shown["status"] == "paused"
+    assert "actions.execute" in shown["paused_reason"]
+    assert (await t.call("viewer", "GET", "/email-campaigns")).json() == []
+    assert (await round_(t, test_db)).rules == 0
+
+
+async def test_no_consent_at_send_time_skips_the_follow_up_and_asks_nothing(
+    client: AsyncClient, test_db: DbHandles, t: Team
+) -> None:
+    account = await connect(t, "simulated_email", f"rec-{uuid4().hex[:8]}")
+    mail = await email_adaptation(t, test_db)
+    asha = await contact(t, "asha@example.test")
+    rule = {"steps": [email_step(mail, account, 60)], **quiet_away()}
+    await t.made("marketer", "PUT", "/recovery-rule", rule)
+    await t.made("marketer", "POST", "/recovery-rule/status", {"status": "active"})
+    await demo_checkouts(client, test_db, t, "asha@example.test")
+    ctx = system(t)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        rule_row = await service.required(session, UUID(t.brand))
+        assert rule_row.activated_by is not None
+        sender = await iam.context_for(session, UUID(t.org), rule_row.activated_by)
+        assert (await service.plan(session, sender, UUID(t.brand))).planned == 1
+    # She withdraws consent after the follow-up was planned.
+    r = await t.call(
+        "marketer",
+        "POST",
+        f"/contacts/{asha['id']}/consent",
+        {"channel": "email", "status": "opted_out", "method": "manual"},
+    )
+    assert r.status_code in (200, 201), r.text
+
+    done = await round_(t, test_db)
+    assert (done.requested, done.skipped) == (0, 1)
+    assert (await t.call("viewer", "GET", "/email-campaigns")).json() == []

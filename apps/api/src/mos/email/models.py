@@ -12,6 +12,7 @@ from sqlalchemy import (
     Integer,
     String,
     UniqueConstraint,
+    Uuid,
     text,
 )
 from sqlalchemy.dialects.postgresql import ARRAY
@@ -46,6 +47,8 @@ EVENT_KINDS = ("delivery", "bounce", "complaint", "unsubscribe")
 BOUNCE_TYPES = ("permanent", "transient")
 FORMATS = ("newsletter", "campaign_email")
 MAX_TAGS = 10
+# Named recipients of one send planned by another module (booking follow-ups).
+MAX_CONTACT_IDS = 1000
 MAX_RECIPIENTS = 100_000
 
 
@@ -87,6 +90,10 @@ class EmailCampaign(IdMixin, TimestampMixin, Base):
         CheckConstraint(_in("status", CAMPAIGN_STATUSES), name="status_valid"),
         CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
         CheckConstraint(f"cardinality(audience_tags) <= {MAX_TAGS}", name="tags_limited"),
+        CheckConstraint(
+            f"contact_ids IS NULL OR cardinality(contact_ids) BETWEEN 1 AND {MAX_CONTACT_IDS}",
+            name="contact_ids_limited",
+        ),
         CheckConstraint("batches >= 0 AND recipient_count >= 0", name="counts_valid"),
         CheckConstraint("from_address LIKE '%_@_%'", name="from_is_address"),
         CheckConstraint(
@@ -110,6 +117,9 @@ class EmailCampaign(IdMixin, TimestampMixin, Base):
     from_address: Mapped[str] = mapped_column(String(254))
     reply_to: Mapped[str | None] = mapped_column(String(254))
     audience_tags: Mapped[list[str]] = mapped_column(ARRAY(String(40)), server_default=text("'{}'"))
+    # Only these contacts (of those the tags and consent allow), when set: a send another
+    # module plans for named people (booking follow-ups, mos.recovery). Not set by people.
+    contact_ids: Mapped[list[UUID] | None] = mapped_column(ARRAY(Uuid))
     # SHA-256 of the subject, preheader and text the gateway decides on.
     content_hash: Mapped[str] = mapped_column(String(64))
     status: Mapped[str] = mapped_column(String(20), default="draft")

@@ -173,6 +173,11 @@ locals {
     { name = "MOS_TEMPORAL_ADDRESS", value = var.temporal_address },
     { name = "MOS_TEMPORAL_NAMESPACE", value = var.temporal_namespace },
     { name = "MOS_TEMPORAL_TASK_QUEUE_PREFIX", value = var.name },
+    # Images (Stability AI) and video (Luma Ray2) on Bedrock in us-west-2 (media.tf, OD-16).
+    # An AWS administrator calls each model once in that Region's Bedrock console first, to
+    # accept its Marketplace terms; until then generation answers with the provider's refusal.
+    { name = "MOS_MEDIA_PROVIDER", value = "bedrock" },
+    { name = "MOS_MEDIA_VIDEO_OUTPUT_URI", value = "s3://${aws_s3_bucket.media_videos.bucket}/videos" },
   ]
   app_secrets = [
     { name = "MOS_DATABASE_URL", valueFrom = local.secret["database-url"] },

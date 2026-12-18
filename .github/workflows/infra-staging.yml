@@ -1,0 +1,107 @@
+name: Apply staging infrastructure
+
+# Runs infra/terraform/staging from GitHub, so nobody needs AWS keys on a laptop. Started by
+# hand only. The job takes the bootstrap's infra role through GitHub's OIDC token, and only
+# from the repository's "staging-infra" environment: give that environment a required
+# reviewer, so that every apply waits for a person. See infra/terraform/README.md.
+#
+# step=certificate requests the TLS certificate and prints the DNS records to add.
+# step=plan shows what would change. step=apply applies everything (waits for the
+# certificate to be issued, up to 2 hours).
+on:
+  workflow_dispatch:
+    inputs:
+      step:
+        description: "certificate, plan or apply"
+        required: true
+        default: plan
+        type: choice
+        options: [certificate, plan, apply]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: infra-staging
+  cancel-in-progress: false
+
+jobs:
+  terraform:
+    name: Terraform ${{ inputs.step }}
+    runs-on: ubuntu-latest
+    environment: staging-infra
+    timeout-minutes: 180
+    defaults:
+      run:
+        working-directory: infra/terraform/staging
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION || 'ap-south-1' }}
+      TF_IN_AUTOMATION: "1"
+      TF_INPUT: "0"
+      TF_VAR_region: ${{ vars.AWS_REGION || 'ap-south-1' }}
+      TF_VAR_domain_name: ${{ vars.DOMAIN_NAME }}
+      TF_VAR_certificate_arn: ${{ vars.CERTIFICATE_ARN }}
+      TF_VAR_oidc_issuer: ${{ vars.OIDC_ISSUER }}
+      TF_VAR_oidc_client_id: ${{ vars.OIDC_CLIENT_ID }}
+      # The audience the API expects in access tokens (WorkOS AuthKit: the client id).
+      TF_VAR_oidc_audience: ${{ vars.OIDC_AUDIENCE || 'mos-api' }}
+      TF_VAR_temporal_address: ${{ vars.TEMPORAL_ADDRESS }}
+      TF_VAR_temporal_namespace: ${{ vars.TEMPORAL_NAMESPACE }}
+      TF_VAR_temporal_api_key: ${{ secrets.TEMPORAL_API_KEY }}
+      TF_VAR_anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the environment's settings
+        run: |
+          missing=""
+          for name in AWS_INFRA_ROLE_ARN TF_STATE_BUCKET DOMAIN_NAME OIDC_ISSUER OIDC_CLIENT_ID \
+                      TEMPORAL_ADDRESS TEMPORAL_NAMESPACE TEMPORAL_API_KEY ANTHROPIC_API_KEY; do
+            test -n "${!name}" || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Add these to the staging-infra environment:$missing"
+            exit 1
+          fi
+        env:
+          AWS_INFRA_ROLE_ARN: ${{ vars.AWS_INFRA_ROLE_ARN }}
+          TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+          DOMAIN_NAME: ${{ vars.DOMAIN_NAME }}
+          OIDC_ISSUER: ${{ vars.OIDC_ISSUER }}
+          OIDC_CLIENT_ID: ${{ vars.OIDC_CLIENT_ID }}
+          TEMPORAL_ADDRESS: ${{ vars.TEMPORAL_ADDRESS }}
+          TEMPORAL_NAMESPACE: ${{ vars.TEMPORAL_NAMESPACE }}
+          TEMPORAL_API_KEY: ${{ secrets.TEMPORAL_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_INFRA_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-duration-seconds: 7200
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - name: Init
+        run: |
+          printf 'bucket = "%s"\nregion = "%s"\n' "${{ vars.TF_STATE_BUCKET }}" "$AWS_REGION" > backend.hcl
+          terraform init -backend-config=backend.hcl
+      - name: Request the certificate
+        if: inputs.step == 'certificate'
+        run: |
+          terraform apply -auto-approve -target=aws_acm_certificate.web
+          echo "Add these DNS records, then run this workflow again with step=apply:"
+          terraform output -json certificate_validation | jq -r '.[] | "\(.type)  \(.name)  ->  \(.value)"' \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Plan
+        if: inputs.step == 'plan'
+        run: terraform plan
+      - name: Apply
+        if: inputs.step == 'apply'
+        run: |
+          terraform apply -auto-approve
+          {
+            echo "Point a CNAME for ${{ vars.DOMAIN_NAME }} at:"
+            terraform output -raw load_balancer_dns_name
+            echo
+          } | tee -a "$GITHUB_STEP_SUMMARY"

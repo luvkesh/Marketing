@@ -37,7 +37,7 @@ resource "aws_kms_alias" "main" {
 # The credential vault's own key (mos.vault, ADR-021). Its policy lets the account manage
 # the key but not use it: only principals named here can wrap or unwrap data keys, whatever
 # their IAM policies say. The API may only wrap (it stores sign-ins and never reads them
-# back). Unwrapping is granted to the connector worker's role when that service is added.
+# back). Only the connector worker's role may unwrap them.
 resource "aws_kms_key" "vault" {
   description             = "${var.name}: integration credentials (vault data keys)"
   enable_key_rotation     = true
@@ -63,6 +63,21 @@ resource "aws_kms_key" "vault" {
         Principal = { AWS = aws_iam_role.api.arn }
         Action    = "kms:GenerateDataKey"
         Resource  = "*"
+        Condition = {
+          StringEquals = { "kms:EncryptionContext:purpose" = "integration_credential" }
+          Null = {
+            "kms:EncryptionContext:organization_id" = "false"
+            "kms:EncryptionContext:credential_id"   = "false"
+          }
+        }
+      },
+      {
+        Sid       = "ConnectorWorkerOpensCredentials"
+        Effect    = "Allow"
+        Principal = { AWS = aws_iam_role.connectors.arn }
+        # Decrypt to open a sign-in; GenerateDataKey to seal a refreshed one.
+        Action   = ["kms:Decrypt", "kms:GenerateDataKey"]
+        Resource = "*"
         Condition = {
           StringEquals = { "kms:EncryptionContext:purpose" = "integration_credential" }
           Null = {
@@ -208,6 +223,16 @@ resource "aws_vpc_security_group_egress_rule" "tasks_https" {
   ip_protocol       = "tcp"
   from_port         = 443
   to_port           = 443
+}
+
+# Temporal Cloud's API-key endpoint listens on 7233. The workers and the relay run in the api
+# security group.
+resource "aws_vpc_security_group_egress_rule" "api_temporal" {
+  security_group_id = aws_security_group.api.id
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "tcp"
+  from_port         = 7233
+  to_port           = 7233
 }
 
 resource "aws_vpc_security_group_egress_rule" "web_to_api" {

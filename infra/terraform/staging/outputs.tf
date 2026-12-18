@@ -1,3 +1,14 @@
+output "certificate_validation" {
+  description = "DNS records to add so that ACM issues the certificate (empty when certificate_arn was given)."
+  value = var.certificate_arn != "" ? [] : [
+    for o in aws_acm_certificate.web[0].domain_validation_options : {
+      name  = o.resource_record_name
+      type  = o.resource_record_type
+      value = o.resource_record_value
+    }
+  ]
+}
+
 output "load_balancer_dns_name" {
   description = "Point a CNAME for domain_name at this."
   value       = aws_lb.web.dns_name

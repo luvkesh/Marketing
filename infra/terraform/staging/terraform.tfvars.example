@@ -1,4 +1,8 @@
-domain_name     = "staging.example.com"
-certificate_arn = "arn:aws:acm:ap-south-1:123456789012:certificate/..."
-oidc_issuer     = "https://your-login-provider.example"
-oidc_client_id  = "client_..."
+domain_name = "staging.example.com"
+# Leave out to let Terraform request the certificate (see README, step 2).
+# certificate_arn = "arn:aws:acm:ap-south-1:123456789012:certificate/..."
+oidc_issuer        = "https://your-login-provider.example"
+oidc_client_id     = "client_..."
+temporal_address   = "ap-south-1.aws.api.temporal.io:7233"
+temporal_namespace = "mos-staging.abc12"
+# Secrets: pass as TF_VAR_temporal_api_key and TF_VAR_anthropic_api_key, never in this file.

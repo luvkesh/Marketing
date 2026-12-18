@@ -35,6 +35,8 @@ SOURCES = ("api", "csv", "demo")
 REALMS = ("live", "demo", "test")
 MAX_EXTERNAL_ID = 200
 MAX_MINOR = 10**15
+MAX_REFERRAL_CODE = 40
+REFERRAL_CODE = r"^[A-Z0-9][A-Z0-9-]*$"
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -61,6 +63,16 @@ class CustomerOrder(IdMixin, TimestampMixin, Base):
             name="margin_range",
         ),
         CheckConstraint("length(external_id) > 0", name="external_id_given"),
+        CheckConstraint(
+            f"referral_code IS NULL OR referral_code ~ '{REFERRAL_CODE}'",
+            name="referral_code_format",
+        ),
+        Index(
+            "ix_customer_order_referral",
+            "brand_id",
+            "referral_code",
+            postgresql_where=text("referral_code IS NOT NULL"),
+        ),
     )
 
     organization_id: Mapped[UUID] = mapped_column(index=True)
@@ -80,6 +92,9 @@ class CustomerOrder(IdMixin, TimestampMixin, Base):
     # Only where the brand gives it; NULL is unknown, never zero.
     margin_minor: Mapped[int | None] = mapped_column(BigInteger)
     customer_ref: Mapped[str | None] = mapped_column(String(64))
+    # The referral code the customer used (upper case), kept as first received (H.2.2);
+    # ``mos.customers.referrals`` matches it to a programme.
+    referral_code: Mapped[str | None] = mapped_column(String(MAX_REFERRAL_CODE))
     data_realm: Mapped[str] = mapped_column(String(10))
     # The ingestion key that sent it (vault_secret), or the person who imported it.
     received_with: Mapped[UUID | None]
@@ -251,3 +266,61 @@ class AttributionSetting(IdMixin, TimestampMixin, Base):
     brand_id: Mapped[UUID]
     linear_min_coverage_percent: Mapped[int]
     updated_by: Mapped[UUID | None]
+
+
+CHECKOUT_STATUSES = ("open", "recovered", "expired")
+
+
+class Checkout(IdMixin, TimestampMixin, Base):
+    """A booking or checkout someone started and may not have finished (backlog H.3.1), as
+    the brand's systems sent it (signed API). Its customer is a keyed reference, and the
+    brand's contact with the same email address or phone number is linked when one exists;
+    the address itself is not kept here. An order from the same customer after it started
+    marks it ``recovered`` (``mos.recovery``)."""
+
+    __tablename__ = "checkout"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "contact_id"],
+            ["contact.organization_id", "contact.brand_id", "contact.id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "recovered_order_id"],
+            ["customer_order.organization_id", "customer_order.id"],
+        ),
+        UniqueConstraint("organization_id", "id"),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        UniqueConstraint("organization_id", "dedup_key"),
+        Index("ix_checkout_open", "brand_id", "status", "started_at"),
+        Index("ix_checkout_customer", "brand_id", "customer_ref", "started_at"),
+        CheckConstraint(_in("source", SOURCES), name="source_valid"),
+        CheckConstraint(_in("data_realm", REALMS), name="realm_valid"),
+        CheckConstraint(_in("status", CHECKOUT_STATUSES), name="status_valid"),
+        CheckConstraint("currency ~ '^[A-Z]{3}$'", name="currency_format"),
+        CheckConstraint(f"value_minor BETWEEN 0 AND {MAX_MINOR}", name="value_range"),
+        CheckConstraint("length(external_id) > 0", name="external_id_given"),
+        CheckConstraint("resume_url IS NULL OR resume_url ~ '^https://'", name="resume_https"),
+        CheckConstraint(
+            "(status = 'recovered') = (recovered_order_id IS NOT NULL)", name="recovered_order"
+        ),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    source: Mapped[str] = mapped_column(String(10))
+    external_id: Mapped[str] = mapped_column(String(MAX_EXTERNAL_ID))
+    dedup_key: Mapped[str] = mapped_column(String(64))
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    currency: Mapped[str] = mapped_column(String(3))
+    value_minor: Mapped[int] = mapped_column(BigInteger)
+    # What was in it, in the brand's words (e.g. "Delhi to Goa, 2 adults"), at most 200.
+    summary: Mapped[str | None] = mapped_column(String(200))
+    resume_url: Mapped[str | None] = mapped_column(String(2000))
+    customer_ref: Mapped[str | None] = mapped_column(String(64))
+    contact_id: Mapped[UUID | None]
+    status: Mapped[str] = mapped_column(String(10), default="open")
+    recovered_order_id: Mapped[UUID | None]
+    recovered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    data_realm: Mapped[str] = mapped_column(String(10))
+    received_with: Mapped[UUID | None]

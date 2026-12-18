@@ -169,6 +169,12 @@ class Settings(BaseSettings):
     # CI runs and no provider in staging and production; the fake is refused there.
     media_provider: Literal["none", "fake", "bedrock"] | None = None
     media_bedrock_region: str = "us-west-2"
+    # Where Luma Ray2 writes its videos (s3://bucket/prefix, a bucket in
+    # media_bedrock_region); each video is copied into the asset store and deleted here.
+    # Without it Bedrock makes images only.
+    media_video_output_uri: str | None = Field(
+        default=None, pattern=r"^s3://[a-z0-9.-]{3,63}(/.*)?$"
+    )
     # Web page capture for research (backlog 3.1.3) refuses private addresses. Local and CI
     # runs serve their test pages on this machine, so they may turn the check off; refused
     # in staging and production.

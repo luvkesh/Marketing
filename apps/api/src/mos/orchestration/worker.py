@@ -17,12 +17,16 @@ from temporalio.worker import Worker
 from mos.connectors.ratelimit import RateLimiter
 from mos.core.config import Settings
 from mos.core.db import get_sessionmaker
+from mos.core.malware import Scanner, scanner_from_settings
 from mos.core.storage import ObjectStore, S3ObjectStore
+from mos.creative import videos
 from mos.email.unsubscribe import MailConfig
 from mos.integrations import credentials
 from mos.integrations.credentials import CredentialAccess
 from mos.integrations.service import TokenConfig
+from mos.knowledge.documents import UploadLimits
 from mos.knowledge.embeddings import embedder_from_settings
+from mos.model_gateway.media import MediaGateway, build_media_gateway
 from mos.model_gateway.service import build_gateway
 from mos.orchestration import client as temporal
 from mos.orchestration.activities import (
@@ -76,6 +80,7 @@ from mos.orchestration.activities import (
 )
 from mos.orchestration.agent_tasks import AgentServices
 from mos.orchestration.queues import POOLS, Pool, task_queue
+from mos.orchestration.video import VideoActivities, VideoGenerationWorkflow
 from mos.orchestration.workflows import (
     AccountSyncWorkflow,
     AdaptationProductionWorkflow,
@@ -145,6 +150,11 @@ class Dependencies:
     tokens: TokenConfig | None = None
     # The connectors pool only: unsubscribe links for email (mos.email.unsubscribe).
     mail: MailConfig | None = None
+    # The agents pool only: the media gateway (video jobs, OD-16), the malware scanner
+    # and limits for the made video's checks.
+    media: MediaGateway | None = None
+    scanner: Scanner | None = None
+    video_limits: UploadLimits | None = None
 
 
 def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]]:
@@ -222,6 +232,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             BudgetStopWorkflow,
             CampaignPauseWorkflow,
             ScheduledTasksWorkflow,
+            VideoGenerationWorkflow,
         ]
         return workflows, [
             review.prepare,
@@ -292,14 +303,32 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             scheduled.fail,
         ]
     if pool == "agents":
-        if deps.agents is None:
+        agent_activities: list[Any] = []
+        if deps.agents is not None:
+            agents = AgentActivities(deps.maker, deps.agents)
+            assistant = AssistantActivities(deps.maker, deps.agents)
+            if deps.agent_backoff is not None:
+                agents.backoff = deps.agent_backoff
+                assistant.backoff = deps.agent_backoff(1)
+            agent_activities = [agents.run_task, assistant.run_turn]
+        elif deps.media is None:
             raise ValueError("the agents pool needs the model gateway and an embedder")
-        agents = AgentActivities(deps.maker, deps.agents)
-        assistant = AssistantActivities(deps.maker, deps.agents)
-        if deps.agent_backoff is not None:
-            agents.backoff = deps.agent_backoff
-            assistant.backoff = deps.agent_backoff(1)
-        return [], [agents.run_task, assistant.run_turn]
+        made = VideoActivities(
+            deps.maker,
+            deps.store,
+            deps.media,
+            deps.scanner,
+            deps.video_limits or UploadLimits(videos.MAX_VIDEO_BYTES, 600),
+        )
+        return [], [
+            *agent_activities,
+            made.start,
+            made.state,
+            made.finish,
+            made.verify,
+            made.fail,
+            made.discard,
+        ]
     sync = SyncActivities(deps.maker, deps.store, deps.limiter, deps.credentials)
     release = ReleaseActivities(deps.maker, deps.credentials)
     pages = CaptureActivities(deps.maker, deps.store, deps.fetcher)
@@ -366,11 +395,17 @@ async def run(settings: Settings, pool: Pool) -> None:
     maker = get_sessionmaker()
     store = S3ObjectStore.from_settings(settings)
     agents = None
+    media = None
+    scanner = None
     if pool == "agents":
         embedder = embedder_from_settings(
             settings.embedding_provider, settings.bedrock_region, settings.embedding_model_id
         )
         agents = AgentServices(build_gateway(settings, ledger=maker), embedder, store)
+        media = build_media_gateway(settings, ledger=maker)
+        scanner = scanner_from_settings(
+            settings.av_scanner, settings.clamd_host, settings.clamd_port
+        )
     redis = Redis.from_url(str(settings.redis_url))
     purge_maker = auditor_maker = None
     if pool == "orchestration":
@@ -403,6 +438,11 @@ async def run(settings: Settings, pool: Pool) -> None:
             MailConfig(settings.unsubscribe_base, settings.unsubscribe_token_key)
             if pool == "connectors"
             else None
+        ),
+        media=media,
+        scanner=scanner,
+        video_limits=UploadLimits(
+            max(settings.upload_max_bytes, videos.MAX_VIDEO_BYTES), settings.upload_url_ttl_seconds
         ),
     )
     client = await temporal.connect(settings)

@@ -5,8 +5,8 @@ unavailable with the reason; currencies are never mixed; demo and live never mix
 organization's orders and spend are never counted."""
 
 from collections.abc import AsyncIterator
-from datetime import date
-from typing import Any
+from datetime import date, datetime
+from typing import Any, Literal
 from uuid import UUID
 
 import pytest
@@ -14,9 +14,11 @@ from httpx import AsyncClient
 
 from mos.budget import spend as budget_spend
 from mos.core.db import tenant_session
+from mos.core.ids import uuid7
 from mos.core.storage import S3ObjectStore
 from mos.measurement.engine import InputRow, calculate
 from mos.measurement.registry import registry
+from mos.model_gateway.models import ModelUsage
 from tests.conftest import DbHandles
 from tests.helpers import auth, make_client
 from tests.test_api_governance import Org
@@ -93,7 +95,7 @@ def assert_named(found: Any) -> None:
 
 def test_the_commercial_kpis_are_versioned_and_never_divide_by_zero() -> None:
     reg = registry()
-    for ref in ("ad_spend", "first_party_revenue", "mer", "cac", "first_party_roas"):
+    for ref in ("ad_spend", "ai_cost", "first_party_revenue", "mer", "cac", "first_party_roas"):
         assert reg.get(ref, 1) is not None, ref
     roas = reg.get("first_party_roas", 1)
     assert roas is not None
@@ -299,3 +301,132 @@ async def test_another_organization_s_orders_and_spend_are_never_counted(
     assert r.status_code in (403, 404)
     r = await client.get(f"{s.base}/commercial?days=14", headers=auth(s.owner))
     assert r.status_code == 422
+
+
+async def ai_call(
+    test_db: DbHandles,
+    o: Org,
+    nanos: int,
+    at: str = "2026-12-10T10:00:00Z",
+    brand_id: UUID | Literal["brand"] | None = "brand",
+) -> None:
+    """One AI call in the model gateway's ledger, as the gateway records it."""
+    async with tenant_session(o.ctx(), test_db.app_maker) as session:
+        session.add(
+            ModelUsage(
+                id=uuid7(),
+                organization_id=o.org_id,
+                brand_id=o.brand_id if brand_id == "brand" else brand_id,
+                generation_id=uuid7(),
+                attempt=1,
+                task_type="copywriting",
+                provider="anthropic",
+                model="claude-sonnet-5-5",
+                effort="medium",
+                routing_version=1,
+                status="succeeded",
+                cost_nanos=nanos,
+                currency="USD",
+                price_version=2,
+                latency_ms=1,
+                requested_by_type="system",
+                created_at=datetime.fromisoformat(at),
+            )
+        )
+
+
+@pytest.mark.integration
+async def test_the_cost_of_winning_a_customer_counts_ad_spend_and_ai_use(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    """OD-11 (owner, 2026-12-18): ad spend plus AI token use. AI is billed in US dollars:
+    beside rupee ad spend it is its own value, never converted; in one currency, one total."""
+    s = await shop(client, test_db)
+    o = await as_org(client, s)
+    key = await s.issue()
+    body = {
+        "orders": [
+            order("A-1", ordered_at="2026-12-10T10:00:00Z", customer={"id": "c-1"}),
+            order("A-2", ordered_at="2026-12-11T10:00:00Z", customer={"id": "c-2"}),
+        ]
+    }
+    assert (await s.send(key, "orders", body)).json()["created"] == 2
+    meta = await connect(client, o, "simulated_meta_ads")
+    await spend(test_db, o, meta, ("m1", date(2026, 12, 10), 20_000))
+    await ai_call(test_db, o, 2_000_000_000)
+    await ai_call(test_db, o, 500_000_004)  # rounds half up to cents once, on the total
+    await ai_call(test_db, o, 9_000_000_000, brand_id=None)  # the whole organization's: not here
+    await ai_call(test_db, o, 9_000_000_000, at="2026-12-13T10:00:00Z")  # after the window
+    theirs = await as_org(client, await shop(client, test_db))
+    await ai_call(test_db, theirs, 9_000_000_000)  # another organization's
+
+    found = await money(s)
+    assert_named(found)
+    assert found["cac_cost_scope"] == "ad_spend_and_ai"
+    [ai] = found["ai_cost"]
+    assert (ai["currency"], ai["cost_nanos"], ai["cost_minor"], ai["calls"]) == (
+        "USD",
+        2_500_000_004,
+        250,
+        2,
+    )
+    assert (ai["value"]["kpi"], ai["value"]["value"], ai["value"]["classification"]) == (
+        "ai_cost",
+        "2.50",
+        "calculated",
+    )
+    # Ad spend per new customer in rupees, the AI part in dollars beside it.
+    cac, part = found["cac"], found["cac_ai"]
+    assert (cac["value"], cac["currency"], cac["context"]["cost_scope"]) == (
+        "100.00",
+        "INR",
+        "ad_spend",
+    )
+    assert any("AI is billed in USD" in n for n in cac["notes"])
+    assert (part["kpi"], part["value"], part["currency"], part["context"]["cost_scope"]) == (
+        "cac",
+        "1.25",
+        "USD",
+        "ai",
+    )
+    assert found["mer"]["context"]["cost_scope"] == "ad_spend"
+
+    # Sample numbers count no AI: the calls are real money, the customers are not.
+    demo = await money(s, "&data_realm=demo")
+    assert (demo["ai_cost"], demo["cac_ai"]) == ([], None)
+
+    # In one currency the cost is one total: ads in dollars and AI in dollars.
+    u = await shop(client, test_db)
+    uo = await as_org(client, u)
+    key = await u.issue()
+    body = {
+        "orders": [
+            order("U-1", ordered_at="2026-12-10T10:00:00Z", currency="USD", customer={"id": "a"}),
+            order("U-2", ordered_at="2026-12-11T10:00:00Z", currency="USD", customer={"id": "b"}),
+        ]
+    }
+    assert (await u.send(key, "orders", body)).json()["created"] == 2
+    google = await connect(client, uo, "simulated_google_ads")
+    await spend(test_db, uo, google, ("g1", date(2026, 12, 10), 1_000), currency="USD")
+    await ai_call(test_db, uo, 3_000_000_000)
+    one = await money(u)
+    assert_named(one)
+    assert (one["cac"]["value"], one["cac"]["currency"]) == ("6.50", "USD")
+    assert one["cac"]["context"]["cost_scope"] == "ad_spend_and_ai"
+    assert one["cac_ai"] is None
+    assert one["mer"]["value"] == "2500.00"  # MER stays sales over ad spend
+
+    # The brand's AI alone, with no ad spend, still costs something per new customer.
+    n = await shop(client, test_db)
+    no = await as_org(client, n)
+    key = await n.issue()
+    body = {
+        "orders": [
+            order("N-1", ordered_at="2026-12-10T10:00:00Z", currency="USD", customer={"id": "z"})
+        ]
+    }
+    assert (await n.send(key, "orders", body)).json()["created"] == 1
+    await ai_call(test_db, no, 1_000_000_000)
+    alone = await money(n)
+    assert (alone["cac"]["value"], alone["cac"]["currency"]) == ("1.00", "USD")
+    assert alone["mer"]["reason"] == "No ad spend was recorded for these days."

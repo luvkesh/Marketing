@@ -41,12 +41,21 @@ export function symbolOf(currency: string, locale = "en-IN"): string {
 }
 
 /** The plain labels, in the window's one currency (₹ when there is none to go by). */
-export function labels(c: Pick<Commercial, "currencies">): { roas: string; mer: string; cac: string; contribution: string } {
+export function labels(c: Pick<Commercial, "currencies">): {
+  roas: string;
+  mer: string;
+  cac: string;
+  cacAi: string;
+  ai: string;
+  contribution: string;
+} {
   const sign = symbolOf(c.currencies.length === 1 ? c.currencies[0]! : "INR");
   return {
     roas: `Sales for every ${sign}1 spent on ads`,
     mer: `Sales for every ${sign}1 of all marketing`,
     cac: "Cost to win a new customer",
+    cacAi: "AI cost to win a new customer",
+    ai: "AI use",
     contribution: "Left after costs",
   };
 }
@@ -81,6 +90,12 @@ export function provenance(v: Value): string {
 export function spendSplit(s: { currency: string; confirmed_minor: number; estimated_minor: number }): string {
   const confirmed = `${formatMinor(s.confirmed_minor, s.currency)} confirmed`;
   return s.estimated_minor ? `${confirmed}, ${formatMinor(s.estimated_minor, s.currency)} still an estimate` : confirmed;
+}
+
+/** "$2.50 for 12 AI requests": what the brand's AI use cost, per currency. */
+export function aiLine(a: { currency: string; cost_minor: number; calls: number }): string {
+  const n = a.calls.toLocaleString("en-IN");
+  return `${formatMinor(a.cost_minor, a.currency)} for ${n} AI ${a.calls === 1 ? "request" : "requests"}`;
 }
 
 /** "1 new, 3 returning" with orders that name no customer, if any. */

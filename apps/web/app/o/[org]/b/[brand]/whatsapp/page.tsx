@@ -61,6 +61,9 @@ export default async function WhatsApp({
         title="WhatsApp"
         description="WhatsApp only lets businesses start a conversation with a message Meta has approved first. Send an approved broadcast to Meta for review here; the answer arrives with the next hourly check, along with any templates made in WhatsApp Manager. Only a template Meta approved is ever sent."
       />
+      <Link className="mb-4 inline-block text-sm text-accent hover:underline" href={`${base}/whatsapp/broadcasts`}>
+        Broadcasts
+      </Link>
       {shown.length === 0 ? (
         <Card className="mb-4">
           <EmptyState title="No WhatsApp account connected">

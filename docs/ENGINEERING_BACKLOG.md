@@ -817,24 +817,24 @@ Reuse, not rebuild: orders, customer references and the signed order API (E7.6) 
 ### EH.1 Customer groups (recency, frequency, value)
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| H.1.1 | `mos.customer_groups`: recency, frequency and value scores (1–5, `rfm@1`) per customer reference from the brand's orders net of refunds over a window, in code; named groups (Champions, Loyal, New, At risk, Can't lose, Hibernating, Others) from score rules kept as versioned data; a brand with no orders has no groups (`unavailable`) | M | 7.6.1 | the same orders give the same groups; refunds lower value |
-| H.1.2 | Snapshots: `customer_group_snapshot` per brand, window and rule version with counts and value per group, and each customer's group; recomputed on request or by a scheduled task; contacts linked by the same customer reference | M | H.1.1 | a snapshot names its rule version and window |
+| H.1.1 | **Built (2026-12-17, migration 0130):** `mos.customers.rfm`: recency, frequency and value scores (1–5, `rfm@1`) per customer reference from the brand's orders net of refunds over a window, in code; named groups (Champions, Loyal, New, At risk, Can't lose, Hibernating, Others) from score rules kept as versioned data; a brand with no orders has no groups (`unavailable`) | M | 7.6.1 | the same orders give the same groups; refunds lower value |
+| H.1.2 | **Built (2026-12-17), except the scheduled recompute and contact links:** snapshots: `customer_group_snapshot` per brand, window and rule version with counts and value per group, and each customer's group; recomputed on request or by a scheduled task; contacts linked by the same customer reference | M | H.1.1 | a snapshot names its rule version and window |
 | H.1.3 | Targeting: a group becomes an audience segment (`audience_segment.definition` `{kind: customer_group}`) that email campaigns and WhatsApp broadcasts can pick; only contacts whose consent allows the channel are sent to | S | H.1.2, 6.5.x, 6.6.2 | a group member without consent is left out and counted |
 | H.1.4 | Page "Customer groups" (Results): groups, how many, value, and "use for a message" | M | H.1.2 | browser test |
 
 ### EH.2 Referral and loyalty programmes
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| H.2.1 | `referral_programme` per brand: reward for the inviter and the friend (fixed amount in minor units or percent, a cap), the order rule (minimum value, first order only), dates, status; `referral_code` per customer reference, unique per brand, made in code | M | 7.6.1 | a code is unique and unguessable |
-| H.2.2 | Tracking: an order sent with a referral code (signed order API field) is matched to the code; a self-referral (same customer) or a second first order is refused with a reason; rewards earned are computed in code and kept; refunded orders reverse the reward | M | H.2.1 | a refund within the window cancels the reward |
-| H.2.3 | Loyalty points: earn rule (points per currency unit), tiers by points, expiry; `loyalty_ledger` append-only with balance per customer; rewards are recorded, never paid by software (the brand pays them in its own system) | M | H.2.1 | the balance is the sum of the ledger |
+| H.2.1 | **Built (2026-12-17, migration 0131):** `referral_programme` per brand: reward for the inviter and the friend (fixed amount in minor units or percent, a cap), the order rule (minimum value, first order only), dates, status; `referral_code` per customer reference, unique per brand, made in code | M | 7.6.1 | a code is unique and unguessable |
+| H.2.2 | **Built (2026-12-17):** tracking: an order sent with a referral code (signed order API field) is matched to the code; a self-referral (same customer) or a second first order is refused with a reason; rewards earned are computed in code and kept; refunded orders reverse the reward | M | H.2.1 | a refund within the window cancels the reward |
+| H.2.3 | **Built (2026-12-17, migration 0132; a lapse takes the whole balance after the days without an order):** loyalty points: earn rule (points per currency unit), tiers by points, expiry; `loyalty_ledger` append-only with balance per customer; rewards are recorded, never paid by software (the brand pays them in its own system) | M | H.2.1 | the balance is the sum of the ledger |
 | H.2.4 | Results into `measurement`: referred orders, revenue, reward cost, cost per referred order; page "Referrals and loyalty" (Results) | M | H.2.2 | browser test |
 
 ### EH.3 Abandoned booking recovery
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| H.3.1 | Started checkouts in: `checkout_started` through the signed order API (dedup key, customer reference, value, items, a link back); an order from the same customer reference after it closes it as recovered | M | 7.6.1 | the same event twice is kept once |
-| H.3.2 | Recovery rule per brand: wait (e.g. 1 hour), up to three steps on WhatsApp (marketing template) or email, quiet hours in the brand's time zone, stop on order, opt-out or reply | M | H.3.1, 6.5.x, 6.6.x | no message in quiet hours |
+| H.3.1 | Started checkouts in: `checkout_started` through the signed order API (dedup key, customer reference, value, items, a link back); an order from the same customer reference after it closes it as recovered | M | 7.6.1 | the same event twice is kept once. **Built (migration 0133)** |
+| H.3.2 | Recovery rule per brand: wait (e.g. 1 hour), up to three steps on WhatsApp (marketing template) or email, quiet hours in the brand's time zone, stop on order, opt-out or reply | M | H.3.1, 6.5.x, 6.6.x | no message in quiet hours. **Built (migration 0133): planning only; sending is H.3.3** |
 | H.3.3 | Sending: each step is an `ActionRequest` (`recovery.send`) with the idempotency key `recovery:<checkout>:<step>`; only contacts whose consent allows marketing on that channel; at L3 and up routine, below that a person approves the rule once | M | H.3.2 | a contact without consent is never messaged |
 | H.3.4 | Results: recovered bookings and value by step and channel into `measurement`; page "Booking recovery" (Reach customers) | M | H.3.3 | browser test |
 

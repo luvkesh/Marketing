@@ -117,7 +117,10 @@ async def test_p8_exit_a_small_sample_proposes_nothing_until_the_data_is_there(
     # Two days of numbers: fewer impressions and clicks than the organization asks for.
     soon = first + timedelta(days=2)
     await sync_until(t, test_db, s3_store, account, first, soon, monkeypatch)
-    small = await evaluated(t, test_db, c, soon)
+    # Judged two days later still: the launch (the campaign's last change) happened at the real
+    # clock time, so judging at noon of ``soon`` would also be inside the 72-hour cooling-off
+    # whenever the suite runs after noon in the brand's time zone.
+    small = await evaluated(t, test_db, c, soon + timedelta(days=2))
     assert (small.kind, small.chosen, small.candidates, small.expected_outcome) == (
         "insufficient_data",
         None,

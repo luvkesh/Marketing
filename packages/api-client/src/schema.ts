@@ -6900,6 +6900,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-ads/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Candidates
+         * @description The brand's published posts whose images are all stored and licensed, best engagement
+         *     rate first.
+         */
+        get: operations["candidates_api_v1_orgs__org_id__brands__brand_id__video_ads_candidates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Plans */
+        get: operations["list_plans_api_v1_orgs__org_id__brands__brand_id__video_plans_get"];
+        put?: never;
+        /**
+         * Make Plan
+         * @description A 9:16 plan from one post. 409 ``not_published``, ``media_not_usable``; 422
+         *     ``too_long`` (over 90 s), ``ad_length`` (6 to 30 s), ``no_images``,
+         *     ``image_size_unknown``.
+         */
+        post: operations["make_plan_api_v1_orgs__org_id__brands__brand_id__video_plans_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-plans/{plan_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Plan */
+        get: operations["get_plan_api_v1_orgs__org_id__brands__brand_id__video_plans__plan_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/weekly-reviews": {
         parameters: {
             query?: never;
@@ -11137,6 +11198,31 @@ export interface components {
              * @description What its reservations count in this window: held and committed, the earlier ones counted only before the day a budget change replaces them from.
              */
             reserved_minor: number;
+        };
+        /** Candidate */
+        Candidate: {
+            /**
+             * Adaptation Id
+             * Format: uuid
+             */
+            adaptation_id: string;
+            /** Channel */
+            channel: string;
+            engagement_rate: components["schemas"]["MetricValue"];
+            /** Images */
+            images: number;
+            /**
+             * Publication Id
+             * Format: uuid
+             */
+            publication_id: string;
+            /**
+             * Published At
+             * Format: date-time
+             */
+            published_at: string;
+            /** Url */
+            url: string | null;
         };
         /** CandidateOut */
         CandidateOut: {
@@ -17107,6 +17193,19 @@ export interface components {
             /** Simulated */
             simulated: boolean;
         };
+        /** PlanIn */
+        PlanIn: {
+            /**
+             * Publication Id
+             * Format: uuid
+             */
+            publication_id: string;
+            /**
+             * Seconds
+             * @default 15
+             */
+            seconds: number;
+        };
         /** PlanIssueOut */
         PlanIssueOut: {
             /** Code */
@@ -22753,6 +22852,43 @@ export interface components {
              * @default []
              */
             types: string[];
+        };
+        /** VideoPlanOut */
+        VideoPlanOut: {
+            /**
+             * Adaptation Id
+             * Format: uuid
+             */
+            adaptation_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Method */
+            method: string;
+            /** Plan */
+            plan: {
+                [key: string]: unknown;
+            };
+            /**
+             * Publication Id
+             * Format: uuid
+             */
+            publication_id: string;
+            /** Seconds */
+            seconds: number;
+            /** Status */
+            status: string;
         };
         /** VitalsAccountOut */
         VitalsAccountOut: {
@@ -39455,6 +39591,142 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OpportunityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    candidates_api_v1_orgs__org_id__brands__brand_id__video_ads_candidates_get: {
+        parameters: {
+            query?: {
+                days?: number;
+                realm?: "live" | "demo";
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Candidate"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_plans_api_v1_orgs__org_id__brands__brand_id__video_plans_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoPlanOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    make_plan_api_v1_orgs__org_id__brands__brand_id__video_plans_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoPlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_plan_api_v1_orgs__org_id__brands__brand_id__video_plans__plan_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoPlanOut"];
                 };
             };
             /** @description Validation Error */

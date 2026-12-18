@@ -167,6 +167,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             record_path="calendar/{id}",
         ),
         _d(
+            "festivals",
+            "Festivals and seasons: holidays, festivals, travel seasons and sales to plan "
+            "posts around, and when to start.",
+        ),
+        _d(
             "calendar/plans",
             "Monthly plans: calendar plans the AI drafted, waiting for a person to approve.",
             record_path="calendar/plans/{id}",

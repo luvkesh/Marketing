@@ -36,6 +36,7 @@ from mos.publishing import models as publishing_models
 from mos.reputation import models as reputation_models
 from mos.research import models as research_models
 from mos.scheduled_tasks import models as scheduled_tasks_models
+from mos.seasons import models as seasons_models
 from mos.tenancy import models as tenancy_models
 from mos.vault import models as vault_models
 from mos.website import models as website_models
@@ -79,6 +80,7 @@ __all__ = [
     "reputation_models",
     "research_models",
     "scheduled_tasks_models",
+    "seasons_models",
     "tenancy_models",
     "vault_models",
     "website_models",

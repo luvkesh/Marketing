@@ -12,10 +12,13 @@ decisions that is still running;
 after the first day, has the platform report ``extra minor`` more than it spent on the
 campaign's second day, reads the account's spend as a sync would, checks the days read and
 weighs the hard budgets over it as the SpendCheck workflow would, and pauses the campaigns
-under a budget the spend reached as BudgetStop would. Test data only; not part of the
-product.
+under a budget the spend reached as BudgetStop would. ``learned <campaign id>`` ends the
+campaign's learning period a minute ago, as if its first days had passed, so the decisions
+offered after it (a budget, the creative, who sees it) can be made. Test data only; not
+part of the product.
 
     uv run python -m tests.e2e_ads launch <org id> <campaign id>
+    uv run python -m tests.e2e_ads learned <org id> <campaign id>
     uv run python -m tests.e2e_ads decide <org id> <campaign id>
     uv run python -m tests.e2e_ads spend <org id> <campaign id> <days> [<extra minor>]
 """
@@ -122,6 +125,15 @@ async def decided(org_id: UUID, campaign_id: UUID) -> list[str]:
     return out
 
 
+async def learned(org_id: UUID, campaign_id: UUID) -> str:
+    async with tenant_session(_system(org_id), get_sessionmaker()) as session:
+        c = await session.get(AdCampaign, campaign_id)
+        assert c is not None
+        assert c.learning_until is not None
+        c.learning_until = datetime.now(UTC) - timedelta(minutes=1)
+        return c.learning_until.isoformat()
+
+
 async def spent(org_id: UUID, campaign_id: UUID, days: int, extra_minor: int = 0) -> int:
     c, account = await _replay(org_id, campaign_id)
     twin = registry.get(account.platform)
@@ -164,6 +176,8 @@ if __name__ == "__main__":
         out = asyncio.run(launched(UUID(org), UUID(target)))
     elif command == "decide":
         out = asyncio.run(decided(UUID(org), UUID(target)))
+    elif command == "learned":
+        out = asyncio.run(learned(UUID(org), UUID(target)))
     else:
         extra = int(sys.argv[5]) if len(sys.argv) > 5 else 0
         out = asyncio.run(spent(UUID(org), UUID(target), int(sys.argv[4]), extra))

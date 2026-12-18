@@ -101,7 +101,11 @@ def test_catalogue_is_consistent() -> None:
     assert ACTION_TYPES["ads.create_campaign"].never_routine
     assert ACTION_TYPES["strategy.revise"].allow_from_level == 5
     # §3: calendar entries within 48 hours never change without a person, at any level.
-    assert {k for k, a in ACTION_TYPES.items() if a.routine_only} == {"calendar.revise_future"}
+    # A reply in someone else's community runs alone only when routine (backlog 6.8.4).
+    assert {k for k, a in ACTION_TYPES.items() if a.routine_only} == {
+        "calendar.revise_future",
+        "community.external_reply",
+    }
     for action in ACTION_TYPES.values():
         assert not (action.routine_only and action.never_routine), action.key
 
@@ -117,6 +121,22 @@ def test_calendar_changes_within_48_hours_wait_for_a_person(level: int) -> None:
         request(action, agent(action.key)), replace(CLEAR, autonomy_level=level, routine=True)
     )
     assert ahead.decision == "allow"
+
+
+@pytest.mark.parametrize("level", [1, 2, 3, 4, 5])
+def test_a_reply_where_ai_written_replies_are_not_allowed_is_refused_at_every_level(
+    level: int,
+) -> None:
+    action = ACTION_TYPES["community.external_reply"]
+    rule = Reason("rules", "ai_replies_not_allowed", "this community allows no AI replies")
+    facts = replace(CLEAR, autonomy_level=level, routine=True, refusals=(rule,))
+    by_agent = evaluate(request(action, agent(action.key), "reddit"), facts)
+    assert (by_agent.decision, codes(by_agent)[-1]) == ("deny", "ai_replies_not_allowed")
+    by_person = evaluate(request(action, person(action.permission), "reddit"), facts)
+    assert (by_person.decision, codes(by_person)) == ("deny", ["ai_replies_not_allowed"])
+    # A pause still comes first.
+    paused = evaluate(request(action, agent(action.key)), replace(facts, paused_at="org"))
+    assert codes(paused) == ["paused"]
 
 
 # --- each step -----------------------------------------------------------------------------
@@ -283,6 +303,24 @@ def test_pausing_ads_needs_no_budget() -> None:
     action = ACTION_TYPES["ads.pause"]
     verdict = evaluate(request(action, person("ads.manage")), replace(CLEAR, budget_reserved=False))
     assert verdict.decision == "allow"
+
+
+@pytest.mark.parametrize("key", ["ads.resume", "ads.creative_swap", "ads.audience_change"])
+def test_ad_changes_that_spend_nothing_new_need_no_budget_but_are_never_safety(key: str) -> None:
+    """A resume, a creative swap and an audience change state no spend: the launch's
+    reservation still holds the campaign's days. They are public-facing and financial, so a
+    pause refuses them (only ads.pause is a safety action)."""
+    action = ACTION_TYPES[key]
+    assert (action.spends, action.safety, action.public_facing, action.financial) == (
+        False,
+        False,
+        True,
+        True,
+    )
+    no_hold = replace(CLEAR, budget_reserved=False)
+    assert evaluate(request(action, person("ads.manage")), no_hold).decision == "allow"
+    paused = replace(no_hold, paused_at="brand")
+    assert evaluate(request(action, person("ads.manage")), paused).decision == "deny"
 
 
 # --- properties ----------------------------------------------------------------------------

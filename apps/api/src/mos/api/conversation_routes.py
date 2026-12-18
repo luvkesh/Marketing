@@ -4,17 +4,21 @@ watches and their rules (6.8.1), and the threads found there (6.8.2). Reading ne
 thread need ``actions.execute``, the permission the brand's replies there need. A person
 enters the rules; an agent never does."""
 
-from datetime import datetime
+from datetime import UTC, date, datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict, Field
 
-from mos.api.deps import BrandScope, Maker, brand_scope
-from mos.community import discovery, drafts, sources
+from mos.api.deps import BrandScope, Maker, Store, brand_scope
+from mos.api.integration_routes import Tokens
+from mos.api.measurement_routes import ObservationOut, SourceOut, SyncRunOut, source_out
+from mos.community import discovery, drafts, external, sources
 from mos.community.models import (
     DRAFT_STATUSES,
+    EXTERNAL_MODES,
+    EXTERNAL_STATUSES,
     INTENTS,
     MAX_DAILY_REPLIES,
     MAX_DRAFT,
@@ -26,11 +30,13 @@ from mos.community.models import (
 )
 from mos.core.config import get_settings
 from mos.core.db import tenant_session
+from mos.measurement.values import MetricValue
 from mos.research.fetch import PageFetcher
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["conversations"])
 Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
 Manage = Annotated[BrandScope, Depends(brand_scope("actions.execute"))]
+Analytics = Annotated[BrandScope, Depends(brand_scope("analytics.read"))]
 SourcePlatform = Literal[SOURCE_PLATFORMS]  # type: ignore[valid-type]
 SourceStatus = Literal[SOURCE_STATUSES]  # type: ignore[valid-type]
 SourceRealm = Literal["live", "demo"]
@@ -38,6 +44,9 @@ Intent = Literal[INTENTS]  # type: ignore[valid-type]
 ThreadStatus = Literal[THREAD_STATUSES]  # type: ignore[valid-type]
 DraftStatus = Literal[DRAFT_STATUSES]  # type: ignore[valid-type]
 Writer = Literal[WRITERS]  # type: ignore[valid-type]
+ExternalMode = Literal[EXTERNAL_MODES]  # type: ignore[valid-type]
+ExternalStatus = Literal[EXTERNAL_STATUSES]  # type: ignore[valid-type]
+IdemKey = Annotated[str, Field(min_length=8, max_length=200, pattern=r"^[A-Za-z0-9._:-]+$")]
 Term = Annotated[str, Field(min_length=1, max_length=100)]
 
 
@@ -365,4 +374,123 @@ async def change_draft(
             text=body.text,
             claim_ids=body.claim_ids,
             status=body.status,
+        )
+
+
+class CommunityApproveIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    idempotency_key: IdemKey
+
+
+class CommunityPostedIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    url: str = Field(min_length=12, max_length=1000, description="Where you posted it.")
+
+
+class CommunityExternalReplyOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    draft_id: UUID
+    thread_id: UUID
+    source_id: UUID
+    mode: ExternalMode = Field(
+        description="api: posted through the Action Gateway; person: a person posts it and "
+        "pastes the link."
+    )
+    text: str
+    written_by: Writer
+    requester_type: Literal["user", "agent"]
+    requested_by: UUID | None
+    approved_by: UUID | None
+    routine: bool
+    status: ExternalStatus
+    attempts: int
+    integration_account_id: UUID | None
+    action_request_id: UUID | None
+    external_id: str | None
+    url: str | None
+    verified_at: datetime | None
+    posted_by: UUID | None
+    posted_at: datetime | None
+    reason: str | None
+    data_realm: str
+    created_at: datetime
+
+
+@router.post(
+    "/brands/{brand_id}/community-drafts/{draft_id}/approve",
+    response_model=CommunityExternalReplyOut,
+    status_code=201,
+)
+async def approve_draft(draft_id: UUID, body: CommunityApproveIn, s: Manage, maker: Maker) -> Any:
+    """A person other than its writer approves a draft that passed QA, for posting. The same
+    key returns the same reply."""
+    async with tenant_session(s.ctx, maker) as session:
+        return await external.approve(session, s.ctx, s.brand_id, draft_id, body.idempotency_key)
+
+
+@router.get("/brands/{brand_id}/external-replies", response_model=list[CommunityExternalReplyOut])
+async def list_external_replies(s: Read, maker: Maker, thread_id: UUID | None = None) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await external.listed(session, s.brand_id, thread_id)
+
+
+@router.get(
+    "/brands/{brand_id}/external-replies/{reply_id}", response_model=CommunityExternalReplyOut
+)
+async def get_external_reply(reply_id: UUID, s: Read, maker: Maker) -> Any:
+    async with tenant_session(s.ctx, maker) as session:
+        return await external.get(session, s.brand_id, reply_id)
+
+
+@router.post(
+    "/brands/{brand_id}/external-replies/{reply_id}/post",
+    response_model=CommunityExternalReplyOut,
+)
+async def post_external_reply(
+    reply_id: UUID, s: Manage, maker: Maker, store: Store, tokens: Tokens
+) -> Any:
+    """Post an approved reply now through the Action Gateway (where the platform's API
+    allows it), or say why it waits."""
+    async with tenant_session(s.ctx, maker) as session:
+        row = await external.get(session, s.brand_id, reply_id)
+        await external.attempt(session, s.ctx, store, tokens, row.id)
+        return await external.get(session, s.brand_id, reply_id)
+
+
+@router.post(
+    "/brands/{brand_id}/external-replies/{reply_id}/posted",
+    response_model=CommunityExternalReplyOut,
+)
+async def record_posted(reply_id: UUID, body: CommunityPostedIn, s: Manage, maker: Maker) -> Any:
+    """A person posted it themselves: the link they paste is recorded."""
+    async with tenant_session(s.ctx, maker) as session:
+        return await external.record_posted(session, s.ctx, s.brand_id, reply_id, body.url)
+
+
+class CommunityReplyNumbersOut(BaseModel):
+    """A posted reply's numbers (backlog 6.8.5): each a ``MetricValue`` from the registry,
+    with the observations it used, the stored platform responses and the data source."""
+
+    as_of: date | None = Field(description="The day the platform's numbers are as of.")
+    values: list[MetricValue]
+    observations: list[ObservationOut]
+    runs: list[SyncRunOut] = Field(description="The platform responses, stored unchanged.")
+    source: SourceOut | None
+
+
+@router.get(
+    "/brands/{brand_id}/external-replies/{reply_id}/numbers",
+    response_model=CommunityReplyNumbersOut,
+)
+async def external_reply_numbers(reply_id: UUID, s: Analytics, maker: Maker) -> Any:
+    now = datetime.now(UTC)
+    async with tenant_session(s.ctx, maker) as session:
+        found = await external.numbers(session, s.brand_id, reply_id, now.date())
+        return CommunityReplyNumbersOut(
+            as_of=found.as_of,
+            values=found.values,
+            observations=[ObservationOut.model_validate(o) for o in found.observations],
+            runs=[SyncRunOut.model_validate(r) for r in found.runs],
+            source=source_out(found.source, now) if found.source is not None else None,
         )

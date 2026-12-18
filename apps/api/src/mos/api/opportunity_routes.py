@@ -16,6 +16,7 @@ from sqlalchemy import select
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
 from mos.core.errors import not_found
+from mos.opportunities import refreshes as from_refreshes
 from mos.opportunities import scoring, suggestions
 from mos.opportunities import service as svc
 from mos.opportunities import trends as from_trends
@@ -32,6 +33,7 @@ Read = Annotated[BrandScope, Depends(brand_scope("knowledge.read"))]
 Write = Annotated[BrandScope, Depends(brand_scope("planning.write"))]
 Rating = Annotated[int, Field(ge=1, le=5)]
 Status = Literal["new", "accepted", "rejected", "planned"]
+Kind = Literal["topic", "trend", "refresh"]
 FactorKey = Literal[
     "objective_alignment", "audience_fit", "evidence_strength", "demand_signal", "effort", "risk"
 ]
@@ -113,8 +115,11 @@ class OpportunityScoreOut(BaseModel):
 
 class OpportunityOut(BaseModel):
     id: UUID
-    kind: Literal["topic", "trend"]
+    kind: Kind
     trend_signal_id: UUID | None = Field(description="The trend it was made from (kind trend).")
+    page_refresh_signal_id: UUID | None = Field(
+        description="The page refresh proposal it was made from (kind refresh)."
+    )
     topic: str
     description: str | None
     risks: list[str]
@@ -221,8 +226,9 @@ def _out(d: svc.Detail) -> OpportunityOut:
     o = d.opportunity
     return OpportunityOut(
         id=o.id,
-        kind=cast(Literal["topic", "trend"], o.kind),
+        kind=cast(Kind, o.kind),
         trend_signal_id=o.trend_signal_id,
+        page_refresh_signal_id=o.page_refresh_signal_id,
         topic=o.topic,
         description=o.description,
         risks=o.risks,
@@ -350,6 +356,41 @@ async def opportunity_from_trend(
             s.ctx,
             s.brand_id,
             trend_id,
+            relevance=body.relevance,
+            objective_ids=body.objective_ids,
+            segment_ids=body.audience_segment_ids,
+            audience_fit=body.audience_fit,
+            effort=body.effort,
+            risk_level=body.risk_level,
+            now=datetime.now(UTC),
+        )
+        return await _one(session, s, made.opportunity)
+
+
+class RefreshOpportunityIn(TrendOpportunityIn):
+    relevance: Decimal = Field(
+        ge=0,
+        le=1,
+        max_digits=3,
+        decimal_places=2,
+        description="A person's judgment of how much the page matters to the brand, 0 to 1.",
+    )
+
+
+@router.post(
+    "/page-refreshes/{refresh_id}/opportunity", response_model=OpportunityOut, status_code=201
+)
+async def opportunity_from_page_refresh(
+    refresh_id: UUID, body: RefreshOpportunityIn, s: Write, maker: Maker
+) -> OpportunityOut:
+    """Cites the page's before and after numbers as research (a source and a finding) and
+    makes a ``refresh`` opportunity linked to that finding; the proposal becomes ``used``."""
+    async with tenant_session(s.ctx, maker) as session:
+        made = await from_refreshes.make(
+            session,
+            s.ctx,
+            s.brand_id,
+            refresh_id,
             relevance=body.relevance,
             objective_ids=body.objective_ids,
             segment_ids=body.audience_segment_ids,

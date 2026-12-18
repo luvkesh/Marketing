@@ -1,7 +1,8 @@
 """Experiments (backlog 8.1.2, ``mos.experiments.service``): drafting a content A/B test
 with its sample size, starting it through the Action Gateway (``experiment.start``) and
-stopping it. Drafting, starting and stopping need ``planning.write``; reading needs
-``brand.read``."""
+stopping it, and its analysis (8.1.3, ``mos.experiments.results``). Drafting, starting,
+stopping and asking for an analysis need ``planning.write``; reviewing a conclusion needs
+``approvals.decide`` (never the experiment's creator); reading needs ``brand.read``."""
 
 from datetime import date, datetime
 from typing import Annotated, Any, Literal
@@ -12,12 +13,18 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
-from mos.experiments import service
-from mos.experiments.models import Experiment, ExperimentArm
+from mos.experiments import results, service
+from mos.experiments.models import (
+    Experiment,
+    ExperimentAnalysis,
+    ExperimentArm,
+    ExperimentResult,
+)
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["experiments"])
 Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
 Write = Annotated[BrandScope, Depends(brand_scope("planning.write"))]
+Review = Annotated[BrandScope, Depends(brand_scope("approvals.decide"))]
 Status = Literal["draft", "running", "stopped", "concluded"]
 
 
@@ -230,3 +237,168 @@ async def stop_experiment(
     async with tenant_session(s.ctx, maker) as session:
         row = await service.stop(session, s.ctx, s.brand_id, experiment_id, body.reason)
         return experiment_out(row, await service.arms_of(session, row.id))
+
+
+# --- analysis (backlog 8.1.3) --------------------------------------------------------------
+
+
+class ExperimentResultOut(BaseModel):
+    arm_id: UUID
+    is_control: bool
+    posts: int = Field(description="Verified published posts of the arm counted.")
+    sample: int | None = Field(description="Units of sample: trials summed, or posts.")
+    successes: int | None
+    value: str | None = Field(description="The arm's KPI (percent for a share, else mean).")
+    sd: str | None
+    status: Literal["ok", "unavailable"]
+    classification: Literal["calculated", "unavailable"]
+    reason: str | None = Field(description="Why the arm has no usable numbers.")
+    sample_reached: bool
+    effect: str | None = Field(description="Arm minus control, in the KPI's unit.")
+    ci_low: str | None
+    ci_high: str | None
+    confidence: str | None
+    statistic: str | None = Field(description="z for shares, Welch's t for means.")
+    p_value: str | None
+    p_adjusted: str | None = Field(description="Holm-adjusted across the arms.")
+    probability_beats_control: str | None = Field(
+        description="Beta-binomial chance the arm is better than the control (shares)."
+    )
+    method: str | None
+    observation_ids: list[str] = Field(description="The measurement rows used.")
+
+
+class ExperimentAnalysisOut(BaseModel):
+    id: UUID
+    experiment_id: UUID
+    as_of: date
+    method: str
+    design_hash: str
+    information: str = Field(description="The smallest arm's share of the planned sample.")
+    look: int | None = Field(description="The O'Brien-Fleming look reached, if any.")
+    sample_reached: bool
+    conclusion: Literal["winner", "no_difference", "inconclusive", "stopped_early"]
+    winner_arm_id: UUID | None
+    reason: str
+    classification: Literal["experimental", "observational"]
+    classification_reason: str | None
+    status: Literal["proposed", "accepted", "rejected", "superseded"]
+    requested_by: UUID
+    reviewed_by: UUID | None
+    reviewed_at: datetime | None
+    review_note: str | None
+    created_at: datetime
+    data_realm: str
+    results: list[ExperimentResultOut]
+
+
+class ExperimentReviewIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    decision: Literal["accept", "reject"]
+    note: str | None = Field(default=None, max_length=2000)
+
+
+def _opt(value: Any) -> str | None:
+    return None if value is None else _num(value)
+
+
+def analysis_out(row: ExperimentAnalysis, rows: list[ExperimentResult]) -> ExperimentAnalysisOut:
+    return ExperimentAnalysisOut(
+        id=row.id,
+        experiment_id=row.experiment_id,
+        as_of=row.as_of,
+        method=row.method,
+        design_hash=row.design_hash,
+        information=_num(row.information),
+        look=row.look,
+        sample_reached=row.sample_reached,
+        conclusion=row.conclusion,
+        winner_arm_id=row.winner_arm_id,
+        reason=row.reason,
+        classification=row.classification,
+        classification_reason=row.classification_reason,
+        status=row.status,
+        requested_by=row.requested_by,
+        reviewed_by=row.reviewed_by,
+        reviewed_at=row.reviewed_at,
+        review_note=row.review_note,
+        created_at=row.created_at,
+        data_realm=row.data_realm,
+        results=[
+            ExperimentResultOut(
+                arm_id=r.arm_id,
+                is_control=r.is_control,
+                posts=r.posts,
+                sample=r.sample,
+                successes=r.successes,
+                value=_opt(r.value),
+                sd=_opt(r.sd),
+                status=r.status,
+                classification="calculated" if r.status == "ok" else "unavailable",
+                reason=r.reason,
+                sample_reached=r.sample_reached,
+                effect=_opt(r.effect),
+                ci_low=_opt(r.ci_low),
+                ci_high=_opt(r.ci_high),
+                confidence=_opt(r.confidence),
+                statistic=_opt(r.statistic),
+                p_value=_opt(r.p_value),
+                p_adjusted=_opt(r.p_adjusted),
+                probability_beats_control=_opt(r.probability_beats_control),
+                method=r.method,
+                observation_ids=list(r.observation_ids),
+            )
+            for r in rows
+        ],
+    )
+
+
+@router.post(
+    "/experiments/{experiment_id}/analyses", response_model=ExperimentAnalysisOut, status_code=201
+)
+async def analyse_experiment(experiment_id: UUID, s: Write, maker: Maker) -> ExperimentAnalysisOut:
+    """Analyse a started experiment from its arms' posts now and propose a conclusion (it
+    supersedes an earlier proposed one). 409 ``not_started`` or ``concluded``."""
+    async with tenant_session(s.ctx, maker) as session:
+        row = await results.analyse(session, s.ctx, s.brand_id, experiment_id)
+        return analysis_out(row, await results.results_of(session, row.id))
+
+
+@router.get("/experiments/{experiment_id}/analyses", response_model=list[ExperimentAnalysisOut])
+async def list_experiment_analyses(
+    experiment_id: UUID, s: Read, maker: Maker
+) -> list[ExperimentAnalysisOut]:
+    """Newest first."""
+    async with tenant_session(s.ctx, maker) as session:
+        return [
+            analysis_out(row, await results.results_of(session, row.id))
+            for row in await results.analyses(session, s.brand_id, experiment_id)
+        ]
+
+
+@router.get(
+    "/experiments/{experiment_id}/analyses/{analysis_id}", response_model=ExperimentAnalysisOut
+)
+async def get_experiment_analysis(
+    experiment_id: UUID, analysis_id: UUID, s: Read, maker: Maker
+) -> ExperimentAnalysisOut:
+    async with tenant_session(s.ctx, maker) as session:
+        row = await results.one(session, s.brand_id, experiment_id, analysis_id)
+        return analysis_out(row, await results.results_of(session, row.id))
+
+
+@router.post(
+    "/experiments/{experiment_id}/analyses/{analysis_id}/review",
+    response_model=ExperimentAnalysisOut,
+)
+async def review_experiment_analysis(
+    experiment_id: UUID, analysis_id: UUID, body: ExperimentReviewIn, s: Review, maker: Maker
+) -> ExperimentAnalysisOut:
+    """Accept or reject a proposed conclusion; accepting concludes the experiment. 403
+    ``creator_cannot_review`` for the experiment's creator; 409 ``not_proposed`` or
+    ``nothing_to_accept`` (inconclusive); a rejection needs a note."""
+    async with tenant_session(s.ctx, maker) as session:
+        row = await results.review(
+            session, s.ctx, s.brand_id, experiment_id, analysis_id, body.decision, body.note
+        )
+        return analysis_out(row, await results.results_of(session, row.id))

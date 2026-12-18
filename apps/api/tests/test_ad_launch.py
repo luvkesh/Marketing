@@ -46,6 +46,8 @@ from tests.test_publish_engine import TOKENS
 
 pytestmark = pytest.mark.integration
 
+GOOGLE_AUDIENCE = {"locations": ["IN"], "age_min": 25, "age_max": 44}
+
 
 @pytest.fixture
 async def client(test_db: DbHandles, s3_store: S3ObjectStore) -> AsyncIterator[AsyncClient]:
@@ -99,6 +101,9 @@ async def drafted(
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     account = await connect(t, platform, ref or f"ads-{uuid7()}")
     adaptation = await approved_adaptation(t, test_db)
+    if platform == "simulated_google_ads":
+        # Google targets ages in its ranges and takes no languages here.
+        fields.setdefault("audience", GOOGLE_AUDIENCE)
     r = await draft(t, body(account, adaptation, **fields))
     assert r.status_code == 201, r.text
     out: dict[str, Any] = r.json()["campaign"]
@@ -480,3 +485,123 @@ def test_only_a_pause_or_a_resume_changes_a_campaign_while_the_platform_learns()
         assert (refused.value.status, refused.value.code) == (409, "learning_period")
     launch.changeable(c, "budget_change", now + timedelta(hours=1))
     launch.changeable(AdCampaign(learning_until=None), "budget_change", now)
+
+
+async def ad_groups(t: Team, c: dict[str, Any], who: str = "viewer") -> list[dict[str, Any]]:
+    r = await t.call(who, "GET", f"/ad-campaigns/{c['id']}/ad-groups")
+    assert r.status_code == 200, r.text
+    out: list[dict[str, Any]] = r.json()
+    return out
+
+
+async def test_a_launch_makes_its_ad_set_and_ad_from_the_approved_creative(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    """The ad set carries the draft's audience, the ad the approved adaptation's text and
+    image, uploaded first; both are made paused and turned on with the campaign, and what is
+    stored is what Meta reads back."""
+    await budget(t, test_db)
+    audience = {"locations": ["IN"], "age_min": 25, "age_max": 44, "genders": ["female"]}
+    account, c = await drafted(t, test_db, audience=audience)
+    assert await ad_groups(t, c) == []
+    assert (await launched(t, c)).status_code == 200
+    [request] = await requests_of(test_db, t, c)
+    group_key = f"{request.payload['campaign_key']}:g1"
+    assert request.payload["ad_group"]["key"] == group_key
+    creative = request.payload["ad"]["creative"]
+    assert (creative["adaptation_id"], creative["link"], creative["text"]) == (
+        c["adaptation_id"],
+        "https://example.com/monsoon",
+        "Cool hills",
+    )
+    [image] = creative["images"]
+    assert len(image["sha256"]) == 64
+    assert await attempt(t, test_db, s3_store, c) == "active"
+
+    [group] = await ad_groups(t, c)
+    assert (group["status"], group["audience"]) == (
+        "active",
+        {
+            "locations": ["IN"],
+            "age_min": 25,
+            "age_max": 44,
+            "genders": ["female"],
+            "languages": [],
+            "interests": [],
+        },
+    )
+    [ad] = group["ads"]
+    [launch_decision] = await many(t, f"/ad-campaigns/{c['id']}/decisions")
+    assert (ad["status"], ad["adaptation_id"], ad["decision_id"]) == (
+        "active",
+        c["adaptation_id"],
+        launch_decision["id"],
+    )
+    [media] = ad["media"]
+    assert (media["asset_version_id"], media["sha256"]) == (
+        image["asset_version_id"],
+        image["sha256"],
+    )
+    assert media["platform_ref"]
+    after = await shown(t, c)
+    reads = await twin().ad_groups(
+        integrations.account_for(await _account(test_db, t, account)), after["platform_ref"]
+    )
+    [read] = reads
+    assert (read.ref, read.tag, read.ads[0].ref, read.ads[0].image_refs) == (
+        group["platform_ref"],
+        ad_rules.tag(group_key),
+        ad["platform_ref"],
+        (media["platform_ref"],),
+    )
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        kinds = await session.scalars(
+            select(AuditEvent.action)
+            .where(AuditEvent.entity_id.in_([UUID(group["id"]), UUID(ad["id"])]))
+            .order_by(AuditEvent.seq)
+        )
+        assert list(kinds) == ["ads.ad_group.recorded", "ads.ad.recorded"]
+    # Another attempt records nothing twice.
+    assert await attempt(t, test_db, s3_store, c) == "active"
+    assert len(await ad_groups(t, c)) == 1
+    # Another organization sees none of it.
+    other = await team(t.client, test_db)
+    r = await other.call("viewer", "GET", f"/ad-campaigns/{c['id']}/ad-groups")
+    assert problem(r) == (404, "not_found")
+
+
+async def test_a_lost_answer_finds_the_ad_set_and_ad_too(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    await budget(t, test_db)
+    ref = f"ads-{uuid7()}:lost"
+    _, c = await drafted(t, test_db, ref=ref)
+    assert (await launched(t, c)).status_code == 200
+    assert await attempt(t, test_db, s3_store, c) == "unknown"
+    assert await attempt(t, test_db, s3_store, c) == "active"
+    assert twin().made(ref) == 1
+    [group] = await ad_groups(t, c)
+    assert [a["status"] for a in group["ads"]] == ["active"]
+
+
+async def test_a_google_search_campaign_gets_its_ad_group_with_its_audience(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    """Google: the ad group with ages and genders as criteria and the countries as the
+    campaign's locations. Responsive search ads need headlines and descriptions no approved
+    creative format holds yet, so no ad is made (backlog 7.4.2 part 2, not built)."""
+    await budget(t, test_db)
+    audience = {"locations": ["IN", "AE"], "age_min": 25, "age_max": 54, "genders": ["male"]}
+    _, c = await drafted(t, test_db, "simulated_google_ads", objective="SEARCH", audience=audience)
+    assert (await launched(t, c)).status_code == 200
+    [request] = await requests_of(test_db, t, c)
+    assert "ad" not in request.payload
+    assert await attempt(t, test_db, s3_store, c) == "active"
+    [group] = await ad_groups(t, c)
+    assert (group["status"], group["ads"], group["audience"]["locations"]) == (
+        "active",
+        [],
+        ["AE", "IN"],
+    )
+    assert (group["audience"]["age_min"], group["audience"]["age_max"]) == (25, 54)
+    assert group["platform_ref"].startswith("customers/")

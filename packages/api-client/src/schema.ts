@@ -3592,6 +3592,106 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/loyalty-programme": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Programme */
+        get: operations["get_programme_api_v1_orgs__org_id__brands__brand_id__loyalty_programme_get"];
+        /**
+         * Save Programme
+         * @description Create (201, as a draft) or change the brand's programme; changes apply to orders
+         *     earned after them.
+         */
+        put: operations["save_programme_api_v1_orgs__org_id__brands__brand_id__loyalty_programme_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/loyalty-programme/adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Adjust Points
+         * @description Record a redemption or a correction with a note. 409 ``not_enough_points``; 422
+         *     ``customer_required``, ``invalid_customer``.
+         */
+        post: operations["adjust_points_api_v1_orgs__org_id__brands__brand_id__loyalty_programme_adjustments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/loyalty-programme/balances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Balances
+         * @description Customers with points, most first.
+         */
+        get: operations["list_balances_api_v1_orgs__org_id__brands__brand_id__loyalty_programme_balances_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/loyalty-programme/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Programme Status
+         * @description Active: orders earn points from the next batch on. Paused: nothing accrues.
+         */
+        post: operations["set_programme_status_api_v1_orgs__org_id__brands__brand_id__loyalty_programme_status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/loyalty-programme/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Programme Summary */
+        get: operations["programme_summary_api_v1_orgs__org_id__brands__brand_id__loyalty_programme_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/markets": {
         parameters: {
             query?: never;
@@ -8266,6 +8366,17 @@ export interface components {
             /** Workflow Instance Id */
             workflow_instance_id: string | null;
         };
+        /** AdjustmentIn */
+        AdjustmentIn: {
+            customer: components["schemas"]["mos__customers__referrals__CustomerBody"];
+            /** Note */
+            note: string;
+            /**
+             * Points
+             * @description Negative for a redemption.
+             */
+            points: number;
+        };
         /** AdvertisementOut */
         AdvertisementOut: {
             /**
@@ -9222,6 +9333,18 @@ export interface components {
             changed: boolean;
             preview: components["schemas"]["AutonomyPreviewOut"];
             setting: components["schemas"]["AutonomyOut"];
+        };
+        /** BalanceOut */
+        BalanceOut: {
+            /**
+             * Customer Ref
+             * @description The customer's keyed reference, never an address.
+             */
+            customer_ref: string;
+            /** Points */
+            points: number;
+            /** Tier */
+            tier: string | null;
         };
         /**
          * BeforeOut
@@ -14448,6 +14571,66 @@ export interface components {
              * @description Stop at this look if |z| reaches this.
              */
             z_boundary: number;
+        };
+        /** LoyaltyProgrammeOut */
+        LoyaltyProgrammeOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Currency */
+            currency: string;
+            /** Expiry Days */
+            expiry_days: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Points Per Unit */
+            points_per_unit: number;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "active" | "paused";
+            /** Tiers */
+            tiers: components["schemas"]["TierOut"][];
+            /** Unit Minor */
+            unit_minor: number;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version */
+            version: number;
+        };
+        /** LoyaltyStatusIn */
+        LoyaltyStatusIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused";
+        };
+        /** LoyaltySummaryOut */
+        LoyaltySummaryOut: {
+            /** By Tier */
+            by_tier: {
+                [key: string]: number;
+            };
+            /** @description Customers with points. */
+            members: components["schemas"]["MetricValue"];
+            points_outstanding: components["schemas"]["MetricValue"];
         };
         /** MarginOut */
         MarginOut: {
@@ -20773,6 +20956,29 @@ export interface components {
              */
             status: "active" | "suspended" | "deleted";
         };
+        /** TermsIn */
+        TermsIn: {
+            /** Currency */
+            currency: string;
+            /** Expiry Days */
+            expiry_days?: number | null;
+            /** Name */
+            name: string;
+            /** Points Per Unit */
+            points_per_unit: number;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /** Tiers */
+            tiers?: components["schemas"]["TierIn"][];
+            /**
+             * Unit Minor
+             * @description Order value per earning step.
+             */
+            unit_minor: number;
+        };
         /**
          * TextLimit
          * @description A text field's limit. ``each`` limits every item of a list field (a thread's posts,
@@ -20895,6 +21101,20 @@ export interface components {
             min_conversions: number;
             /** Min Impressions */
             min_impressions: number;
+        };
+        /** TierIn */
+        TierIn: {
+            /** Min Points */
+            min_points: number;
+            /** Name */
+            name: string;
+        };
+        /** TierOut */
+        TierOut: {
+            /** Min Points */
+            min_points: number;
+            /** Name */
+            name: string;
         };
         /**
          * TouchpointBody
@@ -30655,6 +30875,213 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["KpiOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_programme_api_v1_orgs__org_id__brands__brand_id__loyalty_programme_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyProgrammeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_programme_api_v1_orgs__org_id__brands__brand_id__loyalty_programme_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TermsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyProgrammeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    adjust_points_api_v1_orgs__org_id__brands__brand_id__loyalty_programme_adjustments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdjustmentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BalanceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_balances_api_v1_orgs__org_id__brands__brand_id__loyalty_programme_balances_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BalanceOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_programme_status_api_v1_orgs__org_id__brands__brand_id__loyalty_programme_status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoyaltyStatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltyProgrammeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    programme_summary_api_v1_orgs__org_id__brands__brand_id__loyalty_programme_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoyaltySummaryOut"];
                 };
             };
             /** @description Validation Error */

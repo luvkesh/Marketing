@@ -39,6 +39,7 @@ from mos.api.http_security import SecurityHeadersMiddleware
 from mos.api.ingest_routes import router as ingest_router
 from mos.api.integration_routes import router as integration_router
 from mos.api.knowledge_routes import router as knowledge_router
+from mos.api.loyalty_routes import router as loyalty_router
 from mos.api.master_content_routes import router as master_content_router
 from mos.api.measurement_routes import router as measurement_router
 from mos.api.mention_routes import router as mention_router
@@ -191,6 +192,7 @@ def create_app(
     app.include_router(experiment_router)
     app.include_router(customer_group_router)
     app.include_router(referral_router)
+    app.include_router(loyalty_router)
     app.include_router(format_router)
     app.include_router(adaptation_router)
     app.include_router(research_router)

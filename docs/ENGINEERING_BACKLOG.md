@@ -827,7 +827,7 @@ Reuse, not rebuild: orders, customer references and the signed order API (E7.6) 
 |---|---|---|---|---|
 | H.2.1 | **Built (2026-12-17, migration 0131):** `referral_programme` per brand: reward for the inviter and the friend (fixed amount in minor units or percent, a cap), the order rule (minimum value, first order only), dates, status; `referral_code` per customer reference, unique per brand, made in code | M | 7.6.1 | a code is unique and unguessable |
 | H.2.2 | **Built (2026-12-17):** tracking: an order sent with a referral code (signed order API field) is matched to the code; a self-referral (same customer) or a second first order is refused with a reason; rewards earned are computed in code and kept; refunded orders reverse the reward | M | H.2.1 | a refund within the window cancels the reward |
-| H.2.3 | Loyalty points: earn rule (points per currency unit), tiers by points, expiry; `loyalty_ledger` append-only with balance per customer; rewards are recorded, never paid by software (the brand pays them in its own system) | M | H.2.1 | the balance is the sum of the ledger |
+| H.2.3 | **Built (2026-12-17, migration 0132; a lapse takes the whole balance after the days without an order):** loyalty points: earn rule (points per currency unit), tiers by points, expiry; `loyalty_ledger` append-only with balance per customer; rewards are recorded, never paid by software (the brand pays them in its own system) | M | H.2.1 | the balance is the sum of the ledger |
 | H.2.4 | Results into `measurement`: referred orders, revenue, reward cost, cost per referred order; page "Referrals and loyalty" (Results) | M | H.2.2 | browser test |
 
 ### EH.3 Abandoned booking recovery

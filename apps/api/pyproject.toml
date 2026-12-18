@@ -99,11 +99,11 @@ layers = [
   "mos.agent_context | mos.search | mos.promotion",
   "mos.assistant",
   "mos.scheduled_tasks",
-  "mos.community",
+  "mos.community | mos.marketing_review",
   "mos.optimization | mos.recovery | mos.budget_planner",
   # Experiments read their arms' posts (publications) since 8.1.3, so they sit above them.
   "mos.experiments",
-  "mos.publishing | mos.website | mos.email | mos.whatsapp | mos.ads | mos.customers",
+  "mos.publishing | mos.website | mos.email | mos.whatsapp | mos.ads | mos.customers | mos.languages",
   "mos.creative",
   "mos.planning",
   "mos.opportunities | mos.competitors",

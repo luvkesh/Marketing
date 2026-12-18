@@ -850,17 +850,17 @@ Reuse, not rebuild: orders, customer references and the signed order API (E7.6) 
 ### EH.5 Weekly AI marketing review
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| H.5.1 | Review facts in code: last week against the week before for the objectives' KPIs, spend, orders, best and worst posts, open approvals; each fact a `MetricValue` | M | X.5.1 | a missing KPI is unavailable, not zero |
-| H.5.2 | Top three actions in code: candidates from existing proposals (budget, page refresh, opportunities, recovery, approvals waiting), ranked by expected value and urgency; each names its facts and links where to act | M | H.5.1 | an action without a linked fact is never listed |
+| H.5.1 | Review facts in code: last week against the week before for the objectives' KPIs, spend, orders, best and worst posts, open approvals; each fact a `MetricValue` | M | X.5.1 | a missing KPI is unavailable, not zero. **Built (migration 0136)**: `mos.marketing_review` (`review@1`): objectives' KPIs, ad spend and orders per currency, best and weakest post by impressions, approvals waiting, open checkouts, new ideas |
+| H.5.2 | Top three actions in code: candidates from existing proposals (budget, page refresh, opportunities, recovery, approvals waiting), ranked by expected value and urgency; each names its facts and links where to act | M | H.5.1 | an action without a linked fact is never listed. **Built**: approvals (soonest expiry), a KPI or orders moved the wrong way by 25%+, booking follow-ups paused or missing, the best new idea; ranked by urgency then stake |
 | H.5.3 | Plain summary: `d10.weekly_reviewer` writes the words from the facts only (a number no fact has is held, as in X.4.1); draft until evaluated, the facts and actions show without it | M | H.5.2 | a summary with an unknown number is held |
-| H.5.4 | Scheduled task kind `weekly_review` (Monday 9:00 in the brand's time zone by default), saved reports, and a notification | S | H.5.2, X.5.1 | one review per week per brand |
+| H.5.4 | Scheduled task kind `weekly_review` (Monday 9:00 in the brand's time zone by default), saved reports, and a notification | S | H.5.2, X.5.1 | one review per week per brand. **Built** (kind and one review per brand and week); the default Monday 9:00 schedule and a notification are not done |
 | H.5.5 | Page "Weekly review" (Home) | M | H.5.4 | browser test |
 
 ### EH.6 Multi-language content
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| H.6.1 | Brand languages: the languages a brand publishes in (BCP 47: `en-IN`, `hi-IN`, `ta-IN`, `te-IN`, `bn-IN`, `mr-IN`, `gu-IN`, `kn-IN`, `ml-IN`, `pa-IN`), with a glossary of terms kept as written (brand names, product names) | S | 1.4.x | a glossary term survives translation |
-| H.6.2 | Language versions: an approved channel adaptation gets a translated copy (`content_translation`) by `d4.translator` (draft until evaluated), checked by QA (format limits in that script, glossary, claims unchanged); a reviewer who did not create it approves | M | H.6.1, 4.2.2, 4.4.x | a version over the format limit fails QA |
+| H.6.1 | Brand languages: the languages a brand publishes in (BCP 47: `en-IN`, `hi-IN`, `ta-IN`, `te-IN`, `bn-IN`, `mr-IN`, `gu-IN`, `kn-IN`, `ml-IN`, `pa-IN`), with a glossary of terms kept as written (brand names, product names) | S | 1.4.x | a glossary term survives translation. **Built** (migration 0137, `mos.languages`, `PUT/GET /languages`) |
+| H.6.2 | Language versions: an approved channel adaptation gets a translated copy (`content_translation`) by `d4.translator` (draft until evaluated), checked by QA (format limits in that script, glossary, claims unchanged); a reviewer who did not create it approves | M | H.6.1, 4.2.2, 4.4.x | a version over the format limit fails QA. **Built** for versions people write (checks `fields_match@1`, `format_limits@1`, `glossary_kept@1`, `figures_kept@1`; approval by someone else with every check passed); `d4.translator` drafts not built (needs a live eval) |
 | H.6.3 | Publishing a language version through the existing publishing engine (its own idempotency key), and pages (site changes, E6.1) the same way | M | H.6.2, 5.3.x, 6.1.x | a version publishes only after approval |
 | H.6.4 | Language column on Studio content and a "Languages" panel | M | H.6.2 | browser test |
 

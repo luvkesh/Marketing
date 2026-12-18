@@ -173,6 +173,7 @@ _AFTER: Final[dict[str, str]] = {
     "results_report": "Each report is saved; ask me here what it says.",
     "trend_check": "New rising searches will be on Opportunities.",
     "research_question": "Each answer will wait on Research questions for you to accept.",
+    "weekly_review": "Each review is saved with its top three actions; ask me here about it.",
 }
 
 
@@ -266,6 +267,7 @@ EXECUTORS: Final[dict[str, Executor]] = {
     "website.seo_suggest": _seo,
     "schedule.results_report": _scheduler("results_report"),
     "schedule.trend_check": _scheduler("trend_check"),
+    "schedule.weekly_review": _scheduler("weekly_review"),
     "schedule.research_question": _scheduler("research_question"),
     "schedule.pause": _pause,
     "schedule.resume": _resume,

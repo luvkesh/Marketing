@@ -34,7 +34,7 @@ from tests.test_recovery import ago, checkout, quiet_away
 from tests.test_whatsapp_broadcasts import contact, opt_in, ready, until_done
 from tests.test_whatsapp_templates import twin
 
-pytestmark = [pytest.mark.integration, pytest.mark.temporal]
+pytestmark = pytest.mark.temporal
 
 
 @pytest.fixture

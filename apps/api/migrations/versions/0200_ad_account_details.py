@@ -5,7 +5,7 @@ the guided setup, as identifiers only (no password or token), so the live connec
 later through each platform's sign-in knows which accounts are the brand's.
 
 Revision ID: 0200
-Revises: 0135
+Revises: 0139
 """
 
 import sqlalchemy as sa
@@ -14,7 +14,7 @@ from alembic import op
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0200"
-down_revision = "0135"
+down_revision = "0139"
 branch_labels = None
 depends_on = None
 

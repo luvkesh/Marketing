@@ -165,10 +165,12 @@ class Settings(BaseSettings):
     model_monthly_quota_minor: int = Field(default=50_000, ge=0)
     # Store each model attempt's request and answer, redacted (model_transcript).
     model_transcripts: bool = True
-    # Image generation (backlog 4.2.4). The provider is open decision OD-16; until it is
-    # chosen there is none, except the deterministic fake, which is the default in local
-    # and CI runs and refused in staging and production.
-    media_provider: Literal["none", "fake"] | None = None
+    # Image and video generation (backlog 4.2.4). OD-16 (2026-12-18): Stability AI images
+    # and Luma Ray2 video on Amazon Bedrock ("bedrock"), in media_bedrock_region, the only
+    # region those models are offered in. Unset means the deterministic fake in local and
+    # CI runs and no provider in staging and production; the fake is refused there.
+    media_provider: Literal["none", "fake", "bedrock"] | None = None
+    media_bedrock_region: str = "us-west-2"
     # Web page capture for research (backlog 3.1.3) refuses private addresses. Local and CI
     # runs serve their test pages on this machine, so they may turn the check off; refused
     # in staging and production.

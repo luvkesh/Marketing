@@ -43,6 +43,7 @@ from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
 # public page the worker fetched once for a person (ResearchCapture), kept as a snapshot.
 # search_query_report: Search Console queries over a period, as measurement computed them.
 # trend_signal: a trend computed in code from stored numbers (``mos.research.trends``).
+# page_refresh_signal: a page that lost search clicks or position (``mos.research.refreshes``).
 SOURCE_KINDS = (
     "reference",
     "knowledge_document",
@@ -50,6 +51,7 @@ SOURCE_KINDS = (
     "web_page",
     "search_query_report",
     "trend_signal",
+    "page_refresh_signal",
 )
 # A strongest; D weakest. A finding cannot be graded above its best source's cap.
 GRADES = ("A", "B", "C", "D")
@@ -87,6 +89,9 @@ TREND_SOURCES = ("search_console",)
 TREND_MEASURES = ("impressions",)
 TREND_KINDS = ("rising", "emerging")
 TREND_STATUSES = ("new", "dismissed", "used")
+# Pages that lost search clicks or position (backlog 6.10.2): same statuses as trends.
+REFRESH_SOURCES = ("search_console",)
+REFRESH_STATUSES = TREND_STATUSES
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -114,6 +119,14 @@ class ResearchSource(IdMixin, Base):
             ["organization_id", "brand_id", "trend_signal_id"],
             ["trend_signal.organization_id", "trend_signal.brand_id", "trend_signal.id"],
         ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "page_refresh_signal_id"],
+            [
+                "page_refresh_signal.organization_id",
+                "page_refresh_signal.brand_id",
+                "page_refresh_signal.id",
+            ],
+        ),
         CheckConstraint(_in("kind", SOURCE_KINDS), name="kind_valid"),
         CheckConstraint(_in("data_realm", REALMS), name="realm_valid"),
         CheckConstraint(_in("created_by_type", CREATORS), name="creator_valid"),
@@ -132,6 +145,10 @@ class ResearchSource(IdMixin, Base):
         CheckConstraint(
             "(kind = 'trend_signal') = (trend_signal_id IS NOT NULL)",
             name="trend_kind_has_signal",
+        ),
+        CheckConstraint(
+            "(kind = 'page_refresh_signal') = (page_refresh_signal_id IS NOT NULL)",
+            name="refresh_kind_has_signal",
         ),
         CheckConstraint(
             "kind <> 'reference' OR url IS NOT NULL OR publisher IS NOT NULL",
@@ -161,6 +178,7 @@ class ResearchSource(IdMixin, Base):
     metric_calculation_id: Mapped[UUID | None]
     search_query_report_id: Mapped[UUID | None]
     trend_signal_id: Mapped[UUID | None]
+    page_refresh_signal_id: Mapped[UUID | None]
     # A web page: the bytes as fetched, and the text read from them (object storage; the
     # purge deletes both through these *_storage_key columns).
     snapshot_storage_key: Mapped[str | None] = mapped_column(String(500))
@@ -527,6 +545,84 @@ class TrendSignal(IdMixin, Base):
     # The source's other numbers for the windows (clicks), keyed "current" and "previous".
     detail: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
     # The source may still revise these numbers (within its settlement days).
+    provisional: Mapped[bool] = mapped_column(Boolean)
+    methodology: Mapped[str] = mapped_column(String(40))
+    status: Mapped[str] = mapped_column(String(10), default="new")
+    status_reason: Mapped[str | None] = mapped_column(String(500))
+    status_changed_by: Mapped[UUID | None]
+    status_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    data_realm: Mapped[str] = mapped_column(String(10))
+    computed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class PageRefreshSignal(IdMixin, Base):
+    """A page that lost search clicks or position over 28 days, computed in code
+    (``mos.research.refreshes``, methodology in ``mos.measurement.page_declines``): the
+    page's numbers for both windows, each as the ``MetricValue`` measurement gave, and the
+    changes. A change that cannot be computed is NULL with the reason, never 0. Never
+    changed except its status; one per source, page and window."""
+
+    __tablename__ = "page_refresh_signal"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("organization_id", "brand_id", "id"),
+        UniqueConstraint("brand_id", "data_source_id", "url", "current_end"),
+        ForeignKeyConstraint(
+            ["organization_id", "data_source_id"],
+            ["data_source.organization_id", "data_source.id"],
+        ),
+        CheckConstraint(_in("source", REFRESH_SOURCES), name="source_valid"),
+        CheckConstraint(_in("status", REFRESH_STATUSES), name="status_valid"),
+        CheckConstraint(_in("data_realm", REALMS), name="realm_valid"),
+        CheckConstraint(
+            "current_end - current_start = previous_end - previous_start "
+            "AND previous_end < current_start AND current_start <= current_end",
+            name="windows_valid",
+        ),
+        CheckConstraint("clicks_lost OR position_lost", name="lost_something"),
+        CheckConstraint("clicks_before >= 0 AND clicks_after >= 0", name="clicks_counted"),
+        CheckConstraint(
+            "(click_change IS NULL) = (click_change_reason IS NOT NULL)", name="click_change_or_why"
+        ),
+        CheckConstraint(
+            "(position_change IS NULL) = (position_change_reason IS NOT NULL)",
+            name="position_change_or_why",
+        ),
+        CheckConstraint("NOT clicks_lost OR click_change < 0", name="clicks_lost_fell"),
+        CheckConstraint("NOT position_lost OR position_change > 0", name="position_lost_worse"),
+        CheckConstraint("status <> 'dismissed' OR status_reason IS NOT NULL", name="dismissed_why"),
+        Index("ix_page_refresh_signal_brand", "brand_id", "status", "current_end"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    source: Mapped[str] = mapped_column(String(20))
+    data_source_id: Mapped[UUID]
+    # The page as the source reads it.
+    url: Mapped[str] = mapped_column(String(200))
+    clicks_lost: Mapped[bool] = mapped_column(Boolean)
+    position_lost: Mapped[bool] = mapped_column(Boolean)
+    current_start: Mapped[date] = mapped_column(Date)
+    current_end: Mapped[date] = mapped_column(Date)
+    previous_start: Mapped[date] = mapped_column(Date)
+    previous_end: Mapped[date] = mapped_column(Date)
+    clicks_before: Mapped[int] = mapped_column(BigInteger)
+    clicks_after: Mapped[int] = mapped_column(BigInteger)
+    # NULL: unavailable (the reason is on the stored value), never 0.
+    impressions_before: Mapped[int | None] = mapped_column(BigInteger)
+    impressions_after: Mapped[int | None] = mapped_column(BigInteger)
+    position_before: Mapped[Decimal | None] = mapped_column(Numeric(6, 1))
+    position_after: Mapped[Decimal | None] = mapped_column(Numeric(6, 1))
+    # (after - before) / before, 4 places; NULL with the reason.
+    click_change: Mapped[Decimal | None] = mapped_column(Numeric(12, 4))
+    click_change_reason: Mapped[str | None] = mapped_column(String(40))
+    # after - before in places (positive is worse); NULL with the reason.
+    position_change: Mapped[Decimal | None] = mapped_column(Numeric(6, 1))
+    position_change_reason: Mapped[str | None] = mapped_column(String(40))
+    # {"before": [MetricValue...], "after": [MetricValue...]}, as measurement gave them.
+    values: Mapped[dict[str, Any]] = mapped_column(JSONB)
     provisional: Mapped[bool] = mapped_column(Boolean)
     methodology: Mapped[str] = mapped_column(String(40))
     status: Mapped[str] = mapped_column(String(10), default="new")

@@ -19,7 +19,7 @@ Only the parent carries grants and the row-level security policy. Partitions hav
 so the app and purge roles reach rows only through the parent, where the policy applies.
 
 Revision ID: 0140
-Revises: 0118
+Revises: 0183
 """
 
 from alembic import op
@@ -27,7 +27,7 @@ from alembic import op
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0140"
-down_revision = "0118"
+down_revision = "0183"
 branch_labels = None
 depends_on = None
 

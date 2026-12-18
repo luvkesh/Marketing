@@ -37,6 +37,7 @@ from mos.contacts import service as contacts
 from mos.contacts.models import Contact
 from mos.core.db import OrgContext
 from mos.integrations.models import IntegrationAccount
+from mos.whatsapp import costs
 from mos.whatsapp.broadcasts import CHANNEL, digits
 from mos.whatsapp.models import BroadcastMessage, WhatsAppBroadcast, parse_key
 
@@ -44,6 +45,8 @@ RECORDED: Final = "whatsapp.broadcast.statuses_recorded"
 STOPPED: Final = 131050
 # How far each delivery has come; failed comes only before delivery.
 RANK: Final = {None: 0, "delivered": 1, "read": 2}
+# A batch skips a contact who opted out or was suppressed since the send was asked.
+NOT_REACHABLE: Final = "no longer agrees to WhatsApp messages, or the number is suppressed"
 
 
 @dataclass
@@ -198,6 +201,8 @@ async def ingest(
         else:
             out.unchanged += 1
     await session.flush()
+    # What Meta charged so far settles each broadcast's reservation (part 3b).
+    await costs.settle_many(session, ctx, [k for k, v in broadcasts.items() if v is not None])
     if statuses:
         await audit.record(
             session,
@@ -231,6 +236,9 @@ class Delivery:
     unpriced: int
     # Rounded up; None while any charged message is unpriced.
     cost_minor: int | None
+    # Stopped the business's marketing messages in WhatsApp (131050), or opted out or were
+    # suppressed before their batch went (skipped).
+    opted_out: int = 0
 
 
 async def delivery(session: AsyncSession, broadcast_id: UUID) -> Delivery:
@@ -248,10 +256,13 @@ async def delivery(session: AsyncSession, broadcast_id: UUID) -> Delivery:
                 func.count().filter(delivered, m.pricing_type.is_not(None), ~charged),
                 func.count().filter(charged, m.charge_per_thousand.is_(None)),
                 func.coalesce(func.sum(m.charge_per_thousand).filter(charged), 0),
+                func.count().filter(
+                    (m.delivery_error.like(f"({STOPPED})%")) | (m.skip_reason == NOT_REACHABLE)
+                ),
             ).where(m.broadcast_id == broadcast_id)
         )
     ).one()
-    n_delivered, n_read, n_failed, waiting, n_charged, free, unpriced, per_thousand = row
+    n_delivered, n_read, n_failed, waiting, n_charged, free, unpriced, per_thousand, out = row
     cost = None if unpriced else -(-int(per_thousand) // 1_000)
     return Delivery(
         int(n_delivered),
@@ -262,4 +273,5 @@ async def delivery(session: AsyncSession, broadcast_id: UUID) -> Delivery:
         int(free),
         int(unpriced),
         cost,
+        int(out),
     )

@@ -14,11 +14,13 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, Field
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.contacts.models import MAX_TAG
 from mos.core.db import tenant_session
-from mos.whatsapp import broadcasts, statuses
+from mos.measurement.values import Classification
+from mos.whatsapp import broadcasts, costs, statuses
 from mos.whatsapp.models import (
     BROADCAST_STATUSES,
     DELIVERIES,
@@ -79,6 +81,36 @@ class BroadcastDeliveryOut(BaseModel):
         description="What the charged messages cost by Meta's rates, in minor units, rounded"
         " up; None while any is unpriced."
     )
+    opted_out: int = Field(
+        default=0,
+        description="Stopped the business's marketing messages (131050), or opted out or"
+        " were suppressed before their batch went.",
+    )
+
+
+class CostValue(BaseModel):
+    """An amount of money with how it is known."""
+
+    amount_minor: int | None = Field(description="Minor units; None when unavailable.")
+    currency: str
+    classification: Classification
+    reason: str | None = Field(default=None, description="Why it is unavailable.")
+
+
+class BroadcastCostOut(BaseModel):
+    """What the broadcast costs (backlog 6.6.2 part 3b): the most it could cost, held when
+    the send was asked; what Meta charged so far by its confirmed rates; and what the
+    budgets count now, which settles to what was charged once no message is open."""
+
+    held: CostValue = Field(description="The most it can cost: every message delivered.")
+    charged: CostValue = Field(description="Charged so far: delivered messages priced.")
+    counted: CostValue = Field(
+        description="What the budgets count now: charged so far, plus the most the messages"
+        " still open or without a confirmed rate can cost."
+    )
+    final: bool = Field(description="No message can still be charged.")
+    open: int = Field(description="Messages that may still be delivered and charged.")
+    unpriced: int = Field(description="Delivered without a confirmed rate: counted at most.")
 
 
 class WhatsAppBroadcastOut(BaseModel):
@@ -115,6 +147,9 @@ class WhatsAppBroadcastOut(BaseModel):
     data_realm: str
     counts: BroadcastCountsOut | None = None
     delivery: BroadcastDeliveryOut | None = None
+    cost: BroadcastCostOut | None = Field(
+        default=None, description="Once asked to send: held, charged so far and counted."
+    )
 
 
 class WhatsAppPreflightOut(BaseModel):
@@ -147,6 +182,42 @@ class BroadcastMessageOut(BaseModel):
     charge_per_thousand: int | None = Field(
         description="What it cost by Meta's rates, in minor units per 1,000; 0 when free."
     )
+
+
+def _cost(row: WhatsAppBroadcast, found: costs.Summary) -> dict[str, Any] | None:
+    if row.currency is None or row.reserved_minor is None:
+        return None
+    money = {"currency": row.currency}
+    charged: dict[str, Any] = {**money, "amount_minor": found.charged_minor}
+    if found.charged_minor is None:
+        charged |= {
+            "classification": "unavailable",
+            "reason": f"{found.unpriced} delivered without a confirmed rate",
+        }
+    else:
+        charged["classification"] = "calculated"
+    counted: dict[str, Any] = {**money, "amount_minor": found.most_minor}
+    if found.most_minor is None:
+        counted |= {"classification": "unavailable", "reason": "a recipient's number is erased"}
+    else:
+        exact = found.final and not found.unpriced
+        counted["classification"] = "calculated" if exact else "estimated"
+    return {
+        "held": {**money, "amount_minor": row.reserved_minor, "classification": "estimated"},
+        "charged": charged,
+        "counted": counted,
+        "final": found.final,
+        "open": found.open,
+        "unpriced": found.unpriced,
+    }
+
+
+async def _full(session: AsyncSession, row: WhatsAppBroadcast) -> dict[str, Any]:
+    out = _out(
+        row, await broadcasts.counts(session, row.id), await statuses.delivery(session, row.id)
+    )
+    out["cost"] = _cost(row, await costs.of_broadcast(session, row))
+    return out
 
 
 def _out(
@@ -214,11 +285,7 @@ async def create_whatsapp_broadcast(body: WhatsAppBroadcastIn, s: Write, maker: 
                 name=body.name, template_id=body.template_id, audience_tags=list(body.audience_tags)
             ),
         )
-        return _out(
-            row,
-            await broadcasts.counts(session, row.id),
-            await statuses.delivery(session, row.id),
-        )
+        return await _full(session, row)
 
 
 @router.get(
@@ -228,11 +295,7 @@ async def get_whatsapp_broadcast(broadcast_id: UUID, s: Read, maker: Maker) -> A
     """With its recipients counted by status."""
     async with tenant_session(s.ctx, maker) as session:
         row = await broadcasts.get(session, s.brand_id, broadcast_id)
-        return _out(
-            row,
-            await broadcasts.counts(session, row.id),
-            await statuses.delivery(session, row.id),
-        )
+        return await _full(session, row)
 
 
 @router.get(
@@ -275,11 +338,7 @@ async def send_whatsapp_broadcast(
         done = await broadcasts.request_send(
             session, s.ctx, s.brand_id, broadcast_id, body.idempotency_key
         )
-        out = _out(
-            done.broadcast,
-            await broadcasts.counts(session, done.broadcast.id),
-            await statuses.delivery(session, done.broadcast.id),
-        )
+        out = await _full(session, done.broadcast)
     if not done.created:
         response.status_code = 200
     return out
@@ -294,11 +353,7 @@ async def cancel_whatsapp_broadcast(broadcast_id: UUID, s: Execute, maker: Maker
     called back). 409 ``not_cancellable`` once it is sent, failed or cancelled."""
     async with tenant_session(s.ctx, maker) as session:
         row = await broadcasts.cancel(session, s.ctx, s.brand_id, broadcast_id)
-        return _out(
-            row,
-            await broadcasts.counts(session, row.id),
-            await statuses.delivery(session, row.id),
-        )
+        return await _full(session, row)
 
 
 @router.get(

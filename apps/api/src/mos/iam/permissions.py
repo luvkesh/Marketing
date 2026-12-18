@@ -38,6 +38,9 @@ PERMISSIONS: Final[frozenset[str]] = frozenset(
         "approvals.decide",
         "analytics.read",
         "data.manage",
+        # Saved report definitions (backlog 9.3.1); reading and running them is
+        # analytics.read.
+        "reports.write",
         "actions.execute",
         "ads.manage",
         "integrations.manage",
@@ -79,7 +82,7 @@ ROLE_PERMISSIONS: Final[dict[str, frozenset[str]]] = {
     # details: approvers, analysts and viewers do not see them.
     "marketer": _READ
     | _WRITE_CONTENT
-    | {"actions.execute", "ads.manage", "contacts.read", "contacts.manage"},
+    | {"actions.execute", "ads.manage", "contacts.read", "contacts.manage", "reports.write"},
     "approver": _READ
     | {
         "approvals.decide",
@@ -90,7 +93,7 @@ ROLE_PERMISSIONS: Final[dict[str, frozenset[str]]] = {
         "audit.read",
     },
     # Analysts own measurement inputs: data sources and manual metric uploads.
-    "analyst": _READ | {"audit.read", "data.manage"},
+    "analyst": _READ | {"audit.read", "data.manage", "reports.write"},
     "viewer": _READ,
 }
 

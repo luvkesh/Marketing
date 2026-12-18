@@ -596,10 +596,13 @@ def _rows(
     return rows, used, None
 
 
-def _kpi(kpi_key: str, period_start: date, period_end: date) -> KpiDefinition:
-    kpi = registry().get(kpi_key)
+def _kpi(
+    kpi_key: str, period_start: date, period_end: date, version: int | None = None
+) -> KpiDefinition:
+    kpi = registry().get(kpi_key, version)
     if kpi is None:
-        raise ProblemError(422, "unknown_kpi", f"unknown KPI {kpi_key!r}")
+        name = kpi_key if version is None else f"{kpi_key}@{version}"
+        raise ProblemError(422, "unknown_kpi", f"unknown KPI {name!r}")
     if period_end < period_start:
         raise ProblemError(422, "validation_failed", "period_end is before period_start")
     return kpi
@@ -741,13 +744,15 @@ async def kpi_series(
     data_source_id: UUID | None = None,
     context: dict[str, str] | None = None,
     today: date | None = None,
+    kpi_version: int | None = None,
 ) -> Series:
     """The KPI once per calendar bucket, for trend charts. Nothing is stored: a point is
     read-only and the same engine gives the same value when a person stores one with
     ``calculate_kpi`` to inspect its inputs. An observation that spans more than one bucket
     (a weekly total in a daily trend) is not split across days; it is left out and counted
-    in the notes, so a bucket without its own data shows as unavailable, never zero."""
-    kpi = _kpi(kpi_key, period_start, period_end)
+    in the notes, so a bucket without its own data shows as unavailable, never zero.
+    ``kpi_version`` pins a registry version (a saved report's); the latest by default."""
+    kpi = _kpi(kpi_key, period_start, period_end, kpi_version)
     try:
         spans = buckets(granularity, period_start, period_end)
     except TooManyPointsError as exc:
@@ -793,6 +798,58 @@ async def kpi_series(
             "choose a coarser granularity to include them"
         )
     return Series(kpi, granularity, start, end, points, sorted(sources), notes)
+
+
+@dataclass(frozen=True)
+class Total:
+    value: MetricValue
+    days_with_data: int
+    source_ids: list[UUID]
+
+
+async def kpi_total(
+    session: AsyncSession,
+    brand_id: UUID,
+    *,
+    kpi_key: str,
+    period_start: date,
+    period_end: date,
+    channel: str | None = None,
+    realm: str = "live",
+    data_source_id: UUID | None = None,
+    context: dict[str, str] | None = None,
+    today: date | None = None,
+    kpi_version: int | None = None,
+) -> Total:
+    """The KPI over one period, like ``calculate_kpi`` but read-only: nothing is stored or
+    audited (saved reports, backlog 9.3.1). Store one with ``calculate_kpi`` to inspect
+    its inputs; the same engine gives the same value."""
+    kpi = _kpi(kpi_key, period_start, period_end, kpi_version)
+    found = await _current_observations(
+        session,
+        brand_id,
+        list(kpi.inputs),
+        period_start,
+        period_end,
+        realm,
+        channel,
+        data_source_id,
+    )
+    value, used, provisional = _evaluate(kpi, found, context, today)
+    value.period = (period_start, period_end)
+    value.data_realm = realm
+    value.provisional = provisional
+    used_ids = set(used)
+    covered: set[date] = set()
+    sources: set[UUID] = set()
+    for o, _ in found:
+        if o.id in used_ids:
+            sources.add(o.data_source_id)
+            covered.update(
+                o.period_start + timedelta(days=d)
+                for d in range((o.period_end - o.period_start).days + 1)
+            )
+    return Total(value, len(covered), sorted(sources))
 
 
 def _plain(value: Decimal) -> int | Decimal:

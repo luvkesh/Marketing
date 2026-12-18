@@ -563,7 +563,7 @@ Planned 2026-12-17 by the owner's standing instruction to continue straight into
 ### E8.5 Learning records
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| 8.5.1 | `learning_record` (migration): a finding from a concluded experiment or a decision outcome, with its evidence, classification (`causal` only from an accepted experiment) and scope; promoted to the brand's knowledge (`confirmed` facts) only after a person accepts it; agents read promoted learnings through `agent_context` | M | 8.1.3, 1.5.x | an unaccepted or observational finding is never promoted as causal (tests) |
+| 8.5.1 | **Built (PR #319, migration 0190): `mos.learnings`; promoted learnings become `confirmed` facts keyed `learning.<id>`.** `learning_record` (migration): a finding from a concluded experiment or a decision outcome, with its evidence, classification (`causal` only from an accepted experiment) and scope; promoted to the brand's knowledge (`confirmed` facts) only after a person accepts it; agents read promoted learnings through `agent_context` | M | 8.1.3, 1.5.x | an unaccepted or observational finding is never promoted as causal (tests) |
 
 ### E8.6 Workflow builder
 | ID | Task | Size | → | AC |
@@ -602,7 +602,7 @@ Planned 2026-12-17 with P8. P9 exit criteria are in DEVELOPMENT_ROADMAP.md. Two 
 ### E9.3 Report builder
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| 9.3.1 | Saved reports: chosen registry KPIs, dimensions and periods as data, run through `measurement` (every value a `MetricValue`), scheduled delivery by email later; export CSV | M | 2.6.x | a report never shows a number without its classification (test) |
+| 9.3.1 | **Built (PR #260, migration 0191): `mos.reports`, run and CSV export; no scheduled email delivery yet, breakdown by channel and period only.** Saved reports: chosen registry KPIs, dimensions and periods as data, run through `measurement` (every value a `MetricValue`), scheduled delivery by email later; export CSV | M | 2.6.x | a report never shows a number without its classification (test) |
 
 ### E9.4 Localization
 | ID | Task | Size | → | AC |

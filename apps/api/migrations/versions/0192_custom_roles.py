@@ -10,7 +10,7 @@ Expand only: existing memberships keep their built-in roles. The downgrade moves
 with a custom role to ``viewer`` (lower, never higher) before the column goes.
 
 Revision ID: 0192
-Revises: 0133
+Revises: 0191
 """
 
 import sqlalchemy as sa
@@ -20,7 +20,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge, ident
 
 revision = "0192"
-down_revision = "0133"
+down_revision = "0191"
 branch_labels = None
 depends_on = None
 

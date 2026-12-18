@@ -3864,6 +3864,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/learnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Learnings
+         * @description Newest first.
+         */
+        get: operations["list_learnings_api_v1_orgs__org_id__brands__brand_id__learnings_get"];
+        put?: never;
+        /**
+         * Propose Learning
+         * @description Propose the finding of one source; its statement is written in code. 409
+         *     ``not_accepted``, ``nothing_learned`` (inconclusive or stopped early), ``not_observed``,
+         *     ``outcome_unavailable`` or ``already_proposed``.
+         */
+        post: operations["propose_learning_api_v1_orgs__org_id__brands__brand_id__learnings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/learnings/{learning_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Learning */
+        get: operations["get_learning_api_v1_orgs__org_id__brands__brand_id__learnings__learning_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/learnings/{learning_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept Learning
+         * @description 403 ``creator_cannot_review`` for its creator; 409 ``not_proposed``.
+         */
+        post: operations["accept_learning_api_v1_orgs__org_id__brands__brand_id__learnings__learning_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/learnings/{learning_id}/promote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Promote Learning
+         * @description Write an accepted learning into the brand's confirmed facts (key ``learning.<id>``).
+         *     409 ``not_accepted``, ``already_promoted``, ``not_causal`` or ``realm_mismatch``.
+         */
+        post: operations["promote_learning_api_v1_orgs__org_id__brands__brand_id__learnings__learning_id__promote_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/learnings/{learning_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reject Learning
+         * @description A rejection needs a note (422). 403 ``creator_cannot_review``; 409 ``not_proposed``.
+         */
+        post: operations["reject_learning_api_v1_orgs__org_id__brands__brand_id__learnings__learning_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/loyalty-programme": {
         parameters: {
             query?: never;
@@ -8047,6 +8151,138 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Reports */
+        get: operations["list_reports_api_v1_orgs__org_id__reports_get"];
+        put?: never;
+        /** Create Report */
+        post: operations["create_report_api_v1_orgs__org_id__reports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/reports/{report_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Report */
+        get: operations["get_report_api_v1_orgs__org_id__reports__report_id__get"];
+        /** Update Report */
+        put: operations["update_report_api_v1_orgs__org_id__reports__report_id__put"];
+        post?: never;
+        /** Delete Report */
+        delete: operations["delete_report_api_v1_orgs__org_id__reports__report_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/reports/{report_id}/export.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Csv
+         * @description The run as CSV, one row per KPI, channel and period, with a classification column
+         *     on every row.
+         */
+        get: operations["export_csv_api_v1_orgs__org_id__reports__report_id__export_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/reports/{report_id}/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run Report
+         * @description Every KPI for every channel over the report's dates, each a ``MetricValue`` with
+         *     its classification; missing data is unavailable with the reason, never zero.
+         */
+        post: operations["run_report_api_v1_orgs__org_id__reports__report_id__run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Roles */
+        get: operations["list_roles_api_v1_orgs__org_id__roles_get"];
+        put?: never;
+        /** Create Role */
+        post: operations["create_role_api_v1_orgs__org_id__roles_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/roles/{role_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Role */
+        get: operations["get_role_api_v1_orgs__org_id__roles__role_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Role */
+        patch: operations["update_role_api_v1_orgs__org_id__roles__role_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/roles/{role_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive Role */
+        post: operations["archive_role_api_v1_orgs__org_id__roles__role_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/spend-alert-thresholds": {
         parameters: {
             query?: never;
@@ -10733,6 +10969,18 @@ export interface components {
              */
             window_start: string;
         };
+        /** BuiltInRoleOut */
+        BuiltInRoleOut: {
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "owner" | "admin" | "marketer" | "approver" | "analyst" | "viewer";
+            /** Permissions */
+            permissions: string[];
+            /** Privileged */
+            privileged: boolean;
+        };
         /** CalculationIn */
         CalculationIn: {
             /** Channel */
@@ -13233,6 +13481,113 @@ export interface components {
             /** Metric */
             metric: string;
         };
+        /** CustomRoleCreate */
+        CustomRoleCreate: {
+            /** Name */
+            name: string;
+            /** Permissions */
+            permissions: string[];
+        };
+        /** CustomRoleDetail */
+        CustomRoleDetail: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Permissions */
+            permissions: string[];
+            /** Privileged */
+            privileged: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "archived";
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version */
+            version: number;
+            /** Versions */
+            versions: components["schemas"]["CustomRoleVersionOut"][];
+        };
+        /** CustomRoleOut */
+        CustomRoleOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Permissions */
+            permissions: string[];
+            /** Privileged */
+            privileged: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "archived";
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version */
+            version: number;
+        };
+        /** CustomRoleUpdate */
+        CustomRoleUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Permissions */
+            permissions?: string[] | null;
+        };
+        /** CustomRoleVersionOut */
+        CustomRoleVersionOut: {
+            /**
+             * Change
+             * @enum {string}
+             */
+            change: "created" | "updated" | "archived";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /** Name */
+            name: string;
+            /** Permissions */
+            permissions: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "archived";
+            /** Version */
+            version: number;
+        };
         /** CustomerGroupMemberOut */
         CustomerGroupMemberOut: {
             /**
@@ -15265,6 +15620,16 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** KpiRef */
+        KpiRef: {
+            /** Key */
+            key: string;
+            /**
+             * Version
+             * @description A registry version; the report stays on it.
+             */
+            version: number;
+        };
         /** KpiScoreOut */
         KpiScoreOut: {
             /**
@@ -15337,6 +15702,108 @@ export interface components {
             slots: (components["schemas"]["TextSlot"] | components["schemas"]["ImageSlot"] | components["schemas"]["LogoSlot"] | components["schemas"]["ColourSlot"])[];
             /** Width */
             width: number;
+        };
+        /** LearningIn */
+        LearningIn: {
+            /**
+             * Source
+             * @description experiment_analysis (accepted), ad_decision or optimization_decision (evaluated, with a known outcome).
+             * @enum {string}
+             */
+            source: "experiment_analysis" | "ad_decision" | "optimization_decision";
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+        };
+        /** LearningOut */
+        LearningOut: {
+            /** Ad Decision Id */
+            ad_decision_id: string | null;
+            /**
+             * Classification
+             * @description causal only from an accepted randomized test; otherwise seen together, not proven to cause.
+             * @enum {string}
+             */
+            classification: "causal" | "observational";
+            /** Classification Reason */
+            classification_reason: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+            /**
+             * Created By Type
+             * @enum {string}
+             */
+            created_by_type: "user" | "agent" | "system";
+            /** Data Realm */
+            data_realm: string;
+            /** Evidence Refs */
+            evidence_refs: string[];
+            /** Experiment Analysis Id */
+            experiment_analysis_id: string | null;
+            /**
+             * Fact Key
+             * @description The confirmed fact it was promoted to.
+             */
+            fact_key: string | null;
+            /**
+             * Figures
+             * @description The numbers the statement quotes, as decimal strings from the source rows.
+             */
+            figures: {
+                [key: string]: unknown;
+            };
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kpi Key */
+            kpi_key: string;
+            /**
+             * Meaning
+             * @description The classification in plain words.
+             */
+            meaning: string;
+            /** Optimization Decision Id */
+            optimization_decision_id: string | null;
+            /** Promoted At */
+            promoted_at: string | null;
+            /** Promoted By */
+            promoted_by: string | null;
+            /** Review Note */
+            review_note: string | null;
+            /** Reviewed At */
+            reviewed_at: string | null;
+            /** Reviewed By */
+            reviewed_by: string | null;
+            scope: components["schemas"]["ScopeOut"];
+            /**
+             * Source Kind
+             * @enum {string}
+             */
+            source_kind: "experiment" | "decision_outcome";
+            /**
+             * Statement
+             * @description Written in code from the source's stored numbers.
+             */
+            statement: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "proposed" | "accepted" | "rejected" | "promoted";
+        };
+        /** LearningReviewIn */
+        LearningReviewIn: {
+            /** Note */
+            note?: string | null;
         };
         /** LedgerOut */
         LedgerOut: {
@@ -15762,6 +16229,10 @@ export interface components {
         MemberOut: {
             /** Brand Ids */
             brand_ids: string[] | null;
+            /** Custom Role Id */
+            custom_role_id?: string | null;
+            /** Custom Role Name */
+            custom_role_name?: string | null;
             /** Email */
             email: string;
             /**
@@ -15775,7 +16246,7 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "owner" | "admin" | "marketer" | "approver" | "analyst" | "viewer";
+            role: "owner" | "admin" | "marketer" | "approver" | "analyst" | "viewer" | "custom";
             /** Status */
             status: string;
             /**
@@ -15788,6 +16259,8 @@ export interface components {
         MemberUpdate: {
             /** Brand Ids */
             brand_ids?: string[] | null;
+            /** Custom Role Id */
+            custom_role_id?: string | null;
             /** Role */
             role?: ("owner" | "admin" | "marketer" | "approver" | "analyst" | "viewer") | null;
             /** Status */
@@ -15806,7 +16279,7 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "owner" | "admin" | "marketer" | "approver" | "analyst" | "viewer";
+            role: "owner" | "admin" | "marketer" | "approver" | "analyst" | "viewer" | "custom";
         };
         /** MentionDraftIn */
         MentionDraftIn: {
@@ -16145,7 +16618,7 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "owner" | "admin" | "marketer" | "approver" | "analyst" | "viewer";
+            role: "owner" | "admin" | "marketer" | "approver" | "analyst" | "viewer" | "custom";
         };
         /**
          * NumberAbove
@@ -18686,6 +19159,189 @@ export interface components {
             /** Verified At */
             verified_at: string | null;
         };
+        /** ReportIn */
+        ReportIn: {
+            /**
+             * Brand Id
+             * @description Without a brand, a run names the brand to read.
+             */
+            brand_id?: string | null;
+            /**
+             * Channels
+             * @description One result per channel; empty means all channels together.
+             */
+            channels?: string[];
+            /** Context */
+            context?: {
+                [key: string]: string;
+            };
+            /**
+             * Data Realm
+             * @description Demo and live data are never combined.
+             * @default live
+             * @enum {string}
+             */
+            data_realm: "live" | "demo" | "test";
+            /**
+             * Granularity
+             * @description total: one value over the range; otherwise whole calendar buckets.
+             * @default total
+             * @enum {string}
+             */
+            granularity: "total" | "day" | "week" | "month";
+            /** Kpis */
+            kpis: components["schemas"]["KpiRef"][];
+            /** Name */
+            name: string;
+            /** Period End */
+            period_end?: string | null;
+            /** Period Start */
+            period_start?: string | null;
+            /**
+             * Range Kind
+             * @enum {string}
+             */
+            range_kind: "fixed" | "rolling";
+            /**
+             * Rolling Days
+             * @description The last N whole days, ending yesterday (UTC).
+             */
+            rolling_days?: number | null;
+        };
+        /** ReportOut */
+        ReportOut: {
+            /** Brand Id */
+            brand_id: string | null;
+            /** Channels */
+            channels: string[];
+            /** Context */
+            context: {
+                [key: string]: string;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /** Granularity */
+            granularity: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kpis */
+            kpis: components["schemas"]["KpiRef"][];
+            /** Name */
+            name: string;
+            /** Period End */
+            period_end: string | null;
+            /** Period Start */
+            period_start: string | null;
+            /** Range Kind */
+            range_kind: string;
+            /** Rolling Days */
+            rolling_days: number | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Updated By */
+            updated_by: string | null;
+        };
+        /** ReportPointOut */
+        ReportPointOut: {
+            /**
+             * Days
+             * @description Days in the period.
+             */
+            days: number;
+            /**
+             * Days With Data
+             * @description Days the data used covers.
+             */
+            days_with_data: number;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            value: components["schemas"]["MetricValue"];
+        };
+        /** ReportResultOut */
+        ReportResultOut: {
+            /**
+             * Channel
+             * @description Null: all channels together.
+             */
+            channel: string | null;
+            /** Kpi */
+            kpi: string;
+            /** Name */
+            name: string;
+            /** Notes */
+            notes: string[];
+            /** Points */
+            points: components["schemas"]["ReportPointOut"][];
+            /**
+             * Source Ids
+             * @description Sources whose observations the values used.
+             */
+            source_ids: string[];
+            /** Unit */
+            unit: string;
+            /** Version */
+            version: number;
+        };
+        /**
+         * ReportRunOut
+         * @description Computed now by ``measurement``; nothing is stored.
+         */
+        ReportRunOut: {
+            /**
+             * Brand Id
+             * Format: uuid
+             */
+            brand_id: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /** Granularity */
+            granularity: string;
+            /** Name */
+            name: string;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /**
+             * Report Id
+             * Format: uuid
+             */
+            report_id: string;
+            /** Results */
+            results: components["schemas"]["ReportResultOut"][];
+        };
         /** RequirementOut */
         RequirementOut: {
             /**
@@ -19722,6 +20378,15 @@ export interface components {
             /** @description Over every ad channel that spent. */
             value: components["schemas"]["MetricValue"];
         };
+        /** RolesOut */
+        RolesOut: {
+            /** Built In */
+            built_in: components["schemas"]["BuiltInRoleOut"][];
+            /** Custom */
+            custom: components["schemas"]["CustomRoleOut"][];
+            /** Grantable Permissions */
+            grantable_permissions: string[];
+        };
         /** RowProblemOut */
         RowProblemOut: {
             /** Line */
@@ -19905,6 +20570,14 @@ export interface components {
             updated_at: string;
             /** Version */
             version: number;
+        };
+        /** RunIn */
+        RunIn: {
+            /**
+             * Brand Id
+             * @description Required for a report without a brand.
+             */
+            brand_id?: string | null;
         };
         /** RunSummaryOut */
         RunSummaryOut: {
@@ -20505,6 +21178,23 @@ export interface components {
              * @default []
              */
             departments: string[];
+        };
+        /** ScopeOut */
+        ScopeOut: {
+            /** Audience */
+            audience: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Channel
+             * @description None: not one channel.
+             */
+            channel: string | null;
+            /**
+             * Format
+             * @description None: not one format.
+             */
+            format: string | null;
         };
         /** SearchHit */
         SearchHit: {
@@ -33092,6 +33782,217 @@ export interface operations {
             };
         };
     };
+    list_learnings_api_v1_orgs__org_id__brands__brand_id__learnings_get: {
+        parameters: {
+            query?: {
+                /** @description Only this status. */
+                status?: ("proposed" | "accepted" | "rejected" | "promoted") | null;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    propose_learning_api_v1_orgs__org_id__brands__brand_id__learnings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LearningIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_learning_api_v1_orgs__org_id__brands__brand_id__learnings__learning_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                learning_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_learning_api_v1_orgs__org_id__brands__brand_id__learnings__learning_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                learning_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LearningReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    promote_learning_api_v1_orgs__org_id__brands__brand_id__learnings__learning_id__promote_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                learning_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_learning_api_v1_orgs__org_id__brands__brand_id__learnings__learning_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                learning_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LearningReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_programme_api_v1_orgs__org_id__brands__brand_id__loyalty_programme_get: {
         parameters: {
             query?: never;
@@ -42333,6 +43234,406 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlatformPublishingOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_reports_api_v1_orgs__org_id__reports_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_report_api_v1_orgs__org_id__reports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_report_api_v1_orgs__org_id__reports__report_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_report_api_v1_orgs__org_id__reports__report_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_report_api_v1_orgs__org_id__reports__report_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_csv_api_v1_orgs__org_id__reports__report_id__export_csv_get: {
+        parameters: {
+            query?: {
+                brand_id?: string | null;
+            };
+            header?: never;
+            path: {
+                report_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The run as CSV. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_report_api_v1_orgs__org_id__reports__report_id__run_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RunIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_roles_api_v1_orgs__org_id__roles_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RolesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_role_api_v1_orgs__org_id__roles_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomRoleCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomRoleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_role_api_v1_orgs__org_id__roles__role_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                role_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomRoleDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_role_api_v1_orgs__org_id__roles__role_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                role_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomRoleUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomRoleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_role_api_v1_orgs__org_id__roles__role_id__archive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                role_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomRoleOut"];
                 };
             };
             /** @description Validation Error */

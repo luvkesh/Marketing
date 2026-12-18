@@ -143,6 +143,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "ingestion-keys/": "vault_secret",
     "invitations/": "invitation",
     "documents/": "knowledge_document",
+    "learnings/": "learning_record",
     "markets/": "market",
     "master-content/": "master_content",
     "members/": "membership",
@@ -161,6 +162,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "products/": "product",
     "publications/": "publication",
     "replies/": "community_reply",
+    "reports/": "saved_report",
     "roles/": "custom_role",
     "captures/": "research_capture",
     "findings/": "research_finding",
@@ -527,6 +529,17 @@ SEED: dict[str, dict[str, Any]] = {
     "POST /knowledge/documents": {"filename": "b.txt", "content_type": "text/plain"},
     "POST /measurement/calculations": {"kpi": "engaged_sessions"},
     "PUT /opportunity-weights": {"raw": dict.fromkeys(OPPORTUNITY_FACTORS, 1)},
+    "POST /reports": {
+        "brand_id": None,
+        "kpis": [{"key": "engaged_sessions", "version": 1}],
+        "channels": [],
+        "granularity": "total",
+        "range_kind": "rolling",
+        "period_start": None,
+        "period_end": None,
+        "rolling_days": 28,
+        "context": {},
+    },
     "POST /research/findings": {"evidence_grade": "C"},
     "POST /roles": {"name": "B reviewers", "permissions": ["org.read", "brand.read"]},
     "POST /research/site-reads": {"domain": "example.test", "confirm": True},
@@ -606,6 +619,25 @@ def ids_by_field(resources: Mapping[str, list[str]], brand_id: str) -> dict[str,
     return ids
 
 
+async def learning(test_db: DbHandles, org_id: str) -> None:
+    """A proposed learning record of B's launch decision, stored directly: through the API
+    it needs an accepted analysis or an evaluated decision (post numbers on a demo
+    organization, or a settled twin sync), which ``mos.learnings`` tests walk."""
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            text(
+                "INSERT INTO learning_record (id, organization_id, brand_id, source_kind, "
+                "ad_decision_id, statement, figures, evidence_refs, classification, "
+                "classification_reason, kpi_key, status, created_by_type, data_realm) "
+                "SELECT gen_random_uuid(), organization_id, brand_id, 'decision_outcome', id, "
+                ":s, '{}'::jsonb, jsonb_build_array('ad_decision:' || id), 'observational', "
+                "'seeded', 'cpc', 'proposed', 'system', 'live' FROM ad_decision "
+                "WHERE organization_id = :o ORDER BY created_at, id LIMIT 1"
+            ),
+            {"o": org_id, "s": f"Seeded learning {MARKER}"},
+        )
+
+
 async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectStore) -> Tenant:
     """B: an owner, a marketer, an approver and a viewer (so creator and reviewer differ),
     with the content chain the schema cannot walk alone, reusing the module tests' own
@@ -614,7 +646,7 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     draft with its launch decision, a reply approved for a thread in a watched community,
     two weeks of Search Console query rows with the trend signals found in them, two
     windows of page numbers with the page refresh proposals found in them, a manual sync
-    run, a saved results report and a started, analysed experiment."""
+    run, a saved results report, a started, analysed experiment and a learning record."""
     t = await team(client, test_db)
     owner_sub = t.subs["owner"]
     master = await approved_master(t)
@@ -714,6 +746,7 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     started = await t.made("owner", "POST", f"/experiments/{experiment['id']}/start", None)
     assert started["decision"] == "allow", started
     await t.made("owner", "POST", f"/experiments/{experiment['id']}/analyses", None)
+    await learning(test_db, t.org)
 
     manual = await data_source(client, t.base, t.subs["owner"])
     synced = await upload(client, t.base, t.subs["owner"], manual["id"], [obs("clicks", 10)])

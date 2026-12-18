@@ -43,6 +43,7 @@ from mos.api.ingest_routes import router as ingest_router
 from mos.api.integration_routes import router as integration_router
 from mos.api.knowledge_routes import router as knowledge_router
 from mos.api.language_routes import router as language_router
+from mos.api.learning_routes import router as learning_router
 from mos.api.loyalty_routes import router as loyalty_router
 from mos.api.marketing_review_routes import router as marketing_review_router
 from mos.api.master_content_routes import router as master_content_router
@@ -59,6 +60,7 @@ from mos.api.publishing_routes import router as publishing_router
 from mos.api.qa_routes import router as qa_router
 from mos.api.recovery_routes import router as recovery_router
 from mos.api.referral_routes import router as referral_router
+from mos.api.report_routes import router as report_router
 from mos.api.research_routes import router as research_router
 from mos.api.role_routes import router as role_router
 from mos.api.routes import router as api_router
@@ -194,12 +196,14 @@ def create_app(
     app.include_router(scheduled_task_router)
     app.include_router(assistant_router)
     app.include_router(spend_check_router)
+    app.include_router(report_router)
     app.include_router(anomaly_router)
     app.include_router(fatigue_router)
     app.include_router(commerce_router)
     app.include_router(ingest_router)
     app.include_router(optimization_router)
     app.include_router(experiment_router)
+    app.include_router(learning_router)
     app.include_router(customer_group_router)
     app.include_router(referral_router)
     app.include_router(loyalty_router)

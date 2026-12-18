@@ -27,6 +27,7 @@ from mos.iam import models as iam_models
 from mos.integrations import models as integrations_models
 from mos.knowledge import models as knowledge_models
 from mos.languages import models as languages_models
+from mos.learnings import models as learnings_models
 from mos.marketing_review import models as marketing_review_models
 from mos.measurement import models as measurement_models
 from mos.model_gateway import models as model_gateway_models
@@ -37,6 +38,7 @@ from mos.outbox import models as outbox_models
 from mos.planning import models as planning_models
 from mos.publishing import models as publishing_models
 from mos.recovery import models as recovery_models
+from mos.reports import models as reports_models
 from mos.research import models as research_models
 from mos.scheduled_tasks import models as scheduled_tasks_models
 from mos.tenancy import models as tenancy_models
@@ -74,6 +76,7 @@ __all__ = [
     "integrations_models",
     "knowledge_models",
     "languages_models",
+    "learnings_models",
     "marketing_review_models",
     "measurement_models",
     "model_gateway_models",
@@ -84,6 +87,7 @@ __all__ = [
     "planning_models",
     "publishing_models",
     "recovery_models",
+    "reports_models",
     "research_models",
     "scheduled_tasks_models",
     "tenancy_models",

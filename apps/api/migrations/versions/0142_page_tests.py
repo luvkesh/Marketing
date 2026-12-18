@@ -5,7 +5,7 @@ brand's site against variants drafted as site changes with the original as their
 address.
 
 Revision ID: 0142
-Revises: 0116
+Revises: 0121
 """
 
 import sqlalchemy as sa
@@ -15,7 +15,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0142"
-down_revision = "0116"
+down_revision = "0121"
 branch_labels = None
 depends_on = None
 

@@ -5,7 +5,7 @@ brand's scored leads to its HubSpot or Zoho CRM, sent as ``integration.crm_sync`
 Action Gateway, and each contact's outcome. No address is stored here.
 
 Revision ID: 0144
-Revises: 0118
+Revises: 0143
 """
 
 import sqlalchemy as sa
@@ -14,7 +14,7 @@ from alembic import op
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0144"
-down_revision = "0118"
+down_revision = "0143"
 branch_labels = None
 depends_on = None
 

@@ -4,7 +4,7 @@
 brand plans around, starter dates included, each changeable and removable by a person.
 
 Revision ID: 0145
-Revises: 0118
+Revises: 0144
 """
 
 import sqlalchemy as sa
@@ -14,7 +14,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0145"
-down_revision = "0118"
+down_revision = "0144"
 branch_labels = None
 depends_on = None
 

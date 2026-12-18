@@ -5,7 +5,7 @@ counts read from the platform and a fit scored in code, and messages drafted for
 to send from their own account.
 
 Revision ID: 0143
-Revises: 0117
+Revises: 0142
 """
 
 import sqlalchemy as sa
@@ -15,7 +15,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0143"
-down_revision = "0117"
+down_revision = "0142"
 branch_labels = None
 depends_on = None
 

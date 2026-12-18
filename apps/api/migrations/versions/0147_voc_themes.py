@@ -3,7 +3,7 @@
 ``voc_theme`` (growth backlog G.8.1): the themes a brand counts what customers wrote by.
 
 Revision ID: 0147
-Revises: 0121
+Revises: 0146
 """
 
 import sqlalchemy as sa
@@ -13,7 +13,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0147"
-down_revision = "0121"
+down_revision = "0146"
 branch_labels = None
 depends_on = None
 

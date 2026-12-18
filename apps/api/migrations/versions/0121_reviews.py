@@ -5,7 +5,7 @@ listing and apps read by a connected account's sync, with flags set in code, and
 brand's replies sent as ``community.review_reply`` through the Action Gateway.
 
 Revision ID: 0121
-Revises: 0120
+Revises: 0183
 """
 
 import sqlalchemy as sa
@@ -15,7 +15,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0121"
-down_revision = "0120"
+down_revision = "0183"
 branch_labels = None
 depends_on = None
 

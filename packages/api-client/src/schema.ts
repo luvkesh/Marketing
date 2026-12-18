@@ -3864,6 +3864,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/learnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Learnings
+         * @description Newest first.
+         */
+        get: operations["list_learnings_api_v1_orgs__org_id__brands__brand_id__learnings_get"];
+        put?: never;
+        /**
+         * Propose Learning
+         * @description Propose the finding of one source; its statement is written in code. 409
+         *     ``not_accepted``, ``nothing_learned`` (inconclusive or stopped early), ``not_observed``,
+         *     ``outcome_unavailable`` or ``already_proposed``.
+         */
+        post: operations["propose_learning_api_v1_orgs__org_id__brands__brand_id__learnings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/learnings/{learning_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Learning */
+        get: operations["get_learning_api_v1_orgs__org_id__brands__brand_id__learnings__learning_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/learnings/{learning_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept Learning
+         * @description 403 ``creator_cannot_review`` for its creator; 409 ``not_proposed``.
+         */
+        post: operations["accept_learning_api_v1_orgs__org_id__brands__brand_id__learnings__learning_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/learnings/{learning_id}/promote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Promote Learning
+         * @description Write an accepted learning into the brand's confirmed facts (key ``learning.<id>``).
+         *     409 ``not_accepted``, ``already_promoted``, ``not_causal`` or ``realm_mismatch``.
+         */
+        post: operations["promote_learning_api_v1_orgs__org_id__brands__brand_id__learnings__learning_id__promote_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/learnings/{learning_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reject Learning
+         * @description A rejection needs a note (422). 403 ``creator_cannot_review``; 409 ``not_proposed``.
+         */
+        post: operations["reject_learning_api_v1_orgs__org_id__brands__brand_id__learnings__learning_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/loyalty-programme": {
         parameters: {
             query?: never;
@@ -15338,6 +15442,108 @@ export interface components {
             /** Width */
             width: number;
         };
+        /** LearningIn */
+        LearningIn: {
+            /**
+             * Source
+             * @description experiment_analysis (accepted), ad_decision or optimization_decision (evaluated, with a known outcome).
+             * @enum {string}
+             */
+            source: "experiment_analysis" | "ad_decision" | "optimization_decision";
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+        };
+        /** LearningOut */
+        LearningOut: {
+            /** Ad Decision Id */
+            ad_decision_id: string | null;
+            /**
+             * Classification
+             * @description causal only from an accepted randomized test; otherwise seen together, not proven to cause.
+             * @enum {string}
+             */
+            classification: "causal" | "observational";
+            /** Classification Reason */
+            classification_reason: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+            /**
+             * Created By Type
+             * @enum {string}
+             */
+            created_by_type: "user" | "agent" | "system";
+            /** Data Realm */
+            data_realm: string;
+            /** Evidence Refs */
+            evidence_refs: string[];
+            /** Experiment Analysis Id */
+            experiment_analysis_id: string | null;
+            /**
+             * Fact Key
+             * @description The confirmed fact it was promoted to.
+             */
+            fact_key: string | null;
+            /**
+             * Figures
+             * @description The numbers the statement quotes, as decimal strings from the source rows.
+             */
+            figures: {
+                [key: string]: unknown;
+            };
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kpi Key */
+            kpi_key: string;
+            /**
+             * Meaning
+             * @description The classification in plain words.
+             */
+            meaning: string;
+            /** Optimization Decision Id */
+            optimization_decision_id: string | null;
+            /** Promoted At */
+            promoted_at: string | null;
+            /** Promoted By */
+            promoted_by: string | null;
+            /** Review Note */
+            review_note: string | null;
+            /** Reviewed At */
+            reviewed_at: string | null;
+            /** Reviewed By */
+            reviewed_by: string | null;
+            scope: components["schemas"]["ScopeOut"];
+            /**
+             * Source Kind
+             * @enum {string}
+             */
+            source_kind: "experiment" | "decision_outcome";
+            /**
+             * Statement
+             * @description Written in code from the source's stored numbers.
+             */
+            statement: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "proposed" | "accepted" | "rejected" | "promoted";
+        };
+        /** LearningReviewIn */
+        LearningReviewIn: {
+            /** Note */
+            note?: string | null;
+        };
         /** LedgerOut */
         LedgerOut: {
             /**
@@ -20505,6 +20711,23 @@ export interface components {
              * @default []
              */
             departments: string[];
+        };
+        /** ScopeOut */
+        ScopeOut: {
+            /** Audience */
+            audience: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Channel
+             * @description None: not one channel.
+             */
+            channel: string | null;
+            /**
+             * Format
+             * @description None: not one format.
+             */
+            format: string | null;
         };
         /** SearchHit */
         SearchHit: {
@@ -33079,6 +33302,217 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BrandLanguagesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_learnings_api_v1_orgs__org_id__brands__brand_id__learnings_get: {
+        parameters: {
+            query?: {
+                /** @description Only this status. */
+                status?: ("proposed" | "accepted" | "rejected" | "promoted") | null;
+            };
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    propose_learning_api_v1_orgs__org_id__brands__brand_id__learnings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LearningIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_learning_api_v1_orgs__org_id__brands__brand_id__learnings__learning_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                learning_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_learning_api_v1_orgs__org_id__brands__brand_id__learnings__learning_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                learning_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LearningReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    promote_learning_api_v1_orgs__org_id__brands__brand_id__learnings__learning_id__promote_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                learning_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_learning_api_v1_orgs__org_id__brands__brand_id__learnings__learning_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                learning_id: string;
+                brand_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LearningReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningOut"];
                 };
             };
             /** @description Validation Error */

@@ -18569,6 +18569,286 @@
         "title": "Layout",
         "type": "object"
       },
+      "LearningIn": {
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "description": "experiment_analysis (accepted), ad_decision or optimization_decision (evaluated, with a known outcome).",
+            "enum": [
+              "experiment_analysis",
+              "ad_decision",
+              "optimization_decision"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "source_id": {
+            "format": "uuid",
+            "title": "Source Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "source_id"
+        ],
+        "title": "LearningIn",
+        "type": "object"
+      },
+      "LearningOut": {
+        "properties": {
+          "ad_decision_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ad Decision Id"
+          },
+          "classification": {
+            "description": "causal only from an accepted randomized test; otherwise seen together, not proven to cause.",
+            "enum": [
+              "causal",
+              "observational"
+            ],
+            "title": "Classification",
+            "type": "string"
+          },
+          "classification_reason": {
+            "title": "Classification Reason",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "created_by_type": {
+            "enum": [
+              "user",
+              "agent",
+              "system"
+            ],
+            "title": "Created By Type",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "evidence_refs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Refs",
+            "type": "array"
+          },
+          "experiment_analysis_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Experiment Analysis Id"
+          },
+          "fact_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The confirmed fact it was promoted to.",
+            "title": "Fact Key"
+          },
+          "figures": {
+            "additionalProperties": true,
+            "description": "The numbers the statement quotes, as decimal strings from the source rows.",
+            "title": "Figures",
+            "type": "object"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kpi_key": {
+            "title": "Kpi Key",
+            "type": "string"
+          },
+          "meaning": {
+            "description": "The classification in plain words.",
+            "title": "Meaning",
+            "type": "string"
+          },
+          "optimization_decision_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Optimization Decision Id"
+          },
+          "promoted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Promoted At"
+          },
+          "promoted_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Promoted By"
+          },
+          "review_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Note"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/ScopeOut"
+          },
+          "source_kind": {
+            "enum": [
+              "experiment",
+              "decision_outcome"
+            ],
+            "title": "Source Kind",
+            "type": "string"
+          },
+          "statement": {
+            "description": "Written in code from the source's stored numbers.",
+            "title": "Statement",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "accepted",
+              "rejected",
+              "promoted"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source_kind",
+          "experiment_analysis_id",
+          "ad_decision_id",
+          "optimization_decision_id",
+          "statement",
+          "figures",
+          "evidence_refs",
+          "classification",
+          "classification_reason",
+          "meaning",
+          "scope",
+          "kpi_key",
+          "status",
+          "created_by_type",
+          "created_by",
+          "reviewed_by",
+          "reviewed_at",
+          "review_note",
+          "promoted_by",
+          "promoted_at",
+          "fact_key",
+          "created_at",
+          "data_realm"
+        ],
+        "title": "LearningOut",
+        "type": "object"
+      },
+      "LearningReviewIn": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "title": "LearningReviewIn",
+        "type": "object"
+      },
       "LedgerOut": {
         "properties": {
           "ids_sha256": {
@@ -31609,6 +31889,53 @@
           }
         },
         "title": "Scope",
+        "type": "object"
+      },
+      "ScopeOut": {
+        "properties": {
+          "audience": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audience"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None: not one channel.",
+            "title": "Channel"
+          },
+          "format": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None: not one format.",
+            "title": "Format"
+          }
+        },
+        "required": [
+          "channel",
+          "format",
+          "audience"
+        ],
+        "title": "ScopeOut",
         "type": "object"
       },
       "SearchHit": {
@@ -60437,6 +60764,455 @@
         "summary": "Save Languages",
         "tags": [
           "languages"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/learnings": {
+      "get": {
+        "description": "Newest first.",
+        "operationId": "list_learnings_api_v1_orgs__org_id__brands__brand_id__learnings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only this status.",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "proposed",
+                    "accepted",
+                    "rejected",
+                    "promoted"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only this status.",
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LearningOut"
+                  },
+                  "title": "Response List Learnings Api V1 Orgs  Org Id  Brands  Brand Id  Learnings Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Learnings",
+        "tags": [
+          "learnings"
+        ]
+      },
+      "post": {
+        "description": "Propose the finding of one source; its statement is written in code. 409\n``not_accepted``, ``nothing_learned`` (inconclusive or stopped early), ``not_observed``,\n``outcome_unavailable`` or ``already_proposed``.",
+        "operationId": "propose_learning_api_v1_orgs__org_id__brands__brand_id__learnings_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LearningIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Propose Learning",
+        "tags": [
+          "learnings"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/learnings/{learning_id}": {
+      "get": {
+        "operationId": "get_learning_api_v1_orgs__org_id__brands__brand_id__learnings__learning_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "learning_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Learning Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Learning",
+        "tags": [
+          "learnings"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/learnings/{learning_id}/accept": {
+      "post": {
+        "description": "403 ``creator_cannot_review`` for its creator; 409 ``not_proposed``.",
+        "operationId": "accept_learning_api_v1_orgs__org_id__brands__brand_id__learnings__learning_id__accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "learning_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Learning Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LearningReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Accept Learning",
+        "tags": [
+          "learnings"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/learnings/{learning_id}/promote": {
+      "post": {
+        "description": "Write an accepted learning into the brand's confirmed facts (key ``learning.<id>``).\n409 ``not_accepted``, ``already_promoted``, ``not_causal`` or ``realm_mismatch``.",
+        "operationId": "promote_learning_api_v1_orgs__org_id__brands__brand_id__learnings__learning_id__promote_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "learning_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Learning Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Promote Learning",
+        "tags": [
+          "learnings"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/learnings/{learning_id}/reject": {
+      "post": {
+        "description": "A rejection needs a note (422). 403 ``creator_cannot_review``; 409 ``not_proposed``.",
+        "operationId": "reject_learning_api_v1_orgs__org_id__brands__brand_id__learnings__learning_id__reject_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "learning_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Learning Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LearningReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reject Learning",
+        "tags": [
+          "learnings"
         ]
       }
     },

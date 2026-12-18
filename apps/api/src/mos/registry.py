@@ -27,6 +27,7 @@ from mos.iam import models as iam_models
 from mos.integrations import models as integrations_models
 from mos.knowledge import models as knowledge_models
 from mos.languages import models as languages_models
+from mos.learnings import models as learnings_models
 from mos.marketing_review import models as marketing_review_models
 from mos.measurement import models as measurement_models
 from mos.model_gateway import models as model_gateway_models
@@ -74,6 +75,7 @@ __all__ = [
     "integrations_models",
     "knowledge_models",
     "languages_models",
+    "learnings_models",
     "marketing_review_models",
     "measurement_models",
     "model_gateway_models",

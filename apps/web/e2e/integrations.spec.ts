@@ -47,10 +47,10 @@ test("integrations: connect a simulated account, sync demo numbers, handle expir
     "Simulated Google Business reviews",
     "Simulated Google Play reviews",
     "Simulated App Store reviews",
-    "Simulated Reddit",
-    "Simulated Discord",
     "Simulated HubSpot",
     "Simulated Zoho CRM",
+    "Simulated Reddit",
+    "Simulated Discord",
   ]);
 
   await page.getByLabel("Display name").fill("Demo page");

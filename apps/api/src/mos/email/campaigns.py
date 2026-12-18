@@ -43,6 +43,7 @@ from mos.creative.models import ChannelAdaptation
 from mos.email.models import (
     FORMATS,
     IN_FLIGHT,
+    MAX_CONTACT_IDS,
     MAX_RECIPIENTS,
     MAX_TAGS,
     MESSAGE_STATUSES,
@@ -76,6 +77,8 @@ class CampaignIn:
     from_name: str | None = None
     reply_to: str | None = None
     audience_tags: list[str] = field(default_factory=list)
+    # Only these contacts (a send planned for named people, mos.recovery); never from a person.
+    contact_ids: list[UUID] | None = None
 
 
 @dataclass(frozen=True)
@@ -150,6 +153,17 @@ def _tags(values: list[str]) -> list[str]:
     return tags
 
 
+def _named(ids: list[UUID] | None) -> list[UUID] | None:
+    if ids is None:
+        return None
+    unique = sorted(set(ids))
+    if not 1 <= len(unique) <= MAX_CONTACT_IDS:
+        raise ProblemError(
+            422, "validation_failed", f"a send to named contacts names 1 to {MAX_CONTACT_IDS}"
+        )
+    return unique
+
+
 def _text(value: str, limit: int, what: str) -> str:
     text = " ".join(value.split())
     if not text or len(text) > limit:
@@ -216,6 +230,7 @@ async def create(
         from_address=f"{local}@{domain.domain}",
         reply_to=reply_to,
         audience_tags=_tags(body.audience_tags),
+        contact_ids=_named(body.contact_ids),
         content_hash=content_hash(content_of(adaptation)),
         status="draft",
         created_by=user,
@@ -267,7 +282,12 @@ async def counts(session: AsyncSession, campaign_id: UUID) -> dict[str, int]:
 async def audience(session: AsyncSession, row: EmailCampaign) -> list[UUID]:
     """The contacts the campaign would go to now."""
     return await contacts.reachable_ids(
-        session, row.brand_id, "email", row.audience_tags, realm=row.data_realm
+        session,
+        row.brand_id,
+        "email",
+        row.audience_tags,
+        realm=row.data_realm,
+        only=row.contact_ids,
     )
 
 

@@ -36,6 +36,7 @@ import { AssistantDrawer } from "@/components/assistant-drawer";
 import { CommandPalette } from "@/components/command-palette";
 import { SidebarNav } from "@/components/sidebar-nav";
 import { THEME_ICONS, useTheme, type ThemeLabels } from "@/components/theme-picker";
+import { VoiceGuide } from "@/components/voice-guide";
 import type { NavGroup, NavItem } from "@/lib/nav";
 import { compactSnapshot, serverSnapshot, setCompact, subscribe } from "@/lib/nav-state";
 import { setTheme, THEMES, type Theme } from "@/lib/preferences";
@@ -55,8 +56,8 @@ export function waitingLabel(count: number | null): string | null {
  * The app's frame (docs/UI_UX_DESIGN_SYSTEM.md §3): a sidebar with the brand and its
  * pages, which narrows to icons on request and becomes a slide-in panel on small
  * screens, and a top bar with search, the assistant ("Ask"), the pause status, what waits for
- * approval and the person's account menu (with the light, dark or auto theme). Pause status and
- * approvals stay visible on every page.
+ * approval, the voice guide switch and the person's account menu (with the light, dark or auto
+ * theme). Pause status and approvals stay visible on every page.
  */
 export function AppShell({
   base,
@@ -199,6 +200,7 @@ export function AppShell({
             </div>
             <div className="ml-auto flex items-center gap-1.5">
               <AssistantDrawer base={base} demo={demo} />
+              <VoiceGuide base={base} />
               <Link
                 href={`${base}/pauses`}
                 aria-label={`Pause status: ${pause.label}`}

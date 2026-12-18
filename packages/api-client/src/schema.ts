@@ -17711,6 +17711,8 @@ export interface components {
              * Format: date-time
              */
             due_at: string;
+            /** Email Campaign Id */
+            email_campaign_id: string | null;
             /**
              * Id
              * Format: uuid
@@ -17730,6 +17732,8 @@ export interface components {
             status: "planned" | "skipped" | "cancelled" | "sending" | "sent" | "failed";
             /** Step */
             step: number;
+            /** Whatsapp Broadcast Id */
+            whatsapp_broadcast_id: string | null;
         };
         /** RecoveryRuleOut */
         RecoveryRuleOut: {
@@ -17744,6 +17748,11 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /**
+             * Paused Reason
+             * @description Why sending paused it: the person who turned it on lost what it needs.
+             */
+            paused_reason: string | null;
             /**
              * Quiet End
              * Format: time
@@ -20886,6 +20895,11 @@ export interface components {
         /** StepIn */
         StepIn: {
             /**
+             * Account Id
+             * @description Email: the provider account.
+             */
+            account_id?: string | null;
+            /**
              * Adaptation Id
              * @description Email: the adaptation.
              */
@@ -20898,6 +20912,13 @@ export interface components {
             /** Delay Minutes */
             delay_minutes: number;
             /**
+             * From Local
+             * @description Email: the sender, before the @ of the account's sending domain.
+             */
+            from_local?: string | null;
+            /** From Name */
+            from_name?: string | null;
+            /**
              * Template Id
              * @description WhatsApp: the template.
              */
@@ -20905,6 +20926,8 @@ export interface components {
         };
         /** StepOut */
         StepOut: {
+            /** Account Id */
+            account_id?: string | null;
             /** Adaptation Id */
             adaptation_id: string | null;
             /**
@@ -20914,6 +20937,10 @@ export interface components {
             channel: "whatsapp" | "email";
             /** Delay Minutes */
             delay_minutes: number;
+            /** From Local */
+            from_local?: string | null;
+            /** From Name */
+            from_name?: string | null;
             /** Template Id */
             template_id: string | null;
         };

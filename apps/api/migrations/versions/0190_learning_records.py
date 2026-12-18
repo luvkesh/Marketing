@@ -7,8 +7,8 @@ the check refuses it otherwise), its scope (channel, format, audience) and its r
 promotion into a confirmed business fact. A reviewer is never its creator (check). One
 record per source (partial unique indexes). Expand only.
 
-Revision ID: 0148
-Revises: 0128
+Revision ID: 0190
+Revises: 0183
 """
 
 import sqlalchemy as sa
@@ -17,8 +17,8 @@ from sqlalchemy.dialects import postgresql
 
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
-revision = "0148"
-down_revision = "0128"
+revision = "0190"
+down_revision = "0183"
 branch_labels = None
 depends_on = None
 

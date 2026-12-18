@@ -89,6 +89,8 @@ from mos.agents.contracts import (
     KeywordClusters,
     KeywordRequest,
     MasterCopy,
+    MediaDecisionProposals,
+    MediaReviewRequest,
     MonthlyPlan,
     MonthlyPlanRequest,
     OpportunityCandidates,
@@ -729,6 +731,59 @@ def _seo(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issu
     return issues
 
 
+def _media(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
+    """Proposals for campaigns given, of kinds their state allows, resting only on what was
+    given or read; budget changes past the routine limit are flagged."""
+    assert isinstance(output, MediaDecisionProposals)  # noqa: S101 (registered for this contract)
+    assert isinstance(given, MediaReviewRequest)  # noqa: S101
+    campaigns = {c.ref: c for c in given.campaigns}
+    issues = _links(
+        [p.campaign_ref for p in output.proposals],
+        set(campaigns),
+        "proposals",
+        "unknown_campaign",
+        "duplicate_campaign",
+    )
+    known = set(campaigns) | {f"kpi:{k}" for c in given.campaigns for k in c.kpis} | read
+    answered: set[str] = set()
+    for i, proposal in enumerate(output.proposals):
+        at = f"proposals[{i}]"
+        c = campaigns.get(proposal.campaign_ref)
+        if c is None or proposal.campaign_ref in answered:
+            continue  # reported above
+        answered.add(proposal.campaign_ref)
+        kind = proposal.kind
+        if kind == "pause" and c.status != "active":
+            issues.append(Issue("kind_not_allowed", "block", f"{at}.kind", "not active"))
+        elif kind == "resume" and c.status != "paused":
+            issues.append(Issue("kind_not_allowed", "block", f"{at}.kind", "not paused"))
+        elif kind == "budget_change" and c.learning:
+            issues.append(Issue("learning_period", "block", f"{at}.kind", "the platform learns"))
+        if kind != "pause" and c.last_day < c.today:
+            issues.append(Issue("campaign_ended", "block", f"{at}.kind", c.last_day.isoformat()))
+        new = proposal.budget_minor
+        if kind == "budget_change":
+            if new is None:
+                issues.append(Issue("budget_missing", "block", f"{at}.budget_minor", kind))
+            elif new == c.budget_minor:
+                issues.append(Issue("budget_unchanged", "block", f"{at}.budget_minor", str(new)))
+            else:
+                size = -(-abs(new - c.budget_minor) * 100 // c.budget_minor)
+                if size > given.max_change_percent:
+                    detail = f"{size}% > {given.max_change_percent}%"
+                    issues.append(Issue("over_change_limit", "flag", f"{at}.budget_minor", detail))
+        elif new is not None:
+            issues.append(Issue("budget_not_allowed", "block", f"{at}.budget_minor", kind))
+        for j, ref in enumerate(proposal.data_refs):
+            if ref not in known:
+                issues.append(Issue("ref_not_read", "block", f"{at}.data_refs[{j}]", ref))
+        kpi = proposal.expected_outcome.kpi_key
+        if kpi not in c.kpis:
+            where = f"{at}.expected_outcome.kpi_key"
+            issues.append(Issue("kpi_not_measurable", "block", where, kpi))
+    return issues
+
+
 def _external_reply(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
     """A reply says it is the brand, fits the platform, has no link where the community
     allows none, cites only the claims given, and has a figure only from a claim it cites.
@@ -772,6 +827,7 @@ CHECKS: Final[dict[str, Check]] = {
     "creative.adaptations@1": _adaptations,
     "community.triage@1": _triage,
     "website.seo_proposals@1": _seo,
+    "paid_media.decision_proposals@1": _media,
     "community.external_reply@1": _external_reply,
 }
 

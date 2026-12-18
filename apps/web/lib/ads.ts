@@ -2,8 +2,9 @@
  * Paid campaigns (backlog 7.4.1 to 7.4.5): drafted from approved creative on one of the
  * brand's ad accounts, launched through the Action Gateway with the most they can cost
  * held in every budget around them, and changed by decisions (pause, resume, a new
- * budget). Every launch and decision says why, on what data and what it expects of a
- * KPI by when; once its days are over, what happened is filled in from measurement.
+ * budget, new creative for the ad, a new audience). Every launch and decision says why, on
+ * what data and what it expects of a KPI by when; once its days are over, what happened is
+ * filled in from measurement.
  */
 import type { Schemas } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
@@ -16,6 +17,19 @@ export type AdCampaign = Schemas["AdCampaignOut"];
 export type AdDecision = Schemas["AdDecisionOut"];
 export type AdSpend = Schemas["AdSpendOut"];
 export type SpendCheck = Schemas["SpendCheckOut"];
+export type AdGroup = Schemas["AdGroupOut"];
+export type Advertisement = Schemas["AdvertisementOut"];
+type AudienceIn = Schemas["mos__ads__campaigns__AudienceIn"];
+
+/** Who an ad group reaches, as the API keeps it (the product's own shape). */
+export interface Audience {
+  locations?: string[];
+  age_min?: number;
+  age_max?: number;
+  genders?: string[];
+  languages?: string[];
+  interests?: { id: string; name?: string }[];
+}
 export type DraftBody = Schemas["mos__ads__campaigns__CampaignIn"];
 export type DecisionBody = Schemas["DecisionChangeIn"];
 type Outcome = Schemas["OutcomeIn"];
@@ -54,8 +68,8 @@ export const DECISION_KIND: Record<string, string> = {
   pause: "Pause",
   resume: "Resume",
   budget_change: "Budget change",
-  creative_swap: "Creative change",
-  audience_change: "Audience change",
+  creative_swap: "Change the creative",
+  audience_change: "Change who sees it",
 };
 
 export const DECISION_STATUS: Record<string, { label: string; tone: Tone }> = {
@@ -162,6 +176,16 @@ export function decisionBody(form: FormData, currency: string): DecisionBody | {
     if (minor === null || minor <= 0) return { error: `Write the new budget as an amount in ${currency}, such as 2500.` };
     body.budget_minor = minor;
   }
+  if (kind === "creative_swap") {
+    const adaptation = text(form, "adaptation_id");
+    if (!adaptation) return { error: "Choose the approved creative the new ad shows." };
+    body.adaptation_id = adaptation;
+  }
+  if (kind === "audience_change") {
+    const audience = audienceOf(form, "aud_");
+    if (audience.locations.length === 0) return { error: "Name at least one country, such as IN." };
+    body.audience = audience;
+  }
   return body;
 }
 
@@ -173,6 +197,7 @@ export function draftBody(form: FormData): DraftBody | { error: string } {
   const launch = decisionOf(form, "launch_");
   if ("error" in launch) return launch;
   const objective = text(form, "objective").trim();
+  const destination = text(form, "destination_url").trim();
   return {
     integration_account_id: text(form, "integration_account_id"),
     adaptation_id: text(form, "adaptation_id"),
@@ -180,12 +205,8 @@ export function draftBody(form: FormData): DraftBody | { error: string } {
     ...(objective ? { objective } : {}),
     hypothesis: text(form, "hypothesis"),
     kpi_key: text(form, "kpi_key").trim(),
-    audience: {
-      locations: refsOf(text(form, "locations")),
-      age_min: Number(text(form, "age_min") || 18),
-      age_max: Number(text(form, "age_max") || 65),
-      languages: refsOf(text(form, "languages")),
-    },
+    audience: audienceOf(form),
+    ...(destination ? { destination_url: destination } : {}),
     budget_kind: text(form, "budget_kind") === "lifetime" ? "lifetime" : "daily",
     budget_minor: minor,
     currency,
@@ -195,11 +216,155 @@ export function draftBody(form: FormData): DraftBody | { error: string } {
   };
 }
 
-/** The decisions a campaign can take now, by its status. */
-export function decisionKinds(status: AdCampaign["status"], learning: boolean): DecisionBody["kind"][] {
-  if (status === "active") return learning ? ["pause"] : ["pause", "budget_change"];
-  if (status === "paused") return learning ? ["resume"] : ["resume", "budget_change"];
-  return [];
+/**
+ * The decisions a campaign can take now, by its status: while the platform learns only a
+ * pause or a resume; after it, a new budget, and new creative or a new audience where the
+ * product made the campaign's ad (``ad``) or ad group (``group``).
+ */
+export function decisionKinds(
+  status: AdCampaign["status"],
+  learning: boolean,
+  made: { group?: boolean; ad?: boolean } = {},
+): DecisionBody["kind"][] {
+  const turn = status === "active" ? "pause" : status === "paused" ? "resume" : null;
+  if (turn === null) return [];
+  if (learning) return [turn];
+  const out: DecisionBody["kind"][] = [turn, "budget_change"];
+  if (made.ad) out.push("creative_swap");
+  if (made.group) out.push("audience_change");
+  return out;
+}
+
+/**
+ * Why a decision on the ad or its audience is not offered now, in plain words (empty when
+ * both are). ``until`` is the end of the learning period, already formatted.
+ */
+export function notOffered(
+  status: AdCampaign["status"],
+  learningUntil: string | null,
+  made: { group?: boolean; ad?: boolean },
+): string[] {
+  if (status !== "active" && status !== "paused") return [];
+  if (learningUntil !== null) {
+    return [`The creative and who sees it can change once the platform has learned, after ${learningUntil}.`];
+  }
+  const out: string[] = [];
+  if (!made.group) out.push("Who sees it can't be changed here: no ad group was made here for this campaign.");
+  else if (!made.ad) out.push("The creative can't be changed here: no ad was made here for this campaign.");
+  return out;
+}
+
+/** The platform's own words for an ad group and its audience, shown on hover. */
+export function platformTerms(platform: string | undefined): { group: string; audience: string } {
+  if (platform?.includes("google")) {
+    return { group: "Google Ads calls this an ad group.", audience: "Google Ads calls this the ad group's targeting (its criteria)." };
+  }
+  if (platform?.includes("meta")) {
+    return { group: "Meta calls this an ad set.", audience: "Meta calls this the ad set's targeting." };
+  }
+  return {
+    group: "Meta calls this an ad set; Google Ads calls it an ad group.",
+    audience: "The platforms call this targeting.",
+  };
+}
+
+type Creative = { channel: string; format: string; copy: Record<string, string | string[]> };
+
+/**
+ * What a decision changes, in words: a new budget, the new creative against the one it
+ * replaced, or the new audience against the one before. ``creatives`` names creative by id.
+ */
+export function changeLine(d: Pick<AdDecision, "kind" | "change">, currency: string, creatives: Map<string, Creative> = new Map()): string | null {
+  const ch = d.change as {
+    previous_minor?: number;
+    budget_minor?: number;
+    budget_kind?: string;
+    adaptation_id?: string;
+    previous_adaptation_id?: string;
+    audience?: Audience;
+    previous?: Audience;
+  };
+  if (d.kind === "budget_change") {
+    if (typeof ch.budget_minor !== "number") return null;
+    const unit = ch.budget_kind === "daily" ? " a day" : " in total";
+    const from = typeof ch.previous_minor === "number" ? `${formatMinor(ch.previous_minor, currency)} to ` : "";
+    return `${from}${formatMinor(ch.budget_minor, currency)}${unit}`;
+  }
+  if (d.kind === "creative_swap") {
+    const name = (id: string | undefined) => {
+      const c = id ? creatives.get(id) : undefined;
+      return c ? creativeLabel(c) : "other approved creative";
+    };
+    const was = ch.previous_adaptation_id ? ` (was ${name(ch.previous_adaptation_id)})` : "";
+    return `A new ad shows ${name(ch.adaptation_id)}${was}`;
+  }
+  if (d.kind === "audience_change" && ch.audience) {
+    return `Now reaches ${audienceLine(ch.audience)}${ch.previous ? ` (was ${audienceLine(ch.previous)})` : ""}`;
+  }
+  return null;
+}
+
+const GENDER_WORDS: Record<string, string> = { female: "women", male: "men" };
+
+const named = (kind: "region" | "language") => {
+  const names = new Intl.DisplayNames(["en"], { type: kind, fallback: "code" });
+  return (code: string): string => {
+    try {
+      return names.of(code) ?? code;
+    } catch {
+      return code;
+    }
+  };
+};
+const placeName = named("region");
+const languageName = named("language");
+
+/**
+ * Whom an ad group reaches, in plain words: "In India, United Arab Emirates · ages 25 to 44
+ * · women · speaking English, Hindi · interested in Travel".
+ */
+export function audienceLine(raw: Audience | Record<string, unknown> | null | undefined): string {
+  const a = (raw ?? {}) as Audience;
+  const places = (a.locations ?? []).map(placeName).join(", ");
+  const parts = [places ? `In ${places}` : "No places"];
+  const top = a.age_max === 65 || a.age_max === undefined ? "65+" : String(a.age_max);
+  parts.push(`ages ${a.age_min ?? 18} to ${top}`);
+  parts.push(a.genders?.length ? a.genders.map((g) => GENDER_WORDS[g] ?? g).join(" and ") : "everyone");
+  if (a.languages?.length) parts.push(`speaking ${a.languages.map(languageName).join(", ")}`);
+  if (a.interests?.length) parts.push(`interested in ${a.interests.map((i) => i.name || i.id).join(", ")}`);
+  return parts.join(" · ");
+}
+
+/** An audience's interests as a hidden form value, so a change of the rest keeps them. */
+export const interestsValue = (a: Audience | null | undefined): string =>
+  JSON.stringify((a?.interests ?? []).map((i) => ({ id: i.id, name: i.name ?? "" })));
+
+function interestsOf(raw: string): { id: string; name: string }[] {
+  if (!raw.trim()) return [];
+  try {
+    const list: unknown = JSON.parse(raw);
+    if (!Array.isArray(list)) return [];
+    return list.flatMap((i: unknown) => {
+      const o = i as { id?: unknown; name?: unknown };
+      return typeof o?.id === "string" ? [{ id: o.id, name: typeof o.name === "string" ? o.name : "" }] : [];
+    });
+  } catch {
+    return [];
+  }
+}
+
+/** The audience fields of a form (``prefix`` names them), in the API's shape. */
+export function audienceOf(form: FormData, prefix = ""): AudienceIn {
+  const gender = text(form, `${prefix}genders`);
+  const interests = interestsOf(text(form, `${prefix}interests`));
+  return {
+    locations: refsOf(text(form, `${prefix}locations`)),
+    age_min: Number(text(form, `${prefix}age_min`) || 18),
+    age_max: Number(text(form, `${prefix}age_max`) || 65),
+    genders: gender === "female" || gender === "male" ? [gender] : [],
+    languages: refsOf(text(form, `${prefix}languages`)),
+    ...(interests.length ? { interests } : {}),
+  };
 }
 
 /** Whether the platform still learns (only a pause or a resume until then). */

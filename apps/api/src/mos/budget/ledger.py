@@ -33,6 +33,12 @@ says the change ran, it may not have, so the campaign counts the larger of the t
 change still in doubt is never cut by a later one, since it may yet run after it. A
 change that keeps a day of the earlier reservations (a daily budget changed today keeps
 today) must run before ``replaces_from``: committed later, its hold has lapsed.
+
+A committed reservation may be settled (``settle``, 6.6.2 part 3b): lowered to what its
+action is now known to cost at most in its window (a broadcast once Meta reported what it
+charged), and counted at that. Settling only ever lowers, never below zero, and never raises
+a reservation again, not even back to what it held: the room it gave back may already be
+held by another request, so raising it could take a hard budget past its limit.
 """
 
 import itertools
@@ -265,7 +271,7 @@ async def reserved(
             BudgetReservation.seq,
             BudgetReservation.status,
             BudgetReservation.applied_at,
-            BudgetReservation.amount_minor,
+            func.coalesce(BudgetReservation.settled_minor, BudgetReservation.amount_minor),
             BudgetReservation.exposure,
             BudgetReservation.replaces_from,
         )
@@ -556,6 +562,43 @@ async def release(
         .values(status="released", released_at=now or datetime.now(UTC), release_reason=reason)
     )
     return int(getattr(result, "rowcount", 0) or 0)
+
+
+async def of_request_locked(
+    session: AsyncSession, action_request_id: UUID
+) -> list[tuple[BudgetReservation, Budget]]:
+    """A request's reservations, locked, each with its budget (for its time zone)."""
+    rows = await session.execute(
+        select(BudgetReservation, Budget)
+        .join(Budget, Budget.id == BudgetReservation.budget_id)
+        .where(BudgetReservation.action_request_id == action_request_id)
+        .order_by(BudgetReservation.budget_id, BudgetReservation.window_start)
+        .with_for_update(of=BudgetReservation)
+    )
+    return [(r, b) for r, b in rows]
+
+
+def settled_amount(r: BudgetReservation, amount_minor: int) -> int | None:
+    """What ``settle`` would lower ``r`` to: None when it stays as it counts now (not
+    committed, or ``amount_minor`` is not below what it counts)."""
+    if r.status != "committed":
+        return None
+    lowered = max(amount_minor, 0)
+    return lowered if lowered < r.counted_minor else None
+
+
+async def settle(
+    session: AsyncSession, r: BudgetReservation, amount_minor: int, now: datetime | None = None
+) -> bool:
+    """Lower a committed reservation (locked by the caller) to the most its action can still
+    cost in its window; True when it changed. Never raises it: a held reservation (its action
+    has not run), a released one, or an amount not below what it counts changes nothing."""
+    lowered = settled_amount(r, amount_minor)
+    if lowered is None:
+        return False
+    r.settled_minor, r.settled_at = lowered, now or datetime.now(UTC)
+    await session.flush()
+    return True
 
 
 async def link(session: AsyncSession, action_request_id: UUID, campaign_ref: str) -> int:

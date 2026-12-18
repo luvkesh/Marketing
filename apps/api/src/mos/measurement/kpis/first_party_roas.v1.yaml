@@ -1,0 +1,19 @@
+key: first_party_roas
+version: 1
+name: Return on ad spend (first-party attributed)
+category: efficiency
+unit: ratio
+direction: higher_is_better
+formula: first_party_attributed_revenue / ad_spend
+inputs:
+  first_party_attributed_revenue: currency
+  ad_spend: currency
+aggregation: ratio_of_sums
+cross_channel_sum_allowed: true
+classification: calculated
+decimals: 2
+requires_context: [attribution_model, attribution_window]
+notes: >-
+  The brand's own orders (net of refunds) credited by one attribution model to the ad
+  channels that spent, over what those channels spent. Not the platforms' own conversion
+  counts (roas@1 reads those, per platform only), and not incremental revenue.

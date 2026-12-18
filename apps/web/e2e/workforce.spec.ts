@@ -23,7 +23,7 @@ test("workforce: the hierarchy shows each agent's runs, an agent's page its defi
   await expect(page.getByRole("region", { name: "AI CMO" }).getByRole("listitem", { name: "CMO planner" })).toBeVisible();
   const analytics = page.getByRole("region", { name: "Reporting" });
   await expect(analytics.getByRole("listitem", { name: "Data analyst" })).toContainText("No runs");
-  await expect(page.getByRole("region", { name: "Paid ads" })).toContainText("No AI helpers here yet");
+  await expect(page.getByRole("region", { name: "Tests", exact: true })).toContainText("No AI helpers here yet");
 
   expect(runAgentTask(page)).toBe("qa_review");
   await page.reload();

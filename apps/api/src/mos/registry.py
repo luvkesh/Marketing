@@ -5,6 +5,7 @@ from mos.agents import models as agents_models
 from mos.assistant import models as assistant_models
 from mos.audience import models as audience_models
 from mos.audit import models as audit_models
+from mos.billing import models as billing_models
 from mos.brand import models as brand_models
 from mos.budget import models as budget_models
 from mos.budget_planner import models as budget_planner_models
@@ -47,6 +48,7 @@ __all__ = [
     "assistant_models",
     "audience_models",
     "audit_models",
+    "billing_models",
     "brand_models",
     "budget_models",
     "budget_planner_models",

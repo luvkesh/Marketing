@@ -57,6 +57,7 @@ from tests.test_api_measurement import obs, upload
 from tests.test_api_measurement import source as data_source
 from tests.test_calendar import team
 from tests.test_channel_adaptations import adapt, approved_master
+from tests.test_commerce_ingest import Shop
 from tests.test_community_external import approve as approve_reply
 from tests.test_community_external import connect as connect_community
 from tests.test_community_external import drafted as community_draft
@@ -118,6 +119,9 @@ RESOURCE_TABLES: dict[str, str] = {
     "external-replies/": "community_external_reply",
     "competitors/": "competitor",
     "contacts/": "contact",
+    "customer-groups/snapshots/": "customer_group_snapshot",
+    "referral-programmes/": "referral_programme",
+    "checkouts/": "checkout",
     "content-productions/": "content_production",
     "email-campaigns/": "email_campaign",
     "exports/": "data_export",
@@ -726,6 +730,25 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     ran = await client.post(f"{t.base}/scheduled-tasks/{task.json()['id']}/run", headers=owner)
     assert ran.status_code == 201, ran.text
     assert ran.json()["result_ref_type"] == "results_report", ran.text
+
+    # A started checkout, as the brand's systems send it (signed orders API).
+    shop = Shop(client, t.org, t.brand, t.subs["owner"], t.subs["marketer"])
+    checkout_sent = await shop.send(
+        await shop.issue(),
+        "checkouts",
+        {
+            "checkouts": [
+                {
+                    "external_id": "b-checkout",
+                    "started_at": "2026-12-10T10:00:00Z",
+                    "currency": "INR",
+                    "value_minor": 100,
+                    "summary": MARKER,
+                }
+            ]
+        },
+    )
+    assert checkout_sent.status_code == 200, checkout_sent.text
     return Tenant(t.subs["owner"], t.org, t.brand)
 
 

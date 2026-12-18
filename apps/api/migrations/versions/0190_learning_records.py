@@ -8,7 +8,7 @@ promotion into a confirmed business fact. A reviewer is never its creator (check
 record per source (partial unique indexes). Expand only.
 
 Revision ID: 0190
-Revises: 0183
+Revises: 0133
 """
 
 import sqlalchemy as sa
@@ -18,7 +18,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0190"
-down_revision = "0183"
+down_revision = "0133"
 branch_labels = None
 depends_on = None
 

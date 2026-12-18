@@ -4,8 +4,8 @@ Backlog 1.1.4. Two stacks:
 
 | Stack | Applied by | Creates |
 |---|---|---|
-| `bootstrap/` | a person with AWS admin access, once | Terraform state bucket; GitHub OIDC provider; the `mos-staging-github-deploy` role GitHub Actions assumes (no AWS keys stored anywhere) |
-| `staging/` | a person, when infrastructure changes | VPC (2 AZs, 1 NAT), Postgres 16 (RDS, encrypted, TLS-only, 7-day backups), Redis (TLS + auth), uploads bucket (KMS, private, CORS for the web origin only), ECR repositories (immutable tags, scan on push), ECS Fargate services (web, api, clamav) with Service Connect, a public ALB in front of the web app only, Secrets Manager entries, CloudWatch logs, VPC flow logs |
+| `bootstrap/` | a person with AWS admin access, once, from CloudShell | Terraform state bucket; GitHub OIDC provider; the `mos-staging-github-deploy` and `mos-staging-github-infra` roles GitHub Actions assumes (no AWS keys stored anywhere) |
+| `staging/` | the "Apply staging infrastructure" workflow, started by a person | VPC (2 AZs, 1 NAT), Postgres 16 (RDS, encrypted, TLS-only, 7-day backups), Redis (TLS + auth), uploads bucket (KMS, private, CORS for the web origin only), ECR repositories (immutable tags, scan on push), ECS Fargate services (web, api, three worker pools, outbox relay, clamav) with Service Connect, an ACM certificate (unless you bring one), a public ALB in front of the web app only, Secrets Manager entries, CloudWatch logs, VPC flow logs |
 
 The API is not reachable from the internet: the browser talks to the web app, and the web server calls the API inside the VPC (`http://api:8000`).
 
@@ -13,51 +13,66 @@ After setup, every merge to `main` deploys through `.github/workflows/deploy-sta
 
 ## Before you start
 1. **AWS account**: preferably a separate account for this product. Otherwise use a separate VPC in Aertrip's account; this stack creates its own VPC, KMS keys and IAM roles, all prefixed `mos-staging`.
-2. **Domain and certificate**: pick a host name such as `staging.<your-domain>`. Request an ACM certificate for it in **ap-south-1** and validate it through DNS.
+2. **Host name**: pick one such as `app.<your-domain>`. Terraform requests the certificate (or pass `certificate_arn` for one you already have in ap-south-1); you add its DNS validation record and a CNAME at your DNS provider.
 3. **Login provider (OD-06)**: create an application in it.
    - Redirect URI: `https://<host>/auth/callback`
    - Post-logout URI: `https://<host>/`
    - Note the issuer URL and the client id.
    - Access tokens must carry the audience `mos-api`, or set `oidc_audience`.
-4. **Bedrock**: if your account requires it, enable model access for *Cohere Embed Multilingual v3* in ap-south-1.
+4. **Temporal Cloud (OD-09)**: a namespace in AWS ap-south-1 with API-key authentication, and an API key for it. Note the namespace (`<name>.<account>`) and its endpoint (`ap-south-1.aws.api.temporal.io:7233`).
+5. **Claude API**: a workspace-scoped key (`sk-ant-api...`) with credit. Only the agents worker uses it.
+6. **Bedrock**: if your account requires it, enable model access for *Cohere Embed Multilingual v3* in ap-south-1 (and Claude Opus 5.5 for the backup route).
 
-## 1. Bootstrap (once)
+## 1. Bootstrap (once, in AWS CloudShell)
+Open CloudShell in the AWS console (region ap-south-1) and paste:
 ```sh
-terraform -chdir=infra/terraform/bootstrap init
-terraform -chdir=infra/terraform/bootstrap apply -var state_bucket=<globally-unique-name>
+curl -fsSL https://raw.githubusercontent.com/luvkesh/Marketing/main/infra/scripts/bootstrap-cloudshell.sh | bash
 ```
-Keep the two outputs, `state_bucket` and `deploy_role_arn`.
+It applies `bootstrap/` (state bucket, GitHub OIDC provider, a deploy role and an infrastructure role; no AWS keys anywhere) and prints the values for step 2. Running it again changes nothing.
 
-## 2. Staging
-```sh
-cd infra/terraform/staging
-cp backend.hcl.example backend.hcl            # set the state bucket
-cp terraform.tfvars.example terraform.tfvars  # domain, certificate, login provider
-terraform init -backend-config=backend.hcl
-terraform apply
-```
-Then point a CNAME for your host at the `load_balancer_dns_name` output.
+## 2. GitHub environments
+In the repository settings, create two environments:
+
+| Environment | Variables | Secrets |
+|---|---|---|
+| `staging-infra` (add yourself as required reviewer) | `AWS_INFRA_ROLE_ARN`, `TF_STATE_BUCKET` (from step 1), `DOMAIN_NAME`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `TEMPORAL_ADDRESS`, `TEMPORAL_NAMESPACE`; optional `OIDC_AUDIENCE` (default `mos-api`; WorkOS AuthKit tokens carry the client id), `CERTIFICATE_ARN`, `AWS_REGION` | `TEMPORAL_API_KEY`, `ANTHROPIC_API_KEY` |
+| `staging` | `AWS_DEPLOY_ROLE_ARN` (from step 1), `STAGING_URL` = `https://<host>`; optional `AWS_REGION` | none |
+
+## 3. Infrastructure
+Run the **Apply staging infrastructure** workflow (Actions tab) three times:
+1. `step=certificate`: requests the certificate and lists the DNS record to add. Add it.
+2. `step=plan`: shows what will be created (about 150 resources).
+3. `step=apply`: creates everything (about 30 minutes; it waits for the certificate). The summary shows the load balancer's address: point a CNAME for your host at it.
+
+To run Terraform by hand instead: `cp backend.hcl.example backend.hcl`, `cp terraform.tfvars.example terraform.tfvars`, set `TF_VAR_temporal_api_key` and `TF_VAR_anthropic_api_key`, then `terraform init -backend-config=backend.hcl && terraform apply`.
 
 The services start before any image exists. Their tasks keep failing until the first deploy pushes images; that is expected.
 
-## 3. GitHub
-1. In the repository settings, create an environment named `staging`. Optionally add yourself as a required reviewer, so that each deploy waits for your click.
-2. Add these environment variables:
-   - `AWS_DEPLOY_ROLE_ARN`: the bootstrap output
-   - `STAGING_URL`: `https://<host>`
-   - `AWS_REGION`: only if not ap-south-1
-3. Run the "Deploy staging" workflow once by hand, or merge to `main`.
+## 4. Deploy
+Run the **Deploy staging** workflow once by hand, or merge to `main`. It builds the images, stops on critical vulnerabilities, migrates the database and creates every database login role and the Temporal schedules, then rolls out the API, the workers and the relay, then the web app.
+
+## What runs
+| Service | Command | Notes |
+|---|---|---|
+| `web` | Next.js | the only public service, behind the ALB |
+| `api` | uvicorn | inside the VPC only; platform admin login `mos_platform_user` |
+| `orchestration` | `mos.cli worker --pool orchestration` | also the purge and audit-check logins |
+| `connectors` | `mos.cli worker --pool connectors` | own task role, the only one that can open stored sign-ins |
+| `agents` | `mos.cli worker --pool agents` | Claude API key; `MOS_MODEL_GATEWAY=anthropic` |
+| `relay` | `mos.cli outbox-relay` | `mos_relay_user` login |
+| `clamav` | clamd | upload scanning |
 
 ## Notes
-- **Platform sign-ins**: a second KMS key, `alias/mos-staging-vault`, wraps the data key of each stored integration credential (ADR-021). Its key policy lets the account manage it but not use it; the API role may only wrap new data keys, and unwrapping will be granted to the connector worker's role when that service is added. Deleting the key makes every stored sign-in unreadable, so it has a 30-day deletion window.
+- **Platform sign-ins**: a second KMS key, `alias/mos-staging-vault`, wraps the data key of each stored integration credential (ADR-021). Its key policy lets the account manage it but not use it; the API role may only wrap new data keys, and only the connector worker's role (`mos-staging-connectors`) may unwrap them. Deleting the key makes every stored sign-in unreadable, so it has a 30-day deletion window.
 - **Secrets**: passwords are generated by Terraform and stored in Secrets Manager, encrypted with the stack's KMS key. Terraform state therefore contains them, so the state bucket is private, encrypted, versioned and TLS-only.
 - **Provider lock file**: commit `staging/.terraform.lock.hcl` and `bootstrap/.terraform.lock.hcl` after the first real `init`. Add other platforms with `terraform providers lock -platform=darwin_arm64 -platform=linux_amd64`.
-- **Approximate staging cost**, on-demand in ap-south-1: about USD 180–220 per month.
+- **Approximate staging cost**, on-demand in ap-south-1: about USD 220–260 per month, plus Temporal Cloud usage.
   - NAT gateway: about 35
   - ALB: about 20
   - RDS db.t4g.medium: about 60
   - Redis cache.t4g.micro: about 12
   - Fargate web + api: about 30
+  - Fargate workers (3) + relay: about 40
   - Fargate clamav (4 GB): about 45
   - Logs and storage: the rest
 - **Not yet**:

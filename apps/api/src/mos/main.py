@@ -19,6 +19,7 @@ from mos.api.anomaly_routes import router as anomaly_router
 from mos.api.assistant_routes import router as assistant_router
 from mos.api.bi_routes import router as bi_router
 from mos.api.brief_routes import router as brief_router
+from mos.api.budget_planner_routes import router as budget_planner_router
 from mos.api.budget_routes import router as budget_router
 from mos.api.calendar_routes import router as calendar_router
 from mos.api.campaign_routes import router as campaign_router
@@ -195,6 +196,7 @@ def create_app(
     app.include_router(referral_router)
     app.include_router(loyalty_router)
     app.include_router(recovery_router)
+    app.include_router(budget_planner_router)
     app.include_router(format_router)
     app.include_router(adaptation_router)
     app.include_router(research_router)

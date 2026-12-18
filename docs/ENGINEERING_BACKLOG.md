@@ -841,8 +841,8 @@ Reuse, not rebuild: orders, customer references and the signed order API (E7.6) 
 ### EH.4 Budget planner
 | ID | Task | Size | → | AC |
 |---|---|---|---|---|
-| H.4.1 | Response curves in code from the brand's own spend records and outcomes per channel (diminishing returns fit, `curve@1`), with the days used and a fit quality; too little history is `unavailable` with the reason | M | 7.1.3, 7.6.x | fewer than 14 days with spend gives unavailable |
-| H.4.2 | Scenarios: "move X from A to B" or a new split of a total; forecast outcomes per channel with a low and high range, labelled `forecast`, kept with inputs; never changes a budget | M | H.4.1 | a scenario names the curves it used |
+| H.4.1 | Response curves in code from the brand's own spend records and outcomes per channel (diminishing returns fit, `curve@1`), with the days used and a fit quality; too little history is `unavailable` with the reason | M | 7.1.3, 7.6.x | fewer than 14 days with spend gives unavailable. **Built (migration 0135)**: `mos.budget_planner.curves` (`y + 1 = a·s^b`, 0 < b ≤ 1, log-log least squares, R² quality, 80% band); spend from `spend_record`, counts from `mos.measurement.daily` |
+| H.4.2 | Scenarios: "move X from A to B" or a new split of a total; forecast outcomes per channel with a low and high range, labelled `forecast`, kept with inputs; never changes a budget | M | H.4.1 | a scenario names the curves it used. **Built (migration 0135)**: `budget_scenario`; a move (from a channel or new money) or a split over 7 to 92 days; conversions never totalled across platforms |
 | H.4.3 | Platform estimates next to ours (twins first): Meta delivery estimate curve, Google keyword forecast; shown with their source | S | H.4.2, 7.2.1 | a platform estimate is labelled with its source |
 | H.4.4 | "Apply this plan" makes budget change proposals through the existing budget routes (loosening needs the owner and step-up) | S | H.4.2, 7.1.1 | applying never skips step-up |
 | H.4.5 | Page "Budget planner" (Results) | M | H.4.2 | browser test |

@@ -122,6 +122,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "customer-groups/snapshots/": "customer_group_snapshot",
     "referral-programmes/": "referral_programme",
     "checkouts/": "checkout",
+    "budget-scenarios/": "budget_scenario",
     "content-productions/": "content_production",
     "email-campaigns/": "email_campaign",
     "exports/": "data_export",
@@ -728,6 +729,14 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
         },
     )
     assert checkout_sent.status_code == 200, checkout_sent.text
+    # A budget planner scenario.
+    planned = await t.call(
+        "marketer",
+        "POST",
+        "/budget-scenarios",
+        {"name": MARKER, "currency": "INR", "plan": [{"channel": "meta_ads", "amount_minor": 1}]},
+    )
+    assert planned.status_code == 201, planned.text
     return Tenant(t.subs["owner"], t.org, t.brand)
 
 
